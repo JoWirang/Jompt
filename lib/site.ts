@@ -7,7 +7,7 @@ export const SITE = {
   url: "https://jompt.my.id",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "rizkirifaldi0602@gmail.com",
   whatsapp: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP ?? "", // digits only, e.g. 6281234567890
-  github: "https://github.com/RifalJO/Jompt/issues",
+  github: "https://github.com/JoWirang/Jompt/issues",
   updated: "8 December 2026",
 };
 

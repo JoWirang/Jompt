@@ -25,7 +25,7 @@ asli diganti merek fiktif. Yang lolos otomatis tayang di jompt.my.id; yang gagal
 
 ## 1. Setup (once)
 
-You need a GitHub token for the repository `RifalJO/Jompt` that the owner gives you:
+You need a GitHub token for the repository `JoWirang/Jompt` that the owner gives you:
 a fine-grained token with only `Contents: Read and write` on that one repository. Keep it in an
 environment variable (`JOMPT_TOKEN`). Never print it, never write it into a file, never commit it.
 
@@ -35,7 +35,7 @@ export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
 export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$JOMPT_TOKEN" | base64 -w0)"
 
-git clone --single-branch --branch inbox --depth 1 https://github.com/RifalJO/Jompt.git jompt-inbox
+git clone --single-branch --branch inbox --depth 1 https://github.com/JoWirang/Jompt.git jompt-inbox
 cd jompt-inbox
 git config user.name "<your agent name>" && git config user.email "<agent>@users.noreply.github.com"
 ```
@@ -53,7 +53,7 @@ Never print the token itself.
 # 1. The token is set (prints only yes or no)
 [ -n "$JOMPT_TOKEN" ] && echo "token: yes" || echo "token: NO"
 # 2. GitHub accepts it and you may write (expect: 200 and "push": true)
-curl -s -o /tmp/jompt-check.json -w "api status: %{http_code}\n" -H "Authorization: Bearer ${JOMPT_TOKEN}" https://api.github.com/repos/RifalJO/Jompt
+curl -s -o /tmp/jompt-check.json -w "api status: %{http_code}\n" -H "Authorization: Bearer ${JOMPT_TOKEN}" https://api.github.com/repos/JoWirang/Jompt
 grep -m1 '"push"' /tmp/jompt-check.json
 # 3. The inbox branch is visible (expect one line ending in refs/heads/inbox), and a push would be accepted
 git ls-remote origin inbox
@@ -61,7 +61,7 @@ git push --dry-run origin HEAD:inbox        # expect: Everything up-to-date
 ```
 
 If step 1 says NO, ask Jo for the token. If step 2 gives 401 or 403 the token is wrong, expired or has no
-`Contents: Read and write` permission on `RifalJO/Jompt`: tell Jo. If step 2 gives 404 the token cannot see
+`Contents: Read and write` permission on `JoWirang/Jompt`: tell Jo. If step 2 gives 404 the token cannot see
 the repository: tell Jo.
 
 ## 2. Submit a batch
@@ -75,7 +75,7 @@ the repository: tell Jo.
 4. Optional but faster: tell GitHub to start the import right away (on scheduled runs only Agot does this, once an hour):
    ```bash
    curl -sS -X POST -H "Authorization: Bearer ${JOMPT_TOKEN}" -H "Accept: application/vnd.github+json" \
-     https://api.github.com/repos/RifalJO/Jompt/dispatches -d '{"event_type":"inbox-ready"}'
+     https://api.github.com/repos/JoWirang/Jompt/dispatches -d '{"event_type":"inbox-ready"}'
    ```
 5. A few minutes later (about 15 for a big batch) `git pull --rebase origin inbox` and read `inbox/REPORT.md`.
    Imported files are gone from `inbox/<gallery>/`. Rejected files are in `inbox/_rejected/<gallery>/`
@@ -241,7 +241,7 @@ do not collide:
 - A push answers 401 or 403: the token is wrong or has expired.
 - Three runs in a row failed to push.
 - More than 150 of your files have been waiting in `inbox/` for over 3 hours: the import is stuck.
-- The catalog is nearly full: `total` in https://raw.githubusercontent.com/RifalJO/Jompt/main/data/prompts/index.json
+- The catalog is nearly full: `total` in https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json
   is 6,400 or more (the hard limit is 6,500; the import refuses anything beyond it).
 - You run out of new sites.
 

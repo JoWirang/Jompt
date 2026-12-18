@@ -17,7 +17,7 @@ const cols: { title: K; links: { label: K | "GitHub"; href: string; external?: b
     title: "foot.company",
     links: [
       { label: "foot.about", href: "/" },
-      { label: "GitHub", href: "https://github.com/RifalJO/Jompt", external: true },
+      { label: "GitHub", href: "https://github.com/JoWirang/Jompt", external: true },
       { label: "foot.contact", href: "/contact" },
     ],
   },

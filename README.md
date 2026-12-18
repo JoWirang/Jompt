@@ -17,7 +17,7 @@ Copy a prompt, paste it into your AI website builder, and get the design.
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-171717?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-171717?style=flat-square)](CONTRIBUTING.md)
 
-[**Live site**](https://jompt.my.id) · [**Browse templates**](https://jompt.my.id/templates) · [**Pricing**](https://jompt.my.id/pricing) · [**Report a bug**](https://github.com/RifalJO/Jompt/issues/new/choose)
+[**Live site**](https://jompt.my.id) · [**Browse templates**](https://jompt.my.id/templates) · [**Pricing**](https://jompt.my.id/pricing) · [**Report a bug**](https://github.com/JoWirang/Jompt/issues/new/choose)
 
 <br>
 

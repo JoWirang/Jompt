@@ -5,7 +5,7 @@ Jompt runs on Cloudflare Workers through the OpenNext adapter
 only host.
 
 - Live site: https://jompt.my.id (custom domain, see below). https://jompt.jompt.workers.dev still works.
-- Deploys: Workers Builds is connected to `RifalJO/Jompt`, branch `main`, so
+- Deploys: Workers Builds is connected to `JoWirang/Jompt`, branch `main`, so
   every push to `main` builds and deploys automatically. A failed build keeps
   the previous version live.
 
@@ -43,7 +43,7 @@ through the `ASSETS` binding on Cloudflare and from disk everywhere else.
 ## Connect the repo (Workers Builds, already done)
 
 1. Cloudflare dashboard > Workers & Pages > Create > Import a repository.
-2. Pick `RifalJO/Jompt`, branch `main`. Project name: `jompt` (must match
+2. Pick `JoWirang/Jompt`, branch `main`. Project name: `jompt` (must match
    `name` in `wrangler.jsonc`).
 3. Build command: `npm run cf:build`
 4. Deploy command: `npx opennextjs-cloudflare deploy`

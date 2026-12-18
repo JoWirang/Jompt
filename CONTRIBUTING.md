@@ -6,7 +6,7 @@ better with every fixed prompt, preview and bug report.
 ## Ways to help
 
 - **Report a problem.** A broken preview, a blank thumbnail, a prompt that misses a section, a bug on the
-  site. Use the [issue templates](https://github.com/RifalJO/Jompt/issues/new/choose).
+  site. Use the [issue templates](https://github.com/JoWirang/Jompt/issues/new/choose).
 - **Improve a preview.** Rebuild a generated site in `sites/<gallery>/<slug>/index.html` so it matches its
   prompt more closely.
 - **Fix the interface.** Accessibility, performance, small UI details, translations.
@@ -18,7 +18,7 @@ time on it.
 ## Set up
 
 ```bash
-git clone --depth 1 https://github.com/RifalJO/Jompt.git
+git clone --depth 1 https://github.com/JoWirang/Jompt.git
 cd Jompt
 npm ci
 npm run dev          # http://localhost:3000

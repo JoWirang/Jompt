@@ -18,7 +18,7 @@ function Channels() {
         </li>
       )}
       <li>
-        GitHub: <a className="inline-block py-1 underline underline-offset-2" href={SITE.github}>github.com/RifalJO/Jompt/issues</a>
+        GitHub: <a className="inline-block py-1 underline underline-offset-2" href={SITE.github}>github.com/JoWirang/Jompt/issues</a>
       </li>
     </ul>
   );
