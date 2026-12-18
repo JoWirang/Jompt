@@ -12,14 +12,14 @@ What an agent has to do is written in [inbox-agent-guide.md](inbox-agent-guide.m
 
 ```
 agent ──push inbox/<gallery>/<slug>.md──▶ branch `inbox` (orphan, only inbox/)
-      ──POST /dispatches inbox-ready────▶ .github/workflows/import-inbox.yml   (or the hourly timer, which GitHub does not always fire, or by hand)
+      (one push per day)         .github/workflows/import-inbox.yml   (timer at 01:15 and 13:15 UTC, or by hand)
                                             1. peek       any files waiting?
                                             2. import     scripts/inbox/import.mjs --apply  (writes data/ in the runner)
                                             3. build gate npm ci && npm run cf:build  (what Cloudflare runs)
                                             4. publish    commit "Import N prompts from the inbox", push main
                                             5. tidy       delete imported files, move rejects to inbox/_rejected/,
                                                           write inbox/REPORT.md, push inbox
-                                            6. capture    gh workflow run capture-originals.yml
+                                            (screenshots: capture-originals.yml runs by itself at 02:00 and 14:00 UTC, one commit per run)
 ```
 
 Nothing reaches `main` unless the build gate passes. A failed run leaves the inbox untouched and writes a
@@ -60,10 +60,9 @@ New shards are written append-only (`shards/<gallery>-N.json`, 100 records each)
 ## Setup (done once by the owner)
 
 1. The orphan branch `inbox` exists (created with `inbox/README.md`).
-2. Create a fine-grained personal access token: Resource owner RifalJO, only repository `Jompt`, permission
+2. Create a fine-grained personal access token: Resource owner JoWirang, only repository `Jompt`, permission
    `Contents: Read and write` (nothing else), 90-day expiry. Give it to the VPS as `JOMPT_TOKEN`.
-   `repository_dispatch` needs the same permission, so one token does both.
-3. Nothing else: the workflow uses the built-in `GITHUB_TOKEN` with `contents: write` and `actions: write`.
+3. Nothing else: the workflow uses the built-in `GITHUB_TOKEN` with `contents: write`.
    The ruleset "protect main" (no deletions, no force pushes) does not block it.
 
 A token holder can also push to `main`; the guide tells agents not to. Use a short expiry and rotate it.

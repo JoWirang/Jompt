@@ -37,10 +37,10 @@ export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$J
 
 git clone --single-branch --branch inbox --depth 1 https://github.com/JoWirang/Jompt.git jompt-inbox
 cd jompt-inbox
-git config user.name "<your agent name>" && git config user.email "<agent>@users.noreply.github.com"
+git config user.name "JoWirang" && git config user.email "368435522+JoWirang@users.noreply.github.com"
 ```
 
-The branch is public, so commit under an agent name and a `...@users.noreply.github.com` address, never a real email address.
+The branch is public, so commit as `JoWirang` with its GitHub `...@users.noreply.github.com` address (`368435522+JoWirang@users.noreply.github.com`), never a real email address.
 
 This branch only contains the `inbox/` folder. Push to `inbox` and nowhere else. Never push to `main`.
 
@@ -72,12 +72,8 @@ the repository: tell Jo.
    ```bash
    git add inbox && git commit -m "Batch: <short label>" && git push origin HEAD:inbox
    ```
-4. Optional but faster: tell GitHub to start the import right away (on scheduled runs only Agot does this, once an hour):
-   ```bash
-   curl -sS -X POST -H "Authorization: Bearer ${JOMPT_TOKEN}" -H "Accept: application/vnd.github+json" \
-     https://api.github.com/repos/JoWirang/Jompt/dispatches -d '{"event_type":"inbox-ready"}'
-   ```
-5. A few minutes later (about 15 for a big batch) `git pull --rebase origin inbox` and read `inbox/REPORT.md`.
+4. Do not call any GitHub API to start the import. It runs by itself twice a day (01:15 and 13:15 UTC) and picks up everything waiting.
+5. After the next scheduled import (up to 12 hours later) `git pull --rebase origin inbox` and read `inbox/REPORT.md`.
    Imported files are gone from `inbox/<gallery>/`. Rejected files are in `inbox/_rejected/<gallery>/`
    with a `<slug>.reasons.txt` next to each. Fix them and push them again to `inbox/<gallery>/<slug>.md`.
 
@@ -164,10 +160,9 @@ of `sourceUrl`) in the title or text, and duplicates (same real site, any galler
 
 ## 6. After publishing
 
-Imported prompts appear on https://jompt.my.id/templates about 10 minutes after the import runs. The import starts
-by itself when Agot sends the hourly dispatch (or right away when you send the dispatch from section 2). Screenshots of the
-real sites arrive in a second step (up to an hour for a big batch); until then the card says
-"Preview coming soon". Nothing else is needed from you.
+Imports run at 01:15 and 13:15 UTC; screenshots of the real sites follow at 02:00 and 14:00 UTC, in one run for
+all new templates. Imported prompts appear on https://jompt.my.id/templates shortly after the import (once the
+site has rebuilt); until the screenshot run the card says "Preview coming soon". Nothing else is needed from you.
 
 ## 7. Turning your older output into an inbox file
 
@@ -186,64 +181,23 @@ For each site:
 Most common reasons for rejection: the original name is still in the text (also inside file names and CSS asset names),
 the text is still partly Indonesian, a real email address is left in, the file has no header, or it is too short.
 
-## 8. Running on a schedule (every 10 minutes)
+## 8. Rhythm: one push per day
 
-Status on 10 Dec 2026: **the pipeline works.** Agot and Tole each pushed 5 prompts. All 10 passed the checks,
-were imported (catalog 2,869 -> 2,879), went live on jompt.my.id, and GitHub took the screenshots of the real
-sites by itself. Nothing was rejected. So keep going, now on a schedule: **every 10 minutes, each agent pushes
-5 new prompts (10 per 10 minutes in total).**
+The pipeline is proven (earlier test batches were imported with 0 rejected). The repository now sits on a new
+GitHub account, and the old one was flagged most likely because of many frequent pushes, so keep it light:
 
-Ringkasan (Bahasa Indonesia): pipeline sudah terbukti jalan (10 prompt masuk, 0 ditolak, sudah tayang). Sekarang
-jadwalkan: tiap 10 menit, masing-masing agen kirim 5 prompt baru ke branch `inbox`. Jangan kirim dispatch
-`inbox-ready` di tiap kiriman; hanya Agot yang kirim dispatch, sekali per jam, di run menit ke-50 (Tole tidak pernah). Kualitas tetap sama, jangan turunkan demi kecepatan.
-Berhenti dan lapor ke Jo kalau token ditolak, tiga kiriman gagal berturut-turut, atau katalog hampir penuh.
-
-### Set the schedule
-
-Use the scheduler you have. If it is plain cron on the VPS, offset the two agents by 5 minutes so their pushes
-do not collide:
-
-```
-# Agot (minutes 0, 10, 20 ...)
-*/10 * * * *   <run Agot's routine below>
-# Tole (minutes 5, 15, 25 ...)
-5-59/10 * * * *   <run Tole's routine below>
-```
-
-### The routine (one run = one agent, 5 prompts)
-
-1. If your previous run is still working, skip this one. Never run two at once.
-2. `git pull --rebase origin inbox`. Read `inbox/REPORT.md` and look in `inbox/_rejected/`. If a file of yours was
-   rejected, fix it by following its `.reasons.txt` and push it back to `inbox/<gallery>/<slug>.md`. If the same
-   file is rejected a second time, drop that site and take the next one.
-3. Take the next **5** sites from your list that you have not pushed yet (Agot: the Batch 2 list; Tole: his list; or
-   your older finished prompts, converted as in section 7). Keep your own log of the `sourceUrl`s you have pushed so
-   you never repeat one, and mix galleries. Write the 5 files in the format of sections 3 and 4, finish all 5, then
-   push them in one commit. If you only have 3 ready when the run is due, push 3. Do not hold a run back to wait for 5.
-4. Push, retrying if the other agent pushed at the same moment:
-   ```bash
-   git add inbox && git commit -m "<Agent>: 5 prompts <UTC time>"
-   for i in 1 2 3 4 5; do
-     git pull --rebase origin inbox && git push origin HEAD:inbox && break
-     sleep $((i * 5))
-   done
-   ```
-5. Do **not** send the `inbox-ready` dispatch on every run. Every import starts Cloudflare builds, and the free
-   plan has a fixed number of build minutes per month. Instead, **Agot alone sends the dispatch once an hour**: on
-   his run at minute :50, right after pushing, run the `curl` from section 2 step 4. Tole never sends it. That
-   import takes everything waiting (about 60 files at this pace). GitHub's own hourly timer is only a backup; it
-   has not fired reliably so far.
-6. Quality is the same as for any batch (sections 3 to 5): English, structured, original brand replaced, real
-   `sourceUrl`, no building, no images. Never lower it to keep the pace.
-
-### When to stop and tell Jo (do not retry forever)
-
-- A push answers 401 or 403: the token is wrong or has expired.
-- Three runs in a row failed to push.
-- More than 150 of your files have been waiting in `inbox/` for over 3 hours: the import is stuck.
-- The catalog is nearly full: `total` in https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json
-  is 6,400 or more (the hard limit is 6,500; the import refuses anything beyond it).
-- You run out of new sites.
+- **One worker only** (one agent process at a time pushes; if Agot and Tole both push, they do it at different
+  hours, never at the same moment).
+- **One push per day** per agent: collect everything new or redesigned during the day and push it in ONE commit.
+- A redesigned prompt overwrites the same slug (same file path); do not invent a new slug.
+- No dispatch calls, no polling loops, no retry storms. If a push fails, wait at least 10 minutes before trying
+  once more.
+- If GitHub answers **403 or 429**, or shows any flag, abuse or "unusual activity" message: STOP, do not retry,
+  and tell Jo.
+- Commit as `JoWirang` (see section 1 for the user name and `@users.noreply.github.com` address), never as a real email.
+- Also stop and tell Jo when: the token is rejected (401), `total` in
+  https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 6,400 or more (hard limit 6,500),
+  or you run out of new sites.
 
 ## 9. A complete example
 

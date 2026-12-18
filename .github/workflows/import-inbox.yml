@@ -3,22 +3,19 @@ name: Import inbox
 # Publishes finished prompts that were pushed to the `inbox` branch (see
 # docs/import-pipeline.md and docs/inbox-agent-guide.md). Nobody has to organize
 # a batch: files are checked, the good ones become catalog entries on main, the
-# bad ones are moved to inbox/_rejected with the reasons, and screenshots of the
-# original sites are taken by the capture-originals workflow afterwards.
+# bad ones are moved to inbox/_rejected with the reasons. Screenshots of the
+# original sites are taken by the scheduled capture-originals workflow.
 #
-# Starts when (a) an agent calls the repository_dispatch API with event type
-# `inbox-ready` right after pushing, (b) the hourly timer finds waiting files
-# (a safety net when the call is skipped), or (c) it is started by hand.
+# Runs on a timer only (twice a day, an hour before each screenshot run) or by
+# hand. Agents do not trigger it: one push per day is picked up by the next
+# timer. One run makes one commit on main.
 on:
-  repository_dispatch:
-    types: [inbox-ready]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "15 1,13 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: import-inbox
@@ -74,14 +71,6 @@ jobs:
       - name: Tidy the inbox branch and leave the report there
         if: steps.import.outcome == 'success'
         run: bash scripts/inbox/ci.sh tidy-inbox
-
-      - name: Take screenshots of the new originals
-        if: steps.import.outputs.accepted != '' && steps.import.outputs.accepted != '0'
-        run: gh workflow run capture-originals.yml
-
-      - name: More files are waiting, run again
-        if: steps.import.outputs.deferred != '' && steps.import.outputs.deferred != '0'
-        run: gh workflow run import-inbox.yml
 
       - name: Leave a note for the agent when the run failed
         if: failure() && steps.peek.outputs.has_work == 'true'
