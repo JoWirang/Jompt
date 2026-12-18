@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contact — Jompt" };
+export const metadata: Metadata = {
+  title: "Contact — Jompt",
+  description: "Contact Jompt for questions, bug reports and takedown requests.",
+  alternates: { canonical: "/contact" },
+};
 
 function Channels() {
   return (

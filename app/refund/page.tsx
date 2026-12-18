@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Refund Policy — Jompt" };
+export const metadata: Metadata = {
+  title: "Refund Policy — Jompt",
+  description: "Refund policy for Jompt Spec tokens.",
+  alternates: { canonical: "/refund" },
+};
 
 export default function Refund() {
   return (

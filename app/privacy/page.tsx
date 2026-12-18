@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy Policy — Jompt" };
+export const metadata: Metadata = {
+  title: "Privacy Policy — Jompt",
+  description: "What data Jompt collects at jompt.my.id and why.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function Privacy() {
   return (

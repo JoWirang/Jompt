@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasSitePreview, store } from "@/lib/store";
@@ -35,6 +36,22 @@ function galleryPageUrl(url: string): boolean {
 export async function generateStaticParams() {
   const all = await store.list({ perPage: 100 });
   return all.items.map((r) => ({ slug: r.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const r = await store.getBySlug(slug);
+  if (!r) return { title: "Template not found — Jompt", robots: { index: false } };
+  const title = `${r.title} — website prompt | Jompt`;
+  const description = `Free prompt to recreate the ${r.title} website 1:1${r.siteType ? ` (${r.siteType})` : ""}, with a live preview. ${r.category}, ${r.style} style.`;
+  const url = `/templates/${r.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "Jompt", type: "article" },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function TemplateDetail({ params }: { params: Promise<{ slug: string }> }) {

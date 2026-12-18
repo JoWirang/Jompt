@@ -6,6 +6,7 @@ import { money } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Pricing — Jompt",
+  alternates: { canonical: "/pricing" },
   description: "Jompt prompts are free. Spec tokens turn any template into a plan for your own website.",
 };
 

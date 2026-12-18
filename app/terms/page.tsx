@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { money } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Terms of Service — Jompt" };
+export const metadata: Metadata = {
+  title: "Terms of Service — Jompt",
+  description: "Terms of service for using Jompt and its free prompt catalog.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function Terms() {
   return (

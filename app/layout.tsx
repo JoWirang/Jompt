@@ -24,6 +24,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  alternates: { canonical: "/", languages: { en: "/", "x-default": "/" } },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -32,11 +34,38 @@ export const viewport: Viewport = {
   themeColor: "#fafafa",
 };
 
+const SITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://jompt.my.id/#website",
+      url: "https://jompt.my.id/",
+      name: "Jompt",
+      description: "Free open-source catalog of prompts that recreate award-winning websites.",
+      inLanguage: ["en", "id"],
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: "https://jompt.my.id/templates?q={search_term_string}" },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://jompt.my.id/#org",
+      name: "Jompt",
+      url: "https://jompt.my.id/",
+      logo: "https://jompt.my.id/icon.svg",
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
         <script dangerouslySetInnerHTML={{ __html: STALE_BOOT_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }} />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-dvh flex-col bg-[#fafafa] font-sans text-[#171717] antialiased`}>
         <StaleDeployGuard />
