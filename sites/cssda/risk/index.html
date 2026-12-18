@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tessa Mercer Lab FILM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; overflow-x: hidden; }
+  a { color: white; text-decoration: none; }
+
+  /* ---------- Fixed chrome ---------- */
+  .chrome { position: fixed; z-index: 100; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+  .chrome.tl { top: 22px; left: 28px; }
+  .chrome.tc { top: 22px; left: 50%; transform: translateX(-50%); text-align: center; }
+  .chrome.tc .menu { display: flex; gap: 26px; justify-content: center; }
+  .chrome.tc .menu a { color: grey; }
+  .chrome.tc .menu a.active { color: white; }
+  .chrome.tc .coords { margin-top: 10px; color: grey; font-size: 11px; letter-spacing: 1px; }
+  .chrome.bl { bottom: 22px; left: 28px; font-size: 14px; letter-spacing: 3px; }
+  .chrome.br { bottom: 22px; right: 28px; font-size: 13px; letter-spacing: 2px; }
+  .chrome.fade { opacity: 0; transition: opacity 1.2s ease; }
+  .chrome.fade.in { opacity: 1; }
+
+  /* ---------- Views ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: opacity 1s ease; }
+  .hero.gone { opacity: 0; pointer-events: none; position: absolute; inset: 0; }
+  .chevron { position: absolute; width: 120vmin; height: 120vmin; background: conic-gradient(from 0deg, red, orange, blue, red); opacity: 0.85; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); animation: morph 6s ease-in-out infinite alternate; filter: blur(2px); }
+  @keyframes morph {
+    from { transform: scale(0.85) rotate(-6deg); }
+    to { transform: scale(1.15) rotate(6deg); }
+  }
+  .hero .wordmark { position: relative; z-index: 2; font-size: 22vw; font-weight: bold; font-stretch: condensed; letter-spacing: 4px; line-height: 0.9; color: ivory; }
+  .hero .tagline { position: relative; z-index: 2; font-size: 14px; letter-spacing: 6px; margin-top: 18px; color: ivory; }
+  .hero .loadnum { position: absolute; right: 40px; bottom: 60px; z-index: 2; font-size: 90px; font-weight: bold; color: ivory; }
+
+  /* ---------- Works reel ---------- */
+  .work { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 40px; position: relative; border-top: 1px solid dimgrey; }
+  .work .frame { width: min(880px, 90vw); height: 52vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .work .frame .caption { font-size: 13px; letter-spacing: 3px; line-height: 2; color: white; padding: 20px; z-index: 2; }
+  .work .frame.f1 { background: linear-gradient(160deg, teal, dimgrey 60%, black); }
+  .work .frame.f2 { background: linear-gradient(200deg, dimgrey, grey 50%, black); }
+  .work .frame.f3 { background: linear-gradient(140deg, black, dimgrey 70%, grey); }
+  .work .frame.dark { background: black; border: 1px solid dimgrey; }
+  .work .credits { margin-top: 28px; text-align: center; font-size: 13px; letter-spacing: 3px; line-height: 2; text-transform: uppercase; }
+  .work .credits .title { font-size: 20px; letter-spacing: 4px; }
+  .work .unseen { margin-top: 18px; font-size: 12px; color: grey; letter-spacing: 1px; line-height: 1.8; max-width: 560px; text-align: center; }
+
+  /* TF1 chat bubble + glitch */
+  .chat { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 3; background: white; color: black; font-size: 14px; padding: 12px 18px; border-radius: 18px; max-width: 420px; line-height: 1.6; }
+  .chat .glitch { display: inline-block; animation: glitch 1.8s steps(2) infinite; color: dimgrey; }
+  @keyframes glitch {
+    0%, 100% { opacity: 1; transform: translateX(0); }
+    25% { opacity: 0.4; transform: translateX(-3px); }
+    50% { opacity: 1; transform: translateX(3px); }
+    75% { opacity: 0.6; transform: translateX(-1px); }
+  }
+
+  /* ---------- Footer box ---------- */
+  .footerbox { margin: 0 auto; max-width: 460px; border: 1px solid white; padding: 40px 30px; text-align: center; }
+  .footerbox .links { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 3px; }
+  .footerbox .big-r { margin: 30px auto 0; width: 64px; height: 64px; border: 1px solid white; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; }
+  .footerbox .motto { margin-top: 26px; font-size: 13px; letter-spacing: 3px; line-height: 1.8; }
+  .footerbox .arrows { margin-top: 22px; font-size: 15px; letter-spacing: 6px; }
+  .footerbox .credit { margin-top: 26px; font-size: 12px; letter-spacing: 3px; line-height: 2; color: grey; }
+  .footer-wrap { padding: 120px 40px; border-top: 1px solid dimgrey; }
+
+  /* ---------- About view ---------- */
+  .about { position: relative; min-height: 100vh; overflow: hidden; opacity: 0; transition: opacity 1.2s ease; }
+  .about.in { opacity: 1; }
+  .about .wave { position: absolute; left: -10vw; top: 0; width: 46vw; height: 200vh; background: linear-gradient(180deg, red, orange, blue); opacity: 0.5; filter: blur(30px); border-radius: 50%; animation: morph 8s ease-in-out infinite alternate; }
+  .about .inner { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 140px 40px 120px 40px; }
+  .about .logo { font-size: 18vw; font-weight: bold; font-stretch: condensed; line-height: 0.9; color: ivory; letter-spacing: 2px; }
+  .about .logo small { display: block; font-size: 16px; letter-spacing: 6px; margin-top: 14px; }
+  .about .about-coords { margin-top: 30px; font-size: 12px; letter-spacing: 2px; color: grey; }
+  .about .col { margin-top: 60px; font-family: serif; font-size: 18px; line-height: 1.9; }
+  .about .col p { margin-top: 28px; }
+  .about .col p:first-child { margin-top: 0; }
+  .about .unicorn { margin-top: 70px; border: 1px dashed grey; padding: 40px 20px; text-align: center; font-size: 12px; letter-spacing: 2px; color: grey; line-height: 1.9; }
+  .about .repeat-note { margin-top: 60px; font-size: 12px; color: grey; line-height: 1.9; letter-spacing: 1px; }
+  .note { font-size: 12px; color: grey; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<!-- Fixed chrome -->
+<div class="chrome tl fade" id="chromeTL">&gt;&gt;&gt;</div>
+<div class="chrome tc fade" id="chromeTC">
+  <div class="menu">
+    <a href="#" id="navWorks" class="active">WORKS</a>
+    <a href="#" id="navAbout">ABOUT</a>
+    <a href="#" data-dead>CONTACT</a>
+  </div>
+  <div class="coords">43° 17' 2.231" N &nbsp;/&nbsp; 5° 22' 16.457" E</div>
+</div>
+<a href="#" class="chrome bl fade" id="chromeBL">Tessa Mercer Lab</a>
+<div class="chrome br fade" id="counter">00:00:00</div>
+
+<!-- Home view -->
+<div class="view active" id="homeView">
+  <div class="hero" id="hero">
+    <div class="chevron"></div>
+    <div class="wordmark">Tessa Mercer Lab®</div>
+    <div class="tagline">POST PRODUCTION STUDIO</div>
+    <div class="loadnum" id="loadnum">70</div>
+  </div>
+
+  <section class="work" id="workTf1">
+    <div class="frame f1" id="tf1Frame">
+      <div class="chat">Hey Lilou, la voie est libre côté Mont-Saint-Michel et Paris ?<br><span class="glitch">Maintenanttenant</span> <span class="glitch">la vç la voie</span> <span class="glitch">Mont-Saintsaint-Michel</span></div>
+      <div class="caption" id="tf1Caption"></div>
+    </div>
+    <div class="credits">
+      <div class="title">TF1 —<br>LILOU RUEL X CATEYE'S —<br>DIRECTOR : FLORIAN CUSZACQ</div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="frame dark"><div class="caption">COUPE DU MONDE 2026</div></div>
+    <div class="credits">
+      <div class="title">COUPE DU MONDE 2026 —<br>TF1 X FIFA —<br>DIRECTOR : FLORIAN CUSZACQ</div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="frame dark"><div class="caption">MONT-SAINT-MICHEL</div></div>
+    <div class="credits">
+      <div class="title">MONT-SAINT-MICHEL —<br>MONT-SAINT-MICHEL X CANAL+ —<br>DIRECTOR : FLORIAN CUSZACQ</div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="frame dark"><div class="caption">GOLDEN GLOBES 2025</div></div>
+    <div class="credits">
+      <div class="title">GOLDEN GLOBES 2025 —<br>CANAL+ X GOLDEN GLOBES 2025 —<br>DIRECTOR : FLORIAN CUSZACQ</div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="frame dark"><div class="caption">FOOTBALL CHAMPION'S LEAGUE</div></div>
+    <div class="credits">
+      <div class="title">FOOTBALL CHAMPION'S LEAGUE —<br>RMC SPORT X UEFA CHAMPION'S LEAGUE —<br>DIRECTOR : FLORIAN CUSZACQ</div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="frame dark"><div class="caption">KICK IT</div></div>
+    <div class="credits">
+      <div class="title">KICK IT —<br>NIKE X NIKE FOOTBALL CLUB —<br>DIRECTOR : RÉGIS GRANDJEAN</div>
+    </div>
+  </section>
+
+  <div class="footer-wrap">
+    <div class="footerbox">
+      <div class="links"><a href="#" data-dead>EMAIL ↗</a><a href="#" data-dead>INSTAGRAM ↗</a></div>
+      <div class="big-r">R</div>
+      <div class="motto">NOT TAKING A Tessa Mercer Lab IS THE REAL Tessa Mercer Lab</div>
+      <div class="arrows">&gt;&gt;&gt;&gt;&gt;&gt;</div>
+      <div class="credit">WEBSITE BY<br>FLOT NOIR STUDIO<br>&amp;<br>THOMAS CARRÉ</div>
+    </div>
+  </div>
+</div>
+
+<!-- About view -->
+<div class="view" id="aboutView">
+  <div class="about" id="aboutInner">
+    <div class="wave"></div>
+    <div class="inner">
+      <div class="logo">Tessa Mercer Lab®<small>POST PRODUCTION STUDIO</small></div>
+      <div class="about-coords">43° 17' 2.231" N &nbsp;/&nbsp; 5° 22' 16.457" E</div>
+      <div class="col" id="aboutCol">
+        <p>Tessa Mercer Lab is a post-production studio born in the South of France, shaped by a Parisian journey and driven by placing Tessa Mercer Lab at the heart of the creative process and the human one.</p>
+        <p>In an increasingly formatted visual landscape, Tessa Mercer Lab collaborates with brands, agencies and artists who want to get out of the box, break the rules and affirm a veritable visual signature, still remaining closer to their audience.</p>
+        <p>Taking a Tessa Mercer Lab is a bold choice: A choice of storytelling, of aesthetics, of emotion and connection.</p>
+        <p>Tessa Mercer Lab is a studio of transformation and creative turning point. Technically rigorous, radiant in spirit, human in collaboration.</p>
+        <p>A studio for those who do not simply want to be seen, but deeply remembered for what they show and w…</p>
+      </div>
+      <div class="unicorn"></div>
+      <div class="footer-wrap" style="border-top: none; padding: 80px 0 0 0;">
+        <div class="footerbox">
+          <div class="links"><a href="#" data-dead>EMAIL ↗</a><a href="#" data-dead>INSTAGRAM ↗</a></div>
+          <div class="big-r">R</div>
+          <div class="motto">NOT TAKING A Tessa Mercer Lab IS THE REAL Tessa Mercer Lab</div>
+          <div class="arrows">&gt;&gt;&gt;&gt;&gt;&gt;</div>
+          <div class="credit">WEBSITE BY<br>FLOT NOIR STUDIO<br>&amp;<br>THOMAS CARRÉ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Counter kanan bawah (menit:detik:frame) menghitung naik terus.
+  var counterEl = document.getElementById('counter');
+  var totalFrames = 0;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  setInterval(function () {
+    totalFrames++;
+    var ff = totalFrames % 100;
+    var ss = Math.floor(totalFrames / 100) % 60;
+    var mm = Math.floor(totalFrames / 6000);
+    counterEl.textContent = pad(mm) + ':' + pad(ss) + ':' + pad(ff);
+  }, 40);
+
+  // Header fade masuk setelah load (layar hitam ">>>" + counter di awal).
+  var fades = document.querySelectorAll('.chrome.fade');
+  setTimeout(function () {
+    fades.forEach(function (el) { el.classList.add('in'); });
+  }, 600);
+
+  // Angka hero "70" -> "100" menghitung naik, lalu hero crossfade ke work pertama.
+  var loadnum = document.getElementById('loadnum');
+  var hero = document.getElementById('hero');
+  var n = 70;
+  var numTimer = setInterval(function () {
+    n++;
+    loadnum.textContent = n;
+    if (n >= 100) {
+      clearInterval(numTimer);
+      setTimeout(function () { hero.classList.add('gone'); }, 500);
+    }
+  }, 60);
+
+  // TF1: frame berganti saat scroll di dalam section work pertama.
+  var tf1Frame = document.getElementById('tf1Frame');
+  var tf1Caption = document.getElementById('tf1Caption');
+  var tf1Section = document.getElementById('workTf1');
+  var tf1Frames = [
+    { cls: 'frame f1', text: '' },
+    { cls: 'frame f2', text: '' },
+    { cls: 'frame f3', text: '' }
+  ];
+  window.addEventListener('scroll', function () {
+    var rect = tf1Section.getBoundingClientRect();
+    var progress = Math.min(1, Math.max(0, -rect.top / window.innerHeight));
+    var idx = Math.min(2, Math.floor(progress * 3));
+    tf1Frame.className = tf1Frames[idx].cls;
+    tf1Caption.textContent = tf1Frames[idx].text;
+  });
+
+  // Navigasi antar view (WORKS <-> ABOUT). CONTACT belum teramati -> data-dead.
+  var homeView = document.getElementById('homeView');
+  var aboutView = document.getElementById('aboutView');
+  var aboutInner = document.getElementById('aboutInner');
+  var navWorks = document.getElementById('navWorks');
+  var navAbout = document.getElementById('navAbout');
+  document.getElementById('navAbout').addEventListener('click', function (e) {
+    e.preventDefault();
+    homeView.classList.remove('active');
+    aboutView.classList.add('active');
+    navWorks.classList.remove('active');
+    navAbout.classList.add('active');
+    window.scrollTo(0, 0);
+    setTimeout(function () { aboutInner.classList.add('in'); }, 300);
+  });
+  navWorks.addEventListener('click', function (e) {
+    e.preventDefault();
+    aboutView.classList.remove('active');
+    aboutInner.classList.remove('in');
+    homeView.classList.add('active');
+    navAbout.classList.remove('active');
+    navWorks.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('chromeBL').addEventListener('click', function (e) {
+    e.preventDefault();
+    aboutView.classList.remove('active');
+    aboutInner.classList.remove('in');
+    homeView.classList.add('active');
+    navAbout.classList.remove('active');
+    navWorks.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+
+  // Elemen data-dead: tidak melakukan apa-apa (perilaku/tujuan belum teramati).
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

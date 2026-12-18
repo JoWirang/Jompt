@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workshop Morrow Objects Works Guide — Learn how to design &amp; teach educational workshops that work every time.</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: ivory; color: black; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; }
+  .logo { font-size: 22px; font-weight: bold; line-height: 1.2; }
+  .menubtn { background: black; color: white; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; cursor: pointer; font-family: sans-serif; }
+  .hero { display: flex; gap: 0; padding: 0 28px 40px 28px; }
+  .hero-left { flex: 1; padding: 24px 28px 24px 0; }
+  .hero-left h1 { font-size: 56px; line-height: 1.05; margin: 0 0 20px 0; font-weight: bold; }
+  .hero-left h1 .accent { color: orangered; }
+  .hero-left p { font-size: 18px; line-height: 1.5; max-width: 560px; }
+  .buy { display: inline-block; background: ivory; color: black; border: 1px solid black; border-radius: 999px; padding: 14px 26px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .buy:hover { background: black; color: white; }
+  .badge { margin-top: 26px; font-size: 15px; }
+  .badge .stars { color: black; letter-spacing: 2px; }
+  .hero-right { flex: 1; background: yellow; min-height: 520px; padding: 28px; position: relative; }
+  .bookwrap { opacity: 0; transition: opacity 300ms; }
+  .bookwrap.show { opacity: 1; }
+  .book { width: 300px; margin: 30px auto; background: white; border: 2px solid black; padding: 24px; box-shadow: 10px 10px 0 black; transform: rotateY(0deg); }
+  .book .spine { background: black; color: white; font-size: 12px; padding: 6px 10px; display: inline-block; margin-bottom: 16px; }
+  .book h2 { font-size: 26px; line-height: 1.2; margin: 0 0 12px 0; }
+  .book p { font-size: 14px; line-height: 1.4; margin: 0 0 8px 0; }
+  .book .author { font-size: 13px; margin-top: 18px; }
+  .sticker { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; font-weight: bold; padding: 10px; }
+  .st-orange { background: orange; width: 130px; height: 130px; top: 20px; right: 24px; border-radius: 50%; }
+  .st-pink { background: lightpink; width: 120px; height: 120px; bottom: 90px; left: 16px; }
+  .st-green { background: lightgreen; width: 140px; height: 140px; bottom: 20px; right: 30px; }
+  .st-blue { background: lightblue; width: 150px; height: 90px; border-radius: 50%; top: 240px; left: 8px; }
+  .section { padding: 40px 28px; }
+  .section h2 { font-size: 34px; margin: 0 0 8px 0; }
+  .section .sub { font-size: 17px; margin: 0 0 24px 0; }
+  .reviews { background: mistyrose; }
+  .revgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .rev { background: lightpink; padding: 20px; }
+  .rev h3 { font-size: 18px; margin: 0 0 10px 0; }
+  .rev p { font-size: 14px; line-height: 1.5; margin: 0 0 8px 0; }
+  .rev .who { font-size: 14px; font-weight: bold; }
+  .readmore { margin-top: 28px; font-size: 16px; }
+  .readmore .buy { margin: 8px 10px 0 0; }
+  .contents { background: white; }
+  .part { background: white; border: 1px solid lightgrey; padding: 22px; margin-bottom: 20px; }
+  .part h3 { font-size: 22px; margin: 0 0 4px 0; }
+  .part .partno { font-size: 14px; color: dimgrey; margin-bottom: 14px; }
+  .row { display: flex; align-items: baseline; font-size: 15px; padding: 7px 0; }
+  .row .t { flex: none; max-width: 82%; }
+  .row .dots { flex: 1; border-bottom: 2px dotted grey; margin: 0 6px; }
+  .row .pg { flex: none; }
+  .tipsticker { background: orange; border-radius: 50%; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; font-weight: bold; margin: 10px auto; padding: 12px; }
+  .closing { background: black; color: white; padding: 48px 28px; }
+  .closing h2 { font-size: 30px; margin: 0 0 16px 0; }
+  .closing p { font-size: 16px; line-height: 1.6; max-width: 720px; }
+  .closing .jump { font-size: 16px; line-height: 2; }
+  .closing .jump span { display: block; }
+  .closing .buy { background: white; color: black; border-color: white; }
+  .closing .buy:hover { background: dimgrey; color: white; }
+  .closing .books { margin-top: 24px; font-size: 16px; }
+  .closing .books span { display: block; margin-top: 6px; font-weight: bold; }
+  #overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: black; color: white; z-index: 10; padding: 60px 28px; }
+  #overlay.open { display: block; }
+  #overlay h2 { font-size: 34px; margin: 0 0 24px 0; }
+  #overlay .item { display: inline-block; background: white; color: black; border-radius: 999px; padding: 12px 22px; font-size: 17px; margin: 0 10px 12px 0; cursor: pointer; border: none; font-family: sans-serif; }
+  #overlay .close { position: absolute; top: 20px; right: 28px; background: white; color: black; border: none; border-radius: 999px; padding: 10px 18px; font-size: 15px; cursor: pointer; font-family: sans-serif; }
+  #overlay .buy { display: block; width: 100%; text-align: center; background: white; color: black; margin-top: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <button class="close" id="closeOverlay">Close</button>
+  <h2>Menu</h2>
+  <button class="item" data-target="welcome">1 — Welcome</button>
+  <button class="item" data-target="authors">2 — Authors</button>
+  <button class="item" data-target="reviews">3 — Reviews</button>
+  <button class="item" data-target="content">4 — Content</button>
+  <span class="buy">Buy on Amazon →</span>
+</div>
+
+<header>
+  <div class="logo">The Workshop<br>Morrow Objects Works Guide</div>
+  <button class="menubtn" id="openMenu">Menu</button>
+</header>
+
+<div class="hero" id="welcome">
+  <div class="hero-left">
+    <h1>Learn how to design &amp; teach educational workshops that work <span class="accent">every time.</span></h1>
+    <p>Whether workshops are your whole world or just a small part, this book will equip you with the tools to design and run a brilliant session, every time, with no stress or drama.</p>
+    <span class="buy">Buy on Amazon →</span>
+    <div class="badge"><span>4.6</span> <span class="stars">★★★★★</span></div>
+  </div>
+  <div class="hero-right">
+    <div class="bookwrap" id="bookwrap">
+      <div class="book" id="book">
+        <span class="spine">The Workshop Morrow Objects Works Guide</span>
+        <h2>How to design &amp; teach workshops that work every time.</h2>
+        <p>The Workshop Morrow Objects Works Guide</p>
+        <p class="author">Devin Hunt</p>
+      </div>
+    </div>
+    <div class="sticker st-orange">OVER<br>18,000<br>COPIES SOLD</div>
+    <div class="sticker st-pink">START<br>WITH A<br>SKELETON</div>
+    <div class="sticker st-green">SCHEDULE SPRINGS HELP YOU FLOW</div>
+    <div class="sticker st-blue">• MAKE ENGAGING WORKSHOPS •<br>WITH TEACHING FORMATS</div>
+  </div>
+</div>
+
+<div class="section" id="authors">
+  <h2>About the authors</h2>
+  <p class="sub">Hi! We're Rob &amp; Devin</p>
+  <p>We've designed everything from 20-minute teasers to 3-month intensives, in locations ranging from Co</p>
+</div>
+
+<div class="section reviews" id="reviews">
+  <h2>Reviews</h2>
+  <p class="sub">What people are saying about The Workshop Morrow Objects Works Guide</p>
+  <div class="revgrid">
+    <div class="rev"><h3>Funny, Clear, Concise — an excellent read for anyone who teaches</h3><p>Just straight to valuable information on how to facilitate highly successful workshops. It's an easy read. A lot of what you will learn in this book can be used to improve your workshops right away.</p><p class="who">Maryan ★★★★★</p></div>
+    <div class="rev"><h3>Everything you need to know to design and teach a successful workshop</h3><p>I don't consider myself a beginner, but I definitely lacked some frameworks and structure, and this is a topic with few options available. The book is great, to the point, and a handy reference guide.</p><p class="who">Nacho ★★★★★</p></div>
+    <div class="rev"><h3>Punchy and relevant</h3><p>You probably couldn't ask for any better guide to help you prepare and deliver a successful workshop. With science and education-based learning and teaching methods, Rob and Devin provide several chapters on how to present and present a valuable workshop that helps students to achieve the learning objectives you set for them.</p><p class="who">Matt ★★★★★</p></div>
+    <div class="rev"><h3>A great and easy read, helping to define an end-to-end process to build workshop delight!</h3></div>
+    <div class="rev"><h3>An absolute must-read for anyone giving presentations / workshops</h3></div>
+    <div class="rev"><h3>Wow. This book is phenomenal</h3></div>
+    <div class="rev"><h3>Well-structured, super pragmatic</h3></div>
+    <div class="rev"><h3>No fluff</h3></div>
+    <div class="rev"><h3>Amazing guide to creating workshops</h3></div>
+    <div class="rev"><h3>I highly recommend this book for anyone who teaches, runs public speaking events, and/or workshops</h3></div>
+  </div>
+  <div class="readmore">
+    <p>Read more reviews from all our readers on</p>
+    <span class="buy">Amazon →</span><span class="buy">Goodreads →</span>
+  </div>
+</div>
+
+<div class="section contents" id="content">
+  <h2>What's in the book</h2>
+  <div class="part">
+    <h3>Workshop Design Essentials</h3>
+    <div class="partno">Part 1</div>
+    <div class="row"><span class="t">Maintain goodwill with regular "a-ha" moments</span><span class="dots"></span><span class="pg">3</span></div>
+    <div class="row"><span class="t">Don't start with the slides (do start with the Skeleton)</span><span class="dots"></span><span class="pg">7</span></div>
+    <div class="row"><span class="t">Vary the Teaching Formats to improve energy, attention, and learning</span><span class="dots"></span><span class="pg">32</span></div>
+    <div class="row"><span class="t">The five essential Teaching Formats</span><span class="dots"></span><span class="pg">37</span></div>
+    <div class="row"><span class="t">Design your exercises and refine your schedule</span><span class="dots"></span><span class="pg">63</span></div>
+    <div class="row"><span class="t">Begin with the bare minimum number of slides</span><span class="dots"></span><span class="pg">69</span></div>
+    <div class="row"><span class="t">Summary of Part 1</span><span class="dots"></span><span class="pg">83</span></div>
+  </div>
+  <div class="part">
+    <h3>Facilitation Essentials</h3>
+    <div class="partno">Part 2</div>
+    <div class="row"><span class="t">How to introduce yourself without making everyone hate you</span><span class="dots"></span><span class="pg">88</span></div>
+    <div class="row"><span class="t">Don't treat your audience as bigger than it is</span><span class="dots"></span><span class="pg">93</span></div>
+    <div class="row"><span class="t">Seating and group formation</span><span class="dots"></span><span class="pg">99</span></div>
+    <div class="row"><span class="t">Getting more from your exercises</span><span class="dots"></span><span class="pg">107</span></div>
+    <div class="row"><span class="t">Answering student questions</span><span class="dots"></span><span class="pg">114</span></div>
+    <div class="row"><span class="t">How to recover the crowd after an exercise</span><span class="dots"></span><span class="pg">119</span></div>
+    <div class="row"><span class="t">Overcoming hostility, skepticism, and troublemakers</span><span class="dots"></span><span class="pg">126</span></div>
+  </div>
+  <div class="tipsticker">TIPS, CHECKLISTS, AND GUIDES</div>
+  <div class="part">
+    <h3>Conclusion and final thoughts</h3>
+    <div class="partno">Part 3</div>
+    <div class="row"><span class="t">Appendix: Advanced Teaching Formats</span><span class="dots"></span><span class="pg">182</span></div>
+    <div class="row"><span class="t">Appendix: An example of inventing, testing, and perfecting a new exercise</span><span class="dots"></span><span class="pg">203</span></div>
+  </div>
+</div>
+
+<div class="closing">
+  <h2>Hey! Thanks for stopping by and checking out the book.</h2>
+  <p>When we started doing workshops professionally, we were really quite inexperienced. However, we were passionate and had something important to teach. So, we showed up each day, made numerous mistakes, and slowly improved our practice. We developed a system that allowed us to design great workshops quickly and teach them effortlessly. And that's what we're sharing in this book. So, if you have something you want to teach, and if you've made it this far, why not give it a read?</p>
+  <p>— Rob &amp; Devin</p>
+  <div class="jump">
+    <span>Jump to</span>
+    <span>1 — Welcome</span>
+    <span>2 — Authors</span>
+    <span>3 — Reviews</span>
+    <span>4 — Content</span>
+  </div>
+  <span class="buy">Buy on Amazon</span>
+  <div class="books">
+    <p>Oh, by the way, Rob has also written a couple of other books: one about talking to customers and one</p>
+    <span>The Mom Test</span>
+    <span>Write Useful Books</span>
+  </div>
+</div>
+
+<script>
+var overlay = document.getElementById("overlay");
+document.getElementById("openMenu").addEventListener("click", function () {
+  overlay.classList.add("open");
+});
+document.getElementById("closeOverlay").addEventListener("click", function () {
+  overlay.classList.remove("open");
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { overlay.classList.remove("open"); }
+});
+var items = document.querySelectorAll("#overlay .item");
+for (var i = 0; i < items.length; i++) {
+  items[i].addEventListener("click", function () {
+    overlay.classList.remove("open");
+    var el = document.getElementById(this.getAttribute("data-target"));
+    if (el) { el.scrollIntoView(); }
+  });
+}
+setTimeout(function () {
+  document.getElementById("bookwrap").classList.add("show");
+}, 800);
+var angles = ["rotateY(-24deg)", "rotateY(0deg)", "rotateY(14deg)"];
+var ai = 0;
+setInterval(function () {
+  ai = (ai + 1) % angles.length;
+  document.getElementById("book").style.transform = angles[ai];
+}, 4000);
+</script>
+</body>
+</html>

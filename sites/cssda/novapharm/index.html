@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vespera Co Australasia · Bringing medicine closer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: navy; }
+  a { color: inherit; text-decoration: none; }
+  .small { font-size: 13px; letter-spacing: .08em; }
+  .ph { border: 1px dashed gray; background: lightgray; color: dimgray; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px 12px; font-size: 13px; }
+  .btn { display: inline-block; background: dodgerblue; color: white; padding: 14px 28px; border: 0; cursor: pointer; font-size: 15px; }
+  .btn:hover { background: navy; }
+  .btn-pale { background: lightsteelblue; color: navy; }
+  /* Recall bar */
+  .recall { background: dodgerblue; color: white; display: flex; justify-content: space-between; gap: 16px; padding: 10px 24px; font-size: 12px; letter-spacing: .08em; }
+  /* Header */
+  header { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 24px; padding: 14px 24px; background: transparent; color: white; flex-wrap: wrap; }
+  header.solid { background: navy; }
+  .logo { font-weight: bold; letter-spacing: .06em; font-size: 17px; cursor: pointer; }
+  .pill { background: white; color: navy; border-radius: 999px; display: flex; gap: 4px; padding: 6px 10px; flex-wrap: wrap; }
+  .pill a, .pill span { padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .pill a:hover { background: lightsteelblue; }
+  .pill a.active { background: lightsteelblue; }
+  .head-right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  .grid-btn { width: 44px; height: 44px; background: white; border: 0; cursor: pointer; display: grid; grid-template-columns: repeat(3, 6px); gap: 4px; align-content: center; justify-content: center; }
+  .grid-btn i { width: 6px; height: 6px; background: navy; border-radius: 50%; }
+  /* Hero */
+  .hero { position: relative; min-height: 92vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; overflow: hidden; background: lightsteelblue; }
+  .hero .ph { position: absolute; inset: 0; border: 0; font-size: 15px; }
+  .hero-fade { position: absolute; inset: 0; background: navy; opacity: 0; pointer-events: none; }
+  .hero-inner { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  h1.hero-h { color: white; font-size: 88px; line-height: 1; font-weight: 300; }
+  .tide { background: navy; color: white; padding: 120px 24px; text-align: center; }
+  .tide .line { width: 120px; height: 1px; background: white; margin: 24px auto 0; }
+  /* How Vespera Co works */
+  .how { background: navy; color: white; padding: 80px 24px; text-align: center; }
+  .ring-wrap { position: relative; width: 560px; height: 560px; max-width: 92vw; margin: 32px auto; }
+  .ring-wrap svg { width: 100%; height: 100%; display: block; }
+  .ring-wrap .arc { fill: none; stroke: white; stroke-width: 2.5px; opacity: .46; transition: opacity .5s ease, stroke-width .5s ease; }
+  .ring-wrap.on .arc { opacity: 1; stroke-width: 3.5px; }
+  .ring-wrap .dot { fill: white; fill-opacity: .5; transition: fill-opacity .5s ease; }
+  .ring-wrap.on .dot { fill-opacity: 1; }
+  .ring-label { position: absolute; font-size: 12px; letter-spacing: .1em; opacity: .38; transition: opacity .5s ease; }
+  .ring-wrap.on .ring-label { opacity: 1; }
+  .lab-top { top: -8px; left: 50%; transform: translateX(-50%); }
+  .lab-right { bottom: 90px; right: -10px; }
+  .lab-left { bottom: 90px; left: -10px; }
+  .ring-statement { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70%; font-size: 22px; line-height: 1.5; }
+  .ring-statement span { opacity: .38; transition: opacity .5s ease; }
+  .ring-wrap.on .ring-statement span { opacity: 1; }
+  /* Portfolio carousel */
+  .portfolio { background: white; color: navy; padding: 80px 24px; }
+  .eyebrow { font-size: 13px; letter-spacing: .12em; color: gray; }
+  .portfolio h2 { font-size: 56px; font-weight: 300; margin: 16px 0; }
+  .port-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .counter { font-size: 15px; }
+  .carousel { display: flex; gap: 24px; overflow-x: auto; padding: 32px 0 16px; }
+  .pcard { flex: 0 0 320px; border: 1px solid lightgray; background: white; }
+  .pcard .shot { position: relative; overflow: hidden; }
+  .pcard .shot .c-img { min-height: 220px; transition: opacity 1s; opacity: 0; }
+  .pcard.in .shot .c-img { opacity: 1; }
+  .pcard .shot .c-img:hover { transform: scale(1.04); }
+  .pcard .shot .c-img { transition: opacity 1s, transform 1.1s cubic-bezier(.16,1,.3,1); }
+  .pcard .hover-img { position: absolute; inset: 0; background: dodgerblue; color: white; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(1.04); transition: opacity .6s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1); font-size: 14px; padding: 16px; text-align: center; }
+  .pcard:hover .hover-img { opacity: 1; transform: scale(1); }
+  .pcard .body { padding: 16px; }
+  .pcard h3 { font-size: 20px; margin-bottom: 6px; }
+  .pcard p { font-size: 14px; color: dimgray; line-height: 1.5; }
+  .box-orange { background: orange; color: white; }
+  .box-teal { background: teal; color: white; }
+  /* Numbers */
+  .numbers { background: white; color: navy; padding: 80px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .numbers .ph { min-height: 420px; }
+  .numbers h2 { font-size: 15px; letter-spacing: .12em; margin-bottom: 32px; }
+  .stat { font-size: 56px; font-weight: bold; line-height: 1.05; }
+  .stat span { display: block; font-size: 15px; font-weight: normal; letter-spacing: .08em; margin: 6px 0 28px; }
+  /* Prescription table */
+  .rx { background: lightsteelblue; color: navy; padding: 80px 24px; }
+  .rx h2 { font-size: 56px; font-weight: 300; margin: 16px 0 32px; }
+  .rx table { width: 100%; border-collapse: collapse; background: white; opacity: 0; transition: opacity 1s; }
+  .rx table.in { opacity: 1; }
+  .rx th, .rx td { text-align: left; padding: 16px; border-bottom: 1px solid lightgray; font-size: 14px; vertical-align: top; }
+  .rx th { font-size: 12px; letter-spacing: .1em; color: gray; }
+  /* Dosage forms */
+  .dosage { background: white; color: navy; padding: 80px 24px; }
+  .dosage h2 { font-size: 56px; font-weight: 300; margin-bottom: 32px; }
+  .dosage-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; align-items: center; }
+  .forms-list { list-style: none; }
+  .forms-list li { padding: 14px 0; border-bottom: 1px solid lightgray; cursor: pointer; font-size: 17px; color: gray; transition: color .5s ease; opacity: 0; }
+  .forms-list li.in { opacity: 1; }
+  .forms-list li.on { color: navy; font-weight: bold; }
+  .dial { position: relative; width: 340px; height: 340px; max-width: 90vw; margin: 0 auto; }
+  .dial svg { width: 100%; height: 100%; display: block; }
+  .dial .ring-line { stroke: lightsteelblue; stroke-width: 2; transition: stroke .35s ease; }
+  .dial .ring-line.on { stroke: navy; }
+  .dial-obj { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 200px; min-height: 140px; background: white; border: 1px dashed gray; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 13px; color: dimgray; }
+  .dosage-side p { font-size: 15px; line-height: 1.6; margin-bottom: 16px; }
+  /* Partners / support */
+  .partners { background: white; color: navy; padding: 60px 24px; }
+  .partners h2 { font-size: 15px; letter-spacing: .12em; margin-bottom: 24px; }
+  .partner-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .partner-row .ph { flex: 1 1 160px; min-height: 90px; }
+  .support { background: white; color: navy; padding: 40px 24px 80px; }
+  .support h2 { font-size: 15px; letter-spacing: .12em; margin-bottom: 24px; }
+  .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .support-card { padding: 32px; }
+  .support-card.pale { background: lightsteelblue; }
+  .support-card.dark { background: navy; color: white; }
+  .support-card h3 { font-size: 28px; margin-bottom: 16px; }
+  .support-card a { display: block; margin-top: 10px; border-bottom: 1px solid currentColor; padding-bottom: 2px; width: fit-content; }
+  /* News */
+  .news { background: white; color: navy; padding: 80px 24px; }
+  .news h2 { font-size: 56px; font-weight: 300; margin-bottom: 32px; }
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .news-card { border: 1px solid lightgray; padding: 20px; }
+  .news-card .meta { font-size: 13px; letter-spacing: .08em; color: gray; margin-bottom: 12px; }
+  .news-card h3 { font-size: 20px; line-height: 1.4; }
+  /* FAQ */
+  .faq { background: white; color: navy; padding: 80px 24px; display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
+  .faq h2 { font-size: 88px; }
+  .faq .bigq { font-size: 120px; color: dodgerblue; line-height: .8; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tabs span { padding: 8px 16px; border: 1px solid navy; cursor: pointer; font-size: 13px; letter-spacing: .08em; }
+  .tabs span.on { background: lightsteelblue; }
+  .qrow { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid lightgray; font-size: 17px; }
+  /* Contact + footer */
+  .contact { background: white; color: navy; padding: 80px 24px; }
+  .contact .ph { min-height: 300px; margin-bottom: 32px; }
+  .contact h2 { font-size: 48px; font-weight: 300; margin-bottom: 16px; }
+  .contact p { font-size: 16px; line-height: 1.6; margin-bottom: 24px; max-width: 640px; }
+  footer { background: navy; color: white; padding: 60px 24px 32px; }
+  .foot-grid { display: flex; gap: 48px; flex-wrap: wrap; font-size: 14px; line-height: 2; }
+  .foot-grid h3 { font-size: 13px; letter-spacing: .12em; margin-bottom: 8px; }
+  footer .para { max-width: 640px; line-height: 1.6; margin: 32px 0; }
+  .foot-bottom { display: flex; gap: 24px; flex-wrap: wrap; font-size: 12px; letter-spacing: .08em; border-top: 1px solid white; padding-top: 24px; }
+  /* About view */
+  .about-hero { position: relative; min-height: 70vh; }
+  .about-hero .ph { position: absolute; inset: 0; border: 0; }
+  .about-hero h1 { position: relative; z-index: 2; color: white; font-size: 72px; font-weight: 300; text-align: center; padding-top: 32vh; line-height: 1.1; }
+  .about-body { background: white; color: navy; padding: 80px 24px; max-width: 900px; margin: 0 auto; }
+  .about-body h2 { font-size: 15px; letter-spacing: .12em; margin: 48px 0 16px; }
+  .about-body h3 { font-size: 32px; font-weight: 300; margin: 40px 0 16px; }
+  .about-body p { font-size: 17px; line-height: 1.7; }
+  .milestones { list-style: none; margin-top: 16px; }
+  .milestones li { padding: 14px 0; border-bottom: 1px solid lightgray; font-size: 17px; }
+  .backlink { font-size: 13px; cursor: pointer; border-bottom: 1px solid navy; padding-bottom: 2px; }
+  @media (max-width: 720px) {
+    h1.hero-h, .about-hero h1 { font-size: 44px; }
+    .portfolio h2, .rx h2, .dosage h2, .news h2 { font-size: 36px; }
+    .numbers, .dosage-grid, .support-grid, .news-grid, .faq { grid-template-columns: 1fr; }
+    .ring-wrap { width: 340px; height: 340px; }
+    .stat { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<main id="view-home">
+  <div class="recall">
+    <span>● PRODUCT RECALL</span>
+    <span>MEDIX &amp; COLES Cold &amp; Flu Day &amp; Night</span>
+    <span>READ NOTICE</span>
+  </div>
+
+  <header id="siteHeader">
+    <span class="logo" id="logoHome">Vespera Co</span>
+    <nav class="pill" aria-label="Main">
+      <a href="#" id="navPortfolio">Portfolio</a>
+      <a href="#" id="navAbout">About</a>
+      <span>Patients</span>
+      <span>Partners</span>
+      <span>Career</span>
+      <span>News</span>
+    </nav>
+    <div class="head-right">
+      <button class="btn">Contact Us</button>
+      <button class="grid-btn" aria-label="Menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>
+    </div>
+  </header>
+
+  <section class="hero" id="heroSec">
+    <div class="ph">[Gambar] Foto hero — wajah wanita profil dalam bayangan, tangan memegang kapsul biru tembus cahaya</div>
+    <div class="hero-fade" id="heroFade"></div>
+    <div class="hero-inner">
+      <h1 class="hero-h">Bringing<br>Medicine Closer</h1>
+      <a class="btn" href="#" id="learnBtn">Learn About Us →</a>
+    </div>
+  </section>
+
+  <section class="tide">
+    <p class="small">BRINGING MEDICINE CLOSER</p>
+    <div class="line"></div>
+  </section>
+
+  <section class="how">
+    <p class="small">HOW Vespera Co WORKS</p>
+    <div class="ring-wrap" id="ringWrap">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="200" cy="200" r="180" fill="none" stroke="white" stroke-width="1" opacity="0.46"></circle>
+        <circle class="arc" cx="200" cy="200" r="180" stroke-dasharray="300 831" stroke-dashoffset="0"></circle>
+        <circle class="arc" cx="200" cy="200" r="180" stroke-dasharray="300 831" stroke-dashoffset="-377"></circle>
+        <circle class="arc" cx="200" cy="200" r="180" stroke-dasharray="300 831" stroke-dashoffset="-754"></circle>
+        <circle class="dot" cx="200" cy="20" r="5"></circle>
+        <circle class="dot" cx="356" cy="290" r="5"></circle>
+        <circle class="dot" cx="44" cy="290" r="5"></circle>
+      </svg>
+      <span class="ring-label lab-top">01 RESEARCH &amp; DEVELOPMENT</span>
+      <span class="ring-label lab-right">02 MANUFACTURING</span>
+      <span class="ring-label lab-left">03 COMMERCIALISATION</span>
+      <p class="ring-statement"><span>We connect research, manufacturing and commercialisation to bring quality medicines within reach.</span></p>
+    </div>
+  </section>
+
+  <section class="portfolio" id="sec-portfolio">
+    <p class="eyebrow">PORTFOLIO · CONSUMER HEALTHCARE</p>
+    <div class="port-head">
+      <h2>Quality medicines. Greater access.</h2>
+      <span class="counter">01 / 12</span>
+      <a class="btn btn-pale" href="#">Explore Portfolio →</a>
+    </div>
+    <div class="carousel" id="track">
+      <article class="pcard">
+        <div class="shot">
+          <div class="c-img ph box-orange">[Gambar] Foto produk — kotak oranye Ibuprofen</div>
+          <div class="hover-img">Ibuprofen — Rapid pain relief</div>
+        </div>
+        <div class="body"><h3>Ibuprofen</h3><p>Rapid pain relief</p><p>200 mg</p></div>
+      </article>
+      <article class="pcard">
+        <div class="shot">
+          <div class="c-img ph box-orange">[Gambar] Foto produk — kotak oranye Ibuprofen</div>
+          <div class="hover-img">Ibuprofen — Mini liquid capsules</div>
+        </div>
+        <div class="body"><h3>Ibuprofen</h3><p>Mini liquid capsules</p><p>200 mg</p></div>
+      </article>
+      <article class="pcard">
+        <div class="shot">
+          <div class="c-img ph box-teal">[Gambar] Foto produk — kotak teal Maxofen</div>
+          <div class="hover-img">Maxofen — Double action pain relief</div>
+        </div>
+        <div class="body"><h3>Maxofen</h3><p>Double action pain relief</p><p>Paracetamol 500mg</p><p>Ibuprofen 200mg</p></div>
+      </article>
+      <article class="pcard">
+        <div class="shot">
+          <div class="c-img ph">[Gambar] Foto produk — Osteo-Caps</div>
+          <div class="hover-img">Osteo-Caps — Bi-layer tablets</div>
+        </div>
+        <div class="body"><h3>Osteo-Caps</h3><p>Bi-layer tablets</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="numbers">
+    <div class="ph">[Gambar] Foto — ilmuwan berjas putih di mikroskop</div>
+    <div>
+      <h2>Vespera Co IN NUMBERS</h2>
+      <p class="stat">80+<span>ACTIVE GROCERY SKUS</span></p>
+      <p class="stat">600M+<span>TABLETS PRODUCED A YEAR</span></p>
+      <p class="stat">150M+<span>CAPSULES PRODUCED A YEAR</span></p>
+      <p class="stat">35M+<span>SOFTGELS PRODUCED A YEAR</span></p>
+      <p class="stat">5,500+<span>PHARMACIES RANGED</span></p>
+      <p class="stat">180+<span>HOSPITALS SUPPLIED</span></p>
+    </div>
+  </section>
+
+  <section class="rx">
+    <p class="eyebrow">PORTFOLIO · PRESCRIPTION MEDICINES</p>
+    <h2>Specialty care.<br>Closer to home.</h2>
+    <table id="rxTable">
+      <thead><tr><th>PRODUCT</th><th>ACTIVE INGREDIENT</th><th>STRENGTH</th><th>FORM</th></tr></thead>
+      <tbody>
+        <tr><td>Thirazol</td><td>CARBIMAZOLE</td><td>5 mg</td><td>UNCOATED TABLET +</td></tr>
+        <tr><td>Novadac Once Daily Gel</td><td>CLINDAMYCIN PHOSPHATE / BENZOYL PEROXIDE</td><td>1% w/v / 5% w/v</td><td>GEL +</td></tr>
+        <tr><td>Dostamine</td><td>CABERGOLINE</td><td>0.5 mg</td><td>TABLET +</td></tr>
+        <tr><td>Restin</td><td>MELATONIN</td><td>2 mg</td><td>MODIFIED RELEASE TABLET +</td></tr>
+        <tr><td>Metvant</td><td>METHYLPREDNISOLONE ACEPONATE</td><td>1mg/g</td><td>OINTMENT +</td></tr>
+        <tr><td>Zyron</td><td>ABIRATERONE ACETATE</td><td>250 mg / 500 mg</td><td>TABLET +</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dosage" id="sec-dosage">
+    <h2>DOSAGE FORMS</h2>
+    <div class="dosage-grid">
+      <ul class="forms-list" id="formsList">
+        <li data-form="001" class="on">001 Tablets</li>
+        <li data-form="002">002 Hard Capsules</li>
+        <li data-form="003">003 Soft Gel Capsules</li>
+        <li data-form="004">004 Creams and Ointment</li>
+        <li data-form="005">005 Liquids</li>
+        <li data-form="more">+ More</li>
+      </ul>
+      <div class="dial" id="dialBox">
+        <svg viewBox="0 0 340 340" aria-hidden="true">
+          <circle cx="170" cy="170" r="150" fill="none" stroke="gray" stroke-width="1" stroke-dasharray="4 6"></circle>
+          <g id="ringLines"></g>
+        </svg>
+        <div class="dial-obj" id="dialObj">[Gambar] Objek — tablet putih berskor</div>
+      </div>
+      <div class="dosage-side">
+        <p class="counter" id="dosageCount">01 / 05</p>
+        <p id="dosageText">Compressed, scored and coated for stable dosing.</p>
+        <p class="small" id="dosageTags">IBUPROFEN 400 MG · PARACETAMOL RAPID · RESTIN MR</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="partners">
+    <h2>PARTNERS</h2>
+    <div class="partner-row">
+      <div class="ph">Logo partner</div>
+      <div class="ph">Logo partner</div>
+      <div class="ph">Logo partner</div>
+      <div class="ph">Logo partner</div>
+    </div>
+  </section>
+
+  <section class="support">
+    <h2>INFORMATION &amp; SUPPORT</h2>
+    <div class="support-grid">
+      <div class="support-card pale">
+        <h3>For Patients</h3>
+        <a href="#">Medicine Information</a>
+      </div>
+      <div class="support-card dark">
+        <h3>For Healthcare Professionals</h3>
+        <a href="#">Prescription Catalogue</a>
+        <a href="#">Medical Information</a>
+        <a href="#">Trade Orders</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="news">
+    <p class="eyebrow">LATEST NEWS</p>
+    <h2>Stay up to date with Vespera Co</h2>
+    <div class="news-grid">
+      <article class="news-card">
+        <p class="meta">22.10.2026 · PRESS RELEASE</p>
+        <h3>To Go Beyond: Vespera Co Unveils New Brand</h3>
+      </article>
+      <article class="news-card">
+        <p class="meta">14.10.2026 · REGULATORY</p>
+        <h3>How Generic Medicines Make Treatment More Accessible</h3>
+      </article>
+      <article class="news-card">
+        <p class="meta">15.05.2024 · PARTNERSHIPS</p>
+        <h3>Vespera Co and Renata Partner to Expand Access in Australia</h3>
+      </article>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div>
+      <h2>FAQs</h2>
+      <p class="bigq">Q</p>
+      <p>Can't find what you're looking for? Our team is here to help.</p>
+    </div>
+    <div>
+      <div class="tabs"><span class="on">ABOUT</span><span>PRODUCTS</span><span>PARTNERSHIPS</span><span>INDUSTRY</span></div>
+      <div class="qrow"><span>What does Vespera Co do?</span><span>+</span></div>
+      <div class="qrow"><span>Where are Vespera Co products available?</span><span>+</span></div>
+      <div class="qrow"><span>Does Vespera Co manufacture its own products?</span><span>+</span></div>
+      <div class="qrow"><span>Who does Vespera Co partner with?</span><span>+</span></div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="ph">[Gambar] Foto — ilmuwan berjas lab membaca catatan</div>
+    <h2>Together, We Bring Medicine Closer</h2>
+    <p>Connect with Vespera Co to explore opportunities across research and development, manufacturing and commercialisation.</p>
+    <button class="btn">Work with Us</button>
+  </section>
+
+  <footer>
+    <span class="logo">Vespera Co</span>
+    <div class="foot-grid">
+      <div>
+        <h3>EXPLORE</h3>
+        <p>Portfolio<br>About<br>Patients<br>Partners<br>Career<br>News</p>
+      </div>
+      <div>
+        <h3>LEGAL</h3>
+        <p>Privacy Policy<br>Terms of Use<br>Modern Slavery Statement<br>Whistleblower Policy</p>
+      </div>
+      <div>
+        <h3>CONTACT</h3>
+        <p>LinkedIn — novapharmaceuticals</p>
+      </div>
+    </div>
+    <p class="para">Bringing medicine closer takes connected expertise — from research and development to manufacturing and commercialisation — supported by the people who make it possible.</p>
+    <p class="para">FIND US<br>Suite 305, 10 Norbrik Drive<br>Bella Vista, NSW Australia, 2153</p>
+    <div class="foot-bottom">
+      <span>© 2026 Vespera Co AUSTRALASIA.</span>
+      <span>ALL RIGHTS RESERVED.</span>
+      <span>MANAGE COOKIES</span>
+      <span>WEBSITE BY ARTEMII LEBEDEV</span>
+    </div>
+  </footer>
+</main>
+
+<main id="view-about" hidden>
+  <header id="siteHeaderAbout" class="solid">
+    <span class="logo" id="logoHomeAbout">Vespera Co</span>
+    <nav class="pill" aria-label="Main">
+      <span>Portfolio</span>
+      <a href="#" class="active">About</a>
+      <span>Patients</span>
+      <span>Partners</span>
+      <span>Career</span>
+      <span>News</span>
+    </nav>
+    <div class="head-right">
+      <button class="btn">Contact Us</button>
+      <button class="grid-btn" aria-label="Menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>
+    </div>
+  </header>
+  <section class="about-hero">
+    <div class="ph">[Gambar] Foto — gelembung cairan biru tembus cahaya</div>
+    <h1>Where expertise<br>becomes medicine</h1>
+  </section>
+  <section class="about-body">
+    <span class="backlink" id="backHomeAbout">← Back to homepage</span>
+    <h2>WHO WE ARE</h2>
+    <p>Vespera Co brings together research and development, manufacturing and commercialisation. We work with partners across these stages to turn pharmaceutical possibilities into medicines people can access.</p>
+    <h3>How we work</h3>
+    <h3>Our story — Over twenty years of quality medicine</h3>
+    <ul class="milestones">
+      <li>Founded in Sydney</li>
+      <li>First TGA-Registered Product</li>
+      <li>Entry into Major Grocery</li>
+      <li>MediChoice and Medix Launched</li>
+      <li>First Major Retail Partnership</li>
+      <li>Expanded Footprint at Bella Vista</li>
+      <li>First Major Airline Partnership</li>
+      <li>A Year of Firsts</li>
+      <li>First Out-Licensing Agreement</li>
+      <li>Entry into Prescription Medicines</li>
+      <li>New Channels, New Growth</li>
+      <li>Advancing Specialty Capability</li>
+      <li>A New Chapter</li>
+    </ul>
+    <h3>A word from our CEO</h3>
+    <h3>What guides us</h3>
+    <h3>Our people — Meet the people behind Vespera Co</h3>
+    <h3>FAQs</h3>
+    <h3>Find us in Bella Vista</h3>
+    <p>Suite 305, 10 Norbrik Drive<br>Bella Vista, NSW Australia, 2153</p>
+    <p><a href="#" style="border-bottom:1px solid navy;padding-bottom:2px">Get directions</a></p>
+    <h3>Together, We Bring Medicine Closer</h3>
+    <p><button class="btn">Work with Us</button></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var about = document.getElementById('view-about');
+  function showAbout(e) { if (e) e.preventDefault(); home.hidden = true; about.hidden = false; window.scrollTo(0, 0); }
+  function showHome(e) { if (e) e.preventDefault(); about.hidden = true; home.hidden = false; window.scrollTo(0, 0); }
+  document.getElementById('navAbout').addEventListener('click', showAbout);
+  document.getElementById('learnBtn').addEventListener('click', showAbout);
+  document.getElementById('backHomeAbout').addEventListener('click', showHome);
+  document.getElementById('logoHome').addEventListener('click', showHome);
+  document.getElementById('logoHomeAbout').addEventListener('click', showHome);
+  document.getElementById('navPortfolio').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('sec-portfolio').scrollIntoView();
+  });
+  // Header gains solid navy background after scrolling past hero top
+  var header = document.getElementById('siteHeader');
+  var hero = document.getElementById('heroSec');
+  var fade = document.getElementById('heroFade');
+  function onScroll() {
+    var y = window.scrollY;
+    if (y > 10) { header.classList.add('solid'); } else { header.classList.remove('solid'); }
+    var h = hero.offsetHeight;
+    var p = Math.min(1, Math.max(0, y / (h * 0.9)));
+    fade.style.opacity = p.toFixed(3);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // Reveal on scroll
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); entry.target.classList.add('on'); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.pcard, #rxTable, .ring-wrap').forEach(function (el) { observer.observe(el); });
+  // Dosage dial: radial ring lines (stroke .35s ease; entrance .6s stagger .006)
+  var NS = 'http://www.w3.org/2000/svg';
+  var linesG = document.getElementById('ringLines');
+  var lines = [];
+  for (var i = 0; i < 24; i++) {
+    var a = (i / 24) * Math.PI * 2;
+    var x1 = 170 + Math.cos(a) * 128, y1 = 170 + Math.sin(a) * 128;
+    var x2 = 170 + Math.cos(a) * 150, y2 = 170 + Math.sin(a) * 150;
+    var ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', x1.toFixed(1)); ln.setAttribute('y1', y1.toFixed(1));
+    ln.setAttribute('x2', x2.toFixed(1)); ln.setAttribute('y2', y2.toFixed(1));
+    ln.setAttribute('class', 'ring-line');
+    ln.style.transitionDuration = '.6s';
+    ln.style.transitionDelay = (i * 6) + 'ms';
+    linesG.appendChild(ln);
+    lines.push(ln);
+  }
+  var forms = {
+    '001': { obj: '[Gambar] Objek — tablet putih berskor', count: '01 / 05', text: 'Compressed, scored and coated for stable dosing.', tags: true },
+    '002': { obj: '[Gambar] Objek — 002 Hard Capsules', count: '02 / 05', text: '', tags: false },
+    '003': { obj: '[Gambar] Objek — 003 Soft Gel Capsules', count: '03 / 05', text: '', tags: false },
+    '004': { obj: '[Gambar] Objek — bentuk gel tembus cahaya', count: '04 / 05', text: '', tags: false },
+    '005': { obj: '[Gambar] Objek — tetes air jernih besar', count: '05 / 05', text: '', tags: false },
+    'more': { obj: '[Gambar] Objek — bentuk dosage lainnya', count: '01 / 05', text: '', tags: false }
+  };
+  var listItems = document.querySelectorAll('#formsList li');
+  // List entrance: 1.1s stagger .06 ease expo.out (cubic-bezier approximation)
+  listItems.forEach(function (li, idx) {
+    li.style.transitionDuration = '1.1s';
+    li.style.transitionDelay = (idx * 60) + 'ms';
+    li.style.transitionTimingFunction = 'cubic-bezier(.19,1,.22,1)';
+    li.classList.add('in');
+    li.addEventListener('click', function () {
+      listItems.forEach(function (x) { x.classList.remove('on'); });
+      li.classList.add('on');
+      var f = forms[li.getAttribute('data-form')];
+      document.getElementById('dialObj').textContent = f.obj;
+      document.getElementById('dosageCount').textContent = f.count;
+      document.getElementById('dosageText').textContent = f.text;
+      document.getElementById('dosageTags').style.display = f.tags ? 'block' : 'none';
+      lines.forEach(function (ln, j) {
+        if (j % 6 === (parseInt(li.getAttribute('data-form'), 10) || 0) % 6) { ln.classList.add('on'); }
+        else { ln.classList.remove('on'); }
+      });
+    });
+  });
+  lines.forEach(function (ln, j) { if (j % 6 === 1) { ln.classList.add('on'); } });
+})();
+</script>
+</body>
+</html>

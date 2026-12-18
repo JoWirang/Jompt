@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia Lab Digital — Designer, Storyteller</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: antiquewhite; }
+  a, button { color: inherit; font-family: sans-serif; }
+  .view { display: none; }
+  .view.active { display: block; }
+  nav { display: flex; gap: 14px; padding: 22px 32px; flex-wrap: wrap; }
+  nav button { background: none; border: 1px solid antiquewhite; border-radius: 999px; padding: 9px 20px; font-size: 14px; letter-spacing: 2px; cursor: pointer; }
+  nav button:hover { background: antiquewhite; color: black; }
+  .hero { padding: 60px 32px 40px; max-width: 1000px; }
+  .hero h1 { font-family: serif; font-weight: 300; font-size: 64px; line-height: 1.1; margin-bottom: 30px; }
+  .hero .current { font-size: 20px; letter-spacing: 2px; margin-bottom: 40px; }
+  .hero .lists { display: flex; gap: 80px; flex-wrap: wrap; }
+  .hero .lists h3 { font-size: 13px; letter-spacing: 3px; color: gray; margin-bottom: 12px; }
+  .hero .lists p { font-size: 20px; line-height: 1.7; }
+  .strip { overflow: hidden; white-space: nowrap; padding: 14px 0; font-size: 26px; letter-spacing: 1px; border-top: 1px solid dimgray; border-bottom: 1px solid dimgray; }
+  .strip.diag { transform: rotate(-4deg); background: thistle; color: black; }
+  .strip .mover { display: inline-block; animation: marquee 80s linear infinite; }
+  @keyframes marquee { 0% { transform: translateX(-500px); } 50% { transform: translateX(500px); } 100% { transform: translateX(-500px); } }
+  section { padding: 60px 32px; }
+  section h2 { font-family: serif; font-weight: 300; font-size: 46px; line-height: 1.15; margin-bottom: 18px; }
+  section p { font-size: 17px; line-height: 1.65; color: lightgray; max-width: 640px; margin-bottom: 14px; }
+  .pill { display: inline-block; border: 1px solid antiquewhite; border-radius: 999px; padding: 6px 14px; font-size: 13px; letter-spacing: 2px; margin: 0 8px 10px 0; }
+  .pill.coral { background: salmon; color: black; border-color: salmon; }
+  .pill.mint { background: palegreen; color: black; border-color: palegreen; }
+  .pill.lilac { background: thistle; color: black; border-color: thistle; }
+  .case { margin-bottom: 70px; }
+  .case .ph { min-height: 340px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 15px; margin: 20px 0; }
+  .ph.blue { background: royalblue; color: white; }
+  .ph.orange { background: orange; color: black; }
+  .ph.yellow { background: gold; color: black; }
+  .ph.dark { background: dimgray; color: white; }
+  .ph.black { background: black; color: gray; border: 1px solid dimgray; }
+  .case h3 { font-family: serif; font-weight: 300; font-size: 40px; margin-bottom: 10px; }
+  .case .tags { margin: 14px 0; }
+  .case button.link { background: none; border: 1px solid antiquewhite; border-radius: 999px; padding: 9px 20px; font-size: 14px; letter-spacing: 2px; cursor: pointer; }
+  .phone { background: white; color: black; border-radius: 24px; padding: 22px; max-width: 320px; font-size: 15px; line-height: 1.6; margin: 20px 0; }
+  .phone b { display: block; font-size: 26px; }
+  .lib-row { min-height: 100vh; padding: 30px 32px; border-top: 1px solid dimgray; }
+  .lib-row .cols { display: flex; gap: 40px; font-size: 18px; }
+  .lib-row .cols span:first-child { color: gray; width: 60px; }
+  .lib-row h3 { font-family: serif; font-weight: 300; font-size: 40px; margin-top: 16px; }
+  .sandbox { position: relative; overflow: hidden; }
+  .sandbox .overlap { position: relative; z-index: 2; margin-top: -46px; }
+  .exp { display: flex; gap: 24px; margin: 30px 0; align-items: flex-start; flex-wrap: wrap; }
+  .exp .media { width: 320px; height: 220px; background: dimgray; color: lightgray; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; flex-shrink: 0; }
+  .exp .media.tall { height: 420px; background: black; border: 1px solid dimgray; color: gray; }
+  .exp h3 { font-family: serif; font-weight: 300; font-size: 30px; margin-bottom: 8px; }
+  .note { font-size: 14px; letter-spacing: 2px; color: gray; margin-bottom: 10px; }
+  .big { font-family: serif; font-weight: 300; font-size: 52px; line-height: 1.1; margin: 30px 0; }
+  .bonus { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+  .bonus .bcard { border: 1px solid dimgray; padding: 28px; min-height: 220px; position: relative; }
+  .bonus h3 { font-family: serif; font-weight: 300; font-size: 32px; }
+  .bonus .vert { position: absolute; right: 14px; top: 14px; font-size: 12px; letter-spacing: 2px; color: gray; }
+  footer { padding: 60px 32px 50px; border-top: 1px solid dimgray; }
+  footer h2 { font-family: serif; font-weight: 300; font-size: 44px; margin-bottom: 24px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 12px; }
+  footer .links a { border: 1px solid antiquewhite; border-radius: 999px; padding: 9px 20px; font-size: 14px; letter-spacing: 2px; text-decoration: none; }
+  .casepage { padding: 60px 32px; max-width: 900px; }
+  .casepage h1 { font-family: serif; font-weight: 300; font-size: 56px; margin-bottom: 30px; }
+  .casepage h2 { font-family: serif; font-weight: 300; font-size: 34px; margin: 40px 0 12px; }
+  .casepage p { font-size: 17px; line-height: 1.65; color: lightgray; }
+  .casepage .back { background: none; border: 1px solid antiquewhite; border-radius: 999px; padding: 9px 20px; font-size: 14px; letter-spacing: 2px; cursor: pointer; margin-bottom: 30px; }
+</style>
+</head>
+<body>
+<div id="home" class="view active">
+  <nav>
+    <button>HOME</button>
+    <button>WORK</button>
+    <button>LIBRARY</button>
+    <button>EXPERIMENTS</button>
+    <button>CONTACT</button>
+  </nav>
+
+  <div class="hero">
+    <h1>Aurelia Lab Digital is a designer, storyteller and lover of airplane window seats.</h1>
+    <p class="current">HE IS CURRENTLY BUILDING PRODUCT AT AIRBNB.</p>
+    <div class="lists">
+      <div><h3>PAST AGENCIES</h3><p>Ueno<br>AKQA<br>fuseproject<br>Prolific Interactive<br>Butler, Shine, Stern<br>&amp; Partners</p></div>
+      <div><h3>CLIENT LIST</h3><p>Spotify<br>Twitter<br>Apple<br>Samsung<br>Lululemon<br>Crossfit</p></div>
+    </div>
+  </div>
+
+  <div class="strip">ENOUGH TALK SHOW ME THE WORK &nbsp; ENOUGH TALK SHOW ME THE WORK &nbsp; ENOUGH TALK SHOW ME THE WORK</div>
+
+  <section>
+    <h2>Featured &ndash; Featured &ndash; Featured</h2>
+
+    <div class="case">
+      <span class="pill">CASE STUDY</span>
+      <h3>Twitter<br>Developer Platform</h3>
+      <p>Define and develop the Developer Platform rebrand through multiple mediums across Twitter.</p>
+      <div class="tags"><span class="pill coral">CREATIVE DIRECTION</span><span class="pill mint">BRANDING</span></div>
+      <button class="link" onclick="showView('twitter')">CASE STUDY &#8599;</button>
+      <div class="ph blue">[GAMBAR — Twitter Developer Platform]</div>
+    </div>
+
+    <div class="case">
+      <span class="pill">CASE STUDY</span>
+      <h3>Twitter<br>Tweet Tiles</h3>
+      <p>Opening up the Twitter feed to our developer community, empowering them to build and enhance the public conversation.</p>
+      <div class="tags"><span class="pill">STRATEGY</span><span class="pill">PRODUCT DESIGN</span></div>
+      <button class="link">CASE STUDY &#8599;</button>
+      <div class="ph dark">[GAMBAR — Twitter Tweet Tiles]</div>
+    </div>
+
+    <div class="case">
+      <span class="pill">CASE STUDY</span>
+      <h3>Amp<br>Fitness</h3>
+      <p>The future of fitness designed for your living room</p>
+      <div class="tags"><span class="pill">HEAD OF DESIGN</span><span class="pill">UI/UX/STRATEGY</span></div>
+      <button class="link">WEBSITE &#8599;</button>
+      <div class="phone"><b>Mobility Over Bulk</b>35<br>LBS</div>
+    </div>
+
+    <div class="case">
+      <span class="pill">CASE STUDY</span>
+      <h3>Spotify<br>Backstage</h3>
+      <p>Expanding beyond the core of the Spotify business and enabling product development companies to access everything they need through a single UI.</p>
+      <div class="tags"><span class="pill lilac">MOTION DESIGN</span><span class="pill">PRODUCT DESIGN</span></div>
+      <button class="link">CASE STUDY &#8599;</button>
+      <div class="ph yellow">[GAMBAR — Spotify Backstage]</div>
+    </div>
+
+    <div class="case">
+      <span class="pill">CASE STUDY</span>
+      <h3>Forme Life<br>Mirror</h3>
+      <p>The first of its kind fitness machine combines an elegant resistance trainer with a full length, touch screen, mirror.</p>
+      <div class="tags"><span class="pill">ART DIRECTION</span><span class="pill">PRODUCT DESIGN</span></div>
+      <button class="link">CASE STUDY &#8599;</button>
+      <div class="phone"><b>Sunrise Flow</b>YOUR WEDNESDAY MORNING WORKOUT<br>4-WEEK STREAK<br>1 day left<br><br>UP NEXT<br>TONIGHT<br>Arm Burner<br>TONIGHT<br>Arm Burner<br><br>DETAILS<br>TYPE — Yoga<br>TIME — 15 min<br>LEVEL — Advanced<br>EQUIPMENT — Matt, Bench, Arms, Barre<br><br>SEE MORE</div>
+    </div>
+
+    <div class="case">
+      <p class="note">DESIGN DEEP DIVE</p>
+      <h3>Forme Life<br>Workout Builder</h3>
+      <p>We built a web based platform that would automatically sync with the Forme Life Workout Mirror. Athletes and trainers could adjust subscription settings, create custom workouts and manage their workout library on any computer with an internet connection.</p>
+      <div class="tags"><span class="pill">ART DIRECTION</span><span class="pill">PRODUCT DESIGN</span></div>
+      <button class="link">CASE STUDY &#8599;</button>
+      <div class="ph black">[MEDIA — Forme Life Workout Builder (area hitam besar kosong)]</div>
+    </div>
+  </section>
+
+  <div class="strip">TOO MUCH SCROLLING. SHOW ME MORE BUT LESS. &nbsp; TOO MUCH SCROLLING. SHOW ME MORE BUT LESS.</div>
+
+  <section style="padding-left:0;padding-right:0;">
+    <div style="padding:0 32px;"><h2>Project Library &ndash; Project Library</h2></div>
+    <div class="lib-row">
+      <div class="cols"><span>INDEX</span><span>PROJECT</span><span>CATEGORY</span></div>
+    </div>
+    <div class="lib-row">
+      <div class="cols"><span>02</span><span>Lululemon</span><span>Web</span></div>
+      <h3>ANIMATION</h3>
+    </div>
+    <div class="lib-row">
+      <div class="cols"><span>09</span><span>Thoughts &amp; Articles</span><span>Medium</span></div>
+    </div>
+  </section>
+
+  <section class="sandbox">
+    <div class="strip diag"><span class="mover">OKAY, BUT WHAT ELSE YOU GOT? &nbsp; OKAY, BUT WHAT ELSE YOU GOT? &nbsp; OKAY, BUT WHAT ELSE YOU GOT? &nbsp; OKAY, BUT WHAT ELSE YOU GOT? &nbsp; OKAY, BUT WHAT ELSE YOU GOT? &nbsp; OKAY, BUT WHAT ELSE YOU GOT? &nbsp; OKAY, BUT WHAT ELSE YOU GOT?</span></div>
+    <h2 class="overlap">Sandbox &amp; Experiments</h2>
+    <p class="note">EDITOR'S NOTE</p>
+    <p>Phil's interest in light, reflections and textures led him to learn how to create 3D scenes. He is constantly inspired by The 3D artist community and their visual wizardry.</p>
+
+    <div class="exp"><div class="media">[MEDIA 01 — kotak abu-abu gelap kosong]</div><div><h3>01 &bull; Experiments with light and reflections</h3><span class="pill">C4D</span></div></div>
+    <div class="exp"><div class="media">[MEDIA 02 — kotak abu-abu gelap kosong]</div><div><h3>02 &bull; Glass and light material study.</h3><span class="pill">C4D</span></div></div>
+    <div class="exp"><div class="media">[MEDIA 03 — kotak abu-abu gelap kosong]</div><div><h3>03 &middot; Movement and motion studies with light and glass.</h3><span class="pill">C4D</span></div></div>
+
+    <p class="note">EDITOR'S NOTE</p>
+    <p>An ongoing study of animation and micro-interactions in user interfaces. How does motion carry meaning and purpose for the story of the experience?</p>
+
+    <div class="exp"><div class="media tall">[MEDIA 04 — See In Black]</div><div><h3>04 &#8227; See In Black</h3><span class="pill">WEB</span>
+      <div class="phone">1:30 PM<br>Thurs, January 9<br><br>Slack 1:23 pm<br>Mary R Hey Claire, before you leave can you review this art direction for Project X?<br>3 more...<br><br>Calendar<br>Project X Kickoff<br>2:00pm &bull; Conf Room Main, 1601 16th St<br><br>Email 1:11 pm</div>
+    </div></div>
+
+    <div class="exp"><div class="media">[MEDIA 05 — Foldable screen UI]</div><div><h3>05 &#8227; Foldable screen UI</h3><span class="pill">FUTURE</span></div></div>
+
+    <p class="big">Things I want to do.</p>
+    <p>TAKE AWAY FRICTION HERE</p>
+    <p>ADD FRICTION HERE</p>
+
+    <p class="note">EDITOR'S NOTE</p>
+    <p>Putting pixels to things that Phil cares about. This is an ongoing collection of work that lets Phil express his thoughts through visuals - thoughts about life, work and psychology, all the good stuff.</p>
+
+    <p class="big">Things I don't want to do.</p>
+
+    <div class="exp"><div><h3>06 &bull; Habits for dummies.</h3><span class="pill">GRAPHIC DESIGN</span><p>Complain often</p><p>REPEAT</p><p>Stay grateful</p></div></div>
+    <div class="exp"><div><h3>07 &bull; Mindset on repeat.</h3><span class="pill">GRAPHIC DESIGN</span><p>Please, just</p><p>give a damn</p><p>give a damn</p><p>A LITTLE GOES A LONG WAY!</p></div></div>
+    <div class="exp"><div><h3>08 &bull; Please give a damn!</h3><span class="pill">GRAPHIC DESIGN</span><p>THE BROADEN-AND-BUILD THEORY HYPOTHESES</p><p>UPWARD SPIRALS</p><p>INITIATE ENDURING A CASCADE OF IMPACT ON ONES PSYCHOLOGICAL PROCESS THAT CARRY SUBSEQUENT EMOTIONAL WELL-BEING.</p><p>Positive emotions in the present increase the odds of positive emotions in the future.</p><p>(FREDRICKSON, 1998, 2001)</p></div></div>
+    <div class="exp"><div><h3>09 &bull; Upward Spirals</h3><span class="pill">GRAPHIC DESIGN</span></div></div>
+  </section>
+
+  <section>
+    <h2>Still here? Might as well browse some bonus content.</h2>
+    <p>This is bonus content that Phil wasn't quite sure if you'd be interested in. That's why he put it at the end.</p>
+    <div class="bonus">
+      <div class="bcard"><span class="vert">EDITOR'S NOTE</span><h3>HE DRAWS SOMETIMES</h3></div>
+      <div class="bcard"><span class="vert">EDITOR'S NOTE</span><h3>HE TAKES PHOTOS</h3><p>"PHOTOS," NOT PICTURES. SOUNDS MORE ARTSY.</p></div>
+      <div class="bcard"><span class="vert">EDITOR'S NOTE</span><h3>HE LIKES TO READ</h3></div>
+      <div class="bcard"><span class="vert">EDITOR'S NOTE</span><h3>HE TALKS ABOUT HIS THOUGHTS</h3></div>
+    </div>
+  </section>
+
+  <footer>
+    <h2>Say hi or internet stalk him s'more.</h2>
+    <div class="links">
+      <a href="#">EMAIL PHIL &#8599;</a>
+      <a href="#">DRIBBBLE &#8599;</a>
+      <a href="#">INSTAGRAM &#8599;</a>
+      <a href="#">DRIBBBLE &#8599;</a>
+      <a href="#">TWITTER &#8599;</a>
+      <a href="#">PHOTOGRAPHY &#8599;</a>
+      <a href="#">MEDIUM &#8599;</a>
+      <a href="#">LINKEDIN &#8599;</a>
+    </div>
+  </footer>
+</div>
+
+<div id="twitter" class="view">
+  <div class="casepage">
+    <button class="back" onclick="showView('home')">BACK HOME</button>
+    <h1>Twitter<br>Case Study</h1>
+    <h2>[ 1 ] THE CHALLENGE</h2>
+    <p>Define and develop the Developer Platform rebrand through multiple mediums across Twitter.</p>
+    <h2>[ 2 ] THE BASICS</h2>
+    <p>Creative direction and design for web, print and motion graphics.</p>
+    <h2>[ 3 ] THE DETAILS</h2>
+    <p>Twitter 2021-2022, 10 months</p>
+  </div>
+  <footer>
+    <h2>Say hi or internet stalk him s'more.</h2>
+    <div class="links">
+      <a href="#">EMAIL PHIL &#8599;</a>
+      <a href="#">DRIBBBLE &#8599;</a>
+      <a href="#">INSTAGRAM &#8599;</a>
+      <a href="#">DRIBBBLE &#8599;</a>
+      <a href="#">TWITTER &#8599;</a>
+      <a href="#">PHOTOGRAPHY &#8599;</a>
+      <a href="#">MEDIUM &#8599;</a>
+      <a href="#">LINKEDIN &#8599;</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

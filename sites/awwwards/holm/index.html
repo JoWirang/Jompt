@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia Lab Systems · Real-time 3D for brands</title>
+<style>
+:root{--ink:#fff;--dim:#d8d8d8;--glass:#6e6e6e;--red:#e02020;--ease:cubic-bezier(.22,1,.36,1);--sans:system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:18px;padding:20px 28px;z-index:30;mix-blend-mode:difference}
+.home{display:flex;align-items:center;gap:10px;font-weight:600;margin-right:auto}
+.home svg{width:22px;height:22px}
+.pill{border:1px solid #fff;border-radius:99px;padding:9px 18px;font-size:12px;font-weight:600;letter-spacing:.08em;transition:background .35s,color .35s;display:inline-block}
+.pill:hover{background:#fff;color:#000}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:50%;top:70px;transform:translateX(-50%);background:#fff;color:#000;padding:8px 14px;border-radius:10px;font-size:12px}
+.menu{position:fixed;inset:0;background:#0b0c0f;z-index:40;clip-path:inset(0 0 100% 0);transition:clip-path .42s cubic-bezier(.55,0,.55,.2),visibility 0s .42s;visibility:hidden;padding:90px 28px;display:flex;flex-direction:column;justify-content:center}
+.menu.open{clip-path:inset(0);visibility:visible;transition:clip-path .55s var(--ease)}
+.menu a{font-size:clamp(34px,7vw,88px);font-weight:600;letter-spacing:-.03em;border-top:1px solid #1d2027;display:flex;gap:22px;align-items:baseline;padding:6px 0;transition:color .35s}
+.menu a small{font:12px var(--mono);color:var(--glass)}
+.menu a:hover{color:var(--glass)}
+.menu button{position:absolute;top:24px;right:28px}
+.scroller{height:480vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* salt flat */
+.sky{position:absolute;inset:0;background:radial-gradient(ellipse 60% 26% at 50% 62%,#2b2d33,transparent 70%),linear-gradient(#000 0 40%,#101115 62%,#050506)}
+.floor{position:absolute;left:-60%;right:-60%;top:62%;bottom:-40%;background:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:70px 70px;transform:perspective(500px) rotateX(64deg);transform-origin:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,transparent 90%);mask-image:linear-gradient(transparent,#000 12%,transparent 90%)}
+.mark{position:absolute;left:50%;top:62%;width:min(34vh,60vw);transform:translate(-50%,-100%) scale(var(--s,1))}
+.mark svg{display:block;width:100%;overflow:visible}
+.mark .refl{transform:scaleY(-1);transform-origin:bottom;opacity:.22;position:absolute;left:0;bottom:-100%;-webkit-mask-image:linear-gradient(transparent 35%,#000);mask-image:linear-gradient(transparent 35%,#000)}
+.glitch{position:absolute;inset:0;pointer-events:none;opacity:0}
+.glitch i{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#0ff 30%,#f0f 70%,transparent);animation:g .35s steps(3) infinite}
+@keyframes g{50%{transform:translateX(24px) translateY(9px)}}
+.loading .glitch{opacity:.85}
+.loading .mark>svg:first-child{filter:drop-shadow(5px 0 0 rgba(0,255,255,.5)) drop-shadow(-5px 0 0 rgba(255,0,255,.45))}
+.count{position:absolute;left:28px;bottom:26px;font-size:clamp(34px,6vw,86px);font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.stages{position:absolute;right:28px;bottom:30px;list-style:none;text-align:right;font:12px/2 var(--mono);color:#6e6e6e}
+.stages li.on{color:#fff}
+.stages li.on::before{content:"";display:inline-block;width:26px;height:1px;background:#fff;vertical-align:middle;margin-right:10px}
+.down{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:1px solid #555;display:grid;place-items:center}
+.down svg{animation:nudge 2.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(7px)}}
+/* work */
+#work{height:520vh}
+.wh{position:absolute;top:88px;left:28px;z-index:3;font-size:13px;font-weight:600}
+.frame{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .55s var(--ease),visibility .55s}
+.frame.on{opacity:1;visibility:visible}
+.frame svg{width:min(78vw,900px);height:min(62vh,560px)}
+.cap{position:absolute;left:28px;right:28px;bottom:26px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;z-index:3}
+.cap h2{font-size:clamp(24px,4vw,56px);letter-spacing:-.03em;line-height:1.02;max-width:14ch}
+.cap .n{font:13px var(--mono);color:var(--dim)}
+.acts{display:flex;gap:10px;align-items:center}
+.statement{min-height:100vh;display:grid;place-items:center;padding:80px 28px;text-align:center}
+.statement h1{font-size:clamp(34px,5.6vw,86px);font-weight:500;letter-spacing:-.035em;line-height:1.04;max-width:17ch}
+.statement p{color:var(--glass);margin-top:26px}
+.sec{max-width:1100px;margin:0 auto;padding:110px 28px}
+.sec h2{font-size:clamp(30px,4.4vw,62px);letter-spacing:-.03em;margin-bottom:44px;line-height:1.05}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid #26282e;padding:22px 0;font-size:clamp(22px,3vw,40px);display:flex;justify-content:space-between}
+.steps li::after{content:"0" counter(s);font:12px var(--mono);color:var(--glass);align-self:center}
+.one{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.one p{color:var(--dim);font-size:20px;max-width:34ch}
+.one ul{list-style:none}
+.one li{padding:16px 0;border-bottom:1px solid #26282e;font-size:19px}
+#contact{border-top:1px solid #26282e;min-height:60vh}
+#contact .mail{display:block;font-size:clamp(18px,3.6vw,48px);letter-spacing:-.02em;margin:6px 0 30px;overflow-wrap:anywhere}
+#contact small{color:var(--glass)}
+.nf{position:relative;height:100vh;overflow:hidden;display:none}
+.nf .big{position:absolute;left:50%;top:60%;transform:translate(-50%,-100%);width:min(80vw,760px)}
+.nf .txt{position:absolute;left:0;right:0;bottom:48px;text-align:center;padding:0 20px}
+.nf h2{font-size:clamp(22px,3vw,38px);margin-bottom:18px}
+body.is404 main{display:none}
+body.is404 .nf{display:block}
+@media(max-width:600px){header{padding:14px;gap:10px;font-size:13px}.home span{display:none}.count{left:16px;bottom:84px}.stages{right:16px;bottom:84px}.one{grid-template-columns:1fr}.cap{left:16px;right:16px}.frame{align-items:start;padding-top:20vh}.frame svg{width:94vw;height:46vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="#/" aria-label="Aurelia Lab Systems, home"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 2h6l7 20h-5l-1.4-4.4H8.4L7 22H2zm.6 12h4.8L12 6.5z"/></svg><span>Aurelia Lab Systems</span></a>
+  <a class="skip" href="#contact" id="skip">SKIP TO CONTACT</a>
+  <button type="button" id="open" aria-expanded="false">Menu</button>
+  <a class="pill" href="#contact" data-jump="contact">BOOK A CALL</a>
+</header>
+<div class="menu" id="menu">
+  <button type="button" id="close">Close menu</button>
+  <a href="#/" data-go="top"><small>01</small>Home</a>
+  <a href="#/" data-go="work"><small>02</small>Work</a>
+  <a href="#/" data-go="process"><small>03</small>Process</a>
+  <a href="#/" data-go="studio"><small>04</small>Studio</a>
+  <a href="#/" data-go="none"><small>05</small>Contact</a>
+</div>
+
+<main>
+  <div class="scroller" id="top">
+    <div class="pin loading" id="hero">
+      <div class="sky"></div><div class="floor"></div>
+      <div class="mark" id="mark">
+        <svg viewBox="0 0 300 340" aria-label="Dark glass letter A">
+          <defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a9da4"/><stop offset=".3" stop-color="#2a2c31"/><stop offset=".62" stop-color="#6e6e6e"/><stop offset="1" stop-color="#121316"/></linearGradient></defs>
+          <path id="ap" d="M112 4h76l108 336h-70l-20-72H94l-20 72H4zM112 198h76l-38-134z" fill="url(#gl)" stroke="#cfd3da" stroke-width="1.5" fill-rule="evenodd"/>
+          <path d="M122 14L26 330M188 8l92 300" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+        </svg>
+        <svg class="refl" viewBox="0 0 300 340" aria-hidden="true"><path d="M112 4h76l108 336h-70l-20-72H94l-20 72H4zM112 198h76l-38-134z" fill="url(#gl)" fill-rule="evenodd"/></svg>
+      </div>
+      <div class="glitch"><i style="top:34%"></i><i style="top:47%;animation-delay:.1s"></i><i style="top:58%;animation-delay:.2s"></i></div>
+      <div class="count" id="count" aria-live="off">000 / 100</div>
+      <ul class="stages" id="stages"><li class="on">The line</li><li>The frame</li><li>The material</li><li>The detail</li><li>The moment</li></ul>
+      <button type="button" class="down" id="toWork" aria-label="Scroll to work"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button>
+    </div>
+  </div>
+
+  <section class="scroller" id="work">
+    <div class="pin">
+      <div class="wh">Selected work</div>
+      <div class="frame on" data-t="Chasing the Moment">
+        <svg viewBox="0 0 900 560"><g id="film"><path id="strip" d="M-20 330Q450 130 920 330" fill="none" stroke="#17181c" stroke-width="190"/><path id="h1" d="M-20 248Q450 48 920 248" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="12 16"/><path id="h2" d="M-20 412Q450 212 920 412" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="12 16"/><path id="cells" d="M-20 330Q450 130 920 330" fill="none" stroke="#8b8e96" stroke-width="122" stroke-dasharray="150 18"/></g></svg>
+      </div>
+      <div class="frame" data-t="What If Vellum Had a Website">
+        <svg viewBox="0 0 900 560"><path d="M250 560c0-90 40-150 96-168-34-24-54-66-48-118 8-66 52-104 106-100s88 50 84 108c-2 30-14 52-30 68l-4 40c74 14 108 82 110 170z" fill="#d8d8d8"/><path d="M404 174c52 4 88 50 84 108-2 30-14 52-30 68l-4 40c74 14 108 82 110 170H404z" fill="#55575c"/><path d="M360 262h28M424 262h28M380 336q24 12 48 0" stroke="#333" stroke-width="7" fill="none"/><rect x="540" y="90" width="270" height="330" fill="#e02020"/><g fill="#fff" font-size="62" font-weight="800" text-anchor="middle"><text x="675" y="200">QUIET</text><text x="675" y="268">IS</text><text x="675" y="336">LOUD</text></g></svg>
+      </div>
+      <div class="frame" data-t="Gloopbot">
+        <svg viewBox="0 0 900 560"><defs><radialGradient id="goo" cx=".36" cy=".28" r=".75"><stop offset="0" stop-color="#e9ecf2"/><stop offset=".12" stop-color="#555a66"/><stop offset=".5" stop-color="#111216"/><stop offset="1" stop-color="#000"/></radialGradient></defs><path id="blob" fill="url(#goo)" stroke="#3a3d45"/><circle cx="410" cy="260" r="17" fill="#fff"/><circle cx="492" cy="260" r="17" fill="#fff"/><path d="M450 90v-46" stroke="#6e6e6e" stroke-width="5"/><circle cx="450" cy="40" r="11" fill="#d8d8d8"/><ellipse cx="450" cy="500" rx="180" ry="18" fill="#fff" opacity=".08"/></svg>
+      </div>
+      <div class="frame" data-t="AureliaChrome">
+        <svg viewBox="0 0 900 560"><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="4" fill="#fff"/></pattern><radialGradient id="fade"><stop offset=".2" stop-color="#fff"/><stop offset="1" stop-color="#222"/></radialGradient><mask id="hm"><circle cx="450" cy="280" r="240" fill="url(#fade)"/></mask></defs><circle cx="450" cy="280" r="240" fill="url(#dots)" mask="url(#hm)"/><circle cx="450" cy="280" r="252" fill="none" stroke="#6e6e6e" stroke-width="2"/><path d="M450 280V108M450 280l116 66" stroke="#000" stroke-width="16" stroke-linecap="round"/><path d="M450 280V108M450 280l116 66" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="frame" data-t="The Archive of Unbuilt Things">
+        <svg viewBox="0 0 900 560" fill="none" stroke="#d8d8d8" stroke-width="1.5"><g opacity=".9"><path d="M170 400l120-60 120 60-120 60zM170 400v-130l120-60 120 60v130M290 210v130M290 460V330l-120-60M290 330l120-60"/><path d="M500 430V160l90-44 90 44v270l-90 44zM500 160l90 44 90-44M590 204v270" stroke-dasharray="7 7"/><path d="M720 410a70 24 0 10140 0 70 24 0 10-140 0M720 410c0-130 140-130 140 0" stroke-dasharray="2 8"/><circle cx="130" cy="150" r="60" stroke-dasharray="3 9"/></g></svg>
+      </div>
+      <div class="cap">
+        <div><div class="n" id="wn">01/05</div><h2 id="wt">Chasing the Moment</h2></div>
+        <div class="acts"><a class="pill" href="#/">VIEW</a><button type="button" class="pill" id="nextP">Next project</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement" id="studio"><div><h1>A design studio for the moments a brand is met, felt, and not forgotten.</h1><p>A one-person studio building immersive web worlds.</p></div></section>
+
+  <section class="sec" id="process"><h2>How a moment is made</h2><ol class="steps"><li>The line</li><li>The frame</li><li>The material</li><li>The detail</li><li>The moment</li></ol></section>
+
+  <section class="sec one"><div><h2>One person, start to finish.</h2><p>The studio is Teo, working from Port Selin.</p></div><ul><li>Immersive brand sites</li><li>Real-time 3D and shaders</li><li>Motion and sound</li></ul></section>
+
+  <section class="sec" id="contact" tabindex="-1"><h2>Contact</h2><small>Email</small><a class="mail" href="mailto:hello@aurelialabsystems.example">hello@aurelialabsystems.example</a><a class="pill" href="mailto:hello@aurelialabsystems.example">Book a call</a></section>
+</main>
+
+<section class="nf">
+  <div class="sky"></div><div class="floor"></div>
+  <svg class="big" viewBox="0 0 760 300" aria-label="404">
+    <g fill="#8b8e96" stroke="#fff" stroke-width="2"><path d="M150 20h60v170h34v46h-34v50h-62v-50H20v-40zM148 190v-90l-66 90z" fill-rule="evenodd"/><path d="M660 20h60v170h34v46h-34v50h-62v-50H530v-40zM658 190v-90l-66 90z" fill-rule="evenodd"/><path d="M380 14l108 136-108 140-108-140z"/><path d="M272 150h216M380 14l-40 136 40 140 40-140z" fill="none"/></g>
+  </svg>
+  <div class="txt"><h2>This moment was never made.</h2><a class="pill" href="#/">BACK TO THE START</a></div>
+</section>
+
+<script>
+(function(){
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero=document.getElementById("hero"),count=document.getElementById("count"),n=still?100:0;
+  function pad(v){return ("00"+v).slice(-3)+" / 100";}
+  count.textContent=pad(n);
+  if(still)hero.classList.remove("loading");
+  else{var t=setInterval(function(){n=Math.min(100,n+2);count.textContent=pad(n);if(n===100){clearInterval(t);hero.classList.remove("loading");}},45);}
+  var stages=document.querySelectorAll("#stages li"),mark=document.getElementById("mark");
+  var frames=document.querySelectorAll(".frame"),work=document.getElementById("work"),wn=document.getElementById("wn"),wt=document.getElementById("wt"),cur=0;
+  function progress(el){var r=el.getBoundingClientRect();return Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)));}
+  var blob=document.getElementById("blob");
+  function morph(p){
+    var pts=[],i;
+    for(i=0;i<10;i++){var a=i/10*Math.PI*2,r=165+34*Math.sin(a*3+p*14)+18*Math.cos(a*2-p*9);pts.push([450+r*Math.cos(a),290+r*Math.sin(a)]);}
+    var d="M"+(pts[9][0]+pts[0][0])/2+" "+(pts[9][1]+pts[0][1])/2;
+    for(i=0;i<10;i++){var q=pts[(i+1)%10];d+="Q"+pts[i][0]+" "+pts[i][1]+" "+(pts[i][0]+q[0])/2+" "+(pts[i][1]+q[1])/2;}
+    blob.setAttribute("d",d+"Z");
+  }
+  function film(p){
+    var c=130+p*5*260;
+    [["strip",330],["h1",248],["h2",412],["cells",330]].forEach(function(s){
+      var el=document.getElementById(s[0]);el.setAttribute("d","M-20 "+s[1]+"Q450 "+(c+s[1]-330)+" 920 "+s[1]);
+      if(s[0]!=="strip")el.style.strokeDashoffset=-p*1800;
+    });
+  }
+  function onScroll(){
+    var hp=progress(document.getElementById("top")),si=Math.min(4,Math.floor(hp*5));
+    stages.forEach(function(s,i){s.classList.toggle("on",i===si);});
+    mark.style.setProperty("--s",(1+hp*.35).toFixed(3));
+    var wp=progress(work),i=Math.min(4,Math.floor(wp*5));
+    if(i!==cur){frames[cur].classList.remove("on");cur=i;frames[i].classList.add("on");wn.textContent="0"+(i+1)+"/05";wt.textContent=frames[i].dataset.t;}
+    film(Math.min(.2,wp));morph(wp);
+  }
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+  function goTo(y){scrollTo({top:y,behavior:still?"auto":"smooth"});}
+  function topOf(el){return el.getBoundingClientRect().top+scrollY;}
+  document.getElementById("toWork").onclick=function(){goTo(topOf(work));};
+  document.getElementById("nextP").onclick=function(){goTo(topOf(work)+((cur+1)%5+.1)/5*(work.offsetHeight-innerHeight));};
+  var menu=document.getElementById("menu"),open=document.getElementById("open");
+  function setMenu(v){menu.classList.toggle("open",v);open.setAttribute("aria-expanded",String(v));}
+  open.onclick=function(){setMenu(true);};
+  document.getElementById("close").onclick=function(){setMenu(false);};
+  addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false);});
+  menu.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(e){
+    e.preventDefault();var g=a.dataset.go;if(g==="none")return;
+    setMenu(false);if(location.hash!=="#/")location.hash="#/";
+    goTo(g==="top"?0:topOf(document.getElementById(g)));
+  });});
+  document.querySelectorAll("#skip,[data-jump]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var c=document.getElementById("contact");scrollTo(0,topOf(c));c.focus({preventScroll:true});});});
+  function route(){
+    var h=location.hash,nf=h==="#/pricing"||h==="#/blog"||h==="#/careers";
+    document.body.classList.toggle("is404",nf);
+    document.title=nf?"Not found · Aurelia Lab Systems":"Aurelia Lab Systems · Real-time 3D for brands";
+    if(nf)scrollTo(0,0);
+  }
+  addEventListener("hashchange",route);route();
+})();
+</script>
+<a href="#/pricing" hidden>404</a>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

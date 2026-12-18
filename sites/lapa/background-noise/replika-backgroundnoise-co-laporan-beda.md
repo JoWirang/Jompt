@@ -1,0 +1,26 @@
+# Laporan Beda — BACKGROUND Vectora Digital (gabungan No. 426)
+
+Perbandingan antara situs asli (laporan inspeksi batch 46 + inspeksi terminal) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Load pertama | Screenshot pertama layar gelap bertekstur kosong tanpa teks selama beberapa detik, lalu hero muncul dengan burst dan huruf di tengah gerakan | Sama: layar gelap kosong dulu, lalu hero fade/slide-in dan burst membesar (durasi tidak tercatat, tidak diklaim) | Tidak |
+| 2 | Homepage | Hero | Radial burst warna-warni besar (sinar merah, oranye, kuning, hijau, biru, ungu) di belakang "BACKGROUND" / "Vectora Digital" huruf kapital condensed raksasa abu-abu pucat; di bawahnya "A BIPOC AND FEMALE-LED MARKETING AND BUSINESS CONSULTING AGENCY"; baris "STARTUP TO" terpotong | Sama, verbatim; burst dibuat dari bentuk CSS (conic-gradient warna bernama, tanpa gambar); "STARTUP TO" ditampilkan apa adanya, tidak dilengkapi | Tidak |
+| 3 | Homepage | Navigasi atas | Bar tipis berbingkai terbagi sel sama lebar: "BGN", "ABOUT BGN", "TESTIMONIALS", "BLOGS", "SONIC", tombol hijau limau "GET IN TOUCH" | Sama, verbatim | Tidak |
+| 4 | Homepage | Expertise | "VETERAN" / "EXPERTISE" huruf outline sangat besar, daftar dua kolom; baris "RESEARCH AND ANALYTICS", "STRATEGY", "PAID MEDIA", "SONIC : PERFORMANCE-BASED CREATOR CAMPAIGNS", "LEARN MORE ABOUT SONIC"; 25 poin bullet | Sama, verbatim; pengelompokan poin ke tiap baris mengikuti urutan tercantum di laporan | Tidak — pengelompokan poin ke baris tidak terekam satu per satu di laporan |
+| 5 | Homepage | Hover baris expertise | Baris "PAID MEDIA" tampil dalam pita abu-abu muda/putih dengan teks gelap saat kursor di atasnya; tampak instan | Sama: hover mengubah latar seketika (tanpa transisi), diterapkan ke semua baris expertise | Tidak — hanya baris "PAID MEDIA" yang teramati di-hover di laporan |
+| 6 | Homepage | Grid klien | Logo: "Rebundle", "Larken", "Dr Naana Beauty", "Relay", "Cruff Mike", "Dear Georgie", "pllay", "Emmotiv", "Cecred", "Taco Bell", "Boka" | Sama, sebagai nama teks dalam grid berbingkai (tanpa gambar logo) | Tidak |
+| 7 | Homepage | Testimonial | "Background Vectora Digital has completely transformed our paid media strategy. Their expertise and dedication has allowed us to scale our business to new heights. The team is truly an extension of ours, and we highly recommend them to anyone looking to elevate their marketing efforts." — "TINA", "LARKEN"; kontrol "<", ">" dan "VIEW ALL TESTIMONIALS" | Sama, verbatim; tombol kontrol tampil tanpa perubahan keadaan (hanya satu testimonial teramati) | Tidak |
+| 8 | Homepage | CTA + footer | "A BIPOC AND FEMALE-LED MARKETING AND BUSINESS CONSULTING AGENCY" dengan "CONTACT US"; badge "Women owned"; footer "CONTACT US", "LinkedIn", "ABOUT BGN", "TESTIMONIALS", "BLOGS", "SONIC"; tanpa alamat/telepon/copyright terlihat | Sama, verbatim; badge diganti blok placeholder berlabel "[GAMBAR] Women owned badge" | Tidak |
+| 9 | About | Hero + misi | "A B O U T" / "B G N" huruf kapital pucat raksasa dengan gambar kecil di tengah; "USING THE PRIVILEGE OF OUR SEATS AT LEADERSHIP TABLES, OUR GOAL IS TO PROMOTE DIVERSITY THROUGH INCLUSIVE STRATEGIES, ENSURING THAT CHARACTERS AND NARRATIVES GENUINELY ENCOMPASS THE FULL SPECTRUM OF HUMAN EXPERIENCES."; "M A K I N G" / "A" / "D I F F E R E N C E" / "O N E" / "C L I E N T" / "A T" / "A" / "T I M E"; "L E A D E R S H I P" / "OUR TEAM BELIEVES THAT PARTNERSHIP SHOULD BE ACCESSIBLE TO EVERYONE." | Sama, sebagai tampilan kedua di file yang sama (klik "ABOUT BGN" menampilkannya); gambar hero diganti blok placeholder berlabel | Tidak |
+| 10 | About | Kartu leadership | "ANAR SHAH" — "CHIEF EXECUTIVE OFFICER" (pita kuning); "ALEXIS TONEY" — "CHIEF STRATEGY & INNOVATION OFFICER" (pita limau); "GRACE KWAK" — "CHIEF MARKETING OFFICER" (pita oranye); portrait hitam-putih + seni garis lengkung tipis; halaman mengulang daftar Expertise dan CTA footer | Sama, verbatim; portrait diganti blok placeholder berlabel; daftar Expertise dan CTA footer diulang | Tidak |
+| 11 | Semua | Scroll reveal | Section muncul saat di-scroll; tidak ada jarak geser atau durasi terukur | Section tampil statis, tanpa animasi scroll | Tidak — status BELUM |
+| 12 | Semua | Cookie banner | Tidak ada yang teramati pada tampilan mana pun | Tidak ada di build | Tidak |
+| 13 | Semua | Harga | Tidak ada harga yang terlihat | Tidak ada harga di build | Tidak |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Radial burst: build memakai bentuk CSS (conic-gradient warna bernama) — bukan gambar ilustrasi asli; tanpa aset eksternal.
+- Portrait hitam-putih kartu leadership, gambar kecil hero About, dan badge "Women owned": build memakai blok placeholder berlabel — tidak ada gambar yang dipakai di build.
+- Durasi load fade/slide-in hero dan radial burst membesar: tidak tercatat di CSS maupun HTML situs (headline hero berupa SVG, durasi kemungkinan di `webflow.js` / `index.js` custom yang tidak diunduh) — build memakai transisi polos tanpa mengklaim durasi.
+- Pengelompokan poin-poin expertise ke tiap baris tidak terekam satu per satu di laporan — build mengikuti urutan tercantum di laporan.
+- Baris "STARTUP TO" terpotong di screenshot — ditampilkan apa adanya, tidak dilengkapi.

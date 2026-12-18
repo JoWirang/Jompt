@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velora 19 — Halo OS screen recorder &amp; screenshot editor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4efe6;--ink:#151412;--muted:#6d675e;--card:#fff;--line:#e3dccf;--acc:#ff5a36;--acc2:#3b5bff;--e:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;line-height:1.05}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;max-width:1160px;margin:0 auto;animation:drop .8s var(--e) both}
+.logo{display:flex;gap:8px;align-items:center;font-weight:700}
+.logo i{width:22px;height:22px;border-radius:7px;background:conic-gradient(var(--acc),var(--acc2),var(--acc))}
+nav a{margin-left:22px;font-size:14px;color:var(--muted);transition:color .14s ease-out}nav a:hover{color:var(--ink)}
+.hero{text-align:center;padding:80px 0 40px}
+.hero h1{font-size:clamp(40px,7vw,84px);max-width:860px;margin:0 auto 20px;animation:fade .9s var(--e) both}
+.hero p.sub{max-width:560px;margin:0 auto 28px;color:var(--muted);font-size:18px;animation:fade .8s .1s var(--e) both}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{padding:13px 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .14s ease-out,background .2s ease-out}
+.btn:active{transform:scale(.97)}
+.dark{background:var(--ink);color:#fff}.light{background:#fff;border:1px solid var(--line)}
+.small{font-size:13px;color:var(--muted);margin-top:14px}
+.frame{margin:48px auto 0;max-width:980px;aspect-ratio:16/9;border-radius:22px;background:linear-gradient(160deg,#2a2622,#0f0e0d);box-shadow:0 30px 80px rgba(0,0,0,.25);position:relative;overflow:hidden;animation:rise 1.2s .2s var(--e) both}
+.frame .win{position:absolute;left:8%;top:10%;width:62%;height:62%;border-radius:12px;background:linear-gradient(135deg,#ffd9c7,#c9d3ff)}
+.frame .win:before{content:"Screen Recording";position:absolute;top:10px;left:14px;font-size:12px;color:#333}
+.frame .side{position:absolute;right:5%;top:10%;width:22%;height:62%;border-radius:12px;background:#1f1d1b;color:#bbb;font-size:12px;padding:14px}
+.frame .tl{position:absolute;left:8%;right:5%;bottom:8%;height:14%;border-radius:10px;background:repeating-linear-gradient(90deg,#3a3530 0 40px,#2b2724 40px 44px)}
+.cur{position:absolute;width:34px;height:34px;left:48%;top:40%}
+.demo{height:300vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:center}
+.stages h2{font-size:clamp(36px,6vw,72px);opacity:.18;transition:opacity .3s ease-out}
+.stages h2.on{opacity:1}
+.screen{aspect-ratio:4/3;border-radius:20px;background:#1a1816;position:relative;overflow:hidden}
+.bar{position:absolute;left:10%;right:10%;bottom:14%;height:10px;border-radius:9px;background:#333}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--acc)}
+#pct{position:absolute;left:10%;bottom:20%;color:#fff;font-size:28px;font-weight:700}
+#zoom{position:absolute;left:25%;top:20%;width:50%;height:40%;border-radius:10px;background:linear-gradient(135deg,#ffd9c7,#c9d3ff);transition:transform .2s ease-out}
+section.blk{padding:100px 0}
+.blk>h2,.blk .wrap>h2{font-size:clamp(32px,5vw,56px);margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card .art{height:110px;border-radius:12px;margin-bottom:16px;background:linear-gradient(135deg,var(--a,#ffe1d6),var(--b,#dfe4ff))}
+.card h3{font-size:19px;margin-bottom:6px}.card p{font-size:14px;color:var(--muted)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.stars{color:var(--acc);letter-spacing:2px}
+.price{max-width:440px;margin:0 auto;text-align:center}
+.price .amt{font-size:72px;font-weight:700;letter-spacing:-.04em}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-size:20px;font-weight:600;list-style:none}
+details p{margin-top:10px;color:var(--muted)}
+.cta{text-align:center}
+footer{background:#0d0c0b;color:#eee;padding:70px 0 30px;margin-top:60px}
+.word{font-size:clamp(60px,15vw,200px);font-weight:800;letter-spacing:-.05em;line-height:.9}
+.fl{display:flex;flex-wrap:wrap;gap:22px;margin:30px 0;font-size:13px;letter-spacing:.1em}
+.fb{display:flex;gap:22px;font-size:12px;color:#888;flex-wrap:wrap}
+@keyframes fade{from{opacity:0;transform:translateY(18px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.97)}}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}.stick{grid-template-columns:1fr;align-content:center}}
+@media(max-width:600px){.grid,.g3{grid-template-columns:1fr}nav a{margin-left:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><a href="#" class="logo"><i></i>Velora 19</a><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav></header>
+<main>
+<section class="hero wrap">
+<h1>Screen recordings that look designed.</h1>
+<p class="sub">A Halo OS recorder and editor that turns plain screen captures into polished, shareable videos.</p>
+<div class="btns"><a class="btn dark" href="#">Download for Halo</a><a class="btn light" href="#pricing">Buy license — $35</a></div>
+<p class="small">Requires Halo OS 15.2 or later · Halo silicon</p>
+<p class="small">Loved by 7,000+ makers &amp; teams</p>
+<div class="frame" role="img" aria-label="App interface"><div class="win"></div><div class="side">Export Settings</div><div class="tl"></div>
+<svg class="cur" viewBox="0 0 24 24"><path d="M3 2l17 9-7 2-3 7z" fill="#fff" stroke="#000"/></svg></div>
+</section>
+<section class="demo" id="demo"><div class="stick wrap">
+<div class="stages"><h2 class="on">Capture.</h2><h2>Edit.</h2><h2>Export.</h2></div>
+<div class="screen"><div id="zoom"></div><span id="pct">0%</span><div class="bar"><i id="bar"></i></div></div>
+</div></section>
+<section class="blk" id="features"><div class="wrap"><h2>Every little finishing touch.</h2>
+<div class="grid">
+<div class="card"><div class="art"></div><h3>Zoom in, zoom out.</h3><p>Automatic zooms follow your clicks so viewers never miss a detail.</p></div>
+<div class="card"><div class="art" style="--a:#d8f0e6"></div><h3>Make it float.</h3><p>Windows float on soft backgrounds with depth and shadow.</p></div>
+<div class="card"><div class="art" style="--b:#ffe9a8"></div><h3>Your cursor, your call.</h3><p>Resize, smooth and restyle the cursor after recording.</p></div>
+<div class="card"><div class="art" style="--a:#e7dcff"></div><h3>Captions that keep up.</h3><p>Captions generated and timed to your voice.</p></div>
+<div class="card"><div class="art" style="--a:#fff1c9"></div><h3>Studio light, built in.</h3><p>Lighting that makes your camera feed look studio-ready.</p></div>
+<div class="card"><div class="art" style="--b:#c8f1ff"></div><h3>A cleaner canvas.</h3><p>Backgrounds and padding that tidy up any capture.</p></div>
+<div class="card"><div class="art" style="--a:#ffd6e0"></div><h3>Blur what matters.</h3><p>Hide private details with a quick blur.</p></div>
+<div class="card"><div class="art" style="--b:#2b2724"></div><h3>A little film magic.</h3><p>Grain and film effects for a finished look.</p></div>
+</div></div></section>
+<section class="blk"><div class="wrap"><h2>Record once. Share everywhere.</h2>
+<div class="grid g3"><div class="card"><h3>For busy creators.</h3><p>Tutorials and launches without an editing day.</p></div><div class="card"><h3>For busy professionals.</h3><p>Walkthroughs your team actually watches.</p></div><div class="card"><h3>For busy developers.</h3><p>Bug reports and demos in a few clicks.</p></div></div></div></section>
+<section class="blk"><div class="wrap"><div class="grid" id="tst"></div></div></section>
+<section class="blk" id="pricing"><div class="wrap price"><h2>Pay once. Keep it.</h2>
+<div class="card"><h3>One machine</h3><div class="amt">$35</div><p>US dollar · one-time purchase · 7-day free trial · no watermark</p><br><a class="btn dark" href="#">Buy license</a></div></div></section>
+<section class="blk"><div class="wrap"><h2>Made for Halo.</h2>
+<div class="grid g3"><div class="card"><h3>Works on your machine.</h3><p>A native app tuned for Halo silicon.</p></div><div class="card"><h3>Built for the way Halo works.</h3><p>Feels at home next to your other apps.</p></div><div class="card"><h3>Keyboard-first, by design.</h3><p>Every action has a shortcut.</p></div></div></div></section>
+<section class="blk" id="faq"><div class="wrap" style="max-width:780px"><h2>Questions, answered.</h2>
+<details><summary>What is Velora 19?</summary><p>A screen recorder and editor that makes recordings look designed.</p></details>
+<details><summary>Does Velora 19 have a watermark?</summary><p>No, exports never carry a watermark.</p></details>
+<details><summary>What happens after the free trial?</summary><p>Buy a license to keep using it; your projects stay put.</p></details>
+<details><summary>Will it work on my machine?</summary><p>It needs Halo OS 15.2 or later on Halo silicon.</p></details>
+<details><summary>Is this really a one-time purchase?</summary><p>Yes. Pay once and keep it.</p></details>
+</div></section>
+<section class="blk cta"><div class="wrap"><h2>Ready to make it look designed?</h2><div class="btns"><a class="btn dark" href="#">Download for Halo</a><a class="btn light" href="#pricing">Buy license — $35</a></div></div></section>
+</main>
+<footer><div class="wrap"><div class="word">Velora 19</div>
+<div class="fl"><a href="#features">FEATURES</a><a href="#pricing">PRICING</a><a href="#faq">FAQ</a><a href="#">CHANGELOG</a><a href="#">CONTACT</a><a href="#">X</a></div>
+<div class="fb"><span>© 2026 Velora 19</span><a href="#">PRIVACY</a><a href="#">TERMS</a><a href="#">日本語</a></div></div></footer>
+<script>
+var names=[["Jacob","Indie maker"],["Emily","Product designer"],["Alex","Developer advocate"],["Sarah","Course creator"],["Michael","Founder"],["David","Engineer"],["Tom","Marketer"],["Lisa","Content lead"]];
+document.getElementById('tst').innerHTML=names.map(function(n){return '<div class="card"><div class="stars">★★★★★</div><p>Makes every recording look polished.</p><h3 style="margin-top:12px">'+n[0]+'</h3><p>'+n[1]+'</p></div>'}).join('');
+var demo=document.getElementById('demo'),hs=demo.querySelectorAll('h2'),bar=document.getElementById('bar'),pct=document.getElementById('pct'),zoom=document.getElementById('zoom');
+function tick(){var r=demo.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))),s=Math.min(2,Math.floor(p*3));
+hs.forEach(function(h,i){h.classList.toggle('on',i===s)});zoom.style.transform='scale('+(1+Math.min(p*3,1)*.25)+')';
+var e=s===2?Math.round((p*3-2)*78):0;bar.style.width=e+'%';pct.textContent=e+'%'}
+addEventListener('scroll',tick,{passive:true});tick();
+</script>
+</body>
+</html>

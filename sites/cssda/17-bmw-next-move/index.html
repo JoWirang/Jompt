@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northbound 43 — Northbound 43 Northbound 43</title>
+<!--
+  REPLIKA 1:1 (belajar/referensi desain) — https://northbound43.example/
+  Sumber: replika-bmwf3-com-spesifikasi.md (observasi live 22 Nov 2026).
+  Revisi Batch 29 (23 Nov 2026, observasi live, spec §8A): gate statis dgn
+  logo Northbound 43/BMW + "Turn sound off" (pressed), hero "THE NEXT Northbound 43." +
+  timer statis "00:00/02:12", pinned scroll sequence (kata + section +
+  elips COMPOUNDING VALUE), klik SOLUTION mendarat di celah hitam.
+  Timer lama TERBANTAH live — tidak dipakai lagi di halaman ini.
+  Semua hex adalah perkiraan visual. Gambar mobil/showroom asli tidak tampil
+  live saat observasi dan diganti stand-in gradien gelap (lihat laporan beda).
+-->
+<style>
+  :root{
+    --bg:#000000;
+    --ink:#ffffff;
+    --muted:#8a8a8a;
+    --line:#2a2a2a;
+    --red:#e10600; /* perkiraan visual — pill START ENGINE + titik kursor */
+    --blue-glow:#1e3a8a; /* perkiraan visual — glow samar showreel */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  ::selection{background:var(--red);color:#fff}
+
+  /* ---------- Entry gate ---------- */
+  #gate{
+    position:fixed;inset:0;z-index:100;
+    background:#000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    /* Batch 29 live: gate dismisses INSTANTLY on START ENGINE (no fade
+       duration recorded) — no transition. Gate itself is static at rest. */
+    transition:none;
+  }
+  #gate.hidden{opacity:0;visibility:hidden;pointer-events:none}
+  .gate-title{
+    font-weight:900;
+    font-size:clamp(56px,11vw,180px);
+    line-height:.95;
+    letter-spacing:-.03em;
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:.18em;flex-wrap:wrap;justify-content:center;
+    padding:0 4vw;text-align:center;
+  }
+  .btn-engine{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--red);
+    background:linear-gradient(180deg,#ff2a1f 0%,#e10600 45%,#a80400 100%);
+    color:#fff;border:none;border-radius:999px;
+    font-weight:700;
+    font-size:clamp(13px,1.6vw,26px);
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:.9em 1.6em;
+    box-shadow:0 6px 30px rgba(225,6,0,.45), inset 0 1px 0 rgba(255,255,255,.45);
+    white-space:nowrap;
+  }
+  /* Batch 29 live: START ENGINE brightens/glows slightly on hover, no text
+     change. Glow strength is an approximation — no value recorded. */
+  .btn-engine:hover{filter:brightness(1.15);box-shadow:0 6px 34px rgba(225,6,0,.65),0 0 22px rgba(255,60,40,.45), inset 0 1px 0 rgba(255,255,255,.45)}
+  /* Batch 29 live: logos top-left; sound control + invitation line bottom-left. */
+  .gate-top{
+    position:absolute;top:28px;left:4vw;
+    display:flex;align-items:center;gap:32px;
+    font-weight:800;font-size:15px;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .gate-bottom{
+    position:absolute;left:4vw;bottom:4vh;
+    display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+  }
+  .gate-sound{
+    background:transparent;color:#fff;
+    border:1px solid rgba(255,255,255,.55);border-radius:999px;
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:11px;letter-spacing:.12em;
+    padding:10px 16px;
+    /* Pressed state as observed live; toggle effect NOT observed — no
+       handler, and no audio wiring anywhere on this page. */
+  }
+  .gate-sub{
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:clamp(11px,1.1vw,15px);
+    letter-spacing:.14em;color:var(--ink);
+  }
+
+  /* ---------- Red cursor dot ---------- */
+  #cursor-dot{
+    position:fixed;z-index:99;width:8px;height:8px;border-radius:50%;
+    background:var(--red);pointer-events:none;
+    transform:translate(-50%,-50%);
+    transition:opacity .3s ease;
+  }
+  @media (hover:none){#cursor-dot{display:none}}
+
+  /* ---------- Main (hidden until gate dismissed) ---------- */
+  /* Batch 29 live: hero revealed instantly with the gate (no fade recorded). */
+  #site{opacity:0}
+  #site.entered{opacity:1}
+
+  /* ---------- Header ---------- */
+  header{
+    position:absolute;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:28px 4vw;
+  }
+  .brand{font-weight:800;font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+  .header-right{display:flex;align-items:center;gap:16px}
+  .btn-call{
+    background:transparent;color:#fff;
+    border:1px solid rgba(255,255,255,.7);border-radius:999px;
+    font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+    padding:12px 22px;
+  }
+  .btn-call:hover{background:#fff;color:#000}
+  .btn-sound{
+    background:transparent;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    padding:10px 14px;
+  }
+  .btn-sound:hover{color:#fff;border-color:#fff}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:120px 4vw 0;
+    /* Batch 29 live: one scroll step fades the hero out to a black gradient
+       viewport. Sticky so the fade (JS opacity, approximation) plays while
+       the pinned sequence covers it. */
+    position:sticky;top:0;z-index:1;
+    /* Stand-in gradien gelap untuk visual showroom/BMW M3 merah yang tidak
+       tampil live (hanya dari CSSDA capture) — lihat laporan beda. */
+    background:
+      radial-gradient(ellipse 60% 45% at 68% 62%, rgba(225,6,0,.20) 0%, rgba(225,6,0,0) 70%),
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 60%),
+      linear-gradient(180deg,#000 0%,#050505 55%,#000 100%);
+  }
+  .hero-car{
+    position:absolute;left:50%;bottom:34%;transform:translateX(-50%);
+    width:min(72vw,900px);height:150px;border-radius:50%;
+    background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(225,6,0,.28) 0%, rgba(225,6,0,0) 70%);
+    pointer-events:none;
+    /* Batch 29 live: hero visual changed between two screenshots 5 s apart
+       (car framing/angle shifted, suggesting a playing video) while the
+       timer stayed static. Stand-in drift only — no real video footage,
+       no sound. Duration is an approximation; none was recorded. */
+    animation:heroDrift 12s ease-in-out infinite alternate;
+  }
+  @keyframes heroDrift{
+    from{transform:translateX(-50%) scale(1)}
+    to{transform:translateX(-46%) scale(1.07)}
+  }
+  .hero h1{
+    font-weight:900;
+    font-size:clamp(64px,13vw,220px);
+    line-height:.88;
+    letter-spacing:-.03em;
+    text-transform:uppercase;
+    position:relative;z-index:2;
+  }
+  .hero-intro{
+    position:relative;z-index:2;
+    max-width:640px;
+    margin-top:32px;
+    font-size:clamp(15px,1.4vw,19px);
+    line-height:1.55;
+    color:#e8e8e8;
+  }
+  .hero-intro em{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:300}
+  .btn-showreel{
+    display:inline-block;margin-top:28px;
+    background:#fff;color:#000;border:none;border-radius:999px;
+    font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    padding:16px 30px;
+    position:relative;z-index:2;
+  }
+  .btn-showreel:hover{background:var(--red);color:#fff}
+  .hero-foot{
+    position:relative;z-index:2;
+    display:flex;align-items:center;gap:14px;
+    margin-top:64px;padding:22px 0 28px;
+    border-top:1px solid var(--line);
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:clamp(11px,1.05vw,14px);
+    letter-spacing:.14em;text-transform:uppercase;
+  }
+  /* Batch 29 live: hero timer reads "00:00/02:12" and does NOT track the
+     visible motion — static text, never updated by JS. */
+  .hero-timer{
+    margin-left:auto;
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:clamp(12px,1.2vw,16px);
+    letter-spacing:.1em;color:#ddd;
+  }
+  .flag{
+    display:inline-block;width:22px;height:14px;flex:0 0 auto;
+    background-image:
+      linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),
+      linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);
+    background-color:#000;
+    background-size:7px 7px;
+    background-position:0 0,3.5px 3.5px;
+    border:1px solid rgba(255,255,255,.35);
+  }
+  .scroll-prompt{
+    position:absolute;right:4vw;top:50%;transform:translateY(-50%);
+    writing-mode:vertical-rl;
+    font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink);z-index:2;white-space:nowrap;
+  }
+
+  /* ---------- Sections ---------- */
+  /* Opaque + above the sticky hero so later sections cover it once scrolled. */
+  section{padding:16vh 4vw;position:relative;z-index:2;background:#000}
+  .sec-label{
+    font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:28px;
+  }
+  .sec-label b{color:#fff;font-weight:600}
+  h2{
+    font-weight:900;
+    font-size:clamp(40px,6.5vw,110px);
+    line-height:.95;
+    letter-spacing:-.02em;
+    text-transform:uppercase;
+    max-width:1200px;
+  }
+  h2 .serif{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:300;text-transform:none;letter-spacing:0}
+  .sec-body{
+    max-width:760px;margin-top:36px;
+    font-size:clamp(16px,1.5vw,21px);line-height:1.6;color:#e8e8e8;
+  }
+  .sec-body em{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:300}
+
+  /* ---------- Showreel ---------- */
+  .showreel-line{
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:clamp(15px,1.8vw,26px);
+    letter-spacing:.04em;text-transform:uppercase;
+    min-height:2.4em;line-height:1.5;
+  }
+  .cursor-block{
+    display:inline-block;width:.6em;height:1.1em;
+    background:#fff;vertical-align:text-bottom;margin-left:2px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .player{
+    margin-top:48px;position:relative;
+    aspect-ratio:16/9;max-width:1200px;
+    background:#000;
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .player::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 45% 40% at 30% 60%, rgba(30,58,138,.35) 0%, rgba(30,58,138,0) 70%),
+      radial-gradient(ellipse 45% 40% at 72% 55%, rgba(225,6,0,.22) 0%, rgba(225,6,0,0) 70%);
+  }
+  .player-time{
+    position:relative;z-index:2;
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:clamp(14px,1.4vw,18px);letter-spacing:.1em;color:#ddd;
+  }
+  .player-fs{
+    position:absolute;right:16px;bottom:14px;z-index:3;
+    background:transparent;color:var(--muted);
+    border:1px solid var(--line);border-radius:4px;
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    padding:8px 12px;
+  }
+  .player-fs:hover{color:#fff;border-color:#fff}
+
+  /* ---------- Pinned scroll sequence (Batch 29 live) ---------- */
+  /* One scroll step = one stage. Stage order observed live:
+     0 black gap (hero faded) → 1 UNDERSTANDING (dot 1/4) →
+     2 PERSONALIZATION (dot 2/4) → 3 INTELLIGENCE (dot 4/4) →
+     4 black gap (SOLUTION nav lands here) → 5 "04 SOLUTION" →
+     6 "ONE LAYER" → 7 "FIVE SURFACES" → 8 "COMPOUNDING VALUE" + ellipse.
+     Word 3 of 4 was NOT observed live — no word invented; dots jump 2 → 4. */
+  #showreel{padding:0}
+  #pinned-seq{position:relative;z-index:2;background:#000;height:900vh}
+  .pinned-stage{
+    position:sticky;top:0;height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:28px;padding:0 4vw;text-align:center;
+    /* Mostly-black gradient viewport observed live between hero and content. */
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 60%, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 65%),
+      linear-gradient(180deg,#000 0%,#050505 55%,#000 100%);
+    overflow:hidden;
+  }
+  .pinned-stage .showreel-line{max-width:1100px}
+  .pinned-word{
+    font-weight:900;
+    font-size:clamp(40px,7vw,120px);
+    line-height:.95;letter-spacing:-.02em;text-transform:uppercase;
+  }
+  .pinned-dots{display:flex;gap:12px;align-items:center}
+  .pinned-dots i{
+    width:9px;height:9px;border-radius:50%;
+    background:rgba(255,255,255,.25);display:block;
+  }
+  .pinned-dots i.on{background:var(--red);box-shadow:0 0 12px rgba(225,6,0,.8)}
+  .pinned-title{
+    font-weight:900;
+    font-size:clamp(44px,7.5vw,130px);
+    line-height:.95;letter-spacing:-.02em;text-transform:uppercase;
+  }
+  .pinned-ellipse{width:min(72vw,640px);height:auto;margin-top:8px}
+  .pinned-ellipse ellipse{
+    fill:none;stroke:#fff;stroke-width:1.5;
+    /* Growth driven by scroll sub-steps in JS (approximation — no values
+       recorded live, only that the drawing grows/changes per scroll step). */
+    transition:stroke-dashoffset .45s ease;
+  }
+  .pinned-hidden{display:none !important}
+  .player-wrap{padding:16vh 4vw}
+
+  /* ---------- Surfaces ---------- */
+  .surfaces{margin-top:72px;display:grid;gap:0;border-top:1px solid var(--line)}
+  .surface{
+    display:grid;grid-template-columns:90px 1fr;gap:24px;
+    padding:40px 0;border-bottom:1px solid var(--line);
+  }
+  .surface-num{
+    font-weight:900;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.01em;color:#fff;
+  }
+  .surface h3{
+    font-weight:900;font-size:clamp(22px,2.6vw,38px);
+    letter-spacing:-.01em;text-transform:uppercase;margin-bottom:12px;
+  }
+  .surface h3 span{color:var(--muted);font-weight:600}
+  .surface p{max-width:680px;font-size:clamp(15px,1.35vw,19px);line-height:1.6;color:#d8d8d8}
+
+  /* ---------- Questions ---------- */
+  .qa-note{
+    margin-top:36px;max-width:760px;
+    font-family:ui-monospace,Consolas,Menlo,monospace;
+    font-size:14px;line-height:1.7;color:var(--muted);
+    border:1px dashed var(--line);padding:24px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{padding:16vh 4vw 120px;border-top:1px solid var(--line);position:relative;z-index:2;background:#000}
+  footer h2{margin-bottom:24px}
+  footer .sec-body{margin-top:0}
+  .footer-mail{
+    display:inline-block;margin-top:36px;
+    font-weight:800;font-size:clamp(18px,2.4vw,32px);letter-spacing:.02em;
+  }
+  .footer-mail:hover{color:var(--red)}
+  .team{
+    margin-top:72px;
+    display:flex;flex-wrap:wrap;gap:10px 28px;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .team a{color:var(--muted)}
+  .team a:hover{color:#fff}
+  .footer-brand{margin-top:72px;display:flex;flex-wrap:wrap;gap:24px;align-items:baseline}
+  .footer-brand .brand{font-size:18px}
+  .footer-brand a{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .footer-brand a:hover{color:#fff}
+  .footer-links{margin-top:48px;display:flex;gap:28px;flex-wrap:wrap}
+  .footer-links a{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  }
+  .footer-links a:hover{color:#fff}
+
+  /* ---------- Sticky pill nav (bottom) ---------- */
+  #pillnav{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);
+    z-index:50;
+    display:flex;align-items:center;gap:4px;
+    background:rgba(10,10,10,.92);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;
+    padding:6px;
+    transition:transform .45s ease;
+    max-width:calc(100vw - 32px);
+    overflow-x:auto;
+    backdrop-filter:blur(6px);
+  }
+  #pillnav.show{transform:translate(-50%,0)}
+  #pillnav a{
+    font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:#cfcfcf;padding:10px 16px;border-radius:999px;white-space:nowrap;
+  }
+  #pillnav a:hover{background:rgba(255,255,255,.12);color:#fff}
+  #pillnav a.cta{background:#fff;color:#000}
+  #pillnav a.cta:hover{background:var(--red);color:#fff}
+  #pillnav a.active{background:rgba(255,255,255,.16);color:#fff}
+
+  @media (max-width:720px){
+    .surface{grid-template-columns:1fr;gap:8px}
+    .scroll-prompt{display:none}
+    .btn-sound{display:none}
+    section{padding:12vh 6vw}
+    .hero{padding:110px 6vw 0}
+  }
+</style>
+</head>
+<body class="locked">
+
+<div id="cursor-dot" aria-hidden="true"></div>
+
+<!-- Entry gate -->
+<div id="gate" role="dialog" aria-label="Entry">
+  <div class="gate-top"><span>Northbound 43</span><span>BMW</span></div>
+  <div class="gate-title">NEXT <button class="btn-engine" id="btn-engine" type="button">START ENGINE</button> Northbound 43</div>
+  <div class="gate-bottom">
+    <button class="gate-sound" type="button" aria-pressed="true">Turn sound off</button>
+    <div class="gate-sub">[REVERSE RESPONSE FOR INVITATION]</div>
+  </div>
+</div>
+
+<div id="site">
+  <header>
+    <a class="brand" href="#top">Northbound 43</a>
+    <div class="header-right">
+      <button class="btn-sound" id="btn-sound" type="button" aria-pressed="false">SOUND OFF</button>
+      <a class="btn-call" href="#contact">SCHEDULE A CALL</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-car" aria-hidden="true"></div>
+      <div class="scroll-prompt">SCROLL TO DISCOVER &rarr;</div>
+      <h1>THE NEXT Northbound 43.</h1>
+      <p class="hero-intro">A strategic proposal for the future of BMW's connected upgrades.</p>
+      <div><a class="btn-showreel" href="#showreel">WATCH SHOWREEL</a></div>
+      <div class="hero-foot"><span class="flag" aria-hidden="true"></span><span>CRAFTED BY PASSION / DRIVEN BY INNOVATION</span><span class="hero-timer">00:00/02:12</span></div>
+    </div>
+
+    <!-- Showreel / pinned scroll sequence (Batch 29 live) -->
+    <section id="showreel" aria-label="Showreel">
+      <div id="pinned-seq">
+        <div class="pinned-stage" id="pinned-stage">
+          <p class="showreel-line pinned-hidden" id="pinned-line"><span id="typewriter"></span><span class="cursor-block" aria-hidden="true"></span></p>
+          <p class="pinned-word pinned-hidden" id="pinned-word">UNDERSTANDING</p>
+          <div class="pinned-dots pinned-hidden" id="pinned-dots" role="img" aria-label="Word 1 of 4"><i></i><i></i><i></i><i></i></div>
+          <p class="pinned-title pinned-hidden" id="pinned-title">04 SOLUTION</p>
+          <div class="pinned-hidden" id="pinned-ellipse-wrap">
+            <svg class="pinned-ellipse" viewBox="0 0 640 320" aria-hidden="true">
+              <ellipse id="pinned-ellipse" cx="320" cy="160" rx="300" ry="140" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></ellipse>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="player-wrap">
+        <div class="player" id="player">
+          <span class="player-time">00:00/02:12</span>
+          <button class="player-fs" id="btn-fs" type="button">FULLSCREEN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Statement -->
+    <section id="statement" aria-label="Statement">
+      <p class="sec-label"><b>01</b> — STATEMENT</p>
+      <h2>THE SHOWROOM IS BROKEN</h2>
+      <p class="sec-body">The Showroom is BMW's highest stakes moment and it's least intelligent. While the cars got smarter, the Showroom stayed the same. Every conversation starts from scratch. Every question is answered by memory, every recommendation by instinct, not <em>intelligence</em>. That gap is the opportunity.</p>
+    </section>
+
+    <!-- Opportunity: 02 Customers + 03 Dealerships -->
+    <section id="opportunity" aria-label="Opportunity">
+      <p class="sec-label">THE OPPORTUNITY</p>
+      <h2>THE OPPORTUNITY</h2>
+      <div style="margin-top:12vh">
+        <p class="sec-label"><b>02</b> — CUSTOMERS</p>
+        <p class="sec-body">Customers arrive informed, impatient and expectant. They expect showrooms to know them, to advise them, to respond to them the way their phone does. Today, they don't.</p>
+      </div>
+      <div style="margin-top:12vh">
+        <p class="sec-label"><b>03</b> — DEALERSHIPS</p>
+        <p class="sec-body">And the cost of guessing is everywhere. Time is lost. Opportunities are missed. And dealers hold knowledge in their heads that leaves with them at the end of the day.</p>
+      </div>
+    </section>
+
+    <!-- 04 Solution -->
+    <section id="solution" aria-label="Solution">
+      <p class="sec-label"><b>04</b> — THE SOLUTION</p>
+      <h2>Meet Next Northbound 43 — the intelligent Showroom</h2>
+      <p class="sec-body">A showroom that knows every customer, understands every car and remembers every conversation. It's not a new system. It's a new layer of intelligence that sits across every surface of the showroom.</p>
+      <div class="surfaces">
+        <div class="surface">
+          <div class="surface-num">01</div>
+          <div>
+            <h3>WINDOW <span>— The Window knows.</span></h3>
+            <p>In the window, a live showroom feed and a real-time display turn the passing trade into footfall.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <div class="surface-num">02</div>
+          <div>
+            <h3>PLINTH <span>— The Plinth understands.</span></h3>
+            <p>A customer steps onto the plinth and is immediately recognised — greeted by name and guided by their history.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <div class="surface-num">03</div>
+          <div>
+            <h3>WALL <span>— The Wall remembers.</span></h3>
+            <p>A digital canvas that visualises every interaction, every model, every choice — instantly.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <div class="surface-num">04</div>
+          <div>
+            <h3>TABLE <span>— The Table advises.</span></h3>
+            <p>At the table, a customer and a Product Genius compare configurations, finance options and timelines together.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <div class="surface-num">05</div>
+          <div>
+            <h3>SCREEN <span>— The Screen personalises.</span></h3>
+            <p>A screen that shows the right car, the right offer, the right moment — tailored to the person standing in front of it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Questions -->
+    <section id="questions" aria-label="Questions">
+      <p class="sec-label"><b>06</b> — QUESTIONS</p>
+      <h2>Your questions, answered</h2>
+      <p class="qa-note">[Questions and answers not captured verbatim in observation — see specification &sect;12. No Q&amp;A pairs invented here.]</p>
+    </section>
+
+    <!-- Footer / contact -->
+    <footer id="contact">
+      <h2>MAKE THE NEXT Northbound 43</h2>
+      <p class="sec-body">Tell us where to start. We'll take it from there.</p>
+      <a class="footer-mail" href="mailto:hello@northbound43.example">hello@northbound43.example</a>
+      <nav class="team" aria-label="Team">
+        <a href="#">Dan</a><a href="#">Adam</a><a href="#">Jack</a><a href="#">Kieran</a><a href="#">Adam R</a><a href="#">Joe</a><a href="#">Rob</a><a href="#">Aimee</a><a href="#">Ash</a><a href="#">Dan S</a><a href="#">Matt W</a>
+      </nav>
+      <div class="footer-brand">
+        <a class="brand" href="#">Northbound 43</a>
+        <a href="#">London</a>
+        <a href="#">Liverpool</a>
+      </div>
+      <div class="footer-links">
+        <a href="#">northbound43.example</a>
+        <a href="#">LinkedIn</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- Sticky pill nav (bottom) -->
+<nav id="pillnav" aria-label="Sections">
+  <a href="#statement" data-target="statement">STATEMENT</a>
+  <a href="#opportunity" data-target="opportunity">OPPORTUNITY</a>
+  <a href="#solution" data-target="solution">SOLUTION</a>
+  <a href="#questions" data-target="questions">QUESTIONS</a>
+  <a href="#contact" class="cta" data-target="contact">SCHEDULE A CALL</a>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Red dot follows cursor */
+  var dot = document.getElementById("cursor-dot");
+  document.addEventListener("mousemove", function(e){
+    dot.style.left = e.clientX + "px";
+    dot.style.top = e.clientY + "px";
+  });
+
+  /* Entry gate: START ENGINE dismisses the gate INSTANTLY (live, batch 29;
+     no fade duration recorded) and reveals the hero. No audio wiring. */
+  var gate = document.getElementById("gate");
+  var site = document.getElementById("site");
+  var pill = document.getElementById("pillnav");
+  var hero = document.querySelector(".hero");
+  document.getElementById("btn-engine").addEventListener("click", function(){
+    gate.classList.add("hidden");
+    document.body.classList.remove("locked");
+    site.classList.add("entered");
+    /* Batch 29 live: bottom pill nav stays pinned throughout once inside. */
+    pill.classList.add("show");
+  });
+  /* Gate "Turn sound off" has NO click handler by design: the toggle was
+     never used live (its effect is unobserved) and this page wires no
+     audio at all. */
+
+  /* Sound toggle (on/off) */
+  var soundBtn = document.getElementById("btn-sound");
+  soundBtn.addEventListener("click", function(){
+    var on = soundBtn.getAttribute("aria-pressed") === "true";
+    soundBtn.setAttribute("aria-pressed", String(!on));
+    soundBtn.textContent = on ? "SOUND OFF" : "SOUND ON";
+  });
+
+  /* Showreel line types itself with a blinking cursor block (never frozen) */
+  var fullLine = "WHAT IF THE FUTURE OF BMW'S UPGRADING WAS BUILT ON...";
+  var tw = document.getElementById("typewriter");
+  var typed = false;
+  function typeLine(){
+    if (typed) return;
+    typed = true;
+    var i = 0;
+    var timer = setInterval(function(){
+      tw.textContent = fullLine.slice(0, i);
+      i++;
+      if (i > fullLine.length) clearInterval(timer);
+    }, 45);
+  }
+  var pinnedStage = document.getElementById("pinned-stage");
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) typeLine(); });
+    }, {threshold: 0.3});
+    obs.observe(pinnedStage);
+  } else {
+    typeLine();
+  }
+
+  /* Player fullscreen */
+  document.getElementById("btn-fs").addEventListener("click", function(){
+    var p = document.getElementById("player");
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else if (p.requestFullscreen) {
+      p.requestFullscreen();
+    }
+  });
+
+  /* ---------- Pinned scroll sequence (Batch 29 live) ---------- */
+  /* One scroll step = one stage. Stage order observed live:
+     0 black gap (hero faded) → 1 UNDERSTANDING (dot 1/4) →
+     2 PERSONALIZATION (dot 2/4) → 3 INTELLIGENCE (dot 4/4) →
+     4 black gap (SOLUTION nav lands here) → 5 "04 SOLUTION" →
+     6 "ONE LAYER" → 7 "FIVE SURFACES" → 8 "COMPOUNDING VALUE" + ellipse.
+     Word 3 of 4 was NOT observed live — no word invented; dots jump 2 → 4.
+     No durations/easings recorded; stage switches are instant class swaps. */
+  var seq = document.getElementById("pinned-seq");
+  var lineEl = document.getElementById("pinned-line");
+  var wordEl = document.getElementById("pinned-word");
+  var dotsEl = document.getElementById("pinned-dots");
+  var dots = dotsEl.querySelectorAll("i");
+  var titleEl = document.getElementById("pinned-title");
+  var ellipseWrap = document.getElementById("pinned-ellipse-wrap");
+  var ellipse = document.getElementById("pinned-ellipse");
+  var WORDS = ["UNDERSTANDING", "PERSONALIZATION", "INTELLIGENCE"];
+  var WORD_DOT = [0, 1, 3]; /* 0-based dot index for each observed word */
+  var TITLES = {5: "04 SOLUTION", 6: "ONE LAYER", 7: "FIVE SURFACES", 8: "COMPOUNDING VALUE"};
+  var currentStage = -1;
+
+  function show(el, on){ el.classList.toggle("pinned-hidden", !on); }
+
+  /* Ellipse line-art grows per scroll step inside the COMPOUNDING VALUE
+     stage: 3 sub-steps across the stage's viewport (approximation — live
+     only recorded that the drawing grows/changes per scroll step). */
+  function setEllipse(frac){
+    var sub = Math.min(2, Math.floor(frac * 3));
+    ellipse.style.strokeDashoffset = String(100 - (sub + 1) * 33);
+    ellipse.setAttribute("transform", "translate(320 160) scale(" + (0.72 + sub * 0.14).toFixed(2) + ") translate(-320 -160)");
+  }
+
+  function updatePinned(){
+    var vh = window.innerHeight || 1;
+    var scrolled = -seq.getBoundingClientRect().top;
+    var stage = 0;
+    if (scrolled > 0) stage = Math.min(8, Math.floor(scrolled / vh));
+    if (stage === currentStage) {
+      if (stage === 8) setEllipse((scrolled % vh) / vh);
+      return;
+    }
+    currentStage = stage;
+    var wordIdx = stage - 1; /* stages 1-3 are the word steps */
+    var inWords = stage >= 1 && stage <= 3;
+    show(lineEl, inWords);
+    show(wordEl, inWords);
+    show(dotsEl, inWords);
+    if (inWords) {
+      wordEl.textContent = WORDS[wordIdx];
+      dotsEl.setAttribute("aria-label", "Word " + (WORD_DOT[wordIdx] + 1) + " of 4");
+      dots.forEach(function(d, i){ d.classList.toggle("on", i === WORD_DOT[wordIdx]); });
+      typeLine();
+    }
+    show(titleEl, stage >= 5);
+    if (stage >= 5) titleEl.textContent = TITLES[stage];
+    show(ellipseWrap, stage === 8);
+    if (stage === 8) setEllipse((scrolled % vh) / vh);
+  }
+
+  /* Bottom pill nav: shown once inside (see gate handler); stays pinned
+     throughout. Active section highlight follows scroll position; the
+     pinned Solution stages (gap + titles) count as SOLUTION. */
+  var links = pill.querySelectorAll("a[data-target]");
+  function onScroll(){
+    var y = window.scrollY || window.pageYOffset;
+    var vh = window.innerHeight || 1;
+    /* Hero fades out over the first viewport of scrolling (live: one scroll
+       step fades the hero to black; the fade curve is an approximation). */
+    if (hero) hero.style.opacity = y < vh ? String(1 - y / vh) : "0";
+    updatePinned();
+    var current = null;
+    ["statement","opportunity","solution","questions","contact"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= vh * 0.5) current = id;
+    });
+    if (currentStage >= 4 && currentStage <= 8) current = "solution";
+    links.forEach(function(a){
+      a.classList.toggle("active", a.getAttribute("data-target") === current);
+    });
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+
+  /* Batch 29 live: clicking SOLUTION highlights the pill and jumps scroll,
+     but lands on the BLACK pinned-transition gap — NOT on visible Solution
+     content (reached only by further scrolling). The pinned word sequence
+     has advanced to INTELLIGENCE (4 of 4) by that point. */
+  pill.querySelector('a[data-target="solution"]').addEventListener("click", function(ev){
+    ev.preventDefault();
+    var vh = window.innerHeight || 1;
+    var top = seq.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) + 4 * vh;
+    window.scrollTo({top: top, behavior: "instant"});
+    currentStage = -1; /* force stage refresh after the jump */
+    updatePinned();
+    onScroll();
+  });
+
+  onScroll();
+})();
+</script>
+</body>
+</html>

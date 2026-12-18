@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northstar Ledger | A New Class of Ownership</title>
+<meta name="description" content="Northstar Ledger — tokenized private-market opportunities.">
+<meta property="og:title" content="Northstar Ledger | A New Class of Ownership">
+<meta property="og:description" content="Tokenized private-market opportunities from Northstar Ledger.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; line-height: 1.5; }
+  a { color: white; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .preloader { position: fixed; inset: 0; background: black; z-index: 50; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 1s; }
+  .preloader.gone { opacity: 0; pointer-events: none; visibility: hidden; }
+  .preloader .mark { font-size: 28px; letter-spacing: 6px; color: darkgrey; }
+  .preloader .sym { font-size: 14px; color: darkgrey; margin-bottom: 8px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 24px 32px; }
+  header .logo { font-size: 18px; font-weight: bold; letter-spacing: 3px; }
+  header nav { display: flex; gap: 8px; font-size: 14px; letter-spacing: 2px; align-items: center; }
+  header nav a, header nav button { background: transparent; border: none; color: white; font-size: 14px; letter-spacing: 2px; }
+  header nav .slash { color: dimgrey; }
+  header .cta { background: white; color: black; border: none; padding: 10px 20px; font-size: 13px; letter-spacing: 2px; font-weight: bold; }
+  main { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+  .hero { position: relative; padding: 80px 0 120px; min-height: 560px; opacity: 0; transition: opacity .6s ease; }
+  body.loaded .hero { opacity: 1; }
+  .hero .label { font-size: 13px; letter-spacing: 4px; color: lightgrey; margin-bottom: 24px; }
+  .hero h1 { font-size: 96px; line-height: 1; font-weight: bold; letter-spacing: 1px; max-width: 700px; }
+  .hero .sub { font-size: 20px; color: lightgrey; margin-top: 24px; }
+  .hero .btns { display: flex; gap: 16px; margin-top: 40px; }
+  .hero .btns button { background: white; color: black; border: none; padding: 14px 28px; font-size: 14px; letter-spacing: 2px; font-weight: bold; }
+  .hero .btns button.alt { background: transparent; color: white; border: 1px solid white; }
+  .hero .next-move { margin-top: 24px; background: transparent; color: white; border: 1px solid dimgrey; padding: 10px 20px; font-size: 13px; letter-spacing: 2px; }
+  .hero .gate-photo { position: absolute; right: 0; top: 40px; width: 420px; height: 480px; overflow: hidden; background: linear-gradient(145deg,midnightblue,lightslategray 48%,darkslategray); }
+  .gate-photo:before { content:""; position:absolute; inset:8% 11%; border:12px solid gainsboro; border-bottom:0; box-shadow:inset 0 0 0 2px darkslategray,0 0 0 2px darkslategray; transform:perspective(600px) rotateY(-17deg); }
+  .gate-photo:after { content:""; position:absolute; left:0;right:0;bottom:0;height:45%; background:linear-gradient(160deg,transparent 0 46%,lightsteelblue 47% 49%,transparent 50%),linear-gradient(20deg,transparent 0 57%,darkslategray 58% 61%,transparent 62%); opacity:.8; }
+  .gate-upright { position:absolute; z-index:1; top:11%; bottom:0; width:13px; background:gainsboro; box-shadow:2px 0 0 darkslategray; }
+  .gate-upright.one { left:23%; transform:skewY(-7deg); }.gate-upright.two { left:49%; transform:skewY(-2deg); }.gate-upright.three { left:75%; transform:skewY(5deg); }
+  .hero .scroll { position: absolute; right: 0; bottom: 24px; font-size: 13px; letter-spacing: 3px; color: lightgrey; }
+  .ticker { border-top: 1px solid dimgrey; border-bottom: 1px solid dimgrey; padding: 20px 0; font-size: 22px; font-weight: bold; letter-spacing: 3px; white-space: nowrap; overflow: hidden; }
+  section { padding: 80px 0; }
+  h2 { font-size: 56px; font-weight: bold; line-height: 1.1; letter-spacing: 1px; margin-bottom: 24px; }
+  .fade { opacity: 0; transform: translateY(24px); transition: opacity 0.8s, transform 0.8s; }
+  .fade.in { opacity: 1; transform: none; }
+  .lead { font-size: 22px; line-height: 1.5; max-width: 800px; color: lightgrey; }
+  .body-text { font-size: 18px; line-height: 1.7; max-width: 800px; margin-top: 24px; }
+  .social { font-size: 15px; letter-spacing: 2px; color: lightgrey; margin-top: 32px; line-height: 2; }
+  .sectors { list-style: none; margin-top: 40px; font-size: 24px; line-height: 2; font-weight: bold; }
+  .sectors .fill { background: transparent; color: white; padding: 0 6px; transition: background .5s ease,color .5s ease; }
+  .sectors.in-view .fill { background: lightsteelblue; color: black; }
+  .status { font-size: 16px; letter-spacing: 2px; color: lightgrey; margin-top: 32px; line-height: 2; }
+  .stats { display: flex; gap: 80px; margin-top: 40px; }
+  .stat .num { font-size: 80px; font-weight: bold; line-height: 1; }
+  .stat .cap { font-size: 15px; color: lightgrey; margin-top: 12px; max-width: 320px; line-height: 1.5; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .step { border: 1px solid dimgrey; border-radius: 8px; padding: 28px; }
+  .step .n { font-size: 15px; letter-spacing: 2px; color: lightsteelblue; display: block; margin-bottom: 8px; }
+  .step h3 { font-size: 22px; margin-bottom: 8px; }
+  .step p { font-size: 16px; color: lightgrey; line-height: 1.6; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .slide { border: 1px solid dimgrey; border-radius: 8px; padding: 28px; }
+  .slide h3 { font-size: 22px; margin-bottom: 8px; }
+  .slide p { font-size: 16px; color: lightgrey; line-height: 1.6; }
+  .old-world { border: 1px solid dimgrey; border-radius: 8px; padding: 28px; }
+  .old-world h3 { font-size: 22px; margin-bottom: 16px; }
+  .old-world p { font-size: 16px; color: lightgrey; line-height: 1.6; margin-bottom: 12px; }
+  .carousel-mark { font-size: 15px; letter-spacing: 2px; color: lightgrey; margin-bottom: 16px; }
+  .admission-words { font-size: 40px; font-weight: bold; letter-spacing: 3px; line-height: 1.4; margin: 24px 0 40px; }
+  .admission-words span { display: inline-block; margin-right: 12px; }
+  footer { background: white; color: black; margin: 80px -32px 0; padding: 0 32px 48px; overflow: hidden; }
+  footer .giant { font-size: 220px; font-weight: bold; line-height: 0.8; margin-top: -60px; }
+  footer .priv { font-size: 48px; font-weight: bold; margin-top: 32px; }
+  footer .beyond { font-size: 48px; font-weight: bold; color: dimgrey; }
+  footer p { font-size: 18px; line-height: 1.6; max-width: 700px; margin-top: 24px; }
+  footer .foot-meta { display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px; letter-spacing: 2px; margin-top: 48px; }
+  .note { font-size: 13px; color: dimgrey; margin-top: 16px; line-height: 1.6; }
+  .cut { color: white; }
+  @media (max-width: 900px) {
+    header { flex-wrap: wrap; gap: 18px; padding: 20px; }
+    header nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; font-size: 11px; }
+    header nav a, header nav button { font-size: 11px; }
+    header .cta { font-size: 11px; padding: 9px 12px; }
+    main { padding: 0 20px; }
+    .hero { min-height: 690px; padding-top: 125px; }
+    .hero h1 { font-size: clamp(52px,9vw,82px); max-width: 64%; }
+    .hero .gate-photo { width: 34%; height: 360px; top: 120px; }
+    h2 { font-size: clamp(38px,7vw,56px); }
+    .stats { gap: 36px; flex-wrap: wrap; }
+  }
+  @media (max-width: 600px) {
+    header { position: relative; background: black; }
+    header nav { gap: 7px; }
+    header .cta { padding: 9px 10px; }
+    main { padding: 0 18px; }
+    .hero { min-height: 760px; padding: 65px 0 350px; }
+    .hero .label { font-size: 10px; letter-spacing: 3px; }
+    .hero h1 { position: relative; z-index: 2; max-width: 100%; font-size: clamp(48px,14vw,72px); }
+    .hero .sub { font-size: 16px; max-width: 82%; }
+    .hero .btns { flex-wrap: wrap; gap: 10px; }
+    .hero .btns button { padding: 12px 14px; font-size: 11px; }
+    .hero .next-move { font-size: 11px; }
+    .hero .gate-photo { top: auto; bottom: 22px; left: 0; right: auto; width: 100%; height: 280px; }
+    .hero .scroll { bottom: 0; font-size: 9px; }
+    section { padding: 58px 0; }
+    h2 { font-size: 38px; }
+    .lead { font-size: 18px; }
+    .body-text { font-size: 16px; }
+    .steps,.compare { grid-template-columns: 1fr; }
+    .stat .num { font-size: 58px; }
+    .admission-words { font-size: 29px; }
+    footer { margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
+    footer .giant { font-size: 38vw; }
+    footer .priv,footer .beyond { font-size: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    .hero { opacity: 1; }
+    .fade { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="preloader" id="preloader" aria-label="Loading Northstar Ledger">
+  <div class="sym" aria-hidden="true">◇</div>
+  <div class="mark">NL</div>
+</div>
+
+<header>
+  <a href="#top" class="logo" aria-label="Northstar Ledger home">NORTHSTAR LEDGER</a>
+  <nav>
+    <a href="#vision">VISION</a><span class="slash">/</span>
+    <a href="#opportunities">OPPORTUNITIES</a><span class="slash">/</span>
+    <a href="#pioneers">PIONEERS</a><span class="slash">/</span>
+    <a href="#manifesto">MANIFESTO</a>
+  </nav>
+  <button type="button" data-dead class="cta">REQUEST ACCESS</button>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <p class="label">A CLOSED NETWORK</p>
+    <h1>A New Class of Ownership</h1>
+    <p class="sub">Access to the world's most coveted companies.</p>
+    <div class="btns">
+      <button type="button" data-dead>REQUEST ACCESS</button>
+      <button type="button" data-dead class="alt">FOR PIONEERS</button>
+    </div>
+    <button type="button" data-dead class="next-move">The Next Move</button>
+    <div class="gate-photo" role="img" aria-label="Abstract blue-grey metallic gate structure"><i class="gate-upright one"></i><i class="gate-upright two"></i><i class="gate-upright three"></i></div>
+    <div class="scroll">SCROLL TO EXPLORE</div>
+  </div>
+
+  <div class="ticker">THE GATE IS OPEN. THE GATE IS OPEN. THE GATE IS OPEN. THE GATE IS OPEN. THE GATE IS OPEN. THE GATE IS OPEN.</div>
+
+  <section id="vision" class="fade">
+    <h2>Invitation Only.</h2>
+    <p class="lead">Unmatched access to the / world's most coveted opportunities.</p>
+    <p class="body-text">Where others invest in the obvious, we explore what lies behind closed doors.</p>
+  </section>
+
+  <section id="opportunities" class="fade">
+    <h2>Elite Private Market Opportunities. Tokenized.</h2>
+    <p class="body-text">One-of-a-kind access to the epitome of private market opportunities, once reserved for institutions.</p>
+    <p class="body-text">Compounding wealth, seamlessly.</p>
+     <p class="social">our vision<br>Northstar Ledger<br>@northstarledger</p>
+    <p class="body-text">There are paths in the world that can’t be seen — only sensed. Where others invest in the obvious, we explore what lies behind closed doors.</p>
+  </section>
+
+  <section id="pioneers" class="fade">
+    <h3>Unseen Possibilities.</h3>
+    <h3>Institutional-Grade Protection.</h3>
+    <p class="body-text cut">Private markets were designed to exclude, even those within. Opacity, risk &amp; insider walls were once</p>
+    <p class="body-text">We / redefine / reconstruct / reconfigure / the standards once taken for granted.</p>
+    <p class="body-text cut">Through blockchain verification, secure SPV structures, and thepower of decentralization, every deal</p>
+  </section>
+
+  <section class="fade" id="sector-focus">
+    <h2>Backing the Companies That Redefine Entire Industries</h2>
+    <p class="lead">SPECIALIZING IN TECHNOLOGY THAT SHAPES THE FUTURE</p>
+    <ul class="sectors">
+      <li><span class="fill" id="ai-fill">Artificial Intelligence</span></li>
+      <li>Financial Technology</li>
+      <li>Space Exploration</li>
+      <li>Enterprise Infrastructure</li>
+      <li>Healthcare</li>
+      <li>Biotech</li>
+      <li>Next-Gen Defense</li>
+      <li>Cybersecurity</li>
+    </ul>
+    <p class="status">Initializing...<br>Access Denied<br>Initializing...</p>
+  </section>
+
+  <section class="fade" id="performance">
+    <h2>Access That Speaks for Itself</h2>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="stat-1">0%</div>
+        <p class="cap">Of our selected opportunities delivered positive returns over the last 12 months</p>
+      </div>
+      <div class="stat">
+        <div class="num" id="stat-2">+0%</div>
+        <p class="cap">Average performance of our selection over the last 12 months</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="fade" id="manifesto">
+    <h2>What’s Off Limits, We Make Possible.</h2>
+    <p class="body-text cut">Beyond access, we create access, positioning you in the world’s most sought-after companies with unm</p>
+  </section>
+
+  <section class="fade" id="selection">
+    <h2>From Selection to Legacy.</h2>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Selection</h3><p>We find you.</p></div>
+      <div class="step"><span class="n">02</span><h3>Alignment</h3><p>Onboarding process to align capital, vision, and opportunity.</p></div>
+      <div class="step"><span class="n">03</span><h3>Access</h3><p>Gain entry to elite opportunities, secured and tokenized.</p></div>
+      <div class="step"><span class="n">04</span><h3>Compounding</h3><p>Your wealth compounds seamlessly while we carry the weight.</p></div>
+    </div>
+  </section>
+
+  <section class="fade" id="comparison">
+    <p class="carousel-mark">01 / 04</p>
+    <div class="compare">
+      <div class="slide"><h3>Enforcement vs Empty Promises</h3><p>Smart contracts enforce execution. If a deal dies, funds return instantly.</p></div>
+      <div class="slide"><h3>Stewardship vs Neglect</h3><p>Every member is sovereign. Direct response, personal care, white-glove stewardship</p></div>
+      <div class="slide"><h3>Flexibility vs One-Size-Fits-All</h3><p>We bend the market to your will. Bespoke allocations, liquidity pathways, access to “impossible” companies.</p></div>
+      <div class="slide"><h3>Liquidity vs Captivity</h3><p>Liquidity is engineered. Immediate exits, alternative pathways, seamless peer-to-peer trading.</p></div>
+    </div>
+    <div class="old-world" style="margin-top: 24px;">
+      <h3>The Old World</h3>
+      <p>Deals vanish, buyers drop out, funds sit idle for weeks.</p>
+      <p>Ghosted by “support,” brokers ignore you, capital disposable.</p>
+      <p>You take what’s given. No customization, no choice, no strategy.</p>
+      <p>No updates, no timelines, no exits. Years locked waiting for IPOs that may never come.</p>
+    </div>
+  </section>
+
+  <section class="fade" id="admission">
+    <div class="admission-words"><span>ADMISSION</span><span>&gt;&gt;&gt;</span><span>INTO</span><span>_</span><span>NL</span><span>[25]</span><span>IS</span><span>_</span><span>NOT</span><span>[?]</span><span>REQUESTED</span><span>It is Granted.</span></div>
+    <p class="body-text cut">We quietly identify and forge alliances with extraordinary individuals of serious capital, those rar</p>
+    <p class="body-text cut">Every member iscultivated with intention.Each relationship is personal, each experience designed as</p>
+    <p class="body-text">One individual of true caliber outweighs a thousand of the ordinary.</p>
+    <p class="body-text">Inside NL,trustis absolute,collaborationis constant, andwealthis not fleeting butgenerational.</p>
+    <p class="body-text cut">This is not simply an investment circle. It is a network of Titans, chosen and bound together to sha</p>
+  </section>
+
+  <footer>
+    <div class="giant">NL</div>
+    <div class="priv">A Privilege.</div>
+    <div class="beyond">Beyond Reach.</div>
+    <p>NL will never be open to the world, and it was never meant to be. Those inside live the results.</p>
+    <p>Those outside will only see the shadows.</p>
+    <div class="foot-meta">
+      <span>NORTHSTAR LEDGER</span>
+      <span>©2026 Northstar Ledger</span>
+      <span>ALL RIGHTS RESERVED</span>
+      <span>MADE BY</span>
+      <span>NORTHLINE STUDIO</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var pre = document.getElementById('preloader');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function finishLoad() { pre.classList.add('gone'); document.body.classList.add('loaded'); }
+  if (reduced) finishLoad();
+  else setTimeout(finishLoad, 1200);
+  var fades = document.querySelectorAll('.fade');
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); } });
+    }, { threshold: 0.15 });
+    fades.forEach(function (el) { obs.observe(el); });
+  } else {
+    fades.forEach(function (el) { el.classList.add('in'); });
+  }
+  var done = false;
+  function countUp(el, target, prefix) {
+    var start = null;
+    function step(ts) {
+      if (!start) { start = ts; }
+      var p = Math.min((ts - start) / 1200, 1);
+      el.textContent = prefix + Math.round(target * p) + '%';
+      if (p < 1) { requestAnimationFrame(step); }
+    }
+    requestAnimationFrame(step);
+  }
+  var statsEl = document.getElementById('stat-1');
+  if (reduced) {
+    document.getElementById('stat-1').textContent = '100%';
+    document.getElementById('stat-2').textContent = '+250%';
+    document.querySelector('.sectors').classList.add('in-view');
+    fades.forEach(function (el) { el.classList.add('in'); });
+  } else if ('IntersectionObserver' in window) {
+    var sobs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && !done) {
+          done = true;
+          countUp(document.getElementById('stat-1'), 100, '');
+          countUp(document.getElementById('stat-2'), 250, '+');
+        }
+      });
+    }, { threshold: 0.5 });
+    sobs.observe(statsEl);
+    var sectorList = document.querySelector('.sectors');
+    var aobs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { sectorList.classList.add('in-view'); aobs.disconnect(); } });
+    }, { threshold: 0.15 });
+    aobs.observe(sectorList);
+  }
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

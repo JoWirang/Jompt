@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kestrel Works 39® — Espaços pensados para viver e durar uma vida.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .fade { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade.in { opacity: 1; transform: none; }
+
+  /* Cookie modal */
+  .cookie-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; display: flex; align-items: center; justify-content: center; }
+  .cookie-overlay.hidden { display: none; }
+  .cookie-card { background: white; border-radius: 14px; padding: 28px; max-width: 480px; width: calc(100% - 48px); box-shadow: 0 16px 48px grey; }
+  .cookie-card h2 { font-size: 22px; }
+  .cookie-tabs { display: flex; gap: 16px; margin-top: 12px; font-size: 14px; color: dimgrey; border-bottom: 1px solid gainsboro; padding-bottom: 10px; }
+  .cookie-tabs span:first-child { color: black; font-weight: 700; }
+  .cookie-toggle { display: flex; justify-content: space-between; padding: 10px 0; font-size: 15px; border-bottom: 1px solid whitesmoke; }
+  .cookie-toggle .state { color: dimgrey; font-size: 13px; }
+  .cookie-btns { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .cookie-btns button { border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 700; }
+  .btn-deny { background: dimgrey; color: white; }
+  .btn-select { background: white; color: black; border: 1px solid yellow; }
+  .btn-all { background: lightyellow; color: black; }
+  .cookie-settings { position: fixed; left: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; background: yellowgreen; color: white; font-size: 20px; z-index: 90; box-shadow: 0 4px 12px grey; }
+
+  /* Floating pill header */
+  header.site { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 50; width: calc(100% - 32px); max-width: 1180px; }
+  .header-pill { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: white; border-radius: 999px; padding: 10px 20px; box-shadow: 0 4px 20px lightgrey; }
+  .header-pill.dark { background: lightyellow; }
+  .logo { font-size: 22px; font-weight: 800; }
+  .logo sup { font-size: 11px; }
+  .search { display: flex; align-items: center; gap: 6px; color: dimgrey; }
+  .search input { border: none; outline: none; font-size: 14px; font-family: sans-serif; width: 110px; background: transparent; }
+  nav.main { display: flex; gap: 4px; align-items: center; }
+  nav.main a { padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+  nav.main a:hover { background: whitesmoke; }
+  .lang { position: relative; }
+  .lang-btn { background: black; color: white; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
+  .lang-panel { display: none; position: absolute; right: 0; top: 44px; background: white; border-radius: 12px; box-shadow: 0 8px 24px lightgrey; padding: 8px 0; min-width: 150px; }
+  .lang-panel.open { display: block; }
+  .lang-panel a { display: block; padding: 8px 16px; font-size: 14px; }
+  .lang-panel a.selected { background: whitesmoke; }
+
+  /* Hero */
+  .hero { background: lightgrey; text-align: center; padding: 160px 24px 0; position: relative; overflow: hidden; opacity: 0; transition: opacity 1.2s ease; }
+  .hero.in { opacity: 1; }
+  .hero h1 { font-size: 56px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; max-width: 820px; margin: 0 auto; }
+  .collage { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+  .collage span { display: inline-block; background: grey; color: white; border-radius: 8px; padding: 14px 18px; font-size: 13px; }
+  .collage span:nth-child(odd) { opacity: 0.55; transform: rotate(-2deg); }
+  .collage span:nth-child(even) { transform: rotate(2deg); }
+  .hero-photo { margin-top: 48px; background: darkseagreen; min-height: 320px; display: flex; align-items: flex-end; justify-content: center; padding: 20px; color: white; }
+  .scroll-hint { text-align: center; padding: 18px; font-size: 15px; color: dimgrey; position: sticky; bottom: 0; background: white; z-index: 5; }
+
+  /* Category panels (pinned wipe) */
+  .cat-panel { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 80px 24px; color: white; }
+  .cat-panel .num { font-size: 20px; letter-spacing: 2px; }
+  .cat-panel .pill { display: inline-block; border-radius: 999px; padding: 6px 16px; font-size: 14px; font-weight: 700; margin-top: 16px; color: black; }
+  .cat-panel h2 { font-size: 72px; font-weight: 800; letter-spacing: -2px; margin-top: 12px; }
+  .cat-panel .btn { display: inline-block; background: white; color: black; border-radius: 999px; padding: 12px 24px; font-weight: 700; margin-top: 24px; }
+  .cat-panel .catalog { position: absolute; right: 24px; bottom: 24px; background: white; color: black; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: 700; }
+  .cat-urban { background: linear-gradient(160deg, darkorange, sienna); }
+  .cat-nature { background: linear-gradient(160deg, tan, peru); }
+  .cat-replastic { background: linear-gradient(160deg, steelblue, darkslateblue); }
+  .cat-golf { background: linear-gradient(160deg, seagreen, darkgreen); }
+  .cat-details { background: linear-gradient(160deg, dimgrey, black); }
+  .edge-label { position: fixed; left: 8px; top: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: left top; font-size: 13px; letter-spacing: 2px; color: grey; z-index: 40; }
+
+  /* Company / news */
+  section.block { max-width: 1180px; margin: 0 auto; padding: 80px 24px; }
+  .company { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .company .photo { background: lightgrey; border-radius: 12px; min-height: 220px; display: flex; align-items: center; justify-content: center; color: dimgrey; padding: 16px; }
+  .company h2 { font-size: 36px; font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin-top: 16px; }
+  .company .est { font-size: 14px; letter-spacing: 2px; color: dimgrey; }
+  .news h3 { font-size: 24px; margin-bottom: 16px; }
+  .news-card { border: 1px solid gainsboro; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .news-card .date { font-size: 13px; color: dimgrey; }
+  .news-card h4 { font-size: 17px; margin-top: 6px; }
+
+  /* Recent products */
+  h2.sec { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+  .prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 32px; }
+  .prod-card { background: whitesmoke; border-radius: 12px; padding: 16px; }
+  .prod-card .img { background: lightgrey; border-radius: 8px; min-height: 120px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 13px; text-align: center; padding: 8px; }
+  .prod-card h3 { font-size: 16px; margin-top: 12px; }
+  .prod-card .tag { font-size: 13px; color: dimgrey; }
+  .prod-card .variants { font-size: 13px; color: dimgrey; margin-top: 6px; }
+
+  /* Collections */
+  .coll-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 32px; }
+  .coll-tile { border-radius: 12px; min-height: 200px; padding: 18px; color: white; display: flex; flex-direction: column; justify-content: flex-end; }
+  .coll-tile h3 { font-size: 20px; }
+  .coll-tile p { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+  .coll-tile .btn { display: inline-block; background: white; color: black; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px; margin-top: 12px; }
+
+  /* Sustainability */
+  .sust { background: darkslategrey; color: white; }
+  .sust-inner { max-width: 1180px; margin: 0 auto; padding: 80px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .sust .photo { background: grey; border-radius: 12px; min-height: 260px; display: flex; align-items: center; justify-content: center; color: lightgrey; padding: 16px; }
+  .sust blockquote { font-size: 32px; font-weight: 800; line-height: 1.2; color: lightyellow; }
+  .sust .who { margin-top: 14px; font-size: 15px; color: lightgrey; }
+
+  /* Footer */
+  footer.site { background: lightyellow; padding: 70px 24px 32px; position: relative; overflow: hidden; }
+  .footer-inner { max-width: 1180px; margin: 0 auto; position: relative; }
+  .footer-mark { font-size: 180px; font-weight: 800; line-height: 0.8; letter-spacing: -10px; }
+  .footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 40px; }
+  .footer-cols h4 { font-size: 15px; margin-bottom: 10px; }
+  .footer-cols p { font-size: 14px; color: dimgrey; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 32px; font-size: 14px; }
+  .footer-social { margin-top: 20px; font-size: 14px; }
+  .footer-badges { margin-top: 20px; font-size: 13px; color: dimgrey; display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* Produtos page */
+  .produtos { padding: 140px 24px 60px; max-width: 1180px; margin: 0 auto; }
+  .produtos h1 { font-size: 40px; font-weight: 800; letter-spacing: -1px; }
+  .filter-row { margin-top: 28px; }
+  .filter-row h3 { font-size: 15px; margin-bottom: 10px; }
+  .filter-row .tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+  .filter-row .tile { border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; border: 1px solid gainsboro; background: white; }
+  .filter-row .tile.green { background: seagreen; color: white; }
+  .filter-row .tile.orange { background: darkorange; color: white; }
+  .filter-row .tile.beige { background: beige; }
+  .filter-row .tile.tan { background: tan; }
+  .filter-row .tile.blue { background: steelblue; color: white; }
+  .btn-filter { background: black; color: white; border-radius: 999px; padding: 10px 22px; font-weight: 700; margin-top: 20px; }
+  .result-count { margin-top: 28px; font-size: 15px; color: dimgrey; }
+</style>
+</head>
+<body>
+
+<!-- Cookie consent -->
+<div class="cookie-overlay" id="cookieOverlay">
+  <div class="cookie-card">
+    <h2>This website uses cookies</h2>
+    <div class="cookie-tabs"><span>Consent</span><span>Details</span><span>About</span></div>
+    <div style="margin-top:12px">
+      <div class="cookie-toggle"><span>Necessary</span><span class="state">On (always active)</span></div>
+      <div class="cookie-toggle"><span>Preferences</span><span class="state">Off</span></div>
+      <div class="cookie-toggle"><span>Statistics</span><span class="state">Off</span></div>
+      <div class="cookie-toggle"><span>Marketing</span><span class="state">Off</span></div>
+    </div>
+    <div class="cookie-btns">
+      <button class="btn-deny" id="cookieDeny">Deny</button>
+      <button class="btn-select" id="cookieSelect">Allow selection</button>
+      <button class="btn-all" id="cookieAll">Allow all</button>
+    </div>
+  </div>
+</div>
+<button class="cookie-settings" title="Cookie settings">🍪</button>
+
+<header class="site">
+  <div class="header-pill" id="headerPill">
+    <div class="logo">Kestrel Works 39<sup>®</sup></div>
+    <div class="search">🔍 <input type="text" placeholder="Procurar" readonly></div>
+    <nav class="main">
+      <a href="#" data-nav="produtos">PRODUTOS</a>
+      <a href="#" data-dead="SOBRE">SOBRE</a>
+      <a href="#" data-dead="SUSTENTABILIDADE">SUSTENTABILIDADE</a>
+      <a href="#" data-dead="JORNAL">JORNAL</a>
+    </nav>
+    <div class="lang">
+      <button class="lang-btn" id="langBtn">PT ⌄</button>
+      <div class="lang-panel" id="langPanel">
+        <a href="#" data-dead="English">English</a>
+        <a href="#" class="selected">Português ✓</a>
+        <a href="#" data-dead="Español">Español</a>
+        <a href="#" data-dead="Français">Français</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <section class="hero" id="hero">
+    <h1>Espaços pensados para viver e durar uma vida.</h1>
+    <div class="collage">
+      <span>Banco</span><span>Placa informativa</span><span>Estação de bicicletas</span><span>Papeleira</span><span>Mesa</span><span>Vedações</span><span>Praia</span>
+    </div>
+    <div class="hero-photo">Fotografia de palmeiras / espaço exterior (placeholder)</div>
+  </section>
+  <div class="scroll-hint">Scroll para Explorar ↓</div>
+  <div class="edge-label">Feito para durar</div>
+
+  <section class="cat-panel cat-urban fade">
+    <div class="num">01</div>
+    <div><span class="pill" style="background:darkorange; color:white">Urban</span></div>
+    <h2>Urban</h2>
+    <div><a class="btn" href="#" data-nav="produtos">VER PRODUTOS URBAN</a></div>
+    <div class="catalog">Catálogo Urban / Descarregar</div>
+  </section>
+  <section class="cat-panel cat-nature fade">
+    <div class="num">02</div>
+    <div><span class="pill" style="background:tan">Nature</span></div>
+    <h2>Nature</h2>
+    <div><a class="btn" href="#" data-nav="produtos">VER PRODUTOS NATURE</a></div>
+    <div class="catalog">Catálogo Nature / Descarregar</div>
+  </section>
+  <section class="cat-panel cat-replastic fade">
+    <div class="num">03</div>
+    <div><span class="pill" style="background:steelblue; color:white">RePlastic</span></div>
+    <h2>RePlastic</h2>
+    <div><a class="btn" href="#" data-nav="produtos">VER PRODUTOS REPLASTIC</a></div>
+    <div class="catalog">Catálogo RePlastic / Descarregar</div>
+  </section>
+  <section class="cat-panel cat-golf fade">
+    <div class="num">04</div>
+    <div><span class="pill" style="background:seagreen; color:white">Golf</span></div>
+    <h2>Golf</h2>
+    <div><a class="btn" href="#" data-nav="produtos">VER PRODUTOS GOLF</a></div>
+    <div class="catalog">Catálogo Golf / Descarregar</div>
+  </section>
+  <section class="cat-panel cat-details fade">
+    <div class="num">05</div>
+    <div><span class="pill" style="background:beige">Details</span></div>
+    <h2>Details</h2>
+    <div><a class="btn" href="#" data-nav="produtos">VER PRODUTOS DETAILS</a></div>
+    <div class="catalog">Catálogo Details / Descarregar</div>
+  </section>
+
+  <section class="block fade">
+    <div class="company">
+      <div>
+        <div class="photo">Máquina CNC a cortar material (placeholder)</div>
+        <div class="est" style="margin-top:16px">Kestrel Works 39 Est. 2007</div>
+        <h2>Vamos para lá do esperado com dedicação e perícia. Cada projeto é uma oportunidade de fazer mais pelo ambiente — e de ampliar a mensagem.</h2>
+        <p style="color:dimgrey; margin-top:12px">Full company paragraph text was not captured in the observation report.</p>
+      </div>
+      <div class="news">
+        <h3>Notícias Recentes</h3>
+        <div class="news-card"><div class="date">Janeiro 9, 2026</div><h4>Trilho da Cangosta do Estêvão</h4></div>
+        <div class="news-card"><div class="date">Data não registada no relatório</div><h4>Mata Nacional do Bussaco — Natureza em estado puro</h4></div>
+        <a href="#" data-dead="Ver todas as notícias" style="font-weight:700">Ver todas as notícias →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block fade">
+    <h2 class="sec">Produtos Recentes</h2>
+    <div class="prod-grid">
+      <div class="prod-card"><div class="img">Ecoponto Halux (placeholder)</div><h3>Ecoponto Halux</h3><div class="tag">RePlastic</div><div class="variants">Cores +4</div></div>
+      <div class="prod-card"><div class="img">Tee marker Royal (placeholder)</div><h3>Tee marker Royal</h3><div class="tag">Golf</div></div>
+      <div class="prod-card"><div class="img">Tee Cube (placeholder)</div><h3>Tee Cube</h3><div class="tag">Golf</div></div>
+      <div class="prod-card"><div class="img">Placa de espécie Frame (placeholder)</div><h3>Placa de espécie Frame</h3><div class="tag">Urban</div></div>
+      <div class="prod-card"><div class="img">Banco SMART com costas Frame (placeholder)</div><h3>Banco SMART com costas Frame</h3><div class="tag">Urban</div><div class="variants">Tamanhos XL / L / M / S</div></div>
+      <div class="prod-card"><div class="img">Totem informativo Frame (placeholder)</div><h3>Totem informativo Frame</h3><div class="tag">Urban</div></div>
+      <div class="prod-card"><div class="img">Papeleira Plaza (placeholder)</div><h3>Papeleira Plaza</h3><div class="tag">Urban</div></div>
+      <div class="prod-card"><div class="img">Placa regime de proteção ICNF (placeholder)</div><h3>Placa regime de proteção ICNF</h3><div class="tag">Nature</div></div>
+    </div>
+  </section>
+
+  <section class="block fade">
+    <h2 class="sec">As Coleções</h2>
+    <div class="coll-strip">
+      <div class="coll-tile" style="background:darkorange"><h3>Urban</h3><p>Descrição não registada verbatim no relatório.</p><a class="btn" href="#" data-nav="produtos">VER PRODUTOS</a></div>
+      <div class="coll-tile" style="background:tan"><h3>Nature</h3><p>Descrição não registada verbatim no relatório.</p><a class="btn" href="#" data-nav="produtos">VER PRODUTOS</a></div>
+      <div class="coll-tile" style="background:seagreen"><h3>Golf</h3><p>Descrição não registada verbatim no relatório.</p><a class="btn" href="#" data-nav="produtos">VER PRODUTOS</a></div>
+      <div class="coll-tile" style="background:steelblue"><h3>RePlastic</h3><p>Descrição não registada verbatim no relatório.</p><a class="btn" href="#" data-nav="produtos">VER PRODUTOS</a></div>
+      <div class="coll-tile" style="background:dimgrey"><h3>Details</h3><p>Descrição não registada verbatim no relatório.</p><a class="btn" href="#" data-nav="produtos">VER PRODUTOS</a></div>
+    </div>
+  </section>
+
+  <section class="sust fade">
+    <div class="sust-inner">
+      <div>
+        <div class="photo">Fernando Pinto, Sócio Gerente (placeholder)</div>
+        <div class="who" style="margin-top:12px">Fernando Pinto — Sócio Gerente</div>
+        <blockquote style="margin-top:16px">“Acreditamos num mobiliário urbano com design, conforto e impacto positivo no planeta.”</blockquote>
+      </div>
+      <div>
+        <div class="photo">Painel informativo na Ilha das Berlengas (placeholder)</div>
+        <p style="color:lightgrey; margin-top:12px">Ilha das Berlengas — legenda da localização não registada verbatim no relatório.</p>
+        <a href="#" data-dead="Ver mais" style="font-weight:700; display:inline-block; margin-top:12px">Ver mais →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="footer-inner">
+      <div class="footer-mark">F<sup style="font-size:32px">®</sup></div>
+      <div class="footer-cols">
+        <div><h4>Sede</h4><p>Terras Velhas, s/n, Alcabideque, 3150-211 Condeixa-a-Velha, Portugal — hello@kestrelworks39.example — +351 239 561 392</p></div>
+        <div><h4>Produção</h4><p>Zona Industrial de Condeixa-a-Nova, Lote 41, 3150-194 Sebal, Portugal</p></div>
+        <div><h4>Kestrel Works 39 Espanha</h4><p>San Martin de Borines, 33583 Borines, Asturias, España — hello@kestrelworks39.example</p></div>
+      </div>
+      <div class="footer-links">
+        <a href="#" data-dead="Produtos">Produtos</a><a href="#" data-dead="Sobre">Sobre</a><a href="#" data-dead="Sustentabilidade">Sustentabilidade</a><a href="#" data-dead="Jornal">Jornal</a><a href="#" data-dead="Recrutamento">Recrutamento</a><a href="#" data-dead="Livro de Reclamações">Livro de Reclamações</a><a href="#" data-dead="Política de Privacidade">Política de Privacidade</a><a href="#" data-dead="Termos e Condições">Termos e Condições</a><a href="#" data-dead="Condições Gerais de Venda">Condições Gerais de Venda</a><a href="#" data-dead="Canal de Denúncias">Canal de Denúncias</a><a href="#" data-dead="Política do Sistema de Gestão">Política do Sistema de Gestão</a><a href="#" data-dead="Política de cookies">Política de cookies</a>
+      </div>
+      <div class="footer-social">LinkedIn · Facebook · Instagram</div>
+      <div class="footer-badges"><span>PME Líder &#8217;25</span><span>Inovadora COTEC 2026</span><span>COMPETE 2030</span><span>CENTRO 2030</span><span>PRR</span><span>República Portuguesa / EU</span><span>Made by Büro</span></div>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ PRODUTOS ============ -->
+<main id="view-produtos" class="view">
+  <div class="produtos">
+    <h1>Explore as nossas coleções, desenhadas e produzidas em Portugal.</h1>
+    <div class="filter-row">
+      <h3>Filtrar por Coleções</h3>
+      <div class="tiles">
+        <button class="tile green" data-dead="Golf">Golf</button>
+        <button class="tile orange" data-dead="Urban">Urban</button>
+        <button class="tile beige" data-dead="Details">Details</button>
+        <button class="tile tan" data-dead="Nature">Nature</button>
+        <button class="tile blue" data-dead="RePlastic">RePlastic</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <h3>Filtrar por Produtos</h3>
+      <div class="tiles">
+        <button class="tile" data-dead="Equipamento">Equipamento</button>
+        <button class="tile" data-dead="Construção">Construção</button>
+        <button class="tile" data-dead="Mobiliário">Mobiliário</button>
+        <button class="tile" data-dead="Sinalética">Sinalética</button>
+      </div>
+    </div>
+    <button class="btn-filter" data-dead="FILTRAR">FILTRAR</button>
+    <p class="result-count">A mostrar 233 de 233 resultados ↓</p>
+    <div class="prod-grid" style="margin-top:20px">
+      <div class="prod-card"><div class="img">Ecoponto Halux (placeholder)</div><h3>Ecoponto Halux</h3><div class="tag">RePlastic</div><div class="variants">Cores +4</div></div>
+      <div class="prod-card"><div class="img">Tee marker Royal (placeholder)</div><h3>Tee marker Royal</h3><div class="tag">Golf</div></div>
+      <div class="prod-card"><div class="img">Tee Cube (placeholder)</div><h3>Tee Cube</h3><div class="tag">Golf</div></div>
+      <div class="prod-card"><div class="img">Placa de espécie Frame (placeholder)</div><h3>Placa de espécie Frame</h3><div class="tag">Urban</div></div>
+      <div class="prod-card"><div class="img">Banco SMART com costas Frame (placeholder)</div><h3>Banco SMART com costas Frame</h3><div class="tag">Urban</div><div class="variants">Tamanhos XL / L / M / S</div></div>
+      <div class="prod-card"><div class="img">Totem informativo Frame (placeholder)</div><h3>Totem informativo Frame</h3><div class="tag">Urban</div></div>
+      <div class="prod-card"><div class="img">poste redondo (placeholder)</div><h3>poste redondo</h3><div class="tag">RePlastic</div></div>
+      <div class="prod-card"><div class="img">Vitrine informativa (placeholder)</div><h3>Vitrine informativa</h3><div class="tag">Golf</div></div>
+      <div class="prod-card"><div class="img">Mesa interpretativa ICNF (placeholder)</div><h3>Mesa interpretativa ICNF</h3><div class="tag">Nature</div></div>
+      <div class="prod-card"><div class="img">Papeleira Plaza (placeholder)</div><h3>Papeleira Plaza</h3><div class="tag">Urban</div></div>
+      <div class="prod-card"><div class="img">Divisória driving range Palmer (placeholder)</div><h3>Divisória driving range Palmer</h3><div class="tag">Golf</div></div>
+      <div class="prod-card"><div class="img">Mais produtos (placeholder)</div><h3>…</h3><div class="tag">233 produtos no total — restantes não listados neste build</div></div>
+    </div>
+  </div>
+  <footer class="site">
+    <div class="footer-inner">
+      <div class="footer-mark">F<sup style="font-size:32px">®</sup></div>
+      <div class="footer-cols">
+        <div><h4>Sede</h4><p>Terras Velhas, s/n, Alcabideque, 3150-211 Condeixa-a-Velha, Portugal — hello@kestrelworks39.example — +351 239 561 392</p></div>
+        <div><h4>Produção</h4><p>Zona Industrial de Condeixa-a-Nova, Lote 41, 3150-194 Sebal, Portugal</p></div>
+        <div><h4>Kestrel Works 39 Espanha</h4><p>San Martin de Borines, 33583 Borines, Asturias, España — hello@kestrelworks39.example</p></div>
+      </div>
+      <div class="footer-links">
+        <a href="#" data-dead="Produtos">Produtos</a><a href="#" data-dead="Sobre">Sobre</a><a href="#" data-dead="Sustentabilidade">Sustentabilidade</a><a href="#" data-dead="Jornal">Jornal</a><a href="#" data-dead="Recrutamento">Recrutamento</a><a href="#" data-dead="Livro de Reclamações">Livro de Reclamações</a><a href="#" data-dead="Política de Privacidade">Política de Privacidade</a><a href="#" data-dead="Termos e Condições">Termos e Condições</a><a href="#" data-dead="Condições Gerais de Venda">Condições Gerais de Venda</a><a href="#" data-dead="Canal de Denúncias">Canal de Denúncias</a><a href="#" data-dead="Política do Sistema de Gestão">Política do Sistema de Gestão</a><a href="#" data-dead="Política de cookies">Política de cookies</a>
+      </div>
+      <div class="footer-social">LinkedIn · Facebook · Instagram</div>
+      <div class="footer-badges"><span>PME Líder &#8217;25</span><span>Inovadora COTEC 2026</span><span>COMPETE 2030</span><span>CENTRO 2030</span><span>PRR</span><span>República Portuguesa / EU</span><span>Made by Büro</span></div>
+    </div>
+  </footer>
+</main>
+
+<script>
+  // Dead links (destination not observed): do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // View switching: homepage <-> produtos.
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    reveal();
+  }
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); showView(el.getAttribute('data-nav')); });
+  });
+
+  // Cookie consent: Deny closes the modal (only necessary cookies accepted).
+  document.getElementById('cookieDeny').addEventListener('click', function () {
+    document.getElementById('cookieOverlay').classList.add('hidden');
+  });
+  document.getElementById('cookieSelect').addEventListener('click', function () {
+    document.getElementById('cookieOverlay').classList.add('hidden');
+  });
+  document.getElementById('cookieAll').addEventListener('click', function () {
+    document.getElementById('cookieOverlay').classList.add('hidden');
+  });
+
+  // Language selector dropdown.
+  var langBtn = document.getElementById('langBtn');
+  var langPanel = document.getElementById('langPanel');
+  langBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    langPanel.classList.toggle('open');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.lang')) { langPanel.classList.remove('open'); }
+  });
+
+  // Hero slow fade-in on load (placeholder duration; exact duration not recorded).
+  window.addEventListener('load', function () {
+    setTimeout(function () { document.getElementById('hero').classList.add('in'); }, 300);
+  });
+
+  // Nav pills invert to pale yellow on dark sections; fade in on scroll.
+  function reveal() {
+    document.querySelectorAll('.fade').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9) { el.classList.add('in'); }
+    });
+    var pill = document.getElementById('headerPill');
+    var darkSections = document.querySelectorAll('.cat-panel, .sust');
+    var onDark = false;
+    darkSections.forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      if (r.top < 120 && r.bottom > 120) { onDark = true; }
+    });
+    pill.classList.toggle('dark', onDark);
+  }
+  window.addEventListener('scroll', reveal);
+  reveal();
+</script>
+</body>
+</html>

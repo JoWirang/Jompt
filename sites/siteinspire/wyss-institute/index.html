@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Works 20 — Leveraging Nature's genius to tackle urgent global challenges</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: midnightblue; color: white; transition: top .1s linear; }
+  header.hidden { top: -100px; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; }
+  .wordmark { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+  nav { display: flex; gap: 28px; font-size: 16px; align-items: center; }
+  nav .nav-item { position: relative; padding: 6px 0; cursor: pointer; }
+  nav .nav-item:hover { color: deepskyblue; }
+  nav .give { color: deepskyblue; font-weight: 700; }
+  .submenu { display: none; position: absolute; top: 100%; left: 0; background: midnightblue; min-width: 220px; padding: 12px 0; }
+  .nav-item:hover .submenu, .submenu.open { display: block; }
+  .submenu a { display: block; padding: 10px 20px; font-size: 15px; color: white; }
+  .submenu a:hover { color: deepskyblue; }
+  .banner { margin-top: 60px; background: deepskyblue; color: white; text-align: center; padding: 12px 20px; font-size: 16px; font-weight: 700; }
+  .hero { background: midnightblue; color: white; padding: 80px 40px 60px; }
+  .hero h1 { font-size: 64px; font-weight: 900; line-height: 1.08; max-width: 900px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 48px; }
+  .hero-tile { min-height: 260px; background: darkslateblue; color: white; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; }
+  .hero-tile .kicker { font-size: 13px; letter-spacing: 2px; font-weight: 700; color: lightgrey; }
+  .hero-tile h3 { font-size: 26px; font-weight: 800; margin-top: 8px; }
+  .section { padding: 72px 40px; }
+  .section h2 { font-size: 48px; font-weight: 900; line-height: 1.1; max-width: 800px; }
+  .section .lede { font-size: 20px; line-height: 1.6; color: dimgrey; margin-top: 20px; max-width: 860px; }
+  .force-banner { margin-top: 40px; min-height: 320px; background: darkslateblue; color: white; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; letter-spacing: 2px; }
+  .spinout-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 48px; }
+  .spinout { border-top: 3px solid midnightblue; padding-top: 20px; }
+  .spinout .org { font-size: 15px; font-weight: 800; letter-spacing: 1px; }
+  .spinout h3 { font-size: 24px; font-weight: 800; margin-top: 10px; line-height: 1.25; }
+  .spinout p { font-size: 16px; line-height: 1.55; color: dimgrey; margin-top: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 72px 40px; background: midnightblue; color: white; text-align: center; }
+  .stats .label { font-size: 14px; letter-spacing: 2px; font-weight: 700; color: lightgrey; }
+  .stats .num { font-size: 72px; font-weight: 900; margin-top: 12px; }
+  .collab-list { margin-top: 32px; font-size: 20px; line-height: 2; font-weight: 700; }
+  .give-section { background: midnightblue; color: white; padding: 80px 40px; text-align: center; }
+  .give-section h2 { font-size: 52px; font-weight: 900; }
+  .give-section p { font-size: 20px; line-height: 1.6; color: lightgrey; margin: 20px auto 0; max-width: 700px; }
+  .btn-give { display: inline-block; margin-top: 32px; background: deepskyblue; color: white; font-weight: 800; font-size: 18px; padding: 16px 36px; border-radius: 4px; cursor: pointer; }
+  .more-links { margin-top: 48px; font-size: 18px; display: flex; gap: 32px; justify-content: center; }
+  footer { padding: 64px 40px 40px; }
+  .subscribe { max-width: 560px; }
+  .subscribe h3 { font-size: 22px; font-weight: 800; }
+  .subscribe-row { display: flex; gap: 12px; margin-top: 16px; }
+  .subscribe input { flex: 1; padding: 12px 16px; font-size: 16px; border: 1px solid grey; font-family: sans-serif; }
+  .subscribe button { background: deepskyblue; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: sans-serif; }
+  .foot-cols { display: flex; gap: 56px; flex-wrap: wrap; margin-top: 48px; font-size: 16px; line-height: 2; }
+  .foot-legal { margin-top: 48px; font-size: 14px; line-height: 1.8; color: dimgrey; }
+  .tech-hero { padding: 140px 40px 60px; }
+  .tech-hero h1 { font-size: 56px; font-weight: 900; }
+  .tech-hero p { font-size: 20px; line-height: 1.6; color: dimgrey; margin-top: 20px; max-width: 860px; }
+  .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 40px 80px; }
+  .tech-card { cursor: pointer; }
+  .tech-card .thumb { min-height: 280px; background: darkslateblue; color: white; display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; transition: transform 2s linear; }
+  .tech-card:hover .thumb { transform: scale(1.05); }
+  .tech-card h3 { font-size: 28px; font-weight: 800; margin-top: 16px; }
+  .back { display: inline-block; margin: 24px 40px; cursor: pointer; font-size: 15px; border-bottom: 2px solid midnightblue; padding-bottom: 4px; }
+</style>
+</head>
+<body>
+<div id="homeView" class="view active">
+  <header id="siteHeader">
+    <div class="header-inner">
+      <div class="wordmark">Cinder Works 20</div>
+      <nav>
+        <div class="nav-item">Who We Are
+          <div class="submenu">
+            <a>About</a><a>How We Work</a><a>How We Collaborate</a><a>Team</a><a>Careers</a><a>Contact</a>
+          </div>
+        </div>
+        <div class="nav-item" id="ourWorkItem">Our Work
+          <div class="submenu" id="ourWorkMenu">
+            <a onclick="showView('techView')">Technologies</a><a>Impact Report</a><a>Publications</a>
+          </div>
+        </div>
+        <div class="nav-item">Collaborations</div>
+        <div class="nav-item">Newsroom</div>
+        <div class="nav-item give">Give</div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banner">Read the 2026 Cinder Works 20 Impact Report!</div>
+
+  <section class="hero">
+    <h1>Leveraging Nature's genius to tackle urgent global challenges.</h1>
+    <div class="hero-grid">
+      <div class="hero-tile"><div class="kicker">HUMANS OF THE Cinder Works 20</div><h3>Josh Price on making an IMPACT on drug development</h3></div>
+      <div class="hero-tile"><div class="kicker">COLLABORATION</div><h3>Nucleic Acid Delivery Consortium</h3></div>
+      <div class="hero-tile"><div class="kicker">IMMUNOTHERAPY</div><h3>NodeTX</h3></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>A Force of Nature</h2>
+    <p class="lede">It takes a force of Nature – a passionate team – to leverage Nature's genius.</p>
+    <p class="lede">Nature has the answers to the world's big problems. Only a Force of Nature – an organization of passionate people driven by impatience, hope, and biologically-inspired engineering – can unlock those answers. By relentlessly focusing on human and planetary health, our teams are creating novel solutions in cancer, women's health, brain health, aging, infectious disease, environmental sustainability, and beyond.</p>
+    <div class="force-banner">A FORCE OF NATURE</div>
+  </section>
+
+  <section class="section">
+    <h2>The Cinder Works 20 Effect</h2>
+    <p class="lede">A cascade of innovation beyond our walls.</p>
+    <p class="lede">We combine the depth of Cinder Works 20's research with the speed of a startup. That means our breakthroughs move quickly, from the lab to the world – and in the process they spark a ripple effect: spinning out companies, inspiring new research, launching new collaborations, and creating solutions that scale far beyond our walls. That's the power of The Cinder Works 20 Effect.</p>
+    <div class="spinout-grid">
+      <div class="spinout">
+        <div class="org">UNRAVEL BIOSCIENCES</div>
+        <h3>CogniXense for Rare Disease Drug Discovery</h3>
+        <p>Unravel Biosciences has licensed a Cinder Works 20 drug discovery platform technology to identify and create drugs to treat complex central nervous</p>
+      </div>
+      <div class="spinout">
+        <div class="org">GAMETO</div>
+        <h3>Human Ovarian Organoids to Improve Women's Health</h3>
+        <p>Gameto is using the Cinder Works 20's fully human ovarian organoid technology to solve the global problem of rising infertility by making IVF safer</p>
+      </div>
+      <div class="spinout">
+        <div class="org">SPEAR BIO</div>
+        <h3>SPEAR: Ultrasensitive Protein Detection in Small Samples</h3>
+        <p>Spear Bio uses a DNA nanotechnology-driven approach developed at the Cinder Works 20 that allows the sensitive detection of protein biomarkers</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" id="statsSection">
+    <div><div class="label">PUBLICATIONS</div><div class="num" data-count-to="3350">0</div></div>
+    <div><div class="label">PATENTS FILED</div><div class="num" data-count-to="4878">0</div></div>
+    <div><div class="label">LICENSES SUPPORTED</div><div class="num" data-count-to="159">0</div></div>
+    <div><div class="label">STARTUPS ENABLED</div><div class="num" data-count-to="74">0</div></div>
+  </section>
+
+  <section class="section">
+    <h2>Collaboration at a Higher Level</h2>
+    <p class="lede">Our scientists, engineers and clinicians, who come from Cinder Works 20's Schools of Medicine, Engineering, Arts &amp; Sciences, and Design as well as 12 collaborating academic institutions and hospitals, work alongside staff with industrial experience in product development to engineer transformative solutions to some of the world's greatest problems.</p>
+    <div class="collab-list">
+      Beth Israel Deaconess Medical Center<br>
+      BOSTON UNIVERSITY<br>
+      DANA-FARBER CANCER Cinder Works 20<br>
+      Cinder Works 20 John A. Paulson School of Engineering and Applied Sciences
+    </div>
+  </section>
+
+  <section class="give-section">
+    <h2>The world can't wait.</h2>
+    <p>With your support, we will move discoveries out of the lab and into the world, where they can do the most good – right now.</p>
+    <a class="btn-give">GIVE TODAY</a>
+    <div class="more-links"><span>Want to know more?</span><a>Our Team</a><a>News</a><a onclick="showView('techView')">Technologies</a><a>About</a></div>
+  </section>
+
+  <footer>
+    <div class="subscribe">
+      <h3>Subscribe to our e-mail updates</h3>
+      <div class="subscribe-row">
+        <input type="email" placeholder="Enter your e-mail address" aria-label="Enter your e-mail address">
+        <button type="button">SUBSCRIBE</button>
+      </div>
+      <div style="margin-top:12px; font-size:15px;">All</div>
+    </div>
+    <div class="foot-cols">
+      <div>Reimagine the World<br>Impact Report<br>Careers<br>Contact<br>Resources<br>Intranet Login</div>
+      <div>Cinder Works 20<br>201 Brookline Ave.<br>Boston, MA 02215<br>Map and directions</div>
+    </div>
+    <div class="foot-legal">
+      Cinder Works 20 for Biologically Inspired Engineering<br>
+      © 2026 President and Fellows of Cinder Works 20 College<br>
+      Hansjörg Cinder Works 20 for Biologically Inspired Engineering at Cinder Works 20 University<br>
+      Terms of Use · Privacy Policy · Digital Accessibility · Report Copyright Infringement<br>
+      2017 Webby Awards Winner
+    </div>
+  </footer>
+</div>
+
+<div id="techView" class="view">
+  <header>
+    <div class="header-inner">
+      <div class="wordmark">Cinder Works 20</div>
+      <nav>
+        <div class="nav-item" onclick="showView('homeView')">Who We Are</div>
+        <div class="nav-item">Our Work</div>
+        <div class="nav-item">Collaborations</div>
+        <div class="nav-item">Newsroom</div>
+        <div class="nav-item give">Give</div>
+      </nav>
+    </div>
+  </header>
+  <section class="tech-hero">
+    <h1>Technologies</h1>
+    <p>We aim to have near-term impact in the world by developing groundbreaking bioinspired technologies, ranging from novel devices and materials to high-value therapeutics and diagnostics, that are translated into commercial products and solutions. If you are interested in any of these technologies, please contact us.</p>
+  </section>
+  <div class="tech-grid">
+    <div class="tech-card"><div class="thumb">Diagnostics</div><h3>Diagnostics</h3></div>
+    <div class="tech-card"><div class="thumb">Therapeutics</div><h3>Therapeutics</h3></div>
+    <div class="tech-card"><div class="thumb">MedTech</div><h3>MedTech</h3></div>
+    <div class="tech-card"><div class="thumb">Sustainability</div><h3>Sustainability</h3></div>
+  </div>
+  <a class="back" onclick="showView('homeView')">← Back to homepage</a>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  // "Our Work" is a menu parent, not a page: click only opens its menu (see spec §11).
+  var ourWorkItem = document.getElementById('ourWorkItem');
+  var ourWorkMenu = document.getElementById('ourWorkMenu');
+  if (ourWorkItem && ourWorkMenu) {
+    ourWorkItem.addEventListener('click', function (e) {
+      e.stopPropagation();
+      ourWorkMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', function () { ourWorkMenu.classList.remove('open'); });
+  }
+  // Header hides on scroll down, reappears on scroll up (scroll-linked, §8A r2 BELUM).
+  // The 0.1s linear transition is a terminal-only value, used without any §8A claim (see spec §11).
+  var lastY = 0;
+  var siteHeader = document.getElementById('siteHeader');
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (siteHeader) {
+      siteHeader.classList.toggle('hidden', y > lastY && y > 120);
+    }
+    lastY = y;
+  });
+  // Statistics count-up (§8A r3, Terverifikasi): 2.000 ms, easing easeOutExpo, 0 → settled values.
+  // Only the settled values are built; mid-count values are evidence only (see spec §11).
+  function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+  function runCountUp() {
+    document.querySelectorAll('.stats .num').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-count-to'), 10);
+      var start = null;
+      function step(ts) {
+        if (start === null) { start = ts; }
+        var p = Math.min((ts - start) / 2000, 1);
+        var val = Math.round(easeOutExpo(p) * target);
+        el.textContent = val.toLocaleString('en-US');
+        if (p < 1) { requestAnimationFrame(step); }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  var counted = false;
+  var statsSection = document.getElementById('statsSection');
+  if (statsSection && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !counted) { counted = true; runCountUp(); observer.disconnect(); }
+      });
+    }, { rootMargin: '0px 0px -500px 0px' });
+    observer.observe(statsSection);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arjun Mehta Systems — Photographer / Digital Artist</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;color:#fff;font-weight:300}
+.scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#4a0a0d 0%,#26060a 45%,#0b0405 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.drop{position:absolute;left:50%;top:46%;width:min(30vw,380px);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 4%,rgba(255,240,230,.35) 9%,transparent 20%),
+  radial-gradient(circle at 70% 82%,rgba(255,110,60,.75) 0,transparent 32%),
+  radial-gradient(circle at 50% 50%,#1b0b0c 0 55%,#3a0d0e 75%,#ff6a3d 100%);
+  box-shadow:inset -18px -26px 50px rgba(255,90,40,.45),inset 14px 18px 40px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.6);
+  border-radius:50% 50% 48% 52%/62% 62% 40% 40%;animation:morph 9s ease-in-out infinite,drift 13s ease-in-out infinite}
+@keyframes morph{0%{border-radius:50% 50% 48% 52%/70% 70% 34% 34%;width:min(26vw,330px)}
+  35%{border-radius:52% 48% 50% 50%/52% 52% 48% 48%;width:min(30vw,380px)}
+  70%{border-radius:46% 54% 50% 50%/44% 44% 56% 56%;width:min(36vw,450px)}
+  100%{border-radius:50% 50% 48% 52%/70% 70% 34% 34%;width:min(26vw,330px)}}
+@keyframes drift{0%,100%{margin-top:0}50%{margin-top:-12px}}
+.corner{position:fixed;top:24px;font-size:64px;line-height:.75em;text-transform:uppercase;letter-spacing:-.01em;opacity:0;transform:translateY(-100px);animation:in .4s ease 1s forwards}
+.left{left:28px}
+.right{right:28px;text-align:right}
+.right a{color:#fff;text-decoration:none;display:block}
+.role{font-size:32px;display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px}
+.role svg{width:26px;height:26px}
+@keyframes in{to{opacity:1;transform:none}}
+@media(max-width:1468px){.corner{font-size:48px}.role{font-size:24px}}
+@media(max-width:768px){.corner{font-size:32px}.role{font-size:12px}.role svg{width:14px;height:14px}.drop{width:60vw}}
+@media(prefers-reduced-motion:reduce){.drop{animation:none}.corner{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <canvas id="rain"></canvas>
+  <div class="drop"></div>
+</div>
+<p class="corner left">1/7 FISH BALLS</p>
+<div class="corner right">
+  <a href="#" aria-label="Arjun Mehta Systems profile">Arjun Mehta Systems</a>
+  <a class="role" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg>PHOTOGRAPHER/DIGITALARTIST</a>
+</div>
+<script>
+(function(){
+  var c=document.getElementById('rain'),x=c.getContext('2d'),w,h,drops=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,start=performance.now();
+  function size(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;}
+  size();addEventListener('resize',size);
+  function spawn(t){return{x:Math.random()*w,y:h*(.55+Math.random()*.42),t0:t+Math.random()*900};}
+  for(var i=0;i<90;i++)drops.push(spawn(start));
+  function frame(t){
+    x.clearRect(0,0,w,h);
+    var intro=Math.min(1,(t-start)/2000);intro=intro*intro;
+    drops.forEach(function(d,i){
+      var p=(t-d.t0)/900;if(p<0)return;if(p>1){drops[i]=spawn(t);return;}
+      if(p<1/3){var f=p*3,len=h*.18,yy=d.y-len*(1-f)*3;
+        x.strokeStyle='rgba(255,255,255,'+(.07*4*intro)+')';x.lineWidth=1.2*devicePixelRatio;x.beginPath();x.moveTo(d.x,yy-len);x.lineTo(d.x,yy);x.stroke();}
+      else{var r=(p-1/3)*1.5,rad=6+r*46;
+        x.strokeStyle='rgba(255,255,255,'+(.3*(1-r)*intro)+')';x.lineWidth=1*devicePixelRatio;x.beginPath();x.ellipse(d.x,d.y,rad*devicePixelRatio,rad*.28*devicePixelRatio,0,0,Math.PI*2);x.stroke();}
+    });
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  if(reduce){start-=3000;frame(performance.now()+500);}else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

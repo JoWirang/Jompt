@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitDesk Lab — Sell more, Stress less with OrbitDesk Lab.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: whitesmoke; color: black; }
+  h1, h2, h3 { font-family: sans-serif; font-weight: bold; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; background: whitesmoke; }
+  .logo { font-size: 30px; font-weight: bold; letter-spacing: 2px; }
+  .logo .c1 { color: red; } .logo .c2 { color: blue; } .logo .c3 { color: goldenrod; } .logo .c4 { color: purple; }
+  header nav { display: flex; gap: 12px; align-items: center; }
+  .pill-blog { background: lightgrey; color: dimgrey; border: none; padding: 10px 22px; border-radius: 100px; font-size: 15px; }
+  .pill-blog.current { background: black; color: white; }
+  .pill-app { background: deepskyblue; color: white; border: none; padding: 10px 22px; border-radius: 100px; font-size: 15px; transition: background-color 0.2s; }
+  .pill-app:hover { background: mediumseagreen; }
+
+  .hero { text-align: center; padding: 40px 24px 60px; }
+  .hero h1 { font-size: 56px; line-height: 1.1; }
+  .hero p { font-size: 18px; color: dimgrey; margin-top: 14px; }
+
+  .video { max-width: 820px; margin: 0 auto; background: lightgrey; border-radius: 20px; padding: 60px 20px; text-align: center; position: relative; }
+  .video .grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .video .sq { height: 64px; border-radius: 10px; }
+  .play { width: 64px; height: 64px; border-radius: 50%; background: black; color: white; border: none; font-size: 22px; margin: 0 auto; display: block; }
+
+  section { padding: 64px 32px; max-width: 1060px; margin: 0 auto; }
+  section h2 { font-size: 38px; line-height: 1.2; margin-bottom: 16px; }
+  section p { font-size: 16px; line-height: 1.7; color: dimgrey; }
+
+  .card-white { background: white; border-radius: 24px; padding: 40px; }
+  .graphic { height: 220px; border-radius: 24px; background: linear-gradient(120deg, red, goldenrod, mediumseagreen, deepskyblue, purple); margin: 32px 0; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+  .phone { border-radius: 28px; padding: 22px; color: white; min-height: 340px; }
+  .phone.blue { background: dodgerblue; }
+  .phone.green { background: mediumseagreen; }
+  .phone h3 { font-size: 17px; margin-bottom: 12px; }
+  .phone ul { list-style: none; font-size: 14px; line-height: 1.9; }
+  .phone .bar { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 12px; color: white; }
+
+  .sales { background: dodgerblue; color: white; border-radius: 24px; padding: 40px; }
+  .sales h2 { color: white; }
+  .sales p { color: white; }
+  .sales ul { list-style: none; margin-top: 18px; font-size: 15px; line-height: 2; }
+
+  /* Prizes + sliding black panel (stand-in 0.6s, see spec §11) */
+  .prizes-wrap { position: relative; overflow: hidden; border-radius: 24px; background: white; padding: 40px; min-height: 260px; }
+  .prizes-wrap h2 { font-size: 32px; }
+  .panel-black { position: absolute; top: 0; right: 0; bottom: 0; width: 62%; background: black; color: white; padding: 40px 32px; transform: translateX(102%); transition: transform 0.6s; border-radius: 24px 0 0 24px; }
+  .panel-black.in { transform: translateX(0); }
+  .panel-black h3 { font-size: 34px; margin-bottom: 10px; }
+  .panel-black p { color: lightgrey; }
+  .panel-black button { margin-top: 18px; background: white; color: black; border: none; padding: 12px 26px; border-radius: 100px; font-size: 15px; }
+
+  footer { background: black; color: white; padding: 48px 32px 80px; text-align: center; }
+  footer .appicon { width: 110px; height: 110px; border-radius: 28px; background: linear-gradient(135deg, red, goldenrod, deepskyblue, purple); margin: 0 auto 24px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; }
+  footer p { color: lightgrey; line-height: 2; }
+  .lang { position: fixed; left: 16px; bottom: 16px; z-index: 50; background: white; border: 1px solid lightgrey; border-radius: 100px; padding: 8px 16px; font-size: 14px; box-shadow: 0 4px 12px grey; }
+
+  /* Blog view */
+  .view { display: none; }
+  .view.active { display: block; }
+  .blog-list article { background: white; border-radius: 20px; padding: 28px; margin-bottom: 20px; }
+  .blog-list h3 { font-size: 22px; margin-bottom: 6px; }
+  .blog-list .date { color: dimgrey; font-size: 14px; margin-bottom: 10px; }
+  .blog-list p { font-size: 15px; }
+  .blog-list a { color: dodgerblue; display: inline-block; margin-top: 10px; }
+  .community { background: hotpink; color: white; border-radius: 20px; padding: 24px; margin-top: 8px; overflow: hidden; white-space: nowrap; font-size: 22px; font-weight: bold; }
+  .backlink { display: inline-block; margin: 24px 32px; color: dodgerblue; }
+</style>
+</head>
+<body>
+
+<div id="view-home" class="view active">
+  <header>
+    <div class="logo"><span class="c1">C</span><span class="c2">O</span><span class="c3">C</span><span class="c4">O</span></div>
+    <nav>
+      <button class="pill-blog" type="button" data-view="blog">Blog</button>
+      <button class="pill-app" type="button">Get the App</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Sell more,<br>Stress less with OrbitDesk Lab.</h1>
+    <p>The only social selling app that boosts sales and customer loyalty.</p>
+  </div>
+
+  <div class="video" aria-label="Video poster placeholder">
+    <div class="grid">
+      <div class="sq" style="background:red"></div><div class="sq" style="background:goldenrod"></div><div class="sq" style="background:mediumseagreen"></div><div class="sq" style="background:deepskyblue"></div>
+      <div class="sq" style="background:purple"></div><div class="sq" style="background:hotpink"></div><div class="sq" style="background:orange"></div><div class="sq" style="background:teal"></div>
+    </div>
+    <p style="color:dimgrey; margin-bottom:16px">Video poster placeholder — grid of coloured squares around an Instagram icon</p>
+    <button class="play" type="button" aria-label="Play video">▶</button>
+  </div>
+
+  <section>
+    <div class="card-white">
+      <h2>Supercharge Your Instagram Business and Unlock More Hours in Your Day.</h2>
+      <p>Leave Survival Mode behind and step into Growth Mode with the power of game-changing tools. Elevate your customers' shopping experience, streamline order management, and seize sales opportunities effortlessly. Success is just a tap away!</p>
+    </div>
+    <div class="graphic">Colourful abstract graphic — placeholder</div>
+  </section>
+
+  <section>
+    <h2>Create a Free, Professional Online Store in 3 Simple Steps.</h2>
+    <p>Gone are the days of struggling with intricate website setups or draining your budget on costly e-commerce platforms. OrbitDesk Lab empowers you to effortlessly set up your own online store just by connecting your Instagram account. Delight your customers with a seamless, user-friendly interface that boosts satisfaction, trust, and loyalty. No technical expertise required!</p>
+    <div class="phones">
+      <div class="phone blue">
+        <div class="bar"><span>9:41</span><span>Back</span></div>
+        <h3>Products and Services</h3>
+        <ul><li>Search · Filter · Sort · Categories · Manage</li><li>Brownies</li><li>Cake</li><li>Coffee</li><li>Cookies</li><li>Don…</li><li>Cakes</li></ul>
+      </div>
+      <div class="phone blue">
+        <div class="bar"><span>PRODUCT</span><span>Manage</span></div>
+        <h3>Custom Wedding Cake</h3>
+        <ul><li>Cakes — $TBD</li><li>Custom Birthday Cake</li><li>Ice Cream — $175</li><li>Caramel Ice Cream — $175</li><li>Oreo Ice Cream — $175</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Streamline Your Business with Efficient Order Management and Conversation Automation.</h2>
+    <p>Say goodbye to manual tasks and juggling multiple platforms. With our intuitive solution, you can experience the convenience of centralized order management and automated conversations, all in one place. Our cutting-edge system centralizes all your orders in one place, making it easy to track, fulfill, and streamline your operations. Take control of your business and reclaim valuable time to focus on what matters most.</p>
+    <div class="phones">
+      <div class="phone green">
+        <div class="bar"><span>Sales</span><span>Requests</span></div>
+        <h3>See all requests</h3>
+        <ul><li>OPEN REQUEST Sarah Hernandez $75 2 miles | 3 days</li><li>OPEN REQUEST Juan Perez $125</li><li>Upcoming</li><li>See all orders</li><li>ORDER H2DCI8 Ana Garcia $150 | 11 Apr, 9:30am PAID | UNFULFILLED</li><li>ORDER H2DCI8 Juan Ortiz $50 | 11 Apr, 12:30pm PAID | UNFULFILLED</li><li>ORDER H2DCI8 Sofia Cruz $200 | 12 Apr, 9:30am UNPAID | UNFULFILLED</li></ul>
+      </div>
+      <div class="phone green">
+        <div class="bar"><span>Sales</span><span>Opportunities</span></div>
+        <h3>Tools</h3>
+        <ul><li>Requests</li><li>Orders</li><li>Opportunities</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sales">
+      <h2>Unleash growth potential and boost revenue.</h2>
+      <p>Don't let time constraints hold back your business growth. At OrbitDesk Lab, we simplify the process for you. Our platform is designed to help you identify and capture untapped sales opportunities, enabling you to expand your customer base and drive up your revenue effortlessly.</p>
+      <ul>
+        <li>Sales Opportunities</li>
+        <li>Fede Locatelli didn't finish your request form 25 mins ago</li>
+        <li>Aleem Nazer DM'd you 14 mins ago</li>
+        <li>Joseph Suarez is not buying as frequently</li>
+        <li>Pedro Castro commented on a post 3 hours ago</li>
+        <li>Kate Hernandez has a…</li>
+        <li>Sales · Opportunities · Tools</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="prizes-wrap" id="prizes">
+      <h2>…mpete for prizes. Follow OrbitDesk Lab's advice and earn the …win.</h2>
+      <p>…chance to win.</p>
+      <p style="margin-top:12px; font-size:13px">Prizes heading partly covered by the sliding panel in observation; only the fragments above were visible.</p>
+      <div class="panel-black" id="waitlist-panel">
+        <h3>Get yours.</h3>
+        <p>Join the waitlist.</p>
+        <button type="button">Join Waitlist</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="appicon">C</div>
+    <p>Instagram<br>@orbitdesklab OrbitDesk Lab<br>Made in Webflow</p>
+  </footer>
+  <div class="lang">🇬🇧 English</div>
+</div>
+
+<div id="view-blog" class="view">
+  <a class="backlink" href="#" data-view="home">‹ Back to homepage</a>
+  <section class="blog-list">
+    <h2>OrbitDesk Lab Blog</h2>
+    <article>
+      <h3>Musarañas Garden: Transforming Spaces into Beautiful Sanctuaries</h3>
+      <div class="date">August 4, 2023</div>
+      <p>Musarañas Garden stands as a testament to the transformative power of art and nature. Through Ana's creative vision and skillful craftsmanship, spaces are adorned with unique decorations that captivate the senses and breathe life into any environment. Despite the challenges faced during the pandemic, Ana's unwavering determination has propelled her forward. Her story serves as an inspiration, reminding us to embrace resilience, keep striving, and have faith in the beauty we create. With Musarañas Garden, Ana continues to turn spaces into beautiful sanctuaries, leaving a lasting impact on all who encounter her extraordinary creations.</p>
+      <a href="#" onclick="return false">More</a>
+    </article>
+    <article>
+      <h3>Business of the Week: Nómada Superfoods</h3>
+      <div class="date">August 4, 2023</div>
+      <p>Meet Rene Arvizu, the co-founder of Nómada Superfoods - a Mexico City based health and wellness company that wants to be your ally on your path to a healthier lifestyle.</p>
+      <a href="#" onclick="return false">More</a>
+    </article>
+    <article>
+      <h3>Business of the Week: Lunica</h3>
+      <div class="date">August 4, 2023</div>
+      <p>Lunica, a beauty, cosmetic, and personal care brand, is on a mission to make a profound impact on our planet. Driven by an unwavering commitment to reduce waste, the founder of Lunica strives to change people's behavior and minimize trash generation. With an innovative approach, she crafts all-natural products using fresh herbs, handcrafted in Mexico, and goes above and beyond by eliminating plastic from her packaging. Lunica encourages sustainability through refillable containers and recyclable materials, aiming to transform the beauty industry one step at a time.</p>
+      <a href="#" onclick="return false">More</a>
+    </article>
+    <div class="community">COCOmmunity</div>
+  </section>
+  <footer>
+    <div class="appicon">C</div>
+    <p>Instagram<br>@orbitdesklab OrbitDesk Lab<br>Made in Webflow</p>
+  </footer>
+  <div class="lang">🇬🇧 English</div>
+</div>
+
+<script>
+  // Black "Get yours." panel slides over the prizes section on scroll.
+  // Stand-in duration 0.6s (spec §11): no measured duration exists in terminal.
+  var panel = document.getElementById('waitlist-panel');
+  var prizes = document.getElementById('prizes');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { panel.classList.add('in'); }
+    });
+  }, { threshold: 0.4 });
+  io.observe(prizes);
+
+  // Blog pill turns black on the /blog view (state, not hover)
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var toBlog = el.getAttribute('data-view') === 'blog';
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById(toBlog ? 'view-blog' : 'view-home').classList.add('active');
+      document.querySelectorAll('.pill-blog').forEach(function (b) { b.classList.toggle('current', toBlog); });
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

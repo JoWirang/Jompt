@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kestrel Works 63 — Better, by choice.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: white; color: black; font-family: sans-serif; }
+  body { line-height: 1.5; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  /* ---------- Header (sticky) ---------- */
+  header { position: sticky; top: 0; z-index: 20; background: darkslategrey; color: white; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; }
+  header .logo { font-size: 26px; font-weight: bold; }
+  header nav { display: flex; gap: 28px; align-items: center; font-size: 15px; }
+  header nav .drop { position: relative; }
+  header nav .dropdown { display: none; position: absolute; top: 28px; left: 0; background: white; color: black; border: 1px solid lightgrey; padding: 12px 16px; min-width: 180px; z-index: 30; }
+  header nav .dropdown a { display: block; padding: 8px 0; font-size: 15px; }
+  header nav .drop:hover .dropdown { display: block; }
+  header .actions { display: flex; gap: 20px; align-items: center; font-size: 15px; }
+  header .actions .get { background: limegreen; color: black; border-radius: 999px; padding: 10px 22px; font-weight: bold; }
+  /* ---------- Hero ---------- */
+  .hero { background: linear-gradient(135deg, darkslategrey, seagreen); color: white; padding: 48px; position: relative; }
+  .hero .skyline { background: lightblue; color: dimgrey; min-height: 220px; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 1.7; padding: 24px; margin-bottom: 32px; position: relative; }
+  .hero .shield { position: absolute; top: 16px; right: 24px; background: gold; color: black; border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: bold; }
+  .hero .voted { display: inline-block; background: oldlace; color: black; padding: 8px 16px; font-size: 13px; letter-spacing: 1px; transform: rotate(-2deg); margin-bottom: 24px; }
+  .hero h1 { font-family: serif; font-size: 88px; line-height: 1.0; font-weight: bold; }
+  .hero h1 .green { color: limegreen; }
+  .hero .tag { font-size: 15px; letter-spacing: 1px; margin-top: 24px; }
+  .hero .points { margin-top: 16px; font-size: 16px; }
+  .hero .points p { margin-bottom: 6px; }
+  .pills { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .pills button { border: 1px solid white; color: white; border-radius: 999px; padding: 10px 20px; font-size: 14px; letter-spacing: 1px; }
+  .pills button:hover { background: limegreen; color: black; border-color: limegreen; }
+  .pills.dark button { border-color: black; color: black; }
+  .pills.dark button:hover { background: limegreen; color: black; border-color: limegreen; }
+  /* ---------- Sections ---------- */
+  section { padding: 80px 48px; }
+  section h2 { font-size: 56px; line-height: 1.05; font-weight: bold; letter-spacing: -1px; margin-bottom: 32px; }
+  section p { font-size: 16px; max-width: 760px; margin-bottom: 12px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 32px; }
+  .card { background: oldlace; border-radius: 16px; padding: 24px; }
+  .card h3 { font-size: 22px; margin-bottom: 10px; }
+  .card p { font-size: 15px; }
+  .van { background: lightgrey; border-radius: 16px; min-height: 180px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 1.7; padding: 24px; margin: 24px 0; }
+  .gap { min-height: 320px; background: white; }
+  .award { background: oldlace; border-radius: 16px; padding: 40px; max-width: 720px; margin: 0 auto; text-align: center; position: relative; }
+  .award .shield { background: gold; color: black; border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: bold; display: inline-block; margin-bottom: 20px; }
+  .award h3 { font-size: 28px; line-height: 1.3; margin-bottom: 16px; }
+  footer { background: darkslategrey; color: white; padding: 64px 48px 40px 48px; }
+  footer .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin: 24px 0 48px 0; }
+  footer .cols h4 { font-size: 14px; letter-spacing: 1px; margin-bottom: 12px; }
+  footer .cols p { font-size: 15px; margin-bottom: 6px; }
+  footer .copy { font-size: 14px; color: lightgrey; }
+  /* ---------- Homes view ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+  .promo { background: limegreen; color: black; padding: 24px 48px; text-align: center; font-size: 16px; font-weight: bold; }
+  .promo span { display: inline-block; margin: 0 12px; }
+  .homes-hero { background: linear-gradient(135deg, mediumpurple, darkslateblue); color: white; padding: 80px 48px; }
+  .homes-hero h1 { font-family: serif; font-size: 72px; line-height: 1.05; }
+  .homes-hero h1 .u { text-decoration: underline; }
+  .homes-hero p { font-size: 16px; margin-top: 16px; }
+  .addr-card { background: white; color: black; border: 1px solid black; border-radius: 16px; height: 300px; overflow-y: auto; padding: 24px; margin-top: 32px; max-width: 560px; }
+  .addr-card h3 { font-size: 18px; margin-bottom: 16px; }
+  .addr-card label { display: block; font-size: 14px; margin: 12px 0 4px 0; }
+  .addr-card input { width: 100%; border: 1px solid grey; border-radius: 8px; padding: 10px; font-size: 15px; }
+  .addr-card .spacer { height: 220px; }
+  .addr-card .submit { background: limegreen; color: black; border-radius: 999px; padding: 12px 28px; font-size: 15px; font-weight: bold; margin-top: 16px; }
+  .homes-img { background: lavender; border-radius: 12px; min-height: 140px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 14px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<div id="view-home" class="view active">
+  <header>
+    <span class="logo">Kestrel Works 63</span>
+    <nav>
+      <span class="drop"><a href="#">Who we serve ⌄</a>
+        <span class="dropdown">
+          <a href="#" onclick="showView('view-homes'); return false;">Homes</a>
+          <a href="#">Business</a>
+          <a href="#">MDUs</a>
+          <a href="#">Enterprise</a>
+          <a href="#">Gov &amp; Ed</a>
+        </span>
+      </span>
+      <a href="#">LOGIN</a>
+    </nav>
+    <span class="actions"><button class="get" type="button">GET CONNECTED</button></span>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="skyline">[FOTO] skyline kota<span class="shield">BEST IN BUSINESS 2026</span></div>
+      <span class="voted">VOTED BEST HIGH SPEED INTERNET SERVICE PROVIDER</span>
+      <h1>Better,<br><span class="green">by choice.</span></h1>
+      <p class="tag">FIBER INFRASTRUCTURE THAT DELIVERS CONNECTIVITY ON YOUR TERMS.</p>
+      <div class="points">
+        <p>Locally run, locally supported</p>
+        <p>100% modern fiber network</p>
+        <p>Choose the solution that's right for you</p>
+        <p>Simple shopping—compare and select in minutes</p>
+      </div>
+      <p class="tag">Explore service options for:</p>
+      <div class="pills">
+        <button type="button" onclick="showView('view-homes')">HOMES</button>
+        <button type="button">BUSINESS</button>
+        <button type="button">MDUS</button>
+        <button type="button">ENTERPRISE</button>
+        <button type="button">GOV &amp; ED</button>
+      </div>
+    </div>
+
+    <section>
+      <h2>ALL THE SERVICES YOU NEED ON ONE MODERN FIBER NETWORK.</h2>
+      <div class="cards">
+        <div class="card"><h3>Internet</h3><p>Ultra-fast and symmetrical speeds—for seamless streaming, gaming, and working from home.</p></div>
+        <div class="card"><h3>Phone</h3><p>Crystal clear home and business phone—on the same fast fiber network with one simple bill.</p></div>
+        <div class="card"><h3>TV</h3><p>Build the channel lineup you actually want. Flexible packages, no filler.</p></div>
+        <div class="card"><h3>Managed WiFi</h3><p>Whole-space coverage with parental controls, guest access, and device management at your fingertips.</p></div>
+        <div class="card"><h3>Cybersecurity</h3><p>EndPoint threat detection, monitoring, and mitigation to protect users, devices, and business systems.</p></div>
+        <div class="card"><h3>Business Connectivity</h3><p>Dedicated, symmetrical bandwidth and tailored SLAs built for business-critical operations.</p></div>
+      </div>
+      <p class="tag" style="margin-top:32px;">Explore service options for:</p>
+      <div class="pills dark">
+        <button type="button" onclick="showView('view-homes')">HOMES</button>
+        <button type="button">BUSINESS</button>
+        <button type="button">MDUS</button>
+        <button type="button">ENTERPRISE</button>
+        <button type="button">GOV &amp; ED</button>
+      </div>
+    </section>
+
+    <section>
+      <p>connectivity</p>
+      <h2>Kestrel Works 63 is a better<br>place to start.</h2>
+      <p>Kestrel Works 63 NETWORKS ARE DESIGNED TO SERVE EVERY COMMUNITY CONNECTIVITY NEED.</p>
+      <p>Switch for speeds up to 10G, no contracts, and support from people who live where you are.</p>
+      <div class="cards">
+        <div class="card"><h3>For your Business</h3><p>Fast, reliable fiber internet, with multiple providers competing for your business.</p></div>
+        <div class="card"><h3>MDUs</h3><p>Real choice and superior service for your residents—on a modern fiber network that supports long-term property value.</p></div>
+        <div class="card"><h3>Enterprise Services</h3><p>Tailored solutions, not excuses—connectivity designed for your organization, backed by a dedicated local team.</p></div>
+        <div class="card"><h3>Government &amp; Schools</h3><p>Reliable, secure connectivity built to serve your whole community and supported by a local team.</p></div>
+      </div>
+      <p>Above and beyond,</p>
+    </section>
+
+    <section>
+      <h2>give it a go!</h2>
+      <div class="van">[FOTO] van — "Multi-gig fiber internet has landed." Kestrel Works 63 · m/co</div>
+      <p>JUST THE FACTS, NO FINE PRINT, NO CATCH.</p>
+      <p>Local support from a team that cares</p>
+      <p>100% fiber network—no cable, no shortcuts</p>
+      <p>No data caps</p>
+      <p>1 bill—every service, every provider</p>
+      <p><button class="get" type="button" style="background:limegreen;color:black;border-radius:999px;padding:12px 28px;font-weight:bold;">GET CONNECTED</button></p>
+      <p>See what's available instantly.</p>
+      <p>No commitment required.</p>
+    </section>
+
+    <div class="gap" aria-label="celah putih besar"></div>
+
+    <section>
+      <div class="award">
+        <span class="shield">BEST IN BUSINESS 2026</span>
+        <h3>Kestrel Works 63 Wins Gold for Best High Speed Internet Service Provider, Chosen By Community Vote.</h3>
+        <p><a href="#">Read more →</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="logo">Kestrel Works 63</span>
+    <div class="cols">
+      <div><h4>WHO WE SERVE</h4><p>Homes</p><p>Business</p><p>MDUs</p><p>Enterprise</p><p>Gov &amp; Ed</p></div>
+      <div><h4>RESOURCES</h4><p>Contact</p><p>FAQ</p><p>Policies</p></div>
+      <div><h4>ABOUT</h4><p>Careers</p><p>Business Solutions</p><p>Learn</p></div>
+    </div>
+    <p class="copy">© 2026 Kestrel Works 63 Infrastructure. All rights reserved.</p>
+  </footer>
+</div>
+
+<div id="view-homes" class="view">
+  <header>
+    <span class="logo">Kestrel Works 63</span>
+    <nav>
+      <span class="drop"><a href="#">Who we serve ⌄</a>
+        <span class="dropdown">
+          <a href="#" onclick="showView('view-homes'); return false;">Homes</a>
+          <a href="#">Business</a>
+          <a href="#">MDUs</a>
+          <a href="#">Enterprise</a>
+          <a href="#">Gov &amp; Ed</a>
+        </span>
+      </span>
+      <a href="#">LOGIN</a>
+    </nav>
+    <span class="actions"><button class="get" type="button">GET CONNECTED</button></span>
+  </header>
+  <div class="promo"><span>GET AHEAD OF THE HOLIDAYS! SIGN UP BY NOV 30TH AND GET:</span><span>2 months FREE INTERNET &amp; 5-YEAR PRICE LOCK!</span><span>+ 6 months FREE MANAGED WIFI</span></div>
+  <div class="homes-hero">
+    <h1>Nobody loved their home internet.<br><span class="u">Until now.</span></h1>
+    <p>INTERNET, PHONE, AND TV ON YOUR TERMS.</p>
+    <p>100% fiber network · 100% local support · No contracts or data caps · Free equipment and installation</p>
+    <p>Add TV, phone, and managed wifi on your terms</p>
+    <div class="homes-img">[GAMBAR] halaman Homes — gambar 1 (state settle)</div>
+    <div class="homes-img">[GAMBAR] halaman Homes — gambar 2 (state settle)</div>
+    <div class="homes-img">[GAMBAR] halaman Homes — gambar 3 (state settle)</div>
+    <div class="addr-card">
+      <h3>CHECK YOUR ADDRESS TO GET STARTED:</h3>
+      <label>Address</label>
+      <input type="text" placeholder="Street address">
+      <label>Unit # (Optional)</label>
+      <input type="text" placeholder="Unit #">
+      <label>ZIP</label>
+      <input type="text" placeholder="ZIP code">
+      <div class="spacer"></div>
+      <button class="submit" type="button">Check availability</button>
+    </div>
+    <p style="margin-top:24px;"><a href="#" onclick="showView('view-home'); return false;" style="color:white;">← Kembali ke homepage</a></p>
+  </div>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

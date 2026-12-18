@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type & Grid North</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: serif; background: white; color: black; overflow: hidden; }
+  main { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .wordmark { font-size: 32px; line-height: 1.2; text-align: center; }
+  .wordmark .cursor { display: inline-block; width: 2px; height: 1.1em; background: black; vertical-align: text-bottom; margin-left: 2px; animation: blink 1s infinite; }
+  @keyframes blink { 0%, 40% { opacity: 0; } 49%, 100% { opacity: 1; } }
+  #info-button { position: absolute; top: 22px; right: 22px; width: 35px; height: 35px; border-radius: 50%; border: 1px solid black; background: white; color: black; font-size: 18px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.5s; }
+  #info-button.visible { opacity: 1; }
+  .bear { position: absolute; bottom: 38%; left: 100%; width: 72px; height: 52px; pointer-events: none; }
+  .bear .body { position: absolute; left: 12px; top: 16px; width: 48px; height: 26px; background: black; border-radius: 50%; }
+  .bear .head { position: absolute; left: 0; top: 8px; width: 24px; height: 22px; background: black; border-radius: 50%; }
+  .bear .ear { position: absolute; width: 9px; height: 9px; background: black; border-radius: 50%; }
+  .bear .ear.e1 { left: 3px; top: 2px; }
+  .bear .ear.e2 { left: 15px; top: 2px; }
+  .bear .snout { position: absolute; left: -4px; top: 18px; width: 12px; height: 10px; background: black; border-radius: 50%; }
+  .bear .leg { position: absolute; bottom: 0; width: 8px; height: 14px; background: black; border-radius: 4px; }
+  .bear .leg.l1 { left: 18px; }
+  .bear .leg.l2 { left: 30px; }
+  .bear .leg.l3 { left: 42px; }
+  .bear .leg.l4 { left: 52px; }
+  .bear.walking .leg.l1, .bear.walking .leg.l3 { animation: step 0.4s infinite alternate; }
+  .bear.walking .leg.l2, .bear.walking .leg.l4 { animation: step 0.4s infinite alternate-reverse; }
+  @keyframes step { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+  #info-panel { position: fixed; inset: 0; z-index: 20; background: white; display: none; align-items: center; justify-content: center; padding: 24px; }
+  #info-panel.open { display: flex; }
+  #info-panel .panel-inner { max-width: 25.5em; width: 90vw; text-align: center; font-size: 17px; line-height: 1.6; }
+  #info-panel .panel-inner p { margin-bottom: 20px; opacity: 0; transition: opacity 0.4s; }
+  #info-panel.open .panel-inner p { opacity: 1; }
+  #info-panel .panel-inner a { color: black; }
+  #info-panel .panel-inner a:hover { color: gray; }
+  #info-panel .panel-inner em { font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <button id="info-button" aria-label="Info">ⓘ</button>
+  <div class="wordmark"><span id="typed"></span><span class="cursor"></span></div>
+  <div class="bear" id="bear" aria-hidden="true">
+    <div class="ear e1"></div>
+    <div class="ear e2"></div>
+    <div class="head"></div>
+    <div class="snout"></div>
+    <div class="body"></div>
+    <div class="leg l1"></div>
+    <div class="leg l2"></div>
+    <div class="leg l3"></div>
+    <div class="leg l4"></div>
+  </div>
+</main>
+
+<div id="info-panel" role="dialog" aria-label="About Type & Grid North">
+  <div class="panel-inner">
+    <p>Type & Grid North is a creative collective.</p>
+    <p>architects, artists, engineers, filmmakers, graphic designers, industrial designers, interaction designers, motion designers, musicians, sound designers, type designers, writers</p>
+    <p>Founded by <em><a href="#" data-dead>Jony Ive</a></em> with Marc Newson.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var typed = document.getElementById('typed');
+  var infoButton = document.getElementById('info-button');
+  var panel = document.getElementById('info-panel');
+  var bear = document.getElementById('bear');
+
+  // Ketik wordmark: delay awal 2,5 detik, frames terukur [0, 230, 410, 610, 1270, 1490, 1660, 1900] ms
+  var letters = ['L', 'o', 'v', 'e', 'F', 'r', 'o', 'm'];
+  var frames = [0, 230, 410, 610, 1270, 1490, 1660, 1900];
+  var TYPE_DELAY = 2500;
+  var BEAR_DELAY = 3500; // delay mulai jalan setelah animasi koma (comma3)
+  var BEAR_REPEAT = 60000; // beruang mengulang tiap 60 detik
+  var BEAR_CROSS_MS = 12000; // stand-in: durasi penyeberangan TIDAK tercatat
+
+  function startTyping() {
+    frames.forEach(function (t, i) {
+      setTimeout(function () {
+        typed.textContent += letters[i];
+        if (i === letters.length - 1) {
+          typed.textContent += ',';
+          onTypingDone();
+        }
+      }, TYPE_DELAY + t);
+    });
+  }
+
+  function onTypingDone() {
+    // Tombol info muncul setelah mengetik selesai
+    infoButton.classList.add('visible');
+    // Beruang mulai jalan 3,5 detik setelah animasi koma
+    setTimeout(startBear, BEAR_DELAY);
+  }
+
+  function startBear() {
+    bear.classList.add('walking');
+    bear.style.transition = 'none';
+    bear.style.left = '100%';
+    // paksa reflow agar transisi berikut berlaku
+    void bear.offsetWidth;
+    bear.style.transition = 'left ' + (BEAR_CROSS_MS / 1000) + 's linear';
+    bear.style.left = '-90px';
+    setTimeout(function () {
+      bear.classList.remove('walking');
+      bear.style.transition = 'none';
+      setTimeout(startBear, BEAR_REPEAT);
+    }, BEAR_CROSS_MS);
+  }
+
+  // Panel info: baris fade in atas-bawah saat dibuka
+  infoButton.addEventListener('click', function () {
+    var isOpen = panel.classList.toggle('open');
+    infoButton.innerHTML = isOpen ? '✕' : 'ⓘ';
+    if (isOpen) {
+      var lines = panel.querySelectorAll('.panel-inner p');
+      lines.forEach(function (line, i) {
+        line.style.transitionDelay = (i * 0.12) + 's';
+      });
+    }
+  });
+
+  // Tautan mati (data-dead): tidak navigasi ke mana pun
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  startTyping();
+})();
+</script>
+</body>
+</html>

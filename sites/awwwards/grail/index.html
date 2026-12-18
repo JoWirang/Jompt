@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridRunner Digital — Reclaim your life</title>
+<style>
+:root{--bg:#182124;--fg:#f2f0f0;--lilac:#cdbdf2;--yellow:#f2d544;--red:#d8402f;--brown:#6b4a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+.serif{font-family:"Playfair Display","Bodoni Moda",Didot,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:.95}
+a,button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+#ld{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:48px;transition:opacity .5s,visibility .5s}
+#ld.off{opacity:0;visibility:hidden}
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:20px;padding:18px 28px;font-size:13px;background:linear-gradient(var(--bg),transparent)}
+header .lg{font-weight:700;font-size:16px}header .st{text-align:center;opacity:.8}
+.pill{justify-self:end;background:var(--lilac);color:#1a1a1a;border-radius:999px;padding:9px 18px;font-weight:600;transition:transform .2s}
+.pill:hover{transform:scale(1.05)}
+section{position:relative;padding:18vh 8vw}
+.ch{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:26px}
+h2{font-size:clamp(40px,6.6vw,110px);margin-bottom:34px;text-transform:uppercase}
+p.b{font-size:clamp(16px,1.4vw,21px);line-height:1.55;max-width:680px;opacity:.9;margin-bottom:18px}
+[data-rv]{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+[data-rv].in{opacity:1;transform:none}
+/* hero */
+.hero{height:230vh;padding:0}
+.hs{position:sticky;top:0;height:100vh;overflow:hidden;perspective:1200px}
+.hero h1{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(64px,13vw,230px);z-index:1}
+.card{position:absolute;width:min(280px,34vw);aspect-ratio:3/4.2;border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;z-index:2;box-shadow:0 24px 50px rgba(0,0,0,.45);will-change:transform;color:#14181a}
+.card h4{font-size:19px;line-height:1.1;font-weight:800}
+.card p{font-size:12.5px;line-height:1.4;margin-top:8px}
+.card .m{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.card.c1{background:#fff;left:8%;top:18%}
+.card.c2{background:var(--yellow);left:38%;top:34%}
+.card.c3{background:var(--lilac);left:66%;top:14%}
+.back{position:absolute;width:min(280px,34vw);aspect-ratio:3/4.2;border-radius:18px;z-index:1;opacity:.75;will-change:transform}
+.back.b1{background:repeating-conic-gradient(#f2d544 0 25%,#111 0 50%) 0 0/36px 36px;left:24%;top:48%}
+.back.b2{background:linear-gradient(135deg,#d8402f 0 33%,#ff8a3d 33% 66%,#7a1d12 66%);left:58%;top:52%}
+.back.b3{background:radial-gradient(circle at 30% 30%,#6b4a3a 0 8px,transparent 9px) 0 0/40px 40px,var(--lilac);left:2%;top:56%}
+/* clock */
+.clock{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.ring{width:min(380px,70vw);aspect-ratio:1;border-radius:50%;border:2px solid var(--fg);position:relative;justify-self:center;display:flex;align-items:center;justify-content:center;font-size:56px;font-variant-numeric:tabular-nums}
+.ring:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:6px solid var(--yellow);border-color:var(--yellow) transparent transparent transparent;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* chances */
+.chances{display:grid;gap:0;max-width:900px}
+.chance{display:grid;grid-template-columns:70px 1fr;gap:20px;padding:24px 0;border-top:1px solid rgba(242,240,240,.2)}
+.chance i{font-style:normal;font-size:36px;color:var(--lilac)}
+.chance b{display:block;font-size:22px;margin-bottom:6px}
+.pills{display:flex;gap:10px;margin:20px 0}
+.pills button{border:1px solid var(--fg);border-radius:999px;padding:8px 18px;transition:background .2s,color .2s}
+.pills button:hover,.pills button.on{background:var(--fg);color:var(--bg)}
+.totems{display:flex;gap:14px;flex-wrap:wrap;margin:28px 0}
+.totems button{width:92px;height:92px;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 35% 30%,var(--c),#0d1315);font-size:12px;transition:border-color .2s,transform .2s}
+.totems button:hover,.totems button.on{border-color:var(--lilac);transform:scale(1.06)}
+.duck{background:linear-gradient(150deg,#2a3436,#1b2426);border-radius:18px;padding:26px;max-width:520px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:30px 0;max-width:900px}
+.stats div{border:1px solid rgba(242,240,240,.25);border-radius:14px;padding:18px}
+.stats b{font-size:46px;display:block}
+.mail{display:flex;gap:18px;align-items:stretch;margin:26px 0}
+.mail label{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;letter-spacing:.14em}
+.mail input{flex:1;max-width:520px;background:transparent;border:0;border-bottom:2px solid var(--fg);color:var(--fg);padding:14px 4px;font:inherit;font-size:22px;outline:none}
+footer{display:flex;flex-wrap:wrap;gap:16px 36px;justify-content:space-between;padding:50px 8vw;border-top:1px solid rgba(242,240,240,.18);font-size:13px}
+footer a:hover{color:var(--lilac)}
+@media(max-width:767px){header{grid-template-columns:1fr auto}header .st{display:none}.clock{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.card{width:44vw}}
+@media(prefers-reduced-motion:reduce){[data-rv]{opacity:1;transform:none;transition:none}.ring:after{animation:none}.hero{height:100vh}.card,.back{transform:none!important}#ld{display:none}}
+</style>
+</head>
+<body>
+<div id="ld"><span id="pc">0%</span></div>
+<header><span class="lg">GridRunner Digital</span><span class="st">One real-world quest a day. Four stats that go up when you do things out in the world.</span><a class="pill" href="#get">Join Waitlist</a></header>
+
+<section class="hero" id="hero"><div class="hs">
+ <h1 class="serif">RECLAIM<br>YOUR LIFE</h1>
+ <div class="back b1"></div><div class="back b2"></div><div class="back b3"></div>
+ <div class="card c1"><div class="m"><span>0:18</span><span>+12</span></div><div><h4>The Wind Shifters</h4><p>Sit in silence for 10 minutes. No podcast, no music, no phone. Just wherever you are.</p></div></div>
+ <div class="card c2"><div class="m"><span>0:18</span><span>+12</span></div><div><h4>The Temperers of Steel</h4><p>Leave your phone in another room for the next 2 hours. Out of reach, out of mind. Two hours to find out what your hands do without it.</p></div></div>
+ <div class="card c3"><div class="m"><span>0:18</span><span>+12</span></div><div><h4>The Brotherhood of Tale</h4><p>Do something with your hands today that isn't typing. Cook, fix, draw, build. Make one thing the screen had nothing to do with.</p></div></div>
+</div></section>
+
+<section data-rv><div class="ch">About Problem — Chapter 01</div><h2 class="serif">EVERYONE'S OUT LIVING. YOU'RE WATCHING THEM DO IT ON A SCREEN.</h2><p class="b">Same week, over and over, until you can't tell them apart. You keep meaning to do the thing, go to the place, become the person, and somehow it's always next week. The loop is comfortable, which is the problem, because comfortable is how a whole year slips by with nothing in it worth remembering.</p></section>
+
+<section class="clock" data-rv><div><p class="b" style="font-size:22px">Quest accepted. Clock's running.</p><h2 class="serif">QUEST ACCEPTED. CLOCK'S RUNNING.</h2><p class="b">Now there's a clock on it. Forty-eight hours to go do the thing, because 'later' is how every one of these dies.</p><p class="b">Not 24, since a day is too easy to lose to work or weather or a bad mood. Two days gives you room to fit it into a real life, and keeps it tight enough that you can't quietly let it slide. The clock is there to turn someday into this week.</p></div><div class="ring" id="ring">47:59</div></section>
+
+<section><div class="ch" data-rv>About Journey — Chapter 03</div><h2 class="serif" data-rv>IT STARTS AS ONE QUEST. IT RARELY STAYS THAT WAY.</h2><p class="b" data-rv>No promises. Just what tends to happen when you show up.</p>
+<div class="chances">
+<div class="chance" data-rv><i class="serif">01</i><div><b>A chance To end up at someone's table.</b>You went out to do one small thing. Six hours later you're somewhere you didn't plan, with people you didn't know this morning.</div></div>
+<div class="chance" data-rv><i class="serif">02</i><div><b>A chance To be the only one out there.</b>No one watching, no one to tell. Just you, somewhere you'd normally never be at this hour.</div></div>
+<div class="chance" data-rv><i class="serif">03</i><div><b>A chance To find the place you'd have walked past.</b>A street you never turn down. A door you never tried. It was there the whole time.</div></div>
+<div class="chance" data-rv><i class="serif">04</i><div><b>A chance To find the scary thing was nothing.</b>The thing you'd been putting off for weeks took four minutes. Then it was just done.</div></div>
+<div class="chance" data-rv><i class="serif">05</i><div><b>A chance To come home with something to tell.</b>Not a screenshot. An actual thing that happened, that you were in the middle of.</div></div></div></section>
+
+<section><div class="ch" data-rv>About Voice Feedback — Chapter 04</div><h2 class="serif" data-rv>TELL FUTURE SELF AND SEEKERS AFTER WHAT WAS THAT LIKE?</h2><p class="b" data-rv>Leave a voice for yourself and for others</p>
+<div class="pills" data-rv><button>Easy</button><button class="on">Medium</button><button>Hard</button></div>
+<p class="b" data-rv>The quest fades by tomorrow. What you felt right after doing it doesn't. Say it out loud while it's fresh, thirty seconds or three minutes, and you've got it forever. It's how a thing you did becomes a thing you remember.</p>
+<p class="b" data-rv>Before you start, hear what other people said about this one. After you're done, leave yours for whoever gets it next. Same quest, a hundred different nights. Yours will be the best one.</p>
+<p class="b" data-rv><i>You can make it longer, right?</i></p></section>
+
+<section><div class="ch" data-rv>About Totems — Chapter 05</div>
+<div class="duck" data-rv><h4 style="font-size:22px">DUCK / THE KNIGHT</h4><p class="b" style="margin:8px 0 0">Took an oath nobody asked for. Honor in full armor, waddling in anyway.</p></div>
+<h2 class="serif" style="margin-top:40px" data-rv>(1) SIX TOTEMS. ONE'S YOURS.</h2>
+<div class="totems" data-rv><button class="on" style="--c:#e8c44a">Duck</button><button style="--c:#c98b5a">Cat</button><button style="--c:#8a5a3a">Bear</button><button style="--c:#8f98a0">Rat</button><button style="--c:#5aa86a">Frog</button><button style="--c:#8fb4d8">Penguin</button></div>
+<p class="b" data-rv>You pick one when you start. It levels up as you do, and it's the face you wear the whole way. Pick the one you're trying to become.</p></section>
+
+<section><div class="ch" data-rv>About Stats — Chapter 06</div><h2 class="serif" data-rv>EVERY QUEST LANDS SOMEWHERE.</h2>
+<p class="b" data-rv>Point at the part of yourself you want to build, and the quests you take pile up there. Strength, intellect, charisma, wisdom. Some land exactly where you aimed. Some surprise you. Either way, it adds up into someone you weren't last month.</p>
+<div class="stats" data-rv><div><b>0</b>Charisma</div><div><b>0</b>Strength</div><div><b>0</b>Wisdom</div><div><b>0</b>Intellect</div></div>
+<p class="b" data-rv>Charisma, from The Wind Shifters. Strength, from The Temperers of Steel. Wisdom, from The Keepers of Time. Intellect, from The Brotherhood of Tale.</p></section>
+
+<section><div class="ch" data-rv>About Guilds — Chapter 07</div><p class="b" data-rv style="font-size:22px">Join a guild. Or start one.</p><h2 class="serif" data-rv>PICK YOUR GUILDS. THEY DEFINE YOUR QUESTS</h2>
+<p class="b" data-rv>A GUILD IS A CORNER OF GridRunner Digital BUILT AROUND ONE THING. Getting strong. Getting out more. Slowing down. Making stuff. Join the ones that fit the life you want, and that's where your daily quests start coming from. Or make your own, for your city, your crew, whatever you're into, and pull others in. Nobody's ranked. You just get to see you're not the only one out here.</p></section>
+
+<section id="get"><div class="ch" data-rv>Get in early — Chapter 08</div><h2 class="serif" data-rv style="text-transform:none">Stop meaning to. Start doing.</h2>
+<p class="b" data-rv>We're still building GridRunner Digital, and we're letting the first group in when it's ready. Leave your email and you'll be near the front of the line.</p>
+<div class="mail" data-rv><label for="em">YOUR EMAIL</label><input id="em" type="email" autocomplete="off"></div>
+<p class="b" data-rv style="font-size:13px;opacity:.6">Early access · No card, no spam</p></section>
+
+<footer><span>Made by Studio Haven</span><a href="#">Privacy</a><span>Real Life Happens Offline</span><a href="mailto:hello@gridrunnerdigital.example">hello@gridrunnerdigital.example</a><a href="#">Terms</a><a href="#get">Join Waitlist</a></footer>
+<script>
+(function(){
+var pc=document.getElementById('pc'),n=0,t=setInterval(function(){n=Math.min(100,n+Math.ceil(Math.random()*14));pc.textContent=n+'%';if(n>=100){clearInterval(t);setTimeout(function(){document.getElementById('ld').classList.add('off')},250)}},90);
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+document.querySelectorAll('[data-rv]').forEach(function(e){io.observe(e)});
+var hero=document.getElementById('hero'),cards=[].slice.call(document.querySelectorAll('.card')),backs=[].slice.call(document.querySelectorAll('.back'));
+function draw(){var r=hero.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+ cards.forEach(function(c,i){var d=i%2?1:-1;c.style.transform='translate3d('+(d*p*60)+'px,'+(-p*(180+i*60))+'px,'+(p*(120+i*80))+'px) rotateX('+(p*18)+'deg) rotateZ('+(d*(4+p*10))+'deg)'});
+ backs.forEach(function(b,i){var d=i%2?-1:1;b.style.transform='translate3d('+(d*p*90)+'px,'+(-p*(120+i*50))+'px,0) rotateZ('+(d*(-6-p*14))+'deg)'})}
+addEventListener('scroll',function(){requestAnimationFrame(draw)},{passive:true});draw();
+var ring=document.getElementById('ring'),s=48*3600-1;setInterval(function(){s--;var h=Math.floor(s/3600),m=Math.floor(s%3600/60);ring.textContent=h+':'+String(m).padStart(2,'0')},1000);
+document.querySelectorAll('.pills button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.pills button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
+document.querySelectorAll('.totems button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.totems button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
+})();
+</script>
+</body>
+</html>

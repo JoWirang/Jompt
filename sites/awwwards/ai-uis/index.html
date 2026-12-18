@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ClearLedger House — A curated index of generative interface patterns, foundations, and typographic specimens.">
+  <title>ClearLedger House</title>
+  <style>
+    :root {
+      --color-paper: #e9e9ea;
+      --color-paper-alt: #dfdfe2;
+      --color-key: #0000ff;
+      --color-key-muted: #3d4dff;
+      --color-white: #ffffff;
+      --color-hairline: rgba(0, 0, 255, 0.22);
+      --default-transition-duration: 150ms;
+      --default-ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+      --duration-back: 400ms;
+      --duration-short: 800ms;
+      --duration-medium: 1000ms;
+      --duration-long: 1300ms;
+      --max-w: 1840px;
+      --edge-pad: clamp(16px, 2.2vw, 32px);
+      --font-sans: "Alte Haas Grotesk", "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-serif: "Garara", "Playfair Display", "Didot", "Bodoni MT", Georgia, "Times New Roman", serif;
+      --font-script: "Snell Roundhand", "Apple Chancery", "Segoe Script", Georgia, serif;
+      --font-mono: "Chivo Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --font-condensed: "Arial Narrow", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+      --font-heavy: "Arial Black", "Impact", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--color-paper);
+      color: var(--color-key);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    a, button {
+      color: inherit;
+      font: inherit;
+      background: transparent;
+      border: 0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--color-key);
+      outline-offset: 3px;
+    }
+
+    .contain {
+      width: 100%;
+      max-width: var(--max-w);
+      height: 100dvh;
+      margin: 0 auto;
+      padding: var(--edge-pad);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: clamp(12px, 1.8vh, 24px);
+    }
+
+    /* Top bar: Index breadcrumb + node diagram */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 36px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .breadcrumb-sep {
+      opacity: 0.55;
+      user-select: none;
+    }
+
+    .breadcrumb-btn {
+      padding: 2px 0;
+      transition: opacity var(--default-transition-duration) var(--default-ease);
+    }
+
+    .breadcrumb-btn:hover {
+      opacity: 0.72;
+    }
+
+    .node-diagram {
+      width: clamp(126px, 11vw, 176px);
+      height: auto;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Main two-column single-viewport workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(220px, 270px) 1fr;
+      gap: clamp(24px, 4vw, 64px);
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    /* Left column: Eclectic wordmark + Table of Contents */
+    .left-rail {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: clamp(16px, 2.4vh, 30px);
+      min-height: 0;
+    }
+
+    .wordmark-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 0.92;
+      user-select: none;
+    }
+
+    .wordmark-row {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: clamp(44px, 4.4vw, 72px);
+      letter-spacing: -0.03em;
+    }
+
+    .wm-c {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      color: transparent;
+      -webkit-text-stroke: 1.6px var(--color-key);
+      transform: translateY(1px);
+      display: inline-block;
+    }
+
+    .wm-l {
+      font-family: var(--font-condensed);
+      font-weight: 300;
+      font-stretch: condensed;
+      letter-spacing: -0.05em;
+      margin-left: 1px;
+    }
+
+    .wm-e {
+      font-family: var(--font-heavy);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .wm-a {
+      font-family: var(--font-script);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1.04em;
+      margin: 0 1px;
+    }
+
+    .wm-r {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--color-key);
+    }
+
+    .wordmark-sub {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: clamp(13px, 1.15vw, 17px);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .toc {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.6vh, 18px);
+      font-size: clamp(12.5px, 0.95vw, 14px);
+      line-height: 1.42;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .toc-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .toc-heading {
+      font-size: clamp(15px, 1.25vw, 18px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+      text-align: left;
+      transition: opacity var(--default-transition-duration) var(--default-ease);
+    }
+
+    .toc-item {
+      font-weight: 500;
+      text-align: left;
+      padding: 1px 0;
+      transition: opacity var(--default-transition-duration) var(--default-ease);
+    }
+
+    .toc-heading:hover,
+    .toc-item:hover {
+      opacity: 0.68;
+    }
+
+    .toc-item.is-active,
+    .toc-heading.is-active {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .toc-see-all {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Animated underline rule matching measured stylesheet */
+    [animate-hover="underline"] {
+      position: relative;
+      display: inline-block;
+    }
+
+    [animate-hover="underline"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background-color: var(--color-key);
+      transform: scaleX(0);
+      transform-origin: right center;
+      transition: transform var(--duration-back) var(--ease-out);
+    }
+
+    [animate-hover="underline"]:hover::after,
+    [animate-hover="underline"]:focus-visible::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+      transition-duration: var(--duration-short);
+    }
+
+    /* Center / Right stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* A-Z 6-column specimen grid */
+    .az-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: clamp(6px, 1.4vh, 18px) clamp(8px, 1.6vw, 24px);
+      width: 100%;
+      height: 100%;
+      max-height: 76vh;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .az-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 52px;
+      user-select: none;
+    }
+
+    .az-glyph {
+      font-size: clamp(34px, 4.9vw, 80px);
+      line-height: 1;
+      color: var(--color-key);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Varied typographic specimen styles A-Z */
+    .g-serif-thin { font-family: var(--font-serif); font-weight: 300; }
+    .g-sans-bold { font-family: var(--font-heavy); font-weight: 900; letter-spacing: -0.04em; }
+    .g-outline { font-family: var(--font-sans); font-weight: 800; color: transparent; -webkit-text-stroke: 1.8px var(--color-key); }
+    .g-script { font-family: var(--font-script); font-style: italic; font-weight: 500; }
+    .g-smallcap { font-family: var(--font-serif); font-variant: small-caps; font-weight: 600; font-size: clamp(28px, 3.8vw, 62px); }
+    .g-condensed { font-family: var(--font-condensed); font-weight: 700; letter-spacing: -0.04em; }
+    .g-mono { font-family: var(--font-mono); font-weight: 700; font-size: clamp(30px, 4.2vw, 68px); }
+    .g-serif-italic { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .g-serif-outline { font-family: var(--font-serif); font-weight: 700; color: transparent; -webkit-text-stroke: 1.6px var(--color-key); }
+
+    /* Solid blue disc links (K, L, Q, S, V, W) — intentionally calm hover per spec */
+    .az-disc {
+      width: clamp(50px, 6.4vw, 96px);
+      height: clamp(50px, 6.4vw, 96px);
+      border-radius: 999px;
+      background-color: var(--color-key);
+      color: var(--color-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(28px, 3.8vw, 58px);
+      line-height: 1;
+    }
+
+    /* Interactive Detail / Chapter / Specimen View (hidden on initial load) */
+    .detail-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 820px;
+      height: 100%;
+      max-height: 76vh;
+      overflow-y: auto;
+      padding: clamp(16px, 2.4vw, 28px);
+      border: 1.5px solid var(--color-key);
+      background-color: var(--color-paper);
+    }
+
+    .detail-panel.is-open {
+      display: flex;
+    }
+
+    .az-grid.is-hidden {
+      display: none;
+    }
+
+    .detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--color-hairline);
+    }
+
+    .detail-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .detail-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.2vw, 42px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .detail-body {
+      font-size: 15px;
+      line-height: 1.58;
+      max-width: 64ch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-hairline);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1.5px solid var(--color-key);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color var(--default-transition-duration) var(--default-ease),
+                  color var(--default-transition-duration) var(--default-ease);
+    }
+
+    .pill-btn:hover,
+    .pill-btn.is-active {
+      background-color: var(--color-key);
+      color: var(--color-white);
+    }
+
+    /* Interactive Generative UI Widget Styles (monochrome blue on pale gray) */
+    .widget-box {
+      border: 1px solid var(--color-key);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--color-key);
+      background-color: var(--color-paper);
+      color: var(--color-key);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: all 300ms var(--default-ease);
+    }
+
+    .input-field::placeholder {
+      color: var(--color-key-muted);
+      opacity: 0.7;
+    }
+
+    .input-field:focus {
+      background-color: var(--color-white);
+    }
+
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .specimen-card {
+      border: 1px solid var(--color-key);
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background-color var(--default-transition-duration) var(--default-ease),
+                  color var(--default-transition-duration) var(--default-ease);
+    }
+
+    .specimen-card:hover {
+      background-color: var(--color-key);
+      color: var(--color-white);
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--color-hairline);
+    }
+
+    .faq-row {
+      border-bottom: 1px solid var(--color-hairline);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      font-weight: 600;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .faq-answer {
+      display: none;
+      padding-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .faq-row.is-open .faq-answer {
+      display: block;
+    }
+
+    .not-found-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 12px 0;
+    }
+
+    .not-found-title {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4vw, 54px);
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    /* Bottom bar: "013" left + "Portfolio Twitter Instagram" right */
+    .bottom-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .counter-digits {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+    }
+
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(14px, 1.8vw, 24px);
+      align-items: center;
+    }
+
+    /* Responsive adjustments for Tablet (768px) and Mobile (390px) */
+    @media (max-width: 960px) {
+      body {
+        overflow-y: auto;
+      }
+
+      .contain {
+        height: auto;
+        min-height: 100dvh;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .toc {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        overflow-y: visible;
+      }
+
+      .az-grid {
+        max-height: none;
+        min-height: 440px;
+      }
+
+      .detail-panel {
+        max-height: none;
+      }
+
+      .specimen-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .toc {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .az-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: auto;
+        gap: 10px 6px;
+      }
+
+      .az-cell {
+        min-height: 54px;
+      }
+
+      .az-glyph {
+        font-size: 34px;
+      }
+
+      .az-disc {
+        width: 48px;
+        height: 48px;
+        font-size: 26px;
+      }
+
+      .specimen-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-bar {
+        padding-top: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="contain">
+    <!-- Top Header: Breadcrumb & Line-Node Diagram -->
+    <header class="top-bar">
+      <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb">
+        <button type="button" class="breadcrumb-btn" data-view="index">Index</button>
+      </nav>
+
+      <svg class="node-diagram" viewBox="0 0 180 56" fill="none" aria-hidden="true">
+        <!-- Straight solid line from node 1 (c) to node 2 (l) -->
+        <line x1="20" y1="22" x2="72" y2="22" stroke="#0000ff" stroke-width="1.35"/>
+        <!-- Double parallel line from node 2 (l) to node 3 (h) -->
+        <line x1="72" y1="19" x2="124" y2="19" stroke="#0000ff" stroke-width="1.2"/>
+        <line x1="72" y1="25" x2="124" y2="25" stroke="#0000ff" stroke-width="1.2"/>
+        <!-- Dashed curve connecting node 1 (c), node 4 (o), and node 3 (h) -->
+        <path d="M20 22 C44 50, 118 52, 158 26 C150 40, 134 38, 124 22" stroke="#0000ff" stroke-width="1.25" stroke-dasharray="3.5 3.5"/>
+        <!-- Nodes -->
+        <circle cx="20" cy="22" r="9.5" fill="#e9e9ea" stroke="#0000ff" stroke-width="1.25"/>
+        <circle cx="72" cy="22" r="9.5" fill="#e9e9ea" stroke="#0000ff" stroke-width="1.25"/>
+        <circle cx="124" cy="22" r="9.5" fill="#e9e9ea" stroke="#0000ff" stroke-width="1.25"/>
+        <circle cx="158" cy="26" r="9.5" fill="#e9e9ea" stroke="#0000ff" stroke-width="1.25"/>
+        <!-- Node glyphs -->
+        <text x="20" y="25.5" text-anchor="middle" fill="#0000ff" font-family="Georgia, serif" font-size="11" font-weight="600">c</text>
+        <text x="72" y="25.5" text-anchor="middle" fill="#0000ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">l</text>
+        <text x="124" y="25.5" text-anchor="middle" fill="#0000ff" font-family="Arial Black, sans-serif" font-size="10.5" font-weight="900">h</text>
+        <text x="158" y="29.5" text-anchor="middle" fill="#0000ff" font-family="Georgia, serif" font-style="italic" font-size="11">s</text>
+      </svg>
+    </header>
+
+    <!-- Main Single-Viewport Split -->
+    <main class="workspace">
+      <aside class="left-rail" aria-label="Contents">
+        <h1 class="sr-only">ClearLedger House</h1>
+        <button type="button" class="wordmark-btn" data-view="index" aria-label="ClearLedger House — Return to Index">
+          <span class="wordmark-row" aria-hidden="true">
+            <span class="wm-c">c</span><span class="wm-l">l</span><span class="wm-e">e</span><span class="wm-a">a</span><span class="wm-r">r</span>
+          </span>
+          <span class="wordmark-sub" aria-hidden="true">Ledger House</span>
+        </button>
+
+        <nav class="toc" id="tocNav" aria-label="Table of Contents">
+          <div class="toc-group">
+            <button type="button" class="toc-heading" data-view="preface">P. Preface</button>
+            <button type="button" class="toc-item" data-view="foreword">1. Foreword</button>
+            <button type="button" class="toc-item" data-view="credits">2. Credits and License</button>
+            <button type="button" class="toc-item" data-view="changelog">3. Changelog</button>
+          </div>
+
+          <div class="toc-group">
+            <button type="button" class="toc-heading" data-view="foundations">F. Foundations</button>
+            <button type="button" class="toc-item" data-view="thinking">4. Representing Thinking</button>
+            <button type="button" class="toc-item" data-view="styleguides">5. Styleguides</button>
+            <button type="button" class="toc-item" data-view="principles">6. Principles</button>
+            <button type="button" class="toc-item" data-view="interactions">7. Interactions</button>
+          </div>
+
+          <div class="toc-group">
+            <button type="button" class="toc-heading" data-view="uis">U. UIs</button>
+            <button type="button" class="toc-item" data-view="infinite-article">9. Infinite Article</button>
+            <button type="button" class="toc-item" data-view="generative-moodboard">10. Generative Moodboard</button>
+            <button type="button" class="toc-item" data-view="sketch-generation">11. Sketch Generation</button>
+            <button type="button" class="toc-item" data-view="filters">12. Filters</button>
+            <button type="button" class="toc-item" data-view="type-analytic">13. Type an Analytic</button>
+            <button type="button" class="toc-item toc-see-all" data-view="see-all" animate-hover="underline">See All (6)</button>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Center / Right Stage: 6-Column A-Z Grid OR Active Specimen Panel -->
+      <section class="stage" aria-label="Index Grid and Specimens">
+        <div class="az-grid" id="azGrid">
+          <!-- Row 1: A - F -->
+          <div class="az-cell"><span class="az-glyph g-serif-thin">A</span></div>
+          <div class="az-cell"><span class="az-glyph g-sans-bold">B</span></div>
+          <div class="az-cell"><span class="az-glyph g-outline">C</span></div>
+          <div class="az-cell"><span class="az-glyph g-script">D</span></div>
+          <div class="az-cell"><span class="az-glyph g-smallcap">E</span></div>
+          <div class="az-cell"><span class="az-glyph g-condensed">F</span></div>
+
+          <!-- Row 2: G - L (K = Sketch Generation, L = Generative Moodboard) -->
+          <div class="az-cell"><span class="az-glyph g-mono">G</span></div>
+          <div class="az-cell"><span class="az-glyph g-serif-italic">H</span></div>
+          <div class="az-cell"><span class="az-glyph g-condensed">I</span></div>
+          <div class="az-cell"><span class="az-glyph g-serif-outline">J</span></div>
+          <div class="az-cell">
+            <button type="button" class="az-disc g-sans-bold" data-view="sketch-generation" aria-label="K — Sketch Generation">K</button>
+          </div>
+          <div class="az-cell">
+            <button type="button" class="az-disc g-serif-thin" data-view="generative-moodboard" aria-label="L — Generative Moodboard">L</button>
+          </div>
+
+          <!-- Row 3: M - R (Q = FAQs) -->
+          <div class="az-cell"><span class="az-glyph g-sans-bold">M</span></div>
+          <div class="az-cell"><span class="az-glyph g-outline">N</span></div>
+          <div class="az-cell"><span class="az-glyph g-serif-thin">O</span></div>
+          <div class="az-cell"><span class="az-glyph g-mono">P</span></div>
+          <div class="az-cell">
+            <button type="button" class="az-disc g-serif-italic" data-view="faqs" aria-label="Q — FAQs">Q</button>
+          </div>
+          <div class="az-cell"><span class="az-glyph g-smallcap">R</span></div>
+
+          <!-- Row 4: S - X (S = Infinite Article, V = Type an Analytic, W = Filters) -->
+          <div class="az-cell">
+            <button type="button" class="az-disc g-script" data-view="infinite-article" aria-label="S — Infinite Article">S</button>
+          </div>
+          <div class="az-cell"><span class="az-glyph g-condensed">T</span></div>
+          <div class="az-cell"><span class="az-glyph g-sans-bold">U</span></div>
+          <div class="az-cell">
+            <button type="button" class="az-disc g-mono" data-view="type-analytic" aria-label="V — Type an Analytic">V</button>
+          </div>
+          <div class="az-cell">
+            <button type="button" class="az-disc g-serif-thin" data-view="filters" aria-label="W — Filters">W</button>
+          </div>
+          <div class="az-cell"><span class="az-glyph g-outline">X</span></div>
+
+          <!-- Row 5: Y - Z -->
+          <div class="az-cell"><span class="az-glyph g-serif-italic">Y</span></div>
+          <div class="az-cell"><span class="az-glyph g-sans-bold">Z</span></div>
+        </div>
+
+        <article class="detail-panel" id="detailPanel" aria-live="polite"></article>
+      </section>
+    </main>
+
+    <!-- Bottom Anchor Bar: "013" + Social / Route Anchors -->
+    <footer class="bottom-bar">
+      <div class="counter-digits" aria-label="Total specimens 013">
+        <span>0</span><span>1</span><span>3</span>
+      </div>
+
+      <nav class="social-links" aria-label="External channels">
+        <button type="button" animate-hover="underline" data-view="portfolio">Portfolio</button>
+        <button type="button" animate-hover="underline" data-view="twitter">Twitter</button>
+        <button type="button" animate-hover="underline" data-view="instagram">Instagram</button>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var azGrid = document.getElementById("azGrid");
+      var detailPanel = document.getElementById("detailPanel");
+      var breadcrumbEl = document.getElementById("breadcrumb");
+      var tocButtons = document.querySelectorAll("[data-view]");
+      var visitTrail = [{ id: "index", label: "Index" }];
+
+      var VIEWS = {
+        "preface": {
+          kicker: "P. Preface",
+          title: "Preface",
+          body: [
+            "ClearLedger House catalogs native interface grammars for generative models — moving beyond linear chat boxes into spatial, direct-manipulation surfaces.",
+            "Each chapter documents one interaction primitive: how uncertainty is rendered, how prompts become structured constraints, and how outputs remain inspectable."
+          ],
+          next: "foreword"
+        },
+        "foreword": {
+          kicker: "1. Foreword",
+          title: "Foreword",
+          body: [
+            "Text streams are an accident of early model wrappers. When a system synthesizes geometry, tables, or visual sets, the interface should reflect the shape of the domain rather than force every intent through a single prompt line.",
+            "This collection isolates thirteen structural studies published under ClearLedger House (clearledgerhouse.example)."
+          ],
+          next: "credits"
+        },
+        "credits": {
+          kicker: "2. Credits and License",
+          title: "Credits and License",
+          body: [
+            "Edited and compiled by ClearLedger House. All specimens are documented for open reference, typographic study, and interaction prototyping.",
+            "Inquiries and attribution notes: hello@clearledgerhouse.example · clearledgerhouse.example."
+          ],
+          next: "changelog"
+        },
+        "changelog": {
+          kicker: "3. Changelog",
+          title: "Changelog",
+          body: [
+            "013 — Added Type an Analytic and Filters interactive patterns alongside the six-column A–Z disc index.",
+            "009 — Separated Foundations (Representing Thinking, Styleguides, Principles, Interactions) from UI prototypes."
+          ],
+          next: "foundations"
+        },
+        "foundations": {
+          kicker: "F. Foundations",
+          title: "Foundations",
+          body: [
+            "Before designing a generative component, four underlying questions must be resolved: how reasoning is surfaced, how typographic hierarchy anchors variability, which principles prevent drift, and how gestures commit changes."
+          ],
+          next: "thinking"
+        },
+        "thinking": {
+          kicker: "4. Representing Thinking",
+          title: "Representing Thinking",
+          body: [
+            "Model deliberation should appear as legible structure rather than opaque spinners. Staggered intermediate nodes let readers inspect assumptions before final synthesis settles."
+          ],
+          next: "styleguides"
+        },
+        "styleguides": {
+          kicker: "5. Styleguides",
+          title: "Styleguides",
+          body: [
+            "Using a strict two-tone field (#E9E9EA paper, #0000FF key ink) forces clarity through typography, weight contrast, outline strokes, and spatial alignment instead of decorative gradients."
+          ],
+          next: "principles"
+        },
+        "principles": {
+          kicker: "6. Principles",
+          title: "Principles",
+          body: [
+            "1. Keep provenance visible. 2. Expose intermediate constraints as editable objects. 3. Never hide deterministic controls behind natural language when a direct toggle is faster."
+          ],
+          next: "interactions"
+        },
+        "interactions": {
+          kicker: "7. Interactions",
+          title: "Interactions",
+          body: [
+            "Direct manipulation beats re-prompting. Dragging a threshold, toggling a facet chip, or branching an inline sentence preserves surrounding context while steering regeneration locally."
+          ],
+          next: "uis"
+        },
+        "uis": {
+          kicker: "U. UIs",
+          title: "UIs",
+          body: [
+            "Select any of the listed interface specimens below, or activate one of the six solid blue discs (K, L, Q, S, V, W) in the A–Z index."
+          ],
+          next: "infinite-article"
+        },
+        "infinite-article": {
+          kicker: "9. Infinite Article · Disc S",
+          title: "Infinite Article",
+          type: "infinite-article",
+          next: "generative-moodboard"
+        },
+        "generative-moodboard": {
+          kicker: "10. Generative Moodboard · Disc L",
+          title: "Generative Moodboard",
+          type: "generative-moodboard",
+          next: "sketch-generation"
+        },
+        "sketch-generation": {
+          kicker: "11. Sketch Generation · Disc K",
+          title: "Sketch Generation",
+          type: "sketch-generation",
+          next: "filters"
+        },
+        "filters": {
+          kicker: "12. Filters · Disc W",
+          title: "Filters",
+          type: "filters",
+          next: "type-analytic"
+        },
+        "type-analytic": {
+          kicker: "13. Type an Analytic · Disc V",
+          title: "Type an Analytic",
+          type: "type-analytic",
+          next: "faqs"
+        },
+        "faqs": {
+          kicker: "Disc Q · Reference",
+          title: "FAQs",
+          type: "faqs",
+          next: "see-all"
+        },
+        "see-all": {
+          kicker: "UIs · Complete Directory",
+          title: "See All (6)",
+          type: "see-all"
+        },
+        "portfolio": {
+          kicker: "ClearLedger House · Archive",
+          title: "Portfolio",
+          body: [
+            "Selected generative interface systems and experimental typography builds published at clearledgerhouse.example.",
+            "Direct archive requests: hello@clearledgerhouse.example."
+          ]
+        },
+        "twitter": {
+          kicker: "ClearLedger House · Dispatch",
+          title: "Twitter",
+          body: [
+            "Short-form notes on spatial interfaces, constraint UIs, and model-assisted design systems.",
+            "Contact: hello@clearledgerhouse.example."
+          ]
+        },
+        "instagram": {
+          kicker: "ClearLedger House · Specimens",
+          title: "Instagram",
+          body: [
+            "Visual plates from the A–Z typographic grid and monochrome blueprint studies.",
+            "Contact: hello@clearledgerhouse.example."
+          ]
+        },
+        "pricing": { notFound: true, label: "Pricing" },
+        "about": { notFound: true, label: "About" },
+        "blog": { notFound: true, label: "Blog" },
+        "contact": { notFound: true, label: "Contact" },
+        "careers": { notFound: true, label: "Careers" }
+      };
+
+      function renderBreadcrumb() {
+        breadcrumbEl.innerHTML = "";
+        var visibleTrail = visitTrail.slice(-3);
+        visibleTrail.forEach(function (entry, idx) {
+          if (idx > 0) {
+            var sep = document.createElement("span");
+            sep.className = "breadcrumb-sep";
+            sep.textContent = "/";
+            breadcrumbEl.appendChild(sep);
+          }
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "breadcrumb-btn";
+          btn.textContent = entry.label;
+          btn.addEventListener("click", function () {
+            openView(entry.id, true);
+          });
+          breadcrumbEl.appendChild(btn);
+        });
+      }
+
+      function setActiveToc(viewId) {
+        tocButtons.forEach(function (el) {
+          if (el.closest("#tocNav")) {
+            el.classList.toggle("is-active", el.getAttribute("data-view") === viewId);
+          }
+        });
+      }
+
+      function buildInteractiveWidget(spec) {
+        if (spec.type === "sketch-generation") {
+          var box = document.createElement("div");
+          box.className = "widget-box";
+          box.innerHTML =
+            '<div class="chip-row">' +
+              '<button type="button" class="pill-btn is-active" data-seed="orbit">Orbit</button>' +
+              '<button type="button" class="pill-btn" data-seed="lattice">Lattice</button>' +
+              '<button type="button" class="pill-btn" data-seed="wave">Wave</button>' +
+            '</div>' +
+            '<svg id="sketchSvg" viewBox="0 0 560 190" width="100%" height="190" style="border:1px solid rgba(0,0,255,0.25);background:#e9e9ea;"></svg>' +
+            '<label style="display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:12px;">' +
+              '<span>Density</span>' +
+              '<input id="sketchDensity" type="range" min="4" max="18" value="10" style="accent-color:#0000ff;flex:1;">' +
+              '<span id="sketchVal">10</span>' +
+            '</label>';
+
+          var currentSeed = "orbit";
+          function drawSketch(seed, count) {
+            var svg = box.querySelector("#sketchSvg");
+            var paths = [];
+            for (var i = 0; i < count; i++) {
+              var t = i / Math.max(1, count - 1);
+              if (seed === "orbit") {
+                var rx = 40 + t * 210;
+                var ry = 18 + t * 62;
+                paths.push('<ellipse cx="280" cy="95" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="none" stroke="#0000ff" stroke-width="1.2" transform="rotate(' + ((i - count / 2) * 5) + ' 280 95)"/>');
+              } else if (seed === "lattice") {
+                var x = 35 + t * 490;
+                paths.push('<line x1="' + x.toFixed(1) + '" y1="16" x2="' + (560 - x).toFixed(1) + '" y2="174" stroke="#0000ff" stroke-width="1.2"/>');
+                paths.push('<circle cx="' + x.toFixed(1) + '" cy="' + (35 + Math.sin(t * Math.PI) * 110).toFixed(1) + '" r="4" fill="#0000ff"/>');
+              } else {
+                var y0 = 26 + t * 138;
+                paths.push('<path d="M 20 ' + y0.toFixed(1) + ' Q 160 ' + (y0 - 36).toFixed(1) + ' 280 ' + y0.toFixed(1) + ' T 540 ' + y0.toFixed(1) + '" fill="none" stroke="#0000ff" stroke-width="1.2"/>');
+              }
+            }
+            svg.innerHTML = paths.join("");
+          }
+
+          box.querySelectorAll("[data-seed]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              box.querySelectorAll("[data-seed]").forEach(function (b) { b.classList.remove("is-active"); });
+              btn.classList.add("is-active");
+              currentSeed = btn.getAttribute("data-seed");
+              drawSketch(currentSeed, Number(box.querySelector("#sketchDensity").value));
+            });
+          });
+          box.querySelector("#sketchDensity").addEventListener("input", function (e) {
+            box.querySelector("#sketchVal").textContent = e.target.value;
+            drawSketch(currentSeed, Number(e.target.value));
+          });
+          drawSketch(currentSeed, 10);
+          return box;
+        }
+
+        if (spec.type === "generative-moodboard") {
+          var box = document.createElement("div");
+          box.className = "widget-box";
+          box.innerHTML =
+            '<div class="chip-row">' +
+              '<button type="button" class="pill-btn" id="shuffleBoard">Shuffle Cluster</button>' +
+              '<button type="button" class="pill-btn is-active" data-axis="proportion">Proportion</button>' +
+              '<button type="button" class="pill-btn" data-axis="contrast">Contrast</button>' +
+            '</div>' +
+            '<svg id="boardSvg" viewBox="0 0 560 190" width="100%" height="190" style="border:1px solid rgba(0,0,255,0.25);background:#e9e9ea;"></svg>';
+
+          var presets = [
+            [[32, 24, 150, 96], [204, 20, 130, 146], [356, 32, 170, 74], [356, 120, 82, 48], [452, 120, 74, 48]],
+            [[28, 30, 110, 130], [156, 22, 210, 76], [156, 112, 100, 56], [272, 112, 94, 56], [386, 22, 144, 146]],
+            [[30, 22, 180, 70], [30, 104, 180, 64], [230, 22, 140, 146], [390, 22, 140, 82], [390, 118, 140, 50]]
+          ];
+          var idx = 0;
+          function drawBoard() {
+            var rects = presets[idx % presets.length];
+            var svg = box.querySelector("#boardSvg");
+            var out = [];
+            rects.forEach(function (r, i) {
+              var fill = i === 1 ? "#0000ff" : "#e9e9ea";
+              var text = i === 1 ? "#ffffff" : "#0000ff";
+              out.push('<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="' + fill + '" stroke="#0000ff" stroke-width="1.3"/>');
+              out.push('<text x="' + (r[0] + 10) + '" y="' + (r[1] + 20) + '" fill="' + text + '" font-family="ui-monospace, monospace" font-size="11">PLATE 0' + (i + 1) + '</text>');
+            });
+            svg.innerHTML = out.join("");
+          }
+          box.querySelector("#shuffleBoard").addEventListener("click", function () {
+            idx += 1;
+            drawBoard();
+          });
+          box.querySelectorAll("[data-axis]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              box.querySelectorAll("[data-axis]").forEach(function (x) { x.classList.remove("is-active"); });
+              b.classList.add("is-active");
+              idx += 1;
+              drawBoard();
+            });
+          });
+          drawBoard();
+          return box;
+        }
+
+        if (spec.type === "infinite-article") {
+          var box = document.createElement("div");
+          box.className = "widget-box";
+          box.innerHTML =
+            '<p style="font-size:15px;line-height:1.6;">Generative reading turns static paragraphs into expandable strata. Select any highlighted term to unfold inline context without leaving the page:</p>' +
+            '<div class="chip-row">' +
+              '<button type="button" class="pill-btn is-active" data-branch="strata">1. Strata Depth</button>' +
+              '<button type="button" class="pill-btn" data-branch="provenance">2. Provenance Trail</button>' +
+              '<button type="button" class="pill-btn" data-branch="zoom">3. Semantic Zoom</button>' +
+            '</div>' +
+            '<div id="branchOutput" style="border-top:1px solid rgba(0,0,255,0.22);padding-top:12px;font-size:14px;line-height:1.55;"></div>';
+
+          var branches = {
+            strata: "Strata Depth lets a reader request a 1-sentence thesis, a 1-paragraph mechanism, or a full technical appendix right inside the flow of the sentence.",
+            provenance: "Provenance Trail tags every generated expansion with its source constraint so edited claims never drift silently from verified base material.",
+            zoom: "Semantic Zoom ties scroll or click depth to abstraction level — compressing multi-page prose back into an outline node on demand."
+          };
+          var out = box.querySelector("#branchOutput");
+          out.textContent = branches.strata;
+          box.querySelectorAll("[data-branch]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              box.querySelectorAll("[data-branch]").forEach(function (b) { b.classList.remove("is-active"); });
+              btn.classList.add("is-active");
+              out.textContent = branches[btn.getAttribute("data-branch")];
+            });
+          });
+          return box;
+        }
+
+        if (spec.type === "filters") {
+          var box = document.createElement("div");
+          box.className = "widget-box";
+          var items = [
+            { name: "Stroke Seed Canvas", tag: "Spatial" },
+            { name: "Inline Branching Prose", tag: "Text" },
+            { name: "Query-to-Chart Spec", tag: "Data" },
+            { name: "Cluster Plate Arrange", tag: "Spatial" },
+            { name: "Constraint Token Bar", tag: "Text" },
+            { name: "Threshold Scrubber", tag: "Data" }
+          ];
+          box.innerHTML =
+            '<div class="chip-row">' +
+              '<button type="button" class="pill-btn is-active" data-filter="All">All</button>' +
+              '<button type="button" class="pill-btn" data-filter="Spatial">Spatial</button>' +
+              '<button type="button" class="pill-btn" data-filter="Text">Text</button>' +
+              '<button type="button" class="pill-btn" data-filter="Data">Data</button>' +
+            '</div>' +
+            '<div id="filterGrid" class="specimen-grid"></div>';
+
+          function renderItems(tag) {
+            var grid = box.querySelector("#filterGrid");
+            grid.innerHTML = items
+              .filter(function (it) { return tag === "All" || it.tag === tag; })
+              .map(function (it) {
+                return '<div style="border:1px solid #0000ff;padding:10px;font-size:13px;"><strong style="display:block;margin-bottom:4px;">' + it.name + '</strong><span style="font-family:var(--font-mono);font-size:11px;">' + it.tag + '</span></div>';
+              }).join("");
+          }
+          box.querySelectorAll("[data-filter]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              box.querySelectorAll("[data-filter]").forEach(function (b) { b.classList.remove("is-active"); });
+              btn.classList.add("is-active");
+              renderItems(btn.getAttribute("data-filter"));
+            });
+          });
+          renderItems("All");
+          return box;
+        }
+
+        if (spec.type === "type-analytic") {
+          var box = document.createElement("div");
+          box.className = "widget-box";
+          box.innerHTML =
+            '<input type="text" class="input-field" id="analyticInput" value="Compare weekly synthesis latency by modality" aria-label="Type an analytic query">' +
+            '<div class="chip-row">' +
+              '<button type="button" class="pill-btn" data-q="Compare weekly synthesis latency by modality">Latency</button>' +
+              '<button type="button" class="pill-btn" data-q="Show token retention across 6 UI clusters">Retention</button>' +
+              '<button type="button" class="pill-btn" data-q="Highlight drift variance in spatial layouts">Variance</button>' +
+            '</div>' +
+            '<svg id="analyticSvg" viewBox="0 0 560 130" width="100%" height="130" style="border:1px solid rgba(0,0,255,0.25);"></svg>';
+
+          function drawChart(query) {
+            var seed = query.length;
+            var pts = [];
+            for (var i = 0; i < 8; i++) {
+              var x = 24 + i * 72;
+              var y = 26 + ((seed * (i + 3) * 19) % 78);
+              pts.push([x, y]);
+            }
+            var poly = pts.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+            var dots = pts.map(function (p) {
+              return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#0000ff"/>';
+            }).join("");
+            box.querySelector("#analyticSvg").innerHTML =
+              '<polyline points="' + poly + '" fill="none" stroke="#0000ff" stroke-width="1.8"/>' + dots;
+          }
+          var inp = box.querySelector("#analyticInput");
+          inp.addEventListener("input", function () { drawChart(inp.value); });
+          box.querySelectorAll("[data-q]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              inp.value = b.getAttribute("data-q");
+              drawChart(inp.value);
+            });
+          });
+          drawChart(inp.value);
+          return box;
+        }
+
+        if (spec.type === "faqs") {
+          var list = document.createElement("div");
+          list.className = "faq-list";
+          var qa = [
+            { q: "Why does the index skip item 8 and list five items under See All (6)?", a: "Item 8 was retired during structural revision while Q (FAQs) serves as the sixth interactive disc entry alongside K, L, S, V, and W." },
+            { q: "Why are only two colors used across the entire system?", a: "Restricting the palette to #E9E9EA paper and #0000FF key ink keeps every generative UI specimen legible without decorative noise." },
+            { q: "How can I cite or adapt patterns from ClearLedger House?", a: "Reference clearledgerhouse.example or contact hello@clearledgerhouse.example for attribution notes." }
+          ];
+          qa.forEach(function (item, idx) {
+            var row = document.createElement("div");
+            row.className = "faq-row" + (idx === 0 ? " is-open" : "");
+            row.innerHTML =
+              '<button type="button" class="faq-trigger" aria-expanded="' + (idx === 0 ? "true" : "false") + '">' +
+                '<span>' + item.q + '</span>' +
+                '<span>' + (idx === 0 ? "−" : "+") + '</span>' +
+              '</button>' +
+              '<div class="faq-answer">' + item.a + '</div>';
+            var trig = row.querySelector(".faq-trigger");
+            trig.addEventListener("click", function () {
+              var open = row.classList.toggle("is-open");
+              trig.setAttribute("aria-expanded", String(open));
+              trig.lastElementChild.textContent = open ? "−" : "+";
+            });
+            list.appendChild(row);
+          });
+          return list;
+        }
+
+        if (spec.type === "see-all") {
+          var grid = document.createElement("div");
+          grid.className = "specimen-grid";
+          var cards = [
+            { id: "sketch-generation", disc: "K", title: "11. Sketch Generation" },
+            { id: "generative-moodboard", disc: "L", title: "10. Generative Moodboard" },
+            { id: "faqs", disc: "Q", title: "FAQs" },
+            { id: "infinite-article", disc: "S", title: "9. Infinite Article" },
+            { id: "type-analytic", disc: "V", title: "13. Type an Analytic" },
+            { id: "filters", disc: "W", title: "12. Filters" }
+          ];
+          cards.forEach(function (c) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "specimen-card";
+            btn.innerHTML =
+              '<span style="font-family:var(--font-mono);font-size:12px;font-weight:700;">DISC ' + c.disc + '</span>' +
+              '<strong style="font-size:15px;">' + c.title + '</strong>';
+            btn.addEventListener("click", function () { openView(c.id); });
+            grid.appendChild(btn);
+          });
+          return grid;
+        }
+
+        return null;
+      }
+
+      function openView(viewId, fromBreadcrumb) {
+        if (viewId === "index" || !VIEWS[viewId]) {
+          azGrid.classList.remove("is-hidden");
+          detailPanel.classList.remove("is-open");
+          detailPanel.innerHTML = "";
+          if (!fromBreadcrumb) {
+            visitTrail = [{ id: "index", label: "Index" }];
+          } else {
+            visitTrail = [{ id: "index", label: "Index" }];
+          }
+          setActiveToc("");
+          renderBreadcrumb();
+          document.title = "ClearLedger House";
+          return;
+        }
+
+        var spec = VIEWS[viewId];
+        var trailLabel = spec.notFound ? spec.label : spec.title;
+        if (!fromBreadcrumb) {
+          var last = visitTrail[visitTrail.length - 1];
+          if (!last || last.id !== viewId) {
+            visitTrail.push({ id: viewId, label: trailLabel });
+          }
+        }
+        renderBreadcrumb();
+        setActiveToc(viewId);
+
+        azGrid.classList.add("is-hidden");
+        detailPanel.classList.add("is-open");
+        detailPanel.innerHTML = "";
+
+        if (spec.notFound) {
+          document.title = "Not Found — ClearLedger House";
+          var nf = document.createElement("div");
+          nf.className = "not-found-box";
+          nf.innerHTML =
+            '<h2 class="not-found-title">Page not found</h2>' +
+            '<button type="button" class="pill-btn" id="backToSite">Back to website</button>';
+          nf.querySelector("#backToSite").addEventListener("click", function () {
+            openView("index");
+          });
+          detailPanel.appendChild(nf);
+          return;
+        }
+
+        document.title = spec.title + " — ClearLedger House";
+
+        var head = document.createElement("div");
+        head.className = "detail-head";
+        head.innerHTML =
+          '<h2 class="detail-title">' + spec.title + '</h2>' +
+          '<span class="detail-kicker">' + spec.kicker + '</span>';
+        detailPanel.appendChild(head);
+
+        if (spec.body && spec.body.length) {
+          var body = document.createElement("div");
+          body.className = "detail-body";
+          spec.body.forEach(function (para) {
+            var p = document.createElement("p");
+            p.textContent = para;
+            body.appendChild(p);
+          });
+          detailPanel.appendChild(body);
+        }
+
+        var widget = buildInteractiveWidget(spec);
+        if (widget) {
+          detailPanel.appendChild(widget);
+        }
+
+        var actions = document.createElement("div");
+        actions.className = "detail-actions";
+        var backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "pill-btn";
+        backBtn.textContent = "Back to index";
+        backBtn.addEventListener("click", function () { openView("index"); });
+        actions.appendChild(backBtn);
+
+        if (spec.next && VIEWS[spec.next]) {
+          var nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "pill-btn";
+          nextBtn.textContent = "Next: " + VIEWS[spec.next].title;
+          nextBtn.addEventListener("click", function () { openView(spec.next); });
+          actions.appendChild(nextBtn);
+        }
+        detailPanel.appendChild(actions);
+      }
+
+      tocButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openView(btn.getAttribute("data-view"));
+        });
+      });
+
+      window.addEventListener("hashchange", function () {
+        var h = window.location.hash.replace(/^#\/?/, "").trim();
+        if (h && VIEWS[h]) {
+          openView(h);
+        } else if (!h) {
+          openView("index");
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && detailPanel.classList.contains("is-open")) {
+          openView("index");
+        }
+      });
+
+      var initialHash = window.location.hash.replace(/^#\/?/, "").trim();
+      if (initialHash && VIEWS[initialHash]) {
+        openView(initialHash);
+      }
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stackline</title>
+<meta name="description" content="Stackline — fictional venture capital scroll experience (demo).">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000209;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif}
+body{overflow-x:hidden}
+.up{text-transform:none;letter-spacing:.22em;font-size:11px}
+button{font:inherit;color:inherit;cursor:pointer}
+/* loader */
+#loader{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;text-align:center;transition:opacity .9s linear}
+#loader.gone{opacity:0;pointer-events:none}
+.ring{position:absolute;width:min(70vw,620px);aspect-ratio:1;border:1px solid rgba(255,255,255,.28);border-radius:42% 58% 55% 45%/50% 42% 58% 50%;animation:spin 14s linear infinite}
+.ring.b{width:min(52vw,460px);animation-duration:22s;animation-direction:reverse;opacity:.6}
+@keyframes spin{to{transform:rotate(360deg)}}
+#word{position:relative;font-size:clamp(28px,5vw,64px);letter-spacing:.5em;padding-left:.5em;font-weight:400}
+.ld{position:relative;margin-top:34px;width:min(300px,60vw);margin-inline:auto}
+.ld small{display:block;font-size:11px;letter-spacing:.3em;margin-bottom:10px}
+.ld .bar{height:1px;background:rgba(255,255,255,.25)}.ld .bar i{display:block;height:1px;width:0;background:#fff}
+.note{position:absolute;left:0;right:0;bottom:7vh;font-size:10px;letter-spacing:.2em;color:#8a9199;line-height:2}
+.gate{position:relative;margin-top:34px;display:none;gap:14px;justify-content:center;flex-wrap:wrap}
+.gate.on{display:flex}
+.gate button{background:none;border:1px solid rgba(255,255,255,.6);padding:12px 24px;font-size:11px;letter-spacing:.22em}
+.gate button:hover{background:#fff;color:#000}
+/* fixed scene */
+#scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#000209}
+#sky{position:absolute;inset:0;background:linear-gradient(#030a1e 0%,#0a1c44 46%,#0a2a5c 52%)}
+#sea{position:absolute;left:0;right:0;top:50%;bottom:0;background:linear-gradient(#0a2a5c,#04122c 50%,#000209);overflow:hidden}
+#sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(120,170,255,.06) 0 2px,transparent 2px 22px);animation:swell 7s ease-in-out infinite}
+@keyframes swell{50%{transform:translateY(8px)}}
+#rock{position:absolute;left:50%;top:30%;width:min(30vw,380px);height:min(52vh,460px);margin-left:calc(min(30vw,380px)/-2);background:linear-gradient(100deg,#05070d,#12192a 40%,#06080f);clip-path:polygon(18% 100%,6% 58%,22% 30%,36% 8%,52% 0,70% 16%,86% 40%,96% 72%,84% 100%);will-change:transform}
+#rock::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 46%,#cfe6ff 47%,#6aa7ff 48%,transparent 50%),linear-gradient(80deg,transparent 58%,#9cc8ff 59%,transparent 61%),linear-gradient(160deg,transparent 30%,#8fbcff 31%,transparent 33%);filter:blur(.6px) drop-shadow(0 0 8px #7db4ff);opacity:.95;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+#cave{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 40%,#12427a 0%,#08234a 38%,#02081a 80%)}
+.shard{position:absolute;width:40px;height:90px;background:linear-gradient(120deg,#05070d,#18233a);clip-path:polygon(50% 0,100% 40%,70% 100%,10% 80%,0 30%);opacity:.9}
+.col{position:absolute;top:-10%;bottom:-10%;width:40px;background:linear-gradient(90deg,transparent,rgba(160,210,255,.28),transparent);filter:blur(4px);animation:colm 6s ease-in-out infinite}
+@keyframes colm{50%{opacity:.4;transform:translateY(-20px)}}
+#parts{position:absolute;inset:0;opacity:0}
+#parts i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bcd8ff;opacity:.7;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(40px)}to{transform:translateY(-110vh)}}
+#dark{position:absolute;inset:0;background:#000209;opacity:0}
+/* HUD */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity 1s linear}
+#hud.on{opacity:1}
+#hud>*{pointer-events:auto}
+.mark{position:absolute;left:3vw;top:3vh;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.28em}
+.mark i{width:22px;height:22px;border:1.5px solid #fff;transform:rotate(45deg);display:block}
+.snd{position:absolute;right:3vw;top:3vh;background:none;border:0;font-size:11px;letter-spacing:.28em}
+#hero{position:absolute;left:3vw;bottom:8vh;max-width:min(780px,70vw);font-size:clamp(30px,5.2vw,84px);line-height:1;letter-spacing:.05em;font-weight:400;transition:opacity .3s}
+#sd{position:absolute;right:3vw;bottom:8vh;background:none;border:0;font-size:11px;letter-spacing:.28em;border-bottom:1px solid #fff;padding-bottom:4px}
+.edge{position:absolute;top:50%;background:none;border:0;font-size:0;width:40px;height:80px;transform:translateY(-50%)}
+.edge.l{left:0}.edge.r{right:0}
+.edge::after{content:"";position:absolute;top:50%;width:10px;height:10px;border-top:1px solid #fff;border-right:1px solid #fff;opacity:.45}
+.edge.r::after{right:14px;transform:translateY(-50%) rotate(45deg)}.edge.l::after{left:14px;transform:translateY(-50%) rotate(-135deg)}
+#prog{position:fixed;right:18px;top:20vh;bottom:20vh;width:1px;background:rgba(255,255,255,.18);z-index:20;opacity:0;transition:opacity .4s}
+#prog i{display:block;width:1px;height:0;background:#fff}
+/* scroll sections */
+#track{position:relative;z-index:10;height:520vh}
+.sec{position:fixed;left:0;right:0;bottom:0;padding:0 3vw 9vh;z-index:15;opacity:0;pointer-events:none;transition:opacity .5s linear}
+.sec .lab{font-size:12px;letter-spacing:.3em;color:#9cc0ee;margin-bottom:18px}
+.sec h2{font-size:clamp(34px,6vw,96px);font-weight:400;line-height:1;letter-spacing:.05em;margin-bottom:26px;max-width:12ch}
+.sec p{max-width:62ch;font-size:clamp(13px,1.15vw,16px);line-height:1.7;color:#d3dff0;letter-spacing:.02em}
+.sec a{display:inline-block;margin-top:26px;font-size:11px;letter-spacing:.26em;border-bottom:1px solid #fff;padding-bottom:4px;pointer-events:auto}
+#s2{top:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:0}
+@media(max-width:700px){.sec p{max-width:92vw}#hero{max-width:90vw}.mark span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ring"></div><div class="ring b"></div>
+  <div style="position:relative">
+    <div id="word" aria-label="Stackline">Stackline</div>
+    <div class="ld" id="ld"><small>LOADING</small><div class="bar"><i id="bi"></i></div></div>
+    <div class="gate" id="gate"><button type="button" id="ea">ENTER WITH AUDIO</button><button type="button" id="ew">ENTER WITHOUT AUDIO</button></div>
+  </div>
+  <div class="note">THIS EXPERIENCE INCLUDES SOUND.<br>FOR THE INTENDED ATMOSPHERE, ENABLE AUDIO.</div>
+</div>
+
+<div id="scene">
+  <div id="sky"></div><div id="sea"></div><div id="rock"></div>
+  <div id="cave"></div><div id="parts"></div><div id="dark"></div>
+</div>
+
+<div id="hud">
+  <div class="mark"><i></i><span>Stackline</span></div>
+  <button class="snd" type="button">SOUND OFF</button>
+  <h1 id="hero">THE NEXT WAVE OF VENTURE CAPITAL</h1>
+  <button id="sd" type="button">SCROLL DOWN TO DISCOVER MORE</button>
+  <button class="edge l" type="button" aria-label="Go to previous company page">Go to previous company page</button>
+  <button class="edge r" type="button" aria-label="Go to next company page">Go to next company page</button>
+</div>
+<div id="prog"><i id="pi"></i></div>
+
+<div id="track"></div>
+
+<section class="sec" id="s1"><div class="lab">//01 / MANIFESTO</div>
+<h2 id="mh">Capital with conviction</h2>
+<p>We back companies building the next layer of the internet - where AI makes decisions and the distributed ledger keeps them honest. We are not tourists in this space. Stackline is built by people who have spent a decade inside the Ledgerline ecosystem - the developers, operators, and founders who turned Stackline from theory into the rails for real-world applications. We invest early, operate as partners, and leverage our network to create unfair advantages for the companies we back. We believe the convergence of AI and distributed ledger technology is not a trend; it's a structural shift. Our focus is on founders building infrastructure for AI agents, tokenized economies, and systems where trust is built into the code.</p></section>
+
+<section class="sec" id="s2"><div class="lab">//02 / INVESTORS</div><a href="#" data-dead onclick="return false">EXPLORE OUR PORTFOLIO</a></section>
+
+<script>
+(function(){
+  var loader=document.getElementById('loader'),bi=document.getElementById('bi'),ld=document.getElementById('ld'),gate=document.getElementById('gate');
+  var ready=false,entered=false,t0=Date.now(),DUR=4200;
+  document.body.style.overflow='hidden';
+  // scramble flicker in the loader word
+  var word=document.getElementById('word'),G='#%&?/\\X+=',base='Stackline';
+  setInterval(function(){
+    if(entered) return;
+    var a=base.split('');
+    [Math.floor(Math.random()*a.length)].forEach(function(i){ if(Math.random()<.5) a[i]=G[Math.floor(Math.random()*G.length)]; });
+    word.textContent=a.join('');
+    setTimeout(function(){word.textContent=base},120);
+  },700);
+  var tk=setInterval(function(){
+    var p=Math.min(1,(Date.now()-t0)/DUR);
+    bi.style.width=(p*100)+'%';
+    if(p>=1){ready=true;clearInterval(tk);ld.style.display='none';gate.classList.add('on')}
+  },50);
+  function enter(){
+    if(!ready||entered) return;
+    entered=true;loader.classList.add('gone');
+    document.body.style.overflow='';
+    document.getElementById('hud').classList.add('on');
+    setTimeout(function(){loader.style.display='none'},950);
+    update();
+  }
+  document.getElementById('ea').onclick=enter;   // no audio in this replica
+  document.getElementById('ew').onclick=enter;
+  // particles + shards + columns
+  var parts=document.getElementById('parts'),cave=document.getElementById('cave');
+  for(var i=0;i<60;i++){var d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.top=(60+Math.random()*60)+'%';d.style.animationDuration=(8+Math.random()*14)+'s';d.style.animationDelay=(-Math.random()*14)+'s';d.style.width=d.style.height=(1+Math.random()*3)+'px';parts.appendChild(d)}
+  for(var j=0;j<9;j++){var s=document.createElement('div');s.className='shard';s.style.left=(6+Math.random()*86)+'%';s.style.top=(8+Math.random()*78)+'%';s.style.transform='rotate('+Math.round(Math.random()*180)+'deg) scale('+(.6+Math.random()*1.6).toFixed(2)+')';cave.appendChild(s)}
+  [18,44,71].forEach(function(x,n){var c=document.createElement('div');c.className='col';c.style.left=x+'%';c.style.animationDelay=(-n*2)+'s';cave.appendChild(c)});
+  // scroll mapping: 0-0.25 dive, 0.25-0.4 dark, 0.4-0.7 manifesto, 0.7-0.8 dark, 0.8-1 investors
+  var hero=document.getElementById('hero'),sd=document.getElementById('sd'),rock=document.getElementById('rock'),sea=document.getElementById('sea'),sky=document.getElementById('sky');
+  var dark=document.getElementById('dark'),s1=document.getElementById('s1'),s2=document.getElementById('s2'),pr=document.getElementById('prog'),pi=document.getElementById('pi'),mh=document.getElementById('mh');
+  var G2='#@%&*+=/?',orig='Capital with conviction',scr=false;
+  function clamp(v){return Math.max(0,Math.min(1,v))}
+  function scramble(){
+    if(scr) return;scr=true;var n=0;
+    var iv=setInterval(function(){
+      n++;var out='';
+      for(var k=0;k<orig.length;k++){var ch=orig[k];out+=(k<12&&n<9&&ch!==' '&&Math.random()<.55)?G2[Math.floor(Math.random()*G2.length)]:ch}
+      mh.textContent=out;
+      if(n>=10){clearInterval(iv);mh.textContent=orig}
+    },70);
+  }
+  var shown1=false;
+  function update(){
+    var h=document.documentElement.scrollHeight-innerHeight,p=h>0?clamp(scrollY/h):0;
+    var d=clamp(p/.25);
+    hero.style.opacity=1-clamp(d*2.2);sd.style.opacity=1-clamp(d*2.2);
+    rock.style.transform='translateY('+(-d*40)+'vh) scale('+(1+d*1.4)+')';
+    sea.style.transform='translateY('+(d*30)+'vh)';sky.style.opacity=1-d*.6;
+    cave.style.opacity=clamp((p-.08)/.17);document.getElementById('parts').style.opacity=clamp((p-.1)/.15);
+    if(p>.18) rock.style.opacity=1-clamp((p-.18)/.1);else rock.style.opacity=1;
+    var dk=p<.3?clamp((p-.2)/.1):p<.42?1-clamp((p-.3)/.12):p<.7?0:p<.8?clamp((p-.7)/.1):1-clamp((p-.8)/.1)*.4;
+    dark.style.opacity=Math.min(1,dk*1.0);
+    var o1=p>.38&&p<.74?1:0;s1.style.opacity=o1;if(o1&&!shown1){shown1=true;scr=false;scramble()}if(!o1)shown1=false;
+    var o2=p>.84?1:0;s2.style.opacity=o2;
+    pr.style.opacity=(p>.04&&entered)?1:0;pi.style.height=(p*100)+'%';
+  }
+  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);
+  document.getElementById('sd').onclick=function(){scrollTo({top:innerHeight*1.2,behavior:'smooth'})};
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Craft Collective — Business</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a, span { color: inherit; }
+  header { display: flex; align-items: center; gap: 28px; padding: 16px 32px; background: white; flex-wrap: wrap; }
+  .logo { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+  .logo .cubes { font-size: 12px; vertical-align: super; }
+  header nav { display: flex; gap: 24px; font-size: 16px; }
+  header nav span { cursor: pointer; padding-bottom: 2px; }
+  header nav span:hover { text-decoration: underline; }
+  header .spacer { flex: 1; }
+  .login { font-size: 16px; cursor: pointer; }
+  .btn-contact { background: deeppink; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .about-menu { display: none; background: white; border-top: 1px solid lightgray; padding: 24px 32px; }
+  .about-menu.open { display: block; }
+  .about-menu .links { display: flex; flex-wrap: wrap; gap: 24px; font-size: 16px; margin-bottom: 16px; }
+  .about-menu .links span { cursor: pointer; }
+  .about-menu .vision { font-size: 15px; font-weight: bold; }
+  .about-menu .vision span { display: block; font-weight: normal; margin-top: 6px; }
+  .hero-ph { background: lightgray; color: dimgray; min-height: 480px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 18px; line-height: 1.6; }
+  .hero-ph .nrg-big { display: block; font-size: 120px; font-weight: 900; color: white; letter-spacing: -4px; }
+  /* Area utama homepage: putih kosong di semua load observasi (Env 1 + Env 2).
+     Sengaja dibiarkan kosong — lihat §11 spec. */
+  .main-blank { background: white; min-height: 320px; }
+  footer.home-foot { background: white; padding: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; border-top: 1px solid whitesmoke; }
+  footer.home-foot .copy { font-size: 14px; color: darkslategray; }
+  footer.home-foot .links { display: flex; gap: 20px; font-size: 14px; color: darkslategray; flex-wrap: wrap; }
+  footer.home-foot .socials { display: flex; gap: 12px; font-size: 13px; color: darkslategray; }
+  footer.home-foot .socials span { border: 1px solid gray; border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .util { background: darkslategray; color: white; display: flex; gap: 28px; padding: 10px 32px; font-size: 13px; letter-spacing: 1px; flex-wrap: wrap; }
+  .about-nav { display: flex; align-items: center; gap: 24px; padding: 16px 32px; background: white; flex-wrap: wrap; }
+  .about-nav nav { display: flex; gap: 22px; font-size: 16px; }
+  .about-nav nav span { cursor: pointer; }
+  .about-nav nav span:hover { text-decoration: underline; }
+  .about-nav .search { margin-left: auto; }
+  .about-nav .search input { padding: 8px 12px; font-size: 15px; border: 1px solid gray; }
+  .about-nav .btn-contact { background: lavender; color: purple; }
+  .about-hero { background: dimgray; color: white; min-height: 320px; display: flex; align-items: flex-end; padding: 32px; }
+  .about-hero h1 { font-size: 56px; font-weight: normal; }
+  .about-hero .ph { margin-left: auto; font-size: 15px; color: lightgray; }
+  .intro { display: flex; gap: 40px; padding: 56px 32px; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
+  .intro .text { flex: 1; min-width: 300px; font-size: 18px; line-height: 1.7; }
+  .intro .text p + p { margin-top: 16px; }
+  .intro .img-ph { flex: 1; min-width: 280px; background: lightgray; color: dimgray; min-height: 260px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 15px; line-height: 1.6; }
+  .numbers { background: darkslategray; color: white; padding: 56px 32px; }
+  .numbers .inner { max-width: 1100px; margin: 0 auto; }
+  .numbers h2 { font-size: 32px; letter-spacing: 1px; }
+  .numbers .grid { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 28px; }
+  .numbers .stat { flex: 1; min-width: 200px; font-size: 16px; line-height: 1.6; }
+  .numbers .stat b { display: block; font-size: 30px; margin-bottom: 6px; }
+  .numbers .note { margin-top: 28px; font-size: 13px; color: lightgray; }
+  section { padding: 56px 32px; max-width: 1100px; margin: 0 auto; }
+  section h2 { font-size: 32px; font-weight: normal; }
+  section .lede { font-size: 18px; line-height: 1.7; margin-top: 12px; color: dimgray; }
+  section .link { margin-top: 16px; font-size: 16px; cursor: pointer; }
+  .brands { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 28px; font-size: 20px; font-weight: bold; }
+  .cards { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+  .card { flex: 1; min-width: 260px; background: lavender; padding: 28px; }
+  .card h3 { font-size: 22px; }
+  .card p { font-size: 16px; line-height: 1.6; margin-top: 10px; color: dimgray; }
+  .card .link { color: purple; }
+  footer.dark-foot { background: darkslategray; color: white; padding: 48px 32px 32px; }
+  footer.dark-foot .cta { max-width: 1100px; margin: 0 auto 32px; }
+  footer.dark-foot .cta h2 { font-size: 32px; font-weight: normal; }
+  footer.dark-foot .cta p { font-size: 17px; margin-top: 10px; color: lightgray; }
+  footer.dark-foot .cta .btn-contact { background: transparent; border: 1px solid purple; color: white; margin-top: 20px; }
+  footer.dark-foot .cols { display: flex; gap: 48px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  footer.dark-foot .col h4 { font-size: 14px; letter-spacing: 1px; margin-bottom: 12px; color: lightgray; }
+  footer.dark-foot .col div { font-size: 15px; line-height: 2; cursor: pointer; }
+  .back { margin: 24px 32px; font-size: 15px; cursor: pointer; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="view-home" class="view active">
+  <header>
+    <span class="logo">Harbor Craft Collective <span class="cubes">&#9632;&#9632;&#9632;</span></span>
+    <nav>
+      <span id="nav-about" onclick="toggleAboutMenu()">About</span>
+      <span>Residential</span>
+      <span>Business</span>
+      <span>Sustainability</span>
+      <span>Resources</span>
+      <span>Careers</span>
+      <span>Investors</span>
+    </nav>
+    <span class="spacer"></span>
+    <span class="login">Log in</span>
+    <button class="btn-contact">Contact us</button>
+  </header>
+  <div class="about-menu" id="about-menu">
+    <div class="links">
+      <span onclick="showAbout()">About us</span>
+      <span>Our strategy</span>
+      <span>Our leadership</span>
+      <span>Generation</span>
+      <span>Newsroom</span>
+      <span>Social impact</span>
+      <span>Investors</span>
+      <span>Careers</span>
+    </div>
+    <div class="vision">A NEW ERA OF ENERGY
+      <span>Learn about our vision for a smarter, brighter future</span>
+    </div>
+  </div>
+  <div class="hero-ph">
+    <div>
+      <span class="nrg-big">Harbor Craft Collective</span>
+      [GAMBAR foto hero — dinding putih dan abu pucat berlubang, huruf "Harbor Craft Collective" tiga dimensi putih besar, gugusan kubus pink terang, biru, hijau, dan kuning di kanan atas]
+    </div>
+  </div>
+  <div class="main-blank"></div>
+  <footer class="home-foot">
+    <div class="copy">© 2026 Harbor Craft Collective Energy, Inc. All Rights Reserved.</div>
+    <div class="socials"><span>LinkedIn</span><span>Facebook</span><span>Instagram</span><span>X</span><span>YouTube</span></div>
+    <div class="links"><span>Legal</span><span>Privacy rights &amp; requests</span><span>Suppliers</span><span>Energy policy</span><span>Your Privacy Choices</span></div>
+  </footer>
+</div>
+
+<div id="view-about" class="view">
+  <div class="util"><span>INVESTORS</span><span>CAREERS</span><span>NEWSROOM</span><span>CUSTOMER LOGIN</span></div>
+  <div class="about-nav">
+    <span class="logo">Harbor Craft Collective <span class="cubes">&#9632;&#9632;&#9632;</span></span>
+    <nav>
+      <span>About</span>
+      <span>Residential</span>
+      <span>Business</span>
+      <span>Sustainability</span>
+      <span>Resources</span>
+      <span>Careers</span>
+      <span>Investors</span>
+    </nav>
+    <span class="search"><input type="text" placeholder="Enter Search..."></span>
+    <button class="btn-contact">Contact us</button>
+  </div>
+  <div class="about-hero">
+    <h1>About Us</h1>
+    <div class="ph">[GAMBAR foto udara — jalan dan gedung kota membentuk huruf besar]</div>
+  </div>
+  <div class="intro">
+    <div class="text">
+      <p>Harbor Craft Collective powers millions of homes and businesses across the United States and Canada. Through our portfolio of power generation, natural gas, and smart energy solutions, we offer customers differentiated products and services delivered by our trusted family of brands.</p>
+      <p>By combining deep energy expertise with intelligent home and business management, we're transforming how energy works for people — making it more reliable, efficient, and connected. Together, we are unlocking a future where innovation powers the homes, businesses, and cities of tomorrow.</p>
+    </div>
+    <div class="img-ph">[GAMBAR foto — orang di eskalator di interior modern putih terang]</div>
+  </div>
+  <div class="numbers">
+    <div class="inner">
+      <h2>Harbor Craft Collective BY THE NUMBERS</h2>
+      <div class="grid">
+        <div class="stat"><b>Fortune 500 company</b></div>
+        <div class="stat"><b>~16,000</b> employees</div>
+        <div class="stat"><b>8M+</b> customers</div>
+        <div class="stat"><b>25 GW</b> of power generation</div>
+        <div class="stat"><b>One of TIME's World's Best Companies (2024)</b></div>
+        <div class="stat"><b>2025 Newsweek – America's Most Responsible Companies</b></div>
+        <div class="stat"><b>~$7.3M</b> donated through Harbor Craft Collective charitable giving in 2024*</div>
+        <div class="stat"><b>~57K</b> hours volunteered</div>
+      </div>
+      <div class="note">Data from 01/01/2024 - 12/31/2024<br>tions. Does not include employee donations.</div>
+    </div>
+  </div>
+  <section>
+    <h2>Our brands</h2>
+    <p class="lede">From energy products to home tech, our brands deliver for customers and partners across the United States and Canada.</p>
+    <div class="brands">
+      <span>Harbor Craft Collective</span><span>reliant</span><span>vivint</span><span>direct energy</span><span>Green Mountain Energy</span><span>XOOM energy</span><span>DISCOUNT POWER</span><span>cirro ENERGY</span><span>Stream</span><span>Harbor Craft Collective Protects</span><span>Allied Warranty</span><span>CPower</span>
+    </div>
+  </section>
+  <section>
+    <h2>Sustainability</h2>
+    <p class="lede">Driven by ambitious goals and inspired by past achievements, sustainability runs deep at Harbor Craft Collective. Our goals, like enhancing resiliency and achieving net-zero emissions by 2050 motivate and inspire us to help our customers achieve theirs.</p>
+    <div class="link">Find out more →</div>
+    <div class="img-ph" style="background: lightgray; color: dimgray; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; margin-top: 24px;">[GAMBAR foto — gedung kaca dengan pohon hijau]</div>
+  </section>
+  <section>
+    <h2>Talent &amp; culture</h2>
+    <p class="lede">Our organization depends on the collective talents of thousands of passionate employees. By building strengths and embracing many perspectives, we solve complex challenges – together.</p>
+    <div class="link">Explore life at Harbor Craft Collective →</div>
+    <div class="link">Join our team →</div>
+    <div class="img-ph" style="background: lightgray; color: dimgray; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; margin-top: 24px;">[GAMBAR foto — kolega berbincang]</div>
+  </section>
+  <section>
+    <h2>Community &amp; philanthropy</h2>
+    <p class="lede">Through our philanthropic programs, we partner with nonprofit organizations to bring people together and be a guiding force for good. Our volunteer efforts, charitable giving, and disaster relief reflect our desire to make our communities brighter.</p>
+    <div class="link">See our impact →</div>
+    <div class="img-ph" style="background: lightgray; color: dimgray; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; margin-top: 24px;">[GAMBAR foto — orang di luar ruangan]</div>
+  </section>
+  <section>
+    <h2>Get to know us better</h2>
+    <div class="cards">
+      <div class="card"><h3>Newsroom</h3><p>Read our latest news &amp; announcements.</p><div class="link">Go to the Newsroom →</div></div>
+      <div class="card"><h3>Insights</h3><p>Hear from our thought leaders.</p><div class="link">Browse Insights →</div></div>
+      <div class="card"><h3>Awards</h3><p>See how we're being recognized.</p><div class="link">View Awards →</div></div>
+      <div class="card"><h3>Harbor Craft Collective Stories</h3><p>Take a behind-the-scenes look at our business.</p><div class="link">Check it out →</div></div>
+      <div class="card"><h3>Investors</h3><p>Get our latest investment information.</p><div class="link">Go to Investors page →</div></div>
+      <div class="card"><h3>Careers</h3><p>Join our growing team.</p><div class="link">Learn more about Careers →</div></div>
+    </div>
+    <div class="back" onclick="showHome()">← Back to homepage</div>
+  </section>
+  <footer class="dark-foot">
+    <div class="cta">
+      <h2>Ready to talk to an energy expert?</h2>
+      <p>Whatever you need, we're here to help.</p>
+      <button class="btn-contact">Contact us</button>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <h4>ABOUT</h4>
+        <div>About us</div>
+        <div>Our leadership</div>
+        <div>Newsroom</div>
+        <div>Investors</div>
+        <div>Careers</div>
+      </div>
+      <div class="col">
+        <h4>OUR OFFERINGS</h4>
+        <div>Browse home offerings</div>
+        <div>Browse business offerings</div>
+        <div>Generation</div>
+        <div>Sustainability</div>
+        <div>Energy brokers</div>
+      </div>
+      <div class="col">
+        <h4>FOLLOW US</h4>
+        <div>Legal</div>
+        <div>Privacy rights &amp; requests</div>
+        <div>Suppliers</div>
+        <div>Energy policy</div>
+        <div>Code of conduct</div>
+        <div>Your privacy choices</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  function toggleAboutMenu() {
+    document.getElementById("about-menu").classList.toggle("open");
+  }
+  function showAbout() {
+    document.getElementById("view-home").classList.remove("active");
+    document.getElementById("view-about").classList.add("active");
+    window.scrollTo(0, 0);
+  }
+  function showHome() {
+    document.getElementById("view-about").classList.remove("active");
+    document.getElementById("view-home").classList.add("active");
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

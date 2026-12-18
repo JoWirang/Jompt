@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lexicon Press Studio</title>
+<style>
+  /* Build replika Lexicon Press Studio — warna deskriptif (nama warna CSS saja, tanpa kode hex).
+     Hero reveal: huruf judul 0.68 detik — nilai efektif terukur (nominal GSAP 1,5 detik,
+     dot timeline timeScale 2,2; 1,5 ÷ 2,2 ≈ 0,68). Easing ease-out di bawah adalah
+     pendekatan STAND-IN untuk power2.out GSAP. Stagger 0,05 detik per huruf juga STAND-IN. */
+  body { margin: 0; font-family: sans-serif; background: ivory; color: black; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { position: sticky; top: 0; background: ivory; display: flex; align-items: center; gap: 28px; padding: 18px 32px; border-bottom: 1px solid lightgrey; z-index: 10; }
+  header .logo { font-size: 22px; font-weight: bold; cursor: pointer; margin-right: 12px; }
+  header nav span { font-size: 15px; cursor: pointer; }
+  header .spacer { flex: 1; }
+  .pill-black { background: black; color: white; border-radius: 24px; padding: 10px 22px; font-size: 15px; cursor: pointer; }
+  .login { font-size: 15px; cursor: pointer; }
+  .hero { text-align: center; padding: 72px 24px 40px 24px; }
+  .hero h1 { font-size: 96px; margin: 0; line-height: 1; letter-spacing: -1px; }
+  .hero h1 span { display: inline-block; opacity: 0; animation: letterin 0.68s ease-out forwards; }
+  @keyframes letterin { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .hero .subtitle { font-family: serif; font-size: 28px; margin: 20px 0 0 0; }
+  .hero .ph { max-width: 720px; height: 300px; margin: 40px auto 0 auto; background: lightgrey; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 14px; }
+  .intro { max-width: 640px; margin: 40px auto; font-size: 18px; line-height: 1.6; text-align: center; }
+  .cta { text-align: center; margin: 24px 0 64px 0; }
+  .cta .btn { display: inline-block; background: black; color: white; border-radius: 24px; padding: 12px 26px; font-size: 16px; margin: 0 8px; cursor: pointer; }
+  .cta .btn.light { background: white; color: black; border: 1px solid black; }
+  section { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+  section h2 { font-size: 32px; margin: 0 0 24px 0; }
+  section p { font-size: 17px; line-height: 1.6; }
+  .dots { display: flex; gap: 10px; margin: 16px 0; }
+  .dots i { width: 22px; height: 22px; border-radius: 50%; display: block; }
+  .step { margin-bottom: 36px; }
+  .step h3 { font-size: 20px; margin: 0 0 8px 0; }
+  .settings span { display: inline-block; border: 1px solid grey; border-radius: 20px; padding: 8px 16px; margin: 4px 8px 4px 0; font-size: 15px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { border: 1px solid lightgrey; border-radius: 12px; padding: 20px; background: white; }
+  .card .title { font-size: 19px; font-weight: bold; }
+  .card .by { font-size: 14px; color: dimgrey; margin-top: 8px; line-height: 1.5; }
+  .values { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .values h3 { font-size: 20px; margin: 0 0 8px 0; }
+  footer { border-top: 1px solid lightgrey; padding: 40px 32px; text-align: center; }
+  footer .quote { font-family: serif; font-size: 24px; margin: 0 0 24px 0; }
+  footer nav span { display: inline-block; margin: 4px 12px; font-size: 14px; cursor: pointer; }
+  footer .small { font-size: 13px; color: dimgrey; margin-top: 20px; line-height: 1.8; }
+  /* Library */
+  .lib-head { text-align: center; padding: 56px 24px 24px 24px; }
+  .lib-head h1 { font-size: 56px; margin: 0; }
+  .lib-head p { font-size: 18px; margin: 16px 0 0 0; }
+  .featured { max-width: 960px; margin: 0 auto; padding: 24px; }
+  .featured-head { display: flex; align-items: center; justify-content: space-between; }
+  .featured-head h2 { font-size: 26px; margin: 0; }
+  .arrows span { display: inline-block; border: 1px solid grey; border-radius: 50%; width: 40px; height: 40px; line-height: 40px; text-align: center; margin-left: 8px; cursor: pointer; font-size: 18px; }
+  .sort { max-width: 960px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  .sort .pill-green { background: palegreen; border-radius: 20px; padding: 8px 18px; font-size: 15px; }
+  .sort .pill-plain { border: 1px solid grey; border-radius: 20px; padding: 8px 18px; font-size: 15px; }
+  table { width: 100%; max-width: 960px; margin: 8px auto 64px auto; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid lightgrey; font-size: 15px; }
+  th { font-size: 14px; color: dimgrey; }
+  tbody tr:hover { background: palegreen; }
+  /* Scroll reveal — 0,3 detik ease (§8A baris 2, terukur) */
+  [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  [data-reveal].revealed { opacity: 1; transform: translateY(0); }
+</style>
+<noscript><style>[data-reveal]{opacity:1 !important; transform:none !important;} .hero h1 span{opacity:1 !important; animation:none !important;}</style></noscript>
+</head>
+<body>
+<div id="home" class="view active">
+  <header>
+    <span class="logo">Lexicon Press Studio</span>
+    <nav><span>Start a Story</span><span>Subrosa</span><span>Prompts</span><span data-view="library">Library</span><span>About</span><span>FAQ</span></nav>
+    <span class="spacer"></span>
+    <span class="pill-black">Sign Up</span>
+    <span class="login">Log in</span>
+  </header>
+  <div class="hero">
+    <h1 aria-label="Lexicon Press Studio"><span style="animation-delay:0s">S</span><span style="animation-delay:0.05s">w</span><span style="animation-delay:0.1s">i</span><span style="animation-delay:0.15s">t</span><span style="animation-delay:0.2s">c</span><span style="animation-delay:0.25s">h</span><span style="animation-delay:0.3s">-</span><span style="animation-delay:0.35s">L</span><span style="animation-delay:0.4s">i</span><span style="animation-delay:0.45s">t</span></h1>
+    <p class="subtitle">Collaborative Stories for the Collective Imagination</p>
+    <div class="ph">[GAMBAR] Ilustrasi buku bertumpuk dan figur warna-warni</div>
+  </div>
+  <p class="intro">There are countless ways to write a story, but almost all of them happen alone. Lexicon Press Studio is a simple, fast tool that takes the solo out of writing. It lets you and your friend take turns writing chapters of the same story. So it's a story that is truly yours — in every sense of the word.</p>
+  <div class="cta"><span class="btn">Start your own story</span><span class="btn light">Sign up for free</span></div>
+
+  <section data-reveal>
+    <h2>The process is simple</h2>
+    <div class="step">
+      <h3>Every writer is a color here. Which one will you pick?</h3>
+      <div class="dots"><i style="background:red"></i><i style="background:orange"></i><i style="background:gold"></i><i style="background:green"></i><i style="background:blue"></i><i style="background:purple"></i><i style="background:pink"></i><i style="background:teal"></i></div>
+      <span class="pill-black">Sign Up</span>
+    </div>
+    <div class="step">
+      <h3>Collaborate with someone you know via custom story settings:</h3>
+      <div class="settings"><span>Chapters per writer</span><span>Chapter word limit</span><span>Chapter time limit</span></div>
+    </div>
+    <div class="step">
+      <h3>You write, then your collaborator writes. Pass the story back and forth until it's done.</h3>
+      <p>Lexicon Press Studio is made for people who write for fun, not for profit. Use it however you like — and then tell us what you think, so we can make it better.</p>
+      <p>How it works</p>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>A note from the creator</h2>
+    <p>Hi, I'm Esmé. I made Lexicon Press Studio for my friends, my family, and anyone else who loves writing stories with others. It's my first proper app and I would love your feedback as it evolves. If you try it, please let me know what you think.</p>
+  </section>
+
+  <section data-reveal>
+    <h2>What's in the library?</h2>
+    <p>A few stories from the library</p>
+    <div class="cards">
+      <div class="card"><div class="title">Grievances</div><div class="by">written by ALYSSAH TONN and EMILY CHURCHILL</div></div>
+      <div class="card"><div class="title">Infinity</div><div class="by">written by ZEN and MIMO.</div></div>
+      <div class="card"><div class="title">Haunting from the Shadows</div><div class="by">written by KAIRY and ZEN</div></div>
+      <div class="card"><div class="title">Temporary Diversion</div><div class="by">written by INPHOBOS and JULIA GABIE</div></div>
+      <div class="card"><div class="title">Buzz</div><div class="by">written by STARLING and MACLRDEGENERATION</div></div>
+      <div class="card"><div class="title">Birthday Stuf</div><div class="by">written by •‿• and KARA MCMULLE</div></div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>Take a little inspo home with you</h2>
+    <p>Every month, we release a set of prompts to spark your next story.</p>
+  </section>
+
+  <section data-reveal>
+    <h2>Our core values</h2>
+    <div class="values">
+      <div><h3>Writing is for everyone</h3><p>No matter your skill, background, or how you learn, there's room for you here.</p></div>
+      <div><h3>Collaboration over competition</h3><p>There are no rankings, no scores, no bestseller lists — just stories, built together.</p></div>
+      <div><h3>Stories stay yours</h3><p>Your words, your names, your covers, and your choices belong to you. Always.</p></div>
+      <div><h3>Safety and kindness</h3><p>Everyone deserves to write in a space that feels safe, kind, and respectful.</p></div>
+      <div><h3>Joy in the process</h3><p>Good stories are made when you enjoy making them. We're here for the fun, not the finish line.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="quote">We write to taste life twice</p>
+    <nav><span>Home</span><span>How it works</span><span>Core values</span><span>Start a Story</span><span>Prompts</span><span data-view="library">Library</span><span>About</span><span>FAQ</span><span>Contact</span></nav>
+    <p class="small">S-L<br>Collaborative Stories for the Collective Imagination<br>Created by Studio Esmé, ©2026<br>Terms &amp; Conditions · Newsletter · Instagram</p>
+  </footer>
+</div>
+
+<div id="library" class="view">
+  <header>
+    <span class="logo" data-view="home">Lexicon Press Studio</span>
+    <nav><span>Start a Story</span><span>Subrosa</span><span>Prompts</span><span>Library</span><span>About</span><span>FAQ</span></nav>
+    <span class="spacer"></span>
+    <span class="pill-black">Sign Up</span>
+    <span class="login">Log in</span>
+  </header>
+  <div class="lib-head">
+    <h1>Lexicon Press Studio LIBRARY</h1>
+    <p>Welcome to our public library of the collective imagination.</p>
+  </div>
+  <div class="featured">
+    <div class="featured-head"><h2>Featured stories</h2><div class="arrows"><span>←</span><span>→</span></div></div>
+    <div class="cards" style="margin-top:20px">
+      <div class="card"><div class="title">A Case for Dancing</div><div class="by">written by DRYTENORIO and KIARA</div></div>
+      <div class="card"><div class="title">cupid's arrow hit us perfect</div><div class="by">written by •‿• and AVALANCHE</div></div>
+      <div class="card"><div class="title">Grievances</div><div class="by"></div></div>
+      <div class="card"><div class="title">Infinity</div><div class="by"></div></div>
+      <div class="card"><div class="title">Haunting from the Shadows</div><div class="by"></div></div>
+      <div class="card"><div class="title">Temporary Di</div><div class="by"></div></div>
+    </div>
+  </div>
+  <div class="sort"><span>SORT BY:</span><span class="pill-green">Most recent</span><span class="pill-plain">Word count</span></div>
+  <table>
+    <thead><tr><th>Authors</th><th>Title</th><th>Word Count</th><th>Release Date</th></tr></thead>
+    <tbody>
+      <tr><td></td><td>Between Earth And Mars</td><td>1157</td><td>2026-07-12</td></tr>
+      <tr><td></td><td>Bedtime Story</td><td>1232</td><td>2026-07-05</td></tr>
+      <tr><td></td><td>Under His Spell</td><td>4997</td><td>2026-06-24</td></tr>
+      <tr><td></td><td>Fuschia Aftermath</td><td>1195</td><td>2026-06-13</td></tr>
+      <tr><td></td><td>before he wakes</td><td>1177</td><td>2026-06-13</td></tr>
+      <tr><td></td><td>cupid's arrow hit us perfect</td><td>1715</td><td>2026-05-17</td></tr>
+      <tr><td></td><td>Waffles, Chips &amp; Other Robbery Necessities</td><td>986</td><td>2026-05-17</td></tr>
+      <tr><td></td><td>Moving In</td><td>567</td><td>2026-05-17</td></tr>
+      <tr><td></td><td>Hunger</td><td>1083</td><td>2026-05-17</td></tr>
+    </tbody>
+  </table>
+  <footer>
+    <p class="quote">We write to taste life twice</p>
+    <nav><span data-view="home">Home</span><span>How it works</span><span>Core values</span><span>Start a Story</span><span>Prompts</span><span>Library</span><span>About</span><span>FAQ</span><span>Contact</span></nav>
+    <p class="small">S-L<br>Collaborative Stories for the Collective Imagination<br>Created by Studio Esmé, ©2026<br>Terms &amp; Conditions · Newsletter · Instagram</p>
+  </footer>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () { showView(el.getAttribute('data-view')); });
+  });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('revealed'); observer.unobserve(entry.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { observer.observe(el); });
+</script>
+</body>
+</html>

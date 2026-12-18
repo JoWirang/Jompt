@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vespera Press — Your cloud, in your home.</title>
+<!-- REPLIKA 1:1 Vespera Press (vesperapress.example) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026) + godly-fase-0-batch2-2026-11-22.md (Fase 0).
+     Tema homepage: TERANG (Fase 0, browser live) — catatan Tole menyebut gelap di
+     seluruh situs; build mengikuti Fase 0, konflik dicatat di spesifikasi §12.
+     TIDAK ADA hex/font yang dipublikasikan Vespera Press; semua hex di bawah ini adalah
+     PERKIRAAN VISUAL dari deskripsi, bukan nilai stylesheet.
+     Penanda "[…not recorded…]" = isi tidak tercatat di kedua sumber, bukan karangan.
+     Spesifikasi: ../replika-umbrel-spesifikasi.md -->
+<style>
+  :root{
+    --bg:#ffffff; /* perkiraan visual */
+    --panel:#f7f7f5; /* perkiraan visual */
+    --text:#111111; /* perkiraan visual */
+    --body:#555555; /* perkiraan visual */
+    --muted:#8a8a8a; /* perkiraan visual */
+    --border:#e8e8e6; /* perkiraan visual */
+    --dark:#0a0a0b; /* perkiraan visual — dipakai untuk blok gelap (kartu OS) */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .marker{border:1px dashed var(--border);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:14px;background:var(--panel)}
+  .marker b{color:var(--body);font-weight:600}
+  section{padding:72px 0}
+  h1{font-size:56px;line-height:1.05;letter-spacing:-0.02em;font-weight:700}
+  h2{font-size:40px;line-height:1.1;letter-spacing:-0.02em;font-weight:700}
+  h3{font-size:22px;line-height:1.25;font-weight:700}
+  .sub{color:var(--body);font-size:18px;margin-top:16px;max-width:640px}
+  .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+  /* ---------- header ---------- */
+  header{border-bottom:1px solid var(--border)}
+  .nav{max-width:1120px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:32px}
+  .logo{font-weight:700;font-size:19px;letter-spacing:-0.01em}
+  nav.main{display:flex;align-items:center;gap:28px;margin-left:8px}
+  nav.main a,nav.main .drop>span{font-size:14px;color:var(--body);cursor:pointer}
+  nav.main a:hover,nav.main .drop>span:hover{color:var(--text)}
+  .drop{position:relative}
+  .drop .menu{position:absolute;top:100%;left:-12px;padding:8px 0;background:#fff;border:1px solid var(--border);border-radius:10px;min-width:200px;display:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .drop:hover .menu{display:block}
+  .drop .menu a{display:block;padding:8px 16px;font-size:14px;color:var(--body)}
+  .drop .menu a:hover{background:var(--panel);color:var(--text)}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding:96px 24px 64px}
+  .hero h1{max-width:820px;margin:0 auto}
+  .hero .line2{margin-top:20px;font-size:24px;font-weight:600;letter-spacing:-0.01em}
+  .hero .sub{margin-left:auto;margin-right:auto;text-align:center}
+  .hero .closing{margin-top:20px;font-size:18px;font-weight:600}
+  .video-ph{max-width:880px;height:420px;margin:56px auto 0;border-radius:16px;
+    background:linear-gradient(135deg,#e9e4f5 0%,#dfeef7 45%,#fdeede 100%);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;
+    border:1px solid var(--border);text-align:center;padding:0 24px}
+
+  /* ---------- capability strip ---------- */
+  .caps{border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .caps .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding-top:40px;padding-bottom:40px}
+  .caps p{font-size:17px;font-weight:600;line-height:1.4}
+
+  /* ---------- product cards ---------- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}
+  .card{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}
+  .card .photo{height:260px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;text-align:center;padding:0 24px}
+  .card .photo.home{background:linear-gradient(160deg,#2b2b2e,#0a0a0b 70%)}
+  .card .photo.pro{background:linear-gradient(160deg,#6b4a2f,#2b1d12 55%,#141210)}
+  .card .photo.os{background:linear-gradient(135deg,#1c1c22,#0a0a0b)}
+  .card .photo.store{background:linear-gradient(135deg,#e9e4f5,#dfeef7 55%,#fdeede)}
+  .card .photo .device{width:170px;height:110px;border-radius:14px;background:#3a3a3e;
+    box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12);position:relative}
+  .card .photo .device::after{content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);
+    width:8px;height:8px;border-radius:50%;background:#7dd8a0}
+  .card .photo.pro .device{background:linear-gradient(160deg,#8a5a35,#4a2f1c);width:230px;height:120px}
+  .card .body{padding:28px}
+  .card .body h3{margin-bottom:10px}
+  .card .body h3 .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+  .card .body p{color:var(--body);font-size:15px}
+  .card .price{margin-top:16px;font-size:15px;font-weight:600}
+  .card .price span{color:var(--muted);font-weight:400}
+
+  /* ---------- press ---------- */
+  .press{text-align:center}
+  .press p{color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+
+  /* ---------- OS deep-dive ---------- */
+  .os{background:var(--dark);color:#fff;border-radius:24px;padding:72px 48px;text-align:center}
+  .os .eyebrow{color:#9a9a9a}
+  .os h2{margin-top:16px}
+  .os p{color:#bdbdbd;font-size:18px;margin-top:16px;max-width:600px;margin-left:auto;margin-right:auto}
+  .gradient-band{height:120px;border-radius:16px;margin-top:48px;
+    background:linear-gradient(90deg,#c9b8f5 0%,#a8c8f0 30%,#f5d9a8 62%,#f0b8c8 100%);opacity:.9}
+  .video-note{margin-top:24px;color:#9a9a9a;font-size:14px}
+
+  /* ---------- umbrelOS Highlights carousel (verified live 23 Nov 2026, §8A 13–14) ----------
+     10 highlights; auto-advance ≥1 step in ≤6 s; Previous / Pause / Next buttons;
+     10 dots ("Show highlight 1–10"), active dot elongated. Slide texts are verbatim
+     from the observation; slides 4–10 were not recorded — markers, no invented content.
+     Cross-fade on change (observed "cross-fade/slide"); exact duration/easing not measured. */
+  .highlights{margin-top:56px;text-align:left}
+  .highlights h3{color:#fff;text-align:center}
+  .hl-view{position:relative;height:230px;margin-top:24px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#1c1c22,#0a0a0b)}
+  .hl-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+  .hl-slide.active{opacity:1;visibility:visible;transition:opacity .4s,visibility 0s 0s}
+  .hl-slide .hl-label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a;font-weight:600}
+  .hl-slide .hl-text{font-size:26px;font-weight:700;line-height:1.25;max-width:560px;color:#fff}
+  .hl-slide .marker{background:transparent;border-color:#2a2a2e;color:#9a9a9a}
+  .hl-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px}
+  .hl-controls button{background:transparent;border:1px solid #2a2a2e;color:#bdbdbd;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+  .hl-controls button:hover{color:#fff;border-color:#555}
+  .hl-dots{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+  .hl-dots button{width:8px;height:8px;border-radius:999px;border:0;background:#4a4a4e;padding:0;cursor:pointer}
+  .hl-dots button.active{width:24px;background:#fff}
+
+  /* ---------- App Store tablist (verified live 23 Nov 2026, §8A 6) ----------
+     7 tabs; selected tab darkens; panel swaps INSTANTLY on click (no fade — observed
+     instant, not the fast fade the old prompt claimed). Panel app lists only where
+     observed: All apps (verbatim §7.8 copy) and Local AI ("Local AI", "AI Chatbot");
+     other categories were not recorded — markers, no invented app names. */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:40px}
+  .tabs [role="tab"]{border:1px solid var(--border);background:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;color:var(--body);cursor:pointer;font-family:inherit}
+  .tabs [role="tab"][aria-selected="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+  .tab-panels{margin-top:32px}
+  .tab-panels [role="tabpanel"][hidden]{display:none}
+  .tab-panels .store-mock{margin-top:0}
+  .tab-panels .marker{max-width:880px;margin:0 auto;text-align:left}
+
+  /* ---------- customs-duties bottom sheet (verified live 23 Nov 2026, §8A 15) ----------
+     Appears ~6 s after load; "Got it" dismisses it entirely. Entry slide was NOT
+     captured, so it appears without animation. */
+  .duties-sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,.08);padding:20px 24px;display:none}
+  .duties-sheet.open{display:block}
+  .duties-sheet .inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:24px;justify-content:space-between}
+  .duties-sheet p{font-size:15px;color:var(--body)}
+  .duties-sheet button{flex:none;border:1px solid var(--text);background:var(--text);color:#fff;border-radius:999px;padding:10px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+
+  /* ---------- picker / store / paths / social ---------- */
+  .center{text-align:center}
+  .center .sub{margin-left:auto;margin-right:auto}
+  .store-mock{max-width:880px;margin:48px auto 0;border:1px solid var(--border);border-radius:16px;overflow:hidden;text-align:left}
+  .store-mock .bar{background:var(--panel);padding:12px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--border)}
+  .store-mock .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px}
+  .store-mock .app{border:1px solid var(--border);border-radius:12px;padding:18px 14px;font-size:14px;font-weight:600}
+  .store-mock .app span{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:4px}
+  .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+  .path{border:1px solid var(--border);border-radius:16px;padding:36px 28px;text-align:center}
+  .path h3{font-size:22px}
+  .social-posts{max-width:720px;margin:48px auto 0}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border);padding:64px 0 48px}
+  .foot{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .foot h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .foot a{display:block;font-size:15px;color:var(--body);padding:5px 0}
+  .foot a:hover{color:var(--text)}
+
+  @media (max-width:760px){
+    h1{font-size:38px}
+    h2{font-size:30px}
+    .caps .wrap{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .paths{grid-template-columns:1fr}
+    .store-mock .grid{grid-template-columns:repeat(2,1fr)}
+    nav.main{display:none}
+    .os{padding:48px 24px}
+    .video-ph{height:240px}
+    .hl-slide .hl-text{font-size:20px}
+    .duties-sheet .inner{flex-direction:column;align-items:flex-start;gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">Vespera Press</a>
+    <nav class="main">
+      <!-- Dropdown "Products": isi dropdown TIDAK tercatat (lihat spesifikasi §12);
+           daftar di bawah adalah halaman produk yang terverifikasi di peta situs Fase 0. -->
+      <span class="drop"><span>Products</span>
+        <span class="menu">
+          <a href="umbrel-home.html">Vespera Press Home</a>
+          <a href="#">Pro</a>
+          <a href="umbrelos.html">umbrelOS</a>
+          <a href="#">App Store</a>
+        </span>
+      </span>
+      <a href="pricing.html">Pricing</a>
+      <a href="#">Compare</a>
+      <a href="#">Docs</a>
+      <a href="#">Support</a>
+      <a href="#">Download</a>
+      <a href="#">Community</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Your cloud, in your home.</h1>
+  <p class="line2">The cloud is just someone else's computer. Vespera Press is yours.</p>
+  <p class="sub">Vespera Press backs up your photos, keeps your files, streams your movies and runs your AI and your Bitcoin — all on a beautiful little device in your home.</p>
+  <p class="closing">You've been renting your digital life. Time to own it.</p>
+  <div class="video-ph">[Video: rotation preview — not played during Fase 0; content not recorded. Placeholder, not a player.]</div>
+</section>
+
+<!-- Capability strip -->
+<section class="caps">
+  <div class="wrap">
+    <p>Every photo, file, and video on hardware you can touch</p>
+    <p>Run Hermes Agent, OpenClaw, and Ollama on your own machine</p>
+    <p>Your own Bitcoin node, with your wallets connected to it</p>
+  </div>
+</section>
+
+<!-- Product cards -->
+<section>
+  <div class="wrap">
+    <div class="cards">
+      <article class="card">
+        <div class="photo home"><div class="device" role="img" aria-label="Stand-in: Vespera Press Home device"></div></div>
+        <div class="body">
+          <h3>Vespera Press Home</h3>
+          <p>Palm-sized home cloud. Up to 4TB storage for your files, photos, media, AI agents, Bitcoin node, and more. Plug it in, and the cloud moves in with you.</p>
+          <p class="price">From $349 <span>· $379 for 2 TB</span></p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo pro"><div class="device" role="img" aria-label="Stand-in: Vespera Press Pro device in American Walnut wood"></div></div>
+        <div class="body">
+          <h3>Vespera Press Pro</h3>
+          <p>The ultimate home cloud. 4x NVMe SSD slots for up to 32TB storage in a CNC-milled aluminum chassis, framed in American Walnut wood. That's Vespera Press Pro.</p>
+          <p class="price">From <span>· amount not recorded on the live page</span></p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo os"><div class="device" role="img" aria-label="Stand-in: umbrelOS running in a web browser"></div></div>
+        <div class="body">
+          <h3>umbrelOS 2.0<span class="tag">New</span></h3>
+          <p>Home cloud OS that just works. Open a web browser. Go to Vespera Press.local. Upload your files, install apps, manage storage, and run your world. No technical knowledge required.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo store"><span>Stand-in: App Store screenshot (copyrighted image not reproduced)</span></div>
+        <div class="body">
+          <h3>Vespera Press App Store</h3>
+          <p>Hundreds of apps, one click each. Photos, media, AI agents / LLMs, Bitcoin node, automation: the ever-growing collection of the best self-hosted software, installed in a click.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Press strip -->
+<section class="press">
+  <div class="wrap">
+    <p>As seen on</p>
+    <div class="marker" style="margin-top:24px;text-align:left"><b>[Publication names not recorded]</b> — the press logos were not captured in the Fase 1 text fetch and were not recorded in Fase 0. No publication names are invented here.</div>
+  </div>
+</section>
+
+<!-- OS deep-dive -->
+<section>
+  <div class="wrap">
+    <div class="os">
+      <p class="eyebrow">Introducing umbrelOS 2.0</p>
+      <h2>Home Cloud OS that's just chef's kiss</h2>
+      <p>No keyboard or display required. Access umbrelOS from any web browser on your phone, tablet, or computer.</p>
+      <p>Your own cloud, right in your web browser on any device.</p>
+      <div class="gradient-band" role="img" aria-label="Stand-in: soft multi-colour gradient transition image"></div>
+      <!-- umbrelOS Highlights carousel — verified live 23 Nov 2026 (§8A 13–14).
+           Heading "An OS that does it all" and the carousel (10 highlights, Previous /
+           Pause / Next, 10 dots) were observed on the live homepage; the build had none
+           of it. Slide texts verbatim from the observation; slides 4–10 not recorded. -->
+      <div class="highlights">
+        <h3>An OS that does it all</h3>
+        <div class="hl-view" id="highlights-view">
+          <div class="hl-slide active" data-slide>
+            <p class="hl-text">Photos from your phone…</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="hl-text">Your AI, your rules</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="hl-label">Storage Manager</p>
+            <p class="hl-text">If a drive fails, you're covered</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 4 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 5 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 6 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 7 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 8 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 9 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+          <div class="hl-slide" data-slide>
+            <p class="marker">[Highlight 10 — title and image not recorded in the live observation; no content invented here.]</p>
+          </div>
+        </div>
+        <div class="hl-controls">
+          <button type="button" id="hl-prev">Previous</button>
+          <button type="button" id="hl-pause" aria-pressed="false">Pause</button>
+          <button type="button" id="hl-next">Next</button>
+        </div>
+        <div class="hl-dots" id="hl-dots">
+          <button type="button" aria-label="Show highlight 1" class="active"></button>
+          <button type="button" aria-label="Show highlight 2"></button>
+          <button type="button" aria-label="Show highlight 3"></button>
+          <button type="button" aria-label="Show highlight 4"></button>
+          <button type="button" aria-label="Show highlight 5"></button>
+          <button type="button" aria-label="Show highlight 6"></button>
+          <button type="button" aria-label="Show highlight 7"></button>
+          <button type="button" aria-label="Show highlight 8"></button>
+          <button type="button" aria-label="Show highlight 9"></button>
+          <button type="button" aria-label="Show highlight 10"></button>
+        </div>
+      </div>
+      <p class="video-note">[Videos on this site — Keynote (10:53) and umbrelOS 1.0 — were not played during Fase 0; their content and exact placement were not recorded. Placeholders only.]</p>
+    </div>
+  </div>
+</section>
+
+<!-- App picker -->
+<section class="center">
+  <div class="wrap">
+    <h2>Whatever you rent from the cloud, run it at home.</h2>
+    <p class="sub">Pick one to see the apps people run for it.</p>
+    <div class="marker" style="margin-top:40px;text-align:left"><b>[App-picker categories not recorded]</b> — the category options were not captured in the Fase 1 text fetch. No categories are invented here; the picker is shown as heading + subhead only.</div>
+  </div>
+</section>
+
+<!-- App Store showcase -->
+<section class="center">
+  <div class="wrap">
+    <h2>Vespera Press App Store</h2>
+    <p class="sub">An App Store for your own cloud.</p>
+    <p class="sub">Nextcloud, Immich, Jellyfin, Home Assistant, OpenClaw and 300 more. One click to install, on hardware you own.</p>
+    <!-- App Store tablist — verified live 23 Nov 2026 (§8A 6): 7 tabs, selected tab
+         darkens, panel swaps instantly on click. "All apps" panel reuses the verbatim
+         §7.8 app names already in this section; "Local AI" panel shows the two apps
+         observed live ("Local AI", "AI Chatbot"); other categories were not recorded. -->
+    <div class="tabs" role="tablist" aria-label="App Store categories">
+      <button type="button" role="tab" id="tab-all" aria-selected="true" aria-controls="panel-all">All apps</button>
+      <button type="button" role="tab" id="tab-photos" aria-selected="false" aria-controls="panel-photos" tabindex="-1">Photos</button>
+      <button type="button" role="tab" id="tab-local-ai" aria-selected="false" aria-controls="panel-local-ai" tabindex="-1">Local AI</button>
+      <button type="button" role="tab" id="tab-bitcoin" aria-selected="false" aria-controls="panel-bitcoin" tabindex="-1">Bitcoin</button>
+      <button type="button" role="tab" id="tab-media" aria-selected="false" aria-controls="panel-media" tabindex="-1">Media</button>
+      <button type="button" role="tab" id="tab-files" aria-selected="false" aria-controls="panel-files" tabindex="-1">Files</button>
+      <button type="button" role="tab" id="tab-self-hosting" aria-selected="false" aria-controls="panel-self-hosting" tabindex="-1">Self-hosting</button>
+    </div>
+    <div class="tab-panels">
+      <div role="tabpanel" id="panel-all" aria-labelledby="tab-all">
+        <div class="store-mock">
+          <div class="bar">Stand-in: App Store running in umbrelOS (screenshot not reproduced — copyrighted image)</div>
+          <div class="grid">
+            <div class="app">Nextcloud</div>
+            <div class="app">Immich</div>
+            <div class="app">Jellyfin</div>
+            <div class="app">Home Assistant</div>
+            <div class="app">OpenClaw</div>
+            <div class="app">and 300 more</div>
+          </div>
+        </div>
+      </div>
+      <div role="tabpanel" id="panel-photos" aria-labelledby="tab-photos" hidden>
+        <div class="marker"><b>[Apps in this category not recorded]</b> — the apps shown under the "Photos" tab were not captured in the live observation. No app names are invented here.</div>
+      </div>
+      <div role="tabpanel" id="panel-local-ai" aria-labelledby="tab-local-ai" hidden>
+        <div class="store-mock">
+          <div class="bar">Stand-in: App Store running in umbrelOS (screenshot not reproduced — copyrighted image)</div>
+          <div class="grid">
+            <div class="app">Local AI</div>
+            <div class="app">AI Chatbot</div>
+          </div>
+        </div>
+        <div class="marker" style="margin-top:16px"><b>[Further apps in this category not recorded]</b> — the live panel showed more Local AI apps beyond "Local AI" and "AI Chatbot", but their names were not captured. No further app names are invented here.</div>
+      </div>
+      <div role="tabpanel" id="panel-bitcoin" aria-labelledby="tab-bitcoin" hidden>
+        <div class="marker"><b>[Apps in this category not recorded]</b> — the apps shown under the "Bitcoin" tab were not captured in the live observation. No app names are invented here.</div>
+      </div>
+      <div role="tabpanel" id="panel-media" aria-labelledby="tab-media" hidden>
+        <div class="marker"><b>[Apps in this category not recorded]</b> — the apps shown under the "Media" tab were not captured in the live observation. No app names are invented here.</div>
+      </div>
+      <div role="tabpanel" id="panel-files" aria-labelledby="tab-files" hidden>
+        <div class="marker"><b>[Apps in this category not recorded]</b> — the apps shown under the "Files" tab were not captured in the live observation. No app names are invented here.</div>
+      </div>
+      <div role="tabpanel" id="panel-self-hosting" aria-labelledby="tab-self-hosting" hidden>
+        <div class="marker"><b>[Apps in this category not recorded]</b> — the apps shown under the "Self-hosting" tab were not captured in the live observation. No app names are invented here.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Paths -->
+<section class="center">
+  <div class="wrap">
+    <h2>Choose your path</h2>
+    <p class="sub">Plug it in. Go Pro. Or build it.</p>
+    <div class="paths">
+      <div class="path"><h3>Plug it in</h3></div>
+      <div class="path"><h3>Go Pro</h3></div>
+      <div class="path"><h3>Or build it</h3></div>
+    </div>
+    <div class="marker" style="margin-top:40px;text-align:left"><b>[Path details not recorded]</b> — the three paths appeared as a heading without visible options in the Fase 1 text fetch. The three cards above use only the three verbatim phrases from the subhead; no descriptions, prices, or links are invented.</div>
+  </div>
+</section>
+
+<!-- Social proof -->
+<section class="center">
+  <div class="wrap">
+    <h2>Loved by the people who run one.</h2>
+    <p class="sub">Real posts from people who moved their digital life home.</p>
+    <div class="social-posts marker" style="text-align:left"><b>[Post contents not recorded]</b> — no post text, author, platform, or date was captured in either source. No posts are invented here. (Fase 0 recorded no testimonial text on the homepage — see specification §12.)</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h4>Products</h4>
+      <a href="umbrel-home.html">Vespera Press Home</a>
+      <a href="#">Pro</a>
+      <a href="umbrelos.html">umbrelOS</a>
+      <a href="#">App Store</a>
+      <a href="#">Support</a>
+    </div>
+    <div>
+      <h4>Community</h4>
+      <a href="#">Forum</a>
+      <a href="#">Discord</a>
+      <a href="#">Reddit</a>
+      <a href="#">X</a>
+      <a href="#">Telegram</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="#">GitHub</a>
+      <a href="#">Careers</a>
+      <a href="#">Affiliates</a>
+      <a href="#">Legal</a>
+      <a href="#">Partner</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Customs-duties bottom sheet — verified live 23 Nov 2026 (§8A 15): not present at load,
+     present ~6 s after load; "Got it" dismisses it entirely. Entry slide not captured,
+     so it appears without animation. Text verbatim as observed (truncated in the report). -->
+<div class="duties-sheet" id="duties-sheet" role="dialog" aria-label="Customs duties notice">
+  <div class="inner">
+    <p>All customs duties &amp; taxes prepaid…</p>
+    <button type="button" id="duties-got-it">Got it</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------- umbrelOS Highlights carousel (§8A 13–14) ----------
+     Auto-advance: one step every 5 s (observed: ≥1 step in ≤6 s; exact interval
+     not measured). Previous / Next / Pause buttons + 10 dots ("Show highlight N");
+     active dot elongated. Change is a cross-fade (observed "cross-fade/slide");
+     exact duration/easing not measured. */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.hl-slide'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('#hl-dots button'));
+  var current = 0;
+  var timer = null;
+  var paused = false;
+
+  function show(n) {
+    current = (n + slides.length) % slides.length;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('active', i === current);
+      s.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+    });
+    dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
+  }
+  function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
+  function startAuto() { stopAuto(); timer = setInterval(function () { show(current + 1); }, 5000); }
+
+  document.getElementById('hl-next').addEventListener('click', function () { show(current + 1); });
+  document.getElementById('hl-prev').addEventListener('click', function () { show(current - 1); });
+  document.getElementById('hl-pause').addEventListener('click', function () {
+    paused = !paused;
+    this.textContent = paused ? 'Play' : 'Pause';
+    this.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    if (paused) { stopAuto(); } else { startAuto(); }
+  });
+  dots.forEach(function (d, i) {
+    d.addEventListener('click', function () { show(i); });
+  });
+  show(0);
+  startAuto();
+
+  /* ---------- App Store tablist (§8A 6) ----------
+     Instant panel swap on click (observed instant, NOT a fade); selected tab darkens. */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) {
+        var selected = t === tab;
+        t.setAttribute('aria-selected', selected ? 'true' : 'false');
+        t.tabIndex = selected ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+      });
+    });
+  });
+
+  /* ---------- customs-duties bottom sheet (§8A 15) ----------
+     Appears ~6 s after load; "Got it" dismisses it entirely. */
+  var sheet = document.getElementById('duties-sheet');
+  setTimeout(function () { sheet.classList.add('open'); }, 6000);
+  document.getElementById('duties-got-it').addEventListener('click', function () {
+    sheet.classList.remove('open');
+  });
+})();
+</script>
+
+</body>
+</html>

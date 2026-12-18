@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forma Studio Two — WEB PORTFOLIO 2025</title>
+<style>
+/* REPLIKA Forma Studio Two — built ONLY from replika-formastudiotwo-example-spesifikasi.md (Fase 2, Moy v2).
+   Sources: cssda-research-2026-11-22.md §4 + cssda-fase-0-batch1-2026-11-22.md §04.
+   Photos are stand-ins (SVG silhouette / gradient panels), noted as differences in
+   replika-formastudiotwo-example-laporan-beda.md. Hex values are visual estimates from the spec. */
+:root{
+  --bg:#d8d8d8; --bg2:#dedede; --black:#000000; --ink:#111111; --white:#ffffff;
+  --grey-display:#9a9a9a; --grey-display2:#b0b0b0; --line:#000000;
+  --display:system-ui,sans-serif;
+  --mono:ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:ui-monospace,monospace;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");}
+a{color:inherit;text-decoration:none}
+::selection{background:#000;color:#fff}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+#loader .l-text{color:#fff;font-size:13px;letter-spacing:.28em;text-transform:uppercase}
+#loader .l-line{width:120px;height:1px;background:#fff;margin-top:22px}
+#loader.done{display:none}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:22px 28px;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+header .logo{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.06em}
+header nav{display:flex;gap:28px}
+header nav a{color:#111}
+header nav a.active{border-bottom:1px solid #000}
+header .h-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+header .socials{display:flex;gap:18px}
+header .h-meta{color:#111}
+@media(max-width:760px){header{flex-wrap:wrap}header .h-right{align-items:flex-start;text-align:left}}
+
+/* ---------- hero ---------- */
+/* Live 23 Nov 2026 (§12 live-wins): hero is giant white type on black, cropped at the
+   edges — NOT the old T-shirt-on-grey capture. No motion at rest (§8A #2). */
+#hero{position:relative;z-index:1;background:#000;color:#fff;padding:70px 0 90px;overflow:hidden}
+#hero .name-block{background:#000;color:#fff;padding:0 0 0 8px}
+#hero .name-block .sa{font-size:12px;letter-spacing:.4em;margin:0 0 18px 20px}
+#hero h1{font-family:var(--display);font-weight:800;font-stretch:condensed;text-transform:uppercase;
+  font-size:clamp(110px,21vw,320px);line-height:.84;letter-spacing:0;white-space:nowrap;margin:0 -.06em}
+#hero .micro{margin:30px 20px 0;font-size:11px;letter-spacing:.24em;line-height:2;text-transform:uppercase;color:#fff}
+#hero .micro span{display:block}
+
+/* ---------- scroll zoom (§8A #4) ---------- */
+/* Portrait stand-in (copyrighted photo not reproduced). Bright green is a visual
+   estimate for the live bright-green awards text. */
+#zoom{position:relative;height:260vh;background:#000;color:#fff;z-index:1}
+#zoom .zoom-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#portrait{width:min(220px,42vw);aspect-ratio:3/4;flex:none;background:linear-gradient(160deg,#3a3a3a,#8f8f8f 55%,#222);will-change:transform}
+#zoom-awards{position:absolute;left:28px;bottom:34px;right:28px;color:#2bff5e;opacity:0;font-size:11px;letter-spacing:.22em;line-height:2.1;text-transform:uppercase;pointer-events:none}
+#zoom-awards a{pointer-events:auto;color:#2bff5e}
+
+/* ---------- central preview + hover (§8A #6, #7) ---------- */
+#preview{position:sticky;top:16px;z-index:3;max-width:560px;height:230px;margin:26px auto 10px;background:linear-gradient(115deg,hsl(210,25%,42%),hsl(210,18%,68%) 55%,hsl(210,25%,35%));display:flex;align-items:flex-end;transition:background .6s ease}
+#preview #pv-label{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(22px,3vw,34px);color:#fff;background:#000;padding:8px 14px;margin:14px}
+
+/* ---------- works ---------- */
+#ho-wo{position:relative;z-index:1;padding:40px 28px 30px}
+#ho-wo .works-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px;letter-spacing:.26em;text-transform:uppercase;border-top:1px solid #000;padding-top:16px}
+#ho-wo h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,6vw,72px);line-height:1;margin:22px 0 10px}
+.work{position:relative;display:block;border-top:1px solid #000;padding:26px 0 10px;overflow:hidden;opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease} /* §8A #5 reveal; durations approx, not verified (§8A #13) */
+.work.in{opacity:1;transform:none}
+.work:last-child{border-bottom:1px solid #000}
+.work .thumb{height:150px;background:linear-gradient(100deg,#8a8a8a,#c9c9c9 55%,#7d7d7d);position:relative}
+.work .thumb::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");}
+.work .p{display:flex;align-items:baseline;gap:18px;margin-top:-58px;position:relative;z-index:2}
+.work .p .no{font-family:var(--display);font-weight:800;font-size:clamp(56px,10vw,128px);line-height:.9;color:var(--grey-display);letter-spacing:.01em;text-transform:uppercase}
+.work .p .nm{font-family:var(--display);font-weight:800;font-size:clamp(56px,10vw,128px);line-height:.9;color:var(--grey-display2);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.work .p .nm.long{font-size:clamp(28px,5vw,64px)}
+.work a.rowlink{display:block}
+.work .p .no,.work .p .nm,.work .arrow{transition:color .3s ease} /* approx, not verified */
+.work:hover .p .no,.work:hover .p .nm,.work:hover .arrow{color:#000} /* §8A #6: hovered row black, others grey */
+.work .arrow{font-family:var(--display);font-weight:800;font-size:clamp(40px,6vw,84px);line-height:.9;color:var(--grey-display);margin-left:auto;flex:none}
+#footer-project:empty{display:none}
+
+/* ---------- awards ---------- */
+#awards{position:relative;z-index:1;padding:50px 28px;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+#awards h2{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,44px);letter-spacing:.02em;margin-bottom:18px}
+#awards ul{list-style:none}
+#awards li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #000}
+#awards li:last-child{border-bottom:1px solid #000}
+
+/* ---------- contact / footer ---------- */
+#contact{position:relative;z-index:1;padding:60px 28px 40px;text-align:left}
+#contact h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(34px,6vw,72px);line-height:1.02;max-width:900px}
+#contact .email{display:block;margin-top:28px;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+footer{position:relative;z-index:1;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px 28px 34px;border-top:1px solid #000;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+footer .socials{display:flex;gap:18px}
+</style>
+<noscript><style>.work{opacity:1 !important;transform:none !important}#zoom-awards{opacity:1}</style></noscript>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div class="l-text">Loading portfolio</div>
+  <div class="l-line"></div>
+</div>
+
+<header>
+  <a class="logo" href="index.html">FS</a>
+  <nav>
+    <a class="active" href="index.html">HOME</a>
+    <a href="#ho-wo">PROJECTS(14)</a>
+    <a href="about.html">ABOUT</a>
+  </nav>
+  <div class="h-right">
+    <div class="socials">
+      <a href="#">INSTAGRAM</a>
+      <a href="#">LINKEDIN</a>
+      <a href="#">GITHUB</a>
+      <a href="#">X</a>
+    </div>
+    <div class="h-meta"><a href="mailto:hello@formastudiotwo.example">hello@formastudiotwo.example</a></div>
+    <div class="h-meta">AVAILABLE (01/2027)</div>
+    <div class="h-meta"><span id="clock">--:--:--</span> WITA, GMT+8</div>
+  </div>
+</header>
+
+<main>
+  <section id="hero">
+    <div class="name-block">
+      <div class="sa">FS</div>
+      <h1>Forma Studio Two</h1>
+      <p class="micro"><span>Forma Studio Two (A WEB ENGINEER)…</span><span>INDEPENDENTLY IN WEB DEVELOPMENT SINCE 2022</span></p>
+    </div>
+  </section>
+
+  <section id="zoom" aria-label="Portrait zoom">
+    <div class="zoom-sticky">
+      <div id="portrait" role="img" aria-label="Portrait photo (stand-in)"></div>
+      <div id="zoom-awards">
+        <p>3×AWARDLINE INDEPENDENT OF THE YEAR (NOMINEE 2023-25)</p>
+        <p>8×AWARDLINE SITE OF THE DAY</p>
+        <p>AVAILABLE FROM: 01/2027</p>
+        <p><a href="about.html">MORE ABOUT →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ho-wo">
+    <div class="works-head"><span>WEB PORTFOLIO 2025</span><span>SELECTED WORKS</span></div>
+    <div id="preview" aria-live="polite"><span id="pv-label">ORBIS AGENCY</span></div>
+    <!-- §12 live-wins: P.01–P.03 names are the live-verified ORBIS AGENCY / MARA VASSEL / ALEC COLLINS; P.04–P.14 keep the old DOM names — the full live list was not recorded verbatim, so they are not guessed. -->
+
+    <div class="work" data-name="ORBIS AGENCY" data-hue="210"><a class="rowlink" href="work/orbis.html"><div class="thumb"></div><div class="p"><span class="no">P.01</span><span class="nm long">ORBIS AGENCY</span><span class="arrow" aria-hidden="true">→</span></div></a></div>
+    <div class="work" data-name="MARA VASSEL" data-hue="280"><div class="thumb"></div><div class="p"><span class="no">P.02</span><span class="nm long">MARA VASSEL</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="ALEC COLLINS" data-hue="40"><div class="thumb"></div><div class="p"><span class="no">P.03</span><span class="nm long">ALEC COLLINS</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="A DAY — SEASONS OF YOUTH" data-hue="160"><div class="thumb"></div><div class="p"><span class="no">P.04</span><span class="nm long">A DAY — SEASONS OF YOUTH</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="BINARIO" data-hue="0"><div class="thumb"></div><div class="p"><span class="no">P.05</span><span class="nm">BINARIO</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="OSTRA" data-hue="190"><div class="thumb"></div><div class="p"><span class="no">P.06</span><span class="nm">OSTRA</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="KENZO-LINE" data-hue="320"><div class="thumb"></div><div class="p"><span class="no">P.07</span><span class="nm">KENZO-LINE</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="RIKA" data-hue="90"><div class="thumb"></div><div class="p"><span class="no">P.08</span><span class="nm">RIKA</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="HIKARI" data-hue="240"><div class="thumb"></div><div class="p"><span class="no">P.09</span><span class="nm">HIKARI</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="YUKIO" data-hue="20"><div class="thumb"></div><div class="p"><span class="no">P.10</span><span class="nm">YUKIO</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="MOMI" data-hue="130"><div class="thumb"></div><div class="p"><span class="no">P.11</span><span class="nm">MOMI</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="TAKUO" data-hue="260"><div class="thumb"></div><div class="p"><span class="no">P.12</span><span class="nm">TAKUO</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="SORAKU" data-hue="60"><div class="thumb"></div><div class="p"><span class="no">P.13</span><span class="nm">SORAKU</span><span class="arrow" aria-hidden="true">→</span></div></div>
+    <div class="work" data-name="YUNO" data-hue="300"><div class="thumb"></div><div class="p"><span class="no">P.14</span><span class="nm">YUNO</span><span class="arrow" aria-hidden="true">→</span></div></div>
+  </section>
+
+  <section id="awards">
+    <ul>
+      <li><span>CSSDA WOTD</span><span>0</span></li>
+      <li><span>CSSDA WOTM</span><span>0</span></li>
+      <li><span>CSSDA SOTD</span><span>0</span></li>
+      <li><span>FWX</span><span>0</span></li>
+      <li><span>AWARDLINE</span><span>0</span></li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <h2>Let&#8217;s create a web experience you can be proud of</h2>
+    <a class="email" href="mailto:hello@formastudiotwo.example">hello@formastudiotwo.example</a>
+  </section>
+</main>
+
+<footer>
+  <div class="socials">
+    <a href="#">INSTAGRAM</a>
+    <a href="#">LINKEDIN</a>
+    <a href="#">GITHUB</a>
+    <a href="#">X</a>
+  </div>
+  <span id="footer-project" aria-live="polite"></span>
+  <span>ORBIS AGENCY</span>
+  <span>AVAILABLE (01/2027)</span>
+</footer>
+
+<script>
+// Loader (§8A #1, live 23 Nov 2026): black screen, thin white line, "Loading portfolio";
+// the main page was visible after a 6 s wait — the old "stuck loader" claim is REFUTED,
+// so the loader MUST clear. Exact load time was not recorded; the timeouts below are
+// a fallback guarantee, not a measured duration.
+window.addEventListener('load', function(){
+  setTimeout(function(){ document.getElementById('loader').classList.add('done'); }, 900);
+});
+setTimeout(function(){ document.getElementById('loader').classList.add('done'); }, 4000);
+
+// ---- §8A #3: very slow / smooth scrolling (approx — no duration/easing verified, §8A #13).
+// Wheel input is damped and eased toward a target scroll position.
+var smoothTarget = window.scrollY, smoothRaf = null;
+function smoothStep(){
+  var y = window.scrollY, d = smoothTarget - y;
+  if (Math.abs(d) < 0.5) { window.scrollTo(0, smoothTarget); smoothRaf = null; return; }
+  window.scrollTo(0, y + d * 0.12); /* approx easing factor, not verified */
+  smoothRaf = requestAnimationFrame(smoothStep);
+}
+window.addEventListener('wheel', function(e){
+  if (e.ctrlKey) return;
+  var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  smoothTarget = Math.max(0, Math.min(max, smoothTarget + e.deltaY * 0.45)); /* approx: damped wheel */
+  e.preventDefault();
+  if (!smoothRaf) smoothRaf = requestAnimationFrame(smoothStep);
+}, {passive:false});
+window.addEventListener('scroll', function(){ if (!smoothRaf) smoothTarget = window.scrollY; }, {passive:true});
+
+// ---- §8A #4: scroll-linked zoom — small portrait grows to full screen; bright-green
+// awards text appears as the zoom completes. Scale is driven by scroll progress (approx).
+var zoomSec = document.getElementById('zoom'), portrait = document.getElementById('portrait'),
+    zoomAwards = document.getElementById('zoom-awards');
+function zoomTick(){
+  if (!zoomSec || !portrait) return;
+  var vh = window.innerHeight, top = zoomSec.offsetTop, total = zoomSec.offsetHeight - vh;
+  var p = total > 0 ? Math.max(0, Math.min(1, (window.scrollY - top) / total)) : 0;
+  var scale = 1 + p * 6; /* approx: small portrait -> full screen */
+  portrait.style.transform = 'scale(' + scale.toFixed(3) + ')';
+  if (zoomAwards) zoomAwards.style.opacity = Math.max(0, Math.min(1, (p - 0.7) / 0.3)).toFixed(2);
+}
+window.addEventListener('scroll', zoomTick, {passive:true});
+window.addEventListener('resize', zoomTick);
+zoomTick();
+
+// ---- §8A #5: project list appears after the zoom (reveal on entering viewport).
+// Transition durations are approximations — not verified (§8A #13).
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, {threshold: 0.1});
+  document.querySelectorAll('.work').forEach(function(w){ io.observe(w); });
+} else {
+  document.querySelectorAll('.work').forEach(function(w){ w.classList.add('in'); });
+}
+
+// ---- §8A #6 + #7: hover a project row — its name appears in the footer row, and the
+// central preview swaps to that project after a ~3 s lag (verified lag; transition approx).
+var preview = document.getElementById('preview'), pvLabel = document.getElementById('pv-label'),
+    footerProject = document.getElementById('footer-project'), swapTimer = null;
+function setPreview(work){
+  if (!preview || !work) return;
+  var hue = work.getAttribute('data-hue') || '210';
+  preview.style.background = 'linear-gradient(115deg,hsl(' + hue + ',25%,42%),hsl(' + hue + ',18%,68%) 55%,hsl(' + hue + ',25%,35%))';
+  if (pvLabel) pvLabel.textContent = work.getAttribute('data-name') || '';
+}
+document.querySelectorAll('.work').forEach(function(work){
+  work.addEventListener('mouseenter', function(){
+    var name = work.getAttribute('data-name') || '';
+    if (footerProject) footerProject.textContent = name; /* §8A #6: name in footer row */
+    if (swapTimer) clearTimeout(swapTimer);
+    swapTimer = setTimeout(function(){ setPreview(work); }, 3000); /* §8A #7: ~3 s lag, verified */
+  });
+  work.addEventListener('mouseleave', function(){
+    if (swapTimer) clearTimeout(swapTimer);
+    if (footerProject) footerProject.textContent = '';
+  });
+});
+
+// Live local time, WITA (GMT+8) — Asia/Makassar.
+function tick(){
+  var el = document.getElementById('clock');
+  if(!el) return;
+  try{
+    el.textContent = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+  }catch(e){
+    var now = new Date();
+    var d = new Date(now.getTime() + (8*60 + now.getTimezoneOffset())*60000);
+    el.textContent = d.toTimeString().slice(0,8);
+  }
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

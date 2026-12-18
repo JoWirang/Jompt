@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Broaden your mind | Velora Plus</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: white; color: black; font-family: sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- corner-bracket frame ---------- */
+  .frame { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+  .frame span { position: absolute; width: 26px; height: 26px; border: 2px solid black; }
+  .frame .tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .frame .tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .frame .bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+  .frame .br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+  /* ---------- preloader ---------- */
+  .preloader { position: fixed; inset: 0; background: white; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .preloader .logo { color: red; font-size: 44px; font-weight: bold; letter-spacing: 3px; border: 3px solid red; padding: 18px 26px; position: relative; }
+  .preloader .bar { width: 220px; height: 3px; background: lightgray; margin-top: 26px; }
+  .preloader .bar i { display: block; height: 100%; background: red; width: 0; }
+  .preloader .pct { margin-top: 12px; font-family: monospace; font-size: 16px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { display: flex; align-items: center; gap: 28px; padding: 18px 34px; background: white; }
+  .logo { font-family: cursive; font-size: 34px; font-weight: bold; }
+  .menu-label { font-family: monospace; font-size: 15px; letter-spacing: 2px; background: none; border: none; }
+  .nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; font-family: monospace; font-size: 13px; letter-spacing: 1px; }
+  .nav a::before { content: "■ "; font-size: 10px; }
+  .nav a.active::before { content: "■ "; color: red; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 20px 34px 10px; }
+  .bf-banner { border: 4px solid red; background: white; color: red; text-align: center; padding: 70px 20px; font-size: 64px; font-weight: bold; letter-spacing: 4px; position: relative; }
+  .bf-banner .shop-now { position: absolute; left: 20px; bottom: 16px; background: black; color: white; font-size: 15px; letter-spacing: 2px; padding: 8px 14px; }
+  .bf-banner .dates { position: absolute; right: 20px; bottom: 16px; color: black; font-size: 15px; letter-spacing: 1px; }
+  .next-up { float: right; margin-top: 14px; border: 1px solid black; padding: 10px 14px; font-family: monospace; font-size: 13px; background: white; }
+
+  h1 { clear: both; font-size: 52px; line-height: 1.05; font-weight: bold; font-stretch: condensed; letter-spacing: 1px; padding: 30px 34px 0; margin: 0; }
+  .about-text { padding: 20px 34px; max-width: 980px; font-family: monospace; font-size: 16px; line-height: 1.7; }
+  .more-btn { margin: 0 34px 30px; background: none; border: 1px solid black; padding: 10px 18px; font-size: 15px; letter-spacing: 1px; }
+
+  /* ---------- events carousel ---------- */
+  .events { padding: 10px 34px 30px; display: flex; gap: 24px; }
+  .event { flex: 1; border: 1px solid black; padding: 24px; }
+  .event.faded { opacity: 0.45; }
+  .event h3 { margin: 0 0 10px; font-size: 22px; }
+  .event p { font-family: monospace; font-size: 14px; }
+  .tickets { display: inline-block; margin-top: 12px; background: red; color: white; padding: 10px 16px; font-size: 14px; letter-spacing: 1px; }
+
+  /* ---------- globe ---------- */
+  .globe-sec { padding: 30px 34px; display: flex; gap: 40px; align-items: center; flex-wrap: wrap; }
+  .globe { width: 220px; height: 220px; border: 3px solid black; border-radius: 50%; position: relative; overflow: hidden; flex-shrink: 0; }
+  .globe .meridian { position: absolute; inset: -40px; border: 2px dashed black; border-radius: 50%; animation: spin 24s linear infinite; }
+  .globe .dot { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; background: red; border-radius: 50%; transform: translate(-50%, -50%); }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .globe-readout { font-family: monospace; font-size: 16px; line-height: 1.9; }
+  .globe-text { max-width: 640px; font-family: monospace; font-size: 15px; line-height: 1.7; }
+
+  /* ---------- shop ---------- */
+  .shop { padding: 10px 34px 30px; }
+  .shop h2 { font-size: 30px; letter-spacing: 1px; margin: 0 0 6px; }
+  .shop .counter { font-family: monospace; font-size: 14px; margin-bottom: 18px; }
+  .products { display: flex; gap: 16px; flex-wrap: wrap; }
+  .product { width: 200px; border: 1px solid black; padding: 14px; }
+  .product .thumb { background: lightgray; color: dimgray; text-align: center; padding: 46px 8px; font-family: monospace; font-size: 12px; margin-bottom: 12px; }
+  .product h4 { margin: 0 0 8px; font-size: 15px; }
+  .product .price { font-family: monospace; font-size: 14px; }
+  .product .price s { color: dimgray; }
+  .product .price b { color: red; font-weight: normal; }
+
+  /* ---------- footer ---------- */
+  footer { padding: 30px 34px 40px; border-top: 1px solid black; }
+  footer .links { display: flex; gap: 14px; flex-wrap: wrap; font-family: monospace; font-size: 13px; letter-spacing: 1px; margin-bottom: 22px; }
+  footer .bottom { text-align: center; font-size: 26px; font-weight: bold; letter-spacing: 4px; padding-top: 20px; }
+
+  /* ---------- views ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+  .back { margin: 16px 34px 0; background: none; border: 1px solid black; padding: 8px 14px; font-size: 14px; }
+  .about-page { padding: 10px 34px 40px; }
+  .about-page h2 { font-size: 40px; line-height: 1.1; }
+  .about-page .body { max-width: 980px; font-family: monospace; font-size: 15px; line-height: 1.7; }
+  .slides { margin-top: 26px; border: 1px solid black; padding: 20px; max-width: 980px; }
+  .slides .tabs { font-family: monospace; font-size: 14px; letter-spacing: 1px; margin-bottom: 14px; }
+  .slides .ctrl { display: flex; gap: 12px; align-items: center; margin-top: 16px; font-family: monospace; font-size: 14px; }
+  .slides .ctrl button { background: none; border: 1px solid black; padding: 6px 12px; }
+  .founders { margin-top: 26px; max-width: 980px; font-family: monospace; font-size: 15px; line-height: 1.7; }
+  .founders h3 { font-family: sans-serif; font-size: 18px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="frame"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+<div class="preloader" id="preloader">
+  <div class="logo">BLACK FRIDAY</div>
+  <div class="bar"><i id="loadbar"></i></div>
+  <div class="pct"><span id="loadpct">0%</span></div>
+</div>
+
+<div id="view-home" class="view active">
+  <header class="topbar">
+    <span class="logo">NoART</span>
+    <button class="menu-label" data-dead>MENU</button>
+    <nav class="nav">
+      <a href="#" data-dead>EVENTS [2]</a>
+      <a href="#" data-dead>BLACK FRIDAY</a>
+      <a href="#" data-dead>LABEL</a>
+      <a href="#" data-dead>GALLERY</a>
+      <a href="#" data-view="about">ABOUT</a>
+      <a href="#" data-dead>TICKETS</a>
+      <a href="#" data-dead>MUSIC WEEK</a>
+      <a href="#" data-dead>FOUNDATION</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="bf-banner">
+      [Banner: BLACK FRIDAY — gambar tangan merah dan hitam]
+      <span class="shop-now">SHOP NOW</span>
+      <span class="dates">25.11.26-28.11.26</span>
+    </div>
+    <div class="next-up">NEXT UP Velora Plus COSTA RICA DECEMBER 1, 2026</div>
+  </section>
+
+  <h1>AN EXPERIENCE WHERE MUSIC, ART AND PEOPLE UNITE</h1>
+  <p class="about-text">Velora Plus IS AN INDEPENDENT LABEL AND EVENT ORGANIZATION THAT PROGRAMS ART AND GROUNDBREAKING MUSICIANS AT UNIQUE LOCATIONS. THE GOAL IS NOT JUST TO ORGANIZE EVENTS, BUT TO BROADEN THE MINDS OF OUR ATTENDEES. MUSICALLY AND ARTISTICALLY. WE WANT TO GIVE YOU SOMETHING TO TALK ABOUT WITH YOUR FRIENDS. OR WITH A STRANGER. ALL OUR EVENTS ARE SUPPORTED BY A PROFESSIONAL LINEUP. ONE THAT WE DON'T REVEAL IN ADVANCE.</p>
+  <button class="more-btn" data-view="about">MORE ABOUT US ↳</button>
+
+  <section class="events">
+    <div class="event faded">
+      <h3>[01] Velora Plus COSTA RICA</h3>
+      <p>DECEMBER 1, 2026 — DECEMBER 1, 2026</p>
+    </div>
+    <div class="event">
+      <h3>[02] Velora Plus BUENOS AIRES</h3>
+      <p>DECEMBER 11, 2026 — DECEMBER 11, 2026</p>
+      <a class="tickets" href="#" data-dead>INFO &amp; TICKETS ↳</a>
+    </div>
+  </section>
+
+  <section class="globe-sec">
+    <div class="globe"><div class="meridian"></div><div class="dot"></div></div>
+    <div>
+      <div class="globe-readout">
+        LAT: <span id="lat">19.0760° N</span><br>
+        LON <span id="lon">72.8777° E</span><br>
+        LOCAL TIME <span id="clock">--:--:--</span><br>
+        TIME ZONE GMT+3 (UTC+3)
+      </div>
+      <p class="globe-text">Velora Plus MOVES FROM CITY TO CITY, BRINGING ITS EVENTS TO UNIQUE LOCATIONS ACROSS THE WORLD. EACH DESTINATION ADDS ITS OWN ENERGY, SHAPED BY LOCAL ARTISTS, NEW AUDIENCES AND UNEXPECTED VENUES. DIFFERENT CITIES, SAME MINDSET.</p>
+    </div>
+  </section>
+
+  <section class="shop">
+    <h2>Velora Plus SHOP</h2>
+    <div class="counter">SHOP NOW — 3 / 10</div>
+    <div class="products">
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>RINGER TEE</h4><div class="price"><s>€64,95</s> <b>€51,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>SUEDE LOGO CAP</h4><div class="price"><s>€44,95</s> <b>€35,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>FADED TANK TOP WHITE</h4><div class="price"><s>€44,95</s> <b>€35,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>FADED LONG SLEEVE TEE</h4><div class="price"><s>€69,95</s> <b>€55,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>HOODIE</h4><div class="price"><s>€99,95</s> <b>€79,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>FADED TANK TOP BLACK</h4><div class="price"><s>€44,95</s> <b>€35,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>Velora Plus TEE</h4><div class="price"><s>€49,95</s> <b>€39,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>CAP</h4><div class="price"><s>€39,95</s> <b>€31,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>LONG SLEEVE TEE</h4><div class="price"><s>€59,95</s> <b>€47,95</b></div></div>
+      <div class="product"><div class="thumb">[Foto produk]</div><h4>Velora Plus HOODIE</h4><div class="price"><s>€99,95</s> <b>€79,95</b></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="links">
+      <a href="#" data-dead>FACEBOOK</a><a href="#" data-dead>INSTAGRAM</a><a href="#" data-dead>YOUTUBE</a><a href="#" data-dead>SOUNDCLOUD</a><a href="#" data-dead>TICKETS</a><a href="#" data-dead>EVENTS</a><a href="#" data-dead>BLACK FRIDAY</a><a href="#" data-dead>LABEL</a><a href="#" data-dead>GALLERY</a><a href="#" data-dead>ABOUT</a><a href="#" data-dead>CONTACT</a><a href="#" data-dead>JOBS</a><a href="#" data-dead>MUSIC WEEK</a><a href="#" data-dead>FOUNDATION</a><a href="#" data-dead>DELIVERY &amp; RETURNS</a><a href="#" data-dead>TERMS &amp; CONDITIONS</a><a href="#" data-dead>PRIVACY POLICY</a><a href="#" data-dead>hello@veloraplus.example</a><a href="#" data-dead>hello@veloraplus.example</a><a href="#" data-dead>hello@veloraplus.example</a><a href="#" data-dead>JOIN THE FAMILY</a><span>Velora Plus AMSTERDAM ©2026</span><a href="#" data-dead>WEB CREDITS</a><span>THIS IS A BORING WEBSITE</span>
+    </div>
+    <div class="bottom">BROADEN YOUR MIND</div>
+  </footer>
+</div>
+
+<div id="view-about" class="view">
+  <button class="back" data-view="home">← Back</button>
+  <header class="topbar">
+    <span class="logo">NoART</span>
+    <button class="menu-label" data-dead>MENU</button>
+    <nav class="nav">
+      <a href="#" data-dead>EVENTS [2]</a>
+      <a href="#" data-dead>BLACK FRIDAY</a>
+      <a href="#" data-dead>LABEL</a>
+      <a href="#" data-dead>GALLERY</a>
+      <a href="#" class="active" data-dead>ABOUT</a>
+      <a href="#" data-dead>TICKETS</a>
+      <a href="#" data-dead>MUSIC WEEK</a>
+      <a href="#" data-dead>FOUNDATION</a>
+    </nav>
+  </header>
+  <div class="about-page">
+    <p>■ ABOUT Velora Plus</p>
+    <h2>BROADENING MINDS THROUGH MUSIC, ART &amp; HUMAN CONNECTION</h2>
+    <p class="body">Velora Plus IS AN INDEPENDENT LABEL AND EVENT ORGANIZER THAT PROGRAMS UNCONVENTIONAL ART-PERFORMANCES &amp; PIONEERING MUSICIANS AT UNIQUE LOCATIONS. OUR AIM, HOWEVER, IS NOT TO CREATE PARTIES, BUT TO BROADEN OUR VISITOR'S MINDS. MUSICALLY AND ARTISTICALLY. WE WANT TO GIVE YOU SOMETHING TO TALK ABOUT WITH YOUR FRIENDS. OR WITH A STRANGER. ALL OUR EVENTS ARE SUPPORTED BY A PROFESSIONAL LINE-UP. ONE WHICH WE DON'T REVEAL.</p>
+
+    <div class="slides">
+      <div class="tabs">MUSIC (1 OF 3) &nbsp; DESIGN (2 OF 3) &nbsp; EXPERIENCE (3 OF 3)</div>
+      <div class="body" id="slide-text">LIKE THE EXPERIENCE ITSELF, THE SOUND OF Velora Plus KNOWS NO BOUNDARIES. IT REFLECTS OUR VISION OF BROADENING MINDS INTRODUCING YOU TO MUSIC YOU HAVEN'T HEARD BEFORE AND ARTISTS YOU'VE YET TO DISCOVER</div>
+      <div class="ctrl">
+        <button id="prev-slide">PREV</button>
+        <span id="slide-num">1 / 3</span>
+        <button id="next-slide">Next slide</button>
+        <button data-goto="1">Go to slide 1</button>
+        <button data-goto="2">Go to slide 2</button>
+        <button data-goto="3">Go to slide 3</button>
+      </div>
+    </div>
+
+    <div class="founders">
+      <h3>FOUNDERS (1 OF 2)</h3>
+      <p>Velora Plus WAS FOUNDED BY OGUZHAN GUNEY AND JESSE VAN DER HEIJDEN (ALSO KNOWN AS ANOTR), ALONGSIDE BORA GUNEY AND RUUD BOYMANS.</p>
+      <h3>FOUNDERS (2 OF 2)</h3>
+      <p>WHAT STARTED AS FRIENDS GIVING A PARTY VERY QUICKLY BECAME A GROUP OF PIONEERS OF THE DUTCH HOUSE SCENE, AND NOW EVEN OF THE WORLD. TOGETHER, THEY ARE CREATING THE STORY OF AN INDEPENDENT ORGANIZATION THAT IS CHANGING PEOPLE'S LIVES.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Preloader: percentage counts up, then the overlay hides.
+  (function () {
+    var pct = 0;
+    var el = document.getElementById('loadpct');
+    var bar = document.getElementById('loadbar');
+    var timer = setInterval(function () {
+      pct += 4;
+      if (pct >= 100) {
+        pct = 100;
+        clearInterval(timer);
+        setTimeout(function () {
+          document.getElementById('preloader').style.display = 'none';
+        }, 200);
+      }
+      el.textContent = pct + '%';
+      bar.style.width = pct + '%';
+    }, 40);
+  })();
+
+  // Live clock (real time, GMT+3) + LAT/LON readout driven by JS.
+  // Values change over time as the globe turns — never hardcoded as static text.
+  var baseLat = 19.0760, baseLon = 72.8777, t0 = Date.now();
+  function tickClock() {
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false, timeZone: 'Asia/Baghdad'
+    });
+    document.getElementById('clock').textContent = fmt.format(now);
+    var t = (Date.now() - t0) / 1000;
+    var lat = baseLat + Math.sin(t / 30) * 0.4;
+    var lon = baseLon + Math.sin(t / 45) * 0.4;
+    document.getElementById('lat').textContent = lat.toFixed(4) + '° N';
+    document.getElementById('lon').textContent = lon.toFixed(4) + '° E';
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // View switching: homepage <-> About.
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + el.getAttribute('data-view')).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // About slides: only slide 1 (MUSIC) has observed text; slides 2 and 3
+  // show the counter and note that their content was not recorded.
+  var slide = 1;
+  var musicText = "LIKE THE EXPERIENCE ITSELF, THE SOUND OF NO ART KNOWS NO BOUNDARIES. IT REFLECTS OUR VISION OF BROADENING MINDS INTRODUCING YOU TO MUSIC YOU HAVEN'T HEARD BEFORE AND ARTISTS YOU'VE YET TO DISCOVER";
+  var unrecorded = "[Konten slide ini tidak tercatat dalam laporan observasi]";
+  function showSlide(n) {
+    slide = n;
+    document.getElementById('slide-num').textContent = n + ' / 3';
+    document.getElementById('slide-text').textContent = (n === 1) ? musicText : unrecorded;
+  }
+  document.getElementById('prev-slide').addEventListener('click', function () {
+    showSlide(slide === 1 ? 3 : slide - 1);
+  });
+  document.getElementById('next-slide').addEventListener('click', function () {
+    showSlide(slide === 3 ? 1 : slide + 1);
+  });
+  document.querySelectorAll('[data-goto]').forEach(function (btn) {
+    btn.addEventListener('click', function () { showSlide(parseInt(btn.getAttribute('data-goto'), 10)); });
+  });
+
+  // data-dead links do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

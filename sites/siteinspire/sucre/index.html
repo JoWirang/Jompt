@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fieldnote Guild Two — Argentinian Open-Fire Dining</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: white; color: black; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .navlink { cursor: pointer; }
+  /* ---------- header ---------- */
+  header { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; z-index: 10; }
+  .burger { width: 48px; height: 48px; border: 1px solid white; border-radius: 50%; color: white; background: transparent; font-size: 22px; cursor: pointer; line-height: 1; }
+  .btn-res { background: white; color: black; border: 1px solid white; padding: 12px 22px; font-size: 14px; cursor: pointer; letter-spacing: 1px; }
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100vh; background: dimgrey; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+  .hero .ph-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-size: 13px; background: dimgrey; }
+  .hero .inner { position: relative; z-index: 2; opacity: 0; }
+  .hero .inner.loaded { opacity: 1; transition: opacity 2s ease; }
+  .hero h1 { font-family: serif; font-size: 100px; font-weight: normal; letter-spacing: 18px; margin: 0 0 8px 0; text-indent: 18px; }
+  .hero .sub { font-family: monospace; font-size: 20px; letter-spacing: 4px; margin: 10px 0; }
+  .hero .by { font-family: monospace; font-size: 16px; letter-spacing: 3px; margin: 10px 0 28px 0; }
+  .hero .btn-white { background: white; color: black; border: 1px solid white; padding: 16px 30px; font-size: 15px; cursor: pointer; letter-spacing: 1px; }
+  .hero .btn-white:hover { background: black; color: white; border-color: black; }
+  .hero .fierro-link { position: absolute; right: 28px; bottom: 24px; z-index: 2; font-size: 15px; cursor: pointer; color: white; }
+  .hero .down { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2; font-size: 26px; color: white; }
+  /* ---------- menu overlay ---------- */
+  .overlay { display: none; position: fixed; inset: 0; background: black; color: white; z-index: 50; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .overlay.open { display: flex; }
+  .overlay span { font-size: 26px; letter-spacing: 3px; cursor: pointer; }
+  .overlay .small { font-size: 15px; letter-spacing: 2px; color: grey; }
+  .overlay .close { position: absolute; top: 20px; right: 28px; font-size: 30px; cursor: pointer; }
+  /* ---------- sections ---------- */
+  .section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; opacity: 0; }
+  .section.visible { opacity: 1; transition: opacity 0.8s ease; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .section h2 { font-family: serif; font-size: 52px; font-weight: normal; margin: 0 0 8px 0; line-height: 1.15; }
+  .section h3 { font-family: serif; font-size: 32px; font-weight: normal; margin: 0 0 20px 0; }
+  .section p { font-size: 17px; line-height: 1.7; margin: 14px 0; }
+  .ph { background: lightgrey; min-height: 380px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 13px; text-align: center; padding: 12px; }
+  .ph.dark { background: dimgrey; color: white; }
+  .menu-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+  .menu-tabs span { border: 1px solid black; padding: 10px 16px; font-size: 14px; letter-spacing: 1px; cursor: pointer; }
+  .btn-dark { background: black; color: white; border: 1px solid black; padding: 14px 26px; font-size: 15px; cursor: pointer; letter-spacing: 1px; display: inline-block; margin-top: 12px; }
+  .whats-list { list-style: none; padding: 0; margin: 24px 0; font-size: 20px; line-height: 2.2; }
+  .whats-list li { border-bottom: 1px solid lightgrey; cursor: pointer; }
+  .stay { text-align: center; padding: 100px 40px; }
+  .stay h2 { font-family: serif; font-size: 40px; font-weight: normal; margin: 0 0 20px 0; }
+  .stay .btn-dark { margin-top: 0; }
+  /* ---------- footer ---------- */
+  footer { background: white; color: black; padding: 80px 40px 40px 40px; border-top: 1px solid lightgrey; }
+  .foot-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; max-width: 1200px; margin: 0 auto; }
+  footer h4 { font-size: 15px; letter-spacing: 2px; margin: 0 0 16px 0; }
+  footer p, footer li { font-size: 15px; line-height: 1.8; margin: 0; }
+  footer ul { list-style: none; padding: 0; margin: 0; }
+  footer ul li { cursor: pointer; }
+  .hours { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px; }
+  .newsletter input { width: 100%; padding: 12px; font-size: 15px; border: 1px solid black; box-sizing: border-box; margin: 10px 0; font-family: sans-serif; }
+  .newsletter button { background: black; color: white; border: 1px solid black; padding: 12px 22px; font-size: 14px; cursor: pointer; letter-spacing: 1px; }
+  .legal { max-width: 1200px; margin: 48px auto 0 auto; border-top: 1px solid lightgrey; padding-top: 24px; display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; }
+  .legal span { cursor: pointer; }
+  .backtop { cursor: pointer; }
+  /* ---------- menus view ---------- */
+  .menus-view { background: grey; min-height: 100vh; color: white; }
+  .menus-view header { position: static; }
+  .menus-view .ph { min-height: 50vh; background: dimgrey; color: white; margin: 0; }
+  .menus-view .lower { min-height: 40vh; background: grey; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <div class="ph-bg">PHOTO — dark dining room, long table, candles, wine glass</div>
+    <header>
+      <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
+      <button class="btn-res" onclick="showView('view-menus')">Reservations</button>
+    </header>
+    <div class="inner" id="hero-inner">
+      <h1>Fieldnote Guild Two</h1>
+      <p class="sub">Argentinian Open-Fire Dining</p>
+      <p class="by">by Chef Jack Godik</p>
+      <button class="btn-white">Make A Reservation</button>
+    </div>
+    <span class="fierro-link" onclick="document.getElementById('fierro').scrollIntoView()">Head to Fierro Bar &rarr;</span>
+    <span class="down">&darr;</span>
+  </div>
+
+  <div class="section" id="story">
+    <div class="split">
+      <div class="ph dark">PHOTO — dining room</div>
+      <div>
+        <h2>The Story of Fire &amp; Flavour</h2>
+        <h3>At Fieldnote Guild Two</h3>
+        <p>At Fieldnote Guild Two, the open fire is more than a method—it is our philosophy. Every dish begins with flame, smoke, and the finest seasonal ingredients sourced from trusted British and Argentinian producers. From dry-aged steaks over embers to vegetables kissed by woodsmoke, our menu is a celebration of bold, elemental cooking.</p>
+        <p>The result is an evening built around warmth, ritual, and shared plates.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="menus-sec">
+    <div class="split">
+      <div>
+        <h2>Menus at Fieldnote Guild Two</h2>
+        <h3>Explore Our Menus</h3>
+        <div class="menu-tabs">
+          <span>DINNER</span><span>LUNCH</span><span>WINE</span><span>COCKTAILS &amp; SPIRITS</span><span>FIERRO</span><span>DESSERT</span><span>TASTING</span>
+        </div>
+        <span class="btn-dark" onclick="showView('view-menus')">View Menus</span>
+      </div>
+      <div class="ph">PHOTO — food</div>
+    </div>
+  </div>
+
+  <div class="section" id="fierro">
+    <div class="split">
+      <div>
+        <h2>Fierro</h2>
+        <p>Step downstairs to our late-night cocktail den where the energy shifts—low light, bold flavours, and a spirit of adventure. Sip on inventive cocktails, fine wines, and small plates that pair perfectly with the sultry atmosphere, whether you are staying for one drink or settling in for the night.</p>
+        <span class="btn-dark">Discover Fierro</span>
+      </div>
+      <div class="ph dark">PHOTO — bar</div>
+    </div>
+  </div>
+
+  <div class="section" id="whats-on">
+    <h2>What's On at Fieldnote Guild Two</h2>
+    <p>This space is for [terpotong]</p>
+    <ul class="whats-list">
+      <li>Private Events &amp; Hire</li>
+      <li>Private Dining</li>
+      <li>Events &amp; Tastings</li>
+      <li>Wine List</li>
+    </ul>
+  </div>
+
+  <div class="section stay">
+    <h2>Stay in the know</h2>
+    <span class="btn-dark">SIGN UP</span>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div>
+        <h4>OPENING HOURS</h4>
+        <p>1560 Bayview Avenue</p>
+        <p>647-348-9928</p>
+        <div class="hours" style="margin-top:16px">
+          <span>Monday</span><span>Closed</span>
+          <span>Tuesday</span><span>2PM - 10PM</span>
+          <span>Wednesday</span><span>2PM - 10PM</span>
+          <span>Thursday</span><span>2PM - 11PM</span>
+          <span>Friday</span><span>12PM - 12AM*</span>
+          <span>Saturday</span><span>12PM - 12AM*</span>
+          <span>Sunday</span><span>Closed</span>
+        </div>
+      </div>
+      <div>
+        <h4>MENU</h4>
+        <ul>
+          <li>RESERVATIONS</li>
+          <li onclick="showView('view-menus')">MENU</li>
+          <li>SHOP</li>
+          <li>FIERRO</li>
+          <li>PRIVATE EVENTS</li>
+          <li>GIFT CARDS</li>
+          <li>CONTACT</li>
+        </ul>
+        <h4 style="margin-top:24px">FOLLOW US</h4>
+        <p>@fieldnoteguildtwo</p>
+      </div>
+      <div class="newsletter">
+        <h4>STAY UPDATED</h4>
+        <p>Join our mailing list</p>
+        <input type="email" placeholder="Enter your email">
+        <button>SUBSCRIBE</button>
+      </div>
+    </div>
+    <div class="legal">
+      <span>&copy; 2026 Fieldnote Guild Two Restaurant. All rights reserved.</span>
+      <span>PRIVACY POLICY</span>
+      <span>TERMS &amp; CONDITIONS</span>
+      <span>ACCESSIBILITY</span>
+      <span class="backtop" onclick="window.scrollTo(0,0)">Back to top</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ MENUS PAGE ============ -->
+<div class="view menus-view" id="view-menus">
+  <header>
+    <button class="burger" onclick="showView('view-home')" aria-label="Back">&#8592;</button>
+    <span style="font-family: serif; font-size: 28px; letter-spacing: 8px;">Fieldnote Guild Two</span>
+    <button class="btn-res">Reservations</button>
+  </header>
+  <div class="ph">PHOTO — food</div>
+  <div class="lower"></div>
+</div>
+
+<!-- ============ FULL MENU OVERLAY ============ -->
+<div class="overlay" id="menu-overlay">
+  <span class="close" id="menu-close">&times;</span>
+  <span onclick="showView('view-menus'); closeMenu();">MENU</span>
+  <span>RESERVATIONS</span>
+  <span>FIERRO</span>
+  <span>PRIVATE EVENTS</span>
+  <span>GIFT CARDS</span>
+  <span>CONTACT</span>
+  <span class="small">FOLLOW US</span>
+  <span class="small">@fieldnoteguildtwo</span>
+</div>
+
+<script>
+  // Hero fade-in on load (slow fade; duration is a placeholder — original "tidak tercatat")
+  window.addEventListener('load', function () {
+    setTimeout(function () { document.getElementById('hero-inner').classList.add('loaded'); }, 400);
+  });
+  // Scroll reveal (duration placeholder — original "tidak tercatat")
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.section').forEach(function (s) { observer.observe(s); });
+  // Full menu overlay
+  var overlay = document.getElementById('menu-overlay');
+  document.getElementById('burger').addEventListener('click', function () { overlay.classList.add('open'); });
+  document.getElementById('menu-close').addEventListener('click', function () { overlay.classList.remove('open'); });
+  function closeMenu() { overlay.classList.remove('open'); }
+  // View switch (homepage / Menus page)
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

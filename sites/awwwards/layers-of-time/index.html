@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stackline Studio — The show runs on our clock.</title>
+<style>
+:root{--paper:#f2efe9;--night:#0d0d0d;--pink:#ff2e9a;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--ease:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:#000;font:16px/1.55 "Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none;transition:color .16s var(--ease)}
+a:hover{color:var(--pink)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.m{font:11px/1.7 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+h1,h2,h3{letter-spacing:-.035em;line-height:.98}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:13px 28px;background:var(--paper);border-bottom:1px solid #000}
+header nav{display:flex;gap:18px}
+.dot{display:inline-block;position:relative;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-right:8px;animation:pulse 2s var(--ease) infinite}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--pink);animation:ping 2.4s var(--ease) infinite}
+@keyframes pulse{50%{opacity:.45}}@keyframes ping{to{transform:scale(3);opacity:0}}
+.honors{position:fixed;right:0;top:40%;z-index:15;writing-mode:vertical-rl;background:#000;color:#fff;padding:12px 6px;font:700 11px var(--mono)}
+.hero{min-height:calc(100vh - 50px);padding:50px 28px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:36px}
+.hero h1{font-size:clamp(54px,11vw,184px);max-width:9.5em}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #000}
+.readout div{padding:14px 14px 0 0}.readout b{display:block;font:600 15px var(--mono);margin-top:6px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.btn{display:inline-block;border:1px solid currentColor;padding:12px 22px;font:11px var(--mono);letter-spacing:.12em;transition:background .16s var(--ease),transform .32s var(--ease)}
+.btn:hover{background:var(--pink);color:#000;transform:translateY(-3px)}
+section{padding:90px 28px}
+.big{font-size:clamp(36px,5.6vw,92px);max-width:14em}
+.cue{display:flex;gap:30px;border-top:1px solid currentColor;padding-top:12px;margin-bottom:40px}
+.works a{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:center;border-top:1px solid #000;padding:20px 0;font-size:clamp(22px,3vw,44px);font-weight:700;letter-spacing:-.03em}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed #777;text-align:center;padding:10px;font:700 10px/1.6 var(--mono);letter-spacing:.06em;color:#555;min-width:0}
+.ph::before{content:"";width:24px;height:18px;border:2px solid currentColor;border-radius:2px;background:linear-gradient(135deg,transparent 50%,currentColor 51%) bottom/100% 60% no-repeat}
+.works .ph{height:118px}
+.night{background:var(--night);color:#fff}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:40px 0;border-top:1px solid #333}
+.prods div{padding:20px 16px 0 0}.prods h3{font-size:34px}
+.deck{border:1px solid #333;border-radius:10px;background:#151515;padding:14px;display:grid;gap:12px}
+.tc{font:700 clamp(30px,6.4vw,96px)/1.1 var(--mono);letter-spacing:-.02em}
+.wave{display:flex;align-items:center;gap:2px;height:110px;overflow:hidden}.wave i{flex:1;background:#5b5b5b;min-width:1px}.wave i.on{background:var(--pink)}
+.cues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cues span{border:1px solid #333;padding:10px;font:11px var(--mono)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:36px 0;gap:14px}.metrics b{display:block;font-size:clamp(30px,4.4vw,70px);border-top:1px solid #333;padding-top:10px}
+.world{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;margin:36px 0}
+.globe{position:relative;border:1px solid #000}
+canvas{display:block;width:100%;height:520px;touch-action:none;cursor:grab}
+.zoom{position:absolute;right:10px;top:10px;display:flex;gap:6px}.zoom button{border:1px solid #000;padding:5px 10px;background:var(--paper);font:10px var(--mono)}
+.panel{border:1px solid #000;padding:18px;align-self:start}.panel h3{font-size:30px;margin-bottom:12px}.panel p{border-top:1px solid #000;padding:12px 0}
+footer{background:var(--night);color:#fff;padding:70px 28px 34px;border-top:1px solid #333}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:44px 0;font-size:14px;overflow-wrap:anywhere}
+.cols a,.cols span{display:block;margin-top:6px}
+.page{min-height:78vh}
+.price{font:700 clamp(60px,11vw,170px)/1 var(--mono);letter-spacing:-.05em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px}
+.toggle{display:inline-flex;border:1px solid #fff;margin-bottom:22px}.toggle button{padding:9px 18px;font:11px var(--mono)}.toggle [aria-pressed="true"]{background:#fff;color:#000}
+.faq button{width:100%;display:flex;justify-content:space-between;border-top:1px solid #333;padding:18px 0;text-align:left}
+form{display:grid;gap:14px;align-content:start}
+form input,form textarea{background:none;border:0;border-bottom:1px solid currentColor;padding:12px 0;width:100%}
+.cross{position:fixed;z-index:30;pointer-events:none;font:10px var(--mono);mix-blend-mode:difference;color:#fff;left:0;top:0;display:none}
+.cross::before{content:"";position:absolute;left:-11px;top:-11px;width:18px;height:18px;border:1px solid #fff;border-radius:50%;animation:ring .46875s linear infinite}
+@keyframes ring{50%{transform:scale(.7)}}
+.cross span{display:block;margin:10px 0 0 14px;white-space:nowrap}
+.view{display:none}.view.on{display:block}
+@media(max-width:860px){.readout,.metrics,.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.prods,.world,.two{grid-template-columns:minmax(0,1fr)}.works a{grid-template-columns:minmax(0,1fr)}section{padding:60px 18px}.hero{padding:36px 18px 20px}header{padding:10px 16px}.honors{display:none}canvas{height:360px}.cues{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="m"><a href="#/"><b>Stackline Studio</b></a><span><span class="dot"></span><span id="clock">20:55:47:07</span> GMT+3 · MERIDIAN 0.9.13</span><nav><a href="#/work">Work</a><a href="#/studio">Studio</a><a href="#/software">Software</a><a href="#/log">Log</a><a href="#/contact">Contact</a></nav></header>
+<div class="honors">L. Honors</div>
+<div class="cross" id="cross"><span id="xy">X 0960 / Y 0499</span></div>
+
+<main>
+<div class="view" data-view="/">
+  <div class="hero">
+    <div class="row m"><span>SHOW STUDIO · SINCE 2018</span><span>PORT AURELLE</span><span>OWN SHOW-CONTROL ENGINE</span></div>
+    <h1>The show runs on our clock.</h1>
+    <div>
+      <div class="readout m"><div>YOUR CLOCK<b id="yours">--:--:--</b></div><div>NEXT NIGHT<b>PORT AURELLE · SALTMARSH POWER HALL · <span class="next">1D 01H 04M</span></b></div><div>SO FAR<b>65 NIGHTS · 34 CITIES</b></div><div>ON AIR<b>LEO FAREN – DELTA RUN · 128.00 BPM · <span id="pos">142.3</span></b></div></div>
+      <div class="row" style="justify-content:flex-start;margin-top:26px"><a class="btn" href="#/work">SELECTED WORK</a><a class="btn" href="#/software">THE SOFTWARE</a></div>
+    </div>
+  </div>
+  <section style="border-top:1px solid #000"><p class="big" style="font-weight:700;letter-spacing:-.03em;line-height:1.05">A show studio in Port Aurelle that builds the software its shows run on.</p></section>
+  <section id="work"><div class="cue m"><span>CUE 01</span><span>SELECTED WORK</span></div><h2 class="big" style="margin-bottom:34px">Rooms we have run.</h2><div class="works" id="works"></div><p style="margin-top:24px"><a class="btn" href="#/log">ALL 11 ROOMS</a></p></section>
+  <section class="night" id="software"><div class="cue m"><span>CUE 02</span><span>SOFTWARE</span></div><h2 class="big">Built on tour, between soundcheck and doors.</h2>
+    <div class="prods"><div><h3>MERIDIAN</h3><p class="m">SHOW CLOCK AND CONTROL</p></div><div><h3>VANTAGE</h3><p class="m">RENDER AND OUTPUT</p></div><div><h3>LUMEN</h3><p class="m">LED PIXEL CONTROL</p></div></div>
+    <div class="deck" role="img" aria-label="MERIDIAN deck with waveform and timecode"><div class="row m"><span><span class="dot"></span>MERIDIAN · DECK A</span><span>128.00 BPM</span></div><div class="tc" id="tc">00:42:17:05</div><div class="wave" id="wave"></div><div class="cues"><span>CUE 11 · INTRO</span><span>CUE 12 · BUILD</span><span>CUE 13 · DROP</span><span>CUE 14 · BREAK</span></div></div>
+    <div class="metrics"><b>0.5 s</b><b>44 Hz</b><b>94</b><b>34,000</b></div>
+    <div class="row"><a href="#/software" class="m">NEW · DUO FOR HEAD TO HEAD: TWO DJS, TWO RIGS, ONE SHOW →</a><a class="btn" href="#/pricing">THE SOFTWARE</a></div></section>
+  <section><div class="cue m"><span>CUE 03</span><span>WHERE THE CLOCK HAS RUN</span></div><h2 class="big">65 nights run, 6 ahead. 34 cities, 13 countries.</h2>
+    <div class="world"><div class="globe"><canvas id="globe" aria-label="Dotted globe of show cities"></canvas><div class="zoom"><button type="button" id="zin">Zoom in</button><button type="button" id="zout">Zoom out</button></div><p class="m" style="padding:10px">DRAG TO TURN · PINCH OR CTRL + SCROLL TO ZOOM</p></div>
+      <div class="panel"><h3>Port Aurelle</h3><p><b>Common Frequency: Dex Dolan</b><br><span class="m">SALTMARSH POWER HALL · 27 NOV 2026 · AHEAD</span></p></div></div>
+    <a class="m" href="#/log">THE DATED NIGHTS, IN THE LOG →</a></section>
+  <section class="night"><h2 class="big">Tell us the room, the date and the scale.</h2><div class="row" style="justify-content:flex-start;margin-top:30px"><a class="btn" href="#/contact">START A PROJECT</a><a class="m" href="#/contact">hello@stacklinestudio.example</a></div></section>
+</div>
+
+<div class="view" data-view="/pricing"><section class="night page two">
+  <div><h1 class="big">One plan. Main and standby. Every output.</h1><div class="faq" style="margin-top:50px"><button type="button">What does it cost? <span>+</span></button><button type="button">What is FOUNDING88? <span>+</span></button></div></div>
+  <div><div class="toggle" id="billing"><button type="button" aria-pressed="true">MONTHLY</button><button type="button" aria-pressed="false">YEARLY</button></div><div class="price" id="price">$58.00</div><p class="m" id="per">PER MONTH · US dollar</p><p style="margin:20px 0 10px">Yearly: $588.00, saving $108.00, almost two months free.</p><p style="margin-bottom:10px">First 100 customers: enter FOUNDING88 at checkout for 15% off a yearly plan, about $88 off your first year (US dollar).</p><p style="margin-bottom:24px">14-day free trial.</p><button type="button" class="btn">START 14-DAY TRIAL</button></div></section></div>
+
+<div class="view" data-view="/studio"><section class="page"><p class="m">Studio — Stackline Studio</p><h1 class="big">Studio</h1><div class="two" style="margin-top:40px"><div class="ph" style="height:340px">PHOTO PLACEHOLDER<span>the studio floor</span></div><div class="ph" style="height:340px">PHOTO PLACEHOLDER<span>rig on tour</span></div></div></section></div>
+
+<div class="view" data-view="/log"><section class="page"><p class="m">LOG · 93 ENTRIES</p><h1 class="big">What shipped, what ran, what we measured.</h1><p style="margin-top:34px;border-top:1px solid #000;padding-top:16px">$58 a month or $588 a year (US dollar)</p></section></div>
+
+<div class="view" data-view="/contact"><section class="night page two"><div><h1 class="big">Tell us the room, the date and the scale.</h1><p class="m" style="margin-top:24px">hello@stacklinestudio.example</p></div><form id="send"><input placeholder="The room" aria-label="The room"><input placeholder="The date" aria-label="The date"><input placeholder="The scale" aria-label="The scale"><input type="email" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit" style="justify-self:start">SEND</button></form></section></div>
+
+<div class="view" data-view="/404"><section class="night page"><h1 class="big">No cue at this address.</h1><div class="row" style="justify-content:flex-start;margin-top:30px"><a class="btn" href="#/">HOME</a><a class="btn" href="#/work">WORK</a></div></section></div>
+</main>
+
+<footer><h2 class="big">The show runs on our clock.</h2>
+  <div class="cols"><div><p class="m">STUDIO</p><a href="#/work">Work</a><a href="#/studio">Studio</a><a href="#/log">Log</a><a href="#/careers">Careers</a></div><div><p class="m">SOFTWARE</p><a href="#/software">MERIDIAN</a><a href="#/pricing">Pricing</a><a href="#/pricing">Download</a><a href="#/pricing">Account</a></div><div><p class="m">SUPPORT</p><a href="#/contact">Docs</a><a href="#/contact">Chat +00 8840 0150</a><span>Photogram</span><span>Setlist</span></div><div><p class="m">CONTACT</p><a href="#/contact">hello@stacklinestudio.example</a><span>3 Kiln Wharf 2, #08-03</span><span>Port Aurelle 40010</span></div></div>
+  <div class="row m"><span>PORT AURELLE <span id="home">01:55:48</span> PAT</span><span>NEXT NIGHT: PORT AURELLE, SALTMARSH POWER HALL, 27 NOV 2026</span></div>
+  <div class="row m" style="border-top:1px solid #333;margin-top:18px;padding-top:14px"><span>Stackline Studio STUDIO PTE. LTD.</span><span>PORT AURELLE · SINCE 2018</span><span>TERMS · REFUNDS · PRIVACY · EULA</span><span>© 2026</span><span>Luma Honorable Mention</span></div>
+</footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("works").innerHTML=["01 Common Frequency: NIGHTWING × Hours Of Glass","02 CURIOUS · The Ember Fury Tour","03 Stride Air Dn, Engine Studio","04 Ruckshop X","05 PA60: Heart &amp; Soul"].map(function(w){return '<a href="#/log"><span>'+w+'</span><span class="ph">PHOTO PLACEHOLDER<br>show floor</span></a>';}).join("");
+  var wave="";for(var i=0;i<140;i++)wave+='<i style="height:'+Math.round(14+Math.abs(Math.sin(i*.37)*Math.cos(i*.11))*86)+'%"></i>';
+  $("wave").innerHTML=wave;
+  var bars=$("wave").children,head=46;
+  for(var b=0;b<head;b++)bars[b].className="on";
+
+  function p(n){return String(n).padStart(2,"0");}
+  function hms(d){return p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds());}
+  var target=Date.now()+((24+1)*60+4)*60000;
+  function tick(){
+    var now=Date.now(),frames=p(Math.floor(now%1000/40));
+    $("clock").textContent=hms(new Date(now+3*3600000))+":"+frames;
+    $("yours").textContent=new Date(now).toTimeString().slice(0,8);
+    $("home").textContent=hms(new Date(now+8*3600000));
+    var m=Math.max(0,Math.round((target-now)/60000));
+    document.querySelectorAll(".next").forEach(function(n){n.textContent=Math.floor(m/1440)+"D "+p(Math.floor(m%1440/60))+"H "+p(m%60)+"M";});
+  }
+  tick();setInterval(tick,still?1000:80);
+  if(!still)setInterval(function(){
+    head=(head+1)%bars.length;
+    for(var k=0;k<bars.length;k++)bars[k].className=k<head?"on":"";
+    var s=Math.floor(head/3);
+    $("tc").textContent="00:42:"+p(10+s%50)+":"+p(head%25);
+    $("pos").textContent=(142.3+head/20).toFixed(1);
+  },200);
+
+  if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",function(e){
+    var c=$("cross");c.style.display="block";c.style.transform="translate("+e.clientX+"px,"+e.clientY+"px)";
+    $("xy").textContent="X "+String(Math.round(e.clientX)).padStart(4,"0")+" / Y "+String(Math.round(e.clientY)).padStart(4,"0");
+  });
+
+  var cv=$("globe"),ctx=cv.getContext("2d"),rot=1.8,tilt=.2,scale=1,drag=null,N=3400,dots=[];
+  var ga=Math.PI*(3-Math.sqrt(5));
+  for(var d=0;d<N;d++){
+    var y=1-d/(N-1)*2,r=Math.sqrt(1-y*y),a=ga*d,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    var land=Math.sin(x*4.1+y*2.3)+Math.sin(y*5.2-z*3.1)+Math.sin(z*3.7+x*2.9);
+    dots.push([x,y,z,land>.1]);
+  }
+  var pins=[[1.36,103.8],[51.5,0],[40.7,-74],[35.6,139.7],[-33.8,151.2],[25.2,55.3],[19,72.8],[52.5,13.4],[-23.5,-46.6]].map(function(c){var la=c[0]*Math.PI/180,lo=c[1]*Math.PI/180;return [Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];});
+  function project(v){
+    var x=v[0]*Math.cos(rot)-v[2]*Math.sin(rot),z=v[0]*Math.sin(rot)+v[2]*Math.cos(rot);
+    return [x,v[1]*Math.cos(tilt)-z*Math.sin(tilt),v[1]*Math.sin(tilt)+z*Math.cos(tilt)];
+  }
+  function draw(){
+    var w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+    if(cv.width!==w){cv.width=w;cv.height=h;}
+    var R=Math.min(w,h)*.45*scale;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle="#0d0d0d";ctx.strokeStyle="#0d0d0d";ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(w/2,h/2,R,0,7);ctx.stroke();
+    dots.forEach(function(v){var q=project(v);if(q[2]>0){var s=v[3]?3:1.4;ctx.globalAlpha=v[3]?.35+q[2]*.65:.22;ctx.fillRect(w/2+q[0]*R,h/2-q[1]*R,s,s);}});
+    ctx.globalAlpha=1;ctx.fillStyle="#ff2e9a";
+    pins.forEach(function(v){var q=project(v);if(q[2]>0){ctx.beginPath();ctx.arc(w/2+q[0]*R,h/2-q[1]*R,5,0,7);ctx.fill();}});
+  }
+  cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener("pointermove",function(e){if(!drag)return;rot-=(e.clientX-drag[0])*.006;tilt=Math.max(-1.2,Math.min(1.2,tilt+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY];draw();});
+  cv.addEventListener("pointerup",function(){drag=null;});
+  function zoom(f){scale=Math.max(.6,Math.min(2.2,scale*f));draw();}
+  $("zin").onclick=function(){zoom(1.2);};$("zout").onclick=function(){zoom(1/1.2);};
+  cv.addEventListener("wheel",function(e){if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1);}},{passive:false});
+  if(!still)setInterval(function(){if(!drag){rot-=.004;draw();}},50);
+  addEventListener("resize",draw);
+
+  $("billing").onclick=function(e){
+    var btn=e.target.closest("button");if(!btn)return;
+    this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===btn));});
+    var yearly=btn.textContent==="YEARLY";
+    $("price").textContent=yearly?"$588.00":"$58.00";
+    $("per").textContent=(yearly?"PER YEAR":"PER MONTH")+" · US dollar";
+  };
+  $("send").onsubmit=function(e){e.preventDefault();};
+
+  function route(){
+    var path=location.hash.slice(1)||"/",anchor="";
+    if(path==="/work"||path==="/software"){anchor=path.slice(1);path="/";}
+    if(!document.querySelector('[data-view="'+path+'"]'))path="/404";
+    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===path);});
+    scrollTo(0,0);
+    if(anchor)$(anchor).scrollIntoView();
+    draw();
+  }
+  addEventListener("hashchange",route);route();
+})();
+</script>
+</body>
+</html>

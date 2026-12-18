@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseGrid Two | The all-in-one intelligent cloud provider</title>
+<style>
+  /* Replica of pulsegridtwo.example (22 Nov 2026) — Moy v2 format.
+     All hex values below are THIRD-PARTY REPORTED (Ping.design, Nov 2026),
+     not from PulseGrid Two and not from visual observation. See replika-railway-spesifikasi.md. */
+  :root{
+    --bg:#13111C;        /* third-party reported */
+    --panel:#1B2132;     /* third-party reported */
+    --deep:#0D0C14;      /* third-party reported */
+    --text:#F7F7F8;      /* third-party reported */
+    --muted:#878593;     /* third-party reported */
+    --btn:#553F83;       /* third-party reported */
+    --link:#BF93EC;      /* third-party reported */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:18px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;font-weight:500}
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .marker{color:var(--muted);font-size:14px;font-style:italic}
+
+  /* Header */
+  header{padding:20px 0}
+  header .wrap{display:flex;align-items:center;gap:32px}
+  .logo{font-family:"IBM Plex Serif",Georgia,serif;font-weight:500;font-size:22px;color:var(--text);letter-spacing:-0.02em}
+  nav{display:flex;gap:26px;flex:1;flex-wrap:wrap}
+  nav a{color:var(--text);font-size:15px}
+  nav a:hover{color:var(--link);text-decoration:none}
+  .nav-right{display:flex;gap:20px;align-items:center;margin-left:auto}
+  .nav-right a{color:var(--text);font-size:15px}
+  .btn{
+    display:inline-block;background:var(--btn);color:#fff;border:1px solid #6d55a3;
+    border-radius:8px;height:44px;line-height:42px;padding:0 20px;font-size:16px;cursor:pointer;
+  }
+  .btn:hover{text-decoration:none;filter:brightness(1.1)}
+  .btn-ghost{
+    display:inline-block;background:var(--deep);color:var(--text);border:1px solid #3a3a4d;
+    border-radius:8px;height:44px;line-height:42px;padding:0 20px;font-size:16px;cursor:pointer;
+  }
+  .btn-ghost:hover{text-decoration:none;border-color:var(--link)}
+
+  /* Hero */
+  .hero{
+    margin:12px 16px 0;border-radius:16px;overflow:hidden;position:relative;text-align:center;
+    /* Stand-in for the copyrighted hand-painted night-sky illustration:
+       muted violet, dusty pink and slate blue, darker at the top,
+       warmer and pinker at the bottom corners. See verification report. */
+    background:
+      radial-gradient(ellipse 90% 55% at 15% 100%, rgba(214,138,168,.45), transparent 60%),
+      radial-gradient(ellipse 90% 55% at 85% 100%, rgba(214,138,168,.38), transparent 60%),
+      radial-gradient(ellipse 120% 70% at 50% 0%, rgba(88,72,150,.55), transparent 65%),
+      linear-gradient(180deg,#191430 0%,#241d47 45%,#2e2447 75%,#3a2a44 100%);
+    padding:96px 24px 0;
+  }
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:twinkle 4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}
+  .hero h1{font-size:54px;line-height:1.12;letter-spacing:-0.036em;color:#fff;position:relative}
+  .hero .subhead{margin:22px auto 0;max-width:640px;font-size:18px;color:#cfcdd8;position:relative}
+  .hero .cta{margin-top:32px;display:flex;gap:14px;justify-content:center;position:relative}
+  .hero .film{margin-top:22px;position:relative}
+  .hero .film a{color:var(--link);font-size:15px}
+  /* NOTE: position of the "Watch the film" link was not recorded (see spec §12). */
+
+  /* Product canvas window */
+  .canvas{
+    margin:64px auto 0;max-width:920px;text-align:left;position:relative;
+    background:var(--deep);border:1px solid #2a2a3d;border-radius:12px;overflow:hidden;
+  }
+  .canvas-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #23233a}
+  .canvas-bar .dot{width:11px;height:11px;border-radius:50%;background:#3a3a4d}
+  .canvas-title{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);margin-left:8px}
+  /* Deploy-sequence stage indicators — NOT click tabs: the live site
+     auto-plays the sequence (spec §8A row 13). Each stage carries its
+     named progressbar, filling 0→100%. */
+  .canvas-tabs{display:flex;gap:4px;padding:12px 16px 0;flex-wrap:wrap}
+  .stage-tab{
+    background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted);
+    font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;
+    padding:8px 14px;min-width:104px;
+  }
+  .stage-tab.active{background:var(--panel);color:var(--text);border-color:#2a2a3d}
+  .stage-progress{height:3px;background:#2a2a3d;border-radius:2px;overflow:hidden;margin-top:8px}
+  .stage-progress i{display:block;height:100%;width:0%;background:var(--link)}
+  .stage-tab.active .stage-progress i{background:var(--link)}
+  .canvas-body{padding:28px 24px 32px;min-height:220px;
+    background-image:radial-gradient(circle,#3a3a55 1px,transparent 1px);background-size:22px 22px}
+  .canvas-body h3{font-size:24px;color:var(--text);margin-bottom:18px}
+  /* Stage panels crossfade as the sequence auto-plays. */
+  .stage-panel{display:none}
+  .stage-panel.active{display:block;animation:stagefade .6s ease}
+  @keyframes stagefade{from{opacity:0}to{opacity:1}}
+  .build-log{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#cfcdd8;margin-top:10px}
+  .build-log .ts{color:var(--muted)}
+  .scale-card{background:var(--panel);border:1px solid #2a2a3d;border-radius:8px;padding:16px;max-width:340px;margin-top:6px}
+  .scale-card h4{font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;color:var(--text);margin-bottom:12px}
+  .replicas{display:flex;gap:8px;flex-wrap:wrap}
+  .replicas span{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--deep);border:1px solid #2a2a3d;border-radius:8px;padding:6px 12px;color:var(--text)}
+  .metric{margin-top:14px;max-width:420px}
+  .metric .metric-label{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .metric .metric-bar{height:8px;background:#2a2a3d;border-radius:4px;overflow:hidden;margin-bottom:12px}
+  .metric .metric-bar i{display:block;height:100%;background:var(--link)}
+  .error-log{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);margin-top:6px}
+  .canvas-views{display:flex;gap:10px;margin-bottom:20px}
+  .canvas-views span{
+    font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;
+    background:var(--panel);border:1px solid #2a2a3d;border-radius:8px;padding:8px 14px;color:var(--text);
+  }
+  .canvas-view-label{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--muted)}
+  .hero-bottom-space{height:72px}
+
+  /* Feature sections */
+  main .wrap{padding-top:24px}
+  section.feature{padding:88px 0;border-top:1px solid #23233a}
+  section.feature:first-child{border-top:none}
+  section.feature h2{font-size:40px;line-height:1.15;letter-spacing:-0.02em;margin-bottom:18px;max-width:640px}
+  section.feature>p.lede{color:#cfcdd8;max-width:640px;margin-bottom:20px}
+  section.feature .learn{font-size:16px}
+  .subpoints{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .subpoints h3{font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600;font-size:17px;margin-bottom:8px}
+  .subpoints p{color:var(--muted);font-size:16px}
+  .alt-row{margin-top:44px;color:var(--muted);font-size:15px}
+  .alt-row strong{color:var(--muted);font-weight:600}
+  .alt-row span{margin-right:22px;white-space:nowrap}
+
+  /* Counter */
+  section.counter{padding:88px 0;border-top:1px solid #23233a;text-align:center}
+  .counters{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:28px}
+  .counters .num{font-family:"IBM Plex Serif",Georgia,serif;font-weight:500;font-size:44px;color:var(--text)}
+  .counters .lbl{color:var(--muted);font-size:16px;margin-top:6px}
+  section.counter p.caption{color:var(--muted);max-width:640px;margin:0 auto}
+
+  /* Closing */
+  section.closing{padding:88px 0;border-top:1px solid #23233a;text-align:center}
+  section.closing h2{font-size:40px;line-height:1.15;margin-bottom:20px}
+  section.closing p{color:var(--muted)}
+
+  /* Footer */
+  footer{border-top:1px solid #23233a;padding:64px 0 48px}
+  .foot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+  .foot-grid h4{font-size:13px;letter-spacing:.08em;color:var(--muted);margin-bottom:18px;font-weight:600}
+  .foot-grid ul{list-style:none}
+  .foot-grid li{margin-bottom:10px}
+  .foot-grid a{color:#cfcdd8;font-size:15px}
+  .foot-grid a:hover{color:var(--link);text-decoration:none}
+
+  /* Train on a rail — spec §8A row 15: vertical track at the left of the
+     feature sections; the train glyph travels down it on scroll and turns
+     orange for the active section. */
+  main .wrap{position:relative}
+  section.feature{padding-left:48px}
+  .rail{position:absolute;left:24px;top:0;bottom:0;width:2px;background:#2a2a3d}
+  .train{position:absolute;left:-11px;top:0;width:24px;height:24px;color:#878593;transition:color .3s ease}
+  .train svg{display:block;width:24px;height:24px;fill:currentColor}
+  .train.active{color:#f97316}
+  .train-second{display:none}
+  .train-second.visible{display:block}
+
+  /* Customer logo strip — spec §8A row 17: static, no motion. */
+  .logo-row{position:relative;padding-bottom:32px;color:var(--muted);font-size:15px;text-align:center}
+  .logo-row span{margin:0 14px;white-space:nowrap}
+
+  .deploys-line{font-family:"IBM Plex Serif",Georgia,serif;font-weight:500;font-size:28px;color:var(--text);margin-bottom:32px}
+
+  @media (max-width:800px){
+    .hero h1{font-size:38px}
+    .subpoints{grid-template-columns:1fr}
+    .counters{grid-template-columns:repeat(2,1fr)}
+    .foot-grid{grid-template-columns:repeat(2,1fr)}
+    nav{display:none}
+    section.feature h2,section.closing h2{font-size:30px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="index.html">PulseGrid Two</a>
+    <nav>
+      <a href="features.html">Features</a>
+      <a href="#">Templates</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="#">Docs</a>
+      <a href="#">Changelog</a>
+      <a href="#">Community</a>
+    </nav>
+    <div class="nav-right">
+      <a href="#">Sign In</a>
+      <a class="btn" href="#">Deploy Now</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="stars" aria-hidden="true">
+    <i style="top:12%;left:8%"></i><i style="top:20%;left:22%;animation-delay:1s"></i>
+    <i style="top:8%;left:45%;animation-delay:2s"></i><i style="top:16%;left:68%;animation-delay:.5s"></i>
+    <i style="top:10%;left:88%;animation-delay:1.5s"></i><i style="top:28%;left:12%;animation-delay:2.5s"></i>
+    <i style="top:32%;left:80%;animation-delay:.8s"></i><i style="top:24%;left:55%;animation-delay:3s"></i>
+  </div>
+  <h1>Ship software peacefully</h1>
+  <p class="subhead">Focus on shipping code. Ship in seconds. From prototypes to production, PulseGrid Two helps you build, deploy, and scale.</p>
+  <div class="cta">
+    <a class="btn" href="#">Deploy &rarr;</a>
+    <a class="btn-ghost" href="#">Agents</a>
+  </div>
+  <p class="film"><a href="#">Watch the film</a></p>
+
+  <div class="canvas" id="canvas">
+    <div class="canvas-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="canvas-title">PulseGrid Two — Canvas</span>
+    </div>
+    <div class="canvas-tabs" aria-label="Deploy animation stages">
+      <div class="stage-tab active" data-stage="deploy"><span>Deploy</span><div class="stage-progress" role="progressbar" aria-label="deploy animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+      <div class="stage-tab" data-stage="network"><span>Network</span><div class="stage-progress" role="progressbar" aria-label="network animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+      <div class="stage-tab" data-stage="scale"><span>Scale</span><div class="stage-progress" role="progressbar" aria-label="scale animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+      <div class="stage-tab" data-stage="monitor"><span>Monitor</span><div class="stage-progress" role="progressbar" aria-label="monitor animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+      <div class="stage-tab" data-stage="evolve"><span>Evolve</span><div class="stage-progress" role="progressbar" aria-label="evolve animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+    </div>
+    <div class="canvas-body">
+      <div class="stage-panel active" data-panel="deploy">
+        <h3>Deploy your app to production effortlessly</h3>
+        <div class="canvas-views">
+          <span>New Project</span>
+          <span>Dashboard</span>
+        </div>
+        <p class="build-log">DEPLOYING &rsaquo; Creating Containers</p>
+        <p class="build-log"><span class="ts">00:04:40</span> &ndash; <span class="ts">00:06:20</span></p>
+      </div>
+      <div class="stage-panel" data-panel="network">
+        <h3>Network</h3>
+      </div>
+      <div class="stage-panel" data-panel="scale">
+        <h3>Scale</h3>
+        <div class="scale-card">
+          <h4>High CPU usage</h4>
+          <div class="replicas"><span>10</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+        </div>
+      </div>
+      <div class="stage-panel" data-panel="monitor">
+        <h3>Monitor</h3>
+        <div class="metric">
+          <div class="metric-label">Memory</div>
+          <div class="metric-bar"></div>
+          <div class="metric-label">Latency</div>
+          <div class="metric-bar"></div>
+        </div>
+        <p class="error-log">error log</p>
+      </div>
+      <div class="stage-panel" data-panel="evolve">
+        <h3>Evolve</h3>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bottom-space"></div>
+  <!-- Customer/partner logo strip: static, no motion (spec §8A row 17). -->
+  <p class="logo-row"><span>Nous Research</span><span>Clay</span><span>Black Forest Labs</span><span>Polymarket</span><span>Comcast</span><span>Red Bull</span><span>Twilio</span><span>Corsair</span></p>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="rail" aria-hidden="true">
+      <div class="train" id="train"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="3"/><rect x="7" y="6" width="4" height="4" fill="#13111C"/><rect x="13" y="6" width="4" height="4" fill="#13111C"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg></div>
+      <div class="train train-second" id="train-second"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="3"/><rect x="7" y="6" width="4" height="4" fill="#13111C"/><rect x="13" y="6" width="4" height="4" fill="#13111C"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg></div>
+    </div>
+
+    <section class="feature">
+      <h2>Your whole product in one place</h2>
+      <p class="lede">Services, databases, workers, and cron jobs on one canvas. Connect a repo or point your agent at it, and PulseGrid Two handles config, builds, and previews.</p>
+      <a class="learn" href="#">Learn more &rarr;</a>
+      <div class="subpoints">
+        <div>
+          <h3>See your infrastructure</h3>
+          <p>Craft on a visual canvas that makes your entire stack visible at a glance.</p>
+        </div>
+        <div>
+          <h3>Correct config. All the time</h3>
+          <p>PulseGrid Two reads your code and sets the right settings, automatically.</p>
+        </div>
+        <div>
+          <h3>Edit anything in context</h3>
+          <p>Modify settings directly from the canvas. YAML optional.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <h2>Instant networking. Zero setup.</h2>
+      <p class="lede">Private networking, public endpoints, SSL, load balancing, and DDoS protection are live from the moment you deploy, so neither you nor your agents have to wire them up.</p>
+      <a class="learn" href="#">Learn more &rarr;</a>
+      <div class="subpoints">
+        <div>
+          <h3>Private, fast connections by default</h3>
+          <p>100 Gbps internal networking without VPC configuration.</p>
+        </div>
+        <div>
+          <h3>Protocol detection built-in</h3>
+          <p>HTTP, TCP, gRPC, WebSockets handled automatically.</p>
+        </div>
+        <div>
+          <h3>Protected at our own edge</h3>
+          <p>Traffic runs through our bare-metal edge network with DDoS protection built in, plus one-click Under Attack mode when you need it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <h2>Grow big without the growing pains</h2>
+      <p class="lede">Take a single instance to a global deployment without picking instance sizes. Pay only for the CPU and RAM your code actually uses, with hard spending limits so there are no surprise bills.</p>
+      <a class="learn" href="#">Learn more &rarr;</a>
+      <div class="subpoints">
+        <div>
+          <h3>Handle more load and traffic</h3>
+          <p>Scale CPU and RAM or add replicas with load balancing.</p>
+        </div>
+        <div>
+          <h3>Reach users faster globally</h3>
+          <p>Run your application closer to where your users are.</p>
+        </div>
+        <div>
+          <h3>Pay for the work, not the box</h3>
+          <p>Usage-based pricing, metered by the minute. No idle headroom to pay for.</p>
+        </div>
+      </div>
+      <p class="alt-row"><strong>Alternative to</strong> &nbsp; <span>Kubernetes</span><span>Amazon ECS</span><span>Nomad</span><span>Better Stack</span></p>
+    </section>
+
+    <section class="feature">
+      <h2>Agent-readable logs, metrics, and traces to increase iteration speed</h2>
+      <p class="lede">Trace requests, monitor resource usage, set custom alerts, and track logs. Full visibility from the moment you deploy, so you and your agents can debug issues and check fixes against real traffic.</p>
+      <a class="learn" href="#">Learn more &rarr;</a>
+      <div class="subpoints">
+        <div>
+          <h3>All your metrics in one dashboard</h3>
+          <p>Create custom dashboards with metrics from any service.</p>
+        </div>
+        <div>
+          <h3>Alerts that reach you</h3>
+          <p>Slack, Discord, or emails the moment conditions you specify are met.</p>
+        </div>
+        <div>
+          <h3>Contextual debugging</h3>
+          <p>Logs and traces next to your code, for you and your agents. No switching tools.</p>
+        </div>
+      </div>
+      <p class="alt-row"><strong>Alternative to</strong> &nbsp; <span>Datadog</span><span>Sentry</span><span>Grafana</span></p>
+    </section>
+
+    <section class="feature">
+      <h2>Unbroken loops from idea to production</h2>
+      <p class="lede">Spin up an isolated environment for every PR or agent task, with your services and config cloned from production. Preview every change, and roll back any deploy in one click.</p>
+      <a class="learn" href="#">Learn more &rarr;</a>
+      <div class="subpoints">
+        <div>
+          <h3>Every agent gets its own environment</h3>
+          <p>Run agents in parallel without stepping on each other or on production.</p>
+        </div>
+        <div>
+          <h3>Preview every PR</h3>
+          <p>Every pull request gets its own preview. No surprises after merge.</p>
+        </div>
+        <div>
+          <h3>Undo mistakes in seconds</h3>
+          <p>Rollback to any previous version instantly when something breaks.</p>
+        </div>
+      </div>
+      <p class="alt-row"><strong>Alternative to</strong> &nbsp; <span>Terraform</span><span>Spacelift</span></p>
+    </section>
+
+    <section class="counter">
+      <p class="deploys-line">242.1M+ deploys per month</p>
+      <div class="counters">
+        <div>
+          <div class="num" data-target="4963235">0000000</div>
+          <div class="lbl">Users</div>
+        </div>
+        <div>
+          <div class="num" data-target="17309722">000000000</div>
+          <div class="lbl">Services</div>
+        </div>
+        <div>
+          <div class="num" data-target="242161248">000000000</div>
+          <div class="lbl">Deployments</div>
+        </div>
+        <div>
+          <div class="num" data-target="345917421411">00000000000000</div>
+          <div class="lbl">Requests</div>
+        </div>
+      </div>
+      <p class="caption">Real-time usage showing totals for users and services, along with 30-day deploys, requests, and logs.</p>
+    </section>
+
+    <section class="closing">
+      <h2>Join 2M+ developers building with PulseGrid Two &rarr;</h2>
+      <p><a href="#">Read customer stories &rarr;</a></p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>PRODUCTS</h4>
+        <ul>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="#">Templates</a></li>
+          <li><a href="#">Metal</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>TEMPLATES</h4>
+        <ul>
+          <li><a href="#">Python</a></li>
+          <li><a href="#">Node.js</a></li>
+          <li><a href="#">Go</a></li>
+          <li><a href="#">Ruby</a></li>
+          <li><a href="#">PHP</a></li>
+          <li><a href="#">Laravel</a></li>
+          <li><a href="#">Postgres</a></li>
+          <li><a href="#">MySQL</a></li>
+          <li><a href="#">Redis</a></li>
+          <li><a href="#">MongoDB</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>RESOURCES</h4>
+        <ul>
+          <li><a href="#">Docs</a></li>
+          <li><a href="#">Guides</a></li>
+          <li><a href="#">Tutorials</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Open Source</a></li>
+          <li><a href="#">PulseGrid Two&rsquo;s Blog</a></li>
+          <li><a href="#">Cookbooks</a></li>
+          <li><a href="#">Status</a></li>
+          <li><a href="#">Templates</a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">Support</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>COMPANY</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press Kit</a></li>
+          <li><a href="#">Brand</a></li>
+          <li><a href="#">Legal</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Cookies</a></li>
+          <li><a href="#">Responsible Disclosure</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Hero deploy sequence — spec §8A row 13 (observed live 23 Nov 2026):
+  // auto-play Deploy → Network → Scale → Monitor → Evolve, ~4–7 s per
+  // stage, each stage with its NAMED progressbar filling 0→100%, panel
+  // crossfading per stage. NOT click-driven: the stage indicators are
+  // not buttons and have no click handler.
+  // Stage durations chosen to match the observed timing (Deploy 100%
+  // ~6 s after load, Scale 100% ~14 s after load): 6 + 4 + 4 + 5 + 5 s.
+  // Whether the sequence loops back to Deploy was NOT observed (spec §12)
+  // — the cycle repeats here because the live trigger is "auto, kontinu";
+  // flag for live re-check. Pause-when-off-screen (row 14) is NOT built:
+  // it is an unverified hypothesis.
+  var STAGES = [
+    { name: 'deploy',  duration: 6000 },
+    { name: 'network', duration: 4000 },
+    { name: 'scale',   duration: 4000 },
+    { name: 'monitor', duration: 5000 },
+    { name: 'evolve',  duration: 5000 }
+  ];
+  var stageTabs = Array.prototype.slice.call(document.querySelectorAll('.stage-tab'));
+  var stagePanels = Array.prototype.slice.call(document.querySelectorAll('.stage-panel'));
+  var stageIndex = 0;
+  var stageStart = null;
+  function showStage(i) {
+    stageIndex = i;
+    var name = STAGES[i].name;
+    stageTabs.forEach(function (t) { t.classList.toggle('active', t.dataset.stage === name); });
+    stagePanels.forEach(function (p) { p.classList.toggle('active', p.dataset.panel === name); });
+  }
+  function tickSequence(now) {
+    if (stageStart === null) { stageStart = now; showStage(0); }
+    var elapsed = now - stageStart;
+    var stage = STAGES[stageIndex];
+    var progress = Math.min(100, elapsed / stage.duration * 100);
+    var bar = stageTabs[stageIndex].querySelector('.stage-progress');
+    bar.setAttribute('aria-valuenow', String(Math.floor(progress)));
+    bar.querySelector('i').style.width = progress + '%';
+    if (progress >= 100) {
+      bar.querySelector('i').style.width = '100%';
+      var next = (stageIndex + 1) % STAGES.length;
+      stageTabs[next].querySelector('.stage-progress i').style.width = '0%';
+      stageTabs[next].querySelector('.stage-progress').setAttribute('aria-valuenow', '0');
+      stageStart = now;
+      showStage(next);
+    }
+    requestAnimationFrame(tickSequence);
+  }
+  requestAnimationFrame(tickSequence);
+
+  // Usage counters — spec §8A row 16 (observed live 23 Nov 2026): start
+  // from all zeros and populate to the real values on scroll into view.
+  // The Logs counter value was only partly captured ("1,020,…") so it is
+  // NOT built — no invented figure.
+  var counterNums = Array.prototype.slice.call(document.querySelectorAll('.counter .num'));
+  var countersDone = false;
+  function runCounters() {
+    if (countersDone) { return; }
+    countersDone = true;
+    var start = null;
+    var DURATION = 1800; // counting frames were not timed live; not claimed
+    function step(now) {
+      if (start === null) { start = now; }
+      var p = Math.min(1, (now - start) / DURATION);
+      var eased = 1 - Math.pow(1 - p, 3);
+      counterNums.forEach(function (el) {
+        var target = parseInt(el.dataset.target, 10);
+        el.textContent = Math.floor(target * eased).toLocaleString('en-US');
+      });
+      if (p < 1) { requestAnimationFrame(step); }
+    }
+    requestAnimationFrame(step);
+  }
+  var counterSection = document.querySelector('section.counter');
+  if ('IntersectionObserver' in window) {
+    var counterObserver = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { runCounters(); counterObserver.disconnect(); }
+    }, { threshold: 0.3 });
+    counterObserver.observe(counterSection);
+  } else {
+    runCounters();
+  }
+
+  // Train on a rail — spec §8A row 15 (observed live 23 Nov 2026):
+  // the glyph travels down the vertical rail on scroll and turns orange
+  // for the active feature section; a second grey train enters the
+  // Monitor section. Scroll-up reversal was NOT verified live.
+  var train = document.getElementById('train');
+  var trainSecond = document.getElementById('train-second');
+  var rail = document.querySelector('.rail');
+  var featureSections = Array.prototype.slice.call(document.querySelectorAll('section.feature'));
+  var ticking = false;
+  function updateTrain() {
+    ticking = false;
+    if (!featureSections.length) { return; }
+    var wrap = rail.parentElement;
+    var wrapRect = wrap.getBoundingClientRect();
+    var firstTop = featureSections[0].offsetTop;
+    var lastBottom = featureSections[featureSections.length - 1].offsetTop + featureSections[featureSections.length - 1].offsetHeight;
+    var span = lastBottom - firstTop;
+    var viewportCenter = window.scrollY + window.innerHeight * 0.5;
+    var docTop = window.scrollY;
+    var progress = (docTop + window.innerHeight * 0.5 - (wrapRect.top + window.scrollY + firstTop)) / span;
+    progress = Math.max(0, Math.min(1, progress));
+    train.style.top = (firstTop + progress * span - 12) + 'px';
+    var active = null;
+    featureSections.forEach(function (s) {
+      var top = wrapRect.top + window.scrollY + s.offsetTop;
+      if (viewportCenter >= top && viewportCenter < top + s.offsetHeight) { active = s; }
+    });
+    train.classList.toggle('active', !!active);
+    var monitorSection = featureSections[3];
+    if (monitorSection && active === monitorSection) {
+      trainSecond.style.top = (monitorSection.offsetTop + 24) + 'px';
+      trainSecond.classList.add('visible');
+    } else {
+      trainSecond.classList.remove('visible');
+    }
+  }
+  function onScrollTrain() {
+    if (!ticking) { ticking = true; requestAnimationFrame(updateTrain); }
+  }
+  window.addEventListener('scroll', onScrollTrain);
+  window.addEventListener('resize', onScrollTrain);
+  updateTrain();
+
+  // Reveal feature sections on scroll (slow and calm, per the recorded mood).
+  var sections = document.querySelectorAll('section.feature, section.counter, section.closing');
+  sections.forEach(function (s) { s.style.opacity = '0'; s.style.transition = 'opacity .6s ease'; });
+  function reveal() {
+    sections.forEach(function (s) {
+      if (s.getBoundingClientRect().top < window.innerHeight * 0.9) { s.style.opacity = '1'; }
+    });
+  }
+  window.addEventListener('scroll', reveal);
+  reveal();
+</script>
+</body>
+</html>

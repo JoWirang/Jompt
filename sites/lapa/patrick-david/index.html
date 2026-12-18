@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch Press West — Creative Studio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: darkred; color: antiquewhite; font-family: sans-serif; line-height: 1.5; }
+  a { color: antiquewhite; text-decoration: none; }
+  /* Intro: plain red screen, then hero appears (stand-in 2000ms; actual value "beberapa detik", not measured) */
+  .intro { position: fixed; inset: 0; background: darkred; z-index: 100; }
+  .intro.gone { display: none; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; padding: 24px 40px; }
+  header .brand { font-size: 20px; font-weight: 900; letter-spacing: 2px; line-height: 1.2; }
+  header .brand span { display: block; font-size: 13px; font-weight: 400; letter-spacing: 4px; }
+  header .pill { border: 1px solid antiquewhite; border-radius: 9999px; padding: 10px 26px; display: flex; gap: 22px; font-size: 14px; letter-spacing: 2px; }
+  header .social { display: flex; gap: 20px; font-size: 13px; letter-spacing: 2px; }
+  header .social a { position: relative; padding-bottom: 3px; }
+  header .social a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: antiquewhite; transform: scaleX(0); transform-origin: right; transition: transform 750ms cubic-bezier(.19,1,.22,1); }
+  header .social a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .hero { padding: 60px 40px 40px; }
+  .hero h1 { font-size: 19vw; line-height: 0.95; font-weight: 900; letter-spacing: -2px; }
+  .hero h1 span { display: block; }
+  .hero .tagline { font-size: 26px; margin-top: 40px; font-weight: 700; }
+  .hero .intro-text { font-size: 18px; max-width: 800px; margin-top: 18px; }
+  .hero .intro-para { font-size: 16px; letter-spacing: 2px; max-width: 900px; margin-top: 30px; line-height: 1.7; }
+  .hero .contact { display: inline-block; margin-top: 30px; border: 1px solid antiquewhite; border-radius: 9999px; padding: 12px 30px; font-size: 15px; letter-spacing: 2px; }
+  section { padding: 70px 40px; }
+  .big-title { font-size: 11vw; font-weight: 900; line-height: 1; letter-spacing: -1px; white-space: nowrap; }
+  .creative { border-top: 1px solid antiquewhite; }
+  .creative p { font-size: 20px; margin-top: 24px; }
+  /* Project: horizontal scroll-linked motion (JS-driven, no timed duration) */
+  .project { overflow: hidden; }
+  .project .slide-row { display: flex; gap: 40px; align-items: flex-end; will-change: transform; }
+  .project .slide-row h2 { font-size: 14vw; font-weight: 900; line-height: 0.9; white-space: nowrap; }
+  .project .slide-row .shot { flex: 0 0 420px; height: 300px; background: black; color: antiquewhite; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+  .project .meta { margin-top: 24px; font-size: 16px; letter-spacing: 2px; display: flex; gap: 30px; align-items: center; }
+  .project .meta .explore { border: 1px solid antiquewhite; border-radius: 9999px; padding: 8px 22px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 40px; border-top: 1px solid antiquewhite; }
+  .stat .num { font-size: 64px; font-weight: 900; line-height: 1; }
+  .stat .lbl { font-size: 14px; letter-spacing: 2px; margin-top: 8px; }
+  .services { border-top: 1px solid antiquewhite; }
+  .services h2 { font-size: 9vw; font-weight: 900; line-height: 1; margin-bottom: 40px; }
+  .service-grid { display: flex; flex-wrap: wrap; gap: 30px; }
+  .service { flex: 1 1 280px; border: 1px solid antiquewhite; border-radius: 12px; padding: 28px; }
+  .service h3 { font-size: 26px; font-weight: 900; margin-bottom: 16px; letter-spacing: 1px; }
+  .service ul { list-style: none; font-size: 15px; line-height: 2; }
+  /* Work page section */
+  .work { border-top: 1px solid antiquewhite; }
+  .work h2 { font-size: 9vw; font-weight: 900; line-height: 1; margin-bottom: 30px; }
+  .work .work-row { display: flex; gap: 40px; align-items: flex-end; overflow: hidden; }
+  .work .work-row h3 { font-size: 12vw; font-weight: 900; line-height: 0.9; white-space: nowrap; }
+  .work .work-desc { font-size: 17px; max-width: 700px; margin-top: 24px; line-height: 1.7; }
+  .work .awards { margin-top: 18px; font-size: 15px; letter-spacing: 2px; display: flex; gap: 24px; }
+  .condability-display { margin-top: 36px; background: white; color: black; border-radius: 12px; padding: 30px; }
+  .condability-display h4 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .condability-display .cd-nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; margin: 14px 0; }
+  .condability-display p { font-size: 15px; line-height: 1.7; max-width: 800px; }
+  .condability-display .cd-note { margin-top: 16px; font-size: 13px; color: dimgray; }
+  footer { border-top: 1px solid antiquewhite; padding: 70px 40px 40px; }
+  footer .big-title { margin-bottom: 40px; }
+  footer .foot-grid { display: flex; flex-wrap: wrap; gap: 60px; font-size: 15px; letter-spacing: 1px; line-height: 2; }
+  footer .foot-grid h4 { font-size: 13px; letter-spacing: 3px; margin-bottom: 8px; }
+  footer .legal { margin-top: 50px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="intro" id="intro" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">Dispatch Press West®<span>CREATIVE STUDIO</span></div>
+  <nav class="pill"><a href="#" data-dead>HOME</a><a href="#work">WORK</a><a href="#contact">CONTACT</a></nav>
+  <div class="social"><a href="#" data-dead>BEHANCE</a><a href="#" data-dead>DRIBBBLE</a><a href="#" data-dead>LINKEDIN</a></div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1><span>DESIGN</span><span>CREATE</span><span>IMPRESS</span></h1>
+    <p class="tagline">Ideas first, templates never</p>
+    <p class="intro-text">We're a team of designers and developers who help brands tell their story and connect with their audiences.</p>
+    <p class="intro-para">Dispatch Press West IS A CREATIVE STUDIO FOCUSED ON TURNING IDEAS INTO STRIKING VISUALS AND SEAMLESS DIGITAL EXPERIENCES THAT HELP BRANDS STAND OUT.</p>
+    <a class="contact" href="#contact" data-dead>CONTACT US</a>
+  </div>
+
+  <section class="creative">
+    <h2 class="big-title">WE ARE CREATIVE</h2>
+    <p>Ideas first, templates never</p>
+  </section>
+
+  <section class="project" id="project">
+    <div class="slide-row" id="slideRow">
+      <div class="shot">Condability</div>
+      <h2>Condability</h2>
+      <div class="shot">Molino Vigevano</div>
+      <div class="shot">Concreta Ceramiche</div>
+    </div>
+    <div class="meta"><span>WEB DESIGN, DEVELOPMENT</span><a class="explore" href="#work" data-dead>EXPLORE</a><button type="button" aria-label="More" data-dead>+</button></div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="num">Founded 2015</div></div>
+    <div class="stat"><div class="num">Clients 100+</div></div>
+    <div class="stat"><div class="num">5</div><div class="lbl">Clients Contries</div></div>
+    <div class="stat"><div class="num">Awards 90+</div></div>
+  </section>
+
+  <section class="services" id="services">
+    <h2>WHAT WE DO</h2>
+    <div class="service-grid">
+      <div class="service">
+        <h3>Strategy</h3>
+        <ul>
+          <li>Strategic Analysis</li>
+          <li>Digital Consulting</li>
+          <li>AI Consulting</li>
+          <li>SEO &amp; GEO Audits</li>
+          <li>Technical Consultation</li>
+        </ul>
+      </div>
+      <div class="service">
+        <h3>Design</h3>
+        <ul>
+          <li>UX Design</li>
+          <li>UI Design</li>
+          <li>Prototyping</li>
+          <li>Product Design</li>
+          <li>Creative Direction</li>
+        </ul>
+      </div>
+      <div class="service">
+        <h3>Development</h3>
+        <ul>
+          <li>Front-End Development</li>
+          <li>CMS Development</li>
+          <li>No-Code Development</li>
+          <li>AI-Assisted Development</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <h2>WORK</h2>
+    <div class="work-row"><h3>CONDABILITY</h3></div>
+    <p class="work-desc">Books in order: A website for a remote condominium accounting service, rebuilt around a clearer sitemap and SEO landing pages to turn visitors into clients.</p>
+    <div class="awards"><span>CSS DESIGN AWARDS</span><span>AWWWARDS</span><span>WEB DESIGN, DEVELOPMENT</span><span>EXPLORE</span></div>
+    <div class="condability-display">
+      <h4>Condability</h4>
+      <div class="cd-nav"><span>Cosa Facciamo</span><span>Chi Siamo</span><span>Risorse</span><span>Calcola preventivo</span><span>Prenota una call</span><span>Contattaci</span></div>
+      <p>Formazione e Coaching</p>
+      <p>Scopri di più</p>
+      <p>Modulo 1 — Organizzazione dello studio</p>
+      <p>Modulo 2 — Fondamenti di contabilità</p>
+      <p>Se pur da poco ho avuto l'opportunità di conoscere lo staff Condability e la loro preparazione utile non solo come supporto legato a singole gestioni condominiali ma anche e soprattutto perché aiutano a modificare e migliorare l'approccio alla gestione amministrativa contabile in modo altamente professionale</p>
+      <p class="cd-note">Display of the Condability site shown inside the Dispatch Press West Work page — not a separate Dispatch Press West page.</p>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <h2 class="big-title">WE ARE CREATIVE</h2>
+  <div class="foot-grid">
+    <div><h4>CONTACT US</h4><p>EMAIL<br>hello@dispatchpresswest.example</p></div>
+    <div><h4>SOCIAL</h4><p>BEHANCE<br>DRIBBBLE<br>LINKEDIN</p></div>
+  </div>
+  <p class="legal">Dispatch Press West Studio | VAT IT 01238090250 | Via Carrera 21, Belluno - Italy</p>
+</footer>
+
+<script>
+  // Intro: plain red screen, then hero appears (stand-in 2000ms; actual "beberapa detik", not measured).
+  setTimeout(function () {
+    document.getElementById('intro').classList.add('gone');
+  }, 2000);
+
+  // Scroll-linked horizontal motion for project titles (JS-driven, no timed duration; §8A #2 "tidak tercatat").
+  var row = document.getElementById('slideRow');
+  function onScroll() {
+    var y = window.scrollY || window.pageYOffset;
+    row.style.transform = 'translateX(' + (-(y * 0.15) % 600) + 'px)';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // All links/buttons are data-dead.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

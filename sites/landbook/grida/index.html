@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An open canvas to design and create — OrbitDesk House</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Header */
+  header.site { background: white; border-bottom: 1px solid gainsboro; position: sticky; top: 0; z-index: 50; }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo { font-size: 24px; font-weight: 800; letter-spacing: -1px; }
+  nav.main { display: flex; gap: 22px; font-size: 15px; align-items: center; flex-wrap: wrap; }
+  nav.main a { color: black; }
+  .header-right { display: flex; gap: 16px; align-items: center; font-size: 15px; }
+  .pill-dark { background: black; color: white; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 96px 24px 64px; }
+  .hero h1 { font-size: 72px; line-height: 1.02; font-weight: 800; letter-spacing: -2px; }
+  .hero .sub { font-size: 20px; color: dimgrey; margin-top: 20px; }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+  .pill-outline { border: 1px solid silver; border-radius: 999px; padding: 12px 22px; font-size: 16px; font-weight: 700; }
+  .hero-count { margin-top: 28px; font-size: 15px; color: dimgrey; }
+  .logo-strip { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-top: 16px; font-size: 20px; font-weight: 800; color: dimgrey; }
+
+  /* Sections */
+  section.block { max-width: 1200px; margin: 0 auto; padding: 80px 24px; }
+  h2.sec { font-size: 46px; font-weight: 800; letter-spacing: -1px; line-height: 1.08; }
+  .sec-body { font-size: 18px; color: dimgrey; margin-top: 14px; max-width: 680px; }
+
+  /* Canvas showcase */
+  .tabs { display: flex; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid silver; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 600; }
+  .tabs button.on { background: black; color: white; border-color: black; }
+  .canvas { margin-top: 24px; border: 1px solid gainsboro; border-radius: 16px; background: whitesmoke; min-height: 420px; overflow: hidden; }
+  .canvas .toolbar { display: flex; gap: 16px; align-items: center; padding: 12px 18px; background: white; border-bottom: 1px solid gainsboro; font-size: 14px; color: dimgrey; flex-wrap: wrap; }
+  .canvas .toolbar .zoom { margin-left: auto; font-weight: 700; color: black; }
+  .canvas .panel { display: none; padding: 48px 40px; }
+  .canvas .panel.on { display: block; }
+  .canvas .panel h3 { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+  .canvas .panel p { color: dimgrey; font-size: 17px; margin-top: 12px; max-width: 560px; }
+  .canvas .panel .prompt { margin-top: 24px; background: white; border: 1px solid gainsboro; border-radius: 12px; padding: 16px 18px; font-size: 16px; max-width: 560px; }
+  .canvas .panel .prompt-btns { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .canvas .panel .prompt-btns span { border: 1px solid silver; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+  .canvas .panel .caption { margin-top: 20px; font-size: 15px; color: dimgrey; }
+  .chips { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .chips span { width: 28px; height: 28px; border-radius: 50%; display: inline-block; }
+  .aud-tabs { display: flex; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+  .aud-tabs button { border: 1px solid silver; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 600; }
+  .aud-tabs button.on { background: black; color: white; border-color: black; }
+  .aud-card { display: none; margin-top: 20px; border: 1px solid gainsboro; border-radius: 16px; padding: 32px; }
+  .aud-card.on { display: block; }
+  .aud-card h3 { font-size: 26px; font-weight: 800; }
+  .aud-card p { color: dimgrey; margin-top: 10px; font-size: 16px; max-width: 640px; }
+
+  /* Feature cards */
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .feat-card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .feat-card h3 { font-size: 20px; }
+  .feat-card a { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 700; }
+
+  /* Templates */
+  .tpl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 40px; }
+  .tpl-card { border: 1px solid gainsboro; border-radius: 12px; overflow: hidden; }
+  .tpl-card .thumb { height: 110px; background: linear-gradient(135deg, lavender, lightpink); }
+  .tpl-card p { padding: 12px 14px; font-size: 15px; font-weight: 600; }
+
+  /* Workspace */
+  .steps { display: flex; gap: 28px; margin-top: 32px; flex-wrap: wrap; font-size: 17px; font-weight: 700; }
+  .ws-cards { display: flex; gap: 16px; margin-top: 32px; overflow: hidden; }
+  .ws-card { flex: 0 0 240px; border: 1px solid gainsboro; border-radius: 14px; padding: 22px; font-size: 16px; font-weight: 600; }
+  .next-btn { margin-top: 20px; border: 1px solid silver; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+
+  /* Closing + footer */
+  .closing { text-align: center; padding: 96px 24px; }
+  .closing h2 { font-size: 56px; font-weight: 800; letter-spacing: -1px; }
+  footer.site { border-top: 1px solid gainsboro; padding: 56px 24px 32px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  footer.site h4 { font-size: 15px; margin-bottom: 14px; }
+  footer.site ul { list-style: none; }
+  footer.site li { margin-bottom: 8px; font-size: 15px; color: dimgrey; }
+  .footer-bottom { max-width: 1200px; margin: 40px auto 0; font-size: 14px; color: grey; }
+
+  /* Pricing */
+  .price-hero { text-align: center; padding: 88px 24px 48px; }
+  .price-hero h1 { font-size: 60px; font-weight: 800; letter-spacing: -1px; }
+  .price-hero p { font-size: 18px; color: dimgrey; margin-top: 16px; }
+  .price-grid { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .price-card { border: 1px solid gainsboro; border-radius: 16px; padding: 32px; }
+  .price-card h3 { font-size: 22px; }
+  .price-card .amount { font-size: 40px; font-weight: 800; margin-top: 12px; }
+  .price-card .desc { color: dimgrey; margin-top: 8px; }
+  .price-card ul { list-style: none; margin-top: 20px; }
+  .price-card li { padding: 6px 0; font-size: 15px; }
+  .credits { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; font-size: 16px; color: dimgrey; }
+  .price-closing { text-align: center; padding: 0 24px 88px; }
+  .price-closing h2 { font-size: 34px; font-weight: 800; }
+  .price-closing p { color: dimgrey; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="header-inner">
+    <div class="logo">OrbitDesk House</div>
+    <nav class="main">
+      <a href="#">Design</a><a href="#">Canvas</a><a href="#">AI</a><a href="#">Docs</a><a href="#">Changelog</a><a href="#">Templates</a><a href="#" data-nav="pricing">Pricing</a>
+    </nav>
+    <div class="header-right"><a href="#">Log in</a><button class="pill-dark">Start for free</button></div>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <h1>Make room for your ideas.</h1>
+    <p class="sub">Design, present, and automate — all in one open canvas. Free and open source.</p>
+    <div class="hero-cta">
+      <button class="pill-dark">Start for free</button>
+      <button class="pill-outline">Explore templates</button>
+    </div>
+    <p class="hero-count">1,150+ designers, teams, and studios design with OrbitDesk House.</p>
+    <div class="logo-strip"><span>Aha</span><span>Doodle</span><span>GROW</span><span>AHA</span><span>ODDITY</span><span>BAUHAUS</span><span>Vercel</span><span>Doit</span></div>
+  </section>
+
+  <section class="block">
+    <div class="tabs" id="canvas-tabs">
+      <button class="on" data-panel="design">Design</button>
+      <button data-panel="present">Present</button>
+      <button data-panel="automate">Automate</button>
+    </div>
+    <div class="canvas">
+      <div class="toolbar"><span>Shapes</span><span>Text</span><span>Image</span><span>Grid</span><span>Components</span><span>Frames</span><span>Code</span><span>AI</span><span class="zoom">100%</span></div>
+      <div class="panel on" data-panel="design">
+        <h3>The design, your stage.</h3>
+        <p>Turn any design into a presentation with a single click — no export, no rebuild. It's already live, already perfect.</p>
+        <div class="chips"><span style="background: lightcoral"></span><span style="background: lightskyblue"></span><span style="background: lightgreen"></span><span style="background: lightgoldenrodyellow"></span></div>
+      </div>
+      <div class="panel" data-panel="present">
+        <h3>Less, but better.</h3>
+        <p>A quieter way to live.</p>
+        <p class="caption">Slide thumbnails 1 / 3 — Present button at top right.</p>
+      </div>
+      <div class="panel" data-panel="automate">
+        <h3>Generate scenes as you write.</h3>
+        <p>Prompt once. OrbitDesk House builds the world for you.</p>
+        <div class="prompt">Chalk terraces. Pale fan trees. Room to wander.</div>
+        <div class="prompt-btns"><span>Generate</span><span>Landscape 16:9</span></div>
+        <p class="caption">One idea. A world of possibilities.</p>
+      </div>
+    </div>
+    <div class="aud-tabs" id="aud-tabs">
+      <button class="on" data-aud="product">Product design</button>
+      <button data-aud="game">Game studios</button>
+      <button data-aud="marketing">Marketing</button>
+      <button data-aud="education">Education</button>
+      <button data-aud="personal">Personal</button>
+    </div>
+    <div class="aud-card on" data-aud="product">
+      <h3>Product design</h3>
+      <p>Design, present, and automate — all in one open canvas.</p>
+    </div>
+    <div class="aud-card" data-aud="game">
+      <h3>Ship the game, not the deck.</h3>
+      <p>Prototype fast with live game assets, and present the final vision without leaving the canvas. Built for game studios.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Everything you need to start creating</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><h3>Open source</h3><a href="#">Learn more</a></div>
+      <div class="feat-card"><h3>Open formats</h3><a href="#">Learn more</a></div>
+      <div class="feat-card"><h3>AI-native</h3><a href="#">Learn more</a></div>
+      <div class="feat-card"><h3>Private by default</h3><a href="#">Learn more</a></div>
+      <div class="feat-card"><h3>Self-host</h3><a href="#">Learn more</a></div>
+      <div class="feat-card"><h3>Free forever</h3><a href="#">Learn more</a></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">OrbitDesk House keeps your data exactly where it belongs — with you.</h2>
+    <p class="sec-body">No accounts. No tracking. No surprises. Files are stored locally in your browser and never leave your device — unless you choose to share them.</p>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Explore templates</h2>
+    <div class="tpl-grid">
+      <div class="tpl-card"><div class="thumb"></div><p>Minimal Portfolio</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Presentation</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Docs</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Charts</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Moodboards</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Pitch Deck</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Dashboard</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Business Card</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Poster</p></div>
+      <div class="tpl-card"><div class="thumb"></div><p>Newsletter</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">From first sketch to final slide.</h2>
+    <p class="sec-body">One workspace for every kind of thinking.</p>
+    <p class="sec-body">Switch between canvases, docs, and slides without switching tools.</p>
+    <div class="steps"><span>01 Sketch</span><span>02 Present</span><span>03 Publish</span><span>04 Ship it</span></div>
+    <div class="ws-cards" id="ws-cards">
+      <div class="ws-card">Live collaboration</div>
+      <div class="ws-card">Connect ChatGPT</div>
+      <div class="ws-card">Library</div>
+      <div class="ws-card">Zero data retention</div>
+      <div class="ws-card">Bring your own key</div>
+    </div>
+    <button class="next-btn" id="next-topics">Next topics</button>
+  </section>
+
+  <section class="closing">
+    <h2>Create without limits.</h2>
+    <div class="hero-cta">
+      <button class="pill-dark">Start for free</button>
+      <button class="pill-outline">Explore templates</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="view" id="view-pricing">
+  <section class="price-hero">
+    <h1>The best price is free.</h1>
+    <p>Fair pricing that doesn't punish you for creating.</p>
+  </section>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3>Free</h3>
+      <div class="amount">$0/mo</div>
+      <p class="desc">Everything in OrbitDesk House, unlimited.</p>
+      <ul>
+        <li>Unlimited projects &amp; canvases</li>
+        <li>Unlimited collaborators</li>
+        <li>100 AI credits per month</li>
+        <li>500 MB storage</li>
+        <li>500 MB bandwidth per month</li>
+        <li>Export anywhere</li>
+        <li>Self-host</li>
+        <li>Community support</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <h3>Custom</h3>
+      <div class="amount">By agreement</div>
+      <p class="desc">Your own OrbitDesk House, on your own terms.</p>
+      <ul>
+        <li>Custom hosting</li>
+        <li>Custom limits</li>
+        <li>SSO / SCIM</li>
+        <li>Unlimited AI credits</li>
+        <li>Dedicated support</li>
+        <li>Custom SLA</li>
+        <li>Migration support</li>
+      </ul>
+    </div>
+  </div>
+  <div class="credits">
+    <p>AI credits are prepaid. You can purchase credits in packs from $10 to $500, use them across all AI features in OrbitDesk House, and they never expire. You only pay for what you use. All prices are in USD, charged at the time of purchase, and non-refundable.</p>
+  </div>
+  <section class="price-closing">
+    <h2>Need help? Talk to us</h2>
+    <p>Not sure what's right for you?</p>
+    <div class="hero-cta"><button class="pill-dark">Start for free</button></div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div><h4>OrbitDesk House</h4><ul><li>X</li><li>GitHub</li><li>YouTube</li></ul></div>
+    <div><h4>Explore</h4><ul><li>Home</li><li>Changelog</li><li>Templates</li><li>GitHub</li><li>Slack</li></ul></div>
+    <div><h4>Company</h4><ul><li>About</li><li>Blog</li><li>Contact</li></ul></div>
+    <div><h4>Resources</h4><ul><li>Docs</li><li>Figma Plugin</li><li>Figma to React</li><li>CSS</li><li>Pricing</li><li>Sitemap</li></ul></div>
+  </div>
+  <p class="footer-bottom">OrbitDesk House is an open-source project</p>
+</footer>
+
+<script>
+  // View switching (homepage <-> Pricing)
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav="pricing"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); showView('view-pricing'); });
+  });
+  document.querySelector('.logo').addEventListener('click', function () { showView('view-home'); });
+
+  // Canvas tabs: Design / Present / Automate
+  document.querySelectorAll('#canvas-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#canvas-tabs button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      document.querySelectorAll('.canvas .panel').forEach(function (p) {
+        p.classList.toggle('on', p.getAttribute('data-panel') === btn.getAttribute('data-panel'));
+      });
+    });
+  });
+
+  // Audience tabs
+  document.querySelectorAll('#aud-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#aud-tabs button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      document.querySelectorAll('.aud-card').forEach(function (c) {
+        c.classList.toggle('on', c.getAttribute('data-aud') === btn.getAttribute('data-aud'));
+      });
+    });
+  });
+
+  // Workspace carousel: Next topics shifts one step right
+  var wsIndex = 0;
+  document.getElementById('next-topics').addEventListener('click', function () {
+    var cards = document.getElementById('ws-cards');
+    var max = cards.children.length - 1;
+    wsIndex = Math.min(wsIndex + 1, max);
+    cards.children[0].style.marginLeft = (-wsIndex * 256) + 'px';
+  });
+</script>
+</body>
+</html>

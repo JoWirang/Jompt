@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maren Lind Group</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; overflow-x: hidden; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* Gerbang suara */
+  #gate { position: fixed; inset: 0; z-index: 60; background: black;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px; text-align: center; padding: 40px;
+    opacity: 1; transition: opacity 1.2s ease; }
+  #gate.hidden { opacity: 0; pointer-events: none; }
+  #gate .word { opacity: 0; transition: opacity 0.8s ease; font-size: 15px; letter-spacing: 4px; }
+  #gate .word.on { opacity: 1; }
+  #gate .big { font-size: 22px; letter-spacing: 6px; }
+  #gate button { background: none; border: 1px solid white; color: white; cursor: pointer;
+    font-family: sans-serif; font-size: 14px; letter-spacing: 4px; padding: 14px 28px; opacity: 0; transition: opacity 0.8s ease; }
+  #gate button.on { opacity: 1; }
+  #gate button:hover { background: white; color: black; }
+  #spinner { position: absolute; right: 28px; bottom: 24px; width: 22px; height: 22px;
+    border: 2px solid dimgrey; border-top-color: white; border-radius: 50%;
+    animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Terowongan */
+  #tunnel { background: black; min-height: 100vh; position: relative; }
+  #tunnel .hero { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; z-index: 5; pointer-events: none; }
+  #tunnel .hero h1 { font-family: serif; font-weight: normal; font-size: 72px; line-height: 1.1; }
+  #tunnel .hero h1 .big { font-size: 110px; }
+  #tunnel .centrelink { pointer-events: auto; margin-top: 34px; background: none; border: none;
+    color: white; cursor: pointer; font-family: sans-serif; font-size: 14px; letter-spacing: 5px; }
+  #tunnel .centrelink:hover { text-decoration: underline; }
+  #tunnel .stills { position: relative; z-index: 2; padding: 0 8vw 120px; }
+  .still { margin: 90px auto; padding: 60px 30px; background: dimgrey; color: white;
+    text-align: center; border-radius: 6px; max-width: 720px;
+    transition: transform 0.3s ease, opacity 0.3s ease; }
+  .still .label { font-size: 15px; line-height: 1.6; font-style: italic; }
+  .still .tag { font-size: 11px; letter-spacing: 3px; color: lightgrey; margin-bottom: 14px; }
+  #unmute { position: fixed; right: 24px; bottom: 20px; z-index: 40; background: white; color: black;
+    border: none; border-radius: 999px; padding: 9px 18px; font-size: 12px; letter-spacing: 2px;
+    font-family: sans-serif; cursor: pointer; }
+  /* Halaman Projects */
+  #projects { background: black; min-height: 100vh; padding: 30px 8vw 80px;
+    opacity: 0; transition: opacity 1.2s ease; }
+  #projects.active { opacity: 1; }
+  #projects nav { display: flex; gap: 30px; font-size: 12px; letter-spacing: 3px; margin-bottom: 70px; }
+  #projects nav a { color: white; text-decoration: none; cursor: pointer; background: none; border: none;
+    font-family: sans-serif; font-size: 12px; letter-spacing: 3px; padding: 0; }
+  #projects nav a.active { text-decoration: underline; }
+  #projects h2 { font-family: serif; font-weight: normal; font-size: 54px; color: white; }
+  #projects h3 { font-size: 13px; letter-spacing: 3px; color: grey; margin: 14px 0 60px; }
+  #projects .plist div { font-family: serif; font-size: 30px; color: dimgrey; line-height: 1.4;
+    padding: 10px 0; }
+  #projects .plist div:hover { color: white; }
+  #projects footer { margin-top: 90px; font-size: 12px; color: grey; letter-spacing: 1px;
+    display: flex; gap: 26px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- Gerbang suara (tanpa audio apa pun) -->
+<div id="gate">
+  <div class="word big" data-w>CLICK ANYWHERE TO TURN ON YOUR SOUND</div>
+  <button id="enterBtn" type="button">ENTER WITHOUT SOUND</button>
+  <div class="word" data-w>LEARN MORE</div>
+  <div class="word" data-w>THE WORK</div>
+  <div class="word" data-w>AND ABOUT ME</div>
+  <div class="word" data-w>OR CONTACT</div>
+  <div id="spinner" title="loading"></div>
+</div>
+
+<!-- Homepage: terowongan film still -->
+<main id="tunnel" class="view">
+  <div class="hero">
+    <h1>I compose <span class="big">MUSIC</span><br>for <span class="big">FILM &amp; TV</span></h1>
+    <button class="centrelink" id="centreLink" type="button">LEARN MORE</button>
+  </div>
+  <div class="stills" id="stills">
+    <div class="still" data-depth="1"><div class="tag">FILM STILL 1</div><div class="label">Film still from The Moogai, a dark, moody film about a mother and her children</div></div>
+    <div class="still" data-depth="2"><div class="tag">FILM STILL 2</div><div class="label">Film still from The Moogai, a dark, moody film about a mother and her children</div></div>
+    <div class="still" data-depth="3"><div class="tag">FILM STILL 3</div><div class="label">Film still from a film about a man and a woman</div></div>
+    <div class="still" data-depth="4"><div class="tag">FILM STILL 4</div><div class="label">Film still from a film about a man and a woman</div></div>
+  </div>
+</main>
+
+<!-- Halaman Projects -->
+<section id="projects" class="view">
+  <nav>
+    <a href="#" data-view="tunnel">HOME</a>
+    <a href="#" class="active">WORK</a>
+    <a href="#" data-view="tunnel">ABOUT</a>
+    <a href="#" data-view="tunnel">CONTACT</a>
+  </nav>
+  <h2>Projects</h2>
+  <h3>Selected work</h3>
+  <div class="plist">
+    <div style="padding-left:0;">01 – The Moogai (2025)</div>
+    <div style="padding-left:24px;">02 – The Surfer (2024)</div>
+    <div style="padding-left:48px;">03 – The Correspondent (2024)</div>
+    <div style="padding-left:72px;">04 – The New Boy (2023)</div>
+    <div style="padding-left:96px;">05 – The Drover's Wife (2021)</div>
+    <div style="padding-left:72px;">06 – The Dry (2020)</div>
+    <div style="padding-left:48px;">07 – The Nightingale (2018)</div>
+    <div style="padding-left:24px;">08 – The Babadook (2014)</div>
+    <div style="padding-left:0;">09 – The Rover (2014)</div>
+  </div>
+  <footer>
+    <span>© 2025 Maren Lind Group. All rights reserved.</span>
+    <span>Website by ... </span>
+  </footer>
+</section>
+
+<button id="unmute" type="button">Unmute</button>
+
+<script>
+/* Gerbang suara: teks fade masuk kata demi kata di layar hitam. */
+var words = document.querySelectorAll('#gate [data-w]');
+words.forEach(function (w, i) {
+  setTimeout(function () { w.classList.add('on'); }, 400 + i * 450);
+});
+setTimeout(function () { document.getElementById('enterBtn').classList.add('on'); }, 400 + words.length * 450);
+
+/* "Unmute" non-fungsional: suara tidak pernah dinyalakan saat observasi — tanpa audio. */
+document.getElementById('unmute').addEventListener('click', function () { /* tidak ada audio */ });
+
+/* Klik "ENTER WITHOUT SOUND": transisi tertunda ke terowongan (tanpa gerakan teramati). */
+document.getElementById('enterBtn').addEventListener('click', function () {
+  setTimeout(function () {
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('tunnel').classList.add('active');
+    window.scrollTo(0, 0);
+  }, 1500);
+});
+
+/* Terowongan: kamera terbang maju saat scroll — panel lewat dan membesar,
+   berbalik saat scroll naik-turun; label tengah berubah LEARN MORE -> INDEX VIEW. */
+var stills = document.querySelectorAll('.still');
+var centreLink = document.getElementById('centreLink');
+function camera() {
+  var y = window.scrollY || 0;
+  var max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+  var p = y / max;
+  stills.forEach(function (s) {
+    var d = parseFloat(s.getAttribute('data-depth'));
+    var scale = 0.55 + p * 0.55 + d * 0.04;
+    var ty = (0.5 - p) * 120 * d;
+    s.style.transform = 'scale(' + scale.toFixed(3) + ') translateY(' + ty.toFixed(1) + 'px)';
+    s.style.opacity = (0.55 + p * 0.45).toFixed(2);
+  });
+  centreLink.textContent = p > 0.25 ? 'INDEX VIEW' : 'LEARN MORE';
+}
+window.addEventListener('scroll', camera, { passive: true });
+camera();
+
+/* Klik "INDEX VIEW": transisi lambat ke halaman Projects. */
+centreLink.addEventListener('click', function () {
+  if (centreLink.textContent !== 'INDEX VIEW') { window.scrollTo(0, document.body.scrollHeight); return; }
+  document.getElementById('tunnel').classList.remove('active');
+  var proj = document.getElementById('projects');
+  proj.classList.add('active');
+  window.scrollTo(0, 0);
+});
+
+/* Navigasi Projects kembali ke terowongan (tujuan HOME / ABOUT / CONTACT tidak teramati). */
+document.querySelectorAll('#projects [data-view]').forEach(function (el) {
+  el.addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('projects').classList.remove('active');
+    document.getElementById('tunnel').classList.add('active');
+    window.scrollTo(0, 0);
+    camera();
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arunika Systems</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: lightgray; color: black; font-family: sans-serif; overflow-x: hidden; }
+  a, button { font-family: sans-serif; cursor: pointer; color: inherit; background: none; border: none; text-decoration: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; padding: 24px; display: flex; flex-direction: column; justify-content: center; background: lightgray; }
+  .hero .photo-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: dimgray; font-size: 14px; letter-spacing: 1px; }
+  .hero h1 { position: relative; z-index: 2; font-size: 48px; line-height: 1.1; font-weight: normal; color: white; max-width: 900px; }
+  .plus { position: absolute; top: 20px; right: 24px; z-index: 3; font-size: 40px; color: white; line-height: 1; }
+  /* Project cards (scroll-swap) */
+  .cards-wrap { position: relative; height: 500vh; background: black; }
+  .cards-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .card { display: none; width: min(860px, 92vw); min-height: 70vh; padding: 32px; }
+  .card.active { display: block; }
+  .card .menu { font-size: 13px; line-height: 2; margin-bottom: 24px; }
+  .card h2 { font-size: 36px; font-weight: normal; margin-bottom: 16px; }
+  .card p { font-size: 15px; line-height: 1.7; margin-bottom: 12px; }
+  .card .spec { font-size: 13px; line-height: 1.9; }
+  .card .photo { border: 1px dashed dimgray; padding: 40px 20px; text-align: center; color: dimgray; font-size: 13px; margin-bottom: 20px; }
+  .c1 { background: white; color: black; }
+  .c2 { background: dimgray; color: white; }
+  .c3 { background: darkgoldenrod; color: black; }
+  .c4 { background: white; color: black; }
+  .c5 { background: black; color: white; }
+  .c5 .shop-links { font-size: 13px; line-height: 2.2; }
+  .c5 .price { font-size: 20px; margin: 12px 0; }
+  .strip-frag { font-size: 13px; line-height: 1.9; color: lightgray; margin-top: 16px; }
+  /* About panel */
+  .about { background: navy; color: white; padding: 60px 24px 140px; }
+  .about h2 { font-size: 28px; font-weight: normal; margin-bottom: 20px; }
+  .about p { font-size: 15px; line-height: 1.7; max-width: 640px; margin-bottom: 14px; }
+  .about .links { font-size: 14px; margin: 20px 0 32px; display: flex; gap: 24px; }
+  .about .lists { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; font-size: 13px; line-height: 1.8; }
+  .about .lists h3 { font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+  .about .photo { border: 1px dashed white; padding: 40px 20px; text-align: center; color: lightgray; font-size: 13px; margin-bottom: 28px; max-width: 320px; }
+  /* Fixed info bar */
+  .infobar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; padding: 12px 24px; background: black; color: white; font-size: 12px; }
+  .infobar h3 { font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+  .infobar .col { overflow: hidden; white-space: nowrap; }
+  .infobar .line { display: inline-block; visibility: hidden; animation: hideSeek 30s linear infinite; }
+  .col1 .line { animation-delay: 0s; }
+  .col2 .line { animation-delay: 7.5s; }
+  .col3 .line { animation-delay: 15s; }
+  .col4 .line { animation-delay: 22.5s; }
+  @keyframes hideSeek { 0% { opacity: 0; visibility: hidden; } 1% { opacity: 1; visibility: visible; } 24% { opacity: 1; visibility: visible; } 25% { opacity: 0; visibility: hidden; } 100% { opacity: 0; visibility: hidden; } }
+  .infobar .col:hover .line { animation: moveMarquee 6s linear .3s infinite; visibility: visible; opacity: 1; }
+  .col2:hover .line { animation: moveMarquee 8s linear .4s infinite; }
+  .col3:hover .line { animation: moveMarquee 12s linear .4s infinite; }
+  .col4:hover .line { animation: moveMarquee 6s linear .4s infinite; }
+  @keyframes moveMarquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 5px)); } }
+  /* Projects view */
+  .projects { background: black; color: white; min-height: 100vh; padding: 60px 24px; }
+  .projects h1 { font-size: 40px; font-weight: normal; margin-bottom: 32px; }
+  .projects ul { list-style: none; font-size: 28px; line-height: 2; }
+  .projects .back { display: inline-block; margin-top: 40px; font-size: 14px; color: lightgray; }
+</style>
+</head>
+<body>
+<div id="homeView" class="view active">
+  <section class="hero">
+    <div class="photo-label">[GAMBAR] Foto arsitektur geometris</div>
+    <button class="plus" type="button" aria-label="Plus">+</button>
+    <h1>Arunika Systems is an independent designer &amp; art director crafting digital experiences</h1>
+  </section>
+
+  <div class="cards-wrap" id="cardsWrap">
+    <div class="cards-sticky">
+      <article class="card c1 active" data-card="0">
+        <div class="menu"><button type="button" data-goto="projects">Projetos</button><br>Publicações<br>Sobre<br><br>Instagram<br>English</div>
+        <div class="photo">[GAMBAR] Foto arsitektur Acayaba + Rosenberg</div>
+        <h2>Acayaba + Rosenberg</h2>
+        <p>Fazenda Mato Dentro é destaque na Casa Vogue</p>
+        <p>Acayaba + Rosenberg é uma prática de arquitetura e urbanismo</p>
+        <p>Com trabalhos publicados em</p>
+      </article>
+      <article class="card c2" data-card="1">
+        <div class="photo">[GAMBAR] Poster print</div>
+        <h2>Print Poster</h2>
+        <div class="spec">Paper / 230g Matte Photo Paper<br>Printing / Digital printing<br>Frame / Not included<br>Signature / Hand-signed by the artist<br>1/4</div>
+        <p>Dada</p>
+      </article>
+      <article class="card c3" data-card="2">
+        <h2>Dada</h2>
+        <p>A vida é como um sopro —</p>
+        <p>frágil, passageira, mas carregada de beleza…</p>
+        <p>Em cada detalhe, há uma história que nos conecta, um instante que merece ser vivido plenamente.</p>
+        <p>A beleza está nos gestos, nos olhares, no tempo que compartilhamos.</p>
+        <p>É preciso abraçar o presente com coragem, celebrar o simples e encontrar a poesia nas pequenas coisas. Porque, no fim, são elas que fazem a vida valer a pena.</p>
+        <p>DaDa / Mantas / Dada®</p>
+      </article>
+      <article class="card c4" data-card="3">
+        <div class="photo">[GAMBAR] Poster berbingkai di dinding</div>
+        <h2>Quadra Collective</h2>
+        <p>Gallery / About / Cart 0</p>
+        <p>Quadra / Collective</p>
+      </article>
+      <article class="card c5" data-card="4">
+        <h2>Colab</h2>
+        <p>Explore nossa linha de mantas de tricô</p>
+        <p>com estamparia autoral e exclusiva.</p>
+        <p>VER COLAB</p>
+        <div class="shop-links">Home &nbsp; Shop &nbsp; Colabs &nbsp; Sobre<br>TERMOS E CONDIÇÕES &nbsp; TROCAS E DEVOLUÇÕES &nbsp; INSTAGRAM<br>Menu &nbsp; DaDa &nbsp; Mantas &nbsp; VER MANTAS<br>TAMANHO &nbsp; PRAZOS &nbsp; CUIDADOS</div>
+        <div class="price">100x120 cm &nbsp; R$ 800 &nbsp; P</div>
+        <p>Tamanho ideal para poltronas</p>
+        <p>e arte em parede.</p>
+        <p>COMPRAR</p>
+        <div class="strip-frag">exclusiva desta manta<br>partir de colagens<br>e reproduzida em tricô<br>acrílico. Produto<br>e fabricado no Brasil,<br>a tiragem, respeitando<br>ora local.</div>
+      </article>
+    </div>
+  </div>
+
+  <section class="about">
+    <div class="photo">[GAMBAR] Foto portrait Arunika Systems</div>
+    <h2>About</h2>
+    <p>Currently, he works remotely in projects that cross international borders or that are just a few blocks away.</p>
+    <p>He believes that people always come first and successful projects are possible when made in a collaborative, respectful and curious way.</p>
+    <div class="links"><span>E-mail</span><span>Linkedin</span><span>Instagram</span></div>
+    <div class="lists">
+      <div><h3>Experience</h3>Work &amp; Co, Huge Toronto, R/GA, CUBOCC, ID\TBWA</div>
+      <div><h3>Expertise</h3>Digital Design, Art Direction, Concept Design, Graphic/Identity Design</div>
+      <div><h3>Recognition</h3>Awwwards, The FWA, Site Inspire, Mindsparkle Mag, Abduzeed, Creative Doc, Klikkentheke</div>
+      <div><h3>Clients &amp; Collaborations</h3>Better, Globo.com, Acayaba + Ronseberg, Ally Coffee, Havas Moscow, Isobar, Handmade UX, Twoo®</div>
+    </div>
+  </section>
+</div>
+
+<div id="projectsView" class="view projects">
+  <h1>Projects</h1>
+  <ul>
+    <li>Acayaba + Rosenberg</li>
+    <li>Dada</li>
+    <li>Quadra Collective</li>
+    <li>Igor Anabuki</li>
+    <li>Clearly</li>
+    <li>Archive</li>
+  </ul>
+  <button class="back" type="button" data-goto="home">← Kembali</button>
+</div>
+
+<footer class="infobar">
+  <div class="col col1"><h3>Experience</h3><span class="line">Work &amp; Co, HUGE Toronto, R/GA</span></div>
+  <div class="col col2"><h3>Expertise</h3><span class="line">Art Direction, Visual Design, Concept Design, Brand D…</span></div>
+  <div class="col col3"><h3>Recognition</h3><span class="line">Awwwards, The FWA, Site Inspire</span></div>
+  <div class="col col4"><h3>Clients &amp; Collaborations</h3><span class="line">Better, DVXD, AR Architects, Globo.com</span></div>
+</footer>
+
+<script>
+  // Kartu proyek berganti per langkah scroll (tanpa klaim durasi).
+  var wrap = document.getElementById('cardsWrap');
+  var cards = document.querySelectorAll('.card');
+  function onScroll() {
+    var r = wrap.getBoundingClientRect();
+    var total = wrap.offsetHeight - window.innerHeight;
+    var p = Math.min(1, Math.max(0, -r.top / total));
+    var idx = Math.min(cards.length - 1, Math.floor(p * cards.length));
+    cards.forEach(function (c, i) { c.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // View Projects / Home.
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var toProjects = el.getAttribute('data-goto') === 'projects';
+      document.getElementById('homeView').classList.toggle('active', !toProjects);
+      document.getElementById('projectsView').classList.toggle('active', toProjects);
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

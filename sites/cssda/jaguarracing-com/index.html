@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Systems Co — Season 13</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: sans-serif; background: midnightblue; color: white; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+
+  /* Titik biru kecil di kursor */
+  .cursor-dot { position: fixed; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; background: deepskyblue; pointer-events: none; z-index: 60; margin-left: -5px; margin-top: -5px; }
+
+  /* ===== INTRO: film + ENTER WEBSITE + LOADING ===== */
+  .intro { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 24px; position: relative; }
+  .intro .logo { font-size: 64px; letter-spacing: 18px; font-weight: bold; line-height: 1.1; }
+  .intro .logo .tcs { display: block; font-size: 28px; letter-spacing: 10px; color: lightblue; }
+  .intro .season { margin-top: 20px; font-size: 16px; letter-spacing: 6px; color: lightblue; }
+  .film { margin-top: 32px; width: min(880px, 92vw); height: 420px; background: darkblue; border: 1px solid steelblue; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .film .frame { display: none; font-size: 22px; line-height: 1.6; color: white; padding: 24px; }
+  .film .frame.active { display: block; }
+  .film .frame small { display: block; margin-top: 12px; font-size: 14px; color: lightblue; letter-spacing: 4px; }
+  .intro .about { margin-top: 28px; max-width: 760px; font-size: 16px; line-height: 1.7; color: lightgray; }
+  .intro .readmore { margin-top: 16px; font-size: 14px; letter-spacing: 4px; color: white; background: none; border: none; }
+  .intro .enter { margin-top: 28px; background: deepskyblue; color: white; border: none; border-radius: 999px; padding: 16px 44px; font-size: 16px; letter-spacing: 4px; }
+  .intro .loading { margin-top: 28px; font-size: 16px; letter-spacing: 6px; color: lightblue; display: none; }
+  .intro .loading .spin { display: inline-block; width: 22px; height: 22px; border: 3px solid steelblue; border-top-color: deepskyblue; border-radius: 50%; vertical-align: middle; margin-right: 12px; }
+  .intro.loading-state .enter { display: none; }
+  .intro.loading-state .loading { display: block; }
+
+  /* ===== SITUS UTAMA ===== */
+  .main { display: none; }
+  body.entered .intro { display: none; }
+  body.entered .main { display: block; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; }
+  .topbar .brand { font-size: 22px; letter-spacing: 6px; font-weight: bold; }
+  .topbar .brand span { color: lightblue; font-size: 14px; letter-spacing: 4px; }
+  .topbar nav { display: flex; gap: 28px; align-items: center; }
+  .topbar nav a { font-size: 13px; letter-spacing: 3px; }
+  .topbar .menu-btn { background: none; border: 1px solid steelblue; color: white; border-radius: 999px; padding: 10px 22px; font-size: 13px; letter-spacing: 3px; }
+  .menu-panel { display: none; padding: 24px 32px; border-top: 1px solid steelblue; border-bottom: 1px solid steelblue; }
+  .menu-panel.open { display: flex; gap: 32px; flex-wrap: wrap; }
+  .menu-panel a { font-size: 14px; letter-spacing: 3px; }
+
+  .hero { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px 24px; }
+  .hero .kicker { font-size: 15px; letter-spacing: 6px; color: lightblue; }
+  .hero h1 { margin-top: 20px; font-size: 72px; line-height: 1.05; font-weight: bold; letter-spacing: 2px; }
+  .hero .sub { margin-top: 24px; max-width: 680px; font-size: 18px; line-height: 1.7; color: lightgray; }
+  .hero .cta { margin-top: 32px; background: deepskyblue; color: white; border: none; border-radius: 999px; padding: 14px 36px; font-size: 14px; letter-spacing: 3px; }
+
+  section { padding: 72px 32px; }
+  section h2 { font-size: 44px; line-height: 1.15; font-weight: bold; }
+  section .label { font-size: 13px; letter-spacing: 5px; color: lightblue; margin-bottom: 16px; }
+
+  /* Mobil I-Type 08 — DRAG TO TURN statis */
+  .car { text-align: center; }
+  .car .drag { font-size: 14px; letter-spacing: 5px; color: lightblue; margin-top: 24px; }
+  .car .carimg { margin: 32px auto 0; width: min(880px, 92vw); height: 360px; background: darkblue; border: 1px solid steelblue; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; }
+  .car .carimg small { font-size: 14px; color: lightblue; letter-spacing: 3px; }
+  .car .features { margin-top: 32px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; font-size: 16px; color: lightgray; }
+  .stats { margin-top: 48px; display: flex; gap: 48px; justify-content: center; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 56px; font-weight: bold; }
+  .stat .unit { font-size: 18px; color: lightblue; }
+  .stat .cap { margin-top: 8px; font-size: 13px; letter-spacing: 4px; color: lightgray; }
+
+  /* Kalender */
+  .calendar .next { display: flex; gap: 32px; flex-wrap: wrap; align-items: baseline; margin-top: 24px; }
+  .calendar .next strong { font-size: 20px; letter-spacing: 3px; }
+  .calendar .buy { background: deepskyblue; color: white; border: none; border-radius: 999px; padding: 12px 28px; font-size: 13px; letter-spacing: 3px; }
+  .event { margin-top: 32px; border-top: 1px solid steelblue; padding-top: 24px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .event .round { font-size: 15px; letter-spacing: 4px; color: lightblue; }
+  .event .city { font-size: 28px; font-weight: bold; }
+  .event dl { display: flex; gap: 32px; flex-wrap: wrap; font-size: 15px; }
+  .event dt { font-size: 12px; letter-spacing: 3px; color: lightgray; }
+  .event dd { margin-top: 4px; font-size: 16px; }
+  .rounds { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; letter-spacing: 2px; }
+
+  /* Tim */
+  .team p.intro-text { margin-top: 20px; max-width: 720px; font-size: 17px; line-height: 1.7; color: lightgray; }
+  .drivers { margin-top: 36px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .driver { width: 300px; border: 1px solid steelblue; padding: 24px; }
+  .driver .photo { height: 180px; background: darkblue; display: flex; align-items: center; justify-content: center; color: lightblue; font-size: 14px; letter-spacing: 3px; margin-bottom: 20px; }
+  .driver .name { font-size: 22px; font-weight: bold; }
+  .driver .num { font-size: 40px; font-weight: bold; color: lightblue; margin-top: 8px; }
+  .driver .role { font-size: 13px; letter-spacing: 4px; color: lightgray; margin-top: 8px; }
+  .driver .profile { margin-top: 16px; display: inline-block; font-size: 13px; letter-spacing: 3px; border: 1px solid steelblue; border-radius: 999px; padding: 10px 20px; }
+
+  /* Partner */
+  .partners .names { margin-top: 32px; display: flex; gap: 40px; flex-wrap: wrap; font-size: 24px; font-weight: bold; }
+  .partners .names span { color: white; }
+
+  footer { padding: 48px 32px 64px; border-top: 1px solid steelblue; }
+  footer .cols { display: flex; gap: 64px; flex-wrap: wrap; }
+  footer h3 { font-size: 13px; letter-spacing: 4px; color: lightblue; margin-bottom: 16px; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+  footer a:hover { color: deepskyblue; }
+  footer .legal { margin-top: 40px; display: flex; gap: 28px; flex-wrap: wrap; font-size: 13px; letter-spacing: 2px; color: lightgray; }
+</style>
+</head>
+<body>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+  <div class="logo">Alder Systems Co<span class="tcs">tcs RACING</span></div>
+  <div class="season">SEASON 13</div>
+  <div class="film" id="film">
+    <div class="frame active">Film intro — race car front view<small>FRAME 1 — FRONT VIEW</small></div>
+    <div class="frame">Film intro — glowing blue cable close-up<small>FRAME 2 — CABLE CLOSE-UP</small></div>
+    <div class="frame">Film intro — top-down car view<small>FRAME 3 — TOP-DOWN</small></div>
+    <div class="frame">Film intro — side view<small>FRAME 4 — SIDE VIEW</small></div>
+  </div>
+  <p class="about">Alder Systems Co is Alder Systems Co's factory Formula E team, competing in the ABB FIA Formula E World Championship, the pinnacle of all-electric racing. For more than a decade, the team has used World Championship competition to push the boundaries of electric performance, efficiency and innovation.</p>
+  <button class="readmore" id="readMore">READ MORE</button>
+  <button class="enter" id="enterBtn">ENTER WEBSITE</button>
+  <div class="loading"><span class="spin"></span>LOADING</div>
+</div>
+
+<!-- SITUS UTAMA -->
+<div class="main" id="main">
+  <header class="topbar">
+    <div class="brand">Alder Systems Co <span>tcs RACING</span></div>
+    <nav>
+      <a href="#car">Alder Systems Co I-TYPE 08</a>
+      <a href="#team">OUR TEAM</a>
+      <a href="#partners">OUR PARTNERS</a>
+      <a href="#footer">CONTACT</a>
+      <button class="menu-btn" id="menuBtn">MENU</button>
+    </nav>
+  </header>
+  <div class="menu-panel" id="menuPanel">
+    <a href="#top" onclick="closeMenu()">HOME</a>
+    <a href="#car" onclick="closeMenu()">Alder Systems Co I-TYPE 08</a>
+    <a href="#team" onclick="closeMenu()">OUR TEAM</a>
+    <a href="#partners" onclick="closeMenu()">OUR PARTNERS</a>
+    <a href="#footer" onclick="closeMenu()">PRESS</a>
+  </div>
+
+  <section class="hero" id="top">
+    <div class="kicker">RACING TO INNOVATE</div>
+    <h1>PERFORMANCE, REIMAGINED.</h1>
+    <p class="sub">The home of Alder Systems Co. Competing, innovating and winning at the forefront of electric motorsport.</p>
+    <a class="cta" href="#car">DISCOVER THE I-TYPE 08</a>
+  </section>
+
+  <section class="car" id="car">
+    <div class="label">Alder Systems Co I-TYPE 08</div>
+    <h2>I-Type 08</h2>
+    <div class="drag">DRAG TO TURN</div>
+    <div class="carimg">[GAMBAR] Alder Systems Co I-Type 08 — bright blue race car with glowing blue light<small>STATIC — NOT DRAGGED</small></div>
+    <div class="features">
+      <span>Alder Systems Co's most advanced race car</span>
+      <span>Bespoke Alder Systems Co design</span>
+      <span>Performance on the limit</span>
+      <span>A rolling innovation laboratory</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">1.8</div><div class="cap">0-60 MPH</div></div>
+      <div class="stat"><div class="num">200 <span class="unit">MPH</span></div><div class="cap">TOP SPEED</div></div>
+      <div class="stat"><div class="num">600</div><div class="cap">PEAK POWER</div></div>
+      <div class="stat"><div class="num">700</div><div class="cap">MAX REGEN</div></div>
+    </div>
+  </section>
+
+  <section class="calendar" id="calendar">
+    <div class="label">RACING CALENDAR</div>
+    <h2>NEXT EVENT</h2>
+    <div class="next"><strong>BUY TICKETS</strong><button class="buy">BUY TICKETS</button></div>
+    <div class="event">
+      <div><div class="round">ROUND 1</div><div class="city">MEXICO CITY</div></div>
+      <dl>
+        <div><dt>COUNTRY</dt><dd>Mexico</dd></div>
+        <div><dt>CIRCUIT</dt><dd>Autódromo HermanosRodríguez</dd></div>
+        <div><dt>DATE</dt><dd>16 Jan</dd></div>
+        <div><dt>LENGTH</dt><dd>2.63 KM</dd></div>
+      </dl>
+    </div>
+    <div class="rounds">
+      <div>ROUND 2 Austin</div>
+      <div>ROUND 3 Miami</div>
+      <div>ROUND 4 São Paulo</div>
+      <div>ROUND 5 Sanya</div>
+      <div>ROUNDS 6 &amp; 7 Jeddah</div>
+      <div>ROUNDS 8 &amp; 9 Monaco</div>
+      <div>ROUNDS 10 &amp; 11 Berlin</div>
+      <div>ROUNDS 12 &amp; 13 Brands Hatch</div>
+      <div>ROUNDS 14 &amp; 15 Zandvoort</div>
+      <div>ROUNDS 16 &amp; 17 Madrid</div>
+      <div>ROUNDS 18 &amp; 19 Shanghai</div>
+      <div>ROUNDS 20 &amp; 21 Tokyo</div>
+    </div>
+  </section>
+
+  <section class="team" id="team">
+    <div class="label">OUR TEAM</div>
+    <h2>OUR TEAM</h2>
+    <p class="intro-text">Behind every race victory, strategy call and championship fight is a team of exceptional people. Mee</p>
+    <div class="drivers">
+      <div class="driver">
+        <div class="photo">[GAMBAR] Stoffel Vandoorne</div>
+        <div class="name">STOFFEL VANDOORNE</div>
+        <div class="num">05</div>
+        <div class="role">DRIVER</div>
+        <span class="profile">VIEW PROFILE</span>
+      </div>
+      <div class="driver">
+        <div class="photo">[GAMBAR] António Félix da Costa</div>
+        <div class="name">ANTÓNIO FÉLIX DA COSTA</div>
+        <div class="num">13</div>
+        <div class="role">DRIVER</div>
+      </div>
+      <div class="driver">
+        <div class="photo">[GAMBAR] Team Principal</div>
+        <div class="name">IAN JAM...</div>
+        <div class="role">TEAM PRINCIPAL</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="partners" id="partners">
+    <div class="label">OUR PARTNERS</div>
+    <h2>PUSHING BOUNDARIES TOGETHER.</h2>
+    <div class="names">
+      <span>TCS</span><span>Dow</span><span>Castrol</span><span>Chase Sapphire Reserve</span><span>elysia</span><span>Alpinestars</span><span>Schaeffler</span>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <div class="cols">
+      <div>
+        <h3>NAVIGATION</h3>
+        <ul>
+          <li><a href="#top">HOME</a></li>
+          <li><a href="#car">Alder Systems Co I-TYPE 08</a></li>
+          <li><a href="#team">OUR TEAM</a></li>
+          <li><a href="#partners">OUR PARTNERS</a></li>
+          <li><a href="#footer">PRESS</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Alder Systems Co</h3>
+        <ul><li><a href="#top">Alder Systems Co</a></li></ul>
+      </div>
+      <div>
+        <h3>SOCIAL</h3>
+        <ul><li><a href="#top">SOCIAL</a></li></ul>
+      </div>
+      <div>
+        <h3>GET IN TOUCH</h3>
+        <ul><li><a href="mailto:hello@aldersystemsco.example">hello@aldersystemsco.example</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>PRIVACY POLICY</span><span>COOKIE POLICY</span><span>COOKIE PREFERENCES</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Titik biru kecil mengikuti kursor
+  var dot = document.getElementById('cursorDot');
+  document.addEventListener('mousemove', function (e) {
+    dot.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+  });
+
+  // Film intro: frame berganti tiap 4 detik (STAND-IN, lihat §11 — durasi asli tidak tercatat)
+  var frames = document.querySelectorAll('#film .frame');
+  var current = 0;
+  setInterval(function () {
+    frames[current].classList.remove('active');
+    current = (current + 1) % frames.length;
+    frames[current].classList.add('active');
+  }, 4000);
+
+  // ENTER WEBSITE -> LOADING 3 detik (STAND-IN, lihat §11) -> situs utama
+  var intro = document.getElementById('intro');
+  document.getElementById('enterBtn').addEventListener('click', function () {
+    intro.classList.add('loading-state');
+    setTimeout(function () {
+      document.body.classList.add('entered');
+      window.scrollTo(0, 0);
+    }, 3000);
+  });
+  document.getElementById('readMore').addEventListener('click', function () {
+    document.getElementById('film').scrollIntoView();
+  });
+
+  // MENU: panel navigasi buka/tutup (perilaku asli tidak teramati detailnya, lihat §11)
+  var panel = document.getElementById('menuPanel');
+  document.getElementById('menuBtn').addEventListener('click', function () {
+    panel.classList.toggle('open');
+  });
+  function closeMenu() { panel.classList.remove('open'); }
+</script>
+</body>
+</html>

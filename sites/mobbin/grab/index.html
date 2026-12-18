@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulsePlay West — iOS Homepage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: lightgrey; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; }
+  .phone { width: min(390px, 94vw); aspect-ratio: 390 / 844; background: white; border: 3px solid dimgrey; border-radius: 44px; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
+  .header-zone { background: honeydew; padding-bottom: 14px; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 6px; font-size: 14px; font-weight: 600; color: black; }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .sig-bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .sig-bars span { width: 3px; background: black; border-radius: 1px; }
+  .sig-bars span:nth-child(1) { height: 4px; }
+  .sig-bars span:nth-child(2) { height: 6px; }
+  .sig-bars span:nth-child(3) { height: 8px; }
+  .sig-bars span:nth-child(4) { height: 11px; }
+  .battery { width: 22px; height: 11px; border: 1.5px solid black; border-radius: 2px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 5px; background: black; border-radius: 1px; }
+  .battery-fill { width: 65%; height: 100%; background: black; }
+  .greeting { padding: 10px 20px 0; }
+  .greeting .hi { font-size: 15px; color: black; display: flex; align-items: center; gap: 6px; }
+  .greeting .name { font-size: 24px; font-weight: 700; color: black; margin-top: 4px; }
+  .search { margin: 14px 20px 0; background: white; border: 1px solid lightgrey; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; color: grey; font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; padding: 18px 20px 0; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; background: none; border: none; font-size: 12px; color: black; }
+  .cell .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; font-weight: 700; }
+  .cell .ic.green { background: forestgreen; }
+  .cell .ic.purple { background: darkslateblue; }
+  .cell .ic.orange { background: orangered; }
+  .cell .ic.grey { background: grey; }
+  .divider { height: 1px; background: whitesmoke; margin: 16px 20px 0; }
+  .foryou { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px 0; }
+  .foryou h2 { font-size: 17px; font-weight: 700; color: black; }
+  .foryou .chev { font-size: 16px; color: black; cursor: pointer; background: none; border: none; }
+  .foryou-sub { padding: 6px 20px 0; font-size: 13px; color: grey; }
+  .summary { display: flex; justify-content: space-between; padding: 16px 20px 0; }
+  .summary .item { cursor: pointer; }
+  .summary .lbl { font-size: 12px; color: grey; display: flex; align-items: center; gap: 4px; }
+  .summary .val { font-size: 14px; font-weight: 700; color: black; margin-top: 2px; }
+  .summary .val .g-ic { color: forestgreen; font-size: 12px; }
+  .apply { display: block; margin: 12px 20px 0; background: none; border: none; font-size: 13px; font-weight: 600; color: black; cursor: pointer; text-align: left; padding: 0; }
+  .promo { margin: 14px 20px 0; cursor: pointer; }
+  .promo .img { height: 130px; border-radius: 12px; background: linear-gradient(to bottom, skyblue, steelblue); position: relative; overflow: hidden; }
+  .promo .img .unicorn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 40px; color: white; opacity: 0.9; }
+  .promo .img .uob { position: absolute; top: 10px; right: 10px; background: white; border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: darkblue; }
+  .promo .img .uob .bars { display: flex; gap: 2px; }
+  .promo .img .uob .bars span { width: 3px; height: 12px; background: red; display: inline-block; }
+  .promo .cap { margin-top: 10px; font-size: 15px; font-weight: 700; color: black; line-height: 1.35; }
+  .promo .spon { margin-top: 4px; font-size: 12px; color: grey; }
+  .spacer { flex: 1; }
+  .tabbar { display: flex; border-top: 1px solid whitesmoke; padding: 10px 8px 6px; }
+  .tabbar .tab { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: grey; cursor: pointer; position: relative; }
+  .tabbar .tab.active { color: forestgreen; font-weight: 700; }
+  .tabbar .tab .ic { font-size: 19px; line-height: 1; }
+  .tabbar .tab .dot { position: absolute; top: 0; right: calc(50% - 16px); width: 8px; height: 8px; border-radius: 50%; background: red; }
+  .home-ind { width: 120px; height: 5px; border-radius: 3px; background: black; margin: 4px auto 8px; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="header-zone">
+      <div class="statusbar">
+        <span></span>
+        <span class="status-icons">
+          <span class="sig-bars"><span></span><span></span><span></span><span></span></span>
+          <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4 A10 10 0 0 1 15 4" stroke="black" fill="none" stroke-width="1.5"/><path d="M3.5 7 A6 6 0 0 1 12.5 7" stroke="black" fill="none" stroke-width="1.5"/><circle cx="8" cy="10" r="1.2" fill="black"/></svg>
+          <span class="battery"><span class="battery-fill"></span></span>
+        </span>
+      </div>
+      <div class="greeting">
+        <div class="hi">Good evening <span aria-hidden="true">☾</span></div>
+        <div class="name">Ming Ling</div>
+      </div>
+      <div class="search" data-dead role="search"><span aria-hidden="true">⌕</span> Search for services, food, or places</div>
+    </div>
+    <div class="grid">
+      <button class="cell" type="button" data-dead><span class="ic green" aria-hidden="true">▬</span>Transport</button>
+      <button class="cell" type="button" data-dead><span class="ic purple" aria-hidden="true">▦</span>Hotel</button>
+      <button class="cell" type="button" data-dead><span class="ic orange" aria-hidden="true">▤</span>Express</button>
+      <button class="cell" type="button" data-dead><span class="ic green" aria-hidden="true">▣</span>Mart</button>
+      <button class="cell" type="button" data-dead><span class="ic orange" aria-hidden="true">◯</span>Food</button>
+      <button class="cell" type="button" data-dead><span class="ic green" aria-hidden="true">♨</span>Restaurants</button>
+      <button class="cell" type="button" data-dead><span class="ic grey" aria-hidden="true">⋯</span>More</button>
+      <button class="cell" type="button" data-dead><span class="ic grey" aria-hidden="true">·</span></button>
+    </div>
+    <div class="divider" aria-hidden="true"></div>
+    <div class="foryou">
+      <h2>For you</h2>
+      <button class="chev" type="button" data-dead aria-label="See more">&gt;</button>
+    </div>
+    <p class="foryou-sub">Check out what&rsquo;s happening for you</p>
+    <div class="summary">
+      <div class="item" data-dead><div class="lbl">Balance <span class="g-ic" aria-hidden="true">▤</span></div><div class="val">S$ 0.00</div></div>
+      <div class="item" data-dead><div class="lbl">Ride to <span class="g-ic" aria-hidden="true">▬</span></div><div class="val">Home</div></div>
+      <div class="item" data-dead><div class="lbl"><span class="g-ic" aria-hidden="true">▬</span> Use Points</div><div class="val">4,291</div></div>
+    </div>
+    <button class="apply" type="button" data-dead>Apply now →</button>
+    <div class="promo" data-dead role="button" aria-label="UOB promotion">
+      <div class="img" aria-hidden="true">
+        <span class="unicorn">◐</span>
+        <span class="uob"><span class="bars"><span></span><span></span><span></span></span>UOB</span>
+      </div>
+      <div class="cap">Enjoy over 44,000 miles when you sign up</div>
+      <div class="spon">Sponsored by UOB PRVI Miles Card</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="tabbar">
+      <button class="tab active" type="button" data-dead><span class="ic" aria-hidden="true">✦</span>Home</button>
+      <button class="tab" type="button" data-dead><span class="ic" aria-hidden="true">☰</span>Activity</button>
+      <button class="tab" type="button" data-dead><span class="ic" aria-hidden="true">$</span><span class="dot" aria-hidden="true"></span>Finance</button>
+      <button class="tab" type="button" data-dead><span class="ic" aria-hidden="true">○</span>Messages</button>
+      <button class="tab" type="button" data-dead><span class="ic" aria-hidden="true">◉</span>Account</button>
+    </div>
+    <div class="home-ind" aria-hidden="true"></div>
+  </div>
+<script>
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

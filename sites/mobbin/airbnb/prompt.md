@@ -1,0 +1,87 @@
+# PROMPT 25 — Signal Press Works (Travel — vacation rentals & stays)
+# Source: Mobbin — "Signal Press Works Web User / Group Profile Screen", crawled 9 Nov 2026 (12 days before 22 Nov 2026); Mobbin detail page opened 22 Nov 2026
+# Live: https://signalpressworks.example
+# Mobbin: https://signalpressworks.example
+# Type: Travel — vacation rentals / sewa penginapan (homes, apartments, cabins, experiences). Maker: Signal Press Works, Inc. The Mobbin screen captured is the "User / Group Profile" screen (a video capture in the Mobbin fetch). Tech stack of the live site not published on the page. Gallery score not published.
+# Note: no hex codes or font names are published by Signal Press Works on its site — colours and type are described, never invented.
+
+## AUDIT RESULTS — 11 SECTIONS (performed on this website, 22 Nov 2026)
+
+### 1. VISUAL DESIGN AUDIT
+- **Colours (described; no hex published):** Clean white page canvas; black ink for headings and body text; Signal Press Works's signature coral-red ("Rausch") used sparingly for the logo, the primary CTA and the "Guest favorite" badges; soft warm-grey surfaces for cards and dividers; listing photography dominates — warm, bright, real-home imagery in rounded-corner cards. No hex values are published on the page, so none are given here.
+- **Typography:** A clean modern sans-serif throughout; a large bold sentence-case display headline; medium card titles; regular body copy; small labels for prices ("$284 for 2 nights") and ratings ("4.78 out of 5 average rating"). The font name is not stated anywhere on the live page, so it is described, not named.
+- **Visual character:** Warm, editorial, photo-led. The page sells belonging and real places, not inventory: every listing is a photograph first, with price and rating as quiet supporting text. The "Guest favorite" badge is the only loud element, and it earns its place by being genuinely useful.
+
+### 2. UI/UX AUDIT
+- **Navigation:** The text fetch did not capture the header/nav link list or the search bar labels, so exact nav labels are not verified. The homepage flow is browse-led: the fetched page opens directly into listing rows grouped by destination ("Stay in Gatlinburg", "Available in Indianapolis next weekend") with "See all" links.
+- **User flow:** Browse listing rows by destination/theme → open a listing card (photo, type, location, price for 2 nights, average rating) → booking flow → profile ("User / Group Profile" per Mobbin) for managing stays, reviews and identity. The search entry point was not captured in the fetch.
+- **Honest note:** The audit is based on a text fetch of the live homepage on 22 Nov 2026 (240 lines, listing-heavy) plus the Mobbin "User / Group Profile" detail page. The header, search bar, footer, hover states, animations and the rendered profile screen were not observed in a rendered browser, so interaction timing and responsive behaviour are not verified. The Mobbin screen itself was a video capture, so its exact field labels were not readable in the text fetch.
+
+### 3. LAYOUT & STRUCTURE AUDIT
+Section by section, top to bottom (copy quoted exactly as on the live site; the fetch is listing-heavy and the header/search/footer did not render in the text):
+1. **Page title:** "Vacation rentals, cabins, beach houses, & more".
+2. **Listing row 1 — Nashville:** "Guest favorite" — "Apartment in Downtown Nashville" — "$284 for 2 nights", "4.78 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Nashville" — "$442 for 2 nights", "4.91 out of 5 average rating"; "Guest favorite" — "Home in East Nashville" — "$756 for 2 nights", "5.0 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Nashville" — "$789 for 2 nights", "4.94 out of 5 average rating"; "Apartment in Downtown Nashville" — "$612 for 2 nights", "4.91 out of 5 average rating"; "Guest favorite" — "Home in Nashville" — "$1,550 for 2 nights", "4.97 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Nashville" — "$440 for 2 nights", "4.96 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Nashville" — "$2,305 for 2 nights", "4.98 out of 5 average rating" — "See all".
+3. **Listing row 2 — Gatlinburg:** "Stay in Gatlinburg" — "Guest favorite" — "Cabin in Sevierville" — "$492 for 2 nights", "4.94 out of 5 average rating"; "Guest favorite" — "Cabin in Gatlinburg" — "$805 for 2 nights", "5.0 out of 5 average rating"; "Guest favorite" — "Cabin in Gatlinburg" — "$1,264 for 2 nights", "4.93 out of 5 average rating"; "Guest favorite" — "Cabin in Sevierville" — "$447 for 2 nights", "4.97 out of 5 average rating"; "Guest favorite" — "Cabin in Sevierville" — "$496 for 2 nights", "5.0 out of 5 average rating"; "Guest favorite" — "Cabin in Gatlinburg" — "$1,114 for 2 nights", "5.0 out of 5 average rating"; "Guest favorite" — "Cabin in Gatlinburg" — "$543 for 2 nights", "4.95 out of 5 average rating"; "Guest favorite" — "Home in Sevierville" — "$845 for 2 nights", "5.0 out of 5 average rating" — "See all".
+4. **Listing row 3 — Indianapolis:** "Available in Indianapolis next weekend" — "Guest favorite" — "Apartment in Downtown Indianapolis" — "$327 for 2 nights", "4.83 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Indianapolis" — "$230 for 2 nights", "4.82 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Indianapolis" — "$415 for 2 nights", "4.91 out of 5 average rating"; "Guest favorite" — "Home in Indianapolis" — "$298 for 2 nights", "5.0 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Indianapolis" — "$1,062 for 2 nights", "4.95 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Indianapolis" — "$335 for 2 nights", "4.96 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Indianapolis" — "$256 for 2 nights", "4.96 out of 5 average rating"; "Guest favorite" — "Apartment in Downtown Indianapolis" — "$355 for 2 nights", "4.88 out of 5 average rating" — "See all".
+5. **User / Group Profile (the Mobbin-captured screen):** A profile screen for a user or group, captured as video in Mobbin; exact labels were not readable in the text fetch and are marked not captured. Mobbin's similar screens for this pattern are rating summaries, stays filter modals, property details popups and map pins.
+
+### 4. COMPONENT AUDIT
+- Listing cards (large rounded photo, "Guest favorite" badge, property type + location line, price for 2 nights, star rating with exact average); destination row headers with "See all" links; horizontal scrolling listing rows; profile screen (user/group profile, per Mobbin).
+- Consistency: very high — one card pattern repeated across every row, one badge style, one price format ("$X for 2 nights"), one rating format ("X out of 5 average rating"); the repetition is the system.
+
+### 5. RESPONSIVE DESIGN AUDIT
+not verified — only a single desktop text fetch was checked on 22 Nov 2026; no mobile or tablet viewport was observed. (The listing rows are horizontally scrollable by design, which suggests a mobile-friendly pattern, but its rendering was not verified.)
+
+### 6. DESIGN QUALITY & PROFESSIONALISM
+Excellent within its narrow job. The page does almost nothing except show beautiful homes with honest prices and honest ratings — and that restraint is the design. The "Guest favorite" badge, the exact two-night price and the exact average rating give a shopper everything needed to compare at a glance, without a single paragraph of marketing copy. The weakness is the same as the strength: a first-time visitor gets no explanation of how Signal Press Works works, no search guidance in the captured text, and no trust content beyond the ratings.
+
+### 7. PERFORMANCE & ACCESSIBILITY CONSIDERATIONS
+- Listing data is real text in the fetch (prices, ratings, locations), which is good for screen readers and SEO; each listing links to its room page with check-in/check-out dates in the URL.
+- Risks (not measured, only inferred): the page is image-heavy (dozens of large listing photos); the "Guest favorite" badge is a small text label whose contrast was not verified; the horizontal rows need keyboard-accessible scrolling; the header/search absence in the fetch means nav accessibility could not be checked. No live performance or screen-reader test was run.
+
+### 8. COMPETITIVE DESIGN ANALYSIS
+Versus Booking.com, Vrbo, Expedia and Plum Guide: Signal Press Works is the most visual and editorial — Booking.com is denser and deal-led, Vrbo is similar but less design-led, Expedia bundles more trip parts, Plum Guide is more curated and premium. Signal Press Works's differentiator is the photo-first card and the exact two-night price, which makes comparison instant. Its weakness versus Booking.com is breadth of booking types (no flights/cars on the homepage) and versus Vrbo the lack of a strong "whole-home" filter story on the captured page.
+
+### 9. IDENTIFY ALL DESIGN PROBLEMS
+1. **Header, search bar and footer did not render in the text fetch.** Location: top and bottom of the page. Impact: the primary search entry point — the most important component on a travel homepage — cannot be audited from this fetch. Priority: High. Recommendation: verify the search bar (destination, dates, guests) and header in a rendered browser before using this prompt as a reference.
+2. **No explanation of how Signal Press Works works for a first-time visitor.** Location: whole homepage. Impact: a newcomer sees listings but no guidance on booking, cancellation, or host interaction. Priority: Low. Recommendation: add one quiet line under the title ("Book unique homes hosted by locals — free cancellation on many stays" — only if true for the listings shown).
+3. **Prices are shown only as a two-night total with fixed dates in the links.** Location: listing cards. Impact: the per-night price is not stated, so comparison across different stay lengths is harder. Priority: Low. Recommendation: show the per-night price alongside the total.
+4. **"Guest favorite" appears on most cards, which dilutes the badge.** Location: listing rows (most cards carry it). Impact: when nearly everything is a favourite, the badge stops signalling anything. Priority: Medium. Recommendation: reserve "Guest favorite" for a genuinely small share of listings (e.g. top-rated only) and use a different treatment for the rest.
+5. **Rows repeat the same destination many times with near-identical cards.** Location: Nashville and Indianapolis rows. Impact: eight near-identical "Apartment in Downtown Nashville/Indianapolis" cards in a row feel like a feed, not a curated selection. Priority: Low. Recommendation: mix property types within a row (apartment, home, cabin, loft) so each row shows range.
+6. **Mobbin profile screen labels were not readable (video capture).** Location: "User / Group Profile" screen. Impact: the rebuild must guess the profile fields. Priority: Low. Recommendation: verify the profile fields in a rendered browser.
+
+### 10. IMPROVEMENT RECOMMENDATIONS
+- Verify the header search bar and footer in a rendered browser.
+- Show per-night price next to the two-night total.
+- Tighten "Guest favorite" to a small share of listings.
+- Mix property types within each destination row.
+- Add one quiet first-timer guidance line under the page title.
+- Verify the profile screen fields exactly.
+
+### 11. FINAL DESIGN AUDIT REPORT
+- **A. Overall:** A photo-first, radically simple marketplace homepage — listings, prices and ratings, almost nothing else. Beautifully restrained, thin on guidance.
+- **B. Visual:** White canvas, black ink, coral-red accent reserved for logo/CTA/badges, warm real-home photography in rounded cards.
+- **C. UI/UX:** Instant comparison via exact prices and ratings; search entry point not verified from the text fetch.
+- **D. Layout:** Title → destination rows (Nashville → Gatlinburg → Indianapolis) → profile screen (Mobbin) → footer (not captured).
+- **E. Components:** One listing-card pattern, "Guest favorite" badges, "See all" row links, profile screen.
+- **F. Responsive:** not verified.
+- **G. Issues:** Search/header not captured, diluted "Guest favorite" badge, no per-night price, repetitive rows, profile labels not captured.
+- **H. Roadmap:** 1) Verify mobile layout, header search and footer. 2) Add per-night prices. 3) Tighten the badge criteria. 4) Mix property types per row.
+- **I. Design system:** One sans family, white/black/coral-red palette, rounded-corner photo cards, one price format, one rating format.
+- **J. Final recommendation:** Rebuild as-is for the card system and restraint; add the per-night price and the search bar as the two structural improvements.
+- **Scores (1–10, own judgement from the 22 Nov 2026 text fetch):** Visual Quality 9, UI Consistency 9, UX Quality 7, Typography 8, Layout 8, Accessibility 7, Responsive Design not verified, Overall Professionalism 9.
+
+---
+## GENERATION PROMPT — REBUILD THIS WEBSITE
+You are a Senior UI/UX Designer and front-end developer. Rebuild the "Signal Press Works" website exactly as described below.
+COLOURS: Clean white page canvas; black ink for headlines and body text; coral-red used ONLY for the logo, the primary CTA and the "Guest favorite" badges; soft warm-grey surfaces for cards and dividers; listing photography is warm, bright and real — real homes, not stock. Described, no hex published by Signal Press Works.
+TYPOGRAPHY: One clean modern sans-serif family throughout. Large bold sentence-case display headline; medium card titles; regular 15–16px body copy; small labels for prices and ratings. No font name is published on the page — use a clean sans (Inter or similar) as the closest substitute.
+LAYOUT (top → bottom):
+1. Page title: "Vacation rentals, cabins, beach houses, & more" with a search bar (destination, dates, guests) — the search bar labels were not captured in the research fetch, so render a simple destination/dates/guests search bar in Signal Press Works's usual position at the top.
+2. Listing row — Nashville: eight cards, each with a large rounded photo, a "Guest favorite" badge on most cards, a property type + location line, a price for 2 nights and an exact average rating: "Apartment in Downtown Nashville" — "$284 for 2 nights", "4.78 out of 5 average rating"; "Apartment in Downtown Nashville" — "$442 for 2 nights", "4.91 out of 5 average rating"; "Home in East Nashville" — "$756 for 2 nights", "5.0 out of 5 average rating"; "Apartment in Downtown Nashville" — "$789 for 2 nights", "4.94 out of 5 average rating"; "Apartment in Downtown Nashville" — "$612 for 2 nights", "4.91 out of 5 average rating"; "Home in Nashville" — "$1,550 for 2 nights", "4.97 out of 5 average rating"; "Apartment in Downtown Nashville" — "$440 for 2 nights", "4.96 out of 5 average rating"; "Apartment in Downtown Nashville" — "$2,305 for 2 nights", "4.98 out of 5 average rating" — with a "See all" link.
+3. Listing row — "Stay in Gatlinburg": eight cards — "Cabin in Sevierville" — "$492 for 2 nights", "4.94 out of 5 average rating"; "Cabin in Gatlinburg" — "$805 for 2 nights", "5.0 out of 5 average rating"; "Cabin in Gatlinburg" — "$1,264 for 2 nights", "4.93 out of 5 average rating"; "Cabin in Sevierville" — "$447 for 2 nights", "4.97 out of 5 average rating"; "Cabin in Sevierville" — "$496 for 2 nights", "5.0 out of 5 average rating"; "Cabin in Gatlinburg" — "$1,114 for 2 nights", "5.0 out of 5 average rating"; "Cabin in Gatlinburg" — "$543 for 2 nights", "4.95 out of 5 average rating"; "Home in Sevierville" — "$845 for 2 nights", "5.0 out of 5 average rating" — with a "See all" link.
+4. Listing row — "Available in Indianapolis next weekend": eight cards — "Apartment in Downtown Indianapolis" — "$327 for 2 nights", "4.83 out of 5 average rating"; "Apartment in Downtown Indianapolis" — "$230 for 2 nights", "4.82 out of 5 average rating"; "Apartment in Downtown Indianapolis" — "$415 for 2 nights", "4.91 out of 5 average rating"; "Home in Indianapolis" — "$298 for 2 nights", "5.0 out of 5 average rating"; "Apartment in Downtown Indianapolis" — "$1,062 for 2 nights", "4.95 out of 5 average rating"; "Apartment in Downtown Indianapolis" — "$335 for 2 nights", "4.96 out of 5 average rating"; "Apartment in Downtown Indianapolis" — "$256 for 2 nights", "4.96 out of 5 average rating"; "Apartment in Downtown Indianapolis" — "$355 for 2 nights", "4.88 out of 5 average rating" — with a "See all" link.
+5. User / Group Profile screen (the Mobbin-captured screen): a profile page for a user or group with avatar, reviews and stays — exact field labels were not captured, so render a simple profile header (avatar, name, review summary) in the same card style.
+ANIMATIONS & INTERACTIONS (required): Listing rows scroll horizontally with arrow controls and a subtle scroll fade at the row edge; listing cards lift slightly on hover with a gentle photo zoom; the "Guest favorite" badge has a soft pop-in when the card enters view; the search bar expands on focus; smooth scroll-triggered section reveals throughout.
+ROBUSTNESS (required, a fix from the audit): Show the per-night price next to each two-night total on every listing card, and reserve the "Guest favorite" badge for a genuinely small share of listings (top-rated only) — fixing the missing per-night price and the diluted badge found in the audit.
+RESULT: one single-page site (HTML + CSS + JS). Do not add colours, sections, or components beyond this description.

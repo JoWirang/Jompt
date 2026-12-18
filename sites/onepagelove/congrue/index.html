@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MetricFlow East</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; color: white; background: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  .mono { font-family: monospace; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  section { padding: 72px 0; }
+  h2 { font-size: 52px; line-height: 1.05; margin-bottom: 18px; }
+  p.lead { font-size: 19px; line-height: 1.65; max-width: 720px; color: lightgrey; }
+  .label { font-family: monospace; font-size: 13px; letter-spacing: 2px; color: palegreen; margin-bottom: 16px; }
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; position: sticky; top: 0; z-index: 100; background: black; border-bottom: 1px solid dimgrey; }
+  header .word { font-size: 24px; font-weight: bold; }
+  header nav { display: flex; gap: 26px; font-size: 15px; }
+  .btn-demo { background: palegreen; color: black; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; }
+  /* Hero */
+  .hero { display: flex; gap: 40px; align-items: center; padding: 80px 28px; max-width: 1100px; margin: 0 auto; }
+  .hero h1 { font-size: 64px; line-height: 1.02; }
+  .hero .body { margin-top: 22px; font-size: 18px; line-height: 1.6; color: lightgrey; max-width: 480px; }
+  .hero .btn-demo { margin-top: 26px; display: inline-block; }
+  /* Room illustration */
+  .room { flex: none; width: 420px; height: 300px; background: lightgrey; border-radius: 12px; position: relative; overflow: hidden; }
+  .room .wall { position: absolute; inset: 0; background: lightgrey; }
+  .room .unit { position: absolute; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 12px; color: white; }
+  .room .u1 { left: 24px; top: 30px; width: 110px; height: 80px; background: seagreen; }
+  .room .u2 { left: 150px; top: 30px; width: 90px; height: 80px; background: orangered; }
+  .room .u3 { left: 256px; top: 30px; width: 130px; height: 80px; background: goldenrod; }
+  .room .u4 { left: 24px; top: 130px; width: 160px; height: 90px; background: dimgrey; }
+  .room .u5 { left: 200px; top: 130px; width: 186px; height: 90px; background: seagreen; }
+  .room .glow { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: yellow; }
+  .room .ext { position: absolute; right: 16px; bottom: 12px; font-family: monospace; font-size: 11px; color: black; }
+  .room .price-tag { position: absolute; left: 24px; top: 8px; font-family: monospace; font-size: 13px; color: black; display: none; }
+  .room.mono { filter: grayscale(1); }
+  .room.mono .price-tag { display: block; }
+  .room.mono .unit { opacity: 0.45; }
+  .room.mono .u1 { opacity: 1; }
+  /* Schedule */
+  .tabs { display: flex; gap: 10px; margin: 26px 0 18px; }
+  .tabs button { background: transparent; color: white; border: 1px solid grey; border-radius: 999px; padding: 8px 18px; font-size: 14px; }
+  .tabs button.active { background: white; color: black; border-color: white; }
+  .switch { display: inline-flex; border: 1px solid grey; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+  .switch button { background: transparent; color: white; border: none; padding: 10px 22px; font-size: 14px; font-family: monospace; letter-spacing: 1px; }
+  .switch button.active { background: palegreen; color: black; }
+  table.sched { width: 100%; border-collapse: collapse; font-family: monospace; font-size: 14px; }
+  table.sched th, table.sched td { text-align: left; padding: 12px 8px; border-bottom: 1px solid dimgrey; }
+  table.sched td.amt { text-align: right; }
+  .totals { margin-top: 22px; font-family: monospace; font-size: 15px; line-height: 2; }
+  .totals .big { font-size: 30px; }
+  /* Accordion */
+  .acc { border-top: 1px solid dimgrey; }
+  .acc h3 { font-size: 24px; padding: 22px 0; cursor: pointer; }
+  .acc .body { display: none; padding: 0 0 22px; color: lightgrey; line-height: 1.7; }
+  .acc.open .body { display: block; }
+  .acc .body ul { margin-left: 20px; }
+  .aud-switch { display: inline-flex; border: 1px solid grey; border-radius: 999px; overflow: hidden; margin-bottom: 26px; }
+  .aud-switch button { background: transparent; color: white; border: none; padding: 10px 22px; font-size: 14px; }
+  .aud-switch button.active { background: white; color: black; }
+  /* Features */
+  .feat { border-top: 1px solid dimgrey; padding: 26px 0; }
+  .feat h3 { font-size: 24px; margin-bottom: 8px; }
+  .feat p { font-size: 15px; line-height: 1.6; color: lightgrey; }
+  /* Resources */
+  .art { border-top: 1px solid dimgrey; padding: 26px 0; }
+  .art .date { font-family: monospace; font-size: 13px; color: palegreen; }
+  .art h3 { font-size: 24px; margin: 10px 0; }
+  .art p { font-size: 15px; line-height: 1.6; color: lightgrey; }
+  .art .more { display: inline-block; margin-top: 12px; font-size: 14px; letter-spacing: 1px; }
+  /* About */
+  .about { background: ivory; color: black; }
+  .about .label { color: dimgrey; }
+  .about p.lead { color: dimgrey; }
+  .btn-roles { background: orangered; color: white; border: none; border-radius: 999px; padding: 11px 24px; font-size: 15px; margin-top: 20px; display: inline-block; }
+  .prin { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .prin h3 { font-size: 22px; margin-bottom: 8px; }
+  .prin p { font-size: 15px; line-height: 1.6; color: dimgrey; }
+  /* Closing + footer */
+  .closing { text-align: center; padding: 90px 28px; }
+  .closing h2 { font-size: 56px; }
+  .closing .btn-demo { margin-top: 26px; display: inline-block; }
+  footer.site { padding: 30px 28px 60px; text-align: center; font-size: 14px; color: lightgrey; border-top: 1px solid dimgrey; }
+</style>
+</head>
+<body>
+<header>
+  <span class="word">MetricFlow East</span>
+  <nav>
+    <a data-dead>Rep agencies</a>
+    <a data-dead>Manufacturers</a>
+    <a data-dead>Blog</a>
+    <a data-scroll="about">About</a>
+    <a data-dead>Careers</a>
+  </nav>
+  <button class="btn-demo" data-dead>Book a demo</button>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Sell the system, not<br>the SKU.</h1>
+    <p class="body">MetricFlow East reads every project an MEP rep receives, quotes and prices every product, and enters the ord…</p>
+    <button class="btn-demo" data-dead>Book a demo</button>
+  </div>
+  <div class="room" id="room" aria-label="[illustration: isometric cutaway of a plant / server room — pale grey walls and equipment, green, orange and yellow equipment, small glowing lights, fire extinguisher by the door]">
+    <div class="wall"></div>
+    <div class="unit u1">CRAC</div>
+    <div class="unit u2">UPS</div>
+    <div class="unit u3">SWITCHGEAR</div>
+    <div class="unit u4">PIPING</div>
+    <div class="unit u5">PDU</div>
+    <span class="glow" style="left:60px;top:60px"></span>
+    <span class="glow" style="left:190px;top:70px"></span>
+    <span class="glow" style="left:300px;top:60px"></span>
+    <span class="price-tag">$84,000</span>
+    <span class="ext">[fire extinguisher by the door]</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="label">ONE JOB</p>
+  <h2>Every product you can quote, found.</h2>
+  <p class="lead">Your team quoted one line. MetricFlow East finds the rest of the system.</p>
+  <div class="tabs">
+    <button class="active" data-dead>All</button>
+    <button data-dead>Mechanical</button>
+    <button data-dead>Electrical</button>
+    <button data-dead>Plumbing</button>
+    <button data-dead>Lighting</button>
+  </div>
+  <p class="label">SCHEDULE</p>
+  <div class="switch">
+    <button id="btn-hand">BY HAND</button>
+    <button id="btn-congrue" class="active">WITH MetricFlow East</button>
+  </div>
+  <table class="sched">
+    <tr><th>CODE</th><th>ITEM</th><th class="amt">AMOUNT</th></tr>
+    <tr><td>AC-1</td><td>CRAC units (2)</td><td class="amt">$84,000</td></tr>
+    <tr><td>PP-1</td><td>CHW piping &amp; valves</td><td class="amt" data-hand="—" data-congrue="+$22,000">+$22,000</td></tr>
+    <tr><td>P-1</td><td>Pump skid &amp; motor</td><td class="amt" data-hand="—" data-congrue="+$12,400">+$12,400</td></tr>
+    <tr><td>CT-1</td><td>Cable tray &amp; cabling</td><td class="amt" data-hand="—" data-congrue="+$7,800">+$7,800</td></tr>
+    <tr><td>SG-1</td><td>Switchgear &amp; panels</td><td class="amt" data-hand="—" data-congrue="+$31,000">+$31,000</td></tr>
+    <tr><td>UPS-1</td><td>UPS cabinet</td><td class="amt" data-hand="—" data-congrue="+$48,000">+$48,000</td></tr>
+    <tr><td>PDU-1</td><td>PDUs (2)</td><td class="amt" data-hand="—" data-congrue="+$9,600">+$9,600</td></tr>
+    <tr><td>L-1</td><td>Linear light fixtures</td><td class="amt" data-hand="—" data-congrue="+$3,900">+$3,900</td></tr>
+    <tr><td>RF-1</td><td>Airflow floor tiles</td><td class="amt" data-hand="—" data-congrue="+$5,400">+$5,400</td></tr>
+  </table>
+  <div class="totals">
+    <div>QUOTE TOTAL</div>
+    <div class="big" id="total">$84,000</div>
+    <div id="items">9 line items</div>
+    <div id="claim">2.7x SKU-only quote</div>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="label">WHO IT'S FOR</p>
+  <h2>For the people who sell.</h2>
+  <div class="aud-switch">
+    <button class="active" data-dead>Rep agencies</button>
+    <button data-dead>Manufacturers</button>
+  </div>
+  <div class="acc" data-acc>
+    <h3>MetricFlow East finds every line on every project</h3>
+    <div class="body"><ul><li>Pre-bid spec opportunities</li><li>Commercial bid packages</li><li>BOM/Takeoff or product list</li></ul></div>
+  </div>
+  <div class="acc" data-acc>
+    <h3>Quote complex systems or high volume SKUs</h3>
+    <div class="body"><ul><li>Cross, configure and validate specifications</li><li>Add-ons, accessories</li><li>Easy to audit</li></ul></div>
+  </div>
+  <div class="acc" data-acc>
+    <h3>Work at the speed of your inbox</h3>
+    <div class="body"><ul><li>Automatically process inbound emails</li><li>Reads links, docs, response threads</li><li>Generate response for approval</li></ul></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="label">FEATURES</p>
+  <h2>Every line, on every job.</h2>
+  <div class="feat"><h3>Product model</h3><p>Custom models for complex product types (e.g. configured, kitted, cross-references) go beyond basic…</p></div>
+  <div class="feat"><h3>System model</h3><p>MetricFlow East understands how products work together in systems — find missing or conflicted spec, tribal…</p></div>
+  <div class="feat"><h3>Auditing</h3><p>Built to be rapidly verified. Finds a source for every spec, requirement, decision and compares for…</p></div>
+  <div class="feat"><h3>Document analysis</h3><p>MetricFlow East OCR finds the details buried across spec, figures, email threads and technical documentation…</p></div>
+  <div class="feat"><h3>Orchestration</h3><p>Runs 24/7 on your existing workflow — email, submittals, project management. For how sales engineeri…</p></div>
+</section>
+
+<section class="wrap">
+  <p class="label">RESOURCES</p>
+  <h2>Our insights and methodologies.</h2>
+  <p><a class="more" data-dead>View all articles ↗</a></p>
+  <div class="art">
+    <div class="date">June 23, 2025</div>
+    <h3>The systems behind common AI use cases</h3>
+    <p>Demystifying AI use cases in manufacturing and distribution - how they work, where they break, and h…</p>
+    <a class="more" data-dead>READ MORE</a>
+  </div>
+  <div class="art">
+    <div class="date">June 16, 2025</div>
+    <h3>Moving beyond automation to innovation</h3>
+    <p>The current wave of AI adoption in manufacturing / distribution and what comes next</p>
+    <a class="more" data-dead>READ MORE</a>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <p class="label">ABOUT US</p>
+    <h2>Why we build it this way.</h2>
+    <button class="btn-roles" data-dead>View open roles ↗</button>
+    <p class="lead" style="margin-top:24px">We build quoting software for the people who sell mechanical and electrical systems and the people who make them. Some of us did this work by hand first.</p>
+    <div class="prin">
+      <div><h3>Bids go unopened</h3><p>We started with the losses nobody can see. Not the bid that came second — the package nobody opened.</p></div>
+      <div><h3>Selling stays yours</h3><p>What to sell, to whom, and when to walk away belongs to the person whose name is on it. We do not automate that.</p></div>
+      <div><h3>Nobody retrains</h3><p>What an owner requires does not survive a form. We read it out of the work your team already finished, and leave it where you can correct it.</p></div>
+      <div><h3>Every claim shows its source</h3><p>We would rather be checked than believed. Every line carries the sentence and the sheet behind it, and every number its dates.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <h2>Bid on the jobs you used to pass on.</h2>
+  <button class="btn-demo" data-dead>Book a demo</button>
+</section>
+
+<footer class="site">© 2026 MetricFlow East. All rights reserved.</footer>
+
+<script>
+  function fmt(n) { return '$' + n.toLocaleString('en-US'); }
+  var totalEl = document.getElementById('total');
+  var itemsEl = document.getElementById('items');
+  var claimEl = document.getElementById('claim');
+  var room = document.getElementById('room');
+  var btnHand = document.getElementById('btn-hand');
+  var btnCongrue = document.getElementById('btn-congrue');
+  var current = 84000;
+  var raf = null;
+  function countTo(target, done) {
+    if (raf) cancelAnimationFrame(raf);
+    var start = current, t0 = null, dur = 1200;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      current = Math.round(start + (target - start) * p);
+      totalEl.textContent = fmt(current);
+      if (p < 1) { raf = requestAnimationFrame(step); }
+      else if (done) done();
+    }
+    raf = requestAnimationFrame(step);
+  }
+  function setMode(mode) {
+    var rows = document.querySelectorAll('td[data-hand]');
+    if (mode === 'hand') {
+      btnHand.classList.add('active'); btnCongrue.classList.remove('active');
+      room.classList.add('mono');
+      rows.forEach(function (td) { td.textContent = td.getAttribute('data-hand'); });
+      itemsEl.textContent = '1 line item';
+      claimEl.textContent = 'Quoted by hand';
+      countTo(84000);
+    } else {
+      btnCongrue.classList.add('active'); btnHand.classList.remove('active');
+      room.classList.remove('mono');
+      rows.forEach(function (td) { td.textContent = td.getAttribute('data-congrue'); });
+      itemsEl.textContent = '9 line items';
+      claimEl.textContent = '2.7x SKU-only quote';
+      countTo(224100);
+    }
+  }
+  btnHand.addEventListener('click', function () { setMode('hand'); });
+  btnCongrue.addEventListener('click', function () { setMode('congrue'); });
+  // Fresh load: WITH MetricFlow East already pressed, total first reads $84,000 then counts up to $224,100.
+  countTo(224100);
+  document.querySelectorAll('[data-acc] h3').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var parent = h.parentElement;
+      var wasOpen = parent.classList.contains('open');
+      document.querySelectorAll('[data-acc]').forEach(function (a) { a.classList.remove('open'); });
+      if (!wasOpen) parent.classList.add('open');
+    });
+  });
+  document.querySelectorAll('[data-scroll]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var t = document.getElementById(el.getAttribute('data-scroll'));
+      if (t) t.scrollIntoView();
+    });
+  });
+</script>
+</body>
+</html>

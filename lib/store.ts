@@ -1,0 +1,304 @@
+import type {
+  CardThumb,
+  PromptCardListResult,
+  PromptCardRecord,
+  PromptQuery,
+  PromptRecord,
+  PromptStore,
+} from "./prompts";
+import { toCardThumb } from "./prompts";
+import { createHash } from "crypto";
+import { existsSync, readFileSync, promises as fs } from "fs";
+import path from "path";
+import { onCloudflare, readDataFile } from "./files";
+
+// JSON-shard store (seed stage). One shard per gallery, max 100 records/shard.
+// Server-side only — client pages fetch /api/prompts and never load all records.
+//
+// Listing and paging use a small card index (data/prompts/cards.generated.json,
+// built by scripts/build-card-index.mjs before every production build), so a
+// cold server does not parse ~50 MB of prompt text just to show 24 cards.
+// One record is read from its own shard. Only free-text search, which looks
+// inside the prompt text, loads every shard. In `next dev`, or if the index
+// is missing, the index is derived from the shards so edits show up at once.
+const DATA_REL = "data/prompts";
+
+async function readJson<T>(rel: string): Promise<T> {
+  const raw = await readDataFile(rel);
+  if (raw === null) throw new Error(`Missing data file: ${rel}`);
+  return JSON.parse(raw) as T;
+}
+
+interface ShardFile { gallery: string; count: number; items: PromptRecord[]; }
+interface Manifest {
+  total: number; galleries: string[]; categories: string[];
+  countsByGallery: Record<string, number>; shards: string[]; perShardMax: number;
+}
+interface IndexEntry extends PromptCardRecord {
+  rebuiltRank: number;
+  updatedAt: string;
+  shard: string;
+  hasSite?: boolean; // set by the generated index; derived from disk otherwise
+}
+
+let manifestCache: Manifest | null = null;
+let allCache: PromptRecord[] | null = null;
+let indexCache: IndexEntry[] | null = null;
+const shardCache = new Map<string, PromptRecord[]>();
+
+async function loadManifest(): Promise<Manifest> {
+  if (manifestCache) return manifestCache;
+  manifestCache = await readJson<Manifest>(`${DATA_REL}/index.json`);
+  return manifestCache;
+}
+
+async function loadShard(shard: string): Promise<PromptRecord[]> {
+  const hit = shardCache.get(shard);
+  if (hit) return hit;
+  const items = (await readJson<ShardFile>(`${DATA_REL}/${shard}`)).items;
+  shardCache.set(shard, items);
+  return items;
+}
+
+// Cloudflare Workers cannot parse ~50 MB of shards inside one request, so
+// there search uses a small index of each prompt's card fields and tags
+// (data/prompts/search.generated.json, made by scripts/cloudflare-assets.mjs)
+// instead of the full prompt text.
+let searchCache: { id: string; hay: string }[] | null = null;
+async function loadSearchCache(): Promise<{ id: string; hay: string }[]> {
+  searchCache ??= (await readJson<{ items: { id: string; hay: string }[] }>(`${DATA_REL}/search.generated.json`)).items;
+  return searchCache;
+}
+async function searchIds(q: string): Promise<Set<string>> {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (onCloudflare()) {
+    const cache = await loadSearchCache();
+    return new Set(cache.filter((e) => words.every((w) => e.hay.includes(w))).map((e) => e.id));
+  }
+  return new Set((await loadAll()).filter((r) => matches(r, q)).map((r) => r.id));
+}
+
+async function loadAll(): Promise<PromptRecord[]> {
+  if (allCache) return allCache;
+  const manifest = await loadManifest();
+  const all: PromptRecord[] = [];
+  for (const shard of manifest.shards) all.push(...(await loadShard(shard)));
+  allCache = all;
+  return all;
+}
+
+// Dev/fallback twin of shotFor in scripts/build-card-index.mjs.
+let shotManifest: Record<string, string> | null = null;
+function shotFor(gallery: string, slug: string): string | null {
+  const thumbs = path.join(process.cwd(), "public", "thumbs");
+  if (!shotManifest) {
+    try {
+      shotManifest = JSON.parse(readFileSync(path.join(thumbs, "manifest.json"), "utf-8"));
+    } catch {
+      shotManifest = {};
+    }
+  }
+  const key = `${gallery}/${slug}`;
+  const html = path.join(process.cwd(), "sites", key, "index.html");
+  if (!shotManifest![key] || !existsSync(html) || !existsSync(path.join(thumbs, `${key}.webp`))) return null;
+  const hash = createHash("sha1").update(readFileSync(html)).digest("hex").slice(0, 12);
+  return hash === shotManifest![key] ? `/thumbs/${key}.webp?v=${hash}` : null;
+}
+
+// Real-site host (null when the source URL is only a gallery page).
+const GALLERY_HOSTS = ["awwwards.com", "godly.website", "land-book.com", "lapa.ninja", "siteinspire.com", "onepagelove.com", "cssdesignawards.com", "mobbin.com"];
+function realHost(url: string) {
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) return null;
+    const host = u.hostname.replace(/^www\./, "");
+    return GALLERY_HOSTS.some((g) => host === g || host.endsWith("." + g)) ? null : host;
+  } catch {
+    return null;
+  }
+}
+function origFor(slug: string): string | null {
+  return existsSync(path.join(process.cwd(), "public", "originals", `${slug}.webp`)) ? `/originals/${slug}.webp` : null;
+}
+
+function entryFor(r: PromptRecord, shard: string): IndexEntry {
+  // Only rebuilt templates draw the mini thumbnail; the rest show a screenshot, so the card index leaves it out.
+  const built = r.slug === "adcker" || r.rebuiltRank != null;
+  const thumb: CardThumb | null = built ? toCardThumb(r.previewSite, r.title) : null;
+  return {
+    id: r.id, slug: r.slug, title: r.title, gallery: r.gallery, category: r.category,
+    siteType: r.siteType ?? null,
+    style: r.style, sourceGallery: r.sourceGallery, preview: r.preview, thumb,
+    shot: r.slug === "adcker" || r.rebuiltRank != null ? shotFor(r.gallery, r.slug) : null,
+    built,
+    orig: origFor(r.slug),
+    host: realHost(r.sourceUrl),
+    rebuiltRank: r.rebuiltRank ?? 0, updatedAt: r.updatedAt, shard,
+    hasSite: existsSync(path.join(process.cwd(), "sites", r.gallery, r.slug, "index.html")),
+  };
+}
+
+async function loadIndex(): Promise<IndexEntry[]> {
+  if (indexCache) return indexCache;
+  if (process.env.NODE_ENV === "production") {
+    try {
+      indexCache = (await readJson<{ items: IndexEntry[] }>(`${DATA_REL}/cards.generated.json`)).items;
+      return indexCache;
+    } catch {
+      /* no generated index: derive it from the shards below */
+    }
+  }
+  const manifest = await loadManifest();
+  const entries: IndexEntry[] = [];
+  for (const shard of manifest.shards) {
+    for (const r of await loadShard(shard)) entries.push(entryFor(r, shard));
+  }
+  indexCache = entries;
+  return entries;
+}
+
+// The 24 early seed mockups (ids fp-001..fp-024: generic drawn previews, no real site behind them)
+// stay reachable by URL but are left out of every listing. Everything else is listed, with or
+// without a generated site folder: templates added through the inbox pipeline (scripts/inbox)
+// show a screenshot of the real site and have no sites/<gallery>/<slug>/ folder.
+function isListed(e: IndexEntry): boolean {
+  return !e.id.startsWith("fp-");
+}
+
+function matches(r: PromptRecord, q: string): boolean {
+  const hay = `${r.slug} ${r.title} ${r.category} ${r.gallery} ${r.sourceGallery} ${r.tags.join(" ")} ${r.prompt}`.toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
+
+function toCardOnly(e: IndexEntry): PromptCardRecord {
+  return {
+    id: e.id, slug: e.slug, title: e.title, gallery: e.gallery, category: e.category,
+    siteType: e.siteType ?? null, style: e.style, sourceGallery: e.sourceGallery, preview: e.preview, thumb: e.thumb,
+    shot: e.shot ?? null,
+    built: e.built ?? false, orig: e.orig ?? null, host: e.host ?? null,
+  };
+}
+
+// Seeded order: mixes a 32-bit hash of the id with the seed, so the same
+// seed always gives the same order and paging stays consistent.
+function seededKey(id: string, seed: number): number {
+  let h = (2166136261 ^ seed) >>> 0;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822507) >>> 0;
+  h ^= h >>> 13;
+  return h >>> 0;
+}
+
+export const jsonStore: PromptStore = {
+  async list(query: PromptQuery): Promise<PromptCardListResult> {
+    const perPage = Math.min(Math.max(query.perPage ?? 24, 1), 100);
+    const page = Math.max(query.page ?? 1, 1);
+    // Everything is listed except the 24 early seed mockups (see isListed).
+    let items = (await loadIndex()).filter(isListed);
+    if (query.q) {
+      const hits = await searchIds(query.q);
+      items = items.filter((e) => hits.has(e.id));
+    }
+    if (query.gallery) items = items.filter((r) => r.gallery === query.gallery);
+    if (query.style) items = items.filter((r) => r.style === query.style);
+    if (query.category) items = items.filter((r) => r.category === query.category);
+    // Live-only is applied before the type counts, so the type chips show how
+    // many live templates each type has. liveCount ignores the live-only
+    // filter itself, so the filter UI can always show how many exist.
+    const liveCount = items.reduce((n, r) => n + (r.built && (!query.siteType || r.siteType === query.siteType) ? 1 : 0), 0);
+    if (query.live) items = items.filter((r) => r.built);
+    const typeCounts: Record<string, number> = {};
+    for (const r of items) if (r.siteType) typeCounts[r.siteType] = (typeCounts[r.siteType] ?? 0) + 1;
+    if (query.siteType) items = items.filter((r) => r.siteType === query.siteType);
+    if (query.sort === "random") {
+      const seed = (query.seed ?? 1) >>> 0;
+      const keys = new Map(items.map((r) => [r.id, seededKey(r.id, seed)]));
+      items.sort((a, b) => keys.get(a.id)! - keys.get(b.id)!);
+    } else if (query.sort === "az") items.sort((a, b) => a.title.localeCompare(b.title, "en"));
+    else {
+      items.sort((a, b) => {
+        const rankDiff = b.rebuiltRank - a.rebuiltRank;
+        if (rankDiff !== 0) return rankDiff;
+        return b.updatedAt.localeCompare(a.updatedAt); // newest (default)
+      });
+    }
+    const total = items.length;
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const start = (page - 1) * perPage;
+    return { items: items.slice(start, start + perPage).map(toCardOnly), total, page, perPage, totalPages, typeCounts, liveCount };
+  },
+  async getBySlug(slug: string) {
+    const entry = (await loadIndex()).find((e) => e.slug === slug);
+    if (!entry) return null;
+    // On Cloudflare each record is its own small file, so one page view
+    // does not parse a whole 2 MB shard.
+    if (onCloudflare()) return readJson<PromptRecord>(`${DATA_REL}/records/${slug}.json`).catch(() => null);
+    return (await loadShard(entry.shard)).find((r) => r.slug === slug) ?? null;
+  },
+  async getCategories() {
+    const m = await loadManifest();
+    return m.categories;
+  },
+  async getGalleries() {
+    const m = await loadManifest();
+    const { GALLERIES } = await import("./prompts");
+    return GALLERIES.map((g) => ({ ...g, count: m.countsByGallery[g.key] ?? 0 }));
+  },
+  async getTotal() {
+    const m = await loadManifest();
+    return m.total;
+  },
+};
+
+// For the cat helper (lib/helper/find.ts): every listed template with the words it can be found
+// by (slug, title, category, gallery, site type, style and tags, never the prompt text), so
+// the helper can rank by meaning instead of only AND-matching words. Built once per server instance.
+export interface HelperEntry {
+  card: PromptCardRecord;
+  rank: number; // rebuiltRank: higher = a more complete live rebuild
+  updatedAt: string;
+  words: string[]; // normalised, unique
+}
+let helperCache: HelperEntry[] | null = null;
+export async function helperEntries(): Promise<HelperEntry[]> {
+  if (helperCache) return helperCache;
+  const { tokens } = await import("./helper/text");
+  const visible = (await loadIndex()).filter(isListed);
+  const hayById = new Map<string, string>();
+  if (onCloudflare()) {
+    for (const e of await loadSearchCache()) hayById.set(e.id, e.hay);
+  } else {
+    for (const r of await loadAll()) {
+      hayById.set(r.id, [r.slug, r.title, r.category, r.gallery, r.sourceGallery, r.siteType ?? "", r.style ?? "", ...(r.tags ?? [])].join(" "));
+    }
+  }
+  helperCache = visible.map((e) => ({
+    card: toCardOnly(e),
+    rank: e.rebuiltRank,
+    updatedAt: e.updatedAt,
+    words: [...new Set(tokens(hayById.get(e.id) ?? `${e.slug} ${e.title}`))],
+  }));
+  return helperCache;
+}
+
+// Whether sites/<gallery>/<slug>/index.html exists (the generated live
+// preview served by /api/site-preview). Production reads it from the card
+// index, because the detail page's server bundle does not ship sites/.
+export async function hasSitePreview(slug: string): Promise<boolean> {
+  const entry = (await loadIndex()).find((e) => e.slug === slug);
+  if (!entry) return false;
+  if (typeof entry.hasSite === "boolean") return entry.hasSite;
+  try {
+    await fs.access(path.join(process.cwd(), "sites", entry.gallery, entry.slug, "index.html"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Default store used by the app today. Swap this single export for Supabase.
+export const store: PromptStore = jsonStore;

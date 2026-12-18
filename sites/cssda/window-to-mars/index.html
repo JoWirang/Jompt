@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote Guild</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .view-home { min-height: 100vh; background: black; color: white; position: relative; overflow: hidden; padding: 20px 32px; display: flex; flex-direction: column; }
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .stars i { position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%; opacity: .7; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 24px; position: relative; z-index: 3; }
+  .wordmark { font-size: 15px; font-weight: bold; letter-spacing: .18em; cursor: pointer; }
+  .topnav { display: flex; gap: 28px; align-items: center; font-size: 13px; letter-spacing: .14em; }
+  .shop-pill { background: orangered; color: white; padding: 8px 18px; border-radius: 999px; border: none; font-size: 13px; letter-spacing: .14em; }
+  .home-body { display: flex; gap: 24px; flex: 1; position: relative; z-index: 2; align-items: center; }
+  .left-col { flex: 0 0 46%; max-width: 560px; }
+  .live { font-size: 12px; letter-spacing: .2em; color: white; margin-bottom: 20px; }
+  .live-dot { display: inline-block; width: 9px; height: 9px; background: orangered; border-radius: 50%; margin-right: 8px; }
+  h1 { font-family: serif; font-size: 62px; line-height: 1.05; font-weight: normal; margin-bottom: 24px; }
+  .jezero { font-size: 16px; line-height: 1.6; color: white; margin-bottom: 28px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin-bottom: 32px; }
+  .stats .label { font-size: 11px; letter-spacing: .16em; color: lightgray; }
+  .stats .value { font-size: 20px; margin-top: 4px; }
+  .enter-btn { background: orangered; color: white; border: none; border-radius: 999px; padding: 16px 28px; font-size: 14px; letter-spacing: .14em; display: inline-flex; align-items: center; gap: 12px; }
+  .enter-btn .arrow { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: white; color: orangered; border-radius: 50%; font-size: 14px; }
+  .making { display: block; margin-top: 20px; font-size: 13px; color: lightgray; }
+  .globe-wrap { flex: 1; position: relative; min-height: 480px; }
+  .globe { position: absolute; right: 6%; top: 50%; width: 420px; height: 420px; border-radius: 50%; transform: translateY(-50%); background: radial-gradient(circle at 35% 35%, orange, brown 55%, black 100%); }
+  .orbit { position: absolute; right: -2%; top: 50%; width: 560px; height: 560px; border: 1px solid dimgray; border-radius: 50%; transform: translateY(-50%); }
+  .orbit2 { position: absolute; right: 2%; top: 50%; width: 480px; height: 480px; border: 1px solid gray; border-radius: 50%; transform: translateY(-50%) rotate(18deg); }
+  .orb-lbl { position: absolute; font-size: 11px; font-weight: bold; letter-spacing: .08em; color: white; background: black; padding: 4px 8px; border: 1px solid dimgray; }
+  .orb-lbl span { font-variant-numeric: tabular-nums; font-weight: normal; }
+  .footbar { display: flex; justify-content: space-between; gap: 24px; font-size: 12px; color: lightgray; position: relative; z-index: 3; flex-wrap: wrap; }
+  .flyin { min-height: 100vh; background: black; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; position: relative; }
+  .flyin .line { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .flyin.show .line:nth-child(1) { opacity: 1; transform: translateY(0); }
+  .flyin.show .line:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: .12s; }
+  .flyin.show .line:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: .26s; }
+  .flyin.show .line:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: .42s; }
+  .flyin .wm { font-size: 14px; letter-spacing: .2em; margin-bottom: 16px; }
+  .flyin .crater { font-family: serif; font-size: 56px; margin-bottom: 12px; }
+  .flyin .coords { font-size: 13px; letter-spacing: .16em; color: lightgray; margin-bottom: 24px; }
+  .flyin .approach { font-size: 13px; letter-spacing: .18em; }
+  .skip-btn { position: absolute; right: 32px; bottom: 32px; background: black; color: white; border: 1px solid white; border-radius: 999px; padding: 10px 20px; font-size: 13px; letter-spacing: .12em; }
+  .mapview { min-height: 100vh; background: saddlebrown; color: white; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .map-topbar { display: flex; gap: 28px; align-items: center; padding: 16px 24px; background: black; position: relative; z-index: 3; flex-wrap: wrap; }
+  .map-topbar .tab { font-size: 13px; letter-spacing: .14em; padding-bottom: 4px; }
+  .map-topbar .tab.active { border-bottom: 2px solid orangered; }
+  .map-area { flex: 1; position: relative; min-height: 520px; background: radial-gradient(circle at 60% 40%, tan, brown 60%, darkred 100%); }
+  .route { position: absolute; left: 12%; top: 30%; width: 60%; height: 120px; border-top: 3px solid orangered; border-radius: 50%; transform: rotate(-8deg); opacity: .9; }
+  .route2 { position: absolute; left: 30%; top: 45%; width: 45%; height: 100px; border-top: 3px solid orchid; border-radius: 50%; transform: rotate(6deg); opacity: .9; }
+  .marker { position: absolute; width: 26px; height: 26px; background: black; color: white; border: 1px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .map-label { position: absolute; font-size: 11px; letter-spacing: .14em; background: black; padding: 4px 8px; }
+  .today-card { position: absolute; right: 24px; top: 20px; background: black; color: white; padding: 18px; width: 300px; z-index: 4; }
+  .today-card .sol { font-size: 28px; font-weight: bold; }
+  .today-card .t { font-size: 12px; letter-spacing: .16em; margin: 6px 0; }
+  .today-card p { font-size: 13px; line-height: 1.5; color: lightgray; margin-bottom: 12px; }
+  .explore-btn { background: white; color: black; border: none; padding: 10px 18px; font-size: 12px; letter-spacing: .14em; }
+  .map-toolbar { position: absolute; left: 16px; top: 90px; background: black; padding: 10px 6px; display: flex; flex-direction: column; gap: 12px; z-index: 4; }
+  .map-toolbar span { display: block; width: 28px; height: 28px; border: 1px solid dimgray; }
+  .zoom-tools { position: absolute; right: 16px; top: 220px; background: black; padding: 8px; display: flex; flex-direction: column; gap: 8px; z-index: 4; text-align: center; }
+  .zoom-tools button { background: black; color: white; border: 1px solid dimgray; width: 30px; height: 30px; font-size: 16px; }
+  .map-bottom-left { position: absolute; left: 24px; bottom: 110px; z-index: 4; }
+  .map-bottom-left .crater-line { font-size: 12px; letter-spacing: .16em; }
+  .map-bottom-left .sol-big { font-size: 64px; font-weight: bold; line-height: 1; margin-top: 8px; }
+  .map-bottom-left .sol-word { font-size: 12px; letter-spacing: .16em; }
+  .timeline { background: black; color: white; padding: 16px 24px; position: relative; z-index: 3; }
+  .timeline .places { display: flex; gap: 32px; flex-wrap: wrap; font-size: 12px; letter-spacing: .12em; color: lightgray; margin-bottom: 10px; }
+  .timeline .years { display: flex; gap: 32px; flex-wrap: wrap; font-size: 12px; letter-spacing: .12em; }
+  .timeline .elev { font-size: 12px; color: lightgray; margin-bottom: 8px; }
+  .timeline .play { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid white; border-radius: 50%; background: black; color: white; font-size: 13px; margin-right: 16px; vertical-align: middle; }
+  .map-bottom-right { position: absolute; right: 24px; bottom: 110px; text-align: right; z-index: 4; font-size: 12px; letter-spacing: .12em; line-height: 1.7; background: black; padding: 10px 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<main id="viewHome" class="view-home">
+  <div class="stars" aria-hidden="true"><i style="left:8%;top:12%"></i><i style="left:22%;top:30%"></i><i style="left:48%;top:8%"></i><i style="left:70%;top:18%"></i><i style="left:88%;top:40%"></i><i style="left:15%;top:70%"></i><i style="left:60%;top:78%"></i><i style="left:35%;top:55%"></i></div>
+  <div class="topbar">
+    <span class="wordmark">Fieldnote Guild</span>
+    <nav class="topnav">
+      <span>NEWS</span>
+      <span>INSTAGRAM</span>
+      <button class="shop-pill" type="button">SHOP</button>
+    </nav>
+  </div>
+  <div class="home-body">
+    <div class="left-col">
+      <p class="live"><span class="live-dot"></span>LIVE FROM Fieldnote Guild</p>
+      <h1>A Fieldnote Guild open onto another planet.</h1>
+      <p class="jezero">It is <span id="jezeroTime">13:52</span> in Jezero Crater — afternoon on Perseverance's sol 2,052.</p>
+      <div class="stats">
+        <div><p class="label">EARTH–Fieldnote Guild DISTANCE</p><p class="value">179.8 M km</p></div>
+        <div><p class="label">RADIO DELAY</p><p class="value">9 min 59 s</p></div>
+        <div><p class="label">SEASON AT JEZERO</p><p class="value">Early spring</p></div>
+        <div><p class="label">Fieldnote Guild YEAR</p><p class="value">MY 39</p></div>
+      </div>
+      <button class="enter-btn" type="button" id="enterBtn">ENTER Fieldnote Guild <span class="arrow">→</span></button>
+      <a class="making">MAKING-OF How this site is built ↗</a>
+    </div>
+    <div class="globe-wrap" aria-label="Fieldnote Guild globe placeholder">
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="orbit2" aria-hidden="true"></div>
+      <div class="globe" aria-hidden="true"></div>
+      <p class="orb-lbl" style="right:2%;top:18%">Fieldnote Guild EXPRESS ESA · <span>1,885 km</span></p>
+      <p class="orb-lbl" style="right:12%;top:62%">MRO NASA · <span id="mroDist">296 km</span></p>
+      <p class="orb-lbl" style="right:28%;top:8%">TGO ESA · <span>401 km</span></p>
+      <p class="orb-lbl" style="right:4%;top:48%">ODYSSEY NASA · <span>394 km</span></p>
+    </div>
+  </div>
+  <div class="footbar">
+    <span>Designed &amp; built by Baptiste &amp; Magali · Data: NASA / JPL-Caltech, HiRISE, MOLA, Mastcam-Z · Legal notice &amp; privacy</span>
+    <span>Orbiters: real positions (NASA/JPL)</span>
+  </div>
+</main>
+
+<section id="viewFlyin" class="flyin" hidden>
+  <p class="line wm">Fieldnote Guild</p>
+  <p class="line crater">JEZERO CRATER</p>
+  <p class="line coords">18.44° N · 77.45° E</p>
+  <p class="line approach">APPROACHING Fieldnote Guild · 4,668,228 KM · JEZERO CRATER</p>
+  <button class="skip-btn" type="button" id="skipBtn">SKIP ▸</button>
+</section>
+
+<main id="viewMap" class="mapview" hidden>
+  <div class="map-topbar">
+    <span class="wordmark" id="backHome">Fieldnote Guild</span>
+    <span class="tab active">PERSEVERANCE</span>
+    <span class="tab">CURIOSITY</span>
+    <span class="tab">INGENUITY</span>
+  </div>
+  <div class="map-area">
+    <div class="route" aria-hidden="true"></div>
+    <div class="route2" aria-hidden="true"></div>
+    <span class="map-label" style="left:55%;top:22%">LANDING ELLIPSE</span>
+    <span class="map-label" style="left:38%;top:34%">PERSEVERANCE · SOL 2,052</span>
+    <span class="map-label" style="left:62%;top:55%">LANDING · SOL 0</span>
+    <span class="map-label" style="right:0;top:40%">OCTAVIA E. BUTLER LA</span>
+    <span class="marker" style="left:20%;top:28%">2</span>
+    <span class="marker" style="left:32%;top:38%">6</span>
+    <span class="marker" style="left:44%;top:30%">8</span>
+    <span class="marker" style="left:52%;top:44%">7</span>
+    <span class="marker" style="left:60%;top:36%">9</span>
+    <span class="marker" style="left:68%;top:48%">4</span>
+    <div class="today-card">
+      <p class="sol">SOL 2,032</p>
+      <p class="t">TODAY ON Fieldnote Guild</p>
+      <p>Latest image received: SkyCam (sky, MEDA), sol 2,032.</p>
+      <button class="explore-btn" type="button">EXPLORE</button>
+    </div>
+    <div class="map-toolbar" aria-label="Map tools"><span></span><span></span><span></span><span></span></div>
+    <div class="zoom-tools"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>
+    <div class="map-bottom-left">
+      <p class="crater-line">JEZERO CRATER · EARLY SPRING (N) · LIVE</p>
+      <p class="sol-word">SOL</p>
+      <p class="sol-big">2,052</p>
+    </div>
+    <div class="map-bottom-right">
+      <p>CURRENT POSITION · SOL 2,052</p>
+      <p>Nov 28, 2026 · 45.25 km · -1,936 m</p>
+    </div>
+  </div>
+  <div class="timeline">
+    <p class="elev">-1,722 m</p>
+    <p><button class="play" type="button" aria-label="Play timeline">▶</button><span class="places"><span>POLYGON VALLEY</span><span>FAN FRONT</span><span>MARGIN</span><span>NERETVA VALLIS</span><span>CRATER RIM</span></span></p>
+    <p class="years"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span><span>1.0 km</span></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var home = document.getElementById('viewHome');
+  var flyin = document.getElementById('viewFlyin');
+  var map = document.getElementById('viewMap');
+  var flyTimer = null;
+  function showFlyin() {
+    home.hidden = true; map.hidden = true; flyin.hidden = false;
+    requestAnimationFrame(function () { flyin.classList.add('show'); });
+    flyTimer = setTimeout(showMap, 3000);
+  }
+  function showMap() {
+    if (flyTimer) { clearTimeout(flyTimer); flyTimer = null; }
+    flyin.hidden = true; flyin.classList.remove('show'); map.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('enterBtn').addEventListener('click', showFlyin);
+  document.getElementById('skipBtn').addEventListener('click', showMap);
+  document.getElementById('backHome').addEventListener('click', function () {
+    map.hidden = true; flyin.hidden = true; home.hidden = false; window.scrollTo(0, 0);
+  });
+  var minutes = 13 * 60 + 52;
+  var timeEl = document.getElementById('jezeroTime');
+  var seconds = 0;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  setInterval(function () {
+    seconds += 1;
+    if (seconds >= 60) {
+      seconds = 0;
+      minutes += 1;
+      if (minutes >= 24 * 60) { minutes -= 24 * 60; }
+      timeEl.textContent = pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60);
+    }
+  }, 1000);
+  var mroValues = ['296 km', '236 km', '276 km'];
+  var mroIndex = 0;
+  var mroEl = document.getElementById('mroDist');
+  setInterval(function () {
+    mroIndex = (mroIndex + 1) % mroValues.length;
+    mroEl.textContent = mroValues[mroIndex];
+  }, 8000);
+})();
+</script>
+</body>
+</html>

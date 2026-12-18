@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry School Prime Company</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: whitesmoke; color: black; font-family: monospace; }
+  body { overflow-x: hidden; }
+  a { color: black; text-decoration: none; }
+  /* Fixed header */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; gap: 18px;
+    padding: 14px 20px; background: whitesmoke;
+    font-size: 12px;
+  }
+  header .wordmark { font-weight: bold; font-size: 14px; }
+  header .pillnav {
+    display: flex; gap: 4px; margin: 0 auto;
+    border: 1px dashed grey; border-radius: 999px; padding: 4px 8px;
+  }
+  header .pillnav a { padding: 4px 10px; border-radius: 999px; }
+  header .pillnav a.active, header .pillnav a:hover { background: lightgrey; }
+  header .globe {
+    display: inline-block; width: 12px; height: 12px;
+    border: 1px solid black; border-radius: 50%; vertical-align: middle; margin-right: 4px;
+  }
+  main { padding-top: 52px; }
+  /* Hero */
+  .hero { position: relative; padding: 40px 20px 60px; overflow: hidden; }
+  .hero .billboard {
+    width: 100%; height: 420px; background: gainsboro; border-radius: 4px;
+    will-change: transform;
+  }
+  .hero .strip {
+    position: absolute; right: 20px; top: 40px; width: 90px; height: 420px;
+    display: flex; flex-direction: column; gap: 8px; will-change: transform;
+  }
+  .hero .strip div { flex: 1; background: lightgrey; border-radius: 3px; }
+  .hero .strip div:nth-child(2) { background: silver; }
+  .hero .strip div:nth-child(3) { background: darkgrey; }
+  .hero h1 { font-family: sans-serif; font-size: 15px; margin-top: 18px; letter-spacing: 0.05em; }
+  .hero .sub { font-size: 13px; margin-top: 8px; }
+  .hero .addr { font-size: 12px; margin-top: 8px; color: dimgrey; }
+  .hero .tag { font-size: 13px; margin-top: 8px; }
+  /* Word cloud */
+  .cloud { padding: 60px 20px; text-align: center; }
+  .cloud .words { font-family: sans-serif; font-weight: bold; line-height: 1.5; }
+  .cloud .words span { display: inline-block; margin: 6px 10px; }
+  .cloud .words .big { font-size: 34px; }
+  .cloud .words .mid { font-size: 24px; }
+  .cloud .words .small { font-size: 16px; }
+  .cloud .shapes { display: flex; justify-content: center; gap: 40px; margin-top: 40px; align-items: center; }
+  .capsule { width: 120px; height: 40px; background: lightgrey; border-radius: 999px; }
+  .checker { width: 90px; height: 90px; background: repeating-conic-gradient(black 0% 25%, white 0% 50%) 0 0 / 30px 30px; }
+  .globewrap { width: 90px; height: 90px; background: darkgrey; border-radius: 50%; position: relative; }
+  .globewrap::before, .globewrap::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    border: 1px solid white; border-radius: 50%;
+  }
+  .globewrap::before { width: 88px; height: 40px; transform: translate(-50%, -50%); }
+  .globewrap::after { width: 40px; height: 88px; transform: translate(-50%, -50%); }
+  /* We are section */
+  .weare { padding: 60px 20px; overflow: hidden; }
+  .weare p { font-family: sans-serif; font-weight: bold; font-size: 44px; line-height: 1.15; }
+  .weare p .rev { letter-spacing: 0.35em; }
+  /* Giant letters */
+  .giant { background: darkblue; color: white; overflow: hidden; padding: 40px 0; }
+  .giant .row {
+    font-family: sans-serif; font-weight: bold; white-space: nowrap;
+    font-size: 19vw; line-height: 1; will-change: transform;
+  }
+  .giant .row .dim { color: lightgrey; }
+  /* Featured */
+  .featured { padding: 60px 20px; }
+  .featured h2 { font-size: 13px; letter-spacing: 0.2em; margin-bottom: 20px; }
+  .featured .list { font-size: 13px; line-height: 2; }
+  .featured .list .num { color: dimgrey; }
+  .featured .viewall { margin-top: 24px; font-size: 13px; }
+  .featured .scrolldown { margin-top: 8px; font-size: 12px; color: dimgrey; }
+  .logos { display: flex; gap: 40px; padding: 20px; }
+  .logos div { width: 140px; height: 80px; background: gainsboro; border-radius: 3px; }
+  /* Projects view */
+  #projects { display: none; }
+  .car-wrap { height: 400vh; position: relative; }
+  .car-sticky {
+    position: sticky; top: 52px; height: calc(100vh - 52px);
+    overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  }
+  .car-stage { display: flex; align-items: baseline; justify-content: center; gap: 30px; }
+  .car-title {
+    font-family: sans-serif; font-weight: bold; font-size: 9vw; line-height: 1;
+    white-space: nowrap; color: black;
+  }
+  .car-title.active { color: orangered; }
+  .car-title.neigh {
+    color: transparent;
+    -webkit-text-stroke: 2px black;
+  }
+  .car-photo { height: 300px; background: gainsboro; border-radius: 4px; margin: 20px; }
+  .car-caption { text-align: center; font-size: 13px; min-height: 20px; }
+  .other { padding: 40px 20px; }
+  .other h2 { font-size: 13px; letter-spacing: 0.2em; margin-bottom: 16px; }
+  .other .row { display: flex; gap: 16px; font-size: 12px; line-height: 2; border-bottom: 1px solid gainsboro; }
+  .other .row .c1 { flex: 2; } .other .row .c2 { flex: 2; } .other .row .c3 { flex: 2; } .other .row .c4 { flex: 1; text-align: right; }
+  footer { padding: 40px 20px; font-size: 12px; line-height: 2; }
+  footer a { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <span class="wordmark">Foundry School Prime Company</span>
+  <span>We share</span>
+  <span>Our pleasure</span>
+  <nav class="pillnav">
+    <a href="#" class="active" data-view="home" data-dead>HOME</a>
+    <a href="#" data-view="projects" data-dead>PROJECTS</a>
+    <a href="#" data-dead>CONTACT</a>
+  </nav>
+  <span>Creativity_agency</span>
+  <span>Offline_marketing</span>
+  <span><span class="globe"></span>Seoul,Korea</span>
+</header>
+
+<main id="home">
+  <section class="hero" id="heroSec">
+    <div class="billboard" id="billboard"></div>
+    <div class="strip" id="strip"><div></div><div></div><div></div></div>
+    <h1>08-2018, START Foundry School Prime</h1>
+    <p class="sub">PEOPLE BRAND</p>
+    <p class="sub">BIG PICTURE COMPANY</p>
+    <p class="tag">We share our pleasure</p>
+    <p class="addr">9-7, 3F/4F/5F Itaewon-ro 20-ga-gil Yongsan-gu Seoul Republic of Korea</p>
+    <p class="tag">Diversity breathe life into our existence, inspiring us to take the lead in shaping change.</p>
+  </section>
+
+  <section class="cloud">
+    <div class="words">
+      <span class="big">OOH</span><span class="mid">ADVERTISING</span><span class="small">DIGITAL</span><span class="mid">MEDIA</span><span class="big">DESIGN</span><span class="small">PLEASURE</span><span class="mid">DIVERSITY</span><span class="small">SOCIAL</span><span class="big">GLOBAL</span><span class="mid">VIRAL</span><span class="small">CREATIVE</span><span class="big">CAMPAIGN</span><span class="mid">POP-UP</span><span class="small">EXHIBITION</span><span class="mid">INSTALLATION</span><span class="big">OUTDOOR</span><span class="small">CONTENT</span><span class="mid">INNOVATION</span><span class="big">PLANNING</span><span class="small">PRODUCTION</span><span class="mid">EXECUTION</span><span class="big">EXPERIENCE</span><span class="small">BRANDING</span><span class="mid">MARKETING</span><span class="big">CAMPAGIN</span><span class="small">INTERACTIVE</span><span class="mid">SPACE</span>
+    </div>
+    <div class="shapes">
+      <div class="capsule"></div>
+      <div class="globewrap"></div>
+      <div class="checker"></div>
+    </div>
+  </section>
+
+  <section class="weare">
+    <p>We are<br>creative<br>marketing<br>partner<br>atuuned to the<br>riniple<br>MISSION<br>ISION<br><span class="rev">N O I S S I M</span></p>
+  </section>
+
+  <section class="giant" id="giantSec">
+    <div class="row" id="giantRow">VISION&nbsp;&nbsp;MISSION&nbsp;&nbsp;<span class="dim">e are</span>&nbsp;&nbsp;ission&nbsp;&nbsp;VISION&nbsp;&nbsp;MISSION</div>
+  </section>
+
+  <section class="featured">
+    <h2>FEATURED</h2>
+    <div class="list">
+      <div><span class="num">01</span> BAEMIN B — OOH — 2025. 10</div>
+      <div>MARITHÉ AN ANNUAL OOH CAMPAIGN — 2024. 12</div>
+      <div>DESCENTE — OOH CAMPAIGN — 2025. 01</div>
+      <div>POKÉMON GO — 2025. 02</div>
+      <div>HINCE — OOH &amp; POP-UP — 2025. 01</div>
+    </div>
+    <div class="list" style="margin-top: 24px;">
+      <div><span class="num">02</span> MARITHÉ — AN ANNUAL OOH CAMPAIGN — 2024.12</div>
+      <div><span class="num">03</span> DESCENTE — OOH CAMPAIGN — 2025. 01</div>
+      <div><span class="num">04</span> POKÉMON GO — CAMPAIGN — 2025. 02</div>
+      <div><span class="num">05</span> HINCE — OOH &amp; POP-UP — 2025. 01</div>
+    </div>
+    <p class="viewall">VIEW ALL</p>
+    <p class="scrolldown">SCROLL DOWN</p>
+  </section>
+
+  <section class="logos"><div></div><div></div></section>
+</main>
+
+<main id="projects">
+  <div class="car-wrap" id="carWrap">
+    <div class="car-sticky">
+      <div class="car-stage" id="carStage"></div>
+      <div class="car-photo"></div>
+      <p class="car-caption" id="carCaption"></p>
+    </div>
+  </div>
+  <section class="other">
+    <h2>OTHER PROJECTS</h2>
+    <div id="otherList"></div>
+  </section>
+  <footer>
+    <p>©Foundry School Prime 2023</p>
+    <p>+82)02 798 9248</p>
+    <p>hello@foundryschoolprime.example</p>
+    <p><a href="#" data-dead>credential.pdf</a></p>
+    <p>WE ARE AN ADVERTISING AGENCY SPECIALIZING IN PLANNING, PRODUCTION AND EXECUTION OF LARGE-SCALE OUTDO</p>
+  </footer>
+</main>
+
+<script>
+  var TITLES = ["(01) BAEMIN B", "(02) MARITHÉ", "(03) DESCENTE", "(04) POKÉMON GO", "(05) YEOGIEOTTAE", "(06) HINCE", "(07) NAVER SHOPPING"];
+  var CAPTIONS = ["25Y 10M07 01—BAEMIN B OOH CAMPAIGN", "24Y 12M01 02—MARITHÉ AN ANNUAL OOH CAMPAIGN", "", "", "", "", ""];
+  var OTHER = [
+    ["YEOGIEOTTAE CORP", "Yeogieottae", "OOH", "2025. 12"],
+    ["BENOW", "fwee", "OOH", "2026. 02"],
+    ["EASTAR JET", "Eastar Jet", "OOH", "2025. 12"],
+    ["NIANTIC", "Pokémon GO", "CAMPAIGN", "2026. 02"],
+    ["ON KOREA", "ON", "OOH&CREATIVE", "2025. 12"],
+    ["MEGASTUDY", "Megastudy", "OOH", "2025. 12"],
+    ["BENOW", "Knock", "OOH", "2025. 12"],
+    ["BENOW", "numbuzin", "OOH", "2025. 12"],
+    ["LAYER", "MARITHÉ", "OOH&POP-UP", "2025. 12"],
+    ["DESCENTE KOREA", "DESCENTE", "OOH&DEGITAL&VIRAL ETC", "2025. 12"],
+    ["H.CORP", "MIMIZ", "OOH&DESIGN", "2025. 12"],
+    ["JYPE", "Stray Kids", "OOH", "2025. 11"],
+    ["SAMYANG CORP", "MediAnswer", "OOH&CAMPAIGN", "2025. 11"],
+    ["iFAMILY SC", "rom&nd", "OOH", "2025. 11"],
+    ["KT", "KT Y", "OOH", "2025. 11"],
+    ["AMER SPORTS KOREA", "SALOMON", "OOH", "2025. 11"],
+    ["FOREST AVENUE", "MENOKIN", "OOH&EVENT", "2025. 11"],
+    ["NAOS KOREA", "BIODERMA", "OOH", "2025. 11"],
+    ["NEWTREE", "EVER COLLAGEN", "OOH", "2025. 11"],
+    ["FOUR COMPANY", "Abib", "OOH", "2025. 10"],
+    ["INTEL", "Intel", "OOH", "2025. 10"],
+    ["ABYSS COMPANY", "SUNMI", "OOH", "2025. 10"],
+    ["FRL KOREA", "UNIQLO", "OOH", "2025. 10"],
+    ["우아한형제들", "배민B마트", "OOH&CREATIVE", "2025. 09"],
+    ["WANTED LAB", "Wanted Lab", "OOH", "2025. 08"],
+    ["UPBIT", "UPbit", "OOH", "2025. 08"],
+    ["GOODPEOPLE", "HOOPOE", "OOH", "2025. 07"],
+    ["LOOKOPTICS", "FERRAGAMO", "OOH", "2025. 07"],
+    ["FURSYS", "DESKER", "OOH", "2025. 06"],
+    ["FURSYS", "SIDIZ", "OOH", "2025. 06"],
+    ["FURSYS", "iloom", "OOH", "2025. 06"],
+    ["PAULASCHOICE KOREA", "PAULASCHOICE", "OOH", "2025. 06"],
+    ["GLOWNY", "GLOWNY", "OOH", "2025. 06"],
+    ["NIANTIC", "PIKMIN BLOOM", "CAMPAIGN", "2025. 05"],
+    ["LF", "HAZZYS", "EVENT&ETC", "2025. 05"],
+    ["SHINSEGAE", "SHINSEGAE SHOPPING", "OOH", "2025. 04"],
+    ["AMORE PACIFIC", "LABOH", "OOH", "2025. 04"],
+    ["KWANGDONG", "SUNKIST", "OOH", "2025. 03"],
+    ["MTW", "MTW_RTW", "OOH", "2025. 02"],
+    ["엔카닷컴", "엔카", "CAMPAIGN", "2026. 03"],
+    ["AMELI GLOBAL", "Ameli", "OOH", "2025. 01"],
+    ["NIANTIC", "MONSTER HUNTER NOW", "CAMPAIGN", "2025. 01"],
+    ["D'ALBA GLOBAL", "d'Alba", "OOH", "2025. 01"],
+    ["DREAME", "DREAME", "OOH", "2025. 01"],
+    ["ALLDiV", "molvany", "OOH", "2024. 12"],
+    ["SCATTER LAB", "ZETA Ai", "OOH", "2024. 12"],
+    ["네이버", "네이버쇼핑", "OOH", "2024. 11"],
+    ["WESTJET", "CANADA'S ALBERTA", "OOH", "2024. 11"],
+    ["MUSINSA", "MUSINSA", "OOH", "2023. 11"],
+    ["한국관광공사", "한국관광공사", "OOH", "2024. 10"],
+    ["ITOEN", "Oi Ocha", "OOH", "2024. 06"],
+    ["SEORIN COMPANY", "ROUND LAB", "OOH", "2024. 05"],
+    ["SEOYOUNe&t", "모닝이즈백", "OOH", "2024. 03"],
+    ["VIVAWAVE", "hince", "OOH", "2023. 12"],
+    ["CJ OLIVEYOUNG", "OLIVEYOUNG", "OOH", "2023. 04"],
+    ["DAISIQUE", "DAISIQUE", "OOH", "2023. 12"],
+    ["IICOMBIND", "TAMBURINS", "OOH", "2023. 11"],
+    ["NEXON", "NEXON GAMES", "OOH", "2023. 12"],
+    ["INCRUIT", "INCRUIT", "OOH", "2023. 12"],
+    ["CHANNEL A", "CHANNEL A", "OOH&DIGITAL", "2023. 11"],
+    ["CANON", "CANON KOREA", "DIGITAL&VIRAL ETC", "2023. 11"],
+    ["CHRISTIAN DIOR", "CHRISTIAN DIOR", "OOH", "2023. 09"],
+    ["S-OIL", "S-Oil", "OOH", "2023. 09"],
+    ["BALANCEWAY", "LEEDS.LAB", "OOH", "2023. 08"],
+    ["MBC", "MBC 프로그램", "OOH&ETC", "2023. 07"],
+    ["MA:NYO", "마녀공장", "OOH", "2023. 07"],
+    ["SBS", "SBS 프로그램", "OOH&DIGITAL", "2023. 07"],
+    ["HANA FG", "HANA BANK", "OOH", "2023. 07"],
+    ["YUHAN CORP", "유한양행", "OOH", "2023. 06"],
+    ["JTBC", "최강야구", "OOH", "2023. 05"],
+    ["SAMYANG CORP", "상쾌환", "OOH", "2023. 05"],
+    ["Blockchainlabs", "블록체인랩스", "OOH", "2023. 03"],
+    ["YOUNGWON", "NORTHFACE", "OOH", "2023. 02"],
+    ["CK", "CK UNDERWEAR", "OOH", "2022. 12"],
+    ["HANDSOME", "TOMMY HILFIGER", "OOH", "2022. 12"],
+    ["CJ ENM", "CJ Musical line", "OOH", "2022. 11"],
+    ["FILA", "2PAC POP-UP", "POP-UP", "2022. 10"],
+    ["Thebodyshop", "Wellness Line", "POP-UP & VIRAL", "2022. 10"],
+    ["SAMSUNG", "Galaxy Z-flip", "OOH", "2022. 09"],
+    ["TORRIDEN", "TORRIDEN", "OOH", "2022. 08"],
+    ["KT STUDIO", "이상한변호사 우영우", "OOH", "2022. 07"],
+    ["KAKAO", "Melon", "OOH", "2022. 04"],
+    ["KAKAO", "KAKAO Works", "OOH", "2022. 06"],
+    ["KAKAO", "Kakao VX Golf", "OOH", "2022. 06"],
+    ["HEY`DEALER", "Heydealer X Canon", "OOH", "2022. 06"],
+    ["NESCAFE", "Dolcegusto", "VIRAL", "2021. 12"],
+    ["K2", "K2 Outdoor", "OOH", "2021. 11"],
+    ["RIOTGAMES", "NETFLIX X Arcane", "OOH", "2021. 10"],
+    ["SAMIL", "TIERSIL ONCE", "OOH", "2021. 07"],
+    ["BGZT", "번개장터", "OOH", "2021. 06"],
+    ["FILA", "Keds", "IMC Campaign", "2021. 06"],
+    ["SSTS", "신성통상", "OOH", "2021. 05"],
+    ["JOBKOREA", "Gigmon", "OOH", "2021. 05"],
+    ["SOLID", "WOOYOUNGMI", "OOH&DIGITAL", "2021. 02"]
+  ];
+
+  // Render OTHER PROJECTS list.
+  var otherList = document.getElementById('otherList');
+  OTHER.forEach(function (e) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span>';
+    row.children[0].textContent = e[0];
+    row.children[1].textContent = e[1];
+    row.children[2].textContent = e[2];
+    row.children[3].textContent = e[3];
+    otherList.appendChild(row);
+  });
+
+  // Carousel: active project follows scroll progress through the tall wrapper.
+  var carStage = document.getElementById('carStage');
+  var carCaption = document.getElementById('carCaption');
+  var carWrap = document.getElementById('carWrap');
+  var activeIndex = -1;
+  function renderCarousel(i) {
+    if (i === activeIndex) return;
+    activeIndex = i;
+    carStage.innerHTML = '';
+    var prev = document.createElement('span');
+    prev.className = 'car-title neigh';
+    prev.textContent = i > 0 ? TITLES[i - 1] : '';
+    var cur = document.createElement('span');
+    cur.className = 'car-title active';
+    cur.textContent = TITLES[i];
+    var next = document.createElement('span');
+    next.className = 'car-title neigh';
+    next.textContent = i < TITLES.length - 1 ? TITLES[i + 1] : '';
+    carStage.appendChild(prev);
+    carStage.appendChild(cur);
+    carStage.appendChild(next);
+    carCaption.textContent = CAPTIONS[i];
+  }
+  renderCarousel(0);
+
+  // Scroll-linked motion: hero perspective + strip, giant letters, carousel.
+  var billboard = document.getElementById('billboard');
+  var strip = document.getElementById('strip');
+  var giantSec = document.getElementById('giantSec');
+  var giantRow = document.getElementById('giantRow');
+  function onScroll() {
+    var y = window.scrollY;
+    billboard.style.transform = 'perspective(900px) rotateX(' + Math.min(12, y * 0.02) + 'deg)';
+    strip.style.transform = 'translateY(' + Math.min(160, y * 0.25) + 'px)';
+    var r = giantSec.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      var p = (window.innerHeight - r.top) / (window.innerHeight + r.height);
+      giantRow.style.transform = 'translateX(' + (-p * 600) + 'px)';
+    }
+    if (document.getElementById('projects').style.display === 'block') {
+      var wr = carWrap.getBoundingClientRect();
+      var total = wr.height - window.innerHeight;
+      var prog = total > 0 ? Math.min(1, Math.max(0, -wr.top / total)) : 0;
+      renderCarousel(Math.min(6, Math.floor(prog * 7)));
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // View switching (instant — the original's ~6s blank screen is a load state).
+  var home = document.getElementById('home');
+  var projects = document.getElementById('projects');
+  document.querySelectorAll('a[data-view]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.querySelectorAll('.pillnav a').forEach(function (n) { n.classList.remove('active'); });
+      a.classList.add('active');
+      if (a.getAttribute('data-view') === 'projects') {
+        home.style.display = 'none';
+        projects.style.display = 'block';
+      } else {
+        projects.style.display = 'none';
+        home.style.display = 'block';
+      }
+      window.scrollTo(0, 0);
+      activeIndex = -1;
+      renderCarousel(0);
+      onScroll();
+    });
+  });
+  document.querySelectorAll('a[data-dead]:not([data-view])').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  onScroll();
+</script>
+</body>
+</html>

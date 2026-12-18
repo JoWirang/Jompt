@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VantageGrid Systems</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; line-height: 1.5; overflow-x: hidden; }
+  button { font-family: sans-serif; cursor: pointer; }
+  a { color: black; text-decoration: none; }
+
+  /* Announcement bar: bright yellow */
+  .announce { background: yellow; color: black; display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px 16px; flex-wrap: wrap; }
+  .announce p { font-size: 14px; font-weight: 700; letter-spacing: 1px; margin: 0; }
+  .announce button { background: black; color: white; border: none; border-radius: 9999px; padding: 6px 16px; font-size: 13px; font-weight: 700; }
+
+  /* Header */
+  header { background: white; display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid lightgrey; }
+  .logo { font-size: 24px; font-weight: 800; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  nav button { background: none; border: none; font-size: 14px; font-weight: 700; padding: 8px 10px; color: black; }
+  nav button.start { background: lightblue; border-radius: 9999px; padding: 8px 18px; }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 64px 20px; }
+
+  /* Hero: pale cream */
+  .hero { background: cornsilk; position: relative; overflow: hidden; text-align: center; padding: 72px 20px 56px; }
+  .hero h1 { font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: 1px; }
+  .hero .sub { font-size: 24px; font-weight: 700; margin: 16px 0 8px; }
+  .hero .lede { font-size: 17px; color: dimgrey; max-width: 640px; margin: 0 auto 28px; }
+  .hero .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .btn-try { background: white; color: black; border: 1px solid black; border-radius: 9999px; padding: 12px 26px; font-size: 15px; font-weight: 700; }
+  /* Hover TRY 7 DAYS FREE: white -> light blue + shadow shift, instant (no timed transition) */
+  .btn-try:hover { background: lightblue; box-shadow: 4px 4px 0 grey; }
+  .btn-start { background: lightblue; color: black; border: 1px solid black; border-radius: 9999px; padding: 12px 26px; font-size: 15px; font-weight: 700; }
+  /* Hover START FREE: no visible change (as observed) */
+
+  /* Decorative clouds + white duck: static shapes */
+  .cloud { position: absolute; background: white; border-radius: 9999px; }
+  .cloud.one { width: 120px; height: 36px; left: 6%; top: 60px; }
+  .cloud.two { width: 90px; height: 28px; right: 8%; top: 110px; }
+  .cloud.three { width: 70px; height: 24px; left: 14%; bottom: 40px; }
+  .duck { position: absolute; right: 6%; bottom: 24px; width: 90px; height: 70px; }
+  .duck .body { position: absolute; left: 0; bottom: 0; width: 70px; height: 46px; background: white; border-radius: 50%; border: 1px solid lightgrey; }
+  .duck .head { position: absolute; right: 0; top: 0; width: 34px; height: 34px; background: white; border-radius: 50%; border: 1px solid lightgrey; }
+
+  /* Video hero: still frame (no video asset) */
+  .video-frame { position: relative; max-width: 1020px; margin: 40px auto 0; background: black; color: white; border-radius: 16px; min-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
+  .video-frame h2 { font-size: 28px; font-weight: 800; line-height: 1.25; margin-bottom: 20px; }
+  .video-frame .tap { background: white; color: black; border: none; border-radius: 9999px; padding: 10px 22px; font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+  .video-frame a { color: white; text-decoration: underline; font-size: 15px; }
+
+  h2 { font-size: 32px; font-weight: 800; letter-spacing: 1px; margin-bottom: 24px; }
+  h3 { font-size: 18px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; }
+  p { margin-bottom: 12px; }
+  .center { text-align: center; }
+  .eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: dimgrey; margin-bottom: 8px; }
+
+  .logos { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
+  .logos .ph { width: 120px; height: 48px; background: whitesmoke; border-radius: 8px; }
+
+  .diagram { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+  .diagram span { background: whitesmoke; border: 1px solid lightgrey; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+
+  .cards { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  .card { flex: 1 1 280px; background: whitesmoke; border-radius: 12px; padding: 28px; }
+  .card h3 { font-size: 20px; }
+  .card p { color: dimgrey; }
+
+  .band { background: cornsilk; }
+  .band-blue { background: aliceblue; }
+  .stats { font-size: 20px; font-weight: 800; }
+  .inline-list { list-style: none; }
+  .inline-list li { padding: 6px 0; border-top: 1px solid lightgrey; }
+
+  /* Testimonial strip: empty yellow strip with < > arrows only */
+  .testi-strip { background: yellow; display: flex; justify-content: space-between; align-items: center; padding: 28px 20px; }
+  .testi-strip button { background: white; border: 1px solid black; border-radius: 50%; width: 44px; height: 44px; font-size: 20px; font-weight: 700; }
+  .testi-strip .empty { flex: 1; }
+
+  footer { background: cornsilk; padding: 56px 20px 40px; }
+  footer .cta-big { text-align: center; margin-bottom: 40px; }
+  footer .cta-big h2 { margin-bottom: 8px; }
+  .foot-cols { display: flex; gap: 32px; flex-wrap: wrap; max-width: 1020px; margin: 0 auto 32px; }
+  .foot-cols h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .foot-legal { max-width: 1020px; margin: 0 auto; text-align: center; color: dimgrey; font-size: 14px; }
+  .foot-legal button { background: none; border: none; font-size: 14px; color: dimgrey; margin: 0 8px; }
+
+  .view-hidden { display: none; }
+
+  /* Pricing view */
+  .tabs { display: flex; gap: 10px; justify-content: center; margin: 24px 0 40px; flex-wrap: wrap; }
+  .tabs button { background: white; border: 1px solid black; border-radius: 9999px; padding: 10px 22px; font-size: 14px; font-weight: 700; }
+  .tabs button.active { background: black; color: white; }
+  .plans { display: flex; gap: 16px; flex-wrap: wrap; }
+  .plan { flex: 1 1 280px; background: white; border: 1px solid lightgrey; border-radius: 12px; padding: 28px; }
+  .plan .price { font-size: 40px; font-weight: 800; margin: 8px 0; }
+  .plan .per { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: dimgrey; }
+  .plan ul { list-style: none; margin-top: 16px; }
+  .plan li { padding: 6px 0; border-top: 1px solid whitesmoke; font-size: 15px; }
+  .quote { background: whitesmoke; border-radius: 12px; padding: 28px; margin: 40px 0; font-size: 18px; font-style: italic; }
+  .compare h3 { margin-top: 32px; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="home-view">
+
+  <div class="announce">
+    <p>ANALYTICS AGENTS, 4 WAYS, BUILT LIVE. DEC 8</p>
+    <button type="button">REGISTER FREE</button>
+  </div>
+
+  <header>
+    <div class="logo">VantageGrid Systems</div>
+    <nav>
+      <button type="button">PRODUCT</button>
+      <button type="button">COMMUNITY</button>
+      <button type="button">COMPANY</button>
+      <button type="button">DOCS</button>
+      <button type="button" data-view="pricing">PRICING</button>
+      <button type="button">CONTACT US</button>
+      <button type="button">LOG IN</button>
+      <button type="button" class="start">START FREE</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+    <div class="cloud three"></div>
+    <div class="duck"><div class="body"></div><div class="head"></div></div>
+    <h1>YOUR AI DATA TEAM</h1>
+    <p class="sub">Analytics agents, done right, from the DuckDB experts.</p>
+    <p class="lede">Get the DuckDB-native data warehouse and analytics agents that work with your favorite tools, in minutes.</p>
+    <div class="cta-row">
+      <button type="button" class="btn-try">TRY 7 DAYS FREE</button>
+      <button type="button" class="btn-start">START FREE</button>
+    </div>
+    <!-- Video hero represented by a still frame (no video asset); the real video plays and its frame changes between captures -->
+    <div class="video-frame">
+      <h2>DATA TEAMS IN 2026: HOW DO AGENTS ACTUALLY CHANGE HOW WE WORK?</h2>
+      <button type="button" class="tap">TAP FOR SOUND</button>
+      <a href="#">Watch The DuckDB Podcast: Data Teams In 2026</a>
+    </div>
+  </section>
+
+  <main>
+    <section class="wrap center">
+      <h2>TRUSTED BY DATA TEAMS AT</h2>
+      <div class="logos">
+        <div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div>
+      </div>
+    </section>
+
+    <section class="wrap center">
+      <h2>THE DATA WAREHOUSE BUILT FOR AI AGENTS</h2>
+      <div class="diagram">
+        <span>DIVES</span><span>FLIGHTS</span><span>GUIDES</span><span>TOOLS &amp; LANGUAGES</span><span>AGENT INTERFACES</span><span>AGENT CONTEXT</span><span>COMPUTE</span><span>DUCKLINGS</span><span>SHARED STORAGE</span><span>STORAGE</span><span>APACHE PARQUET</span><span>APACHE ICEBERG</span><span>DUCKLAKE</span><span>DIFFERENTIAL STORAGE</span><span>CLOUD OBJECT STORAGE</span><span>SCALE UP OR OUT</span><span>Per-user isolated DuckDB</span><span>GIGA</span><span>MEGA</span><span>JUMBO</span><span>STANDARD</span><span>PULSE</span><span>PULSE PULS</span>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="cards">
+        <div class="card">
+          <h3>FLIGHTS</h3>
+          <p>Agent-native data pipelines. Built-in data engineering for the agentic era, designed with data experts in mind</p>
+        </div>
+        <div class="card">
+          <h3>GUIDES</h3>
+          <p>The shared context for agents. Give every agent the same trusted, governed knowledge about your data</p>
+        </div>
+        <div class="card">
+          <h3>DIVES</h3>
+          <p>Interactive apps and dashboards. Build data apps, dashboards and reports that update live</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap band center">
+      <p class="eyebrow">ANALYZE YOUR DATA IN SECONDS</p>
+      <h2>WITH A WAREHOUSE THAT FEELS LIKE DUCKDB</h2>
+      <p>Ask questions in plain language with the SQL Assistant. Query, explore, and visualize your data without writing a line of SQL.</p>
+      <button type="button" class="btn-try">TRY 7 DAYS FREE</button>
+    </section>
+
+    <section class="wrap center">
+      <p class="eyebrow">FLOCK YEAH!</p>
+      <h2>INTEGRATIONS &amp; TOOLS</h2>
+      <p class="stats">CHOOSE YOUR STACK</p>
+      <p class="stats">40+ INTEGRATIONS</p>
+      <p>+ ODBC · HTTP · CLI</p>
+      <h2 style="margin-top: 40px;">CUSTOMERS BUILDING ON VantageGrid Systems</h2>
+      <p>Production apps built on VantageGrid Systems</p>
+      <button type="button" class="btn-start" style="margin-top: 12px;">EXPLORE ECOSYSTEM</button>
+    </section>
+
+    <section class="wrap band-blue center">
+      <p class="eyebrow">AGENT-NATIVE ANALYTICS</p>
+      <h2>BUILT FOR AGENTS, WITH AGENTS</h2>
+      <button type="button" class="btn-start">START FREE</button>
+      <p style="margin-top: 24px; font-weight: 700;">FLOCK TOGETHER WITH 40+ INTEGRATION PARTNERS</p>
+    </section>
+
+    <section class="wrap">
+      <p class="eyebrow">GET THE NEW PRODUCT IN YOUR INBOX EVERY MONTH</p>
+      <h2>GET THE LATEST IN DATA, AI, AND DUCKDB</h2>
+      <button type="button" class="btn-start">READ ON THE BLOG</button>
+      <h3 style="margin-top: 40px;">THE DUCKDB PODCAST</h3>
+      <p>Dive in: DuckLake, DuckDB, and the Modern Data Lakehouse</p>
+      <h3>VantageGrid Systems BLOG</h3>
+      <p>SEE ALL BLOGS</p>
+      <h3>LATEST FROM THE DUCK POND</h3>
+      <p>The Data &amp; AI Survey: Post-Dashboard Index</p>
+      <h3>DATA &amp; AI SURVEY: POST-DASHBOARD INDEX</h3>
+      <p>Data Teams in 2026: How do agents actually change how we work?</p>
+      <p>Data and AI teams are moving past dashboards...</p>
+      <h3>FROM THE BLOG</h3>
+      <p>Data &amp; AI Survey: Post-Dashboard Index</p>
+      <button type="button" class="btn-start">READ THE SURVEY</button>
+      <h3 style="margin-top: 40px;">NEWS &amp; ANNOUNCEMENTS</h3>
+      <p>VantageGrid Systems in the news</p>
+      <ul class="inline-list">
+        <li>Announcing the DuckLake MCP Server: Build your own lakehouse and MCP tools for your AI data stack</li>
+        <li>DuckDB in the Wild: 2025</li>
+        <li>DuckLake 0.3: Fast, Reliable, Interoperable, and Now with Schema Evolution</li>
+        <li>DuckDB 1.4.2</li>
+      </ul>
+      <button type="button" class="btn-start" style="margin-top: 16px;">SEE ALL BLOGS</button>
+    </section>
+
+    <!-- Testimonial carousel: strip is empty in the screenshots, only < > arrows -->
+    <div class="testi-strip">
+      <button type="button" aria-label="Previous">&lt;</button>
+      <div class="empty"></div>
+      <button type="button" aria-label="Next">&gt;</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="cta-big">
+      <h2>TRY VantageGrid Systems NOW</h2>
+      <p>Get started for free, share data with the whole flock as you grow.</p>
+      <button type="button" class="btn-try">TRY 7 DAYS FREE</button>
+    </div>
+    <div class="foot-cols">
+      <div><h4>VantageGrid Systems</h4></div>
+      <div><h4>Product</h4></div>
+      <div><h4>Community</h4></div>
+      <div><h4>Company</h4></div>
+      <div><h4>Free Books &amp; Guides</h4></div>
+    </div>
+    <div class="foot-legal">
+      <p>VantageGrid Systems is powered by</p>
+      <p>DuckDB</p>
+      <p>
+        <button type="button">Terms of Use</button>
+        <button type="button">Privacy Policy</button>
+        <button type="button">Support Policy</button>
+      </p>
+      <p>SOC 2 TYPE II &nbsp; GDPR</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ============ PRICING VIEW (second page) ============ -->
+<div id="pricing-view" class="view-hidden">
+
+  <div class="announce">
+    <p>ANALYTICS AGENTS, 4 WAYS, BUILT LIVE. DEC 8</p>
+    <button type="button">REGISTER FREE</button>
+  </div>
+
+  <header>
+    <div class="logo">VantageGrid Systems</div>
+    <nav>
+      <button type="button">PRODUCT</button>
+      <button type="button">COMMUNITY</button>
+      <button type="button">COMPANY</button>
+      <button type="button">DOCS</button>
+      <button type="button" data-view="pricing">PRICING</button>
+      <button type="button">CONTACT US</button>
+      <button type="button">LOG IN</button>
+      <button type="button" class="start">START FREE</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="center">
+      <h1 style="font-size: 48px; font-weight: 800; line-height: 1.1;">BLAZING FAST ANALYTICS, DUCKING SIMPLE PRICING</h1>
+      <p style="margin-top: 12px;">Plans that fit customer-facing analytics and internal data warehousing use cases.</p>
+      <button type="button" class="btn-start" style="margin-top: 12px;">CONTACT SALES</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="active">CLOUD DUCKDB</button>
+      <button type="button">DUCKDB SUPPORT</button>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <h3>LITE</h3>
+        <p class="per">STARTING FROM</p>
+        <p class="price">$0</p>
+        <p>For solo practitioners and hobbyists leaving the nest</p>
+        <button type="button" class="btn-start">START FREE</button>
+        <p style="margin-top: 16px; font-weight: 700;">Includes:</p>
+        <ul>
+          <li>Up to 3 internal active users and 2 service accounts</li>
+          <li>10 GB free storage</li>
+          <li>10 hrs Pulse compute per month included</li>
+          <li>Pulse instances only</li>
+          <li>Role-based access control (preset roles)</li>
+          <li>Guides: Shared context for better AI agent performance</li>
+          <li>Community support</li>
+        </ul>
+      </div>
+
+      <div class="plan">
+        <h3>BUSINESS</h3>
+        <p class="price">$250</p>
+        <p class="per">PER ORG / MONTH + USAGE</p>
+        <p>Everything you need for production analytics</p>
+        <button type="button" class="btn-try">TRY 7 DAYS FREE</button>
+        <p style="margin-top: 16px; font-weight: 700;">Scale up to production with:</p>
+        <ul>
+          <li>Up to 10 internal active users and unlimited service accounts</li>
+          <li>5 instance types and read-scaling replicas</li>
+          <li>Flights: agent-native data pipelines</li>
+          <li>90-day snapshot retention</li>
+          <li>Query history</li>
+          <li>Role-based access control (preset and custom roles)</li>
+          <li>Support from VantageGrid Systems experts</li>
+          <li>99.9% availability SLA</li>
+        </ul>
+        <button type="button" class="btn-start" style="margin-top: 16px;">SEE INSTANCE TYPES</button>
+      </div>
+
+      <div class="plan">
+        <h3>ENTERPRISE</h3>
+        <p class="price">CUSTOM</p>
+        <p>Customized plans for large-scale deployments</p>
+        <button type="button" class="btn-start">CONTACT US</button>
+        <p style="margin-top: 16px; font-weight: 700;">Everything in Business, plus:</p>
+        <ul>
+          <li>Unlimited internal active users and service accounts</li>
+          <li>Fixed-cost capacity pricing</li>
+          <li>AWS PrivateLink connectivity</li>
+          <li>IP allowlisting</li>
+          <li>HIPAA BAA</li>
+          <li>Bring Your Own Compute (BYOC), available on request</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="center" style="margin-top: 40px;">
+      <h3>LOOKING FOR AN ANNUAL PLAN?</h3>
+      <button type="button" class="btn-start">GET IN TOUCH</button>
+    </div>
+
+    <div class="quote">
+      <p>VantageGrid Systems is insanely performant, and there's no infrastructure to manage. The cost of experimentation is incredibly low — which means we can afford to ask more questions and build more features, faster.</p>
+    </div>
+
+    <section class="compare">
+      <h2>COMPARE PLANS</h2>
+      <p>Region — USA (N. Virginia): us-east-1</p>
+      <h3>PLANS</h3>
+      <p>LITE — Starting from $0</p>
+      <p>BUSINESS — $250 per org / month + usage</p>
+      <p>ENTERPRISE — Custom</p>
+      <h3>VantageGrid Systems DATA WAREHOUSE</h3>
+      <ul class="inline-list">
+        <li>Internal Users — Up to 3 active users — Up to 10 active users — Unlimited</li>
+        <li>End Users</li>
+        <li>Service Accounts — Up to 2</li>
+        <li>Platform Access — $0 per org / month — $250 per org / month — Custom</li>
+        <li>Purchasing Options — Direct — Direct or AWS Marketplace</li>
+        <li>VantageGrid Systems MCP</li>
+        <li>Storage — $0.04 per GB / month</li>
+        <li>Compute Instances: — Pulse — $0.60 per CU hour — metered per query — Standard — $2.40 per hour — billed per second — Jumbo — $4.80 per hour — Mega — $12.00 per hour — Giga — $24.00 per hour</li>
+        <li>Read Scaling</li>
+        <li>Query History</li>
+        <li>Flights: — F4 — $0.15 per hour — F16 — F32 — $1.20 per hour</li>
+        <li>AI Functions — $1.00 per AI Unit</li>
+        <li>Dual Execution</li>
+        <li>Managed DuckLake</li>
+        <li>Iceberg Catalog Support</li>
+        <li>Snapshot Retention — Up to 1 day — Up to 90 days</li>
+      </ul>
+      <h3>WORKFLOW AND COLLABORATION</h3>
+      <ul class="inline-list">
+        <li>Instant SQL</li>
+        <li>FixIt</li>
+        <li>Column Explorer</li>
+        <li>Database Sharing</li>
+        <li>Dives</li>
+        <li>Embedded Dives</li>
+        <li>Guides</li>
+      </ul>
+      <h3>SECURITY, GOVERNANCE, AND COMPLIANCE</h3>
+      <ul class="inline-list">
+        <li>Role-Based Access Control: — Preset Roles — Custom Roles</li>
+        <li>Fine-Grained Access Control</li>
+        <li>Single Sign-On</li>
+        <li>SCIM</li>
+        <li>SOC 2 Type II</li>
+        <li>GDPR Compliance</li>
+        <li>AWS Private Link</li>
+        <li>IP Allowlisting</li>
+        <li>HIPAA BAA</li>
+        <li>Bring Your Own Compute (BYOC)</li>
+      </ul>
+      <h3>SUPPORT</h3>
+      <ul class="inline-list">
+        <li>Human-First Support</li>
+        <li>Community</li>
+        <li>Standard</li>
+        <li>Priority</li>
+        <li>In-App Expert Chat</li>
+        <li>Availability SLA — 99.9%</li>
+      </ul>
+      <p style="margin-top: 32px; font-weight: 700;">AND FOR EVEN HEAVIER WORKLOADS...</p>
+      <p style="font-weight: 700;">FLOCK TOGETHER WITH 40+ INTEGRATION PARTNERS</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="cta-big">
+      <h2>TRY VantageGrid Systems NOW</h2>
+      <p>Get started for free, share data with the whole flock as you grow.</p>
+      <button type="button" class="btn-try">TRY 7 DAYS FREE</button>
+    </div>
+    <div class="foot-cols">
+      <div><h4>VantageGrid Systems</h4></div>
+      <div><h4>Product</h4></div>
+      <div><h4>Community</h4></div>
+      <div><h4>Company</h4></div>
+      <div><h4>Free Books &amp; Guides</h4></div>
+    </div>
+    <div class="foot-legal">
+      <p>VantageGrid Systems is powered by</p>
+      <p>DuckDB</p>
+      <p>
+        <button type="button">Terms of Use</button>
+        <button type="button">Privacy Policy</button>
+        <button type="button">Support Policy</button>
+      </p>
+      <p>SOC 2 TYPE II &nbsp; GDPR</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  var homeView = document.querySelector('#home-view');
+  var pricingView = document.querySelector('#pricing-view');
+  var switchers = document.querySelectorAll('[data-view="pricing"]');
+  for (var i = 0; i < switchers.length; i++) {
+    switchers[i].addEventListener('click', function () {
+      homeView.classList.add('view-hidden');
+      pricingView.classList.remove('view-hidden');
+      window.scrollTo(0, 0);
+    });
+  }
+  var logoEls = document.querySelectorAll('.logo');
+  for (var j = 0; j < logoEls.length; j++) {
+    logoEls[j].addEventListener('click', function () {
+      pricingView.classList.add('view-hidden');
+      homeView.classList.remove('view-hidden');
+      window.scrollTo(0, 0);
+    });
+  }
+</script>
+
+</body>
+</html>

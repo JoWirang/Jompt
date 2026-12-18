@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northstack East — Take control of your payments</title>
+<!-- REPLIKA 1:1 Northstack East (northstackeast.example) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026) + godly-fase-0-batch1-2026-11-22.md §7 (Fase 0).
+     Semua hex dan nama font adalah THIRD-PARTY REPORTED (pengukuran live-DOM ala
+     Emblematic/getdesign.md; BestSaaSWebDesigns, Nov 2026), bukan dari Northstack East dan
+     bukan dari observasi visual. Green badge = perkiraan visual (no hex published).
+     Penanda "[…not recorded…]" = isi tidak tercatat di kedua sumber, bukan karangan.
+     Konflik Tole-vs-Fase 0 diselesaikan mengikuti FASE 0 — lihat spec §12.
+     Spesifikasi: ../replika-evervault-spesifikasi.md -->
+<style>
+  :root{
+    --canvas:#040318; /* third-party reported */
+    --canvas-2:#010314; /* third-party reported (second measurement) */
+    --panel:#17252a; /* third-party reported */
+    --panel-2:#0d0d2b; /* visual estimate, dark violet panel */
+    --accent:#6633ee; /* third-party reported */
+    --accent-soft:rgba(102,51,238,.16);
+    --border:#2a2a4d; /* visual estimate */
+    --border-soft:#1e1e38; /* visual estimate */
+    --text:#ffffff;
+    --text-2:#c9c9d6; /* visual estimate */
+    --muted:#8a8a9e; /* visual estimate */
+    --green:#22c55e; /* visual estimate — green badges described, no hex published */
+    --green-bg:rgba(34,197,94,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--canvas);color:var(--text);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .marker{border:1px dashed var(--border);border-radius:8px;padding:14px 16px;color:var(--muted);font-size:14px}
+  .marker b{color:var(--text-2);font-weight:600}
+
+  /* ---------- announcement bar ---------- */
+  .announce{text-align:center;padding:8px 24px;font-size:13px;color:var(--text-2);border-bottom:1px solid var(--border-soft)}
+  .announce .pill-new{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;margin-right:8px}
+  .announce .marker{display:inline-block;text-align:left;padding:4px 10px;font-size:12px}
+
+  /* ---------- header / pill nav ---------- */
+  header{padding:16px 24px 0}
+  .nav{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:32px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:999px;padding:0 12px 0 24px;height:56px}
+  .logo{font-weight:600;font-size:17px;letter-spacing:-0.01em;display:flex;align-items:center;gap:8px}
+  .logo .mark{width:22px;height:22px;border-radius:7px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700}
+  nav.main{display:flex;align-items:center;gap:28px;margin-left:8px}
+  nav.main a{font-size:14px;color:var(--text-2)}
+  nav.main a:hover{color:var(--text)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px}
+  .nav-right a{font-size:14px;color:var(--text-2)}
+  .btn-started{background:var(--accent);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:500}
+
+  /* ---------- products mega-menu (verified live, batch 9, 23 Nov 2026) ---------- */
+  header{position:relative;z-index:50}
+  .nav{position:relative;z-index:52}
+  .nav-products{background:none;border:0;font:inherit;font-size:14px;color:var(--text-2);cursor:pointer;padding:0}
+  .nav-products:hover{color:var(--text)}
+  .nav-products[aria-expanded="true"]{color:var(--text)}
+  .mega-menu{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 12px);width:min(920px,calc(100vw - 48px));
+    background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:28px 32px;
+    display:none;grid-template-columns:repeat(3,1fr);gap:32px;z-index:53;text-align:left;
+    box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  .mega-menu.open{display:grid}
+  .mega-menu h3{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:14px}
+  .mega-menu a{display:block;font-size:14px;color:var(--text-2);padding:5px 0}
+  .mega-menu a:hover{color:var(--text)}
+  .nav-dim{position:fixed;inset:0;background:rgba(1,3,20,.6);z-index:51;display:none}
+  .nav-dim.open{display:block}
+
+  /* ---------- BIN Lookup tooltip (verified live, batch 9) ---------- */
+  .bin-toggle-wrap{margin-top:16px;padding:16px 20px 0;border-top:1px solid var(--border-soft);position:relative}
+  .bin-toggle{background:none;border:1px solid var(--border);border-radius:999px;color:var(--text-2);
+    font:inherit;font-size:13px;padding:8px 14px;cursor:pointer}
+  .bin-toggle:hover{color:var(--text);border-color:var(--accent)}
+  .bin-toggle[aria-expanded="true"]{color:var(--text);border-color:var(--accent)}
+  .bin-tooltip{position:absolute;left:20px;top:calc(100% + 8px);z-index:5;width:200px;
+    background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+    font-size:13px;line-height:1.45;color:var(--text-2);display:none}
+  .bin-tooltip.open{display:block}
+
+  /* ---------- live feed: new row enters at the top (verified live, batch 9) ---------- */
+  @keyframes feed-row-in{from{opacity:0}to{opacity:1}}
+  .demo tbody tr.feed-row-new{animation:feed-row-in .35s ease-out}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding:96px 24px 0;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;left:50%;bottom:-320px;transform:translateX(-50%);
+    width:1100px;height:640px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(102,51,238,.45),rgba(102,51,238,.08) 55%,transparent 75%);
+    pointer-events:none}
+  .hero h1{font-family:"Roobert","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:64px;line-height:68px;letter-spacing:-0.02em;font-weight:500;max-width:900px;margin:0 auto;
+    background:linear-gradient(180deg,#ffffff 30%,#b9b9c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 .rot{color:#fff;-webkit-text-fill-color:#fff}
+  .hero .subhead{margin:24px auto 0;color:var(--text-2);font-size:18px;line-height:1.6;max-width:720px;position:relative}
+
+  /* hero demo: toggle + transaction table */
+  .demo{max-width:960px;margin:64px auto 0;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:20px;overflow:hidden;text-align:left;display:grid;grid-template-columns:240px 1fr;position:relative;
+    box-shadow:0 0 120px rgba(102,51,238,.22)}
+  .demo .toggles{border-right:1px solid var(--border-soft);padding:16px 0;display:flex;flex-direction:column}
+  .demo .toggles [role="tab"]{background:none;border:0;color:var(--text-2);font:inherit;font-size:14px;
+    text-align:left;padding:12px 20px;cursor:pointer;border-left:2px solid transparent}
+  .demo .toggles [role="tab"]:hover{color:var(--text)}
+  .demo .toggles [role="tab"][aria-selected="true"]{color:var(--text);background:var(--accent-soft);border-left-color:var(--accent);font-weight:500}
+  .demo .toggles [role="tab"]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .demo .table-wrap{padding:20px 24px}
+  .demo table{width:100%;border-collapse:collapse;font-size:14px}
+  .demo th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:8px 12px 8px 0;border-bottom:1px solid var(--border-soft)}
+  .demo td{padding:12px 12px 12px 0;border-bottom:1px solid var(--border-soft);color:var(--text-2)}
+  .demo td:last-child,.demo th:last-child{padding-right:0}
+  .badge-approved{display:inline-block;background:var(--green-bg);color:var(--green);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+  .demo .totals{display:flex;justify-content:space-between;gap:16px;padding:16px 0 4px;color:var(--text-2);font-size:14px}
+  .demo .totals .rate{color:var(--green);font-weight:600}
+  .demo .totals strong{color:var(--text);font-weight:600}
+  .demo .totals .rate strong{color:var(--green)}
+  .demo .marker{margin-top:12px}
+
+  /* ---------- product line ---------- */
+  .product-line{max-width:1120px;margin:0 auto;padding:96px 24px 0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .product-line .block{border-top:1px solid var(--border);padding-top:20px}
+  .product-line .label{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .product-line p{color:var(--text-2);font-size:16px}
+
+  /* ---------- sections ---------- */
+  .section{max-width:1120px;margin:0 auto;padding:120px 24px 0}
+  .section.center{text-align:center}
+  .section h2{font-family:"Roobert","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:40px;line-height:44px;letter-spacing:-0.02em;font-weight:500;margin-bottom:16px}
+  .section.center h2{max-width:760px;margin-left:auto;margin-right:auto}
+  .section.center>p.lede{color:var(--text-2);font-size:16px;max-width:720px;margin:0 auto}
+  .section>p.lede{color:var(--text-2);font-size:16px;max-width:720px}
+
+  /* product grid */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+  .grid-item{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--panel-2)}
+  .grid-item .icon{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:16px;margin-bottom:16px}
+  .grid-item h3{font-size:17px;font-weight:600;margin-bottom:8px}
+  .grid-item .marker{font-size:13px;padding:10px 12px}
+
+  /* payload + code */
+  .payload-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:48px}
+  .payload{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px;overflow:hidden}
+  .payload .token{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.7;
+    color:var(--text-2);word-break:break-all}
+  .payload .equiv{margin-top:16px;color:var(--muted);font-size:13px}
+  .code-panel{background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:24px}
+  .code-panel .code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.7;color:var(--text-2)}
+  .badges{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .badges .badge{border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text-2);background:var(--panel-2)}
+  .badges .note{flex-basis:100%}
+
+  /* dev section */
+  .dev-code{max-width:720px;margin:48px auto 0;background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:left}
+
+  /* quotes */
+  .quotes{max-width:820px;margin:48px auto 0;display:flex;flex-direction:column;gap:32px}
+  .quotes blockquote{font-size:24px;line-height:1.4;font-weight:500;letter-spacing:-0.01em}
+  .quotes cite{display:block;margin-top:16px;font-style:normal;font-size:14px;color:var(--muted)}
+
+  /* case-study cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+  .card{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--panel-2);min-height:180px}
+
+  /* explore tiles */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+  .tile{border:1px solid var(--border);border-radius:20px;padding:24px;background:linear-gradient(180deg,var(--panel-2),var(--canvas-2));min-height:340px;display:flex;flex-direction:column}
+  .tile h3{font-size:20px;font-weight:600;margin-bottom:16px}
+  .tile .mock{flex:1;border:1px solid var(--border);border-radius:12px;background:var(--panel);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;margin-bottom:16px}
+  .tile .arrow{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-size:18px;align-self:flex-start}
+
+  /* closing */
+  .closing{text-align:center;padding:140px 24px 0}
+  .closing h2{font-family:"Roobert","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:40px;line-height:44px;letter-spacing:-0.02em;font-weight:500}
+  .closing p{color:var(--text-2);font-size:16px;margin-top:16px}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border-soft);margin-top:140px}
+  .newsletter{max-width:1120px;margin:0 auto;padding:64px 24px 0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+  .newsletter h3{font-size:24px;font-weight:600;margin-bottom:8px}
+  .newsletter p{color:var(--text-2);font-size:15px}
+  .newsletter form{display:flex;gap:8px}
+  .newsletter input{flex:1;background:var(--panel-2);border:1px solid var(--border);border-radius:999px;
+    padding:10px 16px;color:var(--text);font:inherit;font-size:14px}
+  .newsletter input::placeholder{color:var(--muted)}
+  .newsletter button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 20px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+  .foot-grid{max-width:1120px;margin:0 auto;padding:64px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+  .foot-col h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;letter-spacing:.02em}
+  .foot-col a{display:block;font-size:14px;color:var(--muted);padding:4px 0}
+  .foot-col a:hover{color:var(--text)}
+  .foot-bottom{max-width:1120px;margin:0 auto;padding:0 24px 48px;display:flex;flex-wrap:wrap;gap:20px;color:var(--muted);font-size:13px}
+
+  @media (max-width:820px){
+    .hero h1{font-size:40px;line-height:44px}
+    .demo{grid-template-columns:1fr}
+    .demo .toggles{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--border-soft);padding:8px}
+    .demo .toggles [role="tab"]{border-left:0;border-bottom:2px solid transparent}
+    .demo .toggles [role="tab"][aria-selected="true"]{border-bottom-color:var(--accent)}
+    .bin-toggle-wrap{border-top:0;margin-top:0;padding:8px}
+    .bin-tooltip{position:static;width:auto;margin-top:8px}
+    .product-line,.grid3,.cards,.tiles{grid-template-columns:1fr}
+    .payload-wrap{grid-template-columns:1fr}
+    .newsletter{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:repeat(2,1fr)}
+    nav.main{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce">
+  <span class="pill-new">New</span>
+  <span class="marker">[Announcement text not recorded in Fase 1 or Fase 0 records — see spec §12. Only the violet "New" pill was reported (third-party).]</span>
+</div>
+<!-- NOTE: the announcement text written in Tole's old-format generation prompt
+     ("New — Card encryption now covers every stage of the payment lifecycle") is
+     invented copy, not an observation — it is NOT used here. See spec §12. -->
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html"><span class="mark">E</span>Northstack East</a>
+    <nav class="main">
+      <button class="nav-products" id="products-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="products-menu">Products</button>
+      <a href="customers.html">Customers</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="#">Docs</a>
+      <a href="#">Company</a>
+    </nav>
+    <div class="nav-right">
+      <a href="#">Log in</a>
+      <a class="btn-started" href="#">Get Started</a>
+    </div>
+  </div>
+  <div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+  <div class="mega-menu" id="products-menu" aria-label="Products">
+    <div class="mega-col">
+      <h3>CORE</h3>
+      <a href="#">Browser Tokens</a>
+      <a href="#">Functions</a>
+      <a href="#">Relay</a>
+    </div>
+    <div class="mega-col">
+      <h3>COMPLIANCE</h3>
+      <a href="#">ASV Scans</a>
+      <a href="#">PCI DSS compliance</a>
+    </div>
+    <div class="mega-col">
+      <h3>CARDS</h3>
+      <a href="#">3D Secure</a>
+      <a href="#">Apple and Google Pay</a>
+      <a href="#">Card Account Updater</a>
+      <a href="#">Card Collection and Display</a>
+      <a href="#">Card Insights and Verification</a>
+      <a href="#">Retry Signals</a>
+      <a href="#">Pre-Chargeback Alerts</a>
+      <a href="#">Network Tokens</a>
+    </div>
+  </div>
+  <!-- NOTE: mega-menu contents verified live (batch 9, 23 Nov 2026) — spec §8A row 3.
+       Item link targets were not recorded; they link to "#" like the other
+       unbuilt product pages in this replica. -->
+</header>
+<!-- NOTE: nav labels follow Fase 0 (live browser). Products mega-menu contents verified
+     live (batch 9, 23 Nov 2026) — see spec §8A row 3. Docs/Company/Log in/Get Started
+     link to "#": target pages were not built in this pass (content not recorded) or are
+     behind login. See spec §12. -->
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Take control of your <span class="rot" id="rot-word">payments</span></h1>
+    <p class="subhead">The payments infrastructure that puts you back in control. Process payments, cut costs, and reduce risk by routing smarter and keeping your customers&rsquo; data secure.</p>
+    <!-- NOTE: subhead follows FASE 0 (live browser). Tole's fetch recorded a different
+         subhead ("Collect, store, and forward card data without exposing raw data to your
+         infrastructure, cutting PCI requirements by up to 95%.") — conflict in spec §12. -->
+
+    <div class="demo">
+      <div class="toggles" role="tablist" aria-label="Payment demo features">
+        <button role="tab" aria-selected="true" data-feature="fraud">Fraud &amp; risk</button>
+        <button role="tab" aria-selected="false" data-feature="tokens">Network tokens</button>
+        <button role="tab" aria-selected="false" data-feature="routing">Smart routing</button>
+        <button role="tab" aria-selected="false" data-feature="3ds">3D Secure</button>
+        <div class="bin-toggle-wrap">
+          <button class="bin-toggle" id="bin-lookup-toggle" type="button" aria-expanded="false">Toggle BIN Lookup</button>
+          <div class="bin-tooltip" id="bin-lookup-tooltip" role="tooltip">Retrieve card metadata and verify the card before processing.</div>
+        </div>
+      </div>
+      <!-- NOTE: toggle labels follow FASE 0 (live browser). Tole's fetch recorded
+           ("Encryption", "Relay", "BIN Lookup", "3D Secure") — conflict in spec §12.
+           NOTE (batch 9, 23 Nov 2026): live observation clicked a toggle labelled
+           "Toggle BIN Lookup" — that label matches Tole's set, NOT the Fase 0 set
+           above. Only its tooltip was verified, so only the tooltip is built here;
+           the four Fase 0 tabs are left unchanged pending re-observation of the
+           full toggle set. See spec §8A row 2 and §12. -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Card</th><th>3DS</th><th>Processor</th><th>Status</th><th>Amount</th></tr>
+          </thead>
+          <tbody id="feed-body">
+            <tr><td class="mono">EV:5DQ6:RCWRX95L</td><td>3DS</td><td>Stripe</td><td><span class="badge-approved">APPROVED</span></td><td class="mono">$1,408.26</td></tr>
+            <tr><td class="mono">EV:52QH</td><td>3DS</td><td>Braintree</td><td><span class="badge-approved">APPROVED</span></td><td class="mono">$1,806.56</td></tr>
+            <tr><td class="mono">EV:9F2K:MT8QW4Z1</td><td>3DS</td><td>Stripe</td><td><span class="badge-approved">APPROVED</span></td><td class="mono">$2,314.90</td></tr>
+            <tr><td class="mono">EV:7H3D</td><td>3DS</td><td>Braintree</td><td><span class="badge-approved">APPROVED</span></td><td class="mono">$986.40</td></tr>
+            <tr><td class="mono">EV:4P8N:K2V9X6QD</td><td>3DS</td><td>Stripe</td><td><span class="badge-approved">APPROVED</span></td><td class="mono">$3,572.18</td></tr>
+          </tbody>
+        </table>
+        <!-- NOTE (batch 9, 23 Nov 2026): the first two rows, the starting TOTAL VOLUME
+             ($52,915.77) and ACCEPTANCE RATE (94.2%) are verbatim live snapshots. The
+             live feed keeps adding rows, so rows 3–5 above and every later row follow
+             the same observed pattern (EV: token, 3DS tag, Stripe/Braintree, APPROVED,
+             amount) — they are feed-pattern rows, not recorded snapshots. The old
+             static stand-in rows (card_•••• 4242, Adyen, Checkout.com, Worldpay) did
+             not match live and were removed. See spec §8A row 1 and §12. -->
+        <div class="totals">
+          <span>TOTAL VOLUME <strong id="total-volume">$52,915.77</strong></span>
+          <span>ACCEPTANCE RATE <strong class="rate" id="acceptance-rate">94.2%</strong></span>
+        </div>
+        <p class="marker"><b>[Live transaction feed — values are snapshots from live observation (batch 9, 23 Nov 2026), not static figures:</b> first rows EV:5DQ6:RCWRX95L $1,408.26 and EV:52QH $1,806.56, TOTAL VOLUME starting at $52,915.77 and climbing, ACCEPTANCE RATE 94.2% ticking to 94.3%. A new row enters at the top every few seconds (exact interval not timed live) and pushes older rows down. The per-toggle table content was not recorded, so switching toggles changes only the active state. See spec §8A row 1 and §12.]</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT LINE -->
+  <section class="product-line">
+    <div class="block">
+      <div class="label">payments</div>
+      <p>Products to increase acceptance rates and reduce chargebacks across every stage of the card payment lifecycle.</p>
+    </div>
+    <div class="block">
+      <div class="label">Compliance</div>
+      <p>Card encryption shrinks your PCI scope. These tools cover your remaining PCI requirements.</p>
+    </div>
+  </section>
+
+  <!-- MODULAR COMPONENTS -->
+  <section class="section center">
+    <h2>Modular components for modern payments</h2>
+    <p class="lede">Start with a single capability or combine multiple. Each product is PSP-agnostic, so your logic works consistently across providers without being tied to any single one.</p>
+    <div class="grid3">
+      <div class="grid-item"><div class="icon">▣</div><h3>Card Collection</h3><p class="marker">[Description not recorded in the fetch — see spec §12.]</p></div>
+      <div class="grid-item"><div class="icon">ƒ</div><h3>Functions</h3><p class="marker">[Description not recorded in the fetch — see spec §12.]</p></div>
+      <div class="grid-item"><div class="icon">✓</div><h3>ASV Scans</h3><p class="marker">[Description not recorded in the fetch — see spec §12.]</p></div>
+      <div class="grid-item"><div class="icon">⇄</div><h3>Relays</h3><p class="marker">[Description not recorded in the fetch — see spec §12.]</p></div>
+      <div class="grid-item"><div class="icon">◉</div><h3>Network Tokens</h3><p class="marker">[Description not recorded in the fetch — see spec §12.]</p></div>
+      <div class="grid-item"><div class="icon">⛨</div><h3>3D Secure</h3><p class="marker">[Description not recorded in the fetch — see spec §12.]</p></div>
+    </div>
+    <!-- NOTE: only the six names above are recorded (Tole's fetch + footer product list).
+         Grid descriptions in Tole's old-format generation prompt are invented — NOT used.
+         The total number of grid items was not recorded. See spec §12. -->
+  </section>
+
+  <!-- CARD DATA MODEL -->
+  <section class="section">
+    <h2>A better model for securing card data</h2>
+    <div class="payload-wrap">
+      <div class="payload">
+        <div class="token" aria-hidden="true">oe44kqinic85uzpg00sbcd7vmzyy3tvpbgrr4lvyijndc9c38rfnoi4r169b5yy0cyhxqysg076aqqbjlm5ttmd2k5b9nufvhn2qrpz93d4yv2tjbaepa6visu1uanuxzfq4bw9dp07si4fybq9xzkb0izxpm90t2te3ro2oaogmu1vfkgu6z14kw3tz4egcnckd9s&hellip;</div>
+        <p class="equiv">Your card data, encrypted. <span style="color:var(--muted)">(Text equivalent for the unreadable token string — an accessibility equivalent suggested by the audit, not site copy. The raw token string is truncated exactly as recorded in the fetch; it was not completed.)</span></p>
+      </div>
+      <div class="code-panel">
+        <div class="code mono">
+<span style="color:var(--muted)">// Server &amp; function code snippets</span>
+        </div>
+        <p class="marker" style="margin-top:16px"><b>[Server and function code snippet contents not recorded verbatim in Fase 1 or Fase 0 records — see spec §12.]</b></p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">PCI DSS 4.0.1 Level One</span>
+      <span class="badge">SOC 2 Type II</span>
+      <span class="badge">CSA STAR</span>
+      <span class="badge">EMVCo 3D Secure</span>
+      <span class="badge">GDPR</span>
+      <span class="badge">HIPAA</span>
+      <p class="marker note"><b>[Certification badges: third-party reported, exact set on the homepage not verified — see spec §12.</b> The live page reports four badges; six names were reported by third-party sources.]</p>
+    </div>
+  </section>
+
+  <!-- BUILT FOR DEVELOPERS -->
+  <section class="section center">
+    <h2>Built for developers</h2>
+    <p class="lede">Easy to integrate and operate at scale</p>
+    <div class="dev-code">
+      <p class="marker"><b>[Code sample (encrypt call) not recorded verbatim in Fase 1 or Fase 0 records — see spec §12.]</b></p>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section center">
+    <div class="quotes">
+      <div>
+        <blockquote>&ldquo;What once took us over three months can now be launched in days. Northstack East has been a tremendous enabler of our ability to ship and iterate quickly.&rdquo;</blockquote>
+        <cite>Kevin McHale, VP of Infrastructure, Ramp</cite>
+      </div>
+      <div>
+        <blockquote>&ldquo;At Ramp we hire strong, self-sufficient engineers. Northstack East gives them the developer experience to ship and debug independently, without wasting time on support calls.&rdquo;</blockquote>
+        <cite>Eli Block, Principal Engineer at Ramp</cite>
+      </div>
+    </div>
+    <!-- NOTE: the two Ramp quotes come from different sources (Fase 0 and Tole's fetch).
+         Whether both appear on the same homepage in the same position was not verified.
+         See spec §12. -->
+  </section>
+
+  <!-- CASE STUDIES -->
+  <section class="section">
+    <h2>See how teams use Northstack East</h2>
+    <div class="cards">
+      <div class="card"><p class="marker"><b>[Case-study card 1 — title and content not recorded in the fetch. See spec §12.]</b></p></div>
+      <div class="card"><p class="marker"><b>[Case-study card 2 — title and content not recorded in the fetch. See spec §12.]</b></p></div>
+      <div class="card"><p class="marker"><b>[Case-study card 3 — title and content not recorded in the fetch. See spec §12.]</b></p></div>
+    </div>
+    <!-- NOTE: Tole's old-format generation prompt reused the explore-tile titles
+         ("Embedded finance", "Wallet recovery", "Sensitive data") as case-study titles —
+         that is invented, NOT an observation, and is NOT used here. See spec §12. -->
+  </section>
+
+  <!-- EXPLORE TILES -->
+  <section class="section">
+    <h2>Explore more ways to use Northstack East</h2>
+    <div class="tiles">
+      <div class="tile">
+        <h3>Embedded finance</h3>
+        <div class="mock">[Phone mockup — stand-in]</div>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </div>
+      <div class="tile">
+        <h3>Wallet recovery</h3>
+        <div class="mock">[Wallet mockup — stand-in]</div>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </div>
+      <div class="tile">
+        <h3>Sensitive data</h3>
+        <div class="mock">[Code mockup — stand-in]</div>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </div>
+    </div>
+    <!-- NOTE: tile descriptions and arrow-button link targets were not recorded.
+         Mockups are stand-ins for copyrighted product imagery. See spec §12. -->
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="closing">
+    <h2>Build your optimal payment setup</h2>
+    <p>You define the strategy. We provide the infrastructure to power it.</p>
+    <!-- NOTE: no CTA buttons are recorded for this section in either source.
+         "Get started" / "Talk to sales" buttons and the sandbox line in Tole's
+         old-format generation prompt are invented — NOT used here. See spec §12. -->
+  </section>
+</main>
+
+<footer>
+  <div class="newsletter">
+    <div>
+      <h3>Subscribe to our newsletter</h3>
+      <p>Sign up to get access to the latest product insights.</p>
+    </div>
+    <form id="newsletter-form" action="#" method="get">
+      <input type="email" name="email" placeholder="Email address" aria-label="Email address">
+      <button type="submit">Subscribe</button>
+    </form>
+    <!-- NOTE: newsletter form is display-only. It is NOT submitted or functional
+         (per task: replicate the appearance only). -->
+  </div>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <h4>PRODUCTS</h4>
+      <a href="#">Northstack East Payments</a>
+      <a href="#">Network Tokens</a>
+      <a href="#">Card Updater</a>
+      <a href="#">3D Secure</a>
+      <a href="#">Fraud</a>
+      <a href="#">Relay</a>
+      <a href="#">Cages</a>
+      <a href="#">Merchant of Record</a>
+    </div>
+    <div class="foot-col">
+      <h4>COMPANY</h4>
+      <a href="#">About</a>
+      <a href="#">Careers</a>
+      <a href="#">Blog</a>
+      <a href="#">Press</a>
+      <a href="#">Contact</a>
+      <a href="#">Legal</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Security</a>
+      <a href="#">DPA</a>
+    </div>
+    <div class="foot-col">
+      <h4>RESOURCES</h4>
+      <a href="#">Docs</a>
+      <a href="#">API Reference</a>
+      <a href="#">Guides</a>
+      <a href="#">Changelog</a>
+      <a href="#">Status — All systems normal</a>
+      <a href="#">Support</a>
+      <a href="#">Community</a>
+    </div>
+    <div class="foot-col">
+      <h4>LEGAL</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">DPA</a>
+      <a href="#">Security</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>&copy; 2026 Northstack East Inc. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* Hero headline rotation between the two RECORDED states only:
+     "Take control of your payments" / "encryption". Both are readable final
+     states; nothing transient is frozen as final text. */
+  var word = document.getElementById('rot-word');
+  var states = ['payments', 'encryption'];
+  var i = 0;
+  setInterval(function(){
+    i = (i + 1) % states.length;
+    word.textContent = states[i];
+  }, 4000);
+
+  /* Demo toggle tabs: switch active state only. Per-toggle table content was
+     NOT recorded, so no table content is invented per toggle. Arrow-key support. */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.toggles [role="tab"]'));
+  function select(tab, focus){
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function(tab, idx){
+    tab.addEventListener('click', function(){ select(tab, false); });
+    tab.addEventListener('keydown', function(e){
+      var next = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+      if (next){ e.preventDefault(); select(next, true); }
+    });
+  });
+
+  /* LIVE TRANSACTION FEED (verified live, batch 9, 23 Nov 2026): a new row
+     enters at the top every few seconds, pushing older rows down one place;
+     TOTAL VOLUME climbs by each new transaction's amount and ACCEPTANCE RATE
+     ticks 94.2% -> 94.3%. The feed interval was NOT timed exactly live —
+     the ~4 s interval below is approximate (batch 9: "a new row every few
+     seconds"). New tokens/amounts follow the observed pattern (EV: token,
+     3DS tag, Stripe/Braintree, APPROVED); only the seeded first two rows
+     and the starting totals are verbatim snapshots. */
+  var feedBody = document.getElementById('feed-body');
+  var totalEl = document.getElementById('total-volume');
+  var rateEl = document.getElementById('acceptance-rate');
+  var totalVolume = 52915.77; /* live snapshot at observation start */
+  var acceptanceRate = 94.2;
+  var feedCount = 0;
+  var feedProcessors = ['Stripe', 'Braintree'];
+  function feedSegment(n){
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    var s = '';
+    for (var k = 0; k < n; k++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  function feedMoney(n){
+    return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+  function addFeedRow(){
+    if (!feedBody) return;
+    var amount = Math.round((800 + Math.random() * 8200) * 100) / 100;
+    var token = Math.random() < 0.5 ? 'EV:' + feedSegment(4) : 'EV:' + feedSegment(4) + ':' + feedSegment(8);
+    var tr = document.createElement('tr');
+    tr.className = 'feed-row-new';
+    tr.innerHTML = '<td class="mono">' + token + '</td><td>3DS</td><td>' +
+      feedProcessors[Math.floor(Math.random() * feedProcessors.length)] +
+      '</td><td><span class="badge-approved">APPROVED</span></td><td class="mono">' + feedMoney(amount) + '</td>';
+    feedBody.insertBefore(tr, feedBody.firstChild);
+    while (feedBody.rows.length > 5) feedBody.deleteRow(-1);
+    totalVolume += amount;
+    if (totalEl) totalEl.textContent = feedMoney(totalVolume);
+    feedCount++;
+    /* Live: acceptance rate ticked 94.2% -> 94.3% while the feed ran. */
+    if (feedCount >= 3 && acceptanceRate < 94.3){
+      acceptanceRate = 94.3;
+      if (rateEl) rateEl.textContent = '94.3%';
+    }
+  }
+  if (feedBody) setInterval(addFeedRow, 4000);
+
+  /* "Toggle BIN Lookup" TOOLTIP (verified live, batch 9): clicking the toggle
+     shows the tooltip "Retrieve card metadata and verify the card before
+     processing." The toggle's own visual state change was NOT clearly visible
+     live, so only the tooltip is built — no state change is invented. */
+  var binBtn = document.getElementById('bin-lookup-toggle');
+  var binTip = document.getElementById('bin-lookup-tooltip');
+  function closeBinTip(){
+    if (!binTip || !binBtn) return;
+    binTip.classList.remove('open');
+    binBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (binBtn && binTip){
+    binBtn.addEventListener('click', function(){
+      var open = binTip.classList.toggle('open');
+      binBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function(e){
+      if (binTip.classList.contains('open') && e.target !== binBtn && !binTip.contains(e.target)) closeBinTip();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && binTip.classList.contains('open')){ closeBinTip(); binBtn.focus(); }
+    });
+  }
+
+  /* PRODUCTS MEGA-MENU (verified live, batch 9): large three-column dark panel
+     below the nav; page behind dims. Opens on hover or click; closes on second
+     click, Escape, outside click, or mouse leaving the header area. */
+  var productsBtn = document.getElementById('products-btn');
+  var megaMenu = document.getElementById('products-menu');
+  var navDim = document.getElementById('nav-dim');
+  function openMegaMenu(){
+    if (!megaMenu || !productsBtn) return;
+    megaMenu.classList.add('open');
+    if (navDim) navDim.classList.add('open');
+    productsBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeMegaMenu(){
+    if (!megaMenu || !productsBtn) return;
+    megaMenu.classList.remove('open');
+    if (navDim) navDim.classList.remove('open');
+    productsBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (productsBtn && megaMenu){
+    productsBtn.addEventListener('click', function(){
+      if (megaMenu.classList.contains('open')) closeMegaMenu(); else openMegaMenu();
+    });
+    productsBtn.addEventListener('mouseenter', openMegaMenu);
+    var headerEl = document.querySelector('header');
+    if (headerEl) headerEl.addEventListener('mouseleave', closeMegaMenu);
+    if (navDim) navDim.addEventListener('click', closeMegaMenu);
+    document.addEventListener('click', function(e){
+      if (megaMenu.classList.contains('open') && !headerEl.contains(e.target)) closeMegaMenu();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && megaMenu.classList.contains('open')){ closeMegaMenu(); productsBtn.focus(); }
+    });
+  }
+
+  /* Newsletter form: display only — never submitted. */
+  var form = document.getElementById('newsletter-form');
+  if (form) form.addEventListener('submit', function(e){ e.preventDefault(); });
+})();
+</script>
+
+</body>
+</html>

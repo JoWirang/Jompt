@@ -1,0 +1,24 @@
+# Laporan Beda — Kopi Senja Nine (gabungan No. 742)
+
+Perbandingan antara situs asli (laporan inspeksi batch 109) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Video hero | Video memutar adegan/frame berbeda: mock-up builder → kartu fritters → frame drag "Release to replace image" → frame gelap | Panel video berganti 4 frame dengan stand-in siklus 12 detik (§11), 3 detik per frame | Tidak — §8A r1 Terverifikasi, durasi tidak tercatat; 12 detik adalah stand-in, bukan nilai terukur |
+| 2 | Homepage | Badge melingkar | "The new menu is now available", teks mengelilingi lingkaran, kemungkinan berputar; rotasi tidak terukur | Badge melingkar dibangun statis, tanpa rotasi | Tidak — §8A r2 BELUM |
+| 3 | Homepage | Section muncul saat scroll | Konten muncul saat di-scroll ke dalam view; tidak ada fade tertangkap dalam dua keadaan | Section dibangun apa adanya, tanpa animasi reveal | Tidak — §8A r3 BELUM; slideUp 450ms ease hanya nilai default sistem reveal (TERPETAKAN), bukan fill |
+| 4 | Homepage | Hover "Pricing" / "Get Started" | Tidak ada perubahan terlihat (2×) | Tanpa perubahan saat hover | Tidak — §8A r4 BELUM |
+| 5 | Homepage | Header | Header tetap di atas saat scroll, tanpa gerak | Header sticky, tanpa gerak | Tidak — §8A r5 BELUM |
+| 6 | Homepage | Hero | "Professional Platform for Your Website" + "Chosen by entrepreneurs and professionals to create exceptional websites." + "Start free trial" + "No credit card required [terpotong]" | Dibangun apa adanya; "No credit card required [terpotong]" tidak dilengkapi (ditulis "No credit card required") | Tidak |
+| 7 | Homepage | Editor | "Two editors in one" + "Flexible standard sections" + "Using standard sections allows you to create a website really fast — their content is automatically aligned to the grid and adapted to different devices." + "Change the layout, add elements, [terpotong]" + kartu lampu "Table lam[terpotong]" "Made in Italy" "Buy $390" "$450" "Outdoor lamp" "Made in Germany" "Buy $410" + panel "Upload" "Gallery" "Rounded corners" "Show description" "Disabled" "On hover" "Always" "Alt text" "Action on click" "Do nothing" | Dibangun apa adanya; teks [terpotong] tidak dilengkapi | Tidak |
+| 8 | Homepage | Ecommerce / Quizzes / Infrastructure / Load time | "Ecommerce" + "Products" + "Hoodie" + "'Vacancy' sweatshirt" + "Choose a color" + "Add to cart" + "$230" + "Quizzes" + "Infrastructure" + "Load time" + "Get Started Now" + "14 days free [terpotong]" + "Start free trial" | Dibangun apa adanya; "14 days free [terpotong]" tidak dilengkapi (ditulis "14 days free") | Tidak |
+| 9 | Homepage | Footer | "Platform" / "Solutions" / "Resources" / "Company" / "Legal" / "Features" / "Pricing" / "Blog" / "About" / "Terms of Service" / "Privacy Policy" / "© 2026 Kopi Senja Nine. All rights reserved." / "Made with ♥ in Estonia [terpotong]" | Dibangun apa adanya; "Made with ♥ in Estonia [terpotong]" tidak dilengkapi | Tidak |
+| 10 | /pricing/ | Halaman kedua | "Simple pricing" + "🔥 Save 20% with annual billing" + "Monthly" / "Annually -20%" + "Starter" "$15 /month" + "Small Business" "$20 /month" + "Business" "$30 /month" + "1 website" "Drafts" "Hosting" "10 GB per site" "1000 pages per site" "TLS certificate (https://)" "White label" "0 additional users" "5 additional users" "Features" "Professional editor [terpotong]" | Dibangun sebagai view kedua di file yang sama (klik "Pricing"); "Professional editor [terpotong]" tidak dilengkapi (ditulis "Professional editor") | Tidak |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Video hero (§8A baris 1, Terverifikasi): durasi video/loop tidak tercatat — hanya mekanisme video loop autoplay yang terkonfirmasi terminal (`flexbe_builder_en.mp4`, loop autoplay muted playsinline). Stand-in build siklus 12 detik (preseden 610), 4 frame × 3 detik, hanya stand-in, bukan nilai terukur — §8A tetap "tidak tercatat". Video direplika sebagai panel frame bergantian, bukan file video.
+- Badge melingkar (§8A baris 2, BELUM): rotasi tidak terukur dalam dua keadaan; teks badge tidak ada di HTML (ada di dalam video/gambar) — badge dibangun statis.
+- Section muncul saat scroll (§8A baris 3, BELUM): tidak ada fade tertangkap dalam dua keadaan — section dibangun tanpa animasi reveal. Nilai slideUp 450ms ease adalah nilai default sistem reveal situs, BUKAN fill karena baris BELUM.
+- Hover (§8A baris 4, BELUM) dan header sticky (§8A baris 5, BELUM): tanpa gerak yang terverifikasi — dibangun tanpa perubahan hover dan header sticky statis.
+- Tidak ada banner cookie, pop-up, atau modal di situs ini.
+- Teks [terpotong] ("No credit card required [terpotong]", "Change the layout, add elements, [terpotong]", "Table lam[terpotong]", "14 days free [terpotong]", "Made with ♥ in Estonia [terpotong]", "Professional editor [terpotong]") — tidak dilengkapi di build maupun di dokumen.

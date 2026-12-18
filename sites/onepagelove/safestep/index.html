@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alcohol support app with personalised check-ins</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fdfcf8;color:#1a1a1a;font-family:"Segoe UI","Helvetica Neue",ui-sans-serif,system-ui,sans-serif;line-height:1.5;padding-bottom:80px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+header{position:sticky;top:0;z-index:10;background:rgba(253,252,248,.9);backdrop-filter:blur(8px);border-bottom:1px solid #ece8dc}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.logo{font-weight:700;font-size:19px}
+nav{display:flex;gap:24px;font-size:15px}
+nav a{transition:opacity .15s cubic-bezier(.4,0,.2,1)}nav a:hover{opacity:.6}
+.btn{display:inline-block;padding:12px 20px;border-radius:999px;background:#1a1a1a;color:#fdfcf8;font-size:15px;border:1px solid #1a1a1a;cursor:pointer;transition:transform .15s cubic-bezier(.4,0,.2,1)}
+.btn:hover{transform:translateY(-2px)}.btn.ghost{background:transparent;color:#1a1a1a}
+.menu{display:none}
+.hero{padding:70px 0 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border:1px solid #d9d3c2;border-radius:999px;font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3f8f5a;animation:status 2.4s ease-out infinite}
+@keyframes status{0%{box-shadow:0 0 0 0 rgba(63,143,90,.6)}100%{box-shadow:0 0 0 10px rgba(63,143,90,0)}}
+h1{font-size:clamp(38px,5.4vw,68px);line-height:1.05;letter-spacing:-.02em;margin:22px 0 28px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.phone{width:270px;height:540px;margin:auto;border-radius:40px;background:#1a1a1a;padding:12px;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.screen{height:100%;border-radius:30px;background:linear-gradient(160deg,#f4efe1,#e3ecdf);padding:28px 18px;display:flex;flex-direction:column;gap:12px}
+.screen b{font-size:20px}.card{background:#fff;border-radius:16px;padding:14px;font-size:14px;animation:psoft 3s ease-in-out infinite}
+@keyframes psoft{50%{opacity:.8}}
+.marq{overflow:hidden;border-block:1px solid #ece8dc;padding:14px 0;white-space:nowrap}
+.marq div{display:inline-block;animation:marq 32s linear infinite;font-size:20px}
+@keyframes marq{to{transform:translateX(-50%)}}
+section{padding:90px 0}
+h2{font-size:clamp(28px,3.4vw,44px);line-height:1.1;letter-spacing:-.01em;margin-bottom:18px;max-width:820px}
+p.lead{max-width:640px;color:#4b4b47;margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.box{background:#f4f1e7;border-radius:22px;padding:32px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.step{padding:22px 0;border-top:1px solid #e3ddcc;opacity:.35;transition:opacity .5s}
+.step.on{opacity:1}.step h3{font-size:22px}
+.stick{position:sticky;top:110px;height:420px;border-radius:22px;background:linear-gradient(135deg,#dfe8d8,#f3e6cf);display:grid;place-items:center;text-align:center;padding:20px}
+.stick strong{font-size:64px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.stats div{background:#fff;border:1px solid #ece8dc;border-radius:18px;padding:24px}.stats b{font-size:36px;display:block}
+.arts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:26px 0}
+.img{aspect-ratio:4/3;border-radius:14px;background:linear-gradient(110deg,#efe9da 30%,#f8f5ec 50%,#efe9da 70%);background-size:300% 100%;animation:shim 14s linear infinite;display:grid;place-items:center;color:#8b8678;font-size:12px}
+@keyframes shim{to{background-position:-300% 0}}
+.arts h3{font-size:17px;margin:12px 0 4px}.arts small{color:#77736a}
+footer{background:#1a1a1a;color:#e9e5d8;padding:70px 0 40px}
+.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}footer h2{font-size:18px}footer a{display:block;opacity:.75;font-size:14px;margin:6px 0}
+.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:20;background:#fff;border:1px solid #ddd6c4;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);font-size:14px}
+.fade{opacity:0;transform:translateY(16px)}.fade.in{animation:fu .6s both}
+@keyframes fu{to{opacity:1;transform:none}}
+@media(max-width:767px){nav,header .btn{display:none}.menu{display:inline-block}.hero,.two,.steps{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.arts,.fcols{grid-template-columns:1fr}.stick{position:relative;top:0;height:220px}.cookie{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fade{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="#">Bramble Labs 15</a>
+<nav><a href="#how">How it works</a><a href="#why">Why Bramble Labs 15</a><a href="#evidence">Evidence</a><a href="#articles">Articles</a></nav>
+<a class="btn" href="#loop">Join the waitlist</a><button class="btn ghost menu">Menu</button></div></header>
+<main>
+<div class="wrap hero">
+<div><span class="pill"><span class="dot"></span>Research phase underway</span>
+<h1>Alcohol recovery is personal. Support should be too.</h1>
+<div class="ctas"><a class="btn" href="#loop">Join the waitlist</a><a class="btn ghost" href="#">Download the app</a></div></div>
+<div class="phone" aria-label="App check-in screen"><div class="screen"><span class="mono">Check-in</span><b>Good morning, Alex</b><div class="card">How are you feeling today?</div><div class="card">Feeling okay</div><div class="card">Set a goal</div><div class="card">Stay in the loop</div><div class="card"><b style="font-size:14px">Join the waitlist</b></div></div></div>
+</div>
+<div class="marq" aria-hidden="true"><div>No lectures. No judgement. No one-size-fits-all. &nbsp;·&nbsp; No lectures. No judgement. No one-size-fits-all. &nbsp;·&nbsp; No lectures. No judgement. No one-size-fits-all. &nbsp;·&nbsp; No lectures. No judgement. No one-size-fits-all. &nbsp;·&nbsp; </div></div>
+<section id="why"><div class="wrap">
+<h2 class="fade">Why traditional support often falls short</h2>
+<p class="lead fade">Long waiting lists, rigid programmes, stigma and services that don't fit around work and family keep people from getting help.</p>
+<div class="two"><div class="box fade"><h2>Alcohol has quietly become one of the biggest public health challenges in the UK.</h2><a class="btn ghost" href="#">Learn more</a></div>
+<div class="box fade"><h2>What makes Bramble Labs 15 different</h2><p class="lead">Personal plans, daily check-ins, progress tracking and specialist support.</p><a class="btn" href="#">Book a discovery call</a></div></div>
+<h2 class="fade" style="margin-top:70px">Research, evidence and design — together</h2>
+<p class="lead fade">Built with a university partner, public health services and people with lived experience.</p>
+</div></section>
+<section id="how" style="background:#f7f4ea"><div class="wrap">
+<h2>How it works</h2>
+<div class="steps"><div>
+<div class="step on" data-n="01"><span class="mono">Step 01</span><h3>Tell us a little about you</h3></div>
+<div class="step" data-n="02"><span class="mono">Step 02</span><h3>Choose how you want to change</h3></div>
+<div class="step" data-n="03"><span class="mono">Step 03</span><h3>Set your goal</h3></div>
+<div class="step" data-n="04"><span class="mono">Step 04</span><h3>Talk to a specialist</h3></div>
+<div class="step" data-n="05"><span class="mono">Step 05</span><h3>Start your personalised programme</h3></div>
+</div><div class="stick" aria-live="polite"><div><span class="mono">Step</span><strong id="sn">01</strong><span id="st">Tell us a little about you</span></div></div></div>
+</div></section>
+<section id="evidence"><div class="wrap">
+<h2 class="fade">The evidence behind Bramble Labs 15</h2>
+<div class="two"><div class="box fade"><h3>The UK is facing an alcohol crisis</h3></div><div class="box fade"><h3>Bramble Labs 15 is designed to fit around real life</h3></div></div>
+<div class="stats"><div class="fade"><b>1 in 4</b></div><div class="fade"><b>600,000+</b></div><div class="fade"><b>1 in 10</b></div><div class="fade"><b>Over 300</b></div></div>
+<p style="margin-top:26px"><a class="btn ghost" href="#">View the evidence</a></p>
+</div></section>
+<section id="articles"><div class="wrap">
+<h2 class="fade">Articles and insights</h2>
+<div class="arts">
+<article class="fade"><div class="img">Image pending</div><h3>Why alcohol support needs to change</h3><small>19 November 2025</small><p><a href="#">Read more</a></p></article>
+<article class="fade"><div class="img">Image pending</div><h3>How Bramble Labs 15 helps you stick with it</h3><small>10 November 2025</small><p><a href="#">Read more</a></p></article>
+<article class="fade"><div class="img">Image pending</div><h3>How Bramble Labs 15 is designing with real people</h3><small>10 November 2025</small><p><a href="#">Read more</a></p></article>
+<article class="fade"><div class="img">Image pending</div><h3>The evidence behind Bramble Labs 15</h3><small>10 November 2025</small><p><a href="#">Read more</a></p></article>
+</div><a class="btn ghost" href="#">Read all articles</a>
+</div></section>
+<section id="loop"><div class="wrap two">
+<div class="box fade"><h2>Get involved</h2><p class="lead">Volunteer, work with Bramble Labs 15, take part in research, donate or get in touch.</p><a class="btn ghost" href="#">Get involved</a></div>
+<div class="box fade"><h2>Stay in the loop</h2><a class="btn" href="#">Join the waitlist</a></div>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="fcols">
+<div><h2>Bramble Labs 15</h2><a href="#">Home</a><a href="#how">How it works</a><a href="#why">Why Bramble Labs 15</a><a href="#evidence">Evidence</a><a href="#articles">Articles</a><a href="#loop">Join the waitlist</a></div>
+<div><h2>Find us</h2><p style="opacity:.75;font-size:14px">Fernhaven, United Kingdom</p></div>
+<div><h2>About</h2><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X</a></div>
+<div><h2>Legal</h2><a href="#">Privacy policy</a><a href="#">Terms of service</a><a href="#">Cookie policy</a><a href="#">Accessibility statement</a></div>
+</div><p style="margin-top:40px;font-size:13px;opacity:.6">© 2025 Bramble Labs 15. All rights reserved.</p></div></footer>
+<div class="cookie" role="region" aria-label="Cookies"><span>Cookies help us improve Bramble Labs 15 and measure usage. Cookie settings has the details.</span><span style="display:flex;gap:8px"><button class="btn ghost">Reject all</button><button class="btn">Accept all</button></span></div>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+const steps=[...document.querySelectorAll('.step')],sn=document.getElementById('sn'),st=document.getElementById('st');
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){steps.forEach(s=>s.classList.remove('on'));e.target.classList.add('on');sn.textContent=e.target.dataset.n;st.textContent=e.target.querySelector('h3').textContent}}),{rootMargin:'-45% 0px -45% 0px'});
+steps.forEach(s=>so.observe(s));
+</script>
+</body>
+</html>

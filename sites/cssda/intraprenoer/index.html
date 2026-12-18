@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Studio — Farewell</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: ivory; color: black; font-size: 17px; line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+
+  /* Top bar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px;
+    color: white;
+    mix-blend-mode: difference;
+  }
+  .topbar .wordmark { font-weight: 800; letter-spacing: .04em; }
+  .topbar nav { display: flex; gap: 6px; }
+  .topbar nav a { padding: 8px 14px; border-radius: 999px; font-size: 15px; }
+  .topbar nav a:hover { background: white; color: black; }
+  .topbar .lang { font-size: 15px; }
+
+  /* Hero: day sky, night overlay driven by scroll */
+  .hero-wrap { height: 210vh; position: relative; }
+  .hero {
+    position: sticky; top: 0;
+    height: 100vh; overflow: hidden;
+    background: gold;
+    text-align: center;
+  }
+  .night {
+    position: absolute; inset: 0;
+    background: midnightblue;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stars { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .stars i {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: white;
+  }
+  .stars i:nth-child(1) { left: 12%; top: 18%; }
+  .stars i:nth-child(2) { left: 28%; top: 10%; width: 3px; height: 3px; }
+  .stars i:nth-child(3) { left: 45%; top: 24%; }
+  .stars i:nth-child(4) { left: 62%; top: 12%; width: 3px; height: 3px; }
+  .stars i:nth-child(5) { left: 78%; top: 20%; }
+  .stars i:nth-child(6) { left: 88%; top: 32%; width: 3px; height: 3px; }
+  .stars i:nth-child(7) { left: 20%; top: 38%; width: 3px; height: 3px; }
+  .stars i:nth-child(8) { left: 70%; top: 42%; }
+  .horizon {
+    position: absolute; left: -10%; right: -10%; bottom: -38vh;
+    height: 60vh; border-radius: 50%;
+    background: white; opacity: 0;
+  }
+  .sun {
+    position: absolute; left: 50%; top: 16vh;
+    width: 220px; height: 220px; margin-left: -110px;
+    border-radius: 50%; background: orange;
+  }
+  .sun .eye {
+    position: absolute; top: 78px;
+    width: 22px; height: 30px; border-radius: 50%;
+    background: white;
+  }
+  .sun .eye.left { left: 62px; }
+  .sun .eye.right { right: 62px; }
+  .hero-title {
+    position: absolute; left: 0; right: 0; top: 30vh;
+    color: white;
+    font-family: serif;
+    font-size: clamp(3.1rem, 8.6vw, 6rem);
+    line-height: .92; letter-spacing: -.045em; font-weight: 800;
+  }
+  .hero-title span { display: inline-block; }
+  .hero-title span:nth-child(1) { transform: rotate(-6deg) translateY(6px); }
+  .hero-title span:nth-child(2) { transform: rotate(-3deg); }
+  .hero-title span:nth-child(3) { transform: rotate(-1deg) translateY(-4px); }
+  .hero-title span:nth-child(4) { transform: rotate(1deg) translateY(-6px); }
+  .hero-title span:nth-child(5) { transform: rotate(2deg) translateY(-2px); }
+  .hero-title span:nth-child(6) { transform: rotate(4deg) translateY(2px); }
+  .hero-title span:nth-child(7) { transform: rotate(5deg) translateY(6px); }
+  .hero-title span:nth-child(8) { transform: rotate(7deg) translateY(10px); }
+  .cloud {
+    position: absolute; background: white; border-radius: 50%;
+    opacity: .95;
+  }
+  .cloud.c1 { width: 180px; height: 60px; left: 8%; top: 24vh; }
+  .cloud.c2 { width: 240px; height: 70px; right: 6%; top: 14vh; }
+  .cloud.c3 { width: 150px; height: 50px; left: 20%; top: 52vh; }
+  .hero-sub {
+    position: absolute; left: 0; right: 0; bottom: 22vh;
+    color: white; font-size: clamp(1.45rem, 2.6vw, 2.3rem);
+    font-weight: 600;
+  }
+  .cloud-badge {
+    position: absolute; left: 50%; bottom: 8vh;
+    transform: translateX(-50%);
+    background: white; color: black;
+    border-radius: 999px;
+    padding: 16px 24px;
+    display: flex; align-items: center; gap: 16px;
+    font-size: 15px;
+    box-shadow: 0 8px 30px dimgray;
+    white-space: nowrap;
+  }
+  .cloud-badge button {
+    background: black; color: white; border: none;
+    border-radius: 999px; padding: 8px 16px; font-size: 15px;
+  }
+
+  /* Blurred shapes */
+  .shapes { position: relative; height: 60vh; overflow: hidden; background: ivory; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(14px); opacity: .8; }
+  .blob.b1 { width: 340px; height: 340px; background: tomato; left: 6%; top: 8%; }
+  .blob.b2 { width: 280px; height: 280px; background: dodgerblue; right: 10%; top: 22%; }
+  .blob.b3 { width: 220px; height: 220px; background: mediumseagreen; left: 42%; top: 40%; }
+
+  /* Experiments */
+  .experiments { background: ivory; padding: 80px 28px 100px; text-align: center; }
+  .experiments h2 { font-size: 40px; margin-bottom: 12px; }
+  .experiments .q { font-size: 20px; margin-bottom: 32px; }
+  .filters { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+  .filters button {
+    background: white; border: 1px solid lightgray; border-radius: 999px;
+    padding: 8px 18px; font-size: 15px;
+  }
+  .cards {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    perspective: 900px;
+  }
+  .card {
+    width: 260px; background: white; border-radius: 18px; overflow: hidden;
+    text-align: left;
+    box-shadow: 0 10px 30px gray;
+    transform: rotate(var(--tilt, 0deg)) translateX(var(--fan, 0px));
+    transition: transform .9s cubic-bezier(.65,0,.35,1);
+  }
+  .card.visible { transform: none; }
+  .card .pic {
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    border-bottom: 1px dashed gray; color: dimgray; font-size: 14px; text-align: center;
+    padding: 12px;
+  }
+  .card:nth-child(1) .pic { background: lightyellow; }
+  .card:nth-child(2) .pic { background: lavender; }
+  .card:nth-child(3) .pic { background: honeydew; }
+  .card:nth-child(4) .pic { background: mistyrose; }
+  .card h3 { font-size: 20px; padding: 18px 18px 6px; }
+  .card p { padding: 0 18px 18px; font-size: 15px; }
+  .card p a { text-decoration: underline; }
+
+  /* Farewell letter */
+  .letter { background: seashell; padding: 90px 28px 110px; }
+  .letter-inner { max-width: 860px; margin: 0 auto; }
+  .letter .dear { font-size: 15px; letter-spacing: .12em; font-weight: 700; margin-bottom: 20px; }
+  .letter .intro { font-size: 20px; line-height: 1.6; margin-bottom: 60px; }
+  .chapters { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 70px; }
+  .chapters li {
+    border: 1px solid gray; border-radius: 999px; padding: 6px 16px; font-size: 14px;
+  }
+  .chapter { position: relative; margin-bottom: 80px; overflow: hidden; }
+  .chapter::before {
+    content: ""; position: absolute; inset: 0; background: seashell;
+    opacity: 0; pointer-events: none;
+  }
+  .chapter.visible::before { animation: sh-veil .5s ease both; }
+  @keyframes sh-veil { from { opacity: 1; } to { opacity: 0; } }
+  .chapter h3 { font-size: 28px; margin-bottom: 16px; }
+  .chapter .sh-text > * { opacity: 0; }
+  .chapter.visible .sh-text > * {
+    animation: sh-text-in 1.1s cubic-bezier(.16,1,.3,1) .42s both;
+  }
+  @keyframes sh-text-in {
+    from { transform: translateY(40px); opacity: 0; filter: blur(8px); }
+    to { transform: translateY(0); opacity: 1; filter: blur(0); }
+  }
+  .chapter p { font-size: 18px; line-height: 1.6; margin-bottom: 20px; }
+  .collage {
+    height: 220px; border: 1px dashed gray; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: dimgray; font-size: 15px; text-align: center; padding: 16px;
+    background: white;
+  }
+
+  /* Bottom wordmark */
+  .wordmark-bottom {
+    background: ivory; overflow: hidden; padding: 40px 0 0;
+    text-align: center;
+  }
+  .wordmark-bottom span {
+    display: block; font-size: clamp(4rem, 14vw, 12rem); font-weight: 800;
+    letter-spacing: -.04em; line-height: .85; white-space: nowrap;
+  }
+
+  /* Dialog (second view, same page) */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop::before {
+    content: ""; position: absolute; inset: 0;
+    background: black; opacity: .45;
+  }
+  .sheet {
+    background: white; color: black;
+    width: min(680px, 94vw);
+    max-height: 86vh; overflow: auto;
+    border-radius: 28px 28px 0 0;
+    padding: 36px 32px 48px;
+    position: relative;
+  }
+  .sheet h2 { font-size: 28px; margin-bottom: 16px; padding-right: 40px; }
+  .sheet p { font-size: 17px; line-height: 1.6; margin-bottom: 16px; }
+  .sheet .close {
+    position: absolute; top: 20px; right: 20px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid lightgray; background: white; font-size: 20px; line-height: 1;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wordmark">Meridian Studio</div>
+  <nav>
+    <a href="#experiments">Experiments</a>
+    <a href="#letter">Story</a>
+    <a href="#letter">About us</a>
+    <a href="#" id="moreLink">More</a>
+  </nav>
+  <div class="lang">DE</div>
+</header>
+
+<div class="hero-wrap" id="heroWrap">
+  <section class="hero" id="hero">
+    <div class="night" id="night"></div>
+    <div class="stars" id="stars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="horizon" id="horizon"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="sun" id="sun"><span class="eye left"></span><span class="eye right"></span></div>
+    <h1 class="hero-title"><span>F</span><span>a</span><span>r</span><span>e</span><span>w</span><span>e</span><span>l</span><span>l</span></h1>
+    <p class="hero-sub">We're closing this chapter — but not the story.</p>
+    <div class="cloud-badge">
+      <span>Meridian Studio becomes part of HRpepper in 2027</span>
+      <button type="button" id="learnMore">Learn more →</button>
+    </div>
+  </section>
+</div>
+
+<section class="shapes" id="shapes">
+  <div class="blob b1" id="blob1"></div>
+  <div class="blob b2" id="blob2"></div>
+  <div class="blob b3" id="blob3"></div>
+</section>
+
+<section class="experiments" id="experiments">
+  <h2>Experiments</h2>
+  <p class="q">What if we tried out work on ourselves first?</p>
+  <div class="filters">
+    <button type="button">All</button>
+    <button type="button">Time</button>
+    <button type="button">Collaboration</button>
+    <button type="button">Places</button>
+    <button type="button">Network</button>
+  </div>
+  <div class="cards">
+    <article class="card" style="--tilt:-6deg; --fan:-30px;">
+      <div class="pic">[Gambar] Foto kartu 4-Day Week</div>
+      <h3>4-Day Week</h3>
+      <p><a href="#experiments">Read more →</a></p>
+    </article>
+    <article class="card" style="--tilt:-2deg; --fan:-10px;">
+      <div class="pic">[Gambar] Foto kartu Roles, not hierarchies</div>
+      <h3>Roles, not hierarchies</h3>
+      <p><a href="#experiments">Read more →</a></p>
+    </article>
+    <article class="card" style="--tilt:2deg; --fan:10px;">
+      <div class="pic">[Gambar] Foto kartu Zero email</div>
+      <h3>Zero email</h3>
+      <p><a href="#experiments">Read more →</a></p>
+    </article>
+    <article class="card" style="--tilt:6deg; --fan:30px;">
+      <div class="pic">[Gambar] Foto kartu Culture Book</div>
+      <h3>Culture Book</h3>
+      <p><a href="#experiments">Read more →</a></p>
+    </article>
+  </div>
+</section>
+
+<section class="letter" id="letter">
+  <div class="letter-inner">
+    <p class="dear">DEAR EVERYONE WHO WAS PART OF IT,</p>
+    <p class="intro">this is our farewell letter. After fourteen years, Meridian Studio ends as an independent consultancy. Before we tell you what comes next, we want to tell you what it was like. With everything that worked. And with everything that went wrong.</p>
+    <ul class="chapters">
+      <li>Brief</li>
+      <li>2012</li>
+      <li>2013 – 2017</li>
+      <li>2018 – 2020</li>
+      <li>2020 – 2022</li>
+      <li>2023 – 2024</li>
+      <li>2025 – 2026</li>
+      <li>Now</li>
+      <li>Thanks</li>
+      <li>Us three</li>
+    </ul>
+
+    <div class="chapter">
+      <h3>Brief</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — Brief</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>2012</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — 2012</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>2013 – 2017</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — 2013 – 2017</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>2018-2020</h3>
+      <div class="sh-text">
+        <p>Holidays at number one in the work charts.</p>
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — 2018-2020</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>2020 – 2022</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — 2020 – 2022</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>2023 – 2024</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — 2023 – 2024</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>2025 – 2026</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — 2025 – 2026</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>Now</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — Now</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>Thanks</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — Thanks</div>
+      </div>
+    </div>
+
+    <div class="chapter">
+      <h3>Us three</h3>
+      <div class="sh-text">
+        <div class="collage">[Gambar] Kolase foto surat perpisahan — Us three</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wordmark-bottom"><span>NTRAPRE…</span></div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-label="Meridian Studio becomes part of HRpepper">
+    <button type="button" class="close" id="sheetClose" aria-label="Close">×</button>
+    <h2>Meridian Studio becomes part of HRpepper</h2>
+    <p>On 1 January 2027 our consulting business becomes part of the renowned Berlin transformation consultancy HRpepper.</p>
+    <p>"We're the new ones!" That's what it said on our website and our business cards in the early years. In 2012 we</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var heroWrap = document.getElementById('heroWrap');
+  var night = document.getElementById('night');
+  var stars = document.getElementById('stars');
+  var horizon = document.getElementById('horizon');
+  var sun = document.getElementById('sun');
+  var blob1 = document.getElementById('blob1');
+  var blob2 = document.getElementById('blob2');
+  var blob3 = document.getElementById('blob3');
+  var shapes = document.getElementById('shapes');
+
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function onScroll() {
+    var max = heroWrap.offsetHeight - window.innerHeight;
+    var p = clamp01(window.scrollY / Math.max(max, 1));
+    night.style.opacity = p.toFixed(3);
+    stars.style.opacity = p.toFixed(3);
+    horizon.style.opacity = p.toFixed(3);
+    sun.style.transform = 'translateY(' + (p * 42).toFixed(1) + 'vh)';
+    var r = shapes.getBoundingClientRect();
+    var sp = clamp01((window.innerHeight - r.top) / (window.innerHeight + r.height));
+    blob1.style.transform = 'translate(' + (sp * 60).toFixed(0) + 'px,' + (sp * -40).toFixed(0) + 'px) scale(' + (1 + sp * 0.4).toFixed(2) + ')';
+    blob2.style.transform = 'translate(' + (sp * -70).toFixed(0) + 'px,' + (sp * 30).toFixed(0) + 'px) scale(' + (1 + sp * 0.5).toFixed(2) + ')';
+    blob3.style.transform = 'translate(' + (sp * 30).toFixed(0) + 'px,' + (sp * -60).toFixed(0) + 'px) scale(' + (1 + sp * 0.3).toFixed(2) + ')';
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.card, .chapter').forEach(function (el) { observer.observe(el); });
+
+  var backdrop = document.getElementById('sheetBackdrop');
+  document.getElementById('moreLink').addEventListener('click', function (e) { e.preventDefault(); });
+  document.getElementById('learnMore').addEventListener('click', function () {
+    backdrop.hidden = false;
+  });
+  document.getElementById('sheetClose').addEventListener('click', function () {
+    backdrop.hidden = true;
+  });
+  backdrop.addEventListener('click', function (e) {
+    if (e.target === backdrop) { backdrop.hidden = true; }
+  });
+})();
+</script>
+</body>
+</html>

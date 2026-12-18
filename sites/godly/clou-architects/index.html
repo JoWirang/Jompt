@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Henrik Solberg Craft — We do social space.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #FFFFFF;
+    color: #000000;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: #000000; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- Loader ---------- */
+  #loader {
+    position: fixed; inset: 0; z-index: 1000;
+    background: #000000; color: #FFFFFF;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity .4s ease;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader .loader-number { font-size: 20px; font-weight: 400; margin-bottom: 24px; color: #FFFFFF; }
+  #loader .loader-bar {
+    /* §8A #1: black bar with white text fills the screen at load. */
+    background: #000000; color: #FFFFFF;
+    font-size: 14px; padding: 10px 28px;
+    letter-spacing: .02em;
+  }
+
+  /* ---------- Fase 2 batch 20 — animation fixes (verified §8A only) ---------- */
+  /* Custom cursor dot (§8A #8): small dot follows the pointer; colour changes
+     with the background: teal on white/red, olive on the blue ski-resort
+     image, black on light images. */
+  #cursor-dot {
+    position: fixed; z-index: 1100; left: 0; top: 0;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #008080; /* teal — approx. shade; observed as teal */
+    pointer-events: none; transform: translate(-50%, -50%);
+  }
+  #cursor-dot.olive { background: #808000; } /* olive on blue ski-resort image */
+  #cursor-dot.black { background: #000000; } /* black on light images */
+  @media (pointer: coarse) { #cursor-dot { display: none; } }
+
+  /* Lower sections fade/slide in (§8A #10). The .reveal class is added by JS
+     so content stays visible if JS fails. Durations are approximations. */
+  main > section.reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .8s ease, transform .8s ease; /* approx. — not observed */
+  }
+  main > section.reveal.in-view { opacity: 1; transform: none; }
+
+  /* Scroll-linked highlight wipe (§8A #11): black block wipes over "Henrik Solberg Craft."
+     (white text on black) at one scroll stop, gone after scrolling past.
+     Wipe duration is an approximation — not observed. */
+  .hl { position: relative; white-space: nowrap; }
+  .hl::before {
+    content: ""; position: absolute; inset: -0.05em -0.12em; background: #000000;
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform .5s ease; /* approx. — not observed */
+  }
+  .hl > span { position: relative; z-index: 1; transition: color .3s ease; }
+  .hl.on::before { transform: scaleX(1); }
+  .hl.on > span { color: #FFFFFF; }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 48px;
+  }
+  .logo { display: flex; align-items: center; gap: 6px; }
+  .logo svg { display: block; }
+  nav.main-nav { display: flex; gap: 48px; }
+  nav.main-nav a { font-size: 16px; }
+  nav.main-nav a.current { text-decoration: underline; text-underline-offset: 4px; }
+  .lang { font-size: 16px; }
+
+  main { padding: 0 48px; }
+
+  /* ---------- Hero ---------- */
+  .hero h1 {
+    font-size: clamp(64px, 11vw, 180px);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 40px 0 48px;
+  }
+  .hero-photo {
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    background: #D02030;
+  }
+  .hero-photo svg { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 96px 0; max-width: 1400px; }
+  section h2 {
+    font-size: clamp(40px, 5.5vw, 88px);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 40px;
+  }
+  section p {
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 900px;
+    margin-bottom: 24px;
+  }
+  .section-label { font-size: 16px; margin-bottom: 24px; }
+  .more-link { font-size: 18px; display: inline-block; margin-top: 8px; }
+
+  /* ---------- Thumbnail strip — scroll-linked arc (§8A #6) ---------- */
+  /* Desktop: horizontal strip; JS drives the arc (rise + tilt) and enlarges
+     the current image to near viewport width as you scroll. No auto-advance
+     (§8A #7 — verified static over a 5 s wait). Arc/transition values are
+     approximations — the observation recorded the behaviour, not numbers. */
+  .thumb-strip {
+    display: flex;
+    gap: 16px;
+    margin-top: 48px;
+  }
+  .thumb-strip figure {
+    display: block; position: relative;
+    flex: 0 0 30vw;
+    transition: flex-basis .6s ease; /* approx. — not observed */
+    will-change: transform;
+  }
+  .thumb-strip figure.is-current { flex-basis: 88vw; }
+  .thumb-strip .thumb-img { position: relative; }
+  .thumb-strip .strip-index {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    background: #000000; color: #FFFFFF;
+    font-size: 13px; line-height: 1; padding: 5px 8px;
+  }
+  .thumb-strip .thumb-img {
+    width: 100%; aspect-ratio: 4 / 3;
+    background: #E8E8E8;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .thumb-strip .thumb-img svg { width: 100%; height: 100%; display: block; }
+  .thumb-strip figcaption {
+    font-size: 13px; line-height: 1.45; color: #000000;
+    margin-top: 10px;
+  }
+
+  /* ---------- Definition ---------- */
+  .definition-line { font-size: clamp(28px, 3.5vw, 56px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 40px; }
+
+  /* ---------- Services ---------- */
+  .services-list { list-style: none; }
+  .services-list li {
+    display: flex; gap: 24px;
+    padding: 28px 0;
+    border-top: 1px solid #000000;
+    font-size: 20px; line-height: 1.45;
+  }
+  .services-list li:last-child { border-bottom: 1px solid #000000; }
+  .services-list .service-name { font-weight: 700; min-width: 340px; flex-shrink: 0; }
+
+  /* ---------- Offices ---------- */
+  .office-buttons { display: flex; flex-direction: column; gap: 0; }
+  .office-buttons button {
+    background: none; border: none; border-top: 1px solid #000000;
+    text-align: left; font-size: 28px; font-weight: 700;
+    padding: 28px 0; cursor: pointer;
+    font-family: inherit; color: #000000;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .office-buttons button:last-child { border-bottom: 1px solid #000000; }
+  .office-buttons button .plus { font-weight: 400; }
+
+  /* ---------- Counters ---------- */
+  .counters {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+  }
+  .counter .counter-number { font-size: clamp(56px, 7vw, 110px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .counter .counter-label { font-size: 18px; font-weight: 700; margin-top: 16px; }
+  .counter p { font-size: 16px; margin-top: 12px; }
+  .counter .more-link { font-size: 16px; }
+
+  /* ---------- Recent awarded projects ---------- */
+  .awarded { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .awarded article h3 { font-size: clamp(28px, 3vw, 44px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .awarded article .award-img {
+    width: 100%; aspect-ratio: 16 / 10; background: #E8E8E8; margin-bottom: 20px;
+  }
+  .awarded article .award-img svg { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Footer ---------- */
+  footer { padding: 64px 48px 48px; border-top: 1px solid #000000; margin-top: 48px; }
+  .back-to-top { font-size: 16px; display: inline-block; margin-bottom: 48px; }
+  .footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 64px; }
+  .footer-cols h4 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+  .footer-cols ul { list-style: none; }
+  .footer-cols li { margin-bottom: 10px; font-size: 16px; }
+  .footer-cols li button {
+    background: none; border: none; padding: 0; cursor: pointer;
+    font-family: inherit; font-size: 16px; color: #000000;
+  }
+  .footer-bottom {
+    display: flex; flex-wrap: wrap; gap: 24px;
+    font-size: 14px; align-items: center; justify-content: space-between;
+  }
+  .footer-bottom .legal { display: flex; gap: 24px; flex-wrap: wrap; }
+
+  /* ---------- Cookie dialog ---------- */
+  #cookie-dialog {
+    position: fixed; right: 24px; bottom: 24px; z-index: 900;
+    background: #000000; color: #FFFFFF;
+    padding: 20px 24px; max-width: 360px;
+    display: flex; flex-direction: column; gap: 12px;
+    font-size: 14px; line-height: 1.5;
+  }
+  #cookie-dialog a { color: #FFFFFF; text-decoration: underline; }
+  #cookie-dialog .cookie-actions { display: flex; align-items: center; gap: 16px; }
+  #cookie-dialog .cookie-accept {
+    background: none; border: none; color: #FFFFFF; cursor: pointer;
+    font-family: inherit; font-size: 14px; padding: 0;
+  }
+  #cookie-dialog .cookie-close {
+    background: none; border: none; color: #FFFFFF; cursor: pointer;
+    font-family: inherit; font-size: 18px; padding: 0; line-height: 1;
+    margin-left: auto;
+  }
+  #cookie-dialog.hidden { display: none; }
+
+  @media (max-width: 900px) {
+    header, main, footer { padding-left: 20px; padding-right: 20px; }
+    nav.main-nav { gap: 24px; }
+    .thumb-strip { display: grid; grid-template-columns: 1fr 1fr; }
+    .thumb-strip figure { flex: none; transform: none !important; }
+    .thumb-strip figure.is-current { flex-basis: auto; }
+    .counters { grid-template-columns: 1fr 1fr; }
+    .awarded { grid-template-columns: 1fr; }
+    .services-list li { flex-direction: column; gap: 6px; }
+    .services-list .service-name { min-width: 0; }
+    .footer-cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-number" id="loader-number">0</div>
+  <div class="loader-bar" id="loader-role">We are Henrik Solberg Craft.</div>
+</div>
+<div id="cursor-dot" aria-hidden="true"></div>
+
+<!-- Header -->
+<header>
+  <a class="logo" href="index.html" aria-label="Henrik Solberg Craft">
+    <svg width="120" height="40" viewBox="0 0 120 40" aria-hidden="true">
+      <!-- half-circle -->
+      <path d="M 8 32 A 12 12 0 0 1 32 32 Z" fill="#000000"/>
+      <!-- triangle -->
+      <path d="M 48 32 L 60 8 L 72 32 Z" fill="#000000"/>
+      <!-- circle -->
+      <circle cx="88" cy="20" r="12" fill="#000000"/>
+      <!-- square -->
+      <rect x="104" y="8" width="16" height="24" fill="#000000"/>
+    </svg>
+  </a>
+  <nav class="main-nav" aria-label="Main">
+    <a href="projects.html">Projects</a>
+    <a href="index.html" class="current" aria-current="page">Info</a>
+    <a href="#">Contact</a>
+  </nav>
+  <div class="lang">En / 中文</div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <h1>We do social space.</h1>
+    <!-- Hero photo is static — no auto-advance observed over a 5 s wait (§8A #7). -->
+    <div class="hero-photo" data-cursor="teal" role="img" aria-label="Full-width photograph: a red curved interior, a red grid shelving unit, green palm trees, a glass roof">
+      <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="1600" height="800" fill="#F2F2F2"/>
+        <!-- glass roof -->
+        <rect x="0" y="0" width="1600" height="180" fill="#DDE8F0"/>
+        <g stroke="#9FB8C8" stroke-width="3">
+          <line x1="0" y1="60" x2="1600" y2="60"/>
+          <line x1="0" y1="120" x2="1600" y2="120"/>
+          <line x1="200" y1="0" x2="200" y2="180"/>
+          <line x1="500" y1="0" x2="500" y2="180"/>
+          <line x1="800" y1="0" x2="800" y2="180"/>
+          <line x1="1100" y1="0" x2="1100" y2="180"/>
+          <line x1="1400" y1="0" x2="1400" y2="180"/>
+        </g>
+        <!-- red curved interior -->
+        <path d="M 0 800 L 0 420 Q 400 260 800 380 Q 1200 500 1600 360 L 1600 800 Z" fill="#C8102E"/>
+        <path d="M 0 800 L 0 560 Q 500 420 900 520 Q 1300 620 1600 520 L 1600 800 Z" fill="#A50D26"/>
+        <!-- red grid shelving unit -->
+        <g>
+          <rect x="980" y="300" width="420" height="380" fill="#D02030"/>
+          <g stroke="#7A0A1A" stroke-width="6">
+            <line x1="1050" y1="300" x2="1050" y2="680"/>
+            <line x1="1120" y1="300" x2="1120" y2="680"/>
+            <line x1="1190" y1="300" x2="1190" y2="680"/>
+            <line x1="1260" y1="300" x2="1260" y2="680"/>
+            <line x1="1330" y1="300" x2="1330" y2="680"/>
+            <line x1="980" y1="395" x2="1400" y2="395"/>
+            <line x1="980" y1="490" x2="1400" y2="490"/>
+            <line x1="980" y1="585" x2="1400" y2="585"/>
+          </g>
+        </g>
+        <!-- green palm trees -->
+        <g fill="#2E7D32">
+          <path d="M 180 680 Q 170 520 120 460 Q 190 500 200 560 Q 210 480 260 440 Q 240 520 230 580 Q 260 540 300 540 Q 250 580 235 640 L 235 680 Z"/>
+          <path d="M 480 700 Q 470 560 420 500 Q 490 540 500 600 Q 510 520 560 480 Q 540 560 530 620 Q 560 580 600 580 Q 550 620 535 680 L 535 700 Z"/>
+          <path d="M 1520 700 Q 1510 560 1460 500 Q 1530 540 1540 600 Q 1550 520 1600 480 L 1600 700 Z"/>
+        </g>
+        <rect x="170" y="660" width="16" height="140" fill="#5D4037"/>
+        <rect x="470" y="680" width="16" height="120" fill="#5D4037"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Intro -->
+  <section>
+    <p>Founded by German architect Jan Clostermann, Henrik Solberg Craft is a cosmopolitan team of Henrik Solberg Craft and designers</p>
+    <p>Combining smart creativity with commercial savvy, we take our clients' challenges and transform them [cut off in page view]</p>
+  </section>
+
+  <!-- Our work -->
+  <section>
+    <p class="section-label">Our work</p>
+    <h2>We do social space. We do social space.</h2>
+    <p>Our work focuses on the most vibrant places in today's world: retail and leisure destinations, large… [cut off]</p>
+    <p>We define ourselves as creators of social spaces: we design projects that place the human being at c… [cut off]</p>
+    <p>We deliver lively public spaces which are intimately connected to the people who use them and transf… [cut off]</p>
+    <p>Our experience and creative spirit enables us to take advantage of unexpected potentials, manage com… [cut off]</p>
+    <a class="more-link" href="projects.html">View projects +</a>
+    <div class="thumb-strip">
+      <figure>
+        <div class="thumb-img" data-cursor="black" role="img" aria-label="retail street, mixed use, chengdu wuhou">
+          <span class="strip-index">(01) Wuhan Ski Resort</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#D8D8D8"/><rect x="60" y="80" width="280" height="140" fill="#B0B0B0"/><rect x="90" y="110" width="60" height="80" fill="#8A8A8A"/><rect x="170" y="110" width="60" height="80" fill="#8A8A8A"/><rect x="250" y="110" width="60" height="80" fill="#8A8A8A"/></svg>
+        </div>
+        <figcaption>retail street, mixed use, chengdu wuhou</figcaption>
+      </figure>
+      <figure>
+        <div class="thumb-img" data-cursor="black" role="img" aria-label="community mall, retail architecture, shenyang rotterdam">
+          <span class="strip-index">(02)</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#CFCFCF"/><rect x="40" y="60" width="320" height="180" fill="#A8A8A8"/><rect x="70" y="90" width="90" height="120" fill="#7F7F7F"/><rect x="180" y="90" width="90" height="120" fill="#7F7F7F"/><rect x="290" y="90" width="40" height="120" fill="#7F7F7F"/></svg>
+        </div>
+        <figcaption>community mall, retail architecture, shenyang rotterdam</figcaption>
+      </figure>
+      <figure>
+        <div class="thumb-img" data-cursor="black" role="img" aria-label="retail street, mixed use, shopping mall architecture, public space">
+          <span class="strip-index">(03)</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#DCDCDC"/><rect x="50" y="100" width="300" height="120" fill="#B5B5B5"/><rect x="50" y="220" width="300" height="40" fill="#9A9A9A"/></svg>
+        </div>
+        <figcaption>retail street, mixed use, shopping mall architecture, public space</figcaption>
+      </figure>
+      <figure>
+        <div class="thumb-img" data-cursor="black" role="img" aria-label="qr code facade, interactive facade, chengdu unifun tianfu, shopping mall">
+          <span class="strip-index">(04)</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#C8C8C8"/><g fill="#555555"><rect x="80" y="70" width="50" height="50"/><rect x="150" y="70" width="50" height="50"/><rect x="220" y="70" width="50" height="50"/><rect x="80" y="140" width="50" height="50"/><rect x="220" y="140" width="50" height="50"/><rect x="150" y="210" width="50" height="50"/><rect x="290" y="140" width="50" height="50"/></g></svg>
+        </div>
+        <figcaption>qr code facade, interactive facade, chengdu unifun tianfu, shopping mall</figcaption>
+      </figure>
+      <figure>
+        <div class="thumb-img" data-cursor="black" role="img" aria-label="mixed use tower, hangzhou, vantone center">
+          <span class="strip-index">(05)</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#D5D5D5"/><rect x="150" y="30" width="100" height="240" fill="#9E9E9E"/><g stroke="#6E6E6E" stroke-width="2"><line x1="150" y1="70" x2="250" y2="70"/><line x1="150" y1="110" x2="250" y2="110"/><line x1="150" y1="150" x2="250" y2="150"/><line x1="150" y1="190" x2="250" y2="190"/><line x1="150" y1="230" x2="250" y2="230"/></g></svg>
+        </div>
+        <figcaption>mixed use tower, hangzhou, vantone center</figcaption>
+      </figure>
+      <figure>
+        <div class="thumb-img" data-cursor="black" role="img" aria-label="retail street, cube gallery, glass curtain wall, aluminium grille facade, hangzhou xiaoshan">
+          <span class="strip-index">(06)</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#DBDBDB"/><rect x="70" y="90" width="120" height="120" fill="#A3A3A3"/><rect x="210" y="90" width="120" height="120" fill="#B9B9B9"/><g stroke="#7A7A7A" stroke-width="2"><line x1="210" y1="110" x2="330" y2="110"/><line x1="210" y1="130" x2="330" y2="130"/><line x1="210" y1="150" x2="330" y2="150"/><line x1="210" y1="170" x2="330" y2="170"/><line x1="210" y1="190" x2="330" y2="190"/></g></svg>
+        </div>
+        <figcaption>retail street, cube gallery, glass curtain wall, aluminium grille facade, hangzhou xiaoshan</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Definition -->
+  <section>
+    <p class="definition-line">Henrik Solberg Craft /klu:/ noun — Ordinary to extraordinary</p>
+    <p>A Henrik Solberg Craft is an idea that transforms the ordinary into something extraordinary. We strive to serve our… [cut off]</p>
+    <p>A Henrik Solberg Craft is a smart design that fulfils multiple objectives and connects economic, social, and environ… [cut off]</p>
+  </section>
+
+  <!-- Our approach -->
+  <section>
+    <p class="section-label">Our approach</p>
+    <h2>We find the <span class="hl" id="clou-highlight"><span>Henrik Solberg Craft.</span></span> We find the Henrik Solberg Craft.</h2>
+    <p>We love challenging projects. Through intense research, analysis, idea generation and refinement, we… [cut off]</p>
+    <p>From conception to completion, each project is advanced by a dedicated, tight-knit team of designers… [cut off]</p>
+  </section>
+
+  <!-- Our services -->
+  <section>
+    <p class="section-label">Our services</p>
+    <h2>We do Inside-Outside design. We do Inside-Outside design.</h2>
+    <ul class="services-list">
+      <li><span class="service-name">Master Planning</span><span>Civic structuring and place making</span></li>
+      <li><span class="service-name">Architecture</span><span>Integrated building development through all scales</span></li>
+      <li><span class="service-name">Façade Design</span><span>Interactive envelopes with urban impact</span></li>
+      <li><span class="service-name">Urban Renewal</span><span>Re-thinking spaces into stimulating new identities</span></li>
+      <li><span class="service-name">Landscape Design</span><span>Captivating connectivity of nature and community</span></li>
+      <li><span class="service-name">Interior Design</span><span>Unique spatial concepts for meaningful experiences</span></li>
+      <li><span class="service-name">Retail Consultancy</span><span>Innovative and efficient retail strategies</span></li>
+      <li><span class="service-name">Wayfinding and Visual Identity</span><span>Coherent visual and architectural form</span></li>
+    </ul>
+  </section>
+
+  <!-- Our offices -->
+  <section>
+    <p class="section-label">Our offices</p>
+    <div class="office-buttons">
+      <button type="button">Shanghai <span class="plus">+</span></button>
+      <button type="button">Beijing <span class="plus">+</span></button>
+      <button type="button">Hong Kong <span class="plus">+</span></button>
+    </div>
+  </section>
+
+  <!-- Our team -->
+  <section id="team">
+    <p class="section-label">Our team</p>
+    <h2>We are a community of optimists.</h2>
+    <p>To work at Henrik Solberg Craft means to design optimistic architecture in an ambitious and joyful spirit, transcending borders and specialisation.</p>
+    <a class="more-link" href="about.html">View team +</a>
+    <a class="more-link" href="about.html" style="margin-left: 32px;">View careers +</a>
+    <p style="margin-top: 40px;">As we grow our team, we remain socially conscious and committed to foster individual development… [cut off]</p>
+    <p>Henrik Solberg Craft emphasises equal opportunities, and welcomes diversity and people of all backgrounds. If you wo… [cut off]</p>
+  </section>
+
+  <!-- Our clients -->
+  <section>
+    <p class="section-label">Our clients</p>
+    <h2>We work with ambitious clients.</h2>
+    <p>We share our clients' vision to create iconic destinations that positively influence the people who live, work, and play there.</p>
+  </section>
+
+  <!-- Our awards -->
+  <section>
+    <p class="section-label">Our awards</p>
+    <p>Over the years, our projects have been internationally recognised by receiving numerous awards. We are proud to share this honour with our clients, collaborators, and contractors.</p>
+    <a class="more-link" href="#">View all awards +</a>
+  </section>
+
+  <!-- Counters -->
+  <section>
+    <div class="counters">
+      <div class="counter">
+        <div class="counter-number">0</div>
+        <div class="counter-label">Creative minds</div>
+        <p>Become part of the family!</p>
+        <a class="more-link" href="about.html">View our team +</a>
+      </div>
+      <div class="counter">
+        <div class="counter-number">0</div>
+        <div class="counter-label">Awards won</div>
+        <p>We are honoured and humbled.</p>
+        <a class="more-link" href="#">View our awards +</a>
+      </div>
+      <div class="counter">
+        <div class="counter-number">0</div>
+        <div class="counter-label">Projects built</div>
+        <p>With attention to detail we are devoted to realising each project's potential.</p>
+        <a class="more-link" href="projects.html">View completed projects +</a>
+      </div>
+      <div class="counter">
+        <div class="counter-number">0</div>
+        <div class="counter-label">Social spaces</div>
+        <p>Social space is the Henrik Solberg Craft of every commercial project.</p>
+        <a class="more-link" href="projects.html">View projects +</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent awarded projects -->
+  <section>
+    <p class="section-label">Recent awarded projects</p>
+    <div class="awarded">
+      <article>
+        <div class="award-img" data-cursor="olive" role="img" aria-label="Wuhan Ski Resort">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#DDE8F0"/><path d="M 0 500 L 0 300 Q 300 180 500 260 Q 650 320 800 240 L 800 500 Z" fill="#FFFFFF"/><path d="M 0 500 L 0 380 Q 350 300 800 380 L 800 500 Z" fill="#E8F0F5"/></svg>
+        </div>
+        <h3>Wuhan Ski Resort</h3>
+        <a class="more-link" href="#">View project +</a>
+      </article>
+      <article>
+        <div class="award-img" data-cursor="black" role="img" aria-label="Duhui Peninsula Kunming">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#D8E4D8"/><path d="M 0 500 L 0 320 Q 250 200 450 300 Q 620 380 800 280 L 800 500 Z" fill="#9DB89A"/><rect x="120" y="180" width="160" height="140" fill="#B9B9B9"/><rect x="520" y="150" width="140" height="170" fill="#C4C4C4"/></svg>
+        </div>
+        <h3>Duhui Peninsula Kunming</h3>
+        <a class="more-link" href="#">View project +</a>
+      </article>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <a class="back-to-top" href="#">Back to top</a>
+  <div class="footer-cols">
+    <div>
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="about.html">Team</a></li>
+        <li><a href="#">Awards</a></li>
+        <li><a href="#">News</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Social</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><button type="button">WeChat</button></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Pinterest</a></li>
+        <li><a href="#">Telegram</a></li>
+        <li><a href="#">Newsletter</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Henrik Solberg Craft | All rights reserved ©2026</span>
+    <span class="legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms &amp; Conditions</a>
+      <span>(沪ICP备2021037401号-2)</span>
+      <span>Website by Unseen Studio</span>
+    </span>
+  </div>
+</footer>
+
+<!-- Cookie dialog -->
+<div id="cookie-dialog" role="dialog" aria-label="Cookie notice">
+  <span>We use cookies to improve your experience. <a href="#">Learn more</a></span>
+  <div class="cookie-actions">
+    <button class="cookie-accept" type="button" id="cookie-accept">OK, I accept +</button>
+    <button class="cookie-close" type="button" id="cookie-close" aria-label="Close">×</button>
+  </div>
+</div>
+
+<script>
+  // Loader (§8A #1): full-screen black bar with white role texts cycling,
+  // plus the counting number (only "49" was observed live; total intro
+  // ~4 s, observed 23 Nov). Per-text durations were not recorded, so the
+  // ~0.55 s per text below is an APPROXIMATION that sums to ~4 s.
+  (function () {
+    var loader = document.getElementById('loader');
+    var num = document.getElementById('loader-number');
+    var role = document.getElementById('loader-role');
+    var roles = [
+      'We are Henrik Solberg Craft.',
+      'We are graphic designers.',
+      'We are interior designers.',
+      'We are model makers.',
+      'We are project managers.',
+      'We are retail planners.',
+      'We are Henrik Solberg Craft.'
+    ];
+    var DURATION = 3850; // approx. total intro — observed "within ~4 s"
+    var start = Date.now();
+    var shown = -1;
+    var timer = setInterval(function () {
+      var elapsed = Date.now() - start;
+      num.textContent = Math.min(100, Math.floor(elapsed / DURATION * 100));
+      var idx = Math.min(roles.length - 1, Math.floor(elapsed / 550)); // approx.
+      if (idx !== shown) { shown = idx; role.textContent = roles[idx]; }
+      if (elapsed >= DURATION) {
+        clearInterval(timer);
+        num.textContent = 100;
+        loader.classList.add('done');
+      }
+    }, 50);
+  })();
+
+  // Custom cursor dot (§8A #8): small dot follows the pointer everywhere;
+  // colour follows the background under the pointer — teal on white/red,
+  // olive on the blue ski-resort image, black on light images.
+  // Dot position lerps behind the pointer (approx. lag — not observed).
+  (function () {
+    var dot = document.getElementById('cursor-dot');
+    if (!dot || window.matchMedia('(pointer: coarse)').matches) return;
+    var x = -100, y = -100, tx = -100, ty = -100;
+    document.addEventListener('pointermove', function (e) {
+      tx = e.clientX; ty = e.clientY;
+      var el = document.elementFromPoint(tx, ty);
+      var zone = el && el.closest ? el.closest('[data-cursor]') : null;
+      var kind = zone ? zone.getAttribute('data-cursor') : 'teal';
+      dot.classList.toggle('olive', kind === 'olive');
+      dot.classList.toggle('black', kind === 'black');
+    });
+    (function follow() {
+      x += (tx - x) * 0.35; y += (ty - y) * 0.35; // approx. lag
+      dot.style.left = x + 'px'; dot.style.top = y + 'px';
+      requestAnimationFrame(follow);
+    })();
+  })();
+
+  // Smooth / inertial, slow scrolling (§8A #9). Easing is an APPROXIMATION —
+  // the observation recorded "smooth/inertial and slow" with no numbers.
+  // Skipped for reduced-motion users; anchor/keyboard scrolling re-syncs.
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var target = window.scrollY, current = window.scrollY, raf = null;
+    function animate() {
+      current += (target - current) * 0.08; // approx. slow lerp
+      if (Math.abs(target - current) < 0.5) { current = target; raf = null; }
+      else { raf = requestAnimationFrame(animate); }
+      window.scrollTo(0, current);
+    }
+    window.addEventListener('wheel', function (e) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      target = Math.max(0, Math.min(max, target + e.deltaY));
+      if (raf === null) raf = requestAnimationFrame(animate);
+      e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('scroll', function () {
+      if (raf === null) { target = window.scrollY; current = window.scrollY; }
+    });
+  })();
+
+  // "Our work" strip — scroll-linked arc (§8A #6): project images rise and
+  // tilt along an arc, and the current image (first: "Wuhan Ski Resort",
+  // labelled "(01)") enlarges to fill the viewport width as you scroll.
+  // No auto-advance (§8A #7). Arc angles/offsets are APPROXIMATIONS.
+  (function () {
+    var strip = document.querySelector('.thumb-strip');
+    if (!strip || window.matchMedia('(max-width: 900px)').matches) return;
+    var figures = Array.prototype.slice.call(strip.querySelectorAll('figure'));
+    var current = -1;
+    function update() {
+      var rect = strip.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var enter = Math.max(0, Math.min(1, (vh - rect.top) / vh));
+      figures.forEach(function (fig, i) {
+        var off = i - (figures.length - 1) / 2;
+        var arcY = off * off * 14 * (1 - enter * 0.6); // arc, flattening as you scroll in
+        var tilt = off * 4 * (1 - enter * 0.6);        // approx. degrees
+        var rise = (1 - enter) * 60;                    // approx. px
+        fig.style.transform = 'translateY(' + (arcY + rise).toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg)';
+      });
+      var idx = Math.max(0, Math.min(figures.length - 1, Math.floor(enter * figures.length)));
+      if (idx !== current) {
+        if (current >= 0) figures[current].classList.remove('is-current');
+        figures[idx].classList.add('is-current');
+        current = idx;
+      }
+    }
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); }
+    }, { passive: true });
+    update();
+  })();
+
+  // Lower sections fade/slide in with large white gaps while settling (§8A #10).
+  // Durations are approximations — not observed.
+  (function () {
+    var sections = document.querySelectorAll('main > section');
+    sections.forEach(function (s) { s.classList.add('reveal'); });
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach(function (s) { s.classList.add('in-view'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in-view'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.1 });
+    sections.forEach(function (s) { io.observe(s); });
+  })();
+
+  // Highlight wipe on "We find the Henrik Solberg Craft." (§8A #11): the black block wipes
+  // over "Henrik Solberg Craft." (white text on black) at one scroll stop, and is gone
+  // after scrolling past. Stop position / wipe duration are APPROXIMATIONS.
+  (function () {
+    var hl = document.getElementById('clou-highlight');
+    if (!hl) return;
+    var heading = hl.closest('h2');
+    function update() {
+      var rect = heading.getBoundingClientRect();
+      var vh = window.innerHeight;
+      hl.classList.toggle('on', rect.top < vh * 0.6 && rect.top > vh * 0.15);
+    }
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); }
+    }, { passive: true });
+    update();
+  })();
+
+  // Counters (§8A #3, §7.13): they read "0" at every check — NO counting
+  // animation was observed, so none is built here. The "0" values in the
+  // markup are left exactly as observed. (Fase 0 values 70/103/63/450 were
+  // never seen on the live page and are NOT used.)
+
+  // Cookie dialog: close on "OK, I accept +" or "×".
+  // The dialog was NOT accepted during observation; it is shown on load.
+  (function () {
+    var dialog = document.getElementById('cookie-dialog');
+    document.getElementById('cookie-accept').addEventListener('click', function () {
+      dialog.classList.add('hidden');
+    });
+    document.getElementById('cookie-close').addEventListener('click', function () {
+      dialog.classList.add('hidden');
+    });
+  })();
+
+  // Office buttons: stay collapsed. Their open behaviour was not verified,
+  // so no open/close behaviour is built here.
+</script>
+</body>
+</html>

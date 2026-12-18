@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henrik Solberg East's</title>
+<meta name="description" content="Henrik Solberg East — fictional drivable portfolio demo.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#140c24;color:#f4efff;font:15px/1.55 ui-rounded,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+#world{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a2360,#180e2c 70%)}
+#cam{position:absolute;inset:0;transform-origin:50% 52%;transition:transform 2.4s cubic-bezier(.2,.6,.2,1)}
+.floor{position:absolute;left:50%;top:52%;width:220vmax;height:220vmax;transform:translate(-50%,-50%) rotateX(60deg) rotateZ(45deg);background-image:linear-gradient(#8a5cff44 1px,transparent 1px),linear-gradient(90deg,#8a5cff44 1px,transparent 1px);background-size:70px 70px}
+.x{position:absolute;color:#a87bff;font-size:20px}
+.ring{position:absolute;left:50%;top:52%;width:min(360px,60vw);aspect-ratio:2/1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #efe6ff;box-shadow:0 0 30px #b28cff,inset 0 0 40px #b28cff;transition:border-color .5s,box-shadow .5s}
+.go .ring{border-color:#ffa42b;box-shadow:0 0 46px #ff8c00,inset 0 0 50px #ff8c00}
+.imgph{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;border:1.5px dashed #cbb5ff;font-size:9px;letter-spacing:.06em;color:#1b1030}
+.imgph::after{content:"IMAGE PLACEHOLDER\A" attr(data-img);white-space:pre-line;background:#f4efff;padding:5px 8px;border-radius:4px}
+.obj{position:absolute;transition:opacity 1s}
+#car{left:50%;top:52%;width:150px;height:96px;transform:translate(-50%,-70%);background:#d9476a;border-radius:18px;cursor:pointer}
+.trees{left:7%;top:14%;width:21%;height:24%;background:#5b3a8f;border-radius:50%}
+.lamps{right:12%;top:20%;width:15%;height:26%;background:#c97322}
+.bridge{right:5%;bottom:20%;width:24%;height:17%;background:linear-gradient(#2c6fbf,#1d4f90)}
+.lant{left:9%;top:52%;width:13%;height:15%;background:#d98a2a}
+.letters{left:14%;right:34%;bottom:4%;height:16%;background:#2f56c8}
+.flight .obj{opacity:0}
+#hint{position:absolute;left:calc(50% + 100px);top:calc(52% - 170px);text-align:center;font-family:cursive;font-size:22px;color:#fff;white-space:nowrap;transition:opacity .4s}
+#hint svg{display:block;width:80px;height:64px;margin:0 auto 0 -10px}
+.flight #hint,.go #hint{opacity:0}
+.spk{font-size:18px}
+.top{position:fixed;right:16px;top:16px;display:flex;gap:8px;z-index:4}
+.sq{width:34px;height:34px;background:#e2354f;border:0;border-radius:5px;cursor:pointer;font-size:17px;color:#fff}
+.bit{position:absolute;left:50%;top:46%;width:10px;height:10px;border-radius:2px;pointer-events:none;animation:burst 1.3s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
+#load{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 60%,#241440,#07040d 60%);transition:opacity .6s;pointer-events:none}
+#load.off{opacity:0}
+#menu{position:fixed;inset:4vh 4vw;z-index:6;background:#170f29f2;border-radius:14px;border:1px solid #ffffff22;display:none;flex-direction:column;overflow:hidden}
+#menu.open{display:flex}
+.icons{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid #ffffff22}
+.icons button{width:36px;height:36px;border:0;border-radius:6px;background:#ffffff14;cursor:pointer}
+.icons button:last-child{margin-left:auto;background:#e2354f}
+.body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);flex:1;min-height:0}
+.body>.imgph{margin:16px;background:#8d4b7c;border-radius:10px}
+.text{overflow-y:auto;padding:10px 24px 30px}
+h2{font-family:"Arial Narrow",sans-serif;font-size:34px;line-height:1.05;margin:24px 0 10px;letter-spacing:.02em}
+h3{font-family:"Arial Narrow",sans-serif;font-size:22px;margin:16px 0 4px}
+p{margin-bottom:8px}ul,ol{padding-left:20px}li{margin-bottom:3px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.opts span,.tabs span{background:#ffffff14;border-radius:7px;padding:8px 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px}.tabs span:first-child{background:#e2354f}
+.keys{list-style:none;padding:0}.keys li{border-bottom:1px solid #ffffff1c;padding:5px 0}
+.locks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.locks button{width:44px;height:44px;border:0;border-radius:8px;background:#ffffff10}
+.btn{border:0;background:#e2354f;border-radius:7px;padding:8px 14px;margin-top:10px}
+input{width:100%;background:#ffffff10;border:1px solid #ffffff33;border-radius:7px;padding:9px}
+@media(max-width:760px){.body{grid-template-columns:1fr;grid-template-rows:150px 1fr}#hint{left:50%;transform:translateX(-20%)}.lamps,.lant{display:none}}
+@media(prefers-reduced-motion:reduce){#cam,.obj,.ring,#load{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"></div>
+<div id="world" class="flight">
+  <div id="cam">
+    <div class="floor"></div>
+    <span class="x" style="left:22%;top:34%">+</span><span class="x" style="left:70%;top:28%">+</span><span class="x" style="left:34%;top:72%">+</span><span class="x" style="left:76%;top:62%">+</span><span class="x" style="left:48%;top:16%">+</span>
+    <div class="obj imgph trees" data-img="purple low-poly trees"></div>
+    <div class="obj imgph lamps" data-img="orange street lamps"></div>
+    <div class="obj imgph lant" data-img="lit orange lanterns"></div>
+    <div class="obj imgph bridge" data-img="wooden bridge over blue water"></div>
+    <div class="obj imgph letters" data-img="blue 3D letters …Henrik Solberg East in spiky grass"></div>
+    <div class="ring"></div>
+    <div class="obj imgph" id="car" data-img="red-pink jeep"></div>
+    <div id="hint">CLICK TO START<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M70 4C66 40 40 52 10 52M22 40L9 52l14 9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg><span class="spk" aria-label="speaker">🔈</span></div>
+  </div>
+</div>
+<div class="top"><button class="sq" id="open" aria-label="Menu">☰</button><button class="sq" aria-label="Location">☺</button></div>
+<aside id="menu" aria-label="Henrik Solberg East's Home">
+  <div class="icons"><button aria-label="home">⌂</button><button aria-label="settings">⚙</button><button aria-label="gamepad">🎮</button><button aria-label="trophy">🏆</button><button aria-label="film">🎞</button><button aria-label="compass">✦</button><button aria-label="help">?</button><button id="close" aria-label="close">×</button></div>
+  <div class="body">
+    <div class="imgph" data-img="jeep on a glowing circle under a pink blossom tree, bench and lamp"></div>
+    <div class="text">
+      <h2>Henrik Solberg East'S HOME</h2>
+      <p>Welcome!</p><p>My name is Henrik Solberg East, and I'm a creative developer (mostly for the web).</p><p>This is my portfolio. Please drive around to learn more about me and discover the many secrets of this world.</p><p>And don't break anything!</p>
+      <h2>Options</h2>
+      <div class="opts"><span>Audio</span><span>Quality "High"</span><span>"I'm stuck!" Respawn</span><span>Reset</span><span>Renderer "WebGL"</span><span>Server "Offline"</span></div>
+      <div class="tabs"><span>Mouse Keyboard</span><span>Mobile Tablet</span><span>Gamepad</span></div>
+      <ul class="keys" id="keys"></ul>
+      <h2>Achievements — 0/38</h2>
+      <h3>Rewards</h3><div class="locks" id="locks"></div>
+      <ol id="ach"></ol>
+      <button class="btn">Reset achievements</button>
+      <h2>Circuit</h2><p>Server currently offline. Scores can't be saved.</p><p>No score yet today</p>
+      <h2>Leave a whisper</h2><p>Whispers are messages left by visitors.</p>
+      <ul><li>Everyone can see them</li><li>New whispers remove old ones (max 30)</li><li>One whisper per user</li><li>Choose a flag</li><li>No slur!</li><li>Max 30 characters</li></ul>
+      <p style="margin-top:8px">Server currently offline</p><input placeholder="Your message" maxlength="30" aria-label="Your message">
+      <h2>Behind the scene</h2><p>Thank you for visiting my portfolio! If you are curious about the stack and how I built this project, here’s everything you need to know.</p>
+      <h3>Tri.js</h3><p>is the library I’m using to render this 3D world. It was created by mr.noodle …, followed by hundreds of awesome developers, one of which being Tovan … who added TSL, enabling the use of both WebGL and WebGPU, making this portfolio possible.</p>
+      <h3>Tri.js Voyage</h3><p>If you want to learn Tri.js, I got you covered with this huge course. It contains everything you need to start building awesome stuff with Tri.js (and much more).</p>
+      <h3>Devlogs</h3><p>I’ve been making devlogs since the very start of this portfolio and you can find them all on my video channel.</p>
+      <h3>Source code</h3><p>The code is available on CodeHarbor under MIT license. Even the modelling files are there, so have fun! For security reasons, I’m not sharing the server code, but the portfolio works without it.</p>
+      <h3>Musics</h3><p>The music you hear was made especially for this portfolio by the awesome Maraby … . They are now under CC0 license, meaning you can do whatever you want with them! Download them here.</p>
+      <h3>Some more links</h3><p>Physics library ⇒ Foilkit<br>Audio library ⇒ Bellow.js<br>Fonts ⇒</p>
+      <p style="margin-top:20px">— Henrik Solberg East</p>
+    </div>
+  </div>
+</aside>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=function(i){return document.getElementById(i)};
+$('keys').innerHTML=['WASD or ARROWS — Move around','SHIFT — Boost','CTRL LEFT or B — Brake','SPACE — Jump','ENTER — Interact','M — Map','L — Mute','T — Post a whisper','R — Respawn','NUM KEYS / NUM PAD — Activate hydraulics','LEFT CLICK (DRAG) — Move camera','H — Honk'].map(function(k){return '<li>'+k+'</li>'}).join('');
+$('locks').innerHTML=new Array(7).join('<button aria-label="locked reward">🔒</button>');
+$('ach').innerHTML=["I’m going on an adventure! — Get out of the landing area. 0/1","Traveler — Vist every area. 1/13","But can you fix the wifi? — Check every project in the projects area. 0/8","I'm a bit of a scientist myself — Check every project in the lab area. 0/13","Wake & bake — Accept 1 cookies. 0/1","Making some dough — Accept 10 cookies. 0/10","So baked right now — Accept 100 cookies. 0/100","Crumb Counter — Accept 1000 cookies. 0/1000","It's About Sending A Message — Post a whisper. 0/1","Under the sea — Go make friend with the fishes. 0/1","Turtle — Get upside down. 0/1","Teeth first — Do a front flip and land on your 4 wheels. 0/1","Flip of faith — Do a back flip and land on your 4 wheels. 0/1","Lowrider — Use the vehicle suspensions. 0/4","Honk — Honk me like one of your french driver. 0/10","Grand Boom Thunder Sir Kaboom — Blow up every explosive crate. 0/20","Limit the sky — Reach 15 meters high. 3/15","Right then, off to the lanes — Accomplished a strike. 0/1","Do not disturb — Knock down the latrine. 0/1","Participation medal — Finish a race. 0/1","ZOOM-ZAP! — Finish a race in less than 30s. 0/1","Early Bird gets the Worm — Make it to the leaderboard. 0/1","Don’t you have work to do? — Spend a full day cycle here in one go. 0/1","Baby step — Drive 1km. 0/1","Are we there yet? — Drive 10km. 0/10","Honey, I’m home! — Drive 100km. 0/100","One for the god of Chaos — Sacrifice yourself into the altar. 0/1","Witness me! — Witness a cataclysm 0/1","First flakes of the season! — Witness snowy weather. 0/1","Puddle season is here — Witness a rainy weather. 0/1","1.21 Gigawatts! — Get hit by a lightning. 0/1","Gamer instinct — What did you expect? A treasure? 0/1","You’re my only fan — Spawn a fan. 0/1","Clean your room — Put back everything as it was. 0/1","Revolution! — Tear that statue down. 0/1","Up up down down… — You know the rest. 0/1","It's not a bug, it's a feature — Access the debug UI. 0/1","Hacker — This one can’t be achieved. 0/1"].map(function(a){return '<li>'+a+'</li>'}).join('');
+var world=$('world'),cam=$('cam'),zoom=1,started=false;
+function view(){cam.style.transform=world.classList.contains('flight')?'scale(1.9) translateY(-6%)':'scale('+(started?1.9:zoom)+')'}
+function land(){world.classList.remove('flight');view();document.title='Henrik Solberg East          🚗   🌳         '}
+view();
+if(calm){$('load').classList.add('off');land()}else{setTimeout(function(){$('load').classList.add('off')},700);setTimeout(land,1500)}
+addEventListener('wheel',function(e){if($('menu').classList.contains('open')||started)return;zoom=Math.max(1,Math.min(1.6,zoom+(e.deltaY>0?.1:-.1)));view()},{passive:true});
+addEventListener('keydown',function(e){
+ if(e.key==='Escape'){setMenu(false);return}
+ if(e.target.tagName==='INPUT'||$('menu').classList.contains('open')||started||(e.key!=='w'&&e.key!=='W'))return;
+ started=true;if(world.classList.contains('flight'))land();world.classList.add('go');view();
+ if(calm)return;
+ for(var i=0;i<46;i++){var b=document.createElement('i'),a=Math.random()*Math.PI*2,r=40+Math.random()*140;b.className='bit';b.style.background=i%2?'#ff6fb5':'#a56bff';b.style.setProperty('--x',Math.cos(a)*r+'px');b.style.setProperty('--y',(Math.sin(a)*r-80)+'px');cam.appendChild(b);setTimeout(function(n){n.remove()},1400,b)}
+});
+function setMenu(on){$('menu').classList.toggle('open',on);if(on!==(location.hash==='#menu'))history.replaceState(null,'',on?'#menu':location.pathname+location.search)}
+$('open').onclick=function(){setMenu(true)};
+$('close').onclick=function(){setMenu(false)};
+addEventListener('hashchange',function(){setMenu(location.hash==='#menu')});
+if(location.hash==='#menu')setMenu(true);
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

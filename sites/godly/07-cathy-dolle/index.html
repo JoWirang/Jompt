@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelia Lab One</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#fff;color:#000;font-family:serif;font-variant:small-caps;font-size:14px;letter-spacing:.04em;overflow:hidden;cursor:none}
+a,button{color:inherit;text-decoration:none;font:inherit;background:none;border:0;cursor:none}
+a:hover,button:hover{text-decoration:underline}
+.tl{position:fixed;top:20px;left:24px}.tr{position:fixed;top:20px;right:24px;display:flex;gap:22px}
+.br{position:fixed;bottom:20px;right:24px}.bl{position:fixed;bottom:20px;left:24px;display:flex;gap:16px}
+#sq{position:fixed;left:50%;top:50%;width:18px;height:18px;border:1px solid #000;transform:translate(-50%,-50%);pointer-events:none;z-index:20}
+.idx{position:fixed;left:24px;top:50%;transform:translateY(-50%)}
+.idx li{list-style:none;padding:3px 0}
+.idx li.on b{text-decoration:underline}
+.idx b{font-weight:400}.idx i{font-style:normal;margin-right:12px;opacity:.5}
+.slider{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);display:none;gap:40px;padding:0 40vw;overflow-x:auto;scrollbar-width:none}
+.slider div{flex:0 0 220px;height:280px;border:1px solid #000;display:flex;align-items:flex-end;padding:10px}
+body.sl .idx{display:none}body.sl .slider{display:flex}
+#pv{position:fixed;width:200px;height:250px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:5}
+.open{position:fixed;left:50%;bottom:20px;transform:translateX(-50%)}
+.sr{position:absolute;left:-9999px}
+@media(hover:none){body,a,button{cursor:auto}#sq{left:50%!important;top:50%!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<a class="tl" href="#" aria-label="Retour à l'accueil">Aurelia Lab One</a>
+<nav class="tr" aria-label="Main"><a href="#">ABOUT</a><a href="#" title="Accéder à Shop/playground">SHOP</a><a href="#" title="Accéder à Shop/playground">PLAYGROUND</a></nav>
+<div class="bl"><button id="tl" aria-pressed="true">LIST</button><button id="ts">SLIDER</button><a href="#">Picturegram</a><a href="#">Streamly</a></div>
+<a class="br" href="mailto:hello@aurelialabone.example">CONTACT</a>
+<div id="sq" aria-hidden="true"></div>
+<ol class="idx" id="idx"></ol><div class="slider" id="sld"></div>
+<button class="open" id="op">OPEN PROJECT</button>
+<div id="pv" aria-hidden="true"></div><p class="sr" id="live" aria-live="polite"></p>
+<script>
+const P=["ORD","PIERRE MAREL","LUCKY LEAVES","REVONNE","NICOLAS BRUN","KVSR","JEAN SOMCHAI","JESS HARLOW","SERVICES CONTENU","MARTIN LORIN",".GRAIN","RUE SAINT AMEL"];
+const idx=document.getElementById('idx'),sld=document.getElementById('sld'),pv=document.getElementById('pv'),sq=document.getElementById('sq');
+let act=0;const shade=i=>`linear-gradient(${i*30}deg,#000 0,#000 ${20+i*4}%,#fff ${20+i*4}%,#fff ${40+i*3}%,#888 ${40+i*3}%)`;
+P.forEach((p,i)=>{const n=String(i+1).padStart(2,'0');idx.insertAdjacentHTML('beforeend',`<li data-i="${i}"><a href="#"><i>${n}</i><b>${p}</b></a></li>`);sld.insertAdjacentHTML('beforeend',`<div data-i="${i}" style="background:${shade(i)}"><span style="background:#fff;padding:2px 4px">${n} ${p}</span></div>`)});
+function setAct(i){act=i;idx.querySelectorAll('li').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))}
+setAct(0);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mx=innerWidth/2,my=innerHeight/2,x=mx,y=my;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;pv.style.left=mx+24+'px';pv.style.top=my-120+'px'});
+(function loop(){x+=(mx-x)*(reduce?1:.18);y+=(my-y)*(reduce?1:.18);sq.style.left=x+'px';sq.style.top=y+'px';requestAnimationFrame(loop)})();
+idx.addEventListener('pointerover',e=>{const l=e.target.closest('li');if(!l)return;setAct(+l.dataset.i);pv.style.background=shade(act);pv.style.opacity=1});
+idx.addEventListener('pointerleave',()=>pv.style.opacity=0);
+sld.addEventListener('scroll',()=>{const c=sld.scrollLeft+innerWidth/2;let best=0,d=1e9;sld.querySelectorAll('div').forEach(s=>{const m=Math.abs(s.offsetLeft+110-c);if(m<d){d=m;best=+s.dataset.i}});setAct(best)});
+addEventListener('wheel',e=>{if(document.body.classList.contains('sl'))sld.scrollLeft+=e.deltaY},{passive:true});
+const tl=document.getElementById('tl'),ts=document.getElementById('ts');
+tl.onclick=()=>{document.body.classList.remove('sl');tl.setAttribute('aria-pressed','true');ts.setAttribute('aria-pressed','false')};
+ts.onclick=()=>{document.body.classList.add('sl');ts.setAttribute('aria-pressed','true');tl.setAttribute('aria-pressed','false')};
+document.getElementById('op').onclick=()=>{document.getElementById('live').textContent=String(act+1).padStart(2,'0')+' '+P[act]};
+</script></body></html>

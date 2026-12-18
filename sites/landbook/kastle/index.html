@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledgerly Lab — Better Agents. Better outcomes.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Load fade-in */
+  .fade-load { animation: loadfade 2s ease both; }
+  @keyframes loadfade { from { opacity: 0.1; } to { opacity: 1; } }
+
+  /* Header */
+  header.site { position: sticky; top: 0; background: white; z-index: 50; border-bottom: 1px solid gainsboro; }
+  .header-inner { max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; }
+  .logo .castle { font-size: 26px; }
+  nav.main { display: flex; gap: 26px; font-size: 15px; align-items: center; }
+  .btn-demo { background: black; color: white; border-radius: 8px; padding: 11px 18px 11px 20px; font-size: 15px; font-weight: 700; position: relative; }
+  .btn-demo::after { content: ""; position: absolute; right: -6px; top: 8px; bottom: 8px; width: 6px; background: repeating-linear-gradient(180deg, orange 0 4px, royalblue 4px 8px, mediumpurple 8px 12px, beige 12px 16px); border-radius: 2px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 72px 24px 0; background-image: repeating-linear-gradient(45deg, whitesmoke 0 2px, white 2px 14px); }
+  .hero h1 { font-family: serif; font-size: 76px; line-height: 1.02; font-weight: 700; }
+  .hero .sub { max-width: 640px; margin: 20px auto 0; font-size: 17px; color: dimgrey; }
+  .hero-cta { display: flex; gap: 16px; justify-content: center; margin-top: 28px; }
+  .btn-black { background: black; color: white; border-radius: 8px; padding: 13px 24px; font-size: 16px; font-weight: 700; }
+  .btn-ghost { border: 1px solid black; border-radius: 8px; padding: 13px 24px; font-size: 16px; font-weight: 700; }
+  .proof { position: fixed; right: 12px; top: 45%; writing-mode: vertical-rl; letter-spacing: 4px; font-size: 12px; color: dimgrey; z-index: 40; }
+  .pixel-strip { height: 10px; background: repeating-linear-gradient(90deg, orange 0 10px, royalblue 10px 20px, mediumpurple 20px 30px, beige 30px 40px); max-width: 1240px; margin: 48px auto 0; }
+
+  /* Diagram panel */
+  .diagram { background: black; color: white; max-width: 1240px; margin: 0 auto; border-radius: 8px; padding: 48px 32px; text-align: center; }
+  .diagram .castle-big { font-size: 44px; }
+  .diagram .play { margin: 18px 0 28px; border: 1px solid white; color: white; border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: 700; }
+  .task-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+  .task { border: 1px solid dimgrey; border-radius: 10px; padding: 18px; }
+  .task h4 { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: lightgrey; }
+  .task p { margin-top: 8px; font-size: 15px; }
+  .task .st { margin-top: 10px; font-size: 13px; font-weight: 700; color: lightgreen; }
+  .task .st.new { color: orange; }
+  .diagram .alex { margin-top: 28px; font-size: 14px; letter-spacing: 2px; color: lightgrey; }
+
+  /* Logo strip marquee */
+  .logos { overflow: hidden; padding: 36px 0; border-bottom: 1px solid gainsboro; }
+  .marquee { display: flex; gap: 48px; white-space: nowrap; font-size: 20px; font-weight: 700; color: dimgrey; padding: 8px 0; }
+  .marquee.left { animation: scrollL 30s linear infinite; }
+  .marquee.right { animation: scrollR 30s linear infinite; }
+  @keyframes scrollL { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes scrollR { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+  /* Sections */
+  section.block { max-width: 1240px; margin: 0 auto; padding: 88px 24px; }
+  h2.sec { font-family: serif; font-size: 48px; font-weight: 700; letter-spacing: -1px; }
+  .sec-sub { font-size: 18px; color: dimgrey; margin-top: 12px; max-width: 720px; }
+
+  /* Journey */
+  .journey { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 44px; }
+  .jcol { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .jcol.in { opacity: 1; transform: none; }
+  .jcol h3 { font-size: 20px; margin-bottom: 14px; }
+  .jcol .mini-card { background: whitesmoke; border-radius: 10px; padding: 16px; font-size: 15px; }
+  .jcol .mini-card p { margin: 4px 0; }
+  .jcol .check { color: green; font-weight: 700; }
+
+  /* Agents list */
+  .agent-row { display: flex; gap: 24px; align-items: center; border-top: 1px solid gainsboro; padding: 24px 8px; }
+  .agent-row.selected { background: lavender; border-radius: 12px; }
+  .agent-row .portrait { width: 72px; height: 72px; border-radius: 10px; background: repeating-linear-gradient(45deg, mediumpurple 0 8px, hotpink 8px 16px, royalblue 16px 24px); flex-shrink: 0; }
+  .agent-row h3 { font-size: 22px; }
+  .agent-row p { color: dimgrey; font-size: 15px; }
+
+  /* Systems */
+  .sys-tabs { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
+  .sys-tabs button { border: 1px solid silver; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+  .sys-tabs button.on { background: black; color: white; }
+  .sys-diagram { margin-top: 32px; background: black; color: white; border-radius: 16px; padding: 36px; display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .slab { border-radius: 8px; padding: 14px 28px; font-weight: 700; text-align: center; }
+  .slab.s3 { background: orange; color: black; }
+  .slab.s2 { background: mediumpurple; }
+  .slab.s1 { background: white; color: black; }
+  .slab.hl { outline: 3px solid yellow; }
+  .sys-caption { font-size: 17px; max-width: 420px; }
+  .sys-caption .n { font-weight: 800; }
+  .fire { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, orange, mediumpurple); margin: 32px auto 0; }
+
+  /* Compliance */
+  .comp-btns { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+  .comp-btns button { border: 1px solid black; border-radius: 8px; padding: 12px 20px; font-size: 15px; font-weight: 700; }
+
+  /* Team */
+  .team { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-top: 40px; }
+  .member .ph { width: 100%; aspect-ratio: 1; border-radius: 12px; background: whitesmoke; border: 1px solid gainsboro; }
+  .member h4 { font-size: 16px; margin-top: 10px; }
+  .member p { font-size: 14px; color: dimgrey; }
+
+  /* Funding */
+  .video { margin-top: 32px; background: black; border-radius: 16px; height: 380px; display: flex; align-items: center; justify-content: center; }
+  .video button { width: 72px; height: 72px; border-radius: 50%; background: white; color: black; font-size: 26px; }
+
+  /* Final CTA + footer */
+  .final-cta { text-align: center; padding: 96px 24px; }
+  .final-cta h2 { font-family: serif; font-size: 48px; margin-bottom: 14px; }
+  footer.site { border-top: 1px solid gainsboro; padding: 56px 24px 32px; max-width: 1240px; margin: 0 auto; }
+  footer.site .fgrid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr; gap: 28px; }
+  footer.site h4 { font-size: 13px; letter-spacing: 2px; color: dimgrey; margin-bottom: 12px; }
+  footer.site li { list-style: none; margin-bottom: 8px; font-size: 15px; }
+  footer.site .copy { margin-top: 40px; font-size: 14px; color: grey; }
+
+  /* Products */
+  .prod-hero { text-align: center; padding: 72px 24px 24px; }
+  .prod-hero h1 { font-family: serif; font-size: 52px; }
+  .prod-hero p { color: dimgrey; font-size: 18px; margin-top: 12px; max-width: 720px; margin-left: auto; margin-right: auto; }
+  .prod-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; max-width: 1240px; margin: 40px auto; padding: 0 24px; }
+  .pcard { border: 1px solid gainsboro; border-radius: 14px; padding: 24px 20px; }
+  .pcard h3 { font-size: 19px; }
+  .pcard p { color: dimgrey; font-size: 14px; margin-top: 8px; }
+  .pcard .lm { display: inline-block; margin-top: 12px; font-weight: 700; font-size: 14px; }
+  .alex-tabs { display: flex; gap: 12px; justify-content: center; margin: 40px 0 20px; }
+  .alex-tabs button { border: 1px solid silver; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+  .alex-tabs button.on { background: black; color: white; }
+  .alex-panel { max-width: 760px; margin: 0 auto 40px; border: 1px solid gainsboro; border-radius: 16px; padding: 32px; text-align: center; }
+  .alex-panel p { font-size: 18px; }
+  .chat-card { margin-top: 20px; background: whitesmoke; border-radius: 10px; padding: 16px; font-size: 15px; text-align: left; }
+  .build-run { text-align: center; padding: 64px 24px; }
+  .build-run h2 { font-family: serif; font-size: 40px; }
+  .build-run p { color: dimgrey; font-size: 17px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/"><span class="castle">♜</span>Ledgerly Lab</a>
+      <nav class="main">
+        <a href="#/products">Products</a>
+        <a href="#" data-dead>Solutions</a>
+        <a href="#" data-dead>Customers</a>
+        <a href="#" data-dead>Company</a>
+        <button class="btn-demo" type="button" data-dead-btn>Book a Demo</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero fade-load">
+    <h1>Better Agents. Better outcomes.</h1>
+    <p class="sub">Ledgerly Lab builds specialized AI agents for banks and credit unions. They do the work end-to-end — inside the workflows you define, and under your control.</p>
+    <div class="hero-cta">
+      <button class="btn-black" type="button" data-dead-btn>Book a Demo</button>
+      <a class="btn-ghost" href="#agents">Explore Agents</a>
+    </div>
+    <span class="proof">See Customer Proof</span>
+    <div class="pixel-strip"></div>
+  </section>
+
+  <div class="diagram fade-load">
+    <p class="castle-big">♜</p>
+    <button class="play" id="playWorkflow" type="button">▶ Play the auto workflow</button>
+    <div class="task-grid">
+      <div class="task" id="task-mortgage"><h4>Mortgage</h4><p>Qualify a lead</p><p>Lead qualified</p><p class="st">READY</p><p class="st">READY FOR FOLLOW-UP</p></div>
+      <div class="task" id="task-auto"><h4>Auto</h4><p>Rebook a CD</p><p class="st" id="autoState">READY</p></div>
+      <div class="task" id="task-home"><h4>Home Equity</h4><p>Review a hardship</p><p class="st" id="homeState1">READY</p><p class="st new" id="homeState2">NEW REQUEST</p></div>
+      <div class="task"><h4>Deposit Operations</h4><p>Process an incoming wire</p><p class="st">READY</p></div>
+      <div class="task"><h4>Commercial Lending</h4><p>Escrow analysis</p><p class="st">READY</p></div>
+      <div class="task"><h4>Cards</h4><p>Flag a lost card</p><p class="st">READY</p></div>
+    </div>
+    <p class="alex">ALEX — ORIGINATIONS</p>
+  </div>
+
+  <div class="logos">
+    <div class="marquee left"><span>Kinecta</span><span>Pacific Western Bank</span><span>Origin Bank</span><span>Salal</span><span>Numerated</span><span>TruStage</span><span>Lendkey</span><span>Dovenmuehle</span><span>Fiserv</span><span>Corelation</span><span>Zest AI</span><span>Zactus</span><span>Encompass</span><span>Kinecta</span><span>Pacific Western Bank</span><span>Origin Bank</span><span>Salal</span><span>Numerated</span><span>TruStage</span><span>Lendkey</span><span>Dovenmuehle</span><span>Fiserv</span><span>Corelation</span><span>Zest AI</span><span>Zactus</span><span>Encompass</span></div>
+    <div class="marquee right"><span>Total Expert</span><span>FirstClose</span><span>Finastra</span><span>MeridianLink</span><span>FICO</span><span>Lender Price</span><span>nCino</span><span>LoanLogics</span><span>Argyle</span><span>Symitar</span><span>Q2</span><span>Temenos</span><span>Jack Henry</span><span>Blend</span><span>Total Expert</span><span>FirstClose</span><span>Finastra</span><span>MeridianLink</span><span>FICO</span><span>Lender Price</span><span>nCino</span><span>LoanLogics</span><span>Argyle</span><span>Symitar</span><span>Q2</span><span>Temenos</span><span>Jack Henry</span><span>Blend</span></div>
+  </div>
+
+  <section class="block">
+    <h2 class="sec">Your customer journey, automated end to end.</h2>
+    <p class="sec-sub">Our agents guide every borrower, from application to payoff. Customers get faster answers, and every interaction is consistent, auditable, and secure.</p>
+    <div class="journey">
+      <div class="jcol"><h3>Originations</h3><div class="mini-card"><p><strong>Jamie Lee</strong></p><p>42 Cedar Street</p><p>$480,000</p><p>~720 credit</p><p>$98,000/yr</p><p>$340,000</p></div></div>
+      <div class="jcol"><h3>Fulfillment</h3><div class="mini-card"><p>“Here’s my pay stub from Nov 15.”</p></div></div>
+      <div class="jcol"><h3>Servicing</h3><div class="mini-card"><p><strong>Avery — Collections</strong></p><p class="check">✓ Follow up scheduled</p><p class="check">✓ Payment plan sent</p><p class="check">✓ Account reviewed</p></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="agents">
+    <h2 class="sec">AI agents specialized for every part of your operation.</h2>
+    <p class="sec-sub">Every agent is trained on one job and one job only, so it performs reliably, every time. Pick the agent that fits the workload, and add more as you grow.</p>
+    <div style="margin-top:36px">
+      <div class="agent-row selected"><span class="portrait"></span><div><h3>Alex</h3><p>Originations &amp; Deposits</p></div></div>
+      <div class="agent-row"><span class="portrait" style="background:whitesmoke"></span><div><h3>Patricia</h3><p>Processing &amp; Fulfillment</p></div></div>
+      <div class="agent-row"><span class="portrait" style="background:whitesmoke"></span><div><h3>Avery</h3><p>Customer Service &amp; Collections</p></div></div>
+      <div class="agent-row"><span class="portrait" style="background:whitesmoke"></span><div><h3>Leslie</h3><p>Hardship Assistance &amp; Loss Mitigation</p></div></div>
+      <div class="agent-row"><span class="portrait" style="background:whitesmoke"></span><div><h3>Sage</h3><p>Agent Assist &amp; Quality Assurance</p></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="systems">
+    <h2 class="sec">Your Systems. Connected. Controlled. Compliant.</h2>
+    <p class="sec-sub">Our agents work inside your existing stack, inside your rules — with every action logged and reversible.</p>
+    <div class="sys-tabs" id="sysTabs">
+      <button data-sys="1" type="button">01 Your system</button>
+      <button data-sys="2" type="button">02 AI Agent</button>
+      <button data-sys="3" type="button" class="on">Show 03 / Execution</button>
+      <button data-sys="4" type="button">04 Write-back</button>
+    </div>
+    <div class="sys-diagram">
+      <div class="stack">
+        <div class="slab s3" id="slab3">03 Execution</div>
+        <div class="slab s2" id="slab2">02 AI Agent</div>
+        <div class="slab s1" id="slab1">01 Your system</div>
+      </div>
+      <p class="sys-caption" id="sysCaption"><span class="n">03 / Execution</span> — The work happens within the workflows you defined, using your tools and your data.</p>
+    </div>
+    <div class="fire" aria-label="Pixelated round image, purple-orange"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Compliance is the product, not an afterthought.</h2>
+    <p class="sec-sub">Every action an agent takes is logged, explainable, and reversible. Your compliance team sees exactly what happened, when, and why.</p>
+    <div class="comp-btns">
+      <button type="button" data-dead-btn>Audit every action</button>
+      <button type="button" data-dead-btn>See the audit trail</button>
+      <button type="button" data-dead-btn>Show the audit trail</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Built by the people who built the industry’s operating systems.</h2>
+    <p class="sec-sub">We’ve built the core banking platforms, the loan origination systems, and the servicing operations that run the industry. Now we’re building the agents that run on top of them.</p>
+    <div class="team">
+      <div class="member"><div class="ph"></div><h4>Jason O’Shaughnessy</h4><p>Chief Executive Officer</p></div>
+      <div class="member"><div class="ph"></div><h4>Dan Sogorka</h4><p>Chief Product Officer</p></div>
+      <div class="member"><div class="ph"></div><h4>Chris Collar</h4><p>Chief Customer Officer</p></div>
+      <div class="member"><div class="ph"></div><h4>Jim O’Donnell</h4><p>Chief Financial Officer</p></div>
+      <div class="member"><div class="ph"></div><h4>Kevin Combs</h4><p>Chief People Officer</p></div>
+      <div class="member"><div class="ph"></div><h4>Dan Ziv</h4><p>Chief Technology Officer</p></div>
+      <div class="member"><div class="ph"></div><h4>Rob Henneberry</h4><p>Head of AI &amp; Engineering</p></div>
+      <div class="member"><div class="ph"></div><h4>Michael Gass</h4><p>Head of Product Design</p></div>
+      <div class="member"><div class="ph"></div><h4>Nick Hedges</h4><p>Head of Product Engineering</p></div>
+      <div class="member"><div class="ph"></div><h4>Sean O’Brien</h4><p>Chief of Staff</p></div>
+    </div>
+    <p style="margin-top:24px;font-weight:700">Join the team</p>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">We’ve raised $100 million. We are only just getting started.</h2>
+    <p class="sec-sub">Backed by world-class investors.</p>
+    <div class="video"><button type="button" data-dead-btn aria-label="Play video">▶</button></div>
+  </section>
+
+  <section class="final-cta">
+    <h2>Run your operation with agents.</h2>
+    <p class="sec-sub" style="margin:0 auto 24px">See it on your workflows, your data, and your rules.</p>
+    <button class="btn-black" type="button" data-dead-btn>Book a Demo</button>
+  </section>
+
+  <footer class="site">
+    <div class="fgrid">
+      <div><p style="font-size:20px;font-weight:800">Specialized AI Agents for the full loan cycle.</p></div>
+      <div><h4>PRODUCTS</h4></div>
+      <div><h4>SOLUTIONS</h4></div>
+      <div><h4>CUSTOMERS</h4></div>
+      <div><h4>COMPANY</h4></div>
+    </div>
+    <p class="copy">SOC II TYPE I · SOC II TYPE II · GDPR · Privacy · Terms · Accessibility · Security<br>Copyright © 2026 Ledgerly Lab AI, Inc. All Rights Reserved</p>
+  </footer>
+</div>
+
+<!-- ============ PRODUCTS ============ -->
+<div class="view" id="view-products">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/"><span class="castle">♜</span>Ledgerly Lab</a>
+      <nav class="main">
+        <a href="#/products">Products</a>
+        <a href="#" data-dead>Solutions</a>
+        <a href="#" data-dead>Customers</a>
+        <a href="#" data-dead>Company</a>
+        <button class="btn-demo" type="button" data-dead-btn>Book a Demo</button>
+      </nav>
+    </div>
+  </header>
+  <section class="prod-hero">
+    <h1>Specialized AI Agents for every part of regulated finance.</h1>
+    <p>Five agents, each trained deeply on a business function to reliably deliver consistent outcomes. Together, they cover the full loan lifecycle — from first touch to final payoff.</p>
+  </section>
+  <div class="prod-cards">
+    <div class="pcard"><h3>Alex</h3><p>Originations and Deposits</p><p>Engages customers on lending and deposit opportunities, pre-qualifies leads, and captures applications 24/7.</p><span class="lm">Learn more</span></div>
+    <div class="pcard"><h3>Patricia</h3><p>Processing and Fulfillment</p><span class="lm">Learn more</span></div>
+    <div class="pcard"><h3>Avery</h3><p>Customer Service and Collections</p><span class="lm">Learn more</span></div>
+    <div class="pcard"><h3>Leslie</h3><p>Hardship Assistance and Loss Mitigation</p><span class="lm">Learn more</span></div>
+    <div class="pcard"><h3>Sage</h3><p>Agent Assist and Quality Assurance</p><span class="lm">Learn more</span></div>
+  </div>
+  <div class="alex-tabs" id="alexTabs">
+    <button data-alex="1" type="button">01 Qualifies leads</button>
+    <button data-alex="2" type="button" class="on">02 Syncs your systems</button>
+    <button data-alex="3" type="button">03 Hands off to people</button>
+  </div>
+  <div class="alex-panel" id="alexPanel">
+    <p id="alexText">Connects to your CRM and loan origination system to deliver lead details, application data, and pipeline updates.</p>
+    <div class="chat-card"><strong>Alex · Refinance chat</strong><br>CHAT ENDED</div>
+  </div>
+  <section class="build-run">
+    <h2>Build and run AI Agents for regulated finance.</h2>
+    <p>Work moves from one agent to the next without anyone reintroducing the file. KastleOS powers every Ledgerly Lab agent.</p>
+    <h2 style="margin-top:40px">Find the first agent for your operation.</h2>
+    <p>Start with the workload that hurts most, then expand from there.</p>
+  </section>
+  <footer class="site">
+    <div class="fgrid">
+      <div><p style="font-size:20px;font-weight:800">Specialized AI Agents for the full loan cycle.</p></div>
+      <div><h4>PRODUCTS</h4></div>
+      <div><h4>SOLUTIONS</h4></div>
+      <div><h4>CUSTOMERS</h4></div>
+      <div><h4>COMPANY</h4></div>
+    </div>
+    <p class="copy">SOC II TYPE I · SOC II TYPE II · GDPR · Privacy · Terms · Accessibility · Security<br>Copyright © 2026 Ledgerly Lab AI, Inc. All Rights Reserved</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Router */
+  var views = { '#/': 'view-home', '#/products': 'view-products' };
+  function route() {
+    var hash = window.location.hash || '#/';
+    var id = views[hash] || 'view-home';
+    Object.keys(views).forEach(function (h) {
+      document.getElementById(views[h]).classList.toggle('active', views[h] === id);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* Dead links / buttons */
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dead-btn]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  /* Play the auto workflow */
+  var played = false;
+  document.getElementById('playWorkflow').addEventListener('click', function () {
+    if (played) return;
+    played = true;
+    document.getElementById('autoState').textContent = '✓ READY FOR FOLLOW-UP';
+    var autoCard = document.getElementById('task-auto');
+    var lead = document.createElement('p');
+    lead.textContent = 'Lead qualified';
+    autoCard.insertBefore(lead, autoCard.querySelector('.st'));
+    document.getElementById('homeState1').textContent = 'Workout option ranked';
+    document.getElementById('homeState2').textContent = '✓ SENT TO UNDERWRITING';
+    document.getElementById('homeState2').classList.remove('new');
+  });
+
+  /* Journey panels transition on scroll */
+  var jObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        jObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.jcol').forEach(function (c) { jObs.observe(c); });
+
+  /* Explore Agents anchor */
+  document.querySelectorAll('a[href="#agents"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.getElementById('agents').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  /* Systems tabs */
+  var captions = {
+    '1': '<span class="n">01 / Your system</span> — The agent connects to your LOS, CRM, core, and servicing platforms.',
+    '2': '<span class="n">02 / AI Agent</span> — The agent reads documents, verifies data, and makes decisions within your defined policies.',
+    '3': '<span class="n">03 / Execution</span> — The work happens within the workflows you defined, using your tools and your data.',
+    '4': '<span class="n">04 / Write-back</span> — Results write back to your LOS, CRM, and core — with a full record of every decision.'
+  };
+  var sysCaption = document.getElementById('sysCaption');
+  document.querySelectorAll('#sysTabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#sysTabs button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var n = b.getAttribute('data-sys');
+      sysCaption.innerHTML = captions[n];
+      document.getElementById('slab1').classList.toggle('hl', n === '1');
+      document.getElementById('slab2').classList.toggle('hl', n === '2');
+      document.getElementById('slab3').classList.toggle('hl', n === '3');
+      document.getElementById('systems').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+  document.getElementById('slab3').classList.add('hl');
+
+  /* Products: Alex detail tabs (only 02 behaviour recorded) */
+  document.querySelectorAll('#alexTabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('data-alex') !== '2') return; /* 01 and 03 behaviour not recorded */
+      document.querySelectorAll('#alexTabs button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      document.getElementById('alexText').textContent = 'Connects to your CRM and loan origination system to deliver lead details, application data, and pipeline updates.';
+    });
+  });
+})();
+</script>
+</body>
+</html>

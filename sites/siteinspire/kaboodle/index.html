@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftless 91 — Experience live together</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* Header */
+  header { background: black; color: white; display: flex; justify-content: space-between; align-items: center; padding: 16px 30px; position: sticky; top: 0; z-index: 30; }
+  .logo { font-size: 24px; font-weight: bold; }
+  .logo small { display: block; font-size: 11px; font-weight: normal; color: silver; }
+  header nav a { margin-left: 22px; font-size: 14px; }
+  header nav a[data-dead] { cursor: default; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 6px; font-size: 14px; margin-left: 10px; cursor: pointer; }
+  .btn-purple { background: purple; color: white; }
+  .btn-white { background: white; color: black; }
+  .btn-dark { background: black; color: white; }
+  /* Hero */
+  .hero { background: black; color: white; padding: 70px 30px 50px 30px; display: flex; gap: 40px; flex-wrap: wrap; opacity: 0; transition: opacity 1s ease; }
+  .hero.loaded { opacity: 1; }
+  .hero h1 { font-size: 56px; line-height: 1.1; flex: 1.2; min-width: 300px; }
+  .hero .hero-right { flex: 1; min-width: 280px; font-size: 16px; line-height: 1.7; }
+  .hero .hero-right p { margin-bottom: 20px; }
+  .hero .hero-right p b { color: mediumpurple; }
+  /* Carousel */
+  .carousel { background: white; padding: 30px; }
+  .carousel-card { border: 2px solid mediumpurple; border-radius: 20px; padding: 34px; max-width: 1100px; margin: 0 auto; display: none; }
+  .carousel-card.active { display: block; }
+  .carousel-card .kicker { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: grey; }
+  .carousel-card h2 { font-size: 30px; margin: 10px 0; }
+  .carousel-card p { font-size: 15px; line-height: 1.7; color: dimgrey; margin-bottom: 10px; }
+  .carousel-card .stats { font-size: 15px; line-height: 1.9; margin-top: 12px; }
+  .carousel-card .num { font-weight: bold; }
+  .carousel-dots { text-align: center; padding: 16px; }
+  .carousel-dots button { margin: 0 5px; padding: 6px 12px; border-radius: 20px; border: 1px solid darkgrey; background: white; cursor: pointer; }
+  /* Events */
+  .events { padding: 50px 30px; }
+  .events h2 { font-size: 32px; margin-bottom: 8px; }
+  .events .view-all { display: inline-block; margin-bottom: 26px; color: purple; }
+  .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+  .event-card { border: 1px solid lightgrey; border-radius: 10px; overflow: hidden; }
+  .event-photo { height: 150px; background: darkgrey; display: flex; align-items: center; justify-content: center; }
+  .event-photo p { font-size: 12px; color: whitesmoke; background: black; padding: 8px 12px; }
+  .event-date { font-size: 13px; color: grey; padding: 12px 14px 0 14px; }
+  .event-card h3 { font-size: 18px; padding: 6px 14px; }
+  .event-venue { font-size: 13px; color: grey; padding: 0 14px 14px 14px; }
+  /* Features */
+  .features { background: black; color: white; padding: 60px 30px; }
+  .features h2 { font-size: 32px; margin-bottom: 8px; }
+  .features .sub { font-size: 16px; color: silver; margin-bottom: 26px; }
+  .feature-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+  .feature-links a { border: 1px solid darkgrey; border-radius: 20px; padding: 8px 16px; font-size: 14px; cursor: default; }
+  .feature-links a.active { background: white; color: black; }
+  .feature-panel { display: flex; gap: 30px; flex-wrap: wrap; }
+  .feature-panel .ftext { flex: 1; min-width: 280px; font-size: 15px; line-height: 1.8; }
+  .feature-panel .ftext h3 { font-size: 22px; margin-bottom: 10px; }
+  .feature-panel .ftext .slide-count { margin-top: 16px; font-size: 13px; color: silver; }
+  .feature-panel .fmedia { flex: 1; min-width: 280px; height: 260px; background: grey; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .feature-panel .fmedia p { font-size: 13px; color: whitesmoke; }
+  /* Trusted by + Trustpilot */
+  .trusted { padding: 40px 30px; text-align: center; }
+  .trusted h2 { font-size: 20px; margin-bottom: 18px; }
+  .trusted .logos { font-size: 14px; color: grey; }
+  .trustpilot { border: 1px solid lightgrey; border-radius: 8px; max-width: 500px; margin: 20px auto 0 auto; padding: 18px; font-size: 14px; color: grey; }
+  /* Growth */
+  .growth { background: whitesmoke; padding: 60px 30px; }
+  .growth h2 { font-size: 32px; margin-bottom: 8px; }
+  .growth .sub { font-size: 16px; color: grey; margin-bottom: 20px; }
+  .growth .pillars { font-size: 16px; line-height: 2; margin-bottom: 16px; }
+  .growth p { font-size: 15px; line-height: 1.8; max-width: 700px; margin-bottom: 20px; }
+  .slide-btn { padding: 8px 16px; border: 1px solid darkgrey; background: white; border-radius: 6px; cursor: pointer; margin-right: 8px; }
+  /* Testimonial */
+  .testimonial { padding: 60px 30px; max-width: 800px; margin: 0 auto; text-align: center; }
+  .testimonial blockquote { font-size: 20px; line-height: 1.7; margin-bottom: 18px; }
+  .testimonial .who { font-size: 14px; color: grey; }
+  /* CTA */
+  .cta { background: purple; color: white; text-align: center; padding: 60px 30px; }
+  .cta h2 { font-size: 32px; margin-bottom: 20px; }
+  /* Footer */
+  footer { background: black; color: white; padding: 50px 30px 30px 30px; }
+  footer h2 { font-size: 24px; margin-bottom: 10px; }
+  footer .news-text { color: silver; font-size: 14px; line-height: 1.7; margin-bottom: 18px; }
+  footer form { margin-bottom: 30px; }
+  footer input[type="email"] { padding: 10px; font-size: 14px; width: 260px; border-radius: 4px; border: none; }
+  footer .terms { font-size: 13px; color: silver; margin: 10px 0; }
+  footer .foot-cols { display: flex; gap: 60px; flex-wrap: wrap; margin-bottom: 30px; }
+  footer .foot-cols h3 { font-size: 14px; margin-bottom: 10px; }
+  footer .foot-cols a { display: block; font-size: 13px; color: silver; line-height: 2; }
+  footer .foot-bottom { font-size: 12px; color: darkgrey; line-height: 2; }
+  /* Cookie dialog */
+  .cookie { position: fixed; right: 20px; bottom: 20px; z-index: 50; background: black; color: white; width: 340px; padding: 20px; border-radius: 10px; font-size: 13px; line-height: 1.6; box-shadow: 0 4px 20px black; }
+  .cookie h3 { font-size: 16px; margin-bottom: 8px; }
+  .cookie .close { float: right; cursor: pointer; background: none; border: none; color: white; font-size: 16px; }
+  .cookie .cbtns { margin-top: 14px; }
+  .cookie .cbtns button { padding: 8px 14px; margin-right: 8px; border-radius: 5px; border: 1px solid white; background: transparent; color: white; cursor: pointer; }
+  .cookie a { text-decoration: underline; }
+  /* Discover events view */
+  .discover-hero { background: black; color: white; padding: 60px 30px; }
+  .discover-hero h1 { font-size: 40px; margin-bottom: 10px; }
+  .discover-hero p { font-size: 16px; color: silver; }
+  .filters { padding: 30px; border-bottom: 1px solid whitesmoke; }
+  .filters .chip { display: inline-block; border: 1px solid darkgrey; border-radius: 20px; padding: 7px 14px; font-size: 13px; margin: 0 6px 8px 0; cursor: default; }
+  .filters .search { margin-top: 14px; }
+  .filters input[type="search"] { padding: 9px; font-size: 14px; width: 260px; }
+  .fest-list { padding: 30px; max-width: 900px; }
+  .fest-list ul { columns: 2; font-size: 15px; line-height: 2.2; }
+  .fest-list .more { display: inline-block; margin-top: 20px; color: purple; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Driftless 91<small>a weezevent company</small></div>
+  <nav>
+    <a href="#" data-dead>Organise events &#9662;</a>
+    <a href="#" data-view="events">Discover events &#9662;</a>
+    <a href="#" data-dead>Help centre</a>
+    <a href="#" data-dead>My tickets</a>
+    <a href="#" data-dead>&#128269;</a>
+    <a href="#" data-dead class="btn btn-dark">Book a demo</a>
+    <a href="#" data-dead class="btn btn-purple">Create an event</a>
+  </nav>
+</header>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<main id="view-home" class="view active">
+  <section class="hero" id="hero">
+    <h1>Experience live together</h1>
+    <div class="hero-right">
+      <p>Driftless 91 rallies the best tech, brands and talent in the entertainment and event industry for your live experience, helping you to bring people together.</p>
+      <a href="#" data-dead class="btn btn-purple">Organise events &rarr;</a>
+      <a href="#" data-view="events" class="btn btn-white">Discover events &rarr;</a>
+    </div>
+  </section>
+
+  <section class="carousel">
+    <div class="carousel-card active" data-card="1">
+      <p class="kicker">Product update</p>
+      <h2>Extras just got smarter</h2>
+      <p>We've made extras more flexible for your customers and more profitable for you.</p>
+    </div>
+    <div class="carousel-card" data-card="2">
+      <p class="kicker">Success story</p>
+      <h2>Silverworks Island</h2>
+      <p>Go behind the scenes and discover how Driftless 91 powered the ultimate summer festival series.</p>
+      <p class="stats"><span class="num">20,000</span> Capacity per show<br><span class="num">3</span> Action-packed weekends<br><span class="num">Zero</span> Downtime during ticket drops</p>
+    </div>
+    <div class="carousel-card" data-card="3">
+      <p class="kicker">Client spotlight</p>
+      <h2>Welcome to Driftless 91, Shambala!</h2>
+      <p>Discover how we'll help them get ready for another eclectic August Bank Holiday weekend.</p>
+      <p class="stats"><span class="num">01</span> Fiercely independent — No corporate sponsors, employee-owned<br><span class="num">02</span> Radically sustainable — Carbon footprint cut by around 90%<br><span class="num">03</span> Seriously silly — 25+ years of Adventures in Utopia</p>
+    </div>
+    <div class="carousel-dots">
+      <button data-card="1">1</button><button data-card="2">2</button><button data-card="3">3</button>
+    </div>
+  </section>
+
+  <section class="events">
+    <h2>Unrivalled festivals and live experiences</h2>
+    <a href="#" data-view="events" class="view-all">View all events</a>
+    <div class="event-grid">
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">5th March 2027</p>
+        <h3>Chris Lorenzo</h3>
+        <p class="event-venue">26 Leake Street, London</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">4th July 2026</p>
+        <h3>Mabel</h3>
+        <p class="event-venue">KOKO, London</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">6th June 2026</p>
+        <h3>Eats Everything</h3>
+        <p class="event-venue">Motion, Bristol</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">27th June 2026</p>
+        <h3>Sugababes</h3>
+        <p class="event-venue">Dreamland Margate</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">2nd May 2026</p>
+        <h3>The Smyths</h3>
+        <p class="event-venue">O2 Academy Liverpool</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">30th May 2026</p>
+        <h3>Sister Sledge</h3>
+        <p class="event-venue">Dreamland Margate</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">18th April 2026</p>
+        <h3>Ministry of Sound Classical</h3>
+        <p class="event-venue">Dreamland Margate</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">28th March 2026</p>
+        <h3>Skepta</h3>
+        <p class="event-venue">Finsbury Park, London</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">14th August 2026</p>
+        <h3>Shambala Festival</h3>
+        <p class="event-venue">Northamptonshire</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">14th August 2026</p>
+        <h3>Boardmasters</h3>
+        <p class="event-venue">Newquay, Cornwall</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">8th August 2026</p>
+        <h3>Camp Bestival</h3>
+        <p class="event-venue">Lulworth Castle, Dorset</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">30th July 2026</p>
+        <h3>Lost Village</h3>
+        <p class="event-venue">Lincolnshire</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">21st August 2026</p>
+        <h3>Boomtown Fair</h3>
+        <p class="event-venue">Winchester</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">22nd August 2026</p>
+        <h3>Junction 2</h3>
+        <p class="event-venue">Boston Manor Park, London</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">27th June 2026</p>
+        <h3>Chase & Status</h3>
+        <p class="event-venue">Dreamland Margate</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">12th September 2026</p>
+        <h3>Rewind North</h3>
+        <p class="event-venue">Capesthorne Hall, Macclesfield</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">31st July 2026</p>
+        <h3>Rewind South</h3>
+        <p class="event-venue">Temple Island Meadows, Henley on Thames</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">6th June 2026</p>
+        <h3>Mighty Hoopla</h3>
+        <p class="event-venue">Brockwell Park, London</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">20th June 2026</p>
+        <h3>Kaleidoscope</h3>
+        <p class="event-venue">Alexandra Palace, London</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">3rd July 2026</p>
+        <h3>Shania Twain</h3>
+        <p class="event-venue">Scarborough Open Air Theatre</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">19th July 2026</p>
+        <h3>Madness</h3>
+        <p class="event-venue">Trentham Gardens, Stoke on Trent</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">6th August 2026</p>
+        <h3>Creamfields</h3>
+        <p class="event-venue">Daresbury, Cheshire</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">1st July 2026</p>
+        <h3>Becky Hill</h3>
+        <p class="event-venue">Engine Rooms, Southampton</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">18th July 2026</p>
+        <h3>Mabel</h3>
+        <p class="event-venue">Engine Rooms, Southampton</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">19th July 2026</p>
+        <h3>The Specials</h3>
+        <p class="event-venue">Trentham Gardens, Stoke on Trent</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">24th July 2026</p>
+        <h3>Nelly Furtado</h3>
+        <p class="event-venue">Trentham Gardens, Stoke on Trent</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">13th July 2026</p>
+        <h3>Busted</h3>
+        <p class="event-venue">Scarborough Open Air Theatre</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">12th July 2026</p>
+        <h3>Rizzle Kicks</h3>
+        <p class="event-venue">Engine Rooms, Southampton</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">28th July 2026</p>
+        <h3>Dizzee Rascal</h3>
+        <p class="event-venue">Engine Rooms, Southampton</p>
+      </article>
+      <article class="event-card">
+        <div class="event-photo"><p>Foto event placeholder</p></div>
+        <p class="event-date">13th July 2026</p>
+        <h3>Becky Hill</h3>
+        <p class="event-venue">Scarborough Open Air Theatre</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Discover a world beyond ticketing</h2>
+    <p class="sub">Your all-in-one solution, from on sale to on site</p>
+    <div class="feature-links">
+      <a href="#" data-dead class="active">Advanced ticketing</a>
+      <a href="#" data-dead>Self-service ticketing</a>
+      <a href="#" data-dead>Access control</a>
+      <a href="#" data-dead>Cashless payments</a>
+      <a href="#" data-dead>Staff &amp; accreditation</a>
+      <a href="#" data-dead>CRM &amp; marketing</a>
+    </div>
+    <div class="feature-panel">
+      <div class="ftext">
+        <h3>Advanced ticketing</h3>
+        <p>Your all-in-one solution, from on sale to on site</p>
+        <p>A simple and secure checkout that converts first-time buyers and keeps loyal fans coming back.</p>
+        <p><strong>Own your data</strong> — Our data dashboards give you live, real-time reporting on sales and customer insights so you can act fast.</p>
+        <p><strong>Easy payments</strong> — We have made it effortless for you to pay for your bookings and get set up — no hidden fees, no complex contracts and no upfront payments for your events.</p>
+        <p><a href="#" data-dead class="btn btn-purple">Book a demo</a> <a href="#" data-dead class="btn btn-white">Create an event</a></p>
+        <p class="slide-count">1 of 6 slides</p>
+      </div>
+      <div class="fmedia"><p>Kotak placeholder abu-abu polos — panel kanan slide "Own your data" tampil tanpa gambar atau video yang dimuat di live view.</p></div>
+    </div>
+  </section>
+
+  <section class="trusted">
+    <h2>Trusted by</h2>
+    <p class="logos">moseley folk festival logo &nbsp;·&nbsp; moseley folk festival logo &nbsp;·&nbsp; (logo klien lain berupa gambar tanpa teks — nama tidak terbaca)</p>
+    <div class="trustpilot">Review us on Trustpilot</div>
+  </section>
+
+  <section class="growth">
+    <h2>Choose a partner in growth</h2>
+    <p class="sub">The tech to scale, with the support to match.</p>
+    <p class="pillars">Minimum friction, maximum revenue.<br>Seamless flow<br>Integrated upsells<br>Native payment plans</p>
+    <p>Our fully white label booking portal lets you stack tickets, accommodation, transport, and extras in one smooth flow. Designed to feel like your brand and to convert like it too.</p>
+    <p><a href="#" data-dead class="btn btn-dark">Book a demo</a></p>
+    <p><button class="slide-btn" data-dead>View slide 1</button><button class="slide-btn" data-dead>View slide 2</button></p>
+  </section>
+
+  <section class="testimonial">
+    <blockquote>"At Broadwick Live, our focus is always on creating seamless, guest-first experiences - from the moment a fan first visits our site, to the moment they arrive at our venue. Having a ticketing partner that shares that commitment makes all the difference."</blockquote>
+    <p class="who">Bradley Thompson — Group MD, Broadwick Venues</p>
+  </section>
+
+  <section class="cta">
+    <h2>Want to see how we can power your event?</h2>
+    <a href="#" data-dead class="btn btn-white">Book a demo</a>
+  </section>
+
+  <footer>
+    <h2>Sign up to our newsletter</h2>
+    <p class="news-text">Do you want to be notified about all the latest festivals in the UK and around the globe?</p>
+    <form onsubmit="return false;">
+      <input type="email" placeholder="hello@driftless91.example" required>
+      <p class="terms"><label><input type="checkbox"> Accept terms and conditions</label></p>
+      <button type="submit" class="btn btn-purple" style="margin-left:0;">Register</button>
+    </form>
+    <div class="foot-cols">
+      <div><h3>About</h3><a href="#" data-dead>Blog</a><a href="#" data-dead>Careers</a><a href="#" data-dead>Work with us</a></div>
+      <div><h3>Support</h3><a href="#" data-dead>Terms &amp; conditions</a><a href="#" data-dead>Privacy &amp; cookies</a><a href="#" data-dead>Help centre</a></div>
+      <div><h3>Follow us</h3><a href="#" data-dead>Facebook (f)</a><a href="#" data-dead>LinkedIn (in)</a><a href="#" data-dead>Instagram</a></div>
+    </div>
+    <p class="foot-bottom">© Driftless 91 2026<br>Website by Nouvelle Cuisine</p>
+  </footer>
+</main>
+
+<!-- ============ DISCOVER EVENTS VIEW ============ -->
+<main id="view-events" class="view">
+  <section class="discover-hero">
+    <h1>Discover events</h1>
+    <p>Find your next unmissable moment with Driftless 91.</p>
+  </section>
+  <section class="filters">
+    <span class="chip">Location</span><span class="chip">Date</span><span class="chip">Popular</span><span class="chip">Festival</span><span class="chip">Family friendly</span><span class="chip">Free</span><span class="chip">Accessibility</span><span class="chip">Price</span>
+    <button class="slide-btn">Apply filters</button>
+    <p style="margin-top:14px; font-size:13px; color:grey;">Location: London, South West, Scotland, North West, South East, North East, East of England, Midlands, Wales, Northern Ireland, Europe, Rest of the World</p>
+    <div class="search"><input type="search" placeholder="Search for an event"> <button class="slide-btn">Search</button> <button class="slide-btn">Clear filters</button></div>
+  </section>
+  <section class="fest-list">
+    <ul>
+        <li>Shambala Festival</li>
+        <li>Victorious Festival</li>
+        <li>Rewind Festival</li>
+        <li>Boomtown Fair</li>
+        <li>Boardmasters</li>
+        <li>Reading Festival</li>
+        <li>Leeds Festival</li>
+        <li>Isle of Wight Festival</li>
+        <li>Camp Bestival</li>
+        <li>The Lost Village</li>
+        <li>Truck Festival</li>
+        <li>Y Not Festival</li>
+        <li>Kendall Calling</li>
+        <li>Latitude Festival</li>
+        <li>Wilderness Festival</li>
+        <li>Green Man Festival</li>
+        <li>End of the Road Festival</li>
+        <li>All Points East</li>
+        <li>TRNSMT Festival</li>
+        <li>Parklife Festival</li>
+        <li>Creamfields</li>
+        <li>Lovebox</li>
+        <li>We Are FSTVL</li>
+        <li>El Dorado Festival</li>
+        <li>Forbidden Forest</li>
+        <li>Snowbombing</li>
+        <li>The Great Escape</li>
+        <li>Live At Leeds</li>
+        <li>Dot To Dot</li>
+        <li>Slam Dunk Festival</li>
+        <li>Download Festival</li>
+    </ul>
+    <a href="#" data-dead class="more">View more events</a>
+    <p style="margin-top:20px; font-size:12px; color:darkgrey;">Tidak ada harga tiket di daftar event ini. Tanggal per event di 2026 (sebagian besar Agustus 2026) — tanggal per event tidak semuanya diverifikasi ulang di catatan observasi.</p>
+  </section>
+  <footer>
+    <h2>Sign up to our newsletter</h2>
+    <p class="news-text">Do you want to be notified about all the latest festivals in the UK and around the globe?</p>
+    <div class="foot-cols">
+      <div><h3>About</h3><a href="#" data-dead>Blog</a><a href="#" data-dead>Careers</a><a href="#" data-dead>Work with us</a></div>
+      <div><h3>Support</h3><a href="#" data-dead>Terms &amp; conditions</a><a href="#" data-dead>Privacy &amp; cookies</a><a href="#" data-dead>Help centre</a></div>
+      <div><h3>Follow us</h3><a href="#" data-dead>Facebook (f)</a><a href="#" data-dead>LinkedIn (in)</a><a href="#" data-dead>Instagram</a></div>
+    </div>
+    <p class="foot-bottom">© Driftless 91 2026<br>Website by Nouvelle Cuisine</p>
+  </footer>
+</main>
+
+<!-- Cookie dialog: open, as observed (not accepted or dismissed) -->
+<aside class="cookie" id="cookie-dialog">
+  <button class="close" aria-label="Close dialog" data-dead>&times;</button>
+  <h3>Cookies</h3>
+  <p>To analyse our visitor data, improve our website, and show personalised content to give you the best experience, we use cookies. For more information about cookies please visit the 'Privacy &amp; cookies' page.</p>
+  <div class="cbtns"><button data-dead>Accept</button><button data-dead>Deny</button><button data-dead>View preferences</button></div>
+  <p style="margin-top:10px;"><a href="#" data-dead>Privacy &amp; cookies</a></p>
+</aside>
+
+<script>
+  // View switching
+  document.querySelectorAll('[data-view]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + a.getAttribute('data-view')).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+  // Hero fade-in on load: dim grey to full white. Duration is a placeholder —
+  // the observed duration was not recorded.
+  window.addEventListener('load', function () {
+    document.getElementById('hero').classList.add('loaded');
+  });
+  // Hero card carousel rotates through the 3 cards.
+  var cards = document.querySelectorAll('.carousel-card');
+  var idx = 0;
+  function showCard(n) {
+    cards.forEach(function (c) { c.classList.remove('active'); });
+    cards[n].classList.add('active');
+  }
+  setInterval(function () { idx = (idx + 1) % cards.length; showCard(idx); }, 5000);
+  document.querySelectorAll('.carousel-dots button').forEach(function (b) {
+    b.addEventListener('click', function () { idx = parseInt(b.getAttribute('data-card'), 10) - 1; showCard(idx); });
+  });
+</script>
+</body>
+</html>

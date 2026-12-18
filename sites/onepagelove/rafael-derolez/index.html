@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable &amp; Co East - Software Engineer</title>
+<style>
+:root{--ink:#111;--muted:#6b7280;--blue:#2563eb;--line:#f3f4f6;--soft:#e6e6e6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;overflow:hidden}
+.app{display:grid;grid-template-columns:575px 1fr;height:100vh}
+.left{padding:40px 48px;overflow-y:auto;border-right:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px}
+.crumb{display:flex;gap:8px;align-items:center;font-size:15px}
+.crumb button{background:none;border:0;font:inherit;color:var(--muted);cursor:pointer}
+.crumb span{color:var(--muted)}
+.ticket{position:relative;background:var(--blue);color:#fff;border:0;font:inherit;font-weight:600;padding:8px 18px;border-radius:6px;cursor:pointer;transition:transform .15s ease}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateY(-50%)}
+.ticket::before{left:-5px}.ticket::after{right:-5px}
+.ticket:hover{transform:translateY(-1px)}
+.tabs{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tabs:focus-within{position:static;width:auto;height:auto;clip:auto;display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--soft);border-radius:999px;background:#fff;cursor:pointer}
+.panel{display:none;animation:enter .15s ease}
+.panel.on{display:block}
+@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:44px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+.panel p{font-size:16px;line-height:1.6;margin-bottom:18px;max-width:46ch}
+.panel a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.copy{font:inherit;background:var(--line);border:1px solid var(--soft);border-radius:6px;padding:2px 8px;cursor:pointer;transition:background .15s ease}
+.copy:hover{background:var(--soft)}
+.card{border:1px solid var(--soft);border-radius:12px;padding:22px;margin-bottom:28px;background:#fafafa;transition:box-shadow .2s ease,border-color .2s ease}
+.card.hl{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.card-row{display:flex;justify-content:space-between;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);text-transform:uppercase}
+.card h2{font-size:34px;font-weight:500;margin:18px 0 6px}
+.clock{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;margin-bottom:12px}
+.jobs{list-style:none;border-top:1px solid var(--soft);margin-bottom:22px}
+.jobs li{display:grid;grid-template-columns:1.1fr 1.2fr 1.6fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--soft);font-size:14px}
+.jobs li span{color:var(--muted)}
+.you{font:inherit;font-size:14px;width:100%;text-align:left;padding:12px;border:1px dashed var(--muted);border-radius:6px;background:#fff;cursor:pointer}
+.stage{position:relative;perspective:1400px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.track{position:relative;width:260px;height:520px;transform-style:preserve-3d}
+.c{position:absolute;inset:0;border-radius:34px;background:var(--line);box-shadow:0 20px 50px rgba(0,0,0,.14);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;text-align:center;font-size:14px;color:#333;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .5s;cursor:pointer;border:6px solid #1a1a1a}
+.c.photo{border:0;border-radius:14px}
+.c small{color:var(--muted);font-size:12px}
+.c .big{font-size:22px;font-weight:700;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(4,38px);gap:10px;margin-top:8px}
+.grid i{width:38px;height:38px;border-radius:10px;background:#cbd5e1;display:block;font-style:normal;font-size:8px;line-height:38px;overflow:hidden}
+.pill{background:#111;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px}
+.hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:1024px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.stage{height:620px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="left">
+  <div class="top">
+    <div class="crumb"><button type="button" data-go="about">Sable &amp; Co East</button><span>/</span><strong id="crumbTitle">About</strong></div>
+    <button class="ticket" type="button" data-go="career">For hire.</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Panels">
+    <button role="tab" data-go="about">About Sable &amp; Co East</button><button role="tab" data-go="corral">Corral</button><button role="tab" data-go="halo">Halo</button><button role="tab" data-go="tempora">Tempora</button><button role="tab" data-go="career">Career</button>
+  </div>
+
+  <article class="panel on" id="p-about" data-card="0" data-title="About">
+    <h1>About</h1>
+    <p>I'm Sam, a software engineer based in Lindhaven, Northland.</p>
+    <p>I've built interfaces across everything from esports and fashion to skincare, online sports and entertainment, and web3. Ten years in, I've learned that the field doesn't really matter. I just want to build the best possible experiences for people.</p>
+    <p>Outside work, most of my time belongs to my family: my girlfriend and the sweetest four-year-old ever. When there's time left, I try to spend a day at the beach kitesurfing or some time tinkering with my homelab. It could always use another container, right?</p>
+    <p>Find me on <a href="#">Chirp</a>, <a href="#">Codehub</a> and <a href="#">Linkwork</a>, or email me at <button class="copy" type="button">hello@sablecoeast.example</button></p>
+  </article>
+
+  <article class="panel" id="p-corral" data-card="5" data-title="Corral">
+    <h1>Corral</h1><p class="meta">Built at Keystone Labs · iOS · Web</p>
+    <p>An onchain social network for experimental creators, built at Keystone Labs in 2024. Every post was collectable — fans could tip a creator and hold a stake in the work, with the crypto kept invisible.</p>
+    <p>It grew to over 20,000 daily active users before sunsetting in 2026. I owned every user-facing surface on both web and native, from onboarding to account deletion.</p>
+  </article>
+
+  <article class="panel" id="p-halo" data-card="6" data-title="Halo">
+    <h1>Halo</h1><p class="meta">Built at Keystone Labs · iOS</p>
+    <p>A prediction game for pop-culture fanatics, built with Keystone Labs in 2025. Players trade virtual Halo on what happens next in their favourite TV shows — no wallets, no real money — across tag-based markets with a global leaderboard and spoiler protection.</p>
+    <p>For the Castaway 49 finale we onboarded an entire Riverside watch party live: proof that prediction markets work as entertainment layered on culture. Keystone Labs wound down in 2026; I owned the app's design engineering throughout.</p>
+  </article>
+
+  <article class="panel" id="p-tempora" data-card="7" data-title="Tempora">
+    <h1>Tempora</h1><p class="meta">Freelance · Web</p>
+    <p>Rebuilt Tempora.example as a headless React-framework and hosted-commerce platform — UX, performance, and brand in one sweep, contributing to a 36x increase in sales. <a href="#">tempora.example ↗</a></p>
+  </article>
+
+  <article class="panel" id="p-career" data-card="0" data-title="Career">
+    <h1>Career</h1><p class="meta">2015–2026 · Eastport &amp; Lindhaven</p>
+    <div class="card" id="contactCard">
+      <div class="card-row"><span>software engineer</span><span>№ 008</span></div>
+      <h2>For hire.</h2>
+      <div class="clock" id="clock">12:31:37</div>
+      <p>I'm based in Lindhaven, Northland. That's 2h behind you, but my hours are flexible.</p>
+      <p>Email me at <button class="copy" type="button" aria-label="Copy email address">hello@sablecoeast.example</button></p>
+    </div>
+    <ul class="jobs">
+      <li><strong>Swiftline</strong><span>Apr–Aug 2026</span>Staff Mobile Design Engineer</li>
+      <li><strong>Keystone Labs</strong><span>Jun 2024–Mar 2026</span>Senior Software Engineer</li>
+      <li><strong>Tempora</strong><span>May 2021–Jun 2024</span>Senior Frontend Developer</li>
+      <li><strong>Marshal</strong><span>Jan 2020–Jun 2021</span>Senior Frontend Developer</li>
+      <li><strong>Printhouse</strong><span>Apr 2019–Apr 2020</span>Frontend Developer</li>
+      <li><strong>Vantage</strong><span>Mar 2018–May 2019</span>Frontend Developer</li>
+      <li><strong>Farshore</strong><span>Jan 2015–Feb 2018</span>Intern, then Frontend Developer</li>
+    </ul>
+    <button class="you" type="button" id="you">Your company — highlight the contact card</button>
+  </article>
+</section>
+
+<section class="stage" id="stage" aria-label="Project carousel">
+  <div class="track" id="track">
+    <div class="c"><small>16:17</small><div style="width:100%;height:90px;border-radius:14px;background:linear-gradient(135deg,#bfdbfe,#e0e7ff)"></div>
+      <div class="grid"><i>Farshore</i><i>Vantage</i><i>Printhouse</i><i>Marshal</i><i>Tempora</i><i>Keystone</i><i>Swiftline</i><i style="background:#fff;border:1px dashed #999">You?</i></div>
+      <small>Search</small><small>Browser · Music · Chat · Messages</small></div>
+    <div class="c photo" style="background:linear-gradient(180deg,#7dd3fc,#fde68a)"><small>Beach selfie (placeholder)</small></div>
+    <div class="c photo" style="background:linear-gradient(180deg,#e0f2fe,#fff)"><small>Ski slope (placeholder)</small></div>
+    <div class="c photo" style="background:linear-gradient(180deg,#d9f99d,#a16207)"><small>Feeding a steer (placeholder)</small></div>
+    <div class="c photo" style="background:linear-gradient(180deg,#e5e7eb,#9ca3af)"><small>Burger outside a columned building (placeholder)</small></div>
+    <div class="c" style="background:#fff"><div class="big">THE creative SOCIAL NETWORK</div><span class="pill">Get started</span><small>I already have an account</small><small>By using Corral, you accept our Terms of Use and Privacy Policy.</small></div>
+    <div class="c" style="background:#fef3c7"><div class="big">this culture stock exchange</div><small>Halo</small></div>
+    <div class="c" style="background:#ecfccb"><div class="big">No other supplement does this.</div><small>Tempora</small></div>
+  </div>
+  <p class="hint">Scroll to browse</p>
+</section>
+</div>
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.c')),cur=0,n=cards.length;
+  function layout(){cards.forEach(function(c,i){var d=i-cur;if(d>n/2)d-=n;if(d<-n/2)d+=n;var a=Math.abs(d);
+    c.style.transform='translateX('+(d*190)+'px) translateZ('+(-a*160)+'px) rotateY('+(d===0?0:(d>0?-38:38))+'deg)';
+    c.style.opacity=a>3?0:1;c.style.zIndex=10-a;});}
+  function go(i){cur=(i+n)%n;layout();}
+  cards.forEach(function(c,i){c.addEventListener('click',function(){go(i)})});
+  var lock=0;document.getElementById('stage').addEventListener('wheel',function(e){e.preventDefault();var t=Date.now();if(t-lock<350)return;lock=t;go(cur+(e.deltaY>0?1:-1));},{passive:false});
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+  function show(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+id)});
+    var p=document.getElementById('p-'+id);document.getElementById('crumbTitle').textContent=p.dataset.title;go(+p.dataset.card);
+    document.querySelectorAll('[role=tab]').forEach(function(t){t.setAttribute('aria-selected',t.dataset.go===id)});}
+  document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.go)})});
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){var t=b.textContent;if(navigator.clipboard)navigator.clipboard.writeText('hello@sablecoeast.example').catch(function(){});b.textContent='Copied';setTimeout(function(){b.textContent=t},1200)})});
+  document.getElementById('you').addEventListener('click',function(){var c=document.getElementById('contactCard');c.classList.add('hl');setTimeout(function(){c.classList.remove('hl')},1500)});
+  function tick(){var d=new Date();document.getElementById('clock').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(function(x){return(x<10?'0':'')+x}).join(':')}
+  tick();setInterval(tick,1000);layout();
+})();
+</script>
+</body>
+</html>

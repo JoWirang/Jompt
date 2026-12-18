@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<title>Αρχική - Meridian Studio Systems</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: beige; color: black; }
+  a { color: inherit; }
+  .cut { color: dimgrey; font-size: 12px; }
+  /* preloader */
+  #preloader { position: fixed; inset: 0; background: beige; z-index: 200; display: flex; align-items: center; justify-content: center; transition: opacity 1s; }
+  #preloader.done { opacity: 0; pointer-events: none; }
+  #preloader .house { width: 60px; height: 44px; background: yellow; position: relative; margin-top: 30px; }
+  #preloader .house::before { content: ""; position: absolute; left: -12px; top: -26px; border-left: 42px solid transparent; border-right: 42px solid transparent; border-bottom: 28px solid yellow; }
+  /* promo popup */
+  #popup { position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; }
+  #popup.hidden { display: none; }
+  #popup .box { background: yellow; padding: 40px 48px; text-align: center; max-width: 560px; position: relative; }
+  #popup .tag { display: inline-block; background: black; color: yellow; font-size: 12px; letter-spacing: 2px; padding: 4px 10px; margin-bottom: 16px; }
+  #popup h2 { font-size: 28px; letter-spacing: 1px; margin-bottom: 12px; }
+  #popup .big { font-size: 44px; font-weight: bold; line-height: 1.1; margin-bottom: 8px; }
+  #popup .fine { font-size: 13px; line-height: 1.5; margin: 16px 0 24px; }
+  #popup .cta { display: inline-block; background: black; color: yellow; padding: 12px 24px; font-size: 14px; cursor: pointer; }
+  #popup .x { position: absolute; top: 10px; right: 14px; font-size: 22px; cursor: pointer; background: white; width: 32px; height: 32px; line-height: 30px; text-align: center; }
+  /* cookie banner */
+  #cookie { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 120; background: black; color: white; border-radius: 16px; padding: 20px 24px; max-width: 560px; text-align: center; }
+  #cookie h3 { font-size: 16px; margin-bottom: 8px; }
+  #cookie p { font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+  #cookie .btns button { background: white; color: black; border: 0; padding: 8px 16px; margin: 0 4px; font-size: 13px; cursor: pointer; }
+  #cookie .btns button.dark { background: dimgrey; color: white; }
+  #cookie .cx { position: absolute; top: 8px; right: 12px; cursor: pointer; font-size: 16px; }
+  /* layout: left vertical menu */
+  .page { display: flex; min-height: 100vh; }
+  aside.menu { width: 240px; flex-shrink: 0; padding: 28px 20px; position: sticky; top: 0; height: 100vh; background: beige; }
+  aside.menu .logo { font-size: 34px; font-weight: bold; letter-spacing: 1px; }
+  aside.menu .tagline { font-size: 11px; letter-spacing: 3px; margin: 6px 0 28px; }
+  aside.menu .tile { display: block; padding: 18px 14px; margin-bottom: 10px; font-size: 15px; font-weight: bold; color: black; text-decoration: none; cursor: pointer; }
+  aside.menu .tile .num { display: block; font-size: 12px; font-weight: normal; margin-bottom: 4px; }
+  aside.menu .tile.blue { background: blue; color: white; }
+  aside.menu .tile.yellow { background: yellow; }
+  aside.menu .tile.orange { background: orange; }
+  aside.menu .tile.green { background: green; color: white; }
+  aside.menu .submenu { margin: 0 0 10px 14px; font-size: 13px; line-height: 2; display: none; }
+  aside.menu .submenu.open { display: block; }
+  aside.menu .submenu a { display: block; cursor: pointer; text-decoration: underline; }
+  aside.menu .book { display: block; background: purple; color: white; text-align: center; padding: 14px; margin: 18px 0 14px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  aside.menu .lang { display: block; text-align: center; padding: 10px; border: 1px solid black; font-size: 13px; cursor: pointer; margin-bottom: 14px; }
+  aside.menu .socials { text-align: center; font-size: 13px; letter-spacing: 2px; }
+  aside.menu .socials span { margin: 0 6px; cursor: pointer; }
+  main { flex: 1; min-width: 0; }
+  section.block { padding: 80px 40px; max-width: 1000px; }
+  .eyebrow { font-size: 13px; letter-spacing: 3px; margin-bottom: 16px; }
+  h1 { font-size: 64px; line-height: 1.05; letter-spacing: -1px; margin-bottom: 20px; }
+  h2 { font-size: 44px; line-height: 1.1; margin-bottom: 18px; }
+  h3 { font-size: 24px; margin-bottom: 10px; }
+  p.body { font-size: 16px; line-height: 1.6; max-width: 640px; margin-bottom: 14px; }
+  p.small { font-size: 13px; line-height: 1.5; }
+  .ph { background: lightgrey; border: 1px dashed dimgrey; padding: 60px 20px; text-align: center; font-size: 13px; color: dimgrey; margin: 24px 0; }
+  /* hero */
+  .hero { display: flex; gap: 32px; align-items: stretch; padding: 80px 40px; }
+  .hero .panel { flex: 1; }
+  .hero .photo { flex: 1; }
+  .hero .photo .ph { margin: 0; height: 100%; min-height: 320px; display: flex; align-items: center; justify-content: center; }
+  .pill { display: inline-block; background: black; color: white; border-radius: 30px; padding: 14px 26px; font-size: 15px; cursor: pointer; margin-top: 10px; }
+  .arrowbtn { display: inline-block; border: 1px solid black; border-radius: 50%; width: 48px; height: 48px; text-align: center; line-height: 46px; font-size: 20px; cursor: pointer; margin-left: 12px; vertical-align: middle; }
+  /* cards */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .card { border: 1px solid black; padding: 24px; background: white; cursor: pointer; }
+  .card h3 { font-size: 26px; }
+  .card .place { font-size: 14px; margin: 6px 0 12px; }
+  .card .price { font-size: 18px; font-weight: bold; margin-bottom: 12px; }
+  .card .link { font-size: 14px; text-decoration: underline; }
+  /* carousel */
+  .carousel { overflow-x: auto; white-space: nowrap; padding: 20px 0; }
+  .carousel .slide { display: inline-block; white-space: normal; vertical-align: top; width: 520px; margin-right: 20px; padding: 36px; }
+  .carousel .slide.orange { background: orange; }
+  .carousel .slide.cream { background: white; border: 1px solid black; }
+  /* community tiles */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .tiles .t { border: 1px solid black; padding: 24px; background: white; font-size: 16px; font-weight: bold; }
+  /* why list */
+  ol.why { margin: 20px 0 0 24px; font-size: 18px; line-height: 2; }
+  /* footer */
+  footer { border-top: 1px solid black; padding: 48px 40px 120px; }
+  footer h2 { font-size: 28px; }
+  footer .credit { font-size: 13px; line-height: 1.8; margin-top: 20px; }
+  footer .links span { margin-right: 18px; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  /* parkside view */
+  #view-parkside { display: none; }
+  .dist { list-style: none; font-size: 16px; line-height: 2; margin-top: 12px; }
+  .roomgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .room { border: 1px solid black; padding: 24px; background: white; }
+  .room h3 { font-size: 22px; }
+  .room .price { font-size: 18px; font-weight: bold; margin-top: 8px; }
+  .detail { border: 1px solid black; background: white; padding: 28px; margin-top: 32px; }
+  .detail ul { margin: 12px 0 0 20px; font-size: 15px; line-height: 1.9; }
+  .faq { margin-top: 16px; font-size: 15px; line-height: 1.8; }
+  .faq b { display: block; margin-top: 12px; }
+  .back { display: inline-block; margin: 24px 0; font-size: 14px; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="preloader"><div class="house"></div></div>
+
+<div id="popup">
+  <div class="box">
+    <span class="x" id="popup-x">×</span>
+    <span class="tag">NEW</span>
+    <h2>ΜΟΝΟ ΓΙΑ ΛΙΓΟ</h2>
+    <p class="big">-50% ΤΟΝ ΠΡΩΤΟ ΜΗΝΑ</p>
+    <p>στο πρώτο σου ενοίκιο</p>
+    <p class="fine">Η προσφορά ισχύει από 01/10/2026 έως 30/11/2026 για νέες κρατήσεις, αποκλειστικά για τα Kick Meridian Studio Systems.</p>
+    <span class="cta" data-dead>Δες τα Meridian Studio Systems</span>
+  </div>
+</div>
+
+<div id="cookie">
+  <span class="cx" data-dead>×</span>
+  <h3>We use Cookies!</h3>
+  <p>To website μας χρησιμοποιεί cookies για να διασφαλίσει την ορθή λειτουργία του και να βελτιώσει την εμπειρία ηλεκτρονικού εμπορίου σας. Πολιτική Cookies</p>
+  <div class="btns">
+    <button data-dead>Accept All</button>
+    <button data-dead>Reject All</button>
+    <button class="dark" data-dead>Manage Preferences</button>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="menu">
+    <div class="logo">Meridian Studio Systems.</div>
+    <div class="tagline">Meridian Studio Systems Meridian Studio Systems Meridian Studio Systems</div>
+    <a class="tile blue" id="tile-homes"><span class="num">01</span>Meridian Studio Systems Meridian Studio Systems</a>
+    <div class="submenu" id="submenu-homes">
+      <a data-view="parkside">Αθήνα / Meridian Studio Systems Parkside</a>
+      <a data-dead>Πειραιάς / Meridian Studio Systems Theatro</a>
+    </div>
+    <a class="tile yellow" data-dead><span class="num">02</span>Our way of living</a>
+    <a class="tile orange" data-dead><span class="num">03</span>Community</a>
+    <a class="tile green" data-dead><span class="num">04</span>Επικοινωνία</a>
+    <span class="book" data-dead>Book your Unit</span>
+    <span class="lang" data-dead>English 🌐</span>
+    <div class="socials"><span data-dead>Instagram</span><span data-dead>Facebook</span><span data-dead>TikTok</span></div>
+  </aside>
+
+  <main>
+    <!-- ================= HOMEPAGE ================= -->
+    <div id="view-home">
+      <section class="hero">
+        <div class="panel">
+          <h1>Το σπίτι σου, ο δικός σου κόσμος.</h1>
+          <p class="body">Φοιτητική διαμονή, όπως θα έπρεπε να είναι. Μπες, εγκαταστάσου, και συνδέεσαι.</p>
+          <span class="pill" data-dead>Find your Unit</span><span class="arrowbtn" data-dead>→</span>
+        </div>
+        <div class="photo">
+          <div class="ph">[foto: kamar mahasiswa terang — sofa biru, lampu lantai kuning, kursi oranye]</div>
+        </div>
+      </section>
+
+      <section class="block" id="student-homes">
+        <p class="eyebrow">Meridian Studio Systems Meridian Studio Systems</p>
+        <h2>Όλα τα Meridian Studio Systems μας, σε ένα μέρος.</h2>
+        <p class="body">Εξερεύνησε τα Meridian Studio Systems μας</p>
+        <div class="cards">
+          <div class="card" data-dead>
+            <h3>Meridian Studio Systems Theatro</h3>
+            <p class="place">Πειραιάς</p>
+            <p class="price">Από 690€ / μήνα</p>
+            <p class="link">Εξερεύνησε το Meridian Studio Systems Theatro</p>
+          </div>
+          <div class="card" data-view="parkside">
+            <h3>Meridian Studio Systems Parkside</h3>
+            <p class="place">Καισαριανή, Αθήνα</p>
+            <p class="price">Από 550€ / μήνα</p>
+            <p class="link">Εξερεύνησε το Meridian Studio Systems Parkside</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="way-of-living">
+        <p class="eyebrow">Our way of living</p>
+        <h2>Φοιτητική ζωή, όπως πρέπει.</h2>
+        <div class="carousel">
+          <div class="slide orange">
+            <h3>All-Inclusive Living</h3>
+            <p class="body">One Unit. An entire universe.</p>
+            <p class="body">Everyday, you don't have to think about anything. Everything's sorted. Utilities, internet, cleaning, bills, everything included in a fixed monthly price, no surprises.</p>
+          </div>
+          <div class="slide cream">
+            <h3>All-Inclusive Living</h3>
+            <p class="body">One Unit. An entire universe.</p>
+            <p class="body">Everyday, you don't have to think about anything. Everything's sorted. Utilities, internet, cleaning, bills, everything included in a fixed monthly price, no surprises.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="community">
+        <p class="eyebrow">Community</p>
+        <h2>Μια κοινότητα που ζει μαζί σου.</h2>
+        <h3>Community Living Spaces</h3>
+        <p class="body">Community Living Spaces — Social areas για χαλάρωση και bonding, laundry room που κάνει τη ζωή σου πιο εύκολη και πλήρως εξοπλισμένο γυμναστήριο με πρόσβαση 24/7 για να κρατάς ρυθμό.</p>
+        <div class="tiles">
+          <div class="t">01 Laundry Room</div>
+          <div class="t">02 24/7 Gym</div>
+          <div class="t">03 Common Lounge</div>
+          <div class="t">04 Hall</div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Γιατί να έρθεις στο Meridian Studio Systems?</h2>
+        <ol class="why">
+          <li>Ευκολία στα πρακτικά ζητήματα</li>
+          <li>Ένα νέο concept φοιτητικής στέγασης</li>
+          <li>Ασφάλεια και άνεση από την πρώτη μέρα</li>
+        </ol>
+      </section>
+
+      <footer>
+        <h2>Join our newsletter</h2>
+        <p class="credit">© 2026 KORPO Development</p>
+        <p class="credit">Web design by Big Horror. Code by Lemonjelly</p>
+        <p class="links" style="margin-top:16px;">
+          <span data-dead>FAQs</span><span data-dead>Πολιτική Απορρήτου</span><span data-dead>Πολιτική Cookies</span><span data-dead>Όροι &amp; Προϋποθέσεις Προσφοράς</span><span data-dead>Back to home</span>
+        </p>
+      </footer>
+    </div>
+
+    <!-- ================= HALAMAN KEDUA: Meridian Studio Systems PARKSIDE ================= -->
+    <div id="view-parkside">
+      <section class="block">
+        <span class="back" data-view="home">← Back to home</span>
+        <h1>Meridian Studio Systems Parkside</h1>
+        <h2>Φοιτητική διαμονή στο Meridian Studio Systems Parkside</h2>
+        <p class="body">Πλήρως εξοπλισμένα Meridian Studio Systems, με όλα όσα χρειάζεσαι για να μπεις κατευθείαν σε Meridian Studio Systems mode από την πρώτη μέρα. Το Meridian Studio Systems Parkside είναι φτιαγμένο για την καθημερινότητά σου. Γυμναστήριο, Laundry και Social Areas, διαθέσιμα 24/7, για να ζεις, να διαβάζεις και να χαλαρώνεις με τον δικό σου ρυθμό.</p>
+        <div class="ph">[foto: kamar dengan langit-langit ungu, poster "Sipping semesters away" dan "Living and studying in Athens"]</div>
+        <p class="body">Τοποθεσία — Σειρήνων 47, 16121 Καισαριανή, Aθήνα</p>
+        <p class="body">hello@meridianstudiosystems.example</p>
+        <p class="body">+30 694 000 6565</p>
+      </section>
+
+      <section class="block">
+        <h2>Κοντά σε όσα χρειάζεσαι</h2>
+        <p class="body">Όλα είναι δίπλα και η καθημερινότητα γίνεται πιο εύκολη. Το ΕΚΠΑ – Πανεπιστημιούπολη Ζωγράφου – βρίσκεται σε κοντινή απόσταση, με άμεση πρόσβαση στο κέντρο της πόλης. Και όταν χρειάζεσαι ένα break, το Πάρκο Σκοπευτηρίου είναι εκεί για ανάσα και χαλάρωση.</p>
+        <ul class="dist">
+          <li>10’ από την είσοδο του ΕΚΠΑ</li>
+          <li>01’ από το κοντινότερο supermarket</li>
+          <li>01’ από τη στάση λεωφορείου</li>
+          <li>20’ από το μετρό</li>
+          <li>01’ από το κοντινότερο café</li>
+          <li>02’ από το Πάρκο Σκοπευτηρίου</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>Τύποι δωματίων</h2>
+        <div class="roomgrid">
+          <div class="room"><h3>Kick Unit</h3><p class="price">Από 640€ / μήνα</p></div>
+          <div class="room"><h3>Boost Unit</h3><p class="price">Από 690€ / μήνα</p></div>
+          <div class="room"><h3>Flex Unit</h3><p class="price">Από 740€ / μήνα</p></div>
+          <div class="room"><h3>Vibe Unit</h3><p class="price">Από 790€ / μήνα</p></div>
+        </div>
+
+        <div class="detail">
+          <p class="eyebrow">Περιγραφή</p>
+          <h3>Από 690€ τον μήνα — Boost Unit — The extra boost that you need!</h3>
+          <p class="body">Ένα upgrade κάνει πάντα τη διαφορά. Τα Boost Meridian Studio Systems είναι η πιο δημοφιλής και ισορροπημένη επιλογή. Κρατούν το compact feeling των Kick, αλλά προσθέτουν αυτό το κάτι παραπάνω που αναβαθμίζει την καθημερινότητα: υψηλότερο όροφο, ιδιωτικό μπαλκόνι, περισσότερο φυσικό φως ή πιο ευχάριστη θέα. Ένας χώρος σχεδιασμένος για να σου δίνει το extra boost που χρειάζεσαι, κάθε μέρα.</p>
+          <p class="body">Θέλεις περισσότερη ευελιξία; Αναβάθμισε την επιλογή σου, ρίξε μια ματιά στα Flex Meridian Studio Systems</p>
+          <h3>Ενοίκιο all-inclusive</h3>
+          <p class="body">Το ενοίκιό σου περιλαμβάνει τα πάντα. Λογαριασμούς ρεύματος, νερού, internet, ψύξης/θέρμανσης, κοινοχρήστων και ελεύθερη πρόσβαση σε όλα τα Community Living Spaces.</p>
+          <ul>
+            <li>360 view</li>
+            <li>17-22 m2</li>
+            <li>Πλήρως επιπλωμένο</li>
+            <li>Πλήρως εξοπλισμένα</li>
+            <li>Διπλό κρεβάτι 120cm ή 140cm</li>
+            <li>Ανατομικό στρώμα Greco Strom</li>
+            <li>Γραφείο</li>
+            <li>Ιδιωτική κουζίνα</li>
+            <li>Ιδιωτικό μπάνιο</li>
+            <li>Super-Fast WiFi</li>
+            <li>Smart TV</li>
+            <li>Κλιματισμός</li>
+            <li>Μπαλκόνι</li>
+          </ul>
+          <p class="small">*Δεν περιλαμβάνονται σε όλα τα Meridian Studio Systems της κατηγορίας. [item ber-asterisk — electric awnings, armchair/stool, lounge table, outdoor furniture — tidak termasuk di semua unit kategori itu]</p>
+          <p class="small" data-dead>360 view</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Community Living Spaces</h2>
+        <p class="body">Common lounge / 24/7 Gym / Hall / Laundry room</p>
+        <h3>FAQ</h3>
+        <div class="faq">
+          <b>Deposit</b>
+          <span>Η εγγύηση ισούται με 2 μήνες ενοικίου</span>
+          <b>Audiens</b>
+          <span>Για νέους, κυρίως φοιτητές 18-26 ετών</span>
+          <b>Keamanan</b>
+          <span>Πόρτες ασφαλείας με ηλεκτρονικές κλειδαριές, κλειστό κύκλωμα τηλεόρασης 24/7 (CCTV) στους κοινόχρηστους χώρους… καθημερινός τακτικός νυχτερινός περίπολος 7/7</span>
+          <b>Booking</b>
+          <span>η ομάδα μας επικοινωνεί μαζί σου εντός 1 εργάσιμης ημέρας</span>
+        </div>
+      </section>
+
+      <footer>
+        <h2>Join our newsletter</h2>
+        <p class="credit">© 2026 KORPO Development</p>
+        <p class="credit">Web design by Big Horror. Code by Lemonjelly</p>
+        <p class="links" style="margin-top:16px;">
+          <span data-dead>FAQs</span><span data-dead>Πολιτική Απορρήτου</span><span data-dead>Πολιτική Cookies</span><span data-dead>Όροι &amp; Προϋποθέσεις Προσφοράς</span><span data-dead>Back to home</span>
+        </p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Preloader: layar krem + logo rumah kuning, lalu fade in (seperti load asli)
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      document.getElementById('preloader').classList.add('done');
+    }, 600);
+  });
+  // Popup promo: X menutup popup (satu-satunya interaksi popup yang teramati)
+  document.getElementById('popup-x').addEventListener('click', function () {
+    document.getElementById('popup').classList.add('hidden');
+  });
+  // Submenu Student Homes
+  document.getElementById('tile-homes').addEventListener('click', function () {
+    document.getElementById('submenu-homes').classList.toggle('open');
+  });
+  // Ganti view homepage <-> Parkside
+  function showView(name) {
+    document.getElementById('view-home').style.display = name === 'home' ? '' : 'none';
+    document.getElementById('view-parkside').style.display = name === 'parkside' ? '' : 'none';
+    document.title = name === 'parkside' ? 'Meridian Studio Systems Parkside - Meridian Studio Systems' : 'Αρχική - Meridian Studio Systems';
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      showView(el.getAttribute('data-view'));
+    });
+  });
+  // data-dead: klik yang efeknya BELUM TERAMATI — tidak melakukan apa-apa
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

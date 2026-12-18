@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadline Plus</title>
+<style>
+  :root {
+    --primary: #2448bf; --bright: #0082f3; --pale: #f6f5ff;
+    --ink: #10162e; --muted: #5a6078; --line: #2448bf26;
+    --serif: Georgia, "Times New Roman", Times, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+  body { background: #fff; color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 75rem; margin: 0 auto; padding: 0 2rem; }
+  .small { max-width: 55rem; }
+  .label { font-size: .75rem; letter-spacing: .1em; text-transform: none; }
+
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 2rem; background: #c9d3e6cc; }
+  .mark { font-family: var(--serif); font-size: 1.6rem; color: var(--ink); cursor: pointer; }
+  header nav { display: flex; gap: 1.6rem; }
+  header nav a { font-size: .75rem; letter-spacing: .1em; color: var(--ink); }
+
+  .landscape { position: relative; overflow: hidden; background: linear-gradient(180deg, #0c1a4f 0%, #1c3a8a 38%, #2f8fb0 72%, #5fd0c8 100%); }
+  .landscape svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 78%; }
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .hero h1 { position: relative; z-index: 2; font-family: var(--serif); font-weight: 400; font-size: 3rem; line-height: 1.15; color: #fff; text-shadow: 0 2px 18px #0c1a4f99; }
+
+  section { padding: 6rem 0; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 2.5rem; line-height: 1.15; }
+  .intro p { font-family: var(--serif); font-size: 1.6rem; line-height: 1.4; margin-bottom: 1.4rem; }
+  .eyebrowless { font-size: .75rem; letter-spacing: .1em; color: var(--primary); margin-bottom: .6rem; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 2.5rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .card { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.6rem; min-height: 8rem; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; margin-bottom: .35rem; }
+  .card p { color: var(--muted); font-size: .95rem; }
+  .card .meta { font-size: .75rem; letter-spacing: .06em; color: var(--primary); margin-bottom: .2rem; }
+  .invest { grid-template-columns: repeat(4, 1fr); }
+
+  .quote { background: var(--pale); text-align: center; }
+  .quote blockquote { font-family: var(--serif); font-size: 1.45rem; line-height: 1.5; max-width: 55rem; margin: 0 auto; }
+  .quote cite { display: block; font-style: normal; margin-top: 1.6rem; font-size: .75rem; letter-spacing: .1em; }
+  .arrows { margin-top: 2rem; display: flex; gap: .8rem; justify-content: center; }
+  .arrows button { width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.1rem; cursor: default; }
+
+  .person { display: grid; grid-template-columns: 16rem 1fr; gap: 2.5rem; padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
+  .photo { aspect-ratio: 4/5; border-radius: .5rem; background: radial-gradient(circle at 50% 36%, #e9d8cf 0 18%, transparent 19%), radial-gradient(ellipse at 50% 92%, #2448bf 0 38%, transparent 39%), linear-gradient(160deg, #dfe6f5, #b9c8e8); }
+  .person h3 { font-family: var(--serif); font-weight: 400; font-size: 2rem; }
+  .person .role { color: var(--muted); margin: .2rem 0 1rem; }
+  .person p { margin-bottom: .8rem; }
+  .links { display: flex; gap: 1.4rem; margin-top: 1rem; }
+  .links a, .btn { display: inline-block; font-size: .75rem; letter-spacing: .1em; color: #fff; background: var(--bright); padding: .7rem 1.1rem; border-radius: .25rem; }
+
+  .phil { grid-template-columns: repeat(3, 1fr); }
+  .phil .num { font-family: var(--serif); font-size: 2rem; color: var(--primary); }
+  .phil .principle { font-family: var(--serif); font-size: 1.2rem; margin: .6rem 0 1rem; color: var(--ink); }
+  .phil .more { display: block; margin-top: .6rem; font-size: .85rem; color: var(--primary); }
+
+  .rows { margin-top: 2rem; border-top: 1px solid var(--line); }
+  .row { display: flex; justify-content: space-between; gap: 1rem; padding: 1.3rem .2rem; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: 1.3rem; }
+  .row .date { font-family: var(--sans); font-size: .9rem; color: var(--muted); }
+  .row.link { cursor: pointer; }
+  .project { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2rem; padding: 1.6rem; border: 1px solid var(--line); border-radius: .5rem; }
+  .project h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; }
+
+  footer.landscape { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; padding: 7rem 2rem 2.5rem; color: #fff; }
+  footer h2 { position: relative; z-index: 2; color: #fff; }
+  footer .links { position: relative; z-index: 2; justify-content: center; }
+  footer .mark { position: relative; z-index: 2; color: #fff; font-size: 2.4rem; }
+
+  #essay { display: none; padding-top: 9rem; }
+  body.essay #home { display: none; }
+  body.essay #essay { display: block; }
+  #essay h1 { font-family: var(--serif); font-weight: 400; font-size: 3rem; line-height: 1.15; margin: .6rem 0 1rem; }
+  #essay p { font-size: 1.125rem; margin-bottom: 1.2rem; }
+  #essay .gap { color: var(--muted); }
+
+  @media (max-width: 991px) { .grid, .invest, .phil { grid-template-columns: repeat(2, 1fr); } header nav { gap: 1rem; } }
+  @media (max-width: 767px) {
+    .grid, .invest, .phil { grid-template-columns: 1fr; }
+    .person { grid-template-columns: 1fr; } .photo { max-width: 14rem; }
+    header { flex-direction: column; gap: .6rem; } header nav { flex-wrap: wrap; justify-content: center; }
+    .hero h1, #essay h1 { font-size: 2.2rem; } h2 { font-size: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="land" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 360 L180 210 L300 300 L470 140 L620 290 L760 180 L900 300 L1060 150 L1220 280 L1440 190 L1440 600 L0 600Z" fill="#253f86"/>
+    <path d="M0 420 L220 300 L400 390 L560 280 L720 380 L900 270 L1100 380 L1280 300 L1440 360 L1440 600 L0 600Z" fill="#1c6f9a"/>
+    <rect x="640" y="60" width="34" height="380" fill="#f3e2ea"/><rect x="650" y="30" width="14" height="40" fill="#f3e2ea"/>
+    <rect x="740" y="130" width="26" height="310" fill="#e9cfe0"/><rect x="560" y="170" width="22" height="270" fill="#e9cfe0"/>
+    <rect x="860" y="200" width="18" height="240" fill="#dcbcd4"/>
+    <g fill="#f6c6d8"><ellipse cx="160" cy="470" rx="260" ry="70"/><ellipse cx="520" cy="500" rx="300" ry="80"/><ellipse cx="900" cy="480" rx="320" ry="78"/><ellipse cx="1300" cy="470" rx="280" ry="70"/></g>
+    <g fill="#fbdbe6"><ellipse cx="300" cy="540" rx="360" ry="80"/><ellipse cx="1100" cy="550" rx="420" ry="90"/><rect x="0" y="560" width="1440" height="40"/></g>
+  </symbol>
+</svg>
+
+<header>
+  <a class="mark" href="#/">Threadline Plus</a>
+  <nav><a>ABOUT</a><a>PORTFOLIO</a><a>TEAM</a><a>PHILOSOPHY</a><a>ESSAYS</a><a>PROJECTS</a></nav>
+</header>
+
+<main id="home">
+  <section class="hero landscape" aria-label="Hero">
+    <svg aria-hidden="true"><use href="#land"/></svg>
+    <h1>To miracles shaping humanity.<br>Parables create the future.</h1>
+  </section>
+
+  <section class="intro"><div class="container small">
+    <p>Since the beginning of time, humanity has progressed based on stories. Stories become history. They become myths and legends. They inspire and begin movements.</p>
+    <p>Threadline Plus is a venture capital firm that partners with technology founders building generational companies: parables-in-the-making.</p>
+  </div></section>
+
+  <section><div class="container">
+    <p class="eyebrowless">PORTFOLIO</p>
+    <h2>Parables in the making</h2>
+    <div class="grid" id="portfolio"></div>
+  </div></section>
+
+  <section><div class="container">
+    <h2>Prior Investments</h2>
+    <div class="grid invest" id="invest"></div>
+  </div></section>
+
+  <section class="quote"><div class="container">
+    <blockquote>…pushing us to be our best. She's got your back, but won't let you slack. She hears you out, cares for your project, but she also knows how to give you that kick when you need it. It's not everyday you find an investor who rolls up their sleeves and really digs in with you on everything from product strategy to analytics to team composition. With Wren, you're getting more than just money - you're getting a true partner in your corner.</blockquote>
+    <cite>NOVA ARKHIP, TELLURA</cite>
+    <div class="arrows"><button type="button" aria-label="Previous quote">&#8592;</button><button type="button" aria-label="Next quote">&#8594;</button></div>
+  </div></section>
+
+  <section><div class="container">
+    <div class="person">
+      <div class="photo" role="img" aria-label="Portrait"></div>
+      <div>
+        <h3>Wren Halvorsen</h3><p class="role">Founder &amp; General Partner</p>
+        <p>Wren is the founder and GP of Threadline Plus, complemented by relationships across the old and new guard of Harbor Valley, as well as industry insiders in power centers around the world. Prior to Threadline Plus, she invested in legendary consumer technology companies at Northgate Partners, including Bidcast, Hearthswap and Quickthread. She's had a front row seat to the founder journey, supporting her husband in building Metricore (NASDAQ: MCOR) from 0 to IPO.</p>
+        <div class="links"><a>WREN ON X.COM</a></div>
+      </div>
+    </div>
+    <div class="person">
+      <div class="photo" role="img" aria-label="Portrait"></div>
+      <div>
+        <h3>TJ Marlow</h3><p class="role">Investor &amp; Research</p>
+        <p>TJ is both a personal and professional connoisseur of global consumer culture, passionate about cutting-edge behavioral shifts. A former founder of an anime e-commerce company and most recently a strategist behind</p>
+        <p>fastest-growing consumer platforms. Earlier, she was a Calder &amp; Finch consultant and began her career in investment banking, covering growth-stage technology companies, at Helvane Bank.</p>
+        <div class="links"><a>TJ ON X.COM</a><a>LINKEDIN</a></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section><div class="container">
+    <h2>Philosophies of Threadline Plus</h2>
+    <div class="grid phil" id="phil"></div>
+  </div></section>
+
+  <section><div class="container">
+    <p class="eyebrowless">ESSAYS</p>
+    <div class="rows" id="essays"></div>
+    <p class="eyebrowless" style="margin-top:5rem">PROJECTS</p>
+    <div class="project"><div><h3>Forge</h3><p>Hackathon for your life's work</p></div><span class="label">Coming Soon</span></div>
+  </div></section>
+
+  <footer class="landscape">
+    <svg aria-hidden="true"><use href="#land"/></svg>
+    <h2>Say hello if you've made it this far</h2>
+    <div class="links"><a>WREN ON X.COM</a><a>WREN ON LINKEDIN</a></div>
+    <a class="mark" href="#/">Threadline Plus</a>
+  </footer>
+</main>
+
+<article id="essay"><div class="container small">
+  <p class="eyebrowless">ESSAYS</p>
+  <h1>Debuting Threadline Plus</h1>
+  <p class="label" style="color:var(--muted);margin-bottom:2.5rem">ORIGINALLY POSTED ON X</p>
+  <p>Today I'm debuting Threadline Plus.</p>
+  <p>Successful companies make the impossible, inevitable. Their stories live long enough to become parables that inspire generations.</p>
+  <p>We write up to $10M checks to founders progressing humanity. You create the category, and we go all in to help you lead it.</p>
+  <p>Threadline Plus has led five rounds, and is actively investing in pre-seed, seed, and series A's with a focus on Consumer and Prosumer AI. We love co-leading and leading. We are also happy to be creative in partnering with founders we believe in.</p>
+  <p>Ideas precede invention, and ideologies govern Harbor Valley. Here's what I believe:</p>
+  <p>"We are in extraordinary times."</p>
+  <p class="gap">…</p>
+  <p>We live in a new world.</p>
+  <p>We do outstanding work when we pursue our life's work.</p>
+</div></article>
+
+<script>
+  var portfolio = [["Mindvault","AI digital minds"],["Peekaboo Lens","The learning camera for kids, starting with languages"],["Shopsight","Visual commerce search"],["Clashcast","Livestream battles"],["Voxbridge","Speech-to-speech AI language translation"],["Stealth","AI friends to network for you"],["Bulwark Security","Security for GenAI attacks"],["Mythweave","Interactive GenAI fantasy worlds"],["Adloom","Ad exchange for gen AI"],["Stealth","AI creation for everyone"],["Stealth","Fanfiction games with AI characters"],["Forgeline AI","Autonomous AI agents for software development"],["Roboharbor","Train robots that work"],["Canvasly","AI creative suite for images and videos"],["Bidcast","Live shopping marketplace"],["tapmate","AI assistant for your mac"],["Chatterbird AI","AI language tutor"],["Stealth","Consumer biotech"]];
+  var invest = [["Bidcast",["Current Stage: Growth","Partnered: Series A"],"Live shopping marketplace"],["Hearthswap",["Current Stage: Growth","Partnered: Seed"],"Home exchange network"],["Quickthread",["Current Stage: Growth","Partnered: Pre-seed"],"Digital fast fashion"],["Spatialis",["Partnered: Seed"],"Spatial learning platform"],["Metricore (NASDAQ: MCOR)",[],"Product analytics and event tracking platform"],["Creatorkit",[],"Business suite for creators"],["Talentloop",["Current Stage: Growth"],"AI-first recruiting platform"],["Labframe",["Current Stage: Growth"],"Cloud-based platform for biotech R&D."]];
+  var phil = [["I","Not here to play games; here to win championships.","Ada Merrow and the Harbor Memorial."],["II","Head in the sky vision, feet on the ground execution. Befriend discomfort; move with intent and velocity.","The Origins of Port Severin."],["III","Insist on your distinctiveness. This is how you'll make a positive dent in the universe.","David and Goliath."],["IV","Certainty lacks opportunity. Embrace constraints and uncertainty.","Fun fact, did you know..."],["V","Beauty is core to enduring businesses. Beauty = craft x creativity x coherence x conscientiousness.","Elias Varn on beauty."],["VI","Keep the main thing the main thing.","Odysseus and the Sirens."]];
+  var essays = [["Debuting Threadline Plus","August 7, 2025"],["Trusted Recommenders","January 9, 2025"],["Miracles from \"The Struggle\"","August 18, 2024"],["Life's work","August 18, 2024"],["The \"Small Problem\" with Harbor Valley","July 5, 2024"]];
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var pg = document.getElementById("portfolio");
+  portfolio.forEach(function (p) { var c = el("div", "card"); c.appendChild(el("h3", "", p[0])); c.appendChild(el("p", "", p[1])); pg.appendChild(c); });
+  var ig = document.getElementById("invest");
+  invest.forEach(function (p) { var c = el("div", "card"); c.appendChild(el("h3", "", p[0])); p[1].forEach(function (m) { c.appendChild(el("div", "meta", m)); }); c.appendChild(el("p", "", p[2])); ig.appendChild(c); });
+  var ph = document.getElementById("phil");
+  phil.forEach(function (p) { var c = el("div", "card"); c.appendChild(el("div", "num", p[0])); c.appendChild(el("div", "principle", p[1])); c.appendChild(el("p", "", p[2])); c.appendChild(el("a", "more", "Read More.")); ph.appendChild(c); });
+  var es = document.getElementById("essays");
+  essays.forEach(function (p, i) { var r = el(i === 0 ? "a" : "div", "row" + (i === 0 ? " link" : "")); if (i === 0) r.href = "#/essay"; r.appendChild(el("span", "", p[0])); r.appendChild(el("span", "date", p[1])); es.appendChild(r); });
+  function route() { var essay = location.hash === "#/essay"; document.body.classList.toggle("essay", essay); window.scrollTo(0, 0); }
+  window.addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>

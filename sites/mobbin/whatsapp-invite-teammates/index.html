@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NightRun Group — Add members</title>
+<meta name="description" content="NightRun Group messaging app: Add members contact picker screen replica.">
+<style>
+  :root{
+    --black:#000;--bg:#F2F2F7;--field:#E4E4E9;--white:#fff;--ink:#111111;--muted:#8A8A8E;
+    --green:#25B05B;--mint:#BFE9DD;--teal:#1C6B5A;--lav:#DDD6F3;--purple:#6A55B8;--x:#AEAEB2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff;color:var(--ink);font-family:system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:32px 16px}
+  .phone{position:relative;width:390px;max-width:100%;height:844px;background:var(--bg);border-radius:46px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 60px -20px rgba(0,0,0,.25)}
+  /* status bar */
+  .status{height:54px;background:var(--black);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 28px 0 36px;font-weight:600;font-size:17px;letter-spacing:-.2px}
+  .status .icons{display:flex;gap:7px;align-items:center}
+  .status svg{display:block;fill:#fff}
+  .grab{height:20px;display:flex;justify-content:center;align-items:center}
+  .grab span{width:38px;height:5px;border-radius:3px;background:#C7C7CC}
+  /* header */
+  .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 18px 10px}
+  .head button{font:inherit;font-size:17px;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 0}
+  .head .cancel{justify-self:start}
+  .head .next{justify-self:end;font-weight:600}
+  .title{text-align:center;line-height:1.15}
+  .title h1{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .title small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  /* search */
+  .search{margin:4px 16px 12px;height:38px;border-radius:19px;background:var(--field);display:flex;align-items:center;gap:8px;padding:0 12px}
+  .search svg{flex:none;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round}
+  .search input{border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);width:100%;outline:none}
+  .search input::placeholder{color:var(--muted)}
+  .search:focus-within{box-shadow:0 0 0 2px rgba(37,176,91,.35)}
+  /* selected card */
+  .picked{margin:0 16px 18px;background:var(--white);border-radius:14px;padding:14px 14px 10px;display:flex;gap:18px}
+  .chip{position:relative;width:62px;text-align:center;font-size:13px;transition:opacity .2s,transform .2s}
+  .chip.gone{opacity:0;transform:scale(.6);pointer-events:none;width:0;margin-right:-18px;overflow:hidden}
+  .av{position:relative;border-radius:50%;overflow:hidden;display:block}
+  .av::before{content:"";position:absolute;left:50%;top:22%;width:38%;height:38%;border-radius:50%;transform:translateX(-50%);background:currentColor}
+  .av::after{content:"";position:absolute;left:50%;bottom:-24%;width:78%;height:56%;border-radius:50%;transform:translateX(-50%);background:currentColor}
+  .av.mint{background:var(--mint);color:var(--teal)}
+  .av.lav{background:var(--lav);color:var(--purple)}
+  .chip .av{width:56px;height:56px;margin:0 auto 6px}
+  .chip .x{position:absolute;top:-2px;right:0;width:20px;height:20px;border-radius:50%;background:var(--x);border:2px solid #fff;color:#fff;font-size:12px;line-height:15px;cursor:pointer;padding:0}
+  /* list */
+  .list{padding:0 34px 0 16px}
+  .sec{font-size:13px;color:var(--muted);font-weight:600;padding:0 4px 6px}
+  .row{display:flex;align-items:center;gap:12px;background:var(--white);border-radius:12px;padding:10px 12px;margin-bottom:16px;cursor:pointer;width:100%;border:0;font:inherit;text-align:left;color:inherit;transition:background-color .15s}
+  .row:active{background:#ECECF0}
+  .row .av{width:40px;height:40px;flex:none}
+  .row .name{flex:1;line-height:1.2}
+  .row b{font-size:16px;font-weight:600;display:block}
+  .row em{font-style:normal;color:var(--muted);font-size:13px}
+  .check{width:24px;height:24px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none;transition:background-color .15s,box-shadow .15s}
+  .check svg{stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .row[aria-pressed="false"] .check{background:transparent;box-shadow:inset 0 0 0 1.6px #C7C7CC}
+  .row[aria-pressed="false"] .check svg{opacity:0}
+  /* index */
+  .index{position:absolute;right:5px;top:252px;display:flex;flex-direction:column;align-items:center;list-style:none;font-size:11px;font-weight:600;line-height:15.6px;color:var(--green)}
+  .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:var(--black)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:420px){body{padding:0}.phone{border-radius:0;width:100%;min-height:100vh;height:auto;padding-bottom:40px}.index{top:252px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="phone" aria-label="NightRun Group add members screen">
+  <div class="status" aria-label="Status bar">
+    <span>9:41</span>
+    <span class="icons" aria-hidden="true">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .8 10.3 10.3 0 0 0 .8 3.7L2 5c1.6-1.5 3.7-2.4 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.8 6.8 0 0 0 8 4.4a6.8 6.8 0 0 0-4.6 1.8l1.2 1.3C5.5 6.7 6.7 6.2 8 6.2Zm0 3.4-1.9 2 1.9 1.9 1.9-1.9Z"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="20" height="9" rx="2"/><rect x="24.6" y="4.3" width="1.6" height="4.4" rx=".8" fill-opacity=".5"/></svg>
+    </span>
+  </div>
+  <div class="grab" aria-hidden="true"><span></span></div>
+
+  <header class="head">
+    <button class="cancel" type="button">Cancel</button>
+    <div class="title"><h1>Add members</h1><small id="count">2/1,023</small></div>
+    <button class="next" type="button">Next</button>
+  </header>
+
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="m11 11 3.6 3.6"/></svg>
+    <span class="sr">Search contacts</span>
+    <input type="search" placeholder="Search name or number">
+  </label>
+
+  <section class="picked" aria-label="Selected contacts">
+    <div class="chip" data-id="alex"><span class="av mint" aria-hidden="true"></span><button class="x" type="button" aria-label="Remove Alex">×</button>Alex</div>
+    <div class="chip" data-id="sam"><span class="av lav" aria-hidden="true"></span><button class="x" type="button" aria-label="Remove Sam">×</button>Sam</div>
+  </section>
+
+  <section class="list" aria-label="Contacts">
+    <p class="sec">L</p>
+    <button class="row" type="button" data-id="sam" aria-pressed="true">
+      <span class="av lav" aria-hidden="true"></span>
+      <span class="name"><b>Sam Lee</b></span>
+      <span class="check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 7.3 2.7 2.6L11 4.4"/></svg></span>
+    </button>
+    <p class="sec">S</p>
+    <button class="row" type="button" data-id="alex" aria-pressed="true">
+      <span class="av mint" aria-hidden="true"></span>
+      <span class="name"><b>Alex Smith</b><em>Available</em></span>
+      <span class="check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 7.3 2.7 2.6L11 4.4"/></svg></span>
+    </button>
+  </section>
+
+  <ol class="index" aria-label="Alphabet index" id="index"></ol>
+  <div class="home" aria-hidden="true"></div>
+</main>
+<script>
+(function(){
+  var idx=document.getElementById('index');
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').forEach(function(c){var li=document.createElement('li');li.textContent=c;idx.appendChild(li);});
+  var total=1023,count=document.getElementById('count');
+  function sel(id,on){
+    document.querySelectorAll('.row[data-id="'+id+'"]').forEach(function(r){r.setAttribute('aria-pressed',on?'true':'false');});
+    document.querySelectorAll('.chip[data-id="'+id+'"]').forEach(function(c){c.classList.toggle('gone',!on);});
+    var n=document.querySelectorAll('.row[aria-pressed="true"]').length;
+    count.textContent=n+'/'+total.toLocaleString('en-US');
+  }
+  document.querySelectorAll('.row').forEach(function(r){r.addEventListener('click',function(){sel(r.dataset.id,r.getAttribute('aria-pressed')!=='true');});});
+  document.querySelectorAll('.chip .x').forEach(function(b){b.addEventListener('click',function(){sel(b.parentNode.dataset.id,false);});});
+})();
+</script>
+</body>
+</html>

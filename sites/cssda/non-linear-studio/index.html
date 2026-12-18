@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadsheet Works — Building tomorrow's brands.™</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: whitesmoke; color: black; }
+  a, span { color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; padding: 40px 48px 80px; overflow: hidden; }
+  .hero h1 { font-size: clamp(90px, 22vw, 260px); line-height: 0.9; font-weight: 900; letter-spacing: -0.03em; }
+  .hero h1 .line { display: block; }
+  /* White 3D zigzag shape over "Linear" — stand-in shape, rotates autonomously (§8A r1 Terverifikasi, durasi tidak tercatat) */
+  .shape3d { position: absolute; top: 24%; left: 30%; width: 340px; height: 120px; pointer-events: none; animation: spin3d 24s linear infinite; }
+  .shape3d .bar { position: absolute; background: white; box-shadow: 0 0 0 1px lightgray; }
+  .shape3d .b1 { left: 0; top: 0; width: 120px; height: 40px; transform: skewX(-30deg); }
+  .shape3d .b2 { left: 100px; top: 40px; width: 120px; height: 40px; transform: skewX(30deg); }
+  .shape3d .b3 { left: 200px; top: 0; width: 120px; height: 40px; transform: skewX(-30deg); }
+  @keyframes spin3d { from { transform: rotateY(0deg) rotateX(10deg); } to { transform: rotateY(360deg) rotateX(10deg); } }
+  .tagline { margin-top: 32px; font-size: 20px; font-weight: bold; }
+  .services { margin-top: 24px; font-size: 18px; line-height: 1.6; }
+  .intro-para { margin-top: 40px; font-size: 15px; letter-spacing: 0.08em; line-height: 1.7; max-width: 900px; }
+  /* Big overlapping text, scroll-driven (§8A r5 BELUM) */
+  .bignav { position: sticky; top: 0; z-index: 5; font-size: clamp(48px, 9vw, 120px); font-weight: 900; line-height: 1; padding: 16px 48px; background: whitesmoke; mix-blend-mode: normal; }
+  .bignav span { cursor: pointer; margin-right: 32px; }
+  /* Sections */
+  section { padding: 64px 48px; }
+  section h2 { font-size: 44px; font-weight: 900; line-height: 1.1; margin-bottom: 24px; }
+  .para { font-size: 18px; line-height: 1.6; max-width: 720px; }
+  .showreel { background: dimgray; color: white; min-height: 420px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 18px; line-height: 1.6; padding: 32px; position: relative; }
+  .showreel .play { display: inline-block; border: 2px solid white; border-radius: 50%; width: 72px; height: 72px; line-height: 68px; font-size: 26px; margin-bottom: 16px; }
+  /* Work carousel, horizontal, scroll-driven (§8A r4 BELUM) */
+  .work-track { display: flex; gap: 24px; overflow-x: auto; padding-bottom: 16px; }
+  .card { flex: 0 0 340px; }
+  .card .thumb { background: darkgray; min-height: 240px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 16px; color: white; }
+  .card .thumb.purple { background: rebeccapurple; }
+  .card h3 { font-size: 24px; margin-top: 12px; }
+  .card p { font-size: 14px; color: dimgray; margin-top: 4px; }
+  .cols { display: flex; gap: 48px; flex-wrap: wrap; }
+  .cols > div { min-width: 200px; }
+  .cols h3 { font-size: 15px; letter-spacing: 0.1em; margin-bottom: 12px; }
+  .cols p { font-size: 15px; line-height: 2; }
+  .testi { border-top: 1px solid lightgray; padding: 24px 0; }
+  .testi blockquote { font-size: 20px; line-height: 1.5; max-width: 720px; }
+  .testi p { font-size: 14px; letter-spacing: 0.08em; margin-top: 12px; color: dimgray; }
+  .clients { display: flex; gap: 32px; flex-wrap: wrap; font-size: 20px; font-weight: bold; padding: 32px 48px; }
+  /* Footer */
+  footer { background: black; color: white; padding: 64px 48px 32px; }
+  footer .mark { font-size: 120px; font-weight: 900; line-height: 0.9; }
+  footer .cities { display: flex; gap: 48px; flex-wrap: wrap; margin: 32px 0; font-size: 15px; line-height: 1.8; }
+  footer nav { display: flex; gap: 24px; flex-wrap: wrap; font-size: 15px; margin: 24px 0; }
+  footer nav span { cursor: pointer; }
+  footer nav span:hover { text-decoration: line-through; }
+  footer .legal { font-size: 14px; color: lightgray; margin-top: 24px; line-height: 1.8; }
+  /* Work second view */
+  .workview { padding: 64px 48px; }
+  .workview h1 { font-size: 44px; font-weight: 900; line-height: 1.15; margin-bottom: 32px; }
+  .workview ul { list-style: none; font-size: 28px; line-height: 2; font-weight: bold; }
+  .workview .hint { font-size: 15px; color: dimgray; margin-top: 24px; }
+  .back { cursor: pointer; font-size: 15px; margin-bottom: 24px; display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="view-home" class="view active">
+  <div class="hero">
+    <h1><span class="line">Non</span><span class="line">Linear</span><span class="line">Studio</span></h1>
+    <div class="shape3d" aria-label="Bentuk tiga dimensi putih yang berotasi">
+      <div class="bar b1"></div><div class="bar b2"></div><div class="bar b3"></div>
+    </div>
+    <p class="tagline">Building tomorrow's brands.™</p>
+    <p class="services">Bespoke high-end design.<br>Unique digital experiences.<br>Precision crafted websites.</p>
+    <p class="intro-para">NLS IS AN INDEPENDENT STUDIO CRAFTING DIGITAL EXPERIENCES CONNECTING BRAND, DESIGN, AND TECHNOLOGY.</p>
+  </div>
+
+  <div class="bignav"><span data-nav="work">Work</span><span>Studio</span><span>Services</span><span>Contact</span></div>
+
+  <section>
+    <p class="para">Broadsheet Works isn't for everyone. We work with those who value precision, pursue excellence, and … that's next. For the bold—and …-obsessed. No templates. No …n. Nothing off the shelf.</p>
+    <h2 style="margin-top:48px">Built with precision.</h2>
+    <p class="para">We help founders craft brands and digital experiences that transcend time and medium. With branding,</p>
+  </section>
+
+  <section>
+    <div class="showreel"><div><span class="play">▶</span><br>[VIDEO showreel — gambar laptop dengan tombol play; video tidak diputar]</div></div>
+  </section>
+
+  <section>
+    <h2>Work That Turns Heads + Grows Business.</h2>
+    <p class="para" style="margin-bottom:24px">Selected Projects</p>
+    <div class="work-track">
+      <div class="card"><div class="thumb purple">[FOTO proyek Shift5 — gelombang ungu di layar laptop]</div><h3>Shift5</h3><p>C.2025 — Branding + Website</p></div>
+      <div class="card"><div class="thumb">[FOTO proyek Ozarke]</div><h3>Ozarke</h3><p>Branding + Website</p></div>
+      <div class="card"><div class="thumb">[FOTO proyek Two Sigma Academy]</div><h3>Two Sigma Academy</h3><p>C.2026</p></div>
+      <div class="card"><div class="thumb">[FOTO proyek Cleer]</div><h3>Cleer</h3><p>Website Design</p></div>
+      <div class="card"><div class="thumb">[FOTO proyek Luka Dončić Foundation]</div><h3>Luka Dončić Foundation</h3><p>Branding</p></div>
+      <div class="card"><div class="thumb">[FOTO proyek Atria]</div><h3>Atria</h3><p>Branding</p></div>
+      <div class="card"><div class="thumb">[FOTO proyek Mosaic]</div><h3>Mosaic</h3><p>Branding</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols">
+      <div><h3>TALKS / INTERVIEWS</h3><p>Awwwards<br>Barreira<br>Codrops</p></div>
+      <div><h3>PRESS</h3><p>Communication Arts<br>GSAP<br>The Verge<br>Muzli</p></div>
+      <div><h3>RECOGNITION</h3><p>Developer Awards<br>Lovie Awards<br>The FWA<br>European Design Awards<br>Webby Awards<br>CSS Design Awards<br>Mind Sparkle Magazine<br>Davey Awards<br>Orpetron</p></div>
+      <div><h3>INDUSTRIES</h3><p>Technology / 08<br>Health / Science / 05<br>Cybersecurity / 02<br>Fashion + Beauty / 03<br>E-commerce / 07<br>Fintech / 06<br>Non-Profit / 03<br>Digital Product / 06</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Testimonials</h2>
+    <div class="testi"><blockquote>"This agency brings an astonishing amount of creativity and energy to their craft."</blockquote><p>DAVID COX — FOUNDER + CEO — INTEGRATED REASONING</p></div>
+    <div class="testi"><blockquote>"We were impressed with Broadsheet Works's ability to listen, understand our needs And bring our vis…"</blockquote><p>ALAN TISCH — FOUNDER + CEO — ATRIA</p></div>
+    <div class="testi"><blockquote>"Both the design and development quality exceeded expectations."</blockquote><p>JEFF VLAHOS — HEAD OF PRODUCT DESIGN — GENERAL MEDICINE</p></div>
+    <div class="testi"><blockquote>"They immediately grasped what we stood for, where we were going, and most importantly what we stood…"</blockquote><p>MICHAEL NICHOL — FOUNDER + CEO — BLNK DIGITAL</p></div>
+  </section>
+
+  <div class="clients"><span>Nike</span><span>Netflix</span><span>General Motors</span><span>Under Armour</span><span>Luka Doncic</span><span>PayPal</span></div>
+
+  <footer>
+    <div class="mark">NL<br>S</div>
+    <div class="cities">
+      <div>NLS / Park City Utah, USA<br>N 40°43'21.3" W 111°31'20.8"</div>
+      <div>NLS / New York NY, USA<br>N 40°44'6.379" W 73°59'17.207"</div>
+      <div>NLS / Tallinn Estonia<br>N 59°26'13.056" E 24°45'12.708"</div>
+    </div>
+    <nav>
+      <span>Home</span><span data-nav="work">Work</span><span>Studio</span><span>Services</span><span>Contact</span>
+    </nav>
+    <nav>
+      <span>Social</span><span>Instagram</span><span>LinkedIn</span><span>Twitter (X)</span><span>Dribbble</span><span>Awwwards</span><span>Clutch</span>
+    </nav>
+    <p class="legal">© 2026 Broadsheet Works.<br>Cookie Policy<br>NLS / Archive</p>
+  </footer>
+</div>
+
+<!-- ============ WORK VIEW (halaman kedua) ============ -->
+<div id="view-work" class="view">
+  <div class="workview">
+    <span class="back" data-nav="home">← Home</span>
+    <h1>Award-Winning Digital &amp; Branding Case Studies — Broadsheet Works</h1>
+    <ul>
+      <li>Shift5</li>
+      <li>Ozarke</li>
+      <li>Two Sigma Academy</li>
+      <li>Cleer</li>
+      <li>Luka Dončić Foundation</li>
+      <li>Atria</li>
+      <li>Mosaic</li>
+    </ul>
+    <p class="hint">Hover for details</p>
+  </div>
+</div>
+
+<script>
+  // Navigasi antar view (data-dead nav): Home <-> Work
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = el.getAttribute('data-nav');
+      document.getElementById('view-home').classList.toggle('active', target === 'home');
+      document.getElementById('view-work').classList.toggle('active', target === 'work');
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

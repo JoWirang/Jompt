@@ -1,0 +1,39 @@
+name: Regenerate card thumbnails
+
+# Retakes the card thumbnail of every generated site whose index.html changed
+# since its thumbnail was taken (see scripts/generate-thumbs.mjs).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regen-thumbs
+  cancel-in-progress: false
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node scripts/generate-thumbs.mjs
+        env:
+          THUMB_GPU_CHECK: "0"
+      - name: Commit thumbnails
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/thumbs
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Regenerate card thumbnails"
+          git pull --rebase origin main
+          git push origin HEAD:main

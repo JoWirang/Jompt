@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedar & Linen West™</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Helvetica,Arial,sans-serif;background:#fff;color:#000;text-transform:uppercase}
+  a{color:#000;text-decoration:none}
+  a:hover{text-decoration:underline}
+  /* Header — §8A row 11 (verified live 23 Nov 2026): header stays fixed on scroll */
+  header{position:sticky;top:0;z-index:200;background:#fff;border-bottom:1px solid #000;padding:14px 24px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .wordmark{font-weight:700;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+  nav{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;font-weight:700;letter-spacing:.04em}
+  .hdr-icons{margin-left:auto;display:flex;gap:18px;font-size:13px;font-weight:700}
+  .locale{font-size:12px;font-weight:400;text-transform:none;width:100%;color:#555}
+  /* Hero */
+  .hero{position:relative;background:#111;color:#fff;text-align:center;padding:120px 20px 110px;
+    background-image:repeating-linear-gradient(-45deg,#111 0 26px,#222 26px 30px,#111 30px 56px)}
+  .hero h1{font-size:96px;font-weight:700;letter-spacing:.02em;line-height:1}
+  .hero .hero-name{font-size:28px;font-weight:700;margin-top:18px;letter-spacing:.06em}
+  .hero .cta{display:inline-block;margin-top:34px;border:2px solid #fff;color:#fff;padding:14px 34px;font-weight:700;font-size:14px;letter-spacing:.08em}
+  .hero .cta:hover{background:#fff;color:#000;text-decoration:none}
+  .hero .img-note{position:absolute;left:12px;bottom:10px;font-size:11px;color:#999;text-transform:none}
+  /* Sections */
+  section{padding:56px 24px;border-bottom:1px solid #ddd}
+  section h2{font-size:28px;font-weight:700;letter-spacing:.04em;margin-bottom:8px}
+  section .sub{font-size:13px;color:#555;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{border:1px solid #ddd;padding:0 0 14px}
+  .card .ph{aspect-ratio:3/4;background:#e8e8e8;background-image:repeating-linear-gradient(-45deg,#e8e8e8 0 18px,#dcdcdc 18px 20px);display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;text-align:center;padding:10px}
+  .card p{padding:12px 12px 0;font-size:12px;color:#555;text-transform:none}
+  .marker{border:1px dashed #999;color:#666;padding:18px;font-size:13px;text-transform:none;margin-top:16px}
+  .cats{display:flex;gap:12px;flex-wrap:wrap}
+  .cats span{border:1px solid #000;padding:12px 22px;font-size:13px;font-weight:700}
+  /* Mega-menu MEN — §8A row 14 (verified live): white full-width panel ~530px,
+     MEN link blue + underlined, page dimmed/blurred behind */
+  .has-mega{position:static}
+  .has-mega>a{position:relative}
+  .has-mega:hover>a{color:#00f;text-decoration:underline}
+  .mega{display:none;position:absolute;top:100%;left:0;right:0;height:530px;background:#fff;
+    border-bottom:1px solid #000;padding:32px 24px;z-index:210}
+  .has-mega:hover .mega{display:flex;gap:32px}
+  .mega .mcols{display:flex;gap:40px;flex:1}
+  .mega .mcols h4{font-size:13px;font-weight:700;margin-bottom:12px;letter-spacing:.06em}
+  .mega .meditorial{width:320px;background:#e8e8e8;display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;text-transform:none;text-align:center;padding:10px}
+  .mega-dim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);z-index:150}
+  .mega-dim.on{display:block}
+  /* YOU MAY ALSO LIKE carousel — §8A row 13: Next slides exactly one card, <~1s */
+  .carousel{position:relative}
+  .carousel-viewport{overflow:hidden}
+  .carousel-track{display:flex;gap:16px;transition:transform .5s ease}
+  .carousel-track .card{flex:0 0 calc((100% - 48px)/4);min-width:0}
+  .carousel-next{position:absolute;top:40%;right:0;border:1px solid #000;background:#fff;color:#000;
+    width:40px;height:40px;font-size:18px;font-weight:700;cursor:pointer;z-index:5}
+  /* Product-card hover — §8A row 12 (verified live): name+price blue, blue heart,
+     thin blue progress bar, image swaps to alternate angle, reverts on mouse-out, NO tile zoom */
+  .card{position:relative}
+  .card .ph-alt{display:none}
+  .card:hover .ph{display:none}
+  .card:hover .ph-alt{display:flex}
+  .card .pname{padding:12px 12px 0;font-size:12px;font-weight:700;text-transform:none}
+  .card .pprice{padding:2px 12px 0;font-size:12px;color:#555;text-transform:none}
+  .card:hover .pname,.card:hover .pprice{color:#00f}
+  .card .wishlist-heart{display:none;position:absolute;top:10px;right:10px;color:#00f;font-size:20px;line-height:1}
+  .card:hover .wishlist-heart{display:block}
+  .card .progress{height:3px;background:#00f;margin:12px 12px 0;opacity:0}
+  .card:hover .progress{opacity:1}
+  /* Black Friday popup — §8A row 15 (verified live): delayed after scroll to the
+     product row, dims page, EMAIL ADDRESS field, X closes instantly (no transition) */
+  .popup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;
+    align-items:center;justify-content:center}
+  .popup-overlay.open{display:flex}
+  .popup{background:#fff;padding:32px 28px;max-width:480px;width:90%;text-align:center;position:relative}
+  .popup h3{font-size:24px;font-weight:700;margin-bottom:10px}
+  .popup p{font-size:13px;text-transform:none;line-height:1.6;margin-bottom:18px}
+  .popup label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;text-align:left}
+  .popup input{width:100%;border:1px solid #000;padding:12px;font-size:13px;text-transform:none}
+  .popup .popup-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:22px;cursor:pointer}
+  /* Footer */
+  footer{padding:48px 24px 32px}
+  .newsletter{border-bottom:1px solid #ddd;padding-bottom:32px;margin-bottom:32px}
+  .newsletter h3{font-size:20px;font-weight:700;margin-bottom:10px}
+  .newsletter p{font-size:13px;text-transform:none;max-width:640px;line-height:1.6}
+  .newsletter form{margin-top:16px;display:flex;gap:10px;max-width:520px}
+  .newsletter input{flex:1;border:1px solid #000;padding:12px;font-size:13px;text-transform:none}
+  .newsletter button{border:1px solid #000;background:#000;color:#fff;padding:12px 22px;font-weight:700;font-size:13px;cursor:pointer}
+  .fcols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .fcols h4{font-size:13px;font-weight:700;margin-bottom:12px;letter-spacing:.06em}
+  .fcols ul{list-style:none}
+  .fcols li{margin-bottom:8px;font-size:13px}
+  @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.fcols{grid-template-columns:1fr}.hero h1{font-size:56px}}
+</style>
+</head>
+<body>
+<!-- Header: nav labels verified in Fase 0 (browser, 22 Nov 2026, 21:20-21:31 WIB).
+     Wordmark shape/position and header icon labels were NOT recorded; text wordmark and
+     text icon labels are approximations. -->
+<header>
+  <a class="wordmark" href="index.html">Cedar & Linen West&trade;</a>
+  <nav>
+    <a href="#">BLACK FRIDAY</a>
+    <a href="new-in.html">NEW IN</a>
+    <a href="10x10.html">10X10</a>
+    <span class="has-mega"><a href="men.html">MEN</a>
+      <!-- Mega-menu MEN — §8A row 14 (verified live 23 Nov 2026): full-width white panel
+           ~530px, columns NEW ARRIVALS / CLOTHING / SHOES / BAGS / ACCESSORIES / COLLECTIONS
+           plus editorial image at right. Column link lists were NOT recorded — headings only. -->
+      <div class="mega">
+        <div class="mcols">
+          <div><h4>NEW ARRIVALS</h4></div>
+          <div><h4>CLOTHING</h4></div>
+          <div><h4>SHOES</h4></div>
+          <div><h4>BAGS</h4></div>
+          <div><h4>ACCESSORIES</h4></div>
+          <div><h4>COLLECTIONS</h4></div>
+        </div>
+        <div class="meditorial">[Editorial image — stand-in]</div>
+      </div>
+    </span>
+    <a href="women.html">WOMEN</a>
+    <a href="#">SNEAKERS</a>
+    <a href="#">ACCESSORIES</a>
+    <a href="#">KIDS</a>
+    <a href="#">BRAND</a>
+    <a href="#">L/AB</a>
+    <a href="#">FOR GIFTING</a>
+  </nav>
+  <div class="hdr-icons">
+    <a href="#">Search</a>
+    <a href="#">Account</a>
+    <a href="#">Wishlist</a>
+    <a href="#">Bag</a>
+  </div>
+  <div class="locale">Country Indonesia / Language English</div>
+</header>
+<div class="mega-dim" aria-hidden="true"></div>
+
+<!-- Hero: verbatim Fase 0 — "10X10" / "RAUL LOPEZ" / "SHOP NOW", NO subhead.
+     Hero photo content not recorded; stand-in gradient + diagonal stripes (copyrighted
+     campaign photo not copied). SHOP NOW target not recorded; links to the 10X10 event page. -->
+<section class="hero">
+  <h1>10X10</h1>
+  <p class="hero-name">RAUL LOPEZ</p>
+  <a class="cta" href="10x10.html">SHOP NOW</a>
+  <span class="img-note">[Hero campaign image — stand-in; original photo not recorded / copyrighted]</span>
+</section>
+
+<!-- NEW IN (WOMEN/MEN) — section heading verified Fase 0; product names/prices NOT recorded. -->
+<section>
+  <h2>NEW IN</h2>
+  <p class="sub">WOMEN / MEN</p>
+  <div class="grid">
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded — name and IDR price not captured in either source]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded — name and IDR price not captured in either source]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded — name and IDR price not captured in either source]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded — name and IDR price not captured in either source]</p></div>
+  </div>
+  <a class="link-more" href="new-in.html">VIEW ALL NEW IN — 390 ITEMS</a>
+</section>
+
+<!-- BEST SELLERS — heading verified Fase 0; contents NOT recorded. -->
+<section>
+  <h2>BEST SELLERS</h2>
+  <div class="grid">
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+  </div>
+</section>
+
+<!-- ICONS — heading verified Fase 0; section contents NOT recorded.
+     The ten icons + creatives are shown in full on the 10X10 event page (10x10.html),
+     where their source (live 10x10 collection page via search) was verified. -->
+<section>
+  <h2>ICONS</h2>
+  <div class="marker">[Section contents not recorded in either source. The ten 10x10 icons and their creatives are listed on the 10X10 event page.]</div>
+  <a class="link-more" href="10x10.html">10X10 — THE IMAGINARY PALACE</a>
+</section>
+
+<!-- KIDS — heading verified Fase 0; contents NOT recorded. -->
+<section>
+  <h2>KIDS</h2>
+  <div class="grid">
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+  </div>
+</section>
+
+<!-- BLACK FRIDAY — heading verified Fase 0; promo copy NOT recorded. Do not invent discounts. -->
+<section>
+  <h2>BLACK FRIDAY</h2>
+  <div class="marker">[Black Friday section contents / promo copy not recorded in either source.]</div>
+</section>
+
+<!-- 10X10 — heading verified Fase 0; section contents NOT recorded in detail.
+     Full campaign copy + ten icons are on the event page. -->
+<section>
+  <h2>10X10</h2>
+  <div class="marker">[10X10 section contents not recorded in detail. See the event page for the verified 10x10 campaign copy and the ten icons.]</div>
+  <a class="link-more" href="10x10.html">THE IMAGINARY PALACE — CLICK ON A ROOM TO ENTER</a>
+</section>
+
+<!-- SNEAKERS — heading verified Fase 0; contents NOT recorded. -->
+<section>
+  <h2>SNEAKERS</h2>
+  <div class="grid">
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+  </div>
+</section>
+
+<!-- ACCESSORIES — heading verified Fase 0; contents NOT recorded. -->
+<section>
+  <h2>ACCESSORIES</h2>
+  <div class="grid">
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+    <div class="card"><div class="ph">[Product image — stand-in]</div><p>[Product details not recorded]</p></div>
+  </div>
+</section>
+
+<!-- CATEGORIES — heading verified Fase 0; category list NOT recorded. -->
+<section>
+  <h2>CATEGORIES</h2>
+  <div class="marker">[Category list not recorded in either source.]</div>
+</section>
+
+<!-- YOU MAY ALSO LIKE — §8A rows 12–13 (verified live 23 Nov 2026): 4-card row,
+     Next slides exactly one card; hover swaps image, name+price blue, blue heart,
+     thin blue progress bar, no tile zoom. Product names/order verbatim from live
+     observation; only the red Space Memo price ($520) was recorded — other prices
+     were NOT recorded and are not invented. Photos are stand-ins (copyright). -->
+<section id="you-may-also-like">
+  <h2>YOU MAY ALSO LIKE</h2>
+  <div class="carousel">
+    <div class="carousel-viewport">
+      <div class="carousel-track">
+        <div class="card"><div class="ph">[Product image — stand-in: Frequency Chrono]</div><div class="ph ph-alt">[Alternate angle — stand-in: Frequency Chrono]</div><span class="wishlist-heart">&#9829;</span><p class="pname">Frequency Chrono</p><p class="pprice">[Price not recorded]</p><div class="progress"></div></div>
+        <div class="card"><div class="ph">[Product image — stand-in: Space Memo Sneakers, red]</div><div class="ph ph-alt">[On-foot shot — stand-in: Space Memo Sneakers, red]</div><span class="wishlist-heart">&#9829;</span><p class="pname">Space Memo Sneakers</p><p class="pprice">$520</p><div class="progress"></div></div>
+        <div class="card"><div class="ph">[Product image — stand-in: Proto Layer]</div><div class="ph ph-alt">[Close-up crop — stand-in: Proto Layer]</div><span class="wishlist-heart">&#9829;</span><p class="pname">Proto Layer</p><p class="pprice">[Price not recorded]</p><div class="progress"></div></div>
+        <div class="card"><div class="ph">[Product image — stand-in: Space Memo Sneakers, beige]</div><div class="ph ph-alt">[Alternate angle — stand-in: Space Memo Sneakers, beige]</div><span class="wishlist-heart">&#9829;</span><p class="pname">Space Memo Sneakers</p><p class="pprice">[Price not recorded]</p><div class="progress"></div></div>
+        <div class="card"><div class="ph">[Product image — stand-in: Proto 01]</div><div class="ph ph-alt">[Alternate angle — stand-in: Proto 01]</div><span class="wishlist-heart">&#9829;</span><p class="pname">Proto 01</p><p class="pprice">[Price not recorded]</p><div class="progress"></div></div>
+      </div>
+    </div>
+    <button class="carousel-next" type="button" aria-label="Next">&gt;</button>
+  </div>
+</section>
+
+<!-- Footer: columns + newsletter heading/copy verified Fase 0.
+     Newsletter copy is TRUNCATED exactly as recorded — do not complete it.
+     Email field / signup button details were NOT recorded in detail. -->
+<footer>
+  <div class="newsletter">
+    <h3>JOIN THE Cedar & Linen West&trade; COMMUNITY</h3>
+    <p>Join our mailing list and enjoy 10% off your first order. Stay up to date with Cedar & Linen West's new arriv...</p>
+    <form onsubmit="return false;">
+      <input type="email" placeholder="[Email field — details not recorded]" aria-label="Email address">
+      <button type="submit">SIGN UP</button>
+    </form>
+  </div>
+  <div class="fcols">
+    <div>
+      <h4>HELP</h4>
+      <ul>
+        <li><a href="#">Shipping &amp; Delivery</a></li>
+        <li><a href="#">Returns &amp; Refunds</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Order Tracking</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>SERVICES</h4>
+      <ul>
+        <li><a href="#">Customer Care</a></li>
+        <li><a href="#">Store Locator</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>LEGAL AREA</h4>
+      <ul>
+        <li><a href="#">Terms and Conditions</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+        <li><a href="#">Sitemap</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<!-- Black Friday popup — §8A row 15 (verified live 23 Nov 2026): appears delayed after
+     scrolling to the product row, dims the page; X closes instantly. Copy verbatim. -->
+<div class="popup-overlay" id="bf-popup" role="dialog" aria-label="Black Friday">
+  <div class="popup">
+    <button class="popup-close" type="button" aria-label="Close">X</button>
+    <h3>BLACK FRIDAY IS HERE</h3>
+    <p>Up to 50% off selected styles</p>
+    <form onsubmit="return false;">
+      <label for="bf-email">EMAIL ADDRESS</label>
+      <input id="bf-email" type="email" placeholder="EMAIL ADDRESS">
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* Carousel "YOU MAY ALSO LIKE" — §8A row 13: Next slides exactly one card (<~1s). */
+  var track = document.querySelector('.carousel-track');
+  var nextBtn = document.querySelector('.carousel-next');
+  var index = 0;
+  function step() {
+    var card = track.querySelector('.card');
+    return card ? card.offsetWidth + 16 : 0; /* card width + 16px gap */
+  }
+  function maxIndex() {
+    return Math.max(0, track.children.length - 4); /* 4 cards visible */
+  }
+  nextBtn.addEventListener('click', function () {
+    index = Math.min(index + 1, maxIndex());
+    track.style.transform = 'translateX(' + (-index * step()) + 'px)';
+  });
+  window.addEventListener('resize', function () {
+    track.style.transform = 'translateX(' + (-index * step()) + 'px)';
+  });
+
+  /* Mega-menu dim/blur behind the panel — §8A row 14 (panel itself is CSS :hover). */
+  var mega = document.querySelector('.has-mega');
+  var dim = document.querySelector('.mega-dim');
+  mega.addEventListener('mouseenter', function () { dim.classList.add('on'); });
+  mega.addEventListener('mouseleave', function () { dim.classList.remove('on'); });
+
+  /* Black Friday popup — §8A row 15: delayed after scrolling to the product row.
+     Exact delay was NOT measured live; 2s is an implementation placeholder. */
+  var popup = document.getElementById('bf-popup');
+  var shown = false, timer = null;
+  var row = document.getElementById('you-may-also-like');
+  var observer = new IntersectionObserver(function (entries) {
+    if (entries[0].isIntersecting && !shown) {
+      shown = true;
+      timer = setTimeout(function () { popup.classList.add('open'); }, 2000);
+      observer.disconnect();
+    }
+  }, { threshold: 0.3 });
+  observer.observe(row);
+  /* X closes instantly — no transition on the overlay. */
+  popup.querySelector('.popup-close').addEventListener('click', function () {
+    clearTimeout(timer);
+    popup.classList.remove('open');
+  });
+})();
+</script>
+</body>
+</html>

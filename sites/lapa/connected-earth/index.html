@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PulseGrid West</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: gainsboro; color: darkslategray; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; padding: 28px 40px; }
+  .brand { font-size: 20px; font-weight: bold; color: black; }
+  .brand small { display: block; font-size: 13px; font-weight: normal; color: dimgrey; margin-top: 4px; }
+  nav button { background: none; border: 1px solid dimgrey; border-radius: 20px; padding: 8px 18px; margin-left: 8px; font-size: 14px; background: white; }
+  .hero { text-align: center; padding: 30px 20px 10px; position: relative; min-height: 560px; }
+  .globe-wrap { position: relative; width: 420px; height: 420px; margin: 0 auto; }
+  .globe { width: 300px; height: 300px; border-radius: 50%; margin: 60px auto 0; background: radial-gradient(circle at 35% 35%, white, lightgrey 55%, darkgrey); background-image: radial-gradient(dimgrey 1.5px, transparent 1.5px); background-size: 18px 18px; border: 1px solid dimgrey; }
+  .orbit { position: absolute; left: 0; top: 0; width: 420px; height: 420px; animation: spin 60s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .tile { position: absolute; background: white; border: 1px solid dimgrey; border-radius: 4px; padding: 4px 8px; font-size: 11px; letter-spacing: 1px; }
+  .tile button { background: orangered; color: white; border: none; border-radius: 10px; padding: 2px 8px; font-size: 10px; margin-left: 6px; }
+  h1 { font-size: 84px; font-weight: bold; background: linear-gradient(darkslategray, lightgrey); -webkit-background-clip: text; background-clip: text; color: transparent; margin-top: 10px; }
+  .hero-sub { letter-spacing: 3px; font-size: 15px; color: dimgrey; margin-top: 8px; }
+  section { padding: 60px 40px; max-width: 1100px; margin: 0 auto; }
+  .label { font-size: 12px; letter-spacing: 3px; color: dimgrey; text-transform: uppercase; margin-bottom: 14px; }
+  section p.body { font-size: 17px; line-height: 1.7; max-width: 640px; }
+  #morning-line { font-size: 26px; line-height: 1.5; max-width: 640px; }
+  #morning-line u { text-decoration: underline; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .filters button { background: white; border: 1px solid dimgrey; border-radius: 20px; padding: 7px 16px; font-size: 13px; }
+  .filters button.active { background: black; color: white; border-color: black; }
+  .rec { display: flex; justify-content: space-between; gap: 12px; background: white; border: 1px solid lightgrey; padding: 14px 18px; margin-bottom: 8px; font-size: 14px; }
+  .rec .num { font-weight: bold; margin-right: 10px; }
+  .rec .actions button { border: 1px solid dimgrey; background: white; border-radius: 14px; padding: 4px 12px; font-size: 12px; margin-left: 6px; }
+  .note { font-size: 13px; color: dimgrey; margin-top: 14px; line-height: 1.6; }
+  .typos { font-size: 13px; color: dimgrey; margin-top: 10px; line-height: 1.8; }
+  footer { text-align: center; padding: 70px 30px 140px; }
+  footer .giant { font-size: 72px; font-weight: bold; color: black; margin: 20px 0; }
+  footer .target { color: orangered; font-size: 40px; }
+  footer .counts { font-size: 15px; margin: 10px 0; line-height: 1.8; }
+  footer .copy { font-size: 14px; letter-spacing: 1px; margin-top: 16px; }
+  .player { position: fixed; left: 0; right: 0; bottom: 0; background: white; border-top: 1px solid dimgrey; display: flex; align-items: center; gap: 18px; padding: 12px 24px; font-size: 13px; z-index: 20; }
+  .player .pill { background: orangered; color: white; border-radius: 14px; padding: 4px 12px; font-size: 11px; letter-spacing: 1px; }
+  .player .wave { flex: 1; height: 22px; background: repeating-linear-gradient(90deg, dimgrey 0 2px, transparent 2px 6px); }
+  .player button { border: 1px solid dimgrey; background: white; border-radius: 16px; padding: 6px 16px; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 92vw; background: white; border-left: 1px solid dimgrey; padding: 30px; overflow-y: auto; z-index: 30; display: none; }
+  .panel.open { display: block; }
+  .panel h2 { font-size: 30px; margin: 14px 0 20px; }
+  .panel h3 { font-size: 13px; letter-spacing: 2px; margin: 22px 0 8px; }
+  .panel p { font-size: 15px; line-height: 1.7; margin-bottom: 12px; }
+  .panel .close { background: white; border: 1px solid dimgrey; border-radius: 50%; width: 34px; height: 34px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">PulseGrid West
+    <small>Language separates us.<br>Sound connects us.</small>
+  </div>
+  <nav>
+    <button id="about-btn">About</button>
+    <button data-dead>Record</button>
+    <button data-dead>Chain</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="globe-wrap">
+    <div class="globe" role="img" aria-label="Dotted globe"></div>
+    <div class="orbit" id="orbit"></div>
+  </div>
+  <h1>Earth, Recorded</h1>
+  <div class="hero-sub">PulseGrid West<br>A FIELD RECORDING ARCHIVE</div>
+</div>
+
+<section>
+  <div class="label">Explore</div>
+  <p class="body">Sounds shared by people around the world, or add one of your own. Every recording offers a small glimpse into a place, a moment, or a life being lived.</p>
+</section>
+
+<section>
+  <div class="label">This Morning</div>
+  <p id="morning-line">The archive breathed. <u>Stillness</u> sounds dissolved borders between places.</p>
+  <p class="note">Baris ini berganti antar load (teramati): load 1 — "The archive breathed. Stillness sounds dissolved borders between places." (dengan "Stillness" digarisbawahi); load 2 — "The longest recording runs 1:03. Every second was worth capturing."</p>
+</section>
+
+<section>
+  <div class="label">Discover</div>
+  <div class="filters">
+    <button class="active" data-dead>ALL</button>
+    <button data-dead>NATURE</button>
+    <button data-dead>AMBIENCE</button>
+    <button data-dead>INDUSTRY</button>
+    <button data-dead>CHAINS</button>
+    <button data-dead>Search</button>
+    <button data-dead>List view</button>
+    <button data-dead>Grid view</button>
+  </div>
+  <div id="rec-list"></div>
+  <p class="typos">Judul rekaman lain yang tertangkap verbatim (tanpa nomor/tempat/durasi lengkap di laporan): "POST LUNCH BURPS", "SHAWBERRY ICECREAM" [sic], "UTRECHT CENTEAL FOOTSTEPS, HALL" [sic], "TROOPING THE COLOUR PREPERATION" [sic], "WALKING THOUGH A GROCERY STORE" [sic], "CZECH REPUBLIK" [sic], "BOGOTA,COLUMBIA" [sic], "KRAKOV,POLAND" [sic], "GUANZHOU,CHINA" [sic], "MŨNICH,GERMANY" [sic], "LILE,FRANCE" [sic].</p>
+</section>
+
+<footer>
+  <p>A living archive of the world's sounds.</p>
+  <p style="margin-top:10px;">LIVE</p>
+  <p class="counts">Load 1: 232 RECORDINGS / 50 COUNTRIES<br>Load 2 (setelah reload): 30 RECORDINGS / 20 COUNTRIES<br>(Kontradiksi di situs asli — kedua versi dicatat, tidak direkonsiliasi; daftar "DISCOVER" sendiri bernomor 001–232.)</p>
+  <div class="giant">PulseGrid West <span class="target">◎</span></div>
+  <p class="copy">©2026CONNECTED EARTH. ALL RIGHTS RESERVED.</p>
+  <p class="copy">MADE WITH LOVE BY 1042 STUDIO</p>
+</footer>
+
+<div class="player">
+  <span class="pill">BROADCAST / AMBIENT</span>
+  <strong>EARTH RADIO</strong>
+  <span id="now-playing">FERRY TERMINAL — AKER BRYGGE, NORWAY · MOVEMENT · 3:09 · 37</span>
+  <div class="wave"></div>
+  <button data-dead>Play</button>
+  <button data-dead>Skip</button>
+</div>
+
+<aside class="panel" id="origins-panel">
+  <button class="close" id="panel-close">X</button>
+  <h2>Why This Exists</h2>
+  <h3>ON SOUND</h3>
+  <p>A simple belief sits at the heart of PulseGrid West. Language separates us. Sound connects us.</p>
+  <p>Before we know someone's age, beliefs, profession, nationality or background, we can hear the rain outside their window, the birds near their home, the train they ride each morning, or the laughter drifting through a distant street.</p>
+  <p>PulseGrid West started with a simple thought: what if people could contribute small moments from their lives and discover how they relate to moments recorded by strangers elsewhere in the world?</p>
+  <p>Not through profiles, followers, vanity metrics, or algorithms. Just through sound.</p>
+  <h3>A LIVING ARCHIVE</h3>
+  <p>Every recording added to PulseGrid West becomes part of a growing archive of places, environments and everyday life.</p>
+  <p>Some recordings may disappear quietly into the background. Others may unexpectedly connect with somebody thousands of miles away.</p>
+  <p>Together they create a constantly evolving record of what Earth sounds like right now.</p>
+  <p>PulseGrid West is shaped entirely by humans. Made by Lee Black, founder 1042 Studio. 2026 All rights reserved.</p>
+  <p class="note">Teks panel yang terbaca verbatim di laporan: "You sound is the source."</p>
+  <h3>EARTH RADIO</h3>
+  <h3>A DIFFERENT KIND OF NETWORK</h3>
+  <h3>ONE RECORDING AT A TIME</h3>
+</aside>
+
+<script>
+  var tiles = ["MOROCCO","ICELAND","AUSTRALIA","GERMANY","MEXICO","SWEDEN","SOUTH AFRICA","SOUTH KOREA","JAPAN","THAILAND","CHINA","NETHERLANDS","KENYA","NORWAY"];
+  var orbit = document.getElementById("orbit");
+  tiles.forEach(function (name, i) {
+    var a = (i / tiles.length) * Math.PI * 2;
+    var x = 210 + Math.cos(a) * 190;
+    var y = 210 + Math.sin(a) * 190;
+    var d = document.createElement("div");
+    d.className = "tile";
+    d.style.left = Math.max(0, Math.min(330, x - 45)) + "px";
+    d.style.top = Math.max(0, Math.min(390, y - 12)) + "px";
+    d.textContent = name;
+    var b = document.createElement("button");
+    b.textContent = "Play";
+    b.setAttribute("data-dead", "");
+    d.appendChild(b);
+    orbit.appendChild(d);
+  });
+  var recs = [
+    ["232", "WEB SURFING — BERLIN,GERMANY·NATURE·0:18"],
+    ["231", "SETTING ON THE COUCH LISTENING TO LANA DEL REY 2AM — 6TH OF OCTOBER,EGYPT·AMBIENCE·0:19"],
+    ["230", "WORKDAY — BENGALURU,INDIA·AMBIENCE·1:00"],
+    ["014", "FERRY TERMINAL — AKER BRYGGE,NORWAY·AMBIENCE·0:47"],
+    ["009", "READING ROOM — KUNGLIGA BIBLIOTEKET,SWEDEN·AMBIENCE·1:03"],
+    ["001", "SOUK VOICES — DJEMAA EL-FNA,MOROCCO·AMBIENCE·0:50"]
+  ];
+  var list = document.getElementById("rec-list");
+  recs.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "rec";
+    var t = document.createElement("span");
+    var n = document.createElement("span");
+    n.className = "num";
+    n.textContent = r[0];
+    t.appendChild(n);
+    t.appendChild(document.createTextNode(r[1]));
+    var act = document.createElement("span");
+    act.className = "actions";
+    var p = document.createElement("button");
+    p.textContent = "Play";
+    p.setAttribute("data-dead", "");
+    var c = document.createElement("button");
+    c.textContent = "Add to chain";
+    c.setAttribute("data-dead", "");
+    act.appendChild(p);
+    act.appendChild(c);
+    row.appendChild(t);
+    row.appendChild(act);
+    list.appendChild(row);
+  });
+  // Baris "THIS MORNING" berganti antar load (teramati): pilih salah satu versi tiap load.
+  var morningLines = [
+    'The archive breathed. <u>Stillness</u> sounds dissolved borders between places.',
+    'The longest recording runs 1:03. Every second was worth capturing.'
+  ];
+  document.getElementById("morning-line").innerHTML = morningLines[Math.floor(Math.random() * morningLines.length)];
+  // Track yang diputar berganti saat reload (teramati): FERRY TERMINAL vs STEEL PRESS.
+  var nowPlaying = [
+    "FERRY TERMINAL — AKER BRYGGE, NORWAY · MOVEMENT · 3:09 · 37",
+    "STEEL PRESS — FINKENWERDER, GERMANY · FACTORY · 0:34"
+  ];
+  document.getElementById("now-playing").textContent = nowPlaying[Math.floor(Math.random() * nowPlaying.length)];
+  // Panel About "ORIGINS" — dibuka lewat tombol "About", ditutup dengan "Close" (X).
+  document.getElementById("about-btn").addEventListener("click", function () {
+    document.getElementById("origins-panel").classList.add("open");
+  });
+  document.getElementById("panel-close").addEventListener("click", function () {
+    document.getElementById("origins-panel").classList.remove("open");
+  });
+  // Link/tombol yang tujuannya BELUM TERAMATI tidak mengarah ke mana-mana.
+  document.querySelectorAll("[data-dead]").forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

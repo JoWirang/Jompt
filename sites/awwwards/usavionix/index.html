@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Craft Studio</title>
+<style>
+:root{--k:#050505;--ch:#16181A;--w:#fff;--g:#9A9EA3;--am:#F2A33A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--k);color:var(--w);font:300 15px/1.6 "Helvetica Neue",Arial,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:.95}
+.lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--g);font-weight:500}
+#pre{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .8s}
+#pre.out{opacity:0;pointer-events:none}
+#pre svg{width:160px;opacity:.35}
+#pre .bar{width:200px;height:1px;background:#333}#pre .bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;padding:22px 32px;gap:24px}
+header .brand{font-weight:700;letter-spacing:.04em;margin-right:auto}
+.burger{width:40px;height:40px;border:1px solid #555;border-radius:50%;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.burger i{width:16px;height:1.5px;background:#fff;display:block}
+.side{position:fixed;left:32px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:14px}
+.side a{font-size:10px;letter-spacing:.16em;color:var(--g)}.side a:hover{color:#fff}
+.menu{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--ch);z-index:60;transform:translateX(100%);transition:transform .5s cubic-bezier(.7,0,.2,1);padding:28px 36px;display:flex;flex-direction:column;gap:14px}
+.menu.on{transform:none}
+.menu .x{align-self:flex-end;background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+.menu nav a{display:block;font-size:34px;font-weight:700;line-height:1.3}
+.menu p{color:var(--g);font-size:13px}
+.legal{display:flex;gap:16px;font-size:12px;color:var(--g);margin-top:auto}
+.hero{height:100vh;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 32px 80px 140px}
+.land{position:absolute;inset:0;transition:opacity 1s}
+.forest{background:radial-gradient(ellipse at 30% 70%,#2e322f 0 20%,transparent 40%),radial-gradient(ellipse at 70% 40%,#3a3d3a,transparent 45%),repeating-radial-gradient(circle at 40% 60%,#1d201e 0 6px,#2a2d2b 6px 11px),#111}
+.mount{background:linear-gradient(170deg,transparent 40%,#2f3236 40.5% 55%,transparent 55.5%),linear-gradient(200deg,transparent 45%,#505459 45.5% 60%,#1a1c1f 60.5%),linear-gradient(#6b6f74,#2a2c2f)}
+.city{background:radial-gradient(circle at 20% 70%,rgba(242,163,58,.5) 0 1px,transparent 2px) 0 0/22px 18px,radial-gradient(circle at 60% 30%,rgba(255,255,255,.4) 0 1px,transparent 2px) 0 0/31px 27px,linear-gradient(#06080b,#13161b)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%,rgba(0,0,0,.85))}
+.drone{position:absolute;left:50%;top:42%;width:min(560px,70vw);transform:translate(-50%,-50%);opacity:0;transition:opacity 2.4s ease}
+.drone.in{opacity:1}
+.hero .txt{position:relative;max-width:760px}
+.hero h1{font-size:clamp(44px,6.4vw,104px)}
+.hero p{max-width:520px;margin:22px 0;color:#ddd}
+.btn{display:inline-block;border:1px solid #fff;border-radius:99px;padding:10px 22px;font-size:11px;letter-spacing:.16em;font-weight:600;margin-right:10px}
+.btn.f{background:#fff;color:#000}
+.sec{padding:140px 32px 140px 140px;background:var(--k)}
+.sec.c{background:var(--ch)}
+.sec h2{font-size:clamp(36px,5vw,80px);max-width:1000px}
+.sec .lead{max-width:640px;font-size:18px;color:#ccc;margin-top:28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#2a2d30;margin-top:60px;border:1px solid #2a2d30}
+.cards article{background:var(--k);padding:32px;min-height:240px}
+.cards b{display:block;font-size:12px;letter-spacing:.14em;margin-bottom:60px}
+.cards p{color:var(--g);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:70px}
+.stats strong{display:block;font-size:clamp(44px,5vw,84px);font-weight:200;letter-spacing:-.03em}
+.pin{height:400vh;position:relative}
+.pin .st{position:sticky;top:0;height:100vh;overflow:hidden}
+.pin .drone{opacity:1;transition:none}
+.cap{position:absolute;left:140px;bottom:90px;font-size:clamp(28px,3.4vw,54px);font-weight:800;text-transform:uppercase;transition:opacity .4s}
+.threat{position:absolute;font-size:11px;letter-spacing:.16em;color:var(--am);border:1px solid var(--am);padding:6px 10px;white-space:nowrap;opacity:0;transition:opacity .4s,transform .8s}
+.threat::before{content:"";position:absolute;right:100%;top:50%;width:80px;height:1px;background:var(--am)}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:60px}
+.feat h3{font-size:14px;letter-spacing:.12em;margin-bottom:12px}
+.feat p{color:var(--g);font-size:14px}
+.map{margin-top:60px;height:340px;border:1px solid #2a2d30;position:relative;background:radial-gradient(circle,#2a2d30 1px,transparent 1.4px) 0 0/14px 14px}
+.dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--am);box-shadow:0 0 0 0 rgba(242,163,58,.6);animation:pulse 2s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 18px rgba(242,163,58,0)}}
+.sys{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2a2d30;margin-top:40px}
+.sys div{background:var(--ch);padding:22px;font-size:11px;letter-spacing:.14em}
+.boot{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:13px;margin-top:40px;color:#ccc}
+.boot li{list-style:none;opacity:0;transition:opacity .4s}.boot li.in{opacity:1}
+.boot li::before{content:"> ";color:var(--am)}
+.mis{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;font-size:13px;letter-spacing:.08em}
+.mis .hl{color:var(--am)}
+footer{padding:120px 32px 40px 140px;background:#000;border-top:1px solid #222}
+footer h2{font-size:clamp(36px,5vw,80px)}
+footer .cols{display:flex;gap:80px;margin:50px 0;flex-wrap:wrap}
+footer .cols a{display:block;line-height:2}
+#about{display:none}
+body.ab #home{display:none}body.ab #about{display:block}body.ab .side{display:none}
+@media (max-width:800px){.side{display:none}.hero,.sec,footer{padding-left:24px;padding-right:24px}.cap{left:24px}.cards,.stats,.feat,.sys,.mis{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="dr" viewBox="0 0 400 200"><path d="M200 20 L380 150 L300 140 L250 170 L200 150 L150 170 L100 140 L20 150 Z" fill="#0b0b0b" stroke="#3a3d40" stroke-width="2"/><path d="M200 40 L215 130 L200 145 L185 130 Z" fill="#1d1f22"/><path d="M175 150h50l-6 14h-38z" fill="#222"/></symbol></defs></svg>
+<div id="pre"><svg viewBox="0 0 400 200"><use href="#dr"/></svg><div class="bar"><i id="pb"></i></div><span class="lbl">SLOW CONNECTION</span></div>
+<header><a class="brand" href="#" data-home>Harbor Craft Studio</a><a href="#" class="lbl" style="color:#fff">Contact</a><button class="burger" id="bg" aria-label="Menu"><i></i><i></i></button></header>
+<aside class="menu" id="menu"><button class="x" id="mx" aria-label="Close">×</button><strong>Harbor Craft Studio</strong>
+<nav><a href="#">Kestrel</a><a href="#">Bastion AI</a><a href="#">VELA</a><a href="#">Meridian</a><a href="#" data-about>About Us</a></nav>
+<p>A new chapter for the team — we're hiring.</p><p>A new chapter for partners — we're hiring.</p>
+<div class="legal"><span>© Harbor Craft Studio Inc.2026</span><a href="#">Notes</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a></div></aside>
+<nav class="side"><a href="#specs">SPECS</a><a href="#mission">MISSION</a><a href="#bastion">BASTION AI</a><a href="#analysis">SYS ANALYSIS</a><a href="#scenario">MISSION 04</a></nav>
+
+<div id="home">
+<section class="hero"><div class="land forest"></div><div class="shade"></div><svg class="drone" id="hd" viewBox="0 0 400 200"><use href="#dr"/></svg>
+<div class="txt"><h1>Securing the skies with autonomous intelligence</h1><p>Meet the KESTREL ONE. The jet-powered autonomous system built for defense, designed to detect, classify, and respond to airborne threats.</p><a class="btn f" href="#specs">SPECS</a><a class="btn" href="#mission">SCROLL TO EXPLORE</a><p class="lbl" style="margin-top:28px">SCROLL TO EXPLORE</p></div></section>
+
+<section class="sec" id="mission"><h2>The next chapter of national security</h2><p class="lead">The skies are changing. Cheap, fast, and hard-to-detect airborne threats are redefining how nations must think about airspace security. Our answer is a new class of autonomous, jet-powered drone systems. Built for speed, built to scale, built to defend.</p>
+<p class="lbl" style="margin-top:100px">One platform, many missions.</p>
+<div class="cards">
+<article><b>(01) AUTONOMOUS INTERCEPTION</b><p>KESTREL ONE engages fast-moving threats directly, intercepting them before they reach critical assets or population centers.</p></article>
+<article><b>(02) PERSISTENT SURVEILLANCE</b><p>KESTREL ONE maintains continuous, wide-area coverage, watching over vast territories and critical infrastructure with unblinking endurance.</p></article>
+<article><b>(03) AREA DENIAL</b><p>By creating a denied airspace, KESTREL ONE deters intrusions, forcing hostile aircraft to avoid protected zones.</p></article>
+<article><b>(04) CRITICAL ASSET PROTECTION</b><p>KESTREL ONE provides a permanent defensive shield for ports, energy facilities, data centers, and other strategic infrastructure.</p></article>
+<article><b>(05) SWARM CAPABILITY</b><p>Multiple KESTREL ONE aircraft operate together in synchronized formations, covering more ground and responding to coordinated threats as one.</p></article>
+<article><b>(06) MISSION ADAPTABILITY</b><p>KESTREL ONE rapidly adapts to evolving threats, reconfiguring in flight and applying lessons from every deployment.</p></article>
+</div></section>
+
+<section class="sec c"><p class="lbl">THE PROBLEM</p><h2 style="margin-top:20px">The problem with traditional air defense</h2><p class="lead">The gap is growing between what airborne threats can do and what our defenses can handle. Current systems are slow to acquire targets, limited in coverage, and expensive to scale. Our adversaries are innovating faster than we are responding.</p></section>
+
+<section class="sec" id="specs"><p class="lbl">SPECS</p><h2 style="margin-top:20px">KESTREL ONE — The next generation</h2>
+<div class="stats"><div><strong>250+ MPH</strong><span class="lbl">Top Speed</span></div><div><strong>200+ MI</strong><span class="lbl">Range</span></div><div><strong>21+ HR</strong><span class="lbl">Endurance</span></div><div><strong>2,500 FT</strong><span class="lbl">Service Ceiling</span></div></div></section>
+
+<section class="pin" id="pin"><div class="st">
+<div class="land forest" id="l1"></div><div class="land mount" id="l2" style="opacity:0"></div><div class="land city" id="l3" style="opacity:0"></div><div class="shade"></div>
+<svg class="drone" id="pd" viewBox="0 0 400 200"><use href="#dr"/></svg>
+<div class="threat" style="left:58%;top:30%">THREAT DETECTED</div><div class="threat" style="left:62%;top:46%">TARGET ACQUIRED</div><div class="threat" style="left:56%;top:62%">THREAT PROFILE</div><div class="threat" style="left:64%;top:74%">THREAT LEVEL // HIGH</div>
+<div class="cap" id="cap">Swarm and system coordination</div></div></section>
+
+<section class="sec c" id="bastion"><p class="lbl">BASTION AI</p><h2 style="margin-top:20px">The central nervous system of the KESTREL ONE platform.</h2><p class="lead">Bastion AI is the embedded intelligence at the heart of every KESTREL ONE aircraft — built for the way autonomous systems are now developed.</p>
+<div class="feat"><div><h3>ONBOARD COMPUTE</h3><p>Bastion runs directly on KESTREL ONE, enabling real-time decision-making at the edge, without dependence on a distant command center.</p></div><div><h3>SENSOR FUSION</h3><p>Thermal imaging, radar, and vision data merge into a single, coherent picture of the airspace.</p></div><div><h3>ADAPTIVE THINKING</h3><p>Bastion analyzes each threat and adapts its response — choosing when to engage, when to follow, and when to reposition.</p></div><div><h3>MISSION MEMORY</h3><p>Every flight teaches the system. Bastion learns from each deployment, refining its strategies for the next mission.</p></div></div>
+<div class="map"><i class="dot" style="left:20%;top:30%"></i><i class="dot" style="left:46%;top:58%;animation-delay:.5s"></i><i class="dot" style="left:72%;top:36%;animation-delay:1s"></i><i class="dot" style="left:60%;top:76%;animation-delay:1.4s"></i></div>
+<div class="sys"><div>SYSTEM 01 // CLASSIFICATION</div><div>SYSTEM 02 // DECISION</div><div>SYSTEM 03 // EXECUTION</div><div>SYSTEM 04 // LEARNING</div></div></section>
+
+<section class="sec" id="analysis"><p class="lbl">SYSTEM ANALYSIS</p><h2 style="margin-top:20px">Systems check</h2>
+<ul class="boot" id="boot"><li>BOOTING KESTREL ONE…</li><li>BASTION AI ONLINE</li><li>SWARM LINK ESTABLISHED</li><li>THREAT DATABASE SYNCED</li><li>MISSION SYSTEMS READY</li></ul></section>
+
+<section class="sec c" id="scenario"><p class="lbl">MISSION SCENARIO // INBOUND HOSTILE UAS</p><h2 style="margin-top:20px">Mission 04 — Coordinated response</h2>
+<div class="mis"><span>MISSION 01 — AUTONOMOUS INTERCEPTION</span><span>MISSION 02 — PERSISTENT SURVEILLANCE</span><span>MISSION 03 — AREA DENIAL</span><span class="hl">MISSION 04 — CRITICAL ASSET PROTECTION</span><span>MISSION 05 — SWARM CAPABILITY</span><span>MISSION 06 — MISSION ADAPTABILITY</span><span class="lbl">SEQUENCE LOG</span><span class="lbl">SYSTEM STATUS // ENGAGING</span></div></section>
+
+<footer><p class="lbl">Harbor Craft Studio</p><h2 style="margin-top:16px">The next chapter of national security</h2><p class="lead" style="margin-top:18px">Join the mission.</p><a class="btn f" href="#" style="margin-top:24px">CONTACT US</a>
+<div class="cols"><div><a href="#">Kestrel</a><a href="#">Bastion AI</a><a href="#">VELA</a><a href="#">Meridian</a><a href="#" data-about>About Us</a></div><div><p>A new chapter for the team — we're hiring.</p><p>A new chapter for partners — we're hiring.</p></div></div>
+<div class="legal"><span>© Harbor Craft Studio Inc.2026</span><a href="#">Notes</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a></div></footer>
+</div>
+
+<div id="about">
+<section class="hero" style="height:80vh"><div class="land city"></div><div class="shade"></div><svg class="drone in" viewBox="0 0 400 200"><use href="#dr"/></svg><div class="txt"><p class="lbl">About</p><h1 style="font-size:clamp(32px,4vw,64px);margin-top:16px">Advancing autonomy to protect nations, strengthen resilience, and shape the future of defense and critical infrastructure.</h1></div></section>
+<section class="sec"><p class="lead">The future of defense, emergency response, and infrastructure security will depend on autonomous systems capable of seeing, deciding, and acting faster than emerging threats.</p><p class="lead">Harbor Craft Studio is building that future with dual-use autonomous platforms engineered for both military and critical civilian missions.</p>
+<div class="cards"><article><b>The Economics</b><p>Covering large areas and long distances with aircraft, crews, and patrols scales with every square mile. Intelligent autonomous coverage doesn't. The cost gap widens every year.</p></article><article><b>The Inflection</b><p>Onboard compute can now run serious models in the air. Intelligence no longer has to live in a command center on the other end of a link.</p></article><article><b>The Flywheel</b><p>Every flight feeds Meridian, our intelligence foundation. The system gets smarter with every deployment, and that advantage compounds.</p></article></div>
+<a class="btn f" href="#" style="margin-top:50px">Contact Us</a></section>
+<footer><div class="legal"><span>© Harbor Craft Studio Inc. 2026</span><a href="#">Notes</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a></div></footer>
+</div>
+<script>
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,pre=document.getElementById('pre'),pb=document.getElementById('pb'),n=0;
+function done(){pre.classList.add('out');document.getElementById('hd').classList.add('in')}
+if(RM){pre.remove();document.getElementById('hd').classList.add('in')}else{var t=setInterval(function(){n+=6;pb.style.width=Math.min(n,100)+'%';if(n>=100){clearInterval(t);done()}},80)}
+var m=document.getElementById('menu');document.getElementById('bg').onclick=function(){m.classList.add('on')};document.getElementById('mx').onclick=function(){m.classList.remove('on')};
+function view(a){document.body.classList.toggle('ab',a);document.title=a?'Harbor Craft Studio | Advanced Jet Drone Systems for ISR & Defense':'Harbor Craft Studio';m.classList.remove('on');scrollTo(0,0)}
+document.querySelectorAll('[data-about]').forEach(function(x){x.onclick=function(e){e.preventDefault();view(true)}});
+document.querySelector('[data-home]').onclick=function(e){e.preventDefault();view(false)};
+var pin=document.getElementById('pin'),pd=document.getElementById('pd'),L=[document.getElementById('l1'),document.getElementById('l2'),document.getElementById("l3")],cap=document.getElementById('cap'),th=document.querySelectorAll('.threat'),caps=['Swarm and system coordination','Mission presets','Autonomy','Command interface'];
+function onS(){var r=pin.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+pd.style.transform='translate(-50%,-50%) rotate('+(p*40-20)+'deg) scale('+(0.8+p*.4)+')';
+var s=p<.33?0:p<.66?1:2;L.forEach(function(l,i){l.style.opacity=i===s?1:0});
+var ci=Math.min(3,Math.floor(p*4));if(cap.textContent!==caps[ci])cap.textContent=caps[ci];
+th.forEach(function(t,i){var on=p>.2+i*.12;t.style.opacity=on?1:0;t.style.transform=on?'none':'translateX(60px)'});
+var b=document.querySelectorAll('#boot li'),br=document.getElementById('boot').getBoundingClientRect();b.forEach(function(li,i){if(br.top<innerHeight*.8-i*20)li.classList.add('in')})}
+addEventListener('scroll',onS,{passive:true});onS();
+})();
+</script>
+</body>
+</html>

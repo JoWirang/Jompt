@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefcaseOps 95: Extract Any Website's Design System, Colors &amp; Fonts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; color: dimgrey; background: white; line-height: 1.5; }
+  /* colours described in words only in the spec; named CSS colours used here, no hex invented */
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 40px; background: white; border-bottom: 1px solid lightgrey; }
+  header .logo { font-size: 24px; font-weight: bold; color: black; }
+  header nav button { background: none; border: 0; color: dimgrey; font-size: 15px; cursor: pointer; margin-left: 24px; font-family: sans-serif; }
+  header nav button.cta { background: dodgerblue; color: white; font-weight: bold; padding: 10px 18px; border-radius: 6px; }
+  .hero { text-align: center; padding: 72px 24px 56px; }
+  .hero .eyebrow { font-size: 14px; letter-spacing: 2px; color: dimgrey; margin-bottom: 18px; }
+  .hero h1 { font-size: 46px; line-height: 1.15; color: black; margin-bottom: 18px; }
+  .hero p.sub { max-width: 620px; margin: 0 auto 28px; font-size: 17px; }
+  .hero .btns { margin-bottom: 16px; }
+  .hero .btns button { padding: 13px 22px; font-size: 16px; border-radius: 6px; cursor: pointer; font-family: sans-serif; margin: 0 6px; }
+  .hero .btns button.primary { background: dodgerblue; color: white; border: 0; font-weight: bold; }
+  .hero .btns button.secondary { background: white; color: black; border: 1px solid grey; }
+  .hero .small { font-size: 14px; }
+  .panel { max-width: 860px; margin: 36px auto 0; border: 1px solid lightgrey; border-radius: 12px; padding: 28px; text-align: left; background: whitesmoke; }
+  .panel .scriptword { font-size: 40px; color: dodgerblue; margin-bottom: 16px; }
+  .panel .swatches { display: flex; gap: 10px; margin-bottom: 16px; }
+  .panel .swatch { flex: 1; height: 56px; border-radius: 8px; }
+  .panel .swatch.c1 { background: dodgerblue; }
+  .panel .swatch.c2 { background: mediumseagreen; }
+  .panel .swatch.c3 { background: gold; }
+  .panel .swatch.c4 { background: tomato; }
+  .panel .swatch.c5 { background: slateblue; }
+  .panel p { font-size: 14px; }
+  section { padding: 56px 40px; }
+  section h2 { font-size: 30px; color: black; margin-bottom: 10px; text-align: center; }
+  section .intro { max-width: 640px; margin: 0 auto 32px; text-align: center; }
+  .cards { display: flex; gap: 20px; max-width: 960px; margin: 0 auto; }
+  .card { flex: 1; border: 1px solid lightgrey; border-radius: 10px; padding: 24px; background: white; }
+  .card h3 { font-size: 19px; color: black; margin-bottom: 10px; }
+  .steps { display: flex; gap: 20px; max-width: 960px; margin: 0 auto; }
+  .step { flex: 1; }
+  .step h3 { font-size: 18px; color: black; margin-bottom: 8px; }
+  .video { max-width: 860px; margin: 0 auto; border: 1px solid lightgrey; border-radius: 12px; padding: 80px 20px; text-align: center; background: whitesmoke; }
+  .video button { padding: 14px 22px; font-size: 16px; cursor: pointer; font-family: sans-serif; margin-top: 16px; }
+  .quotes { max-width: 860px; margin: 0 auto; }
+  .quotes blockquote { border-left: 4px solid dodgerblue; padding: 8px 0 8px 18px; margin-bottom: 24px; }
+  .quotes blockquote p { font-size: 17px; color: black; margin-bottom: 8px; }
+  .plans { display: flex; gap: 20px; max-width: 960px; margin: 0 auto; }
+  .plan { flex: 1; border: 1px solid lightgrey; border-radius: 10px; padding: 24px; background: white; position: relative; }
+  .plan .badge { display: inline-block; background: dodgerblue; color: white; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .plan h3 { font-size: 20px; color: black; }
+  .plan .price { font-size: 34px; font-weight: bold; color: black; margin: 8px 0; }
+  .plan .price span { font-size: 16px; font-weight: normal; color: dimgrey; }
+  .plan .per { margin-bottom: 12px; }
+  .plan ul { list-style: none; margin: 12px 0 20px; }
+  .plan ul li { padding: 6px 0; }
+  .plan button { padding: 12px 20px; cursor: pointer; font-family: sans-serif; font-weight: bold; background: dodgerblue; color: white; border: 0; border-radius: 6px; }
+  .faq { max-width: 680px; margin: 0 auto; }
+  .faq button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid lightgrey; padding: 16px 0; font-size: 18px; color: black; cursor: pointer; font-family: sans-serif; }
+  .cta-final { text-align: center; }
+  .cta-final h2 { margin-bottom: 10px; }
+  .cta-final p { margin-bottom: 20px; }
+  .cta-final button { padding: 13px 24px; font-size: 16px; cursor: pointer; font-family: sans-serif; background: dodgerblue; color: white; border: 0; border-radius: 6px; font-weight: bold; }
+  .cta-final .small { margin-top: 14px; font-size: 14px; }
+  footer { padding: 40px; border-top: 1px solid lightgrey; }
+  footer .tagline { font-size: 18px; font-weight: bold; color: black; margin-bottom: 4px; }
+  footer .cols { display: flex; gap: 40px; margin: 24px 0; }
+  footer .cols h4 { color: black; margin-bottom: 8px; }
+  footer .cols button { display: block; background: none; border: 0; padding: 3px 0; cursor: pointer; font-family: sans-serif; font-size: 14px; }
+  footer .copy { font-size: 14px; }
+  .toggle { text-align: center; margin-bottom: 28px; }
+  .toggle button { padding: 10px 20px; font-size: 15px; cursor: pointer; font-family: sans-serif; border: 1px solid grey; background: white; }
+  .toggle button.on { background: dodgerblue; color: white; border-color: dodgerblue; font-weight: bold; }
+  table.compare { border-collapse: collapse; max-width: 860px; margin: 0 auto; width: 100%; }
+  table.compare th, table.compare td { border: 1px solid lightgrey; padding: 12px 16px; text-align: left; }
+  table.compare th { color: black; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BriefcaseOps 95</div>
+  <nav>
+    <button type="button" data-dead>Features</button>
+    <button type="button" data-dead>Showcase</button>
+    <button type="button" data-view="pricing">Pricing</button>
+    <button type="button" data-dead>FAQ</button>
+    <button type="button" data-dead>Blog</button>
+    <button type="button" class="cta" data-dead>Add to Chrome — It&rsquo;s Free</button>
+  </nav>
+</header>
+
+<main id="view-home">
+  <div class="hero">
+    <p class="eyebrow">THE DESIGN SYSTEM EXTRACTOR FOR CHROME</p>
+    <h1>Steal any website&rsquo;s design. In one click.</h1>
+    <p class="sub">BriefcaseOps 95 instantly extracts colors, fonts, spacing, and components from any website. Stop guessing hex codes. Start building with confidence.</p>
+    <div class="btns">
+      <button type="button" class="primary" data-dead>Add to Chrome — It&rsquo;s Free</button>
+      <button type="button" class="secondary" data-dead>See It In Action</button>
+    </div>
+    <p class="small">Free. 30,000+ developers, 5 stars.</p>
+    <div class="panel">
+      <p class="scriptword">[large blue script-like word — text not recorded verbatim]</p>
+      <div class="swatches">
+        <div class="swatch c1"></div>
+        <div class="swatch c2"></div>
+        <div class="swatch c3"></div>
+        <div class="swatch c4"></div>
+        <div class="swatch c5"></div>
+      </div>
+      <p>[hero panel — a website design being extracted: colour swatches with their codes, a type sample and spacing values; colour codes are not reproduced, colours described in words only]</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Why developers love BriefcaseOps 95</h2>
+    <p class="intro">Stop inspecting. Start building.</p>
+    <div class="cards">
+      <div class="card"><h3>Instant Color Palettes</h3><p>Extract complete color systems from any website in seconds. Get every shade, tint, and accent perfectly organised.</p></div>
+      <div class="card"><h3>Typography, Decoded</h3><p>See exactly which fonts, sizes, and weights a site uses. No more guessing from screenshots.</p></div>
+      <div class="card"><h3>Spacing &amp; Layout</h3><p>Understand margins, padding, and grid systems at a glance. Replicate any layout with precision.</p></div>
+      <div class="card"><h3>One-Click Export</h3><p>Export your extracted design system as CSS variables, Tailwind config, or Figma tokens.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="intro">Three steps to design freedom.</p>
+    <div class="steps">
+      <div class="step"><h3>01 Visit Any Website</h3><p>Navigate to any website you admire. BriefcaseOps 95 works on any site, any time.</p></div>
+      <div class="step"><h3>02 Click the BriefcaseOps 95 Icon</h3><p>One click extracts the entire design system — colors, fonts, spacing, and more.</p></div>
+      <div class="step"><h3>03 Export &amp; Build</h3><p>Copy CSS variables, export to Figma, or download your design tokens.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>See BriefcaseOps 95 in action</h2>
+    <p class="intro">Watch how designers use BriefcaseOps 95 to speed up their workflow.</p>
+    <div class="video">
+      <p>[video / demo area — how designers use BriefcaseOps 95; video was not played]</p>
+      <button type="button" data-dead>Play</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Loved by developers everywhere</h2>
+    <div class="quotes">
+      <blockquote>
+        <p>&ldquo;BriefcaseOps 95 has completely changed how I approach design inspiration. Instead of guessing, I can extract the exact design system in seconds.&rdquo;</p>
+        <cite>Sarah Chen, Senior Frontend Developer</cite>
+      </blockquote>
+      <blockquote>
+        <p>&ldquo;As a designer, BriefcaseOps 95 is like having X-ray vision for websites. I can see exactly how the pros structure their designs.&rdquo;</p>
+        <cite>Marcus Rodriguez, Product Designer</cite>
+      </blockquote>
+      <blockquote>
+        <p>&ldquo;I use BriefcaseOps 95 daily for client work. It&rsquo;s saved me countless hours of inspecting elements and guessing color values.&rdquo;</p>
+        <cite>Emily Watson, Freelance Developer</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pricing</h2>
+    <p class="intro">Simple pricing for every developer</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0</p>
+        <p>For casual inspiration</p>
+        <ul>
+          <li>Extract up to 5 sites per day</li>
+          <li>Basic color palettes</li>
+          <li>Standard export</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <span class="badge">Most Popular</span>
+        <h3>Pro</h3>
+        <p class="price">$24 <span>/year</span></p>
+        <p class="per">$2 /month</p>
+        <p>For professional developers</p>
+        <ul>
+          <li>Unlimited extractions</li>
+          <li>Advanced color analysis</li>
+          <li>Export to Figma &amp; CSS</li>
+          <li>Priority support</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>Lifetime</h3>
+        <p class="price">$59</p>
+        <p class="per">One-time payment</p>
+        <p>For design enthusiasts</p>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>Lifetime updates</li>
+          <li>Early access to features</li>
+          <li>Premium support</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>FAQ</h2>
+    <div class="faq">
+      <button type="button" data-dead>Is BriefcaseOps 95 really free?</button>
+      <button type="button" data-dead>Which browsers are supported?</button>
+      <button type="button" data-dead>Can I use BriefcaseOps 95 on any website?</button>
+      <button type="button" data-dead>How do I export my design system?</button>
+      <button type="button" data-dead>Is my data private?</button>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <h2>Ready to steal like a pro?</h2>
+    <p>Join 30,000+ developers who use BriefcaseOps 95 to build better websites faster.</p>
+    <button type="button" data-dead>Add to Chrome — It&rsquo;s Free</button>
+    <p class="small">Free forever plan &middot; No credit card required</p>
+  </section>
+</main>
+
+<main id="view-pricing" hidden>
+  <section>
+    <h2>Simple pricing that grows with you</h2>
+    <p class="intro">Start free, upgrade when you need more. No hidden fees, no surprises.</p>
+    <div class="toggle">
+      <button type="button" class="on" data-dead>Yearly (Save 20%)</button>
+      <button type="button" data-dead>Monthly</button>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0</p>
+        <p>For casual inspiration</p>
+        <ul>
+          <li>5 extractions per day</li>
+          <li>Basic color palettes</li>
+          <li>Standard export formats</li>
+          <li>Community support</li>
+        </ul>
+        <button type="button" data-dead>Get started free</button>
+      </div>
+      <div class="plan">
+        <span class="badge">Most Popular</span>
+        <h3>Pro</h3>
+        <p class="price">$24 <span>/year</span></p>
+        <p>For professional developers</p>
+        <ul>
+          <li>Unlimited extractions</li>
+          <li>Advanced color analysis</li>
+          <li>Export to Figma &amp; CSS</li>
+          <li>Priority support</li>
+          <li>Custom palettes</li>
+        </ul>
+        <button type="button" data-dead>Upgrade to Pro</button>
+      </div>
+      <div class="plan">
+        <h3>Lifetime</h3>
+        <p class="price">$59</p>
+        <p class="per">One-time payment</p>
+        <p>For design enthusiasts</p>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>Lifetime updates</li>
+          <li>Early access to features</li>
+          <li>Premium support</li>
+        </ul>
+        <button type="button" data-dead>Get Lifetime Access</button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <table class="compare">
+      <tr><th></th><th>Free</th><th>Pro</th><th>Lifetime</th></tr>
+      <tr><td>Extractions per day</td><td>5</td><td>Unlimited</td><td>Unlimited</td></tr>
+      <tr><td>Export formats</td><td>Basic</td><td>All formats</td><td>All formats</td></tr>
+      <tr><td>Figma integration</td><td>&mdash;</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Priority support</td><td>&mdash;</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Lifetime updates</td><td>&mdash;</td><td>&mdash;</td><td>Yes</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>FAQ</h2>
+    <div class="faq">
+      <button type="button" data-dead>Can I upgrade or downgrade anytime?</button>
+      <button type="button" data-dead>What payment methods do you accept?</button>
+      <button type="button" data-dead>Is there a refund policy?</button>
+      <button type="button" data-dead>Do you offer team plans?</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="tagline">BriefcaseOps 95</p>
+  <p>Extract any website&rsquo;s design system in one click.</p>
+  <div class="cols">
+    <div>
+      <h4>Product</h4>
+      <button type="button" data-dead>Features</button>
+      <button type="button" data-view="pricing">Pricing</button>
+      <button type="button" data-dead>Showcase</button>
+      <button type="button" data-dead>Changelog</button>
+    </div>
+    <div>
+      <h4>Resources</h4>
+      <button type="button" data-dead>Blog</button>
+      <button type="button" data-dead>Documentation</button>
+      <button type="button" data-dead>Support</button>
+      <button type="button" data-dead>API</button>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <button type="button" data-dead>About</button>
+      <button type="button" data-dead>Contact</button>
+      <button type="button" data-dead>Privacy</button>
+      <button type="button" data-dead>Terms</button>
+    </div>
+  </div>
+  <p class="copy">&copy;2026Woblo</p>
+</footer>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var pricing = document.getElementById('view-pricing');
+  document.querySelectorAll('[data-view="pricing"]').forEach(function (b) {
+    b.addEventListener('click', function () { home.hidden = true; pricing.hidden = false; window.scrollTo(0, 0); });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+})();
+</script>
+</body>
+</html>

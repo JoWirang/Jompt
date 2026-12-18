@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nolan Reyes — Brand &amp; Product Designer</title>
+  <meta name="description" content="Nolan Reyes — A London-based designer with experience across brand &amp; product design. Currently working in the design-systems team at Wise." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f6;
+      --ink: #111111;
+      --ink-strong: #000000;
+      --muted: #656565;
+      --muted-alt: #6b7280;
+      --muted-light: #767676;
+      --tick: #9a9a9a;
+      --pill-bg: #edeef0;
+      --pill-active: #e8e8e8;
+      --pill-hover: #d4d4d4;
+      --border-hairline: #e6e6e6;
+      --edge-x: clamp(20px, 2.2vw, 32px);
+      --ease-pill: cubic-bezier(0.22, 0.61, 0.36, 1);
+      --dur-pill: 0.42s;
+      --dur-marker: 0.15s;
+      --dur-fast: 0.16s;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .page-shell {
+      min-height: 100dvh;
+      width: 100%;
+      padding-left: var(--edge-x);
+      padding-right: var(--edge-x);
+      padding-top: 10px;
+      padding-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    @media (min-width: 801px) and (min-height: 680px) {
+      .page-shell {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* Top Header: Ruler Strip + Centered Pill Navigation */
+    .site-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      padding-top: 2px;
+      gap: 10px;
+    }
+
+    .ruler-strip {
+      position: relative;
+      width: min(320px, 84vw);
+      height: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .ruler-svg {
+      width: 100%;
+      height: 14px;
+      display: block;
+      overflow: visible;
+    }
+
+    .ruler-indicator {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 1px;
+      height: 14px;
+      background: var(--ink-strong);
+      transform: translateX(-50%);
+      transition: transform var(--dur-marker) ease, opacity 75ms ease;
+      pointer-events: none;
+    }
+
+    .nav-viewport {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    .active-container {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      height: 32px;
+      width: 60px;
+      background-color: var(--pill-active);
+      border-radius: 200px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+    }
+
+    .nav-viewport[data-ready="true"] .active-container {
+      opacity: 1;
+    }
+
+    .nav-viewport[data-ready="true"][data-ease="true"] .active-container {
+      transition:
+        width var(--dur-pill) var(--ease-pill),
+        transform var(--dur-pill) var(--ease-pill);
+    }
+
+    .nav-list {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      margin: 0;
+      padding: 0 14px;
+      height: 32px;
+      border-radius: 200px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--muted-alt);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-fast) ease;
+    }
+
+    .nav-btn[aria-selected="true"] {
+      color: var(--ink-strong);
+      font-weight: 500;
+    }
+
+    @media (hover: hover) {
+      .nav-btn:hover {
+        color: var(--ink-strong);
+      }
+    }
+
+    .nav-btn:focus-visible,
+    .social-pill:focus-visible,
+    .text-link:focus-visible,
+    .case-btn:focus-visible,
+    .drawer-close:focus-visible {
+      outline: 2px solid var(--ink-strong);
+      outline-offset: 2px;
+    }
+
+    /* Main Content Stage */
+    .stage-main {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: clamp(32px, 6.2vh, 72px);
+      min-height: 0;
+    }
+
+    .view-panel {
+      display: none;
+      width: 100%;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    /* 3-Column Editorial Grid (Default About View) */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(32px, 5vw, 88px);
+      row-gap: 32px;
+      align-items: start;
+      max-width: 1180px;
+    }
+
+    .col {
+      min-width: 0;
+    }
+
+    .about-title,
+    .section-heading {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: var(--ink-strong);
+    }
+
+    .section-heading--spaced {
+      margin-top: 24px;
+    }
+
+    .bio-copy {
+      margin: 0 0 14px 0;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 340px;
+    }
+
+    .bio-copy:last-child {
+      margin-bottom: 0;
+    }
+
+    .plain-list,
+    .link-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .plain-item {
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .text-link {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      text-decoration-color: rgba(17, 17, 17, 0.45);
+      cursor: pointer;
+      transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
+    }
+
+    .link-list .text-link {
+      display: inline-block;
+      color: var(--muted);
+      text-decoration-color: rgba(101, 101, 101, 0.55);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @media (hover: hover) {
+      .text-link:hover,
+      .link-list .text-link:hover {
+        color: var(--ink-strong);
+        text-decoration-color: var(--ink-strong);
+      }
+    }
+
+    /* Secondary View Panels (Design / Articles / & Engineering / 404) */
+    .focused-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      column-gap: clamp(32px, 5vw, 88px);
+      row-gap: 28px;
+      max-width: 1080px;
+      align-items: start;
+    }
+
+    .case-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .case-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+
+    @media (hover: hover) {
+      .case-btn:hover {
+        background: var(--surface);
+        border-color: var(--pill-hover);
+      }
+    }
+
+    .case-btn.is-selected {
+      background: var(--pill-bg);
+      border-color: var(--ink);
+    }
+
+    .case-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-strong);
+    }
+
+    .case-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .notfound-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      min-height: 220px;
+      color: var(--ink-strong);
+    }
+
+    .notfound-code {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .notfound-divider {
+      width: 1px;
+      height: 44px;
+      background: var(--border-hairline);
+    }
+
+    .notfound-msg {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    /* Bottom Band: 5 Social Pills + Giant Blackletter Wordmark */
+    .bottom-band {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2.2vh, 24px);
+      padding-top: clamp(24px, 5vh, 64px);
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 13px;
+      border-radius: 200px;
+      background-color: var(--pill-bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1;
+      text-decoration: none;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    @media (hover: hover) {
+      .social-pill:hover {
+        background-color: var(--pill-hover);
+        color: var(--ink-strong);
+      }
+    }
+
+    .wordmark-wrap {
+      width: 100%;
+      line-height: 0;
+      overflow: hidden;
+      margin-bottom: -2px;
+    }
+
+    .wordmark-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: clamp(104px, 21vh, 254px);
+      overflow: visible;
+    }
+
+    .wordmark-text {
+      font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", Georgia, serif;
+      font-size: 222px;
+      font-weight: 400;
+      fill: var(--ink-strong);
+      letter-spacing: -0.015em;
+    }
+
+    /* Subtle Reference Sheet / Status Toast for External Links */
+    .link-sheet {
+      position: fixed;
+      right: var(--edge-x);
+      bottom: 20px;
+      z-index: 30;
+      max-width: min(360px, calc(100vw - 2 * var(--edge-x)));
+      background: var(--bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+    }
+
+    .link-sheet.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .link-sheet-title {
+      margin: 0 0 2px 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-strong);
+    }
+
+    .link-sheet-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .drawer-close {
+      appearance: none;
+      background: var(--pill-bg);
+      border: 0;
+      border-radius: 200px;
+      height: 24px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Tablet Breakpoint (481px - 800px) */
+    @media (max-width: 800px) and (min-width: 481px) {
+      .editorial-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+        row-gap: 28px;
+      }
+
+      .col--intro {
+        grid-column: 1 / -1;
+      }
+
+      .bio-copy {
+        max-width: 520px;
+      }
+
+      .focused-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile Breakpoint (<= 480px) */
+    @media (max-width: 480px) {
+      .page-shell {
+        padding-top: 8px;
+      }
+
+      .nav-list {
+        gap: 2px;
+      }
+
+      .nav-btn {
+        padding: 0 10px;
+        font-size: 12px;
+        height: 30px;
+      }
+
+      .active-container {
+        height: 30px;
+      }
+
+      .stage-main {
+        padding-top: 28px;
+      }
+
+      .editorial-grid,
+      .focused-grid,
+      .case-cards {
+        grid-template-columns: 1fr;
+        row-gap: 24px;
+      }
+
+      .bottom-band {
+        padding-top: 36px;
+        gap: 16px;
+      }
+
+      .wordmark-text {
+        font-size: 214px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Ruler Strip & Centered Navigation -->
+    <header class="site-header">
+      <div class="ruler-strip" aria-hidden="true">
+        <svg class="ruler-svg" viewBox="0 0 320 14" preserveAspectRatio="none">
+          <g stroke="#9a9a9a" stroke-width="1" shape-rendering="crispEdges">
+            <line x1="16" y1="0" x2="16" y2="5" />
+            <line x1="32" y1="0" x2="32" y2="5" />
+            <line x1="48" y1="0" x2="48" y2="5" />
+            <line x1="64" y1="0" x2="64" y2="5" />
+            <line x1="80" y1="0" x2="80" y2="8" />
+            <line x1="96" y1="0" x2="96" y2="5" />
+            <line x1="112" y1="0" x2="112" y2="5" />
+            <line x1="128" y1="0" x2="128" y2="5" />
+            <line x1="144" y1="0" x2="144" y2="5" />
+            <line x1="160" y1="0" x2="160" y2="11" stroke="#656565" />
+            <line x1="176" y1="0" x2="176" y2="5" />
+            <line x1="192" y1="0" x2="192" y2="5" />
+            <line x1="208" y1="0" x2="208" y2="5" />
+            <line x1="224" y1="0" x2="224" y2="5" />
+            <line x1="240" y1="0" x2="240" y2="8" />
+            <line x1="256" y1="0" x2="256" y2="5" />
+            <line x1="272" y1="0" x2="272" y2="5" />
+            <line x1="288" y1="0" x2="288" y2="5" />
+            <line x1="304" y1="0" x2="304" y2="5" />
+          </g>
+        </svg>
+        <span class="ruler-indicator" id="rulerIndicator"></span>
+      </div>
+
+      <nav class="nav-viewport" id="navViewport" aria-label="Primary navigation" data-ready="false" data-ease="false">
+        <div class="active-container" id="activePill" aria-hidden="true"></div>
+        <ul class="nav-list" role="tablist">
+          <li role="presentation">
+            <button class="nav-btn" type="button" role="tab" id="tab-about" data-view="about" aria-selected="true" aria-controls="panel-about">About</button>
+          </li>
+          <li role="presentation">
+            <button class="nav-btn" type="button" role="tab" id="tab-design" data-view="design" aria-selected="false" aria-controls="panel-design">Design</button>
+          </li>
+          <li role="presentation">
+            <button class="nav-btn" type="button" role="tab" id="tab-articles" data-view="articles" aria-selected="false" aria-controls="panel-articles">Articles</button>
+          </li>
+          <li role="presentation">
+            <button class="nav-btn" type="button" role="tab" id="tab-engineering" data-view="engineering" aria-selected="false" aria-controls="panel-engineering">&amp; Engineering</button>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="stage-main">
+      <!-- Default 3-Column Portfolio View -->
+      <section class="view-panel is-active" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+        <div class="editorial-grid">
+          <!-- Left Column -->
+          <div class="col col--intro">
+            <h2 class="about-title">Nolan Reyes</h2>
+            <p class="bio-copy">
+              A London-based designer with experience across brand &amp; product design. Currently works as a designer in the design-systems team at Wise.
+            </p>
+            <p class="bio-copy">
+              Building <a class="text-link" href="#yescheff" data-ext="Yescheff.co">Yescheff.co</a> and curating <a class="text-link" href="#thetorsche" data-ext="thetorsche.com">thetorsche.com</a>
+            </p>
+          </div>
+
+          <!-- Middle Column -->
+          <div class="col col--work">
+            <h2 class="section-heading">Case studies</h2>
+            <ul class="link-list">
+              <li><a class="text-link" href="#case-yescheff" data-case="YesCheff">YesCheff</a></li>
+              <li><a class="text-link" href="#case-finy" data-case="Finy">Finy</a></li>
+              <li><a class="text-link" href="#case-deskhq" data-case="Deskhq">Deskhq</a></li>
+              <li><a class="text-link" href="#case-ams-sma" data-case="AMS &amp; SMA">AMS &amp; SMA</a></li>
+              <li><a class="text-link" href="#design" data-jump="design">See more..</a></li>
+            </ul>
+
+            <h2 class="section-heading section-heading--spaced">Experience</h2>
+            <ul class="plain-list">
+              <li class="plain-item">Wise: Product designer (2024 - present)</li>
+              <li class="plain-item">Escape: Brand &amp; Digital designer (2022 -2024)</li>
+              <li class="plain-item">Orbit Collective: Graphic designer (2020 - 2021)</li>
+              <li class="plain-item">Freelance designer (2018 - 2024)</li>
+            </ul>
+          </div>
+
+          <!-- Right Column -->
+          <div class="col col--press">
+            <h2 class="section-heading">Talks, Interviews &amp; Features</h2>
+            <ul class="link-list">
+              <li><a class="text-link" href="#creative-boom" data-ext="Creative boom">Creative boom</a></li>
+              <li><a class="text-link" href="#behance-gallery" data-ext="Behance gallery">Behance gallery</a></li>
+              <li class="plain-item">D&amp;AD Wise open house (2025 &amp; 2026)</li>
+              <li><a class="text-link" href="#lagosmeet" data-ext="Lagosmeet">Lagosmeet</a></li>
+              <li><a class="text-link" href="#the-creative-note" data-ext="The Creative Note">The Creative Note</a></li>
+              <li><a class="text-link" href="#africa-com" data-ext="Africa.com">Africa.com</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Design Tab View -->
+      <section class="view-panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
+        <div class="focused-grid">
+          <div>
+            <h2 class="section-heading">Design</h2>
+            <p class="bio-copy">
+              Selected brand &amp; product design case studies alongside studio and design-systems experience.
+            </p>
+            <h2 class="section-heading section-heading--spaced">Experience</h2>
+            <ul class="plain-list">
+              <li class="plain-item">Wise: Product designer (2024 - present)</li>
+              <li class="plain-item">Escape: Brand &amp; Digital designer (2022 -2024)</li>
+              <li class="plain-item">Orbit Collective: Graphic designer (2020 - 2021)</li>
+              <li class="plain-item">Freelance designer (2018 - 2024)</li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="section-heading">Case studies</h2>
+            <div class="case-cards" id="caseCards">
+              <button class="case-btn is-selected" type="button" data-case-select="YesCheff">
+                <span class="case-name">YesCheff</span>
+                <span class="case-meta">Building Yescheff.co — Brand &amp; product design</span>
+              </button>
+              <button class="case-btn" type="button" data-case-select="Finy">
+                <span class="case-name">Finy</span>
+                <span class="case-meta">Product &amp; digital identity</span>
+              </button>
+              <button class="case-btn" type="button" data-case-select="Deskhq">
+                <span class="case-name">Deskhq</span>
+                <span class="case-meta">Workspace product &amp; brand system</span>
+              </button>
+              <button class="case-btn" type="button" data-case-select="AMS &amp; SMA">
+                <span class="case-name">AMS &amp; SMA</span>
+                <span class="case-meta">Brand &amp; visual identity</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Articles Tab View -->
+      <section class="view-panel" id="panel-articles" role="tabpanel" aria-labelledby="tab-articles" hidden>
+        <div class="focused-grid">
+          <div>
+            <h2 class="section-heading">Curation</h2>
+            <p class="bio-copy">
+              Curating <a class="text-link" href="#thetorsche" data-ext="thetorsche.com">thetorsche.com</a> alongside talks, interviews, and published features.
+            </p>
+          </div>
+          <div>
+            <h2 class="section-heading">Talks, Interviews &amp; Features</h2>
+            <ul class="link-list">
+              <li><a class="text-link" href="#creative-boom" data-ext="Creative boom">Creative boom</a></li>
+              <li><a class="text-link" href="#behance-gallery" data-ext="Behance gallery">Behance gallery</a></li>
+              <li class="plain-item">D&amp;AD Wise open house (2025 &amp; 2026)</li>
+              <li><a class="text-link" href="#lagosmeet" data-ext="Lagosmeet">Lagosmeet</a></li>
+              <li><a class="text-link" href="#the-creative-note" data-ext="The Creative Note">The Creative Note</a></li>
+              <li><a class="text-link" href="#africa-com" data-ext="Africa.com">Africa.com</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- & Engineering Tab View -->
+      <section class="view-panel" id="panel-engineering" role="tabpanel" aria-labelledby="tab-engineering" hidden>
+        <div class="notfound-stage" aria-live="polite">
+          <h2 class="notfound-code">404</h2>
+          <span class="notfound-divider" aria-hidden="true"></span>
+          <p class="notfound-msg">This page could not be found.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Band: 5 Social Pills + Giant Full-Width Blackletter Wordmark -->
+    <div class="bottom-band">
+      <div class="social-row" aria-label="Social links">
+        <a class="social-pill" href="mailto:hello@nolanreyes.example">Mail</a>
+        <a class="social-pill" href="#linkedin" data-ext="LinkedIn">LinkedIn</a>
+        <a class="social-pill" href="#behance" data-ext="Behance">Behance</a>
+        <a class="social-pill" href="#instagram" data-ext="Instagram">Instagram</a>
+        <a class="social-pill" href="#medium" data-ext="Medium">Medium</a>
+      </div>
+
+      <div class="wordmark-wrap">
+        <svg class="wordmark-svg" viewBox="0 0 1416 254" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Nolan Reyes">
+          <text class="wordmark-text" x="708" y="206" text-anchor="middle" textLength="1396" lengthAdjust="spacing">Nolan Reyes</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-intrusive Link Reference Sheet -->
+  <aside class="link-sheet" id="linkSheet" aria-live="polite" hidden>
+    <div>
+      <p class="link-sheet-title" id="linkSheetTitle"></p>
+      <p class="link-sheet-desc" id="linkSheetDesc"></p>
+    </div>
+    <button class="drawer-close" type="button" id="closeLinkSheet">Close</button>
+  </aside>
+
+  <script>
+    (function () {
+      const navViewport = document.getElementById("navViewport");
+      const activePill = document.getElementById("activePill");
+      const rulerIndicator = document.getElementById("rulerIndicator");
+      const tabs = Array.from(document.querySelectorAll(".nav-btn[data-view]"));
+      const panels = Array.from(document.querySelectorAll(".view-panel[id]"));
+      const linkSheet = document.getElementById("linkSheet");
+      const linkSheetTitle = document.getElementById("linkSheetTitle");
+      const linkSheetDesc = document.getElementById("linkSheetDesc");
+      const closeLinkSheet = document.getElementById("closeLinkSheet");
+      const caseBtns = Array.from(document.querySelectorAll(".case-btn[data-case-select]"));
+
+      let activeTab = document.querySelector('.nav-btn[aria-selected="true"]') || tabs[0];
+      let sheetTimer = null;
+
+      function positionPill(btn, enableEase) {
+        if (!btn || !navViewport || !activePill) return;
+        const navRect = navViewport.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        const left = btnRect.left - navRect.left;
+        const width = btnRect.width;
+
+        navViewport.dataset.ease = enableEase ? "true" : "false";
+        activePill.style.width = Math.round(width) + "px";
+        activePill.style.transform = "translateX(" + Math.round(left) + "px)";
+        navViewport.dataset.ready = "true";
+
+        if (rulerIndicator) {
+          const navCenter = navRect.left + navRect.width / 2;
+          const btnCenter = btnRect.left + btnRect.width / 2;
+          const delta = Math.round(btnCenter - navCenter);
+          rulerIndicator.style.transform = "translateX(calc(-50% + " + delta + "px))";
+        }
+      }
+
+      function switchView(viewName, animate) {
+        const nextTab = tabs.find((t) => t.dataset.view === viewName);
+        if (!nextTab) return;
+        activeTab = nextTab;
+
+        tabs.forEach((tab) => {
+          const isMatch = tab === nextTab;
+          tab.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+
+        panels.forEach((panel) => {
+          const isMatch = panel.id === "panel-" + viewName;
+          panel.classList.toggle("is-active", isMatch);
+          if (isMatch) {
+            panel.removeAttribute("hidden");
+          } else {
+            panel.setAttribute("hidden", "");
+          }
+        });
+
+        positionPill(nextTab, animate);
+      }
+
+      function showLinkSheet(title, desc) {
+        if (!linkSheet) return;
+        linkSheetTitle.textContent = title;
+        linkSheetDesc.textContent = desc;
+        linkSheet.removeAttribute("hidden");
+        requestAnimationFrame(() => {
+          linkSheet.classList.add("is-visible");
+        });
+        if (sheetTimer) clearTimeout(sheetTimer);
+        sheetTimer = setTimeout(hideLinkSheet, 4200);
+      }
+
+      function hideLinkSheet() {
+        if (!linkSheet) return;
+        linkSheet.classList.remove("is-visible");
+        setTimeout(() => {
+          if (!linkSheet.classList.contains("is-visible")) {
+            linkSheet.setAttribute("hidden", "");
+          }
+        }, 180);
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+          switchView(tab.dataset.view, true);
+        });
+
+        tab.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            const next = tabs[(index + 1) % tabs.length];
+            next.focus();
+            switchView(next.dataset.view, true);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+            prev.focus();
+            switchView(prev.dataset.view, true);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-jump]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          switchView(el.dataset.jump, true);
+        });
+      });
+
+      document.querySelectorAll("[data-case]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          const name = el.dataset.case;
+          switchView("design", true);
+          caseBtns.forEach((btn) => {
+            btn.classList.toggle("is-selected", btn.dataset.caseSelect === name);
+          });
+        });
+      });
+
+      caseBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          caseBtns.forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          showLinkSheet(btn.dataset.caseSelect, "Selected case study in Nolan Reyes archive (nolanreyes.example).");
+        });
+      });
+
+      document.querySelectorAll("[data-ext]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          const label = el.dataset.ext;
+          showLinkSheet(label, "External reference linked from nolanreyes.example.");
+        });
+      });
+
+      if (closeLinkSheet) {
+        closeLinkSheet.addEventListener("click", hideLinkSheet);
+      }
+
+      window.addEventListener("resize", () => {
+        positionPill(activeTab, false);
+      });
+
+      // Initialize pill position without initial animation jump, then re-measure after fonts settle
+      positionPill(activeTab, false);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          positionPill(activeTab, false);
+        });
+      }
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

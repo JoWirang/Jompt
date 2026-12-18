@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anton Rozenblum — creative producer</title>
+<style>
+  :root{ --bg:#0b0b0b; --panel:#141414; --line:#1e1e1e; --text:#f2f2f2; --muted:#a8a8a8; --accent:#ffd400; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:Arial,Helvetica,sans-serif; line-height:1.55; }
+  a{ color:var(--text); text-decoration:none; }
+  header{ position:sticky; top:0; z-index:10; background:#000; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; flex-wrap:wrap; }
+  /* Preloader (verified 23 Nov 2026, batch 34): black screen, yellow "[ ] 90%" centre.
+     Hide delay ~5s is an approximation — exact load duration was not recorded. */
+  #preloader{ position:fixed; inset:0; z-index:100; background:#000; display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:clamp(20px,3vw,32px); font-weight:700; letter-spacing:.08em; transition:opacity .5s ease; /* approx */ }
+  #preloader.hidden{ opacity:0; pointer-events:none; }
+  /* Hero-name blur on scroll (verified 23 Nov 2026): blur grows as the name nears the top edge.
+     Blur amounts are approximations — no exact values were observed. */
+  #hero h1{ transition:filter .2s ease; /* approx */ }
+  /* Section reveal on scroll (verified 23 Nov 2026): sections appear as you scroll.
+     No scroll-jacking, no parallax. Transition duration is an approximation. */
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .5s ease, transform .5s ease; /* approx */ }
+  .reveal.visible{ opacity:1; transform:none; }
+  header .brand{ font-weight:700; letter-spacing:.04em; font-size:14px; }
+  header nav{ display:flex; gap:20px; flex-wrap:wrap; }
+  header nav a{ font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  header nav a:hover{ color:var(--text); }
+  .head-right{ display:flex; align-items:center; gap:18px; }
+  .lang{ font-size:13px; letter-spacing:.08em; color:var(--muted); }
+  .lang b{ color:var(--text); }
+  .btn-start{ display:inline-block; border:1px solid var(--text); padding:9px 16px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+  /* "START A PROJECT" hover: no visible change (verified live 23 Nov 2026) — no hover rule. */
+  main{ max-width:1100px; margin:0 auto; padding:0 24px; }
+  section{ padding:72px 0; border-bottom:1px solid var(--line); }
+  h1{ font-size:clamp(44px,8vw,96px); line-height:1.02; font-weight:800; letter-spacing:-.01em; text-transform:uppercase; }
+  h2{ font-size:clamp(22px,3.4vw,34px); font-weight:800; text-transform:uppercase; letter-spacing:.02em; margin-bottom:24px; }
+  .subhead{ margin-top:22px; font-size:clamp(17px,2.2vw,22px); color:var(--muted); max-width:720px; }
+  .portrait{ margin-top:36px; width:100%; max-width:520px; aspect-ratio:4/5; border:1px solid var(--line); background:linear-gradient(160deg,#2b2b2b,#101010 60%,#1d1d12); display:flex; align-items:flex-end; padding:16px; color:var(--muted); font-size:13px; }
+  .showreel{ margin-top:36px; border:1px solid var(--line); background:linear-gradient(135deg,#1c1c1c,#0b0b0b 55%,#262200); aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .showreel .play{ border:1px solid var(--text); background:transparent; color:var(--text); font:inherit; font-size:14px; letter-spacing:.12em; text-transform:uppercase; padding:14px 26px; cursor:pointer; }
+  .showreel .play:hover{ background:var(--text); color:var(--bg); }
+  .showreel .note{ font-size:13px; color:var(--muted); }
+  .accent{ color:var(--accent); }
+  #about p{ font-size:18px; max-width:760px; margin-bottom:18px; }
+  #about p + p{ color:var(--muted); }
+  .services{ list-style:none; }
+  .services li{ border-top:1px solid var(--line); }
+  .services li:last-child{ border-bottom:1px solid var(--line); }
+  .services a{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding:22px 4px; font-size:clamp(17px,2.6vw,26px); font-weight:800; text-transform:uppercase; letter-spacing:.01em; }
+  /* Service-row hover (verified 23 Nov 2026): row turns yellow and the right-arrow appears.
+     Arrow is hidden at rest; transition duration is an approximation. */
+  .services a span.arrow{ color:var(--accent); font-weight:400; opacity:0; transition:opacity .2s ease; /* approx */ }
+  .services a:hover{ color:var(--accent); }
+  .services a:hover span.arrow{ opacity:1; }
+  #why p{ font-size:18px; max-width:760px; margin-bottom:18px; }
+  #why p.lede{ color:var(--text); }
+  .work-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .counter{ font-size:15px; color:var(--muted); letter-spacing:.1em; }
+  .work-controls{ display:flex; align-items:center; gap:14px; }
+  /* Carousel "→" control (verified 23 Nov 2026): advances counter 01 / 10 → 02 / 10 and the main slide. */
+  .work-next{ border:1px solid var(--text); background:transparent; color:var(--text); font:inherit; font-size:16px; padding:6px 14px; cursor:pointer; }
+  .carousel{ display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 2px 18px; -webkit-overflow-scrolling:touch; }
+  .work-card{ flex:0 0 min(78vw,340px); scroll-snap-align:start; border:1px solid var(--line); background:var(--panel); }
+  .work-thumb{ aspect-ratio:16/10; display:flex; align-items:flex-end; padding:14px; font-size:13px; color:rgba(255,255,255,.75); }
+  .work-card h3{ padding:16px; font-size:18px; font-weight:700; }
+  .clients-big{ font-size:clamp(34px,6vw,64px); font-weight:800; text-transform:uppercase; }
+  .client-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; margin-top:28px; }
+  .client-tiles div{ border:1px solid var(--line); height:64px; background:#151515; }
+  .roadmap{ list-style:none; }
+  .roadmap li{ border-top:1px solid var(--line); padding:20px 4px; display:grid; grid-template-columns:90px 1fr; gap:16px; }
+  .roadmap li:last-child{ border-bottom:1px solid var(--line); }
+  .roadmap .num{ color:var(--accent); font-weight:700; letter-spacing:.06em; }
+  .roadmap .step-title{ font-weight:700; font-size:18px; }
+  .roadmap .step-desc{ color:var(--muted); }
+  #contacts p{ font-size:clamp(18px,2.6vw,24px); font-weight:700; letter-spacing:.04em; margin-bottom:12px; }
+  #contacts p a:hover{ color:var(--accent); }
+  footer{ max-width:1100px; margin:0 auto; padding:28px 24px 40px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:14px; color:var(--muted); }
+  footer a{ color:var(--muted); }
+  footer a:hover{ color:var(--text); }
+  @media (max-width:640px){
+    header nav{ display:none; }
+    section{ padding:48px 0; }
+    .roadmap li{ grid-template-columns:1fr; gap:4px; }
+  }
+</style>
+</head>
+<body>
+<div id="preloader" aria-hidden="true">[ ] 90%</div>
+<header>
+  <a class="brand" href="#top">ANTON ROZENBLUM</a>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#work">Work</a>
+    <a href="#clients">Clients</a>
+    <a href="#contacts">Contacts</a>
+  </nav>
+  <div class="head-right">
+    <span class="lang">RU / <b>EN</b></span>
+    <a class="btn-start" href="#contacts">START A PROJECT</a>
+  </div>
+</header>
+
+<main id="top">
+  <section id="hero">
+    <h1>ANTON ROZENBLUM</h1>
+    <p class="subhead">Creative producer with a CG studio behind me and dozens of senior specialists across every craft in my contacts. Full-cycle video with the best art directors and AI artists.</p>
+    <div class="portrait">Portrait photo — stand-in (original photo not reproduced)</div>
+    <div class="showreel">
+      <button class="play" type="button">PLAY SHOWREEL</button>
+      <span class="note">Showreel video — not played during observation (22 Nov 2026)</span>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>About</h2>
+    <p>Hi! I'm Anton. I've been producing video for over ten years and founded Tessa Mercer Group studio. We make advertising, CG and AI content for brands. Right now you can hire me as a creative/executive producer for your project!</p>
+    <p>Моя работа — превращать задачу бизнеса в ролик: придумать, собрать правильную команду, посчитать честную смету и довести до результата, за который не стыдно. Люблю сложные задачи и новые форматы: первым тащу в производство инструменты, которые индустрия ещё осторожно щупает.</p>
+    <p>Проектно сотрудничал с лидерами видеоиндустрии — Spot, Cult, Trehmer. Среди клиентов-агентств — RedKeds, GG, Didenok Team, Setters, Mosaic и многие другие. Три года жил и работал в Лос-Анджелесе: делал рекламу для Levi's, Macy's, Rivian.</p>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <ul class="services">
+      <li><a href="#services">COMMERCIALS, SHOWS AND FEATURES <span class="arrow">&#8594;</span></a></li>
+      <li><a href="#services">AI VIDEO AND GENERATIVE CONTENT <span class="arrow">&#8594;</span></a></li>
+      <li><a href="#services">CG, VFX AND 3D <span class="arrow">&#8594;</span></a></li>
+      <li><a href="#services">VERTICAL FORMATS AND SOCIAL <span class="arrow">&#8594;</span></a></li>
+      <li><a href="#services">SPECIAL PROJECTS AND EVERYTHING THAT ISN'T ON THIS LIST <span class="arrow">&#8594;</span></a></li>
+    </ul>
+  </section>
+
+  <section id="why">
+    <h2>Why work direct</h2>
+    <p class="lede">Вы платите только за тех, кто нужен вашему проекту.</p>
+    <p>Потому что клиенту не всегда нужны мощности и прайс целого продакшна. В 2026 году меня не перестаёт удивлять, какие качественные ролики способна делать команда из 3–5 сеньор-специалистов.</p>
+    <p>Моя задача — привести в проект лучших исполнителей под конкретную задачу: кто-то хорошо снимает рилсы, а кто-то круто рендерит банковские карты. Я собираю команду исходя из задач проекта, а не из того, кто из сотрудников сейчас свободен и «простаивает».</p>
+  </section>
+
+  <section id="work">
+    <div class="work-head">
+      <h2>Work</h2>
+      <div class="work-controls">
+        <span class="counter" id="work-counter">01 / 10</span>
+        <button class="work-next" id="work-next" type="button" aria-label="Next project">&#8594;</button>
+      </div>
+    </div>
+    <div class="carousel" id="work-carousel">
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#3a2f10,#141414 65%)">Video — stand-in</div><h3>Showreel</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#123a2e,#141414 65%)">Video — stand-in</div><h3>VTB Privilege</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#5c1a1a,#141414 65%)">Video — stand-in</div><h3>Levi's</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#1d3a5c,#141414 65%)">Video — stand-in</div><h3>Perekrestok Select</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#3a3a12,#141414 65%)">Video — stand-in</div><h3>[M] Kitchen</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#2e5c1d,#141414 65%)">Video — stand-in</div><h3>Magnit Delivery</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#4a1d5c,#141414 65%)">Video — stand-in</div><h3>Post Script</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#0f5c3a,#141414 65%)">Video — stand-in</div><h3>Sber Prime</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#5c3a1d,#141414 65%)">Video — stand-in</div><h3>Liga Stavok</h3></article>
+      <article class="work-card"><div class="work-thumb" style="background:linear-gradient(140deg,#1d2e5c,#141414 65%)">Video — stand-in</div><h3>Sber Skazka</h3></article>
+    </div>
+  </section>
+
+  <section id="clients">
+    <h2>Clients</h2>
+    <p class="clients-big">80+ CLIENTS</p>
+    <div class="client-tiles" aria-hidden="true">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2>Project Roadmap</h2>
+    <ol class="roadmap">
+      <li><span class="num">[01]</span><span><span class="step-title">Бриф</span><br><span class="step-desc">Рассказываете задачу словами или документом</span></span></li>
+      <li><span class="num">[02]</span><span><span class="step-title">Креатив</span><br><span class="step-desc">Заходы, концепции, сценарии</span></span></li>
+      <li><span class="num">[03]</span><span><span class="step-title">Согласование</span><br><span class="step-desc">Утверждаем креатив, смету и тайминг</span></span></li>
+      <li><span class="num">[04]</span><span><span class="step-title">Продакшн</span><br><span class="step-desc">Съёмка, 3D, AI-видео</span></span></li>
+      <li><span class="num">[05]</span><span><span class="step-title">Пост-продакшн</span><br><span class="step-desc">Монтаж, цвет, звук</span></span></li>
+      <li><span class="num">[06]</span><span><span class="step-title">Завершение</span><br><span class="step-desc">Финальные правки, документы, отгрузка исходников</span></span></li>
+    </ol>
+  </section>
+
+  <section id="contacts">
+    <h2>Contacts</h2>
+    <p>TELEGRAM <a href="#">@tessamercergroup</a></p>
+    <p>EMAIL <a href="mailto:hello@tessamercergroup.example">hello@tessamercergroup.example</a></p>
+  </section>
+</main>
+
+<footer>
+  <span>&copy; Anton Rozenblum, 2026 &middot; creative producer</span>
+  <span>TELEGRAM @tessamercergroup &nbsp;&middot;&nbsp; EMAIL hello@tessamercergroup.example</span>
+</footer>
+
+<script>
+  // Preloader "[ ] 90%" (verified live 23 Nov 2026): black screen, yellow centre mark;
+  // hero was usable after a ~5s wait. 5000 ms is an approximation — exact load duration not recorded.
+  (function () {
+    var pre = document.getElementById('preloader');
+    if (!pre) return;
+    setTimeout(function () { pre.classList.add('hidden'); }, 5000);
+  })();
+
+  // Hero-name blur at the top edge while scrolling (verified live 23 Nov 2026).
+  // Blur amount is an approximation — no exact value was observed.
+  (function () {
+    var h1 = document.querySelector('#hero h1');
+    if (!h1) return;
+    function onScroll() {
+      var b = Math.min(Math.max(window.scrollY / 60, 0), 8);
+      h1.style.filter = b > 0.25 ? 'blur(' + b.toFixed(1) + 'px)' : '';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
+
+  // Section reveal on scroll (verified live 23 Nov 2026): About / Services / Work appear
+  // as you scroll; no scroll-jacking, no parallax. Uses IntersectionObserver; no JS = visible.
+  (function () {
+    var sections = document.querySelectorAll('main section');
+    if (!('IntersectionObserver' in window)) return;
+    sections.forEach(function (s) { s.classList.add('reveal'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    sections.forEach(function (s) { io.observe(s); });
+  })();
+
+  // Work carousel counter: tracks the nearest card while scrolling (01–10).
+  (function () {
+    var carousel = document.getElementById('work-carousel');
+    var counter = document.getElementById('work-counter');
+    var nextBtn = document.getElementById('work-next');
+    if (!carousel || !counter) return;
+    function currentIndex() {
+      var cards = carousel.querySelectorAll('.work-card');
+      var best = 0, bestDist = Infinity;
+      cards.forEach(function (card, i) {
+        var d = Math.abs(card.getBoundingClientRect().left - carousel.getBoundingClientRect().left);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      return best;
+    }
+    function update() {
+      counter.textContent = String(currentIndex() + 1).padStart(2, '0') + ' / 10';
+    }
+    carousel.addEventListener('scroll', update, { passive: true });
+    // "→" control (verified live 23 Nov 2026): advances counter 01 / 10 → 02 / 10
+    // and changes the main slide. Wraps at the last card.
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        var cards = carousel.querySelectorAll('.work-card');
+        var next = (currentIndex() + 1) % cards.length;
+        carousel.scrollTo({ left: cards[next].offsetLeft - carousel.offsetLeft, behavior: 'smooth' });
+      });
+    }
+  })();
+</script>
+</body>
+</html>

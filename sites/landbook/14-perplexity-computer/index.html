@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadline West</title>
+<style>
+  :root{
+    --bg:#F4F3EF;
+    --ink:#5B584F;
+    --ink-soft:#79776E;
+    --ink-faint:#A5A39C;
+    --line:#C4C2BC;
+    --khaki:#C6C2AB;
+    --olive:#79775D;
+    --olive-soft:#AAA68E;
+    --cream:#E3DECB;
+    --meadow:#95A180;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .serif{font-family:ui-serif,serif;font-weight:400}
+  .mono{font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.02em}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+  .header-inner{max-width:1440px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:28px}
+  .wordmark{font-family:ui-serif,serif;font-size:22px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+  nav.main-nav{display:flex;gap:22px;font-size:15px;color:var(--ink);align-items:center}
+  nav.main-nav a{padding:4px 0}
+  nav.main-nav a.active{color:var(--ink);border-bottom:1px solid var(--ink)}
+  nav.main-nav a:not(.active){color:var(--ink-soft)}
+  .nav-products{background:none;border:0;padding:4px 0;font:inherit;font-size:15px;color:var(--ink-soft);cursor:pointer}
+  .ask-box{flex:1;max-width:340px;margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 16px;color:var(--ink-faint);font-size:15px}
+  .ask-box span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .login{font-size:15px;color:var(--ink);white-space:nowrap}
+  .btn{display:inline-block;border-radius:999px;padding:10px 22px;font-size:15px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+  .btn-dark{background:var(--ink);color:#F4F3EF}
+  .btn-light{background:transparent;border-color:var(--line);color:var(--ink)}
+
+  /* Products dropdown — full-width, opens instantly on hover, no transition (observed: no transition caught) */
+  .products-dropdown{display:none;position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+  .products-dropdown.open{display:block}
+  .products-dropdown-inner{max-width:1440px;margin:0 auto;padding:28px 32px;display:flex;flex-wrap:wrap;gap:12px 40px}
+  .products-dropdown a{font-size:15px;color:var(--ink);padding:4px 0;white-space:nowrap}
+
+  main{max-width:1440px;margin:0 auto;padding:0 32px}
+  section{padding:96px 0}
+  h1,h2{font-family:ui-serif,serif;font-weight:400;line-height:1.08;letter-spacing:-.015em}
+  h1{font-size:clamp(44px,6vw,84px)}
+  h2{font-size:clamp(38px,4.6vw,64px)}
+  .lede{margin-top:20px;font-size:19px;line-height:1.55;color:var(--ink-soft);max-width:640px}
+
+  /* Hero — full-screen 3D / flower-field scene; NOT pinned, scrolls away with the page.
+     No preloader: the scene renders immediately and its content "builds" over ~5 s.
+     The hero NEVER reaches a finished state: BUILDING... stays on throughout and the
+     scene regenerates continuously, so no single frame is frozen as the "final" hero. */
+  .hero{position:relative;min-height:100vh;min-height:640px;padding:72px 0 120px;display:flex;flex-direction:column;justify-content:center}
+  .hero-scene{position:absolute;inset:0;overflow:hidden;
+    background:linear-gradient(180deg,#EDEBE4 0%,#E3DECB 40%,#C9D2B4 70%,#95A180 100%)}
+  /* flower-meadow photograph: stand-in gradient + flower dots (original photo is copyrighted) */
+  .hero-scene::before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 12% 82%,rgba(244,243,239,.9) 0 7px,transparent 8px),
+      radial-gradient(circle at 22% 88%,rgba(227,222,203,.9) 0 6px,transparent 7px),
+      radial-gradient(circle at 32% 78%,rgba(244,243,239,.85) 0 8px,transparent 9px),
+      radial-gradient(circle at 48% 90%,rgba(227,222,203,.85) 0 6px,transparent 7px),
+      radial-gradient(circle at 62% 82%,rgba(244,243,239,.8) 0 7px,transparent 8px),
+      radial-gradient(circle at 74% 88%,rgba(227,222,203,.9) 0 6px,transparent 7px),
+      radial-gradient(circle at 86% 80%,rgba(244,243,239,.85) 0 8px,transparent 9px),
+      radial-gradient(circle at 94% 90%,rgba(227,222,203,.8) 0 6px,transparent 7px),
+      radial-gradient(circle at 6% 92%,rgba(244,243,239,.75) 0 6px,transparent 7px),
+      radial-gradient(circle at 40% 70%,rgba(244,243,239,.5) 0 5px,transparent 6px),
+      radial-gradient(circle at 68% 68%,rgba(227,222,203,.5) 0 5px,transparent 6px);
+    opacity:.9}
+  .hero-scene .blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.7}
+  .blob.b1{width:340px;height:340px;left:10%;top:6%;background:radial-gradient(circle at 35% 35%,#F4F3EF,#C6C2AB)}
+  .blob.b2{width:260px;height:260px;right:12%;top:20%;background:radial-gradient(circle at 40% 40%,#EDEBE4,#95A180)}
+  .blob.b3{width:200px;height:200px;left:44%;bottom:4%;background:radial-gradient(circle at 40% 40%,#F4F3EF,#AAA68E)}
+  /* glass sphere — stand-in for the observed 3D glass sphere in the hero scene */
+  .glass-sphere{position:absolute;right:14%;top:16%;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 22%,rgba(196,194,188,.25) 55%,rgba(149,161,128,.45) 100%);
+    border:1px solid rgba(255,255,255,.7);
+    box-shadow:0 24px 60px rgba(91,88,79,.28),inset 0 0 40px rgba(255,255,255,.5)}
+  .hero-content{position:relative;z-index:2}
+  .hero-eyebrow{font-family:ui-serif,serif;font-size:clamp(22px,2.6vw,34px);color:var(--ink)}
+  .hero-headline{margin-top:12px}
+  /* Content "builds" progressively after load (~5 s total; stagger is an approximation — exact timing not recorded) */
+  .build-in{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .build-in.built{opacity:1;transform:none}
+  /* Pixel-dissolve on regeneration — stepped flicker is an approximation; exact dissolve/easing not recorded */
+  .hero-scene.dissolving .hero-content,
+  .hero-scene.dissolving .glass-sphere,
+  .hero-scene.dissolving .blob{animation:pixeldissolve .6s steps(6) both}
+  @keyframes pixeldissolve{
+    0%{opacity:1;filter:none;clip-path:inset(0 0 0 0)}
+    25%{opacity:.55;filter:blur(1px) contrast(1.3);clip-path:inset(12% 8% 20% 4%)}
+    50%{opacity:.3;filter:blur(2px) contrast(1.5);clip-path:inset(30% 20% 8% 26%)}
+    75%{opacity:.15;filter:blur(3px);clip-path:inset(55% 40% 30% 10%)}
+    100%{opacity:0;filter:blur(3px);clip-path:inset(50% 50% 50% 50%)}
+  }
+  .hero-scene.rebuilt .hero-content{animation:rebuildcrisp .5s ease both}
+  @keyframes rebuildcrisp{from{opacity:.4;filter:blur(2px)}to{opacity:1;filter:none}}
+
+  /* Query cards — re-typed character-by-character on every regeneration (typing speed is an approximation) */
+  .query-cards{margin-top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:860px}
+  .query-card{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-height:64px;display:flex;align-items:baseline;gap:10px}
+  .query-card .q-num{font-family:ui-monospace,monospace;font-size:13px;color:var(--olive);flex:none}
+  .query-card .q-text{font-size:15px;line-height:1.5;color:var(--ink)}
+  .query-card .q-cursor{display:inline-block;width:2px;height:1em;background:var(--olive);vertical-align:-2px;animation:cursorblink 1s steps(1) infinite}
+  @keyframes cursorblink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  /* BUILDING... button — fixed bottom-left, stays visible while scrolling.
+     Label "Building — click to regenerate" is the observed title/aria-label.
+     The dotted progress bar loops forever: the hero never reaches a finished state. */
+  .building-btn{position:fixed;left:24px;bottom:24px;z-index:90;display:flex;align-items:center;gap:12px;
+    background:rgba(244,243,239,.94);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
+    font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--olive);cursor:pointer}
+  .building-btn .dots-bar{display:inline-flex;gap:4px}
+  .building-btn .dots-bar i{width:6px;height:6px;border-radius:50%;background:var(--olive);opacity:.25;animation:dotfill 1.8s linear infinite}
+  .building-btn .dots-bar i:nth-child(2){animation-delay:.3s}
+  .building-btn .dots-bar i:nth-child(3){animation-delay:.6s}
+  .building-btn .dots-bar i:nth-child(4){animation-delay:.9s}
+  .building-btn .dots-bar i:nth-child(5){animation-delay:1.2s}
+  .building-btn .dots-bar i:nth-child(6){animation-delay:1.5s}
+  @keyframes dotfill{0%,100%{opacity:.25}50%{opacity:1}}
+  /* Sound ON / OFF toggle — fixed bottom-right, stays visible while scrolling.
+     INERT by observation: no audio was started and no state change was observed, so it has
+     no click behaviour and no audio wiring anywhere on this page. */
+  .sound-toggle{position:fixed;right:24px;bottom:24px;z-index:90;background:rgba(244,243,239,.94);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-family:ui-monospace,monospace;font-size:13px;color:var(--ink);cursor:pointer}
+
+  /* Ribbon / meadow */
+  .ribbon-wrap{position:relative;margin-top:56px;height:560px;border-radius:24px;overflow:hidden;
+    background:linear-gradient(180deg,#B9C4A4 0%,#95A180 45%,#7E8F6E 78%,#6E7F60 100%)}
+  .ribbon-wrap::before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 18% 78%,rgba(244,243,239,.85) 0 6px,transparent 7px),
+      radial-gradient(circle at 26% 84%,rgba(227,222,203,.9) 0 5px,transparent 6px),
+      radial-gradient(circle at 34% 74%,rgba(244,243,239,.8) 0 7px,transparent 8px),
+      radial-gradient(circle at 58% 86%,rgba(227,222,203,.85) 0 6px,transparent 7px),
+      radial-gradient(circle at 68% 76%,rgba(244,243,239,.8) 0 5px,transparent 6px),
+      radial-gradient(circle at 78% 84%,rgba(227,222,203,.9) 0 7px,transparent 8px),
+      radial-gradient(circle at 88% 72%,rgba(244,243,239,.75) 0 6px,transparent 7px),
+      radial-gradient(circle at 8% 88%,rgba(227,222,203,.8) 0 5px,transparent 6px),
+      radial-gradient(circle at 46% 90%,rgba(244,243,239,.7) 0 6px,transparent 7px);
+    opacity:.9}
+  /* flower-meadow photograph: stand-in gradient + flower dots (original photo is copyrighted — see report item 1) */
+  .ribbon{position:absolute;left:-10%;top:38%;width:120%;height:150px;transform:rotate(-8deg);
+    background:linear-gradient(180deg,#FBFAF7,#F4F3EF 55%,#E7E4DB);
+    border-radius:75px;box-shadow:0 18px 40px rgba(91,88,79,.25);
+    display:flex;align-items:center;overflow:hidden;white-space:nowrap;will-change:transform}
+  .ribbon .marquee{font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.01em;color:var(--olive);white-space:nowrap;padding:0 12px}
+
+  /* Scroll-reveal sections — fade in on scroll (transition duration is an approximation).
+     "What Threadline West does for you" starts as an empty gap: its content is hidden until revealed. */
+  .reveal-section .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal-section.revealed .reveal{opacity:1;transform:none}
+  .reveal-gap{min-height:340px}
+  .steps{list-style:none;margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .steps.four{grid-template-columns:repeat(4,1fr)}
+  .steps li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;min-height:140px}
+  .steps .step-num{display:block;font-family:ui-monospace,monospace;font-size:13px;color:var(--olive);margin-bottom:12px}
+  .steps .step-title{font-family:ui-serif,serif;font-size:22px;line-height:1.3}
+
+  /* One OS / One memory / One assistant */
+  .trio{display:flex;gap:16px;margin-top:48px;flex-wrap:wrap}
+  .trio .pill{border:1px solid var(--line);border-radius:999px;padding:12px 26px;font-family:ui-serif,serif;font-size:20px;background:#fff}
+
+  /* Feature cards */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;min-height:150px}
+  .card h3{font-family:ui-monospace,monospace;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink)}
+
+  /* Specs */
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+  .spec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:36px 28px;min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .spec h3{font-family:ui-serif,serif;font-weight:400;font-size:28px}
+
+  /* CTA */
+  .cta{text-align:center}
+  .cta .actions{margin-top:36px;display:flex;gap:14px;justify-content:center}
+
+  /* Footer */
+  footer{border-top:1px solid var(--line);margin-top:40px}
+  .footer-inner{max-width:1440px;margin:0 auto;padding:64px 32px 40px}
+  .footer-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:56px}
+  .footer-cols h4{font-family:ui-monospace,monospace;font-size:13px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:16px}
+  .footer-cols ul{list-style:none}
+  .footer-cols li{margin-bottom:10px;font-size:15px}
+  .footer-big{font-family:ui-serif,serif;font-size:clamp(72px,12vw,180px);line-height:.95;letter-spacing:-.02em;color:var(--ink)}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-soft)}
+  .social{display:flex;gap:12px}
+  .social a{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:inline-block;background:#fff}
+
+  /* Cookie dialog */
+  .cookie{position:fixed;right:24px;bottom:24px;z-index:100;max-width:360px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;box-shadow:0 12px 32px rgba(91,88,79,.18)}
+  .cookie p{font-size:14px;line-height:1.55;color:var(--ink)}
+  .cookie .cookie-actions{display:flex;gap:10px;margin-top:14px}
+  .cookie .btn{padding:8px 18px;font-size:14px}
+
+  @media (max-width:900px){
+    .header-inner{flex-wrap:wrap;gap:14px;padding:14px 20px}
+    .ask-box{display:none}
+    main{padding:0 20px}
+    section{padding:64px 0}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .specs{grid-template-columns:1fr}
+    .steps,.steps.four{grid-template-columns:1fr}
+    .footer-cols{grid-template-columns:repeat(2,1fr)}
+    .ribbon-wrap{height:440px}
+    .ribbon .marquee{font-size:11px}
+    .query-cards{grid-template-columns:1fr}
+    .glass-sphere{width:140px;height:140px;right:8%}
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="wordmark" href="index.html">Threadline West</a>
+    <nav class="main-nav" aria-label="Main">
+      <button class="nav-products" id="productsBtn" type="button" aria-haspopup="true" aria-expanded="false">Products</button>
+      <a href="#">Search</a>
+      <a href="#">Discover</a>
+      <a href="#">Vesper</a>
+      <a href="index.html" class="active">Threadline West</a>
+      <a href="#">Enterprise</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="ask-box"><span>Ask anything</span></div>
+    <a class="login" href="#">Log in</a>
+    <a class="btn btn-dark" href="#">Try Pro</a>
+  </div>
+  <!-- Products dropdown: full-width, opens instantly on hover, closes instantly on click of "Products" again -->
+  <div class="products-dropdown" id="productsDropdown" role="menu">
+    <div class="products-dropdown-inner">
+      <a href="#">Search</a>
+      <a href="index.html">Threadline West</a>
+      <a href="#">Teammates</a>
+      <a href="#">Vesper</a>
+      <a href="#">API</a>
+      <a href="#">Deep Research</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero: full-screen 3D flower-field scene with glass sphere; content builds over ~5 s; perpetually mid-build -->
+  <section class="hero" id="hero">
+    <div class="hero-scene" id="heroScene" aria-label="Hero visual — regenerating">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+      <div class="glass-sphere" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow build-in" data-build="0">Meet the first AI-native Threadline West.</p>
+        <h1 class="hero-headline build-in" data-build="1" id="heroHeadline">Threadline West Codes</h1>
+        <div class="query-cards build-in" data-build="2" id="queryCards">
+          <div class="query-card"><span class="q-num">02</span><span class="q-text" data-full="Draft a cold email…"></span><span class="q-cursor" aria-hidden="true"></span></div>
+          <div class="query-card"><span class="q-num">04</span><span class="q-text" data-full="Organize my Slack inbox…"></span><span class="q-cursor" aria-hidden="true"></span></div>
+          <div class="query-card"><span class="q-num">07</span><span class="q-text" data-full="Build an interactive US election web app ("></span><span class="q-cursor" aria-hidden="true"></span></div>
+          <div class="query-card"><span class="q-num">09</span><span class="q-text" data-full="Analyze BLS/FRED data f…"></span><span class="q-cursor" aria-hidden="true"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Threadline West unifies -->
+  <section id="unifies">
+    <h2>Threadline West unifies</h2>
+    <p class="lede">Threadline West is built on a fundamentally new architecture designed for people — with the full context of your life and the best models to work alongside you.</p>
+    <div class="ribbon-wrap" aria-label="Spiralling ribbon over a flower-meadow photograph">
+      <div class="ribbon" id="ribbon">
+        <span class="marquee">Search-native intelligence ✦ Scheduling and automation ✦ Persistent memory ✦ Tool execution ✦ Authenticated integrations ✦ Secure cloud/isolated sandbox ✦ Rich media generation ✦ Document creation ✦ Universal … ✦ Search-native intelligence ✦ Scheduling and automation ✦ Persistent memory ✦ Tool execution ✦ Authenticated integrations ✦ Secure cloud/isolated sandbox ✦ Rich media generation ✦ Document creation ✦ Universal …</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- All your apps, one system. -->
+  <section id="apps">
+    <h2>All your apps, one system.</h2>
+    <p class="lede">Threadline West brings everything together — search, files, and tools — into one unified, living system.</p>
+    <div class="trio">
+      <span class="pill">One OS</span>
+      <span class="pill">One memory</span>
+      <span class="pill">One assistant</span>
+    </div>
+  </section>
+
+  <!-- How it works — fades in on scroll -->
+  <section id="how-it-works" class="reveal-section">
+    <div class="reveal">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span class="step-num">01</span><span class="step-title">Give Threadline West tasks</span></li>
+        <li><span class="step-num">02</span><span class="step-title">Threadline West works</span></li>
+        <li><span class="step-num">03</span><span class="step-title">Iterate and improve</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- What Threadline West does for you — fades in on scroll; starts as an empty gap before its content reveals -->
+  <section id="what-computer-does" class="reveal-section reveal-gap">
+    <div class="reveal">
+      <h2>What Threadline West does for you</h2>
+      <!-- Item titles for 01–04 were not recorded in the batch 26 observation — numbers only, verbatim -->
+      <ol class="steps four">
+        <li><span class="step-num">01</span></li>
+        <li><span class="step-num">02</span></li>
+        <li><span class="step-num">03</span></li>
+        <li><span class="step-num">04</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- There's never been a Threadline West like this. -->
+  <section id="features">
+    <h2>There's never been a Threadline West like this.</h2>
+    <div class="cards">
+      <div class="card"><h3>Search-native intelligence</h3></div>
+      <div class="card"><h3>Scheduling and automation</h3></div>
+      <div class="card"><h3>Persistent memory</h3></div>
+      <div class="card"><h3>Tool execution</h3></div>
+      <div class="card"><h3>Authenticated integrations</h3></div>
+      <div class="card"><h3>Secure cloud / isolated sandbox</h3></div>
+      <div class="card"><h3>Rich media generation</h3></div>
+      <div class="card"><h3>Document creation</h3></div>
+    </div>
+  </section>
+
+  <!-- Built for the way you work. -->
+  <section id="work">
+    <h2>Built for the way you work.</h2>
+    <p class="lede">A new kind of Threadline West, designed for people.</p>
+    <div class="specs">
+      <div class="spec"><h3>Vesper</h3></div>
+      <div class="spec"><h3>Threadline West Pro</h3></div>
+      <div class="spec"><h3>Threadline West Max</h3></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <h2>Ready to meet your Threadline West?</h2>
+    <div class="actions">
+      <a class="btn btn-dark" href="#">Get started</a>
+      <a class="btn btn-light" href="#">Learn more</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Brand Guidelines</a></li>
+          <li><a href="#">Supply Store</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Search</a></li>
+          <li><a href="index.html">Threadline West</a></li>
+          <li><a href="#">Teammates</a></li>
+          <li><a href="#">Vesper</a></li>
+          <li><a href="#">API</a></li>
+          <li><a href="#">Deep Research</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Resource Hub</a></li>
+          <li><a href="#">Guides</a></li>
+          <li><a href="#">Customers</a></li>
+          <li><a href="#">Academy</a></li>
+          <li><a href="#">Workshops</a></li>
+          <li><a href="#">Docs</a></li>
+          <li><a href="#">Help center</a></li>
+          <li><a href="#">Research blog</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Trust center</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <!-- Legal column items were not recorded in the observation — see spec section 12 -->
+        <ul></ul>
+      </div>
+    </div>
+    <div class="footer-big">Threadline West</div>
+    <div class="footer-bottom">
+      <span>© 2025 Threadline West AI, Inc.</span>
+      <span class="social" aria-label="Social links">
+        <a href="#" aria-label="Social link"></a>
+        <a href="#" aria-label="Social link"></a>
+        <a href="#" aria-label="Social link"></a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<!-- BUILDING... button — fixed bottom-left, stays visible while scrolling; click regenerates the hero -->
+<button class="building-btn" id="buildingBtn" type="button" title="Building — click to regenerate" aria-label="Building — click to regenerate"><span>BUILDING...</span><span class="dots-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+<!-- Sound ON / OFF toggle — fixed bottom-right; INERT: no click handler, no audio (observed: no audio, no state change) -->
+<button class="sound-toggle" id="soundToggle" type="button">Sound ON / OFF</button>
+
+<!-- Cookie dialog (bottom right) — present as observed -->
+<aside class="cookie" id="cookieDialog" role="dialog" aria-label="Cookie consent">
+  <p>We use cookies to improve your experience. By continuing to use this site, you agree to our use of cookies.</p>
+  <div class="cookie-actions">
+    <button class="btn btn-dark" id="cookieAccept" type="button">Got it</button>
+    <button class="btn btn-light" id="cookieDecline" type="button">Decline optional</button>
+  </div>
+</aside>
+
+<script>
+(function(){
+  /* Hero regeneration — source of truth: spec §8A rows 1–4, 11.
+     Timings are APPROXIMATIONS: exact regeneration interval (~5–10 s observed),
+     typing speed and easing were not recorded. The hero NEVER reaches a finished
+     state: "BUILDING..." stays on throughout and regeneration loops forever. */
+  var scene = document.getElementById('heroScene');
+  var headline = document.getElementById('heroHeadline');
+  var headlines = ['Threadline West Codes', 'Threadline West Builds', 'Threadline West Monitors', 'Threadline West Schedules'];
+  var headlineIndex = 0;
+  var typeTimers = [];
+
+  function clearTypeTimers(){
+    typeTimers.forEach(function(t){ clearTimeout(t); });
+    typeTimers = [];
+  }
+
+  /* Type one query card character-by-character with a visible cursor (typing speed: approximation). */
+  function typeCard(textEl, full, startDelay){
+    var i = 0;
+    function step(){
+      i++;
+      textEl.textContent = full.slice(0, i);
+      if (i < full.length){
+        typeTimers.push(setTimeout(step, 45)); /* approximation — exact typing speed not recorded */
+      }
+    }
+    typeTimers.push(setTimeout(step, startDelay));
+  }
+
+  function typeAllCards(){
+    clearTypeTimers();
+    var texts = document.querySelectorAll('#queryCards .q-text');
+    texts.forEach(function(el, idx){
+      el.textContent = '';
+      typeCard(el, el.getAttribute('data-full'), idx * 350); /* stagger: approximation */
+    });
+  }
+
+  /* Progressive build after load: eyebrow, headline, then query cards over ~5 s (approximation). */
+  function buildIn(){
+    document.querySelectorAll('.build-in').forEach(function(el){
+      var delay = parseInt(el.getAttribute('data-build'), 10) * 1400; /* approximation */
+      setTimeout(function(){ el.classList.add('built'); }, delay);
+    });
+    typeAllCards();
+  }
+
+  /* One regeneration: pixel-dissolve, then rebuild with the next headline and re-typed cards. */
+  function regenerate(nextHeadline){
+    clearTypeTimers();
+    scene.classList.remove('rebuilt');
+    scene.classList.add('dissolving');
+    setTimeout(function(){
+      scene.classList.remove('dissolving');
+      if (typeof nextHeadline === 'string'){
+        headlineIndex = headlines.indexOf(nextHeadline);
+        headline.textContent = nextHeadline;
+      } else {
+        headlineIndex = (headlineIndex + 1) % headlines.length;
+        headline.textContent = headlines[headlineIndex];
+      }
+      scene.classList.add('rebuilt');
+      typeAllCards();
+      /* No "done" state is ever set: BUILDING... keeps looping and the next
+         regeneration is already scheduled, so the hero stays perpetually mid-build. */
+    }, 650); /* dissolve length: approximation */
+  }
+
+  buildIn();
+  /* Continuous regeneration roughly every 5–10 s (7.5 s: approximation, midpoint of the observed range). */
+  setInterval(function(){ regenerate(); }, 7500);
+
+  /* Click "BUILDING..." ("Building — click to regenerate"): regenerate immediately —
+     new headline "Threadline West Schedules", crisp rebuilt scene, a new query card begins typing.
+     No page navigation. */
+  document.getElementById('buildingBtn').addEventListener('click', function(){
+    regenerate('Threadline West Schedules');
+  });
+
+  /* Sound ON / OFF toggle is INERT by observation (no audio, no state change observed):
+     deliberately no click handler and no audio wiring anywhere on this page. */
+
+  /* Products dropdown: hover opens instantly (no transition), click on "Products" again closes instantly. */
+  var productsBtn = document.getElementById('productsBtn');
+  var dropdown = document.getElementById('productsDropdown');
+  function openDropdown(){
+    dropdown.classList.add('open');
+    productsBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeDropdown(){
+    dropdown.classList.remove('open');
+    productsBtn.setAttribute('aria-expanded', 'false');
+  }
+  productsBtn.addEventListener('mouseenter', openDropdown);
+  productsBtn.addEventListener('mouseleave', function(){
+    /* keep open while the pointer moves into the dropdown itself */
+    setTimeout(function(){
+      if (!dropdown.matches(':hover')){ closeDropdown(); }
+    }, 0);
+  });
+  dropdown.addEventListener('mouseleave', closeDropdown);
+  productsBtn.addEventListener('click', function(){
+    if (dropdown.classList.contains('open')){ closeDropdown(); }
+    else { openDropdown(); }
+  });
+
+  /* Spiralling ribbon: scrolls / rotates over the meadow photograph as the page scrolls (scroll-driven). */
+  var ribbon = document.getElementById('ribbon');
+  var wrap = ribbon.parentElement;
+  function onScroll(){
+    var r = wrap.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var progress = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    var rotate = -8 + progress * 14;      // -8deg -> +6deg across the scroll
+    var shift = (progress - 0.5) * 90;     // lateral drift
+    ribbon.style.transform = 'rotate(' + rotate.toFixed(2) + 'deg) translateX(' + shift.toFixed(1) + 'px)';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* Scroll reveal: "How it works" and "What Threadline West does for you" fade in on scroll.
+     One section ("What Threadline West does for you") starts as an empty gap before its content reveals. */
+  var revealSections = document.querySelectorAll('.reveal-section');
+  if ('IntersectionObserver' in window){
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold: 0.15});
+    revealSections.forEach(function(s){ observer.observe(s); });
+  } else {
+    revealSections.forEach(function(s){ s.classList.add('revealed'); });
+  }
+
+  /* Cookie dialog: "Decline optional" (and "Got it") dismiss the dialog instantly — no transition. */
+  var dialog = document.getElementById('cookieDialog');
+  document.getElementById('cookieAccept').addEventListener('click', function(){ dialog.style.display = 'none'; });
+  document.getElementById('cookieDecline').addEventListener('click', function(){ dialog.style.display = 'none'; });
+})();
+</script>
+</body>
+</html>

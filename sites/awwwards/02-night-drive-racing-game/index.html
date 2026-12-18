@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxelForge — Voxel-Punk</title>
+<meta name="description" content="VoxelForge — fictional night driving game demo.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff}
+body{font:500 11px/1.8 "Segoe UI",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5);padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.3;cursor:default}
+button:hover:enabled{border-color:#b555c6;box-shadow:0 0 14px #b555c6}
+.num{font-family:ui-monospace,"Courier New",monospace;font-weight:700;letter-spacing:.05em}
+#load{position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center;align-content:center;gap:22px}
+.ring{position:relative;width:200px;height:200px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font-size:64px;font-family:ui-monospace,"Courier New",monospace;text-shadow:3px 0 #3f46dc,-3px 0 #b555c6}
+#title{position:fixed;inset:0;display:none;place-items:center;align-content:center;text-align:center;gap:12px;padding:20px 20px 120px;pointer-events:none}
+#title h1{font:700 clamp(22px,3.4vw,46px)/1.3 ui-monospace,"Courier New",monospace;letter-spacing:.14em;max-width:22ch;text-shadow:0 0 24px #3f46dc}
+#title button{pointer-events:auto;margin-top:12px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.mark{position:fixed;top:16px;z-index:5;opacity:.75}
+.ml{left:20px}.mr{right:20px;text-align:right}
+.panel{position:fixed;bottom:18px;z-index:6}
+.keys{left:20px;columns:2;column-gap:26px;list-style:none;font-size:10px}
+.keys b{color:#b555c6;font-weight:600}
+.radio{left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(8,8,18,.7);border:1px solid #3f46dc;padding:8px 14px;white-space:nowrap}
+.radio input{width:80px;accent-color:#b555c6}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;height:4px;background:#b555c6}
+.playing .eq i{animation:eq .6s infinite alternate}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{to{height:14px}}
+.stand{right:20px;text-align:right}
+.stand ol{list-style:none;margin-bottom:10px;font-family:ui-monospace,monospace;font-size:14px}
+.stand .btns{display:flex;gap:8px;justify-content:flex-end}
+#hud{position:fixed;left:0;right:0;top:44px;display:none;justify-content:space-between;padding:0 20px;z-index:5}
+#hud .spd{font-size:58px;line-height:1}
+#mini{position:static;width:150px;height:110px;border:1px solid #3f46dc;background:rgba(0,0,0,.6)}
+.over{position:fixed;inset:0;z-index:10;display:none;place-items:center;align-content:center;gap:16px;background:rgba(0,0,0,.75)}
+.over.on{display:grid}
+#bigmap{position:static;width:min(560px,86vw);height:min(400px,60vh);border:1px solid #b555c6}
+@media(max-width:820px){.keys,.stand ol{display:none}.radio{bottom:70px;font-size:9px;gap:8px}.radio input{width:50px}.stand{right:50%;transform:translateX(50%)}.mark{font-size:9px;max-width:44vw}#hud{top:70px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="load" role="status">
+  <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#222" stroke-width="2"/><circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="#b555c6" stroke-width="2" stroke-dasharray="578" stroke-dashoffset="376"/></svg><b id="pct">35</b></div>
+  <p id="st">STREAMING MESHES</p>
+</div>
+<p class="mark ml">MARLO VESSANI</p>
+<p class="mark mr">TURBO RAIN / 60FPS / SEASON 1</p>
+<main id="title">
+  <h1>VOXEL-PUNK — A rain-soaked city under neon.</h1>
+  <p>Chase every light. Own the night.</p>
+  <button type="button" id="enter">Press ENTER to start</button>
+</main>
+<div id="hud">
+  <div><p>SPEED</p><b class="num spd" id="spd">0</b> KM/H<p>GEAR <b class="num" id="gear">N</b></p><p>TIME <b class="num" id="tm">00:00.0</b></p><p id="flag"></p></div>
+  <canvas id="mini" width="150" height="110"></canvas>
+</div>
+<ul class="panel keys">
+  <li><b>WASD</b> DRIVE</li><li><b>ARROWS</b> STEER</li><li><b>SPACE</b> HAND BRAKE</li><li><b>SHIFT</b> NITRO</li><li><b>R</b> RESET</li><li><b>ESC</b> PAUSE</li><li><b>M</b> MAP</li><li><b>L</b> LIGHTS</li><li><b>1/2/3/4</b> CHASE CAM</li><li><b>C</b> CAMERA MODE</li><li><b>F</b> FLIP CAR</li>
+</ul>
+<div class="panel radio" id="radio"><b>NEON·FM</b><span>NEON NIGHTS</span><span class="eq"><i></i><i></i><i></i></span><button type="button" id="play" aria-label="Play or pause">▶</button><input type="range" min="0" max="100" value="60" aria-label="Volume"></div>
+<div class="panel stand"><p>RACE STANDINGS</p><ol><li>1ST</li><li>24TH</li><li>7TH</li></ol><div class="btns"><button type="button" id="cont" disabled>CONTINUE</button><button type="button" id="mapb">MAP</button></div></div>
+<div class="over" id="pause"><p>PAUSE</p><button type="button" id="resume">CONTINUE</button></div>
+<div class="over" id="map"><canvas id="bigmap" width="560" height="400"></canvas><button type="button" id="mapx">MAP</button></div>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(i){return document.getElementById(i)},cv=$('c'),g=cv.getContext('2d'),W,H;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener('resize',size);
+var state='load',born=0,keys={},speed=0,x=0,dist=0,time=0,cam=1,lights=true,flip=0,paused=false;
+var NEON=['#ff3fb4','#b555c6','#3f46dc','#36e6ff','#4dff9a'];
+function rnd(i){var v=Math.sin(i*97.13)*4375.85;return v-Math.floor(v)}
+var drops=[];for(var i=0;i<170;i++)drops.push([Math.random(),Math.random(),8+Math.random()*22]);
+var steps=[[0,'35','STREAMING MESHES',376],[1300,'70','WIRING WORLD',173],[2600,'70','COMPILING SHADERS',90]];
+steps.forEach(function(s){setTimeout(function(){$('pct').textContent=s[1];$('st').textContent=s[2];$('arc').setAttribute('stroke-dashoffset',s[3])},calm?s[0]/4:s[0])});
+setTimeout(function(){state='title';born=performance.now();$('load').style.display='none';$('title').style.display='grid';$('cont').disabled=false},calm?1000:3900);
+function box(x0,y0,w,h,fill){g.save();g.fillStyle=fill;g.fillRect(x0,y0,w,h);g.setLineDash([6,5]);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;g.strokeRect(x0,y0,w,h);g.restore()}
+function tag(cx,cy,label){g.save();g.font='600 10px "Segoe UI",sans-serif';g.textAlign='center';g.textBaseline='middle';var w=Math.max(g.measureText('IMAGE PLACEHOLDER').width,g.measureText(label).width)+16;g.fillStyle='#fff';g.fillRect(cx-w/2,cy-16,w,32);g.fillStyle='#111';g.fillText('IMAGE PLACEHOLDER',cx,cy-7);g.fillText(label,cx,cy+7);g.restore()}
+function city(t){
+ var sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#04030c');sky.addColorStop(.6,'#1a0d33');sky.addColorStop(1,'#000');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ var hor=H*(cam===2?.42:cam===3?.62:.52);
+ var sw=Math.min(W*.8,900);box(W/2-sw/2-x*30,H*.13,sw,hor-H*.13,lights?'rgba(181,85,198,.2)':'rgba(70,70,90,.18)');
+ g.fillStyle='#07070d';g.beginPath();g.moveTo(W*.46,hor);g.lineTo(W*.54,hor);g.lineTo(W*1.1,H);g.lineTo(-W*.1,H);g.fill();
+ for(var s=0;s<12;s++){var z=((s/12)+(dist*.004))%1,y=hor+z*z*(H-hor),w=2+z*10;
+  g.fillStyle='#36e6ff';g.fillRect(W/2-w/2-x*z*W*.1,y,w,6+z*30);
+  g.fillStyle=NEON[s%5];g.fillRect(W/2-(W*.04+z*W*.54)-w,y,w,4+z*18);g.fillRect(W/2+(W*.04+z*W*.54),y,w,4+z*18)}
+}
+function car(){
+ var cx=W/2+x*W*.12,cy=H*.8,s=Math.max(.7,Math.min(W,900)/900)*(cam===4?1.35:1);
+ g.save();g.translate(cx,cy);g.scale(s,flip?-s:s);
+ if(speed>5){g.strokeStyle='#ff3fb4';g.lineWidth=7;g.shadowColor='#ff3fb4';g.shadowBlur=22;g.beginPath();g.moveTo(-70,20);g.lineTo(-90-x*30,20+speed*.7);g.moveTo(70,20);g.lineTo(90-x*30,20+speed*.7);g.stroke();g.shadowBlur=0}
+ box(-110,-48,220,104,'rgba(184,20,44,.85)');g.restore();tag(cx,cy+4*s,'red car');
+}
+function rain(){
+ g.strokeStyle='rgba(190,210,255,.35)';g.lineWidth=1;g.beginPath();
+ drops.forEach(function(d){if(!calm){d[1]+=d[2]/1400;if(d[1]>1)d[1]=0}g.moveTo(d[0]*W,d[1]*H);g.lineTo(d[0]*W-2,d[1]*H+d[2])});g.stroke();
+}
+function lens(t){
+ var k=calm?1:Math.min(1,(t-born)/16000),r=Math.min(W,H)*.2+k*Math.hypot(W,H)*.5;
+ g.save();g.beginPath();g.rect(0,0,W,H);g.arc(W/2,H/2,r,0,7,true);g.fillStyle='#000';g.fill('evenodd');g.restore();
+ if(k<1){g.strokeStyle='rgba(181,85,198,.6)';g.lineWidth=2;g.beginPath();g.arc(W/2,H/2,r,0,7);g.stroke()}
+ for(var i=0;i<40;i++){var px=rnd(i+3)*W,py=rnd(i+51)*H,pr=2+rnd(i+9)*9;g.fillStyle='rgba(220,230,255,.1)';g.beginPath();g.arc(px,py,pr,0,7);g.fill()}
+}
+function track(ctx,w,h){
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#3f46dc';ctx.lineWidth=w/30;ctx.beginPath();ctx.ellipse(w/2,h/2,w*.36,h*.34,0,0,7);ctx.stroke();
+ var a=dist*.002;ctx.fillStyle='#ff3fb4';ctx.beginPath();ctx.arc(w/2+Math.cos(a)*w*.36,h/2+Math.sin(a)*h*.34,w/34,0,7);ctx.fill();
+}
+var last=performance.now();
+function frame(t){
+ var dt=Math.min(.05,(t-last)/1000);last=t;
+ if(state==='drive'&&!paused){
+  var max=keys.shift?300:210;
+  if(keys.w||keys.arrowup)speed+=(keys.shift?150:80)*dt;else speed-=26*dt;
+  if(keys.s||keys.arrowdown)speed-=140*dt;if(keys[' '])speed-=190*dt;
+  speed=Math.max(0,Math.min(max,speed));
+  if(keys.a||keys.arrowleft)x-=1.5*dt;if(keys.d||keys.arrowright)x+=1.5*dt;x=Math.max(-2.2,Math.min(2.2,x));
+  dist+=speed*dt;time+=dt;
+  $('spd').textContent=Math.round(speed);$('gear').textContent=speed<1?'N':Math.min(6,1+Math.floor(speed/50));
+  var m=Math.floor(time/60),sec=(time%60).toFixed(1);$('tm').textContent=(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+  $('flag').textContent=keys.shift?'NITRO':keys[' ']?'HAND BRAKE':'';
+  track($('mini').getContext('2d'),150,110);
+ }
+ city(t);if(state==='drive')car();rain();if(state==='title')lens(t);if(state!=='load')tag(W/2,H*.19,'neon city skyline');
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function start(){if($('cont').disabled||state!=='title')return;state='drive';$('title').style.display='none';$('hud').style.display='flex';$('cont').style.display='none';$('enter').blur()}
+function toggle(id){var el=$(id),on=el.classList.toggle('on');paused=$('pause').classList.contains('on')||$('map').classList.contains('on');if(on&&id==='map')track($('bigmap').getContext('2d'),560,400)}
+$('enter').onclick=$('cont').onclick=start;$('mapb').onclick=$('mapx').onclick=function(){toggle('map')};$('resume').onclick=function(){toggle('pause')};
+$('play').onclick=function(){var on=$('radio').classList.toggle('playing');this.textContent=on?'❚❚':'▶'};
+addEventListener('keydown',function(e){
+ var k=e.key.toLowerCase();if(e.target.tagName==='INPUT')return;
+ if(state==='drive'&&(k===' '||k.indexOf('arrow')===0))e.preventDefault();
+ if(k==='enter'&&state==='title')start();
+ if(e.repeat){keys[k]=true;return}
+ keys[k]=true;
+ if(k==='m'&&state!=='load')toggle('map');
+ if(state!=='drive')return;
+ if(k==='escape')toggle('pause');if(k==='r'){speed=0;x=0;time=0;dist=0}if(k==='l')lights=!lights;if(k>='1'&&k<='4')cam=+k;if(k==='c')cam=cam%4+1;if(k==='f')flip=1-flip;
+});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

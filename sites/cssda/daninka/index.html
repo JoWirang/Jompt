@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom Works Two Pizarro — World</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html.no-smooth { scroll-behavior: auto; }
+  body { font-family: sans-serif; background: floralwhite; color: royalblue; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: monospace; cursor: pointer; }
+  .serif { font-family: serif; }
+  .mono { font-family: monospace; }
+
+  /* ---------- Gate ---------- */
+  #view-gate { min-height: 100vh; background: floralwhite; color: royalblue; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; gap: 24px; }
+  #view-gate p { font-size: 18px; line-height: 1.6; max-width: 560px; }
+  #view-gate .enter { background: royalblue; color: white; border: 1px solid royalblue; padding: 12px 28px; font-size: 14px; letter-spacing: .1em; }
+  #view-gate footer { font-size: 13px; line-height: 1.8; }
+  #view-gate footer span { display: block; }
+
+  /* ---------- Loading ---------- */
+  #view-loading { min-height: 100vh; background: floralwhite; color: royalblue; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding: 32px; }
+  #view-loading .scene { width: min(680px, 90vw); height: 220px; border: 1px solid royalblue; display: flex; align-items: center; justify-content: center; }
+  #view-loading .scene svg { width: 90%; height: 70%; }
+  #view-loading .cap { font-family: monospace; font-size: 14px; letter-spacing: .2em; }
+  #view-loading .bar { width: min(680px, 90vw); height: 8px; border: 1px solid royalblue; }
+  #view-loading .bar i { display: block; height: 100%; background: royalblue; transform-origin: left; transform: scaleX(0); animation: lbar 7.2s cubic-bezier(.2,.6,.3,1) forwards; }
+  @keyframes lbar { to { transform: scaleX(.88); } }
+
+  /* ---------- World ---------- */
+  #view-world { --ink: royalblue; --paper: floralwhite; --accent: royalblue; background: var(--paper); color: var(--ink); position: relative; overflow-x: hidden; }
+  #view-world.contact { --ink: deeppink; --paper: lavenderblush; --accent: deeppink; }
+  #view-world.negative { filter: invert(1); }
+  #view-world header { position: fixed; top: 0; left: 0; z-index: 60; padding: 16px 24px; }
+  #view-world header h1 { font-family: serif; font-size: 22px; letter-spacing: .04em; }
+  #view-world header .sub { font-family: monospace; font-size: 11px; letter-spacing: .12em; margin-top: 4px; }
+  .controls { position: fixed; top: 0; right: 0; z-index: 60; padding: 16px 24px; text-align: right; }
+  .controls .row { display: flex; gap: 8px; justify-content: flex-end; }
+  .controls button { background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 6px 10px; font-size: 11px; letter-spacing: .08em; }
+  .controls button:hover, .controls button.on { background: var(--ink); color: white; }
+  .controls .walk { font-family: monospace; font-size: 11px; letter-spacing: .12em; margin-top: 8px; }
+
+  .figure { position: fixed; right: 8vw; top: 50%; z-index: 5; width: 190px; transform: translateY(-50%) scale(calc(.8 + var(--fig, 0) * .35)); pointer-events: none; }
+  .figure.enter { animation: evp .8s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes evp { from { opacity: 0; transform: translateY(-50%) scale(.45) translateY(12px); } to { opacity: 1; transform: translateY(-50%) scale(.8); } }
+
+  .station { position: relative; min-height: 100vh; padding: 110px 24px 160px; overflow: hidden; }
+  .backdrop { position: absolute; top: 18%; left: 0; right: 0; z-index: 0; font-family: serif; font-size: 120px; line-height: .86; color: transparent; -webkit-text-stroke: 1px var(--ink); opacity: .35; white-space: nowrap; pointer-events: none; }
+  .backdrop.small { font-size: 64px; }
+  .card { position: relative; z-index: 10; max-width: 460px; background: white; color: royalblue; border: 1px solid royalblue; box-shadow: 5px 5px 0 royalblue; padding: 24px; }
+  #view-world.contact .card { color: deeppink; border-color: deeppink; box-shadow: 5px 5px 0 deeppink; }
+  .card .eyebrow { font-family: monospace; font-size: 11px; letter-spacing: .12em; margin-bottom: 12px; }
+  .card h2 { font-family: serif; font-size: 34px; line-height: 1.1; margin-bottom: 14px; }
+  .card h2 em { font-style: italic; }
+  .card p { font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
+  .card .rule { border-left: 2px solid royalblue; padding-left: 12px; font-family: serif; font-style: italic; }
+  #view-world.contact .card .rule { border-color: deeppink; }
+  .card ul { list-style: none; font-size: 14px; line-height: 1.7; }
+  .card ul b { font-family: monospace; font-size: 11px; letter-spacing: .1em; }
+  .card .sign { font-family: monospace; font-size: 13px; letter-spacing: .1em; margin-top: 16px; }
+  .card .btn { display: inline-block; margin-top: 16px; background: var(--accent); color: white; border: 1px solid var(--accent); padding: 10px 20px; font-size: 13px; letter-spacing: .08em; }
+  .card .btn:hover { background: white; color: var(--accent); }
+  .card .links a { display: block; font-family: monospace; font-size: 13px; padding: 4px 0; }
+  .card .copy { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; font-size: 12px; margin-left: 8px; }
+  .card .copy:hover { background: var(--accent); color: white; }
+
+  .ribbon { position: relative; z-index: 10; display: flex; gap: 28px; overflow-x: auto; margin: 24px 0; padding: 12px 4px; font-family: monospace; font-size: 13px; letter-spacing: .14em; white-space: nowrap; }
+  .steps { position: relative; z-index: 10; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: 900px; }
+  .step { background: white; color: royalblue; border: 1px solid royalblue; box-shadow: 4px 4px 0 royalblue; padding: 18px; animation: stin .5s cubic-bezier(.2,.9,.2,1) both; }
+  .step h3 { font-family: monospace; font-size: 13px; letter-spacing: .08em; margin-bottom: 8px; }
+  .step p { font-size: 14px; line-height: 1.6; }
+  .step .segs { display: flex; gap: 4px; margin-top: 12px; }
+  .step .segs i { flex: 1; height: 6px; border: 1px solid royalblue; display: block; }
+  .step .segs i.f { background: royalblue; }
+  @keyframes stin { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+  .live { position: relative; z-index: 10; font-family: monospace; font-size: 13px; letter-spacing: .1em; margin-top: 20px; }
+  .door { position: relative; z-index: 10; max-width: 460px; margin-top: 24px; background: royalblue; color: white; padding: 28px; text-align: center; }
+  .door .strip { background: white; color: royalblue; font-family: monospace; font-size: 13px; letter-spacing: .14em; padding: 10px; margin-bottom: 20px; }
+  .enter-btn { display: block; margin: 32px auto 0; width: 92px; height: 92px; border-radius: 50%; background: royalblue; color: white; border: 1px solid royalblue; font-size: 13px; letter-spacing: .1em; }
+
+  .stations { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .stations button { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 12px; font-size: 11px; letter-spacing: .08em; transition: transform .45s cubic-bezier(.2,.9,.2,1); }
+  .stations button:hover { transform: translateY(-10px); }
+  .stations button.active { background: var(--accent); color: white; }
+  .hint { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60; font-family: monospace; font-size: 12px; letter-spacing: .06em; background: var(--paper); border: 1px solid var(--ink); padding: 6px 12px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- Library ---------- */
+  #view-library { position: fixed; inset: 0; z-index: 100; background: floralwhite; color: royalblue; overflow-y: auto; padding: 24px; animation: caseIn .6s cubic-bezier(.2,.8,.2,1); }
+  #view-library[hidden] { display: none; }
+  @keyframes caseIn { from { opacity: 0; transform: translateY(28px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  #view-library .top { display: flex; justify-content: space-between; gap: 16px; font-family: monospace; font-size: 12px; letter-spacing: .1em; flex-wrap: wrap; }
+  #view-library .top button { background: transparent; color: royalblue; border: 1px solid royalblue; padding: 6px 12px; font-size: 12px; }
+  #view-library h2 { font-family: serif; font-size: 60px; line-height: 1; margin: 24px 0 4px; }
+  #view-library .sub { font-family: monospace; font-size: 12px; letter-spacing: .14em; margin-bottom: 24px; }
+  .lib { display: flex; gap: 32px; flex-wrap: wrap; }
+  .spines { display: flex; gap: 6px; }
+  .spine { writing-mode: vertical-rl; font-family: monospace; font-size: 12px; letter-spacing: .1em; color: white; border: none; padding: 16px 8px; min-height: 280px; transition: transform .45s cubic-bezier(.2,.9,.2,1); }
+  .spine:hover { transform: translateY(-10px); }
+  .cover { flex: 1; min-width: 280px; max-width: 520px; border: 1px solid royalblue; padding: 24px; background: white; }
+  .cover .ph { border: 1px dashed royalblue; padding: 48px 16px; text-align: center; font-size: 13px; margin-bottom: 16px; }
+  .cover h3 { font-family: serif; font-size: 34px; margin-bottom: 6px; }
+  .cover .lbl { font-family: monospace; font-size: 11px; letter-spacing: .12em; margin-bottom: 10px; }
+  .cover .tag { font-family: serif; font-style: italic; font-size: 17px; margin-bottom: 16px; }
+  .cover .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cover .pills span { border: 1px solid royalblue; border-radius: 999px; padding: 6px 12px; font-family: monospace; font-size: 11px; letter-spacing: .08em; }
+  .lib-nav { display: flex; gap: 12px; align-items: center; margin-top: 24px; font-family: monospace; font-size: 13px; }
+  .lib-nav button { background: transparent; color: royalblue; border: 1px solid royalblue; padding: 8px 14px; font-size: 14px; }
+  .lib-nav .view { color: royalblue; }
+  .lib .hint2 { font-family: monospace; font-size: 12px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- Gate -->
+<section id="view-gate">
+  <p>This device renders 3D without graphics acceleration, so the world would run very slowly.</p>
+  <button class="enter" id="enterAnyway" type="button">ENTER ANYWAY</button>
+  <footer>
+    <span>Loom Works Two Pizarro · Creative Developer, Designer &amp; Brand Engineer</span>
+    <span>hello@loomworkstwo.example · LinkedIn</span>
+  </footer>
+</section>
+
+<!-- Loading -->
+<section id="view-loading" hidden>
+  <div class="scene">
+    <svg viewBox="0 0 600 160" aria-hidden="true">
+      <g stroke="royalblue" stroke-width="1.5" fill="none">
+        <path d="M20,120 Q100,40 200,110 T380,100 T580,110"/>
+        <path d="M20,140 Q120,80 220,130 T400,120 T580,130"/>
+        <circle cx="480" cy="50" r="26"/>
+        <circle cx="480" cy="50" r="40" stroke-dasharray="4 6"/>
+      </g>
+    </svg>
+  </div>
+  <p class="cap" id="loadCap">CÉLULA · CELL</p>
+  <div class="bar"><i></i></div>
+</section>
+
+<!-- World -->
+<div id="view-world" hidden>
+  <header>
+    <h1>Loom Works Two PIZARRO</h1>
+    <p class="sub">CREATIVE &amp; DIGITAL LEAD · REMOTE · SANTIAGO, CL</p>
+  </header>
+  <div class="controls">
+    <div class="row">
+      <button type="button" id="btnEs">ES</button>
+      <button type="button" id="btnSmooth" class="on">SMOOTH</button>
+      <button type="button" id="btnLinks">LINKS ↗</button>
+      <button type="button" id="btnNegative">NEGATIVE</button>
+    </div>
+    <p class="walk">SCROLL TO WALK</p>
+  </div>
+
+  <div class="figure" id="figure" aria-hidden="true">
+    <svg viewBox="0 0 200 340" width="190" height="323">
+      <g stroke="royalblue" stroke-width="2.5" fill="none" stroke-linecap="round">
+        <circle cx="100" cy="52" r="26"/>
+        <path d="M74,52 Q60,20 100,14 Q140,20 126,52 Q132,70 118,66 Q128,44 100,38 Q72,44 82,66 Q68,70 74,52"/>
+        <path d="M100,78 L100,150"/>
+        <path d="M100,96 L62,140 M100,96 L138,140"/>
+        <path d="M100,150 L78,220 M100,150 L122,220"/>
+        <path d="M78,220 L74,300 M122,220 L126,300"/>
+        <path d="M74,300 L66,312 M126,300 L134,312"/>
+        <path d="M86,150 L114,150 L120,210 L80,210 Z"/>
+        <circle cx="118" cy="262" r="3" fill="royalblue" stroke="none"/>
+      </g>
+    </svg>
+  </div>
+
+  <main>
+    <section class="station" id="st-hi" data-hint="✦ Try Negative mode, top right.">
+      <div class="card">
+        <p class="eyebrow">CREATIVE &amp; DIGITAL LEAD · REMOTE · SANTIAGO, CL</p>
+        <h2>HI, I'M <em>Loom Works Two</em></h2>
+        <p>This is the inside of my head: a world with my story, my skills and my work.</p>
+        <p class="rule">Walk with me. I will show you where everything lives.</p>
+        <p class="sign">WALK →</p>
+      </div>
+    </section>
+
+    <section class="station" id="st-path">
+      <div class="backdrop small">ILLUSTR… brands, on NOW web, strategy and growth</div>
+      <div class="card">
+        <p class="eyebrow">WHERE IT STARTED</p>
+        <h2>FROM <em>art</em> TO CODE</h2>
+        <p>Crayon first, then brands. For 8+ years I have worked with US brands, drawing them, building them in code and helping them grow. I co-founded M</p>
+      </div>
+    </section>
+
+    <section class="station" id="st-skills" data-hint="✦ Follow the signpost: these are the skills I work with every day.">
+      <div class="backdrop">SKILLS</div>
+      <div class="card">
+        <p class="eyebrow">WHAT I DO</p>
+        <h2>DIFFERENT SKILLS. <em>One brain</em></h2>
+        <p>Custom Shopify, branding, creative direction and illustration, planned, designed and shipped by one person.</p>
+        <ul>
+          <li><b>SERVICES</b> Web &amp; ecommerce, creative direction, branding, digital strategy</li>
+          <li><b>STACK</b> Shopify, Liquid, HTML / CSS, JavaScript, Webflow, WordPress, Framer</li>
+          <li><b>DESIGN</b> Figma, Illustrator, Photoshop, Procreate</li>
+        </ul>
+        <p>Four skills, one brain. Pick the one you need.</p>
+        <p class="sign">ILLUSTRATION · BRANDING · STRATEGY · CREATIVE WEB DESIGN &amp; DEVELOPMENT</p>
+      </div>
+    </section>
+
+    <section class="station" id="st-how">
+      <div class="backdrop">HOW I WORK</div>
+      <div class="card">
+        <p class="eyebrow">MY PROCESS</p>
+        <h2>FROM BRIEF TO <em>growth</em></h2>
+        <p>The same method on every project. Walk and watch it happen.</p>
+      </div>
+      <div class="ribbon">
+        <span>GATHER</span><span>RESEARCH</span><span>DESIGN</span><span>ARCHITECTURE</span><span>BUILD</span><span>TEST</span><span>LIVE</span><span>GROW</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>PROJECT ARCHITECTURE</h3>
+          <p>Sitemap, content, components and stack, decided before writing code.</p>
+          <div class="segs"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="step">
+          <h3>DEVELOP</h3>
+          <p>Custom code: Shopify, Liquid, JavaScript, Webflow and WordPress.</p>
+          <div class="segs"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="step">
+          <h3>TEST</h3>
+          <p>Performance, accessibility, devices and bugs, before the world sees it.</p>
+          <div class="segs"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+        </div>
+        <div class="step">
+          <h3>GROW</h3>
+          <p>Content, SEO and small improvements, week after week.</p>
+          <div class="segs"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+        </div>
+      </div>
+      <p class="live">● LIVE</p>
+      <p class="live">Eight steps, one rhythm. Keep walking.</p>
+    </section>
+
+    <section class="station" id="st-case" data-hint="✦ Try Negative mode, top right.">
+      <div class="backdrop">CASE STUDIES</div>
+      <div class="card">
+        <p class="eyebrow">THE DOOR</p>
+        <h2>STEP <em>inside</em></h2>
+        <p>Seven projects, one door. Go in and pick the one you want to see.</p>
+        <button class="btn" id="stepInside" type="button">STEP INSIDE →</button>
+        <p>Everything I am proud of is behind this door.</p>
+      </div>
+      <div class="door">
+        <div class="strip">SEE CASE STUDIES</div>
+        <p class="mono" style="font-size:12px;letter-spacing:.1em">✦ Prefer a stop-motion look? Try the 15 fps button.</p>
+      </div>
+      <button class="enter-btn" id="enterContact" type="button">ENTER</button>
+    </section>
+
+    <section class="station" id="st-contact" data-hint="✦ Copy my email with one click.">
+      <div class="backdrop">CONTACT</div>
+      <div class="card">
+        <p class="eyebrow">SAY HI</p>
+        <h2>LET'S <em>talk</em></h2>
+        <p>If your studio or agency needs someone who draws, designs and builds, write to me.</p>
+        <p>hello@loomworkstwo.example <button class="copy" id="copyEmail" type="button">COPY</button></p>
+        <div class="links">
+          <a>CV ↗</a>
+          <a>LinkedIn ↗</a>
+          <a>About ↗</a>
+          <a>Brand engineer ↗</a>
+          <a>Creative web design and development ↗</a>
+        </div>
+        <p>I'm looking for my next challenge. Let's see if it's yours too.</p>
+        <div class="ph" style="border:1px dashed deeppink;padding:32px 12px;text-align:center;font-size:13px;margin:16px 0">[Gambar] Foto Loom Works Two melambai di monitor meja</div>
+        <button class="btn" id="backToStart" type="button">BACK TO START ↻</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="stations" id="stationNav">
+    <button type="button" data-target="st-hi" class="active">HI</button>
+    <button type="button" data-target="st-path">PATH</button>
+    <button type="button" data-target="st-skills">SKILLS</button>
+    <button type="button" data-target="st-how">HOW I WORK</button>
+    <button type="button" data-target="st-case">CASE STUDIES</button>
+    <button type="button" data-target="st-contact">CONTACT</button>
+  </nav>
+  <p class="hint" id="hint">✦ Try Negative mode, top right.</p>
+</div>
+
+<!-- Library -->
+<div id="view-library" hidden>
+  <div class="top">
+    <span>PICK ONE. CLICK THE OPEN COVER TO SEE THE CASE.</span>
+    <button type="button" id="closeLibrary">CLOSE ✕</button>
+  </div>
+  <h2>SELECTED WORK</h2>
+  <p class="sub">CASE STUDIES</p>
+  <div class="lib">
+    <div class="spines">
+      <button type="button" class="spine" style="background:royalblue">BRANDING</button>
+      <button type="button" class="spine" style="background:crimson">UX / UI</button>
+      <button type="button" class="spine" style="background:goldenrod">1790 COFFEE</button>
+      <button type="button" class="spine" style="background:teal">SHOPIFY</button>
+      <button type="button" class="spine" style="background:purple">SEO</button>
+      <button type="button" class="spine" style="background:orange">LEÓN Y SOL</button>
+      <button type="button" class="spine" style="background:green">CODE</button>
+      <button type="button" class="spine" style="background:brown">MISE EN PLACE</button>
+      <button type="button" class="spine" style="background:navy">MOTION</button>
+      <button type="button" class="spine" style="background:deeppink">WEBFLOW</button>
+      <button type="button" class="spine" style="background:steelblue">THE RICE CREAM</button>
+      <button type="button" class="spine" style="background:maroon">ILLUSTRATION</button>
+      <button type="button" class="spine" style="background:olive">HYDRONAIL</button>
+      <button type="button" class="spine" style="background:sienna">AC BEVERAGE</button>
+      <button type="button" class="spine" style="background:green" aria-label="Spine hijau tanpa teks terbaca"></button>
+    </div>
+    <div class="cover">
+      <div class="ph">[Gambar] Foto karakter batu abu-abu dengan hidung dan bibir pink</div>
+      <h3>Stolid</h3>
+      <p class="lbl">BRAND + PRODUCT</p>
+      <p class="tag">A brand that never raises its voice</p>
+      <div class="pills"><span>BRANDING</span><span>INTERFACE</span><span>CODE</span><span>MOTION</span></div>
+      <div class="lib-nav">
+        <button type="button" aria-label="Sebelumnya">←</button>
+        <span class="view">VIEW FULL CASE ↗</span>
+        <button type="button" aria-label="Berikutnya">→</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint2">✦ Hover a spine to pull it out. Click the open cover to see the case.</p>
+</div>
+
+<script>
+(function () {
+  var gate = document.getElementById('view-gate');
+  var loading = document.getElementById('view-loading');
+  var world = document.getElementById('view-world');
+  var library = document.getElementById('view-library');
+  var figure = document.getElementById('figure');
+  var loadCap = document.getElementById('loadCap');
+  var caps = ['CÉLULA · CELL', 'PRIMATE', 'Loom Works Two · TODAY'];
+
+  document.getElementById('enterAnyway').addEventListener('click', function () {
+    gate.hidden = true;
+    loading.hidden = false;
+    var i = 0;
+    var timer = setInterval(function () {
+      i++;
+      if (i < caps.length) { loadCap.textContent = caps[i]; }
+    }, 2400);
+    setTimeout(function () {
+      clearInterval(timer);
+      loading.hidden = true;
+      world.hidden = false;
+      figure.classList.add('enter');
+      window.scrollTo(0, 0);
+      onScroll();
+    }, 7200);
+  });
+
+  // Station nav + scroll-spy + hint + CONTACT palette + figure scale
+  var navBtns = Array.prototype.slice.call(document.querySelectorAll('#stationNav button'));
+  var hintEl = document.getElementById('hint');
+  var stations = navBtns.map(function (b) { return document.getElementById(b.getAttribute('data-target')); });
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (el) { el.scrollIntoView({ behavior: document.documentElement.classList.contains('no-smooth') ? 'auto' : 'smooth' }); }
+  }
+  navBtns.forEach(function (b) {
+    b.addEventListener('click', function () { goTo(b.getAttribute('data-target')); });
+  });
+  function onScroll() {
+    var mid = window.scrollY + window.innerHeight * 0.45;
+    var active = stations[0];
+    stations.forEach(function (s) { if (s.offsetTop <= mid) { active = s; } });
+    navBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-target') === active.id); });
+    var h = active.getAttribute('data-hint');
+    if (h) { hintEl.textContent = h; }
+    world.classList.toggle('contact', active.id === 'st-contact');
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    figure.style.setProperty('--fig', p.toFixed(3));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  document.getElementById('enterContact').addEventListener('click', function () { goTo('st-contact'); });
+  document.getElementById('backToStart').addEventListener('click', function () { goTo('st-hi'); });
+  document.getElementById('copyEmail').addEventListener('click', function () {
+    if (navigator.clipboard) { navigator.clipboard.writeText('hello@loomworkstwo.example'); }
+  });
+  document.getElementById('btnNegative').addEventListener('click', function () {
+    world.classList.toggle('negative');
+    this.classList.toggle('on');
+  });
+  document.getElementById('btnSmooth').addEventListener('click', function () {
+    document.documentElement.classList.toggle('no-smooth');
+    this.classList.toggle('on');
+  });
+  document.getElementById('stepInside').addEventListener('click', function () {
+    library.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('closeLibrary').addEventListener('click', function () {
+    library.hidden = true;
+  });
+})();
+</script>
+</body>
+</html>

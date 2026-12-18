@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Press Nine — Studio</title>
+<style>
+:root{--k:#0A0A0A;--g:#1A1A1A;--w:#fff;--cr:#E8DCC8;--gold:#B89B5E;--nb:#1E2A4A;--br:#8B3A2A;--light:rgba(232,220,200,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--k);color:var(--w);font:15px/1.6 "Helvetica Neue",Arial,system-ui,sans-serif;height:400vh}
+body.night{--light:rgba(70,100,180,.22)}
+a{color:inherit;text-decoration:none}
+.serif{font-family:"Didot","Bodoni 72","Playfair Display",Georgia,serif}
+.lab{font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+#ld{position:fixed;inset:0;background:var(--k);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .8s}
+#ld.out{opacity:0;pointer-events:none}
+#ld .bar{width:240px;height:1px;background:#333}#ld i{display:block;height:100%;width:0;background:var(--cr)}
+header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;padding:24px 32px}
+header .brand{font-size:20px}
+header nav{display:flex;gap:26px}
+.stage{position:fixed;inset:0;perspective:1200px;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,var(--light),transparent 60%),var(--k);transition:background .8s}
+.room{position:absolute;left:50%;top:50%;width:1500px;height:760px;margin:-380px 0 0 -750px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,0,.2,1)}
+.floor{position:absolute;left:0;right:0;bottom:-200px;height:400px;background:linear-gradient(#141414,#050505);transform:rotateX(80deg);transform-origin:top}
+.wall{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:26px;padding:30px}
+.shelf{background:var(--g);border:1px solid #262626;display:grid;grid-template-rows:repeat(4,1fr);box-shadow:inset 0 0 80px #000}
+.row{border-bottom:8px solid #2b2620;display:flex;align-items:flex-end;gap:10px;padding:0 14px}
+.ob{display:flex;align-items:flex-end;justify-content:center;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--cr);position:relative}
+.bk{width:16px;background:var(--c,#5a4632);height:var(--h,80px)}
+.vinyl{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,var(--br) 0 14%,#111 15% 100%);border:1px solid #333}
+.cam{width:80px;height:52px;background:#222;border-radius:6px;box-shadow:inset 0 0 0 14px #2d2d2d}
+.cam::after{content:"";position:absolute;left:24px;top:10px;width:32px;height:32px;border-radius:50%;background:radial-gradient(#556,#111)}
+.plant{width:60px;height:100px;background:radial-gradient(ellipse at 50% 30%,#3f5a3a 0 45%,transparent 46%),linear-gradient(transparent 60%,var(--br) 60%)}
+.lamp{width:50px;height:110px;background:linear-gradient(90deg,transparent 46%,#555 46% 54%,transparent 54%)}
+.lamp::before{content:"";position:absolute;top:0;left:0;width:50px;height:34px;background:var(--gold);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);box-shadow:0 30px 60px var(--cr)}
+.frame{width:70px;height:90px;border:6px solid var(--gold);background:linear-gradient(160deg,#3a3a3a,#0f0f0f)}
+.arch{background:rgba(10,10,10,.75);border:1px solid #3a3a3a;color:var(--w);padding:6px 10px;cursor:pointer;white-space:nowrap;font-size:9px;letter-spacing:.18em;text-transform:uppercase;transition:background .2s}
+.arch:hover{background:var(--cr);color:#000}
+.clock{position:absolute;left:50%;top:-6px;transform:translateX(-50%);display:flex;gap:6px;font:700 46px/1 "SFMono-Regular",Menlo,Consolas,monospace;color:#111}
+.clock span{background:var(--cr);padding:6px 8px;border-radius:4px;position:relative;min-width:36px;text-align:center}
+.clock span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.35)}
+.clock .flip{animation:flip .4s}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.ctrl{position:fixed;bottom:28px;z-index:40;display:flex;gap:12px;align-items:center}
+.ctrl.l{left:32px}.ctrl.r{right:32px}
+.ctrl button{background:none;border:1px solid #444;color:var(--w);border-radius:99px;padding:9px 16px;cursor:pointer}
+.moon{width:42px;height:42px;padding:0!important;font-size:18px}
+.panel{position:fixed;top:0;bottom:0;width:min(480px,100vw);background:rgba(10,10,10,.96);z-index:60;padding:90px 40px 40px;overflow:auto;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+.panel.left{left:0;transform:translateX(-100%)}.panel.right{right:0;transform:translateX(100%)}
+.panel.on{transform:none}
+.panel h2{font-size:42px;font-weight:400;margin-bottom:22px}
+.panel .x{position:absolute;top:24px;right:28px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.reel{margin:24px 0;aspect-ratio:16/9;background:linear-gradient(135deg,#2a2018,#0d0d0d);display:flex;align-items:flex-end;padding:12px;border:1px solid #333}
+form{display:grid;gap:12px;margin-top:20px}
+input,textarea{background:transparent;border:0;border-bottom:1px solid #444;color:#fff;padding:10px 0;font:inherit}
+form button{justify-self:start;background:var(--cr);color:#000;border:0;padding:10px 26px;cursor:pointer;border-radius:99px}
+.posts li{list-style:none;padding:12px 0;border-bottom:1px solid #222;display:flex;justify-content:space-between;gap:12px}
+.posts span{color:#888;white-space:nowrap;font-size:13px}
+@media (max-width:800px){.room{transform:scale(.5)}header nav{gap:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="ld"><span class="lab">Loading the studio</span><div class="bar"><i id="lb"></i></div><span class="lab" id="lp">0</span></div>
+<header><a href="#" class="brand serif" data-p="none">Cinder Press Nine</a><nav class="lab"><a href="#" data-p="none">Studio</a><a href="#" data-p="about">About</a><a href="#" data-p="contact">Contact</a><a href="#" data-p="blog">Blog</a></nav></header>
+<div class="stage"><div class="room" id="room">
+<div class="floor"></div>
+<div class="wall">
+ <div class="shelf">
+  <div class="row"><div class="ob bk" style="--h:90px;--c:#5a4632"></div><div class="ob bk" style="--h:70px;--c:#8B3A2A"></div><div class="ob bk" style="--h:84px;--c:#B89B5E"></div><button class="arch">Rooms We Keep · 2025</button></div>
+  <div class="row"><div class="ob cam"></div><button class="arch">The Remaster · 2026</button></div>
+  <div class="row"><button class="arch">Night Drive · 2025</button><button class="arch">Silent Echo · 2024</button><div class="ob plant"></div></div>
+  <div class="row"><span class="lab" style="color:var(--cr)">Films</span><span class="lab" style="color:var(--cr)">Books</span></div>
+ </div>
+ <div class="shelf" style="position:relative">
+  <div class="clock" id="clock" aria-label="Veldhaven time"><span>0</span><span>0</span><b style="color:var(--cr)">:</b><span>0</span><span>0</span><b style="color:var(--cr)">:</b><span>0</span><span>0</span></div>
+  <div class="row"></div>
+  <div class="row"><div class="ob vinyl"></div><button class="arch">Golden Hour · 2025</button><button class="arch">Midnight Static · 2024</button></div>
+  <div class="row"><button class="arch">Paper Suns · 2023</button><div class="ob lamp"></div><div class="ob frame"></div></div>
+  <div class="row"><span class="lab" style="color:var(--cr)">Records</span></div>
+ </div>
+ <div class="shelf">
+  <div class="row"><div class="ob frame"></div><button class="arch">Neon Rain · 2025</button></div>
+  <div class="row"><button class="arch">Glass Garden · 2024</button><div class="ob bk" style="--h:60px;--c:#1E2A4A"></div><div class="ob bk" style="--h:78px"></div></div>
+  <div class="row"><button class="arch">Lumen · 2025</button><button class="arch">Atlas · 2024</button></div>
+  <div class="row"><span class="lab" style="color:var(--cr)">Games</span></div>
+ </div>
+</div></div></div>
+<div class="ctrl l"><button id="ov" class="lab">Return to overview</button></div>
+<div class="ctrl r"><button class="moon" id="moon" aria-label="Day / night">&#9790;</button></div>
+
+<aside class="panel left" id="about"><button class="x" data-p="none">×</button><p class="lab">About</p><h2 class="serif">ABOUT</h2>
+<p>A photographer, filmmaker and songwriter based in Veldhaven, working between film, music and photography.</p>
+<div class="reel lab">Reel · 01:43</div><a href="#" data-p="contact" style="text-decoration:underline">Contact</a></aside>
+<aside class="panel right" id="contact"><button class="x" data-p="none">×</button><h2 class="serif">Hi, How Are You</h2>
+<p>Veldhaven, Netherlands<br><a href="#">hello@cinderpressnine.example</a></p>
+<form id="cf"><input placeholder="Name"><input type="email" placeholder="Email"><textarea rows="4" placeholder="Message"></textarea><button type="submit">Send</button></form></aside>
+<aside class="panel right" id="blog"><button class="x" data-p="none">×</button><h2 class="serif">Blog</h2><ul class="posts">
+<li>The Remaster<span>19 May 2026</span></li><li>Night Drive — Behind the Scenes<span>02 Apr 2026</span></li><li>Golden Hour — Album Notes<span>14 Mar 2026</span></li><li>Rooms We Keep — A Book<span>28 Feb 2026</span></li><li>Neon Rain — Music Video<span>11 Jan 2026</span></li><li>Silent Echo — Short Film<span>05 Dec 2025</span></li><li>Midnight Static — EP<span>19 Nov 2025</span></li><li>Lumen — Commercial<span>03 Oct 2025</span></li><li>Glass Garden — Music Video<span>21 Sep 2025</span></li><li>Paper Suns — EP<span>08 Aug 2025</span></li><li>Atlas — Commercial<span>17 Jul 2025</span></li><li>On Light and Rooms<span>29 Jun 2025</span></li><li>Veldhaven, After Dark<span>12 May 2025</span></li></ul></aside>
+<script>
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,ld=document.getElementById('ld'),lb=document.getElementById('lb'),lp=document.getElementById('lp'),n=0;
+if(RM)ld.remove();else{var t=setInterval(function(){n=Math.min(100,n+4);lb.style.width=n+'%';lp.textContent=n;if(n>=100){clearInterval(t);ld.classList.add('out');setTimeout(function(){ld.remove()},900)}},50)}
+var spans=document.querySelectorAll('#clock span'),fmt;try{fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}catch(e){}
+function tick(){var s=(fmt?fmt.format(new Date()):new Date().toTimeString().slice(0,8)).replace(/\D/g,'');for(var i=0;i<6;i++){if(spans[i].textContent!==s[i]){spans[i].textContent=s[i];if(!RM){spans[i].classList.remove('flip');void spans[i].offsetWidth;spans[i].classList.add('flip')}}}}tick();setInterval(tick,1000);
+document.getElementById('moon').onclick=function(){document.body.classList.toggle('night')};
+var room=document.getElementById('room'),over=false;
+function cam(){if(over)return;var p=scrollY/(document.body.scrollHeight-innerHeight||1),x=(p-.5)*-700,z=200+Math.sin(p*Math.PI)*280;room.style.transform='translate3d('+x+'px,0,'+z+'px)'}
+addEventListener('scroll',function(){over=false;cam()},{passive:true});cam();
+document.getElementById('ov').onclick=function(){over=true;room.style.transform='translate3d(0,0,-200px)'};
+var P=['about','contact','blog'];function open(id){P.forEach(function(p){document.getElementById(p).classList.toggle('on',p===id)});var T={about:'About — Cinder Press Nine',contact:'Contact — Cinder Press Nine',blog:'Blog — Cinder Press Nine'};document.title=T[id]||'Cinder Press Nine — Studio'}
+document.querySelectorAll('[data-p]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();open(a.dataset.p)})});
+document.getElementById('cf').onsubmit=function(e){e.preventDefault()};
+})();
+</script>
+</body>
+</html>

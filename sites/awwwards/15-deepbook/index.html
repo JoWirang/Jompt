@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haven Supply Co</title>
+<meta name="description" content="Haven Supply Co — fictional on-chain order book demo.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font:15px/1.55 "Helvetica Neue",Arial,sans-serif;font-weight:500;overflow-x:clip}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+h2{font-size:clamp(32px,5vw,70px);margin-bottom:18px}
+.ban{background:#1e6ef3;text-align:center;padding:9px 44px;font-size:13px;position:relative}.ban button{position:absolute;right:14px;top:6px;font-size:17px}
+header{position:sticky;top:10px;z-index:20;margin:10px auto 0;width:min(940px,94vw);background:#1a1d21;border-radius:99px;display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;gap:10px;font-size:13px}
+.mark{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-2px}.mark i{width:5px;height:15px;background:#1e6ef3;transform:skewX(-14deg)}
+header nav{display:flex;gap:22px}
+.b{display:inline-block;border-radius:99px;padding:11px 22px;font-weight:600;background:#1e6ef3}.w{background:#fff;color:#111}
+header .b{padding:7px 18px}
+.hero{position:relative;min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 16px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.hero>*:not(canvas){position:relative}
+.hero h1{font-size:clamp(42px,7.6vw,112px);max-width:12ch;text-shadow:0 0 30px #000}
+.hero p{margin:18px 0 26px;text-shadow:0 0 12px #000}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pinw{height:420vh}.pin{position:sticky;top:0;height:100vh;display:grid;place-items:center;text-align:center;padding:20px}
+.slide{grid-area:1/1;opacity:0;transform:translateY(24px);transition:.45s;max-width:900px}.slide.on{opacity:1;transform:none}
+.dots{position:absolute;bottom:40px;display:flex;gap:10px}.dots i{width:9px;height:9px;border-radius:50%;background:#333;transition:.3s}.dots i.on{background:#1e6ef3;width:26px;border-radius:9px}
+.rv{opacity:0;transform:translateY(40px);transition:.7s}.rv.in{opacity:1;transform:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12vh 5vw}
+.card{background:#0e1013;border:1px solid #23272d;border-radius:20px;padding:34px}.card p{color:#b9c0c8;margin-bottom:22px}
+.card a{border-bottom:2px solid #1e6ef3}
+.who,.sec,.end{text-align:center;padding:14vh 6vw}.who p,.sec p,.end p{max-width:60ch;margin:0 auto 24px;color:#b9c0c8}
+.who h2{position:relative;display:inline-block;overflow:hidden}.who h2::after{content:"";position:absolute;inset:0;background:#1e6ef3;transform:translateX(-101%)}
+.who.in h2::after{animation:brick 1s .2s both}@keyframes brick{50%{transform:none}100%{transform:translateX(101%)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:60px}
+.stat{border-top:1px solid #2b3038;padding-top:14px}.roll{display:flex;justify-content:center;font:700 clamp(30px,4vw,58px)/1.1em ui-monospace,monospace;height:1.1em;overflow:hidden}
+.col{display:flex;flex-direction:column;transition:transform 1.8s cubic-bezier(.2,.7,.1,1)}.col span{height:1.1em;display:block}
+.links{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}.links a{border-bottom:1px solid #6a7681}
+footer{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:60px 5vw;border-top:1px solid #23272d;font-size:13px}
+footer b{display:block;color:#6a7681;margin-bottom:10px}footer a{display:block;margin-bottom:6px}footer a:hover{color:#1e6ef3}
+#sub{display:none;padding:14vh 5vw;min-height:75vh}
+details{border-block:1px solid #2b3038;padding:16px 0;margin-top:30px}summary{cursor:pointer;font-size:22px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.stats,footer{grid-template-columns:1fr 1fr}header{border-radius:18px;flex-wrap:wrap}header nav{order:3;width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.who h2::after{display:none}.col{transition:none}.pinw{height:auto}.pin{position:static;height:auto;display:block;padding:60px 20px}.slide{opacity:1;transform:none;margin:30px auto}.dots{display:none}}
+</style>
+</head>
+<body>
+<div class="ban" id="ban"><a href="#/">Join the Haven Supply Co App waitlist →</a><button type="button" id="bx" aria-label="Close">×</button></div>
+<header><a href="#/"><span class="mark"><i></i><i></i></span>Haven Supply Co</a><nav><a href="#/builder-hub">Build</a><a href="#/trader-hub">Trade</a><a href="#/hvn-token">HVN Token</a></nav><a class="b" href="#/">Docs</a></header>
+<main id="home">
+  <section class="hero"><canvas id="cv" aria-hidden="true"></canvas><h1>Where Haven Supply Co Finance Starts</h1><p>Spot. Margin. Predict. Three primitives, one financial stack.</p><div class="btns"><a class="b" href="#/builder-hub">Start Building</a><a class="b w" href="#/trader-hub">Start Trading</a></div></section>
+  <div class="pinw" id="pw"><section class="pin">
+    <div class="slide on"><h2>The Haven Supply Co finance Stack</h2><p>Spot. Margin. Predict.</p></div>
+    <div class="slide"><h2>Everything you need to go from idea to launch. Fast.</h2></div>
+    <div class="slide"><h2>Spot.</h2></div><div class="slide"><h2>Margin.</h2></div><div class="slide"><h2>Predict.</h2></div>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  </section></div>
+  <section class="two">
+    <div class="card rv"><h2>Builders</h2><p>Build faster than the market moves. Shared liquidity from day one. Composable primitives that handle the hard parts, providing plug and play, margin logic, settlement. You focus on the product. Haven Supply Co handles the plumbing.</p><a href="#/builder-hub">Explore The Builder Hub</a></div>
+    <div class="card rv"><h2>Traders</h2><p>Trade on Haven Supply Co's deepest liquidity. One order book powers the entire ecosystem. Tighter spreads, deeper markets, and margin, without jumping between fragmented venues.</p><a href="#/trader-hub">Explore The Trader Hub</a></div>
+  </section>
+  <section class="who rv"><h2>Who's Building On Haven Supply Co</h2><p>Built on Haven Supply Co. The teams below skipped the hard parts and launched on Haven Supply Co's financial stack. The result? Deeper markets, better execution, and a stronger DeFi ecosystem on Tide.</p><div class="btns"><a class="b" href="#/builder-hub">Start Building</a><a class="b w" href="#/trader-hub">Start Trading</a></div><div class="stats" id="stats"></div><p style="margin-top:18px;font-size:12px">[Final counter values not readable in observation]</p></section>
+  <section class="sec rv"><h2>Battle-Tested Security</h2><p>Audited. Bounty-protected. Fully transparent. Security isn't an afterthought. It's built in.</p><div class="links"><a href="#/">Audit report</a><a href="#/">Bug bounty</a><a href="#/">Ethos / Statement</a></div></section>
+  <section class="end rv"><h2>Where Haven Supply Co Finance Starts</h2><p>The strongest products come from the strongest foundations.</p><div class="btns"><a class="b" href="#/builder-hub">Start Building</a><a class="b w" href="#/trader-hub">Start Trading</a></div></section>
+</main>
+<main id="sub"><h2 id="st"></h2><div id="sb"></div></main>
+<footer>
+  <div><b>Build</b><a href="#/builder-hub">Start Building</a><a href="#/">Docs</a><a href="#/">GitHub</a></div>
+  <div><b>Trade</b><a href="#/trader-hub">Start Trading</a><a href="#/hvn-token">HVN Token</a></div>
+  <div><b>Resources</b><a href="#/">Audit Report</a><a href="#/privacy-policy">Privacy Policy</a><a href="#/">Terms of Use</a><a href="#/">Bug Bounty</a><a href="#/">Media Kit</a><a href="#/points">Points Program</a></div>
+  <div><b>Community</b><a href="#/">Discord</a><a href="#/">X / Twitter</a></div>
+</footer>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=function(i){return document.getElementById(i)};
+$('bx').onclick=function(){$('ban').remove()};
+var cv=$('cv'),g=cv.getContext('2d'),W,H;
+function size(){W=cv.width=cv.clientWidth;H=cv.height=cv.clientHeight}
+function draw(t){if(cv.clientWidth!==W)size();g.clearRect(0,0,W,H);g.fillStyle='#6a7681';
+ for(var x=6;x<W;x+=14)for(var y=6;y<H;y+=18){var d=Math.hypot(x-W/2,(y-H/2)*1.6),v=Math.sin(d/34-t/900);if(v>0){g.globalAlpha=v*.9;g.fillRect(x,y,2,3+v*10)}}
+ g.globalAlpha=1;if(!calm&&scrollY<H*1.2)requestAnimationFrame(draw);else running=false}
+var running=true;size();requestAnimationFrame(draw);
+var slides=document.querySelectorAll('.slide'),dots=$('dots').children;
+function scroll(){if(!running&&!calm&&scrollY<H*1.2){running=true;requestAnimationFrame(draw)}
+ if(calm)return;var r=$('pw').getBoundingClientRect(),p=Math.max(0,Math.min(.999,-r.top/(r.height-innerHeight))),k=Math.floor(p*5);
+ [].forEach.call(slides,function(s,i){s.classList.toggle('on',i===k);dots[i].classList.toggle('on',i===k)})}
+addEventListener('scroll',scroll,{passive:true});scroll();
+var digits='';for(var n=0;n<3;n++)for(var d=0;d<10;d++)digits+='<span>'+d+'</span>';
+$('stats').innerHTML=[['Total Volume','B'],['Total Traders','K'],['Total Trades','M'],['Total Pools','M']].map(function(s){return '<div class="stat"><div class="roll" aria-label="not readable"><div class="col">'+digits+'<span>–</span></div><div class="col">'+digits+'<span>–</span></div><div class="col">'+digits+'<span>–</span></div><span>'+s[1]+'</span></div><p>'+s[0]+'</p></div>'}).join('');
+function roll(){[].forEach.call(document.querySelectorAll('.col'),function(c,i){c.style.transitionDelay=(i*70)+'ms';c.style.transform='translateY(-'+(30*1.1)+'em)'})}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');if(e.target.classList.contains('who'))roll();io.unobserve(e.target)}})},{threshold:.2});
+[].forEach.call(document.querySelectorAll('.rv'),function(el){io.observe(el)});
+var P={'builder-hub':'Builder Hub','trader-hub':'Trader Hub','hvn-token':'HVN Token',points:'Points Program','privacy-policy':'Privacy Policy'};
+function route(){var k=location.hash.slice(2),p=P[k];$('home').style.display=p?'none':'';$('sub').style.display=p?'block':'none';
+ if(p){$('st').textContent=k==='builder-hub'?'Three primitives. Infinite combinations.':p;$('sb').innerHTML=k==='builder-hub'?'<details open><summary>What it is</summary><p>[Content not verified]</p></details>':'<p>[Content not verified]</p>';scrollTo(0,0)}
+ document.title=(p?p+' — ':'')+'Haven Supply Co'}
+addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

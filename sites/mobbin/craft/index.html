@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Craft — Your space for notes, tasks, and big ideas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Bar Black Friday */
+  .bfbar { background: black; color: white; text-align: center; padding: 10px 16px; font-size: 14px; }
+  .bfbar .dot { color: gold; }
+
+  /* Header pil mengambang */
+  .site-header { position: sticky; top: 12px; z-index: 50; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 16px auto 0; padding: 12px 24px; background: white; border: 1px solid gainsboro; border-radius: 64px; }
+  .site-header .brand { font-weight: bold; letter-spacing: 2px; font-size: 18px; }
+  .site-header nav { display: flex; gap: 22px; align-items: center; font-size: 14px; }
+  .site-header nav a[data-dead] { cursor: default; }
+  .btn-dark { background: black; color: white; border: none; border-radius: 999px; padding: 10px 18px; font-size: 14px; }
+  .btn-light { background: white; color: black; border: 1px solid gainsboro; border-radius: 999px; padding: 10px 18px; font-size: 14px; }
+
+  /* Hero */
+  .hero { background: skyblue; text-align: center; padding: 70px 24px 60px; }
+  .hero h1 { font-family: serif; font-size: 52px; line-height: 1.15; max-width: 700px; margin: 0 auto 28px; }
+  .appwindow { max-width: 900px; margin: 40px auto 0; background: white; border: 1px solid gainsboro; border-radius: 16px; text-align: left; display: flex; overflow: hidden; }
+  .appwindow .side { width: 220px; background: whitesmoke; padding: 20px; font-size: 14px; line-height: 2; border-right: 1px solid gainsboro; }
+  .appwindow .main { flex: 1; padding: 20px 24px; font-size: 14px; line-height: 1.9; }
+  .appwindow .main .dim { color: dimgrey; }
+
+  section { padding: 70px 24px; }
+  section h2 { font-family: serif; font-size: 40px; line-height: 1.2; max-width: 720px; margin: 0 auto 16px; text-align: center; }
+  section .lede { text-align: center; font-size: 17px; color: dimgrey; max-width: 640px; margin: 0 auto 30px; line-height: 1.7; }
+  .quote { text-align: center; font-size: 19px; line-height: 1.6; max-width: 640px; margin: 0 auto 8px; }
+  .attrib { text-align: center; color: dimgrey; font-size: 15px; margin-bottom: 28px; }
+  .eyebrow { text-align: center; letter-spacing: 3px; font-size: 13px; color: dimgrey; margin-bottom: 12px; }
+
+  .tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
+  .tabs span { border: 1px solid gainsboro; border-radius: 999px; padding: 8px 16px; font-size: 14px; background: white; }
+  .portraits { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+  .portrait { width: 140px; height: 180px; border-radius: 16px; background: lavender; border: 1px solid gainsboro; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; font-size: 13px; color: dimgrey; }
+
+  .imagine { background: palegreen; }
+  .imagine .labels { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .imagine .labels span { background: white; border: 1px solid gainsboro; border-radius: 999px; padding: 8px 16px; font-size: 14px; }
+
+  .plan { background: lightyellow; }
+  .planpanels { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+  .panel { background: white; border: 1px solid gainsboro; border-radius: 16px; padding: 20px; width: 260px; font-size: 14px; line-height: 2; text-align: left; }
+  .panel b { display: block; margin-bottom: 4px; }
+
+  .themes { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+  .theme { width: 150px; }
+  .theme .swatch { height: 90px; border-radius: 12px; border: 1px solid gainsboro; margin-bottom: 8px; }
+  .theme p { font-size: 14px; text-align: center; }
+
+  .community { text-align: center; }
+  .community .row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .community .card { border: 1px solid gainsboro; border-radius: 16px; padding: 20px; width: 240px; font-size: 14px; line-height: 1.8; }
+
+  .pricing { background: lavender; }
+  .pricecards { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .pricecard { background: white; border: 1px solid gainsboro; border-radius: 16px; padding: 28px; width: 300px; text-align: left; }
+  .pricecard .plan-name { letter-spacing: 2px; font-size: 13px; color: dimgrey; }
+  .pricecard .price { font-size: 40px; margin: 12px 0; }
+  .pricecard .price s { color: dimgrey; font-size: 24px; }
+  .pricecard p { font-size: 15px; line-height: 1.7; color: dimgrey; margin-bottom: 16px; }
+
+  .closing { text-align: center; }
+  .closing h2 { font-family: serif; font-size: 40px; margin-bottom: 12px; }
+  .closing p { color: dimgrey; margin-bottom: 24px; }
+  .closing .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  footer { border-top: 1px solid gainsboro; padding: 50px 24px 60px; display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; font-size: 14px; line-height: 2.1; }
+  footer b { display: block; letter-spacing: 2px; font-size: 12px; color: dimgrey; margin-bottom: 6px; }
+
+  /* Halaman Pricing */
+  .pricing-page { text-align: center; padding: 60px 24px 80px; }
+  .pricing-page h1 { font-family: serif; font-size: 44px; margin-bottom: 16px; }
+  .promo-code { font-size: 15px; letter-spacing: 1px; margin-bottom: 24px; }
+  .toggle { display: inline-flex; gap: 8px; border: 1px solid gainsboro; border-radius: 999px; padding: 6px; margin-bottom: 40px; }
+  .toggle button { border: none; background: none; padding: 8px 18px; border-radius: 999px; font-size: 14px; }
+  .toggle button.on { background: black; color: white; }
+  .tier-label { letter-spacing: 2px; font-size: 13px; color: dimgrey; margin: 36px 0 18px; }
+  .pricecard ul { list-style: none; font-size: 14px; line-height: 2; color: dimgrey; margin-top: 14px; }
+  .pricecard .per { font-size: 15px; color: dimgrey; }
+  .pricecard .tag { font-size: 13px; background: lavender; border-radius: 999px; padding: 4px 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <div class="bfbar">Black Friday &rarr; Get up to 40% off Craft Plus and Family <span class="dot">&bull; &bull; &bull;</span></div>
+  <header class="site-header">
+    <span class="brand">CRAFT</span>
+    <nav>
+      <a data-dead>Product</a>
+      <a data-dead>Imagine</a>
+      <a data-dead>Community</a>
+      <a data-nav="pricing">Pricing</a>
+      <a data-dead>Learn</a>
+      <a data-dead>Download</a>
+      <a data-dead>Log in</a>
+      <button class="btn-dark" data-dead>Try Craft Free</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Your space for notes, tasks, and big ideas</h1>
+    <button class="btn-dark" data-dead>Try Craft Free</button>
+    <div class="appwindow">
+      <div class="side">Joe's Space<br>All Docs<br>Tasks<br>Calendar<br>Starred<br>Journal<br>Ideas<br>Folders<br>Notes<br>Travel<br>Reading List</div>
+      <div class="main">
+        <b>About Love</b> — Bella Smith<br>
+        <b>Workout Routine</b><br>
+        Monday Yoga<br>
+        Tuesday Pilates<br>
+        Wednesday...<br>
+        <b>Weekend Trip</b><br>
+        <span class="dim">Hey everyone, So excited for our Vienna adventure!...</span><br>
+        <b>Lecture Notes</b><br>
+        1. Video Editing<br>
+        2. Creative Thinking...<br>
+        Museums<br>
+        16 November<br>
+        Commute Thoughts
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>How people use Craft</h2>
+    <p class="lede">Craft isn't just for one thing, it's for your things.</p>
+    <div class="tabs"><span>Docs</span><span>Tasks</span><span>Calendar</span><span>Whiteboards</span><span>Daily Notes</span></div>
+    <div class="portraits">
+      <div class="portrait">[GAMBAR] portrait</div>
+      <div class="portrait">[GAMBAR] portrait</div>
+      <div class="portrait">[GAMBAR] portrait</div>
+      <div class="portrait">[GAMBAR] portrait</div>
+    </div>
+  </section>
+
+  <section class="imagine">
+    <p class="quote">Publishing directly from Craft just feels natural — it's where I write, so it makes sense to share from there too.</p>
+    <p class="attrib">— Tom</p>
+    <p class="eyebrow">IMAGINE</p>
+    <h2>Imagine the possibilities...</h2>
+    <div class="labels"><span>MCP connections</span><span>API integrations</span></div>
+  </section>
+
+  <section class="plan">
+    <p class="quote">I can make my notes not only functional but visually pleasing — which really motivates me to stay organized.</p>
+    <p class="attrib">— Amity</p>
+    <p class="eyebrow">PLAN</p>
+    <h2>Planning that doesn't feel like work</h2>
+    <p class="lede">Keep your ideas...</p>
+    <div class="planpanels">
+      <div class="panel"><b>Calendar</b>28 Nov<br>Today<br>Saturday</div>
+      <div class="panel"><b>Tasks</b>Pack bags ✓<br>Print tickets<br>Inbox<br>Today<br>Set vacation auto-reply email<br>Inbox<br>Add Task</div>
+      <div class="panel"><b>Journal</b>Today<br>Reminders</div>
+    </div>
+  </section>
+
+  <section>
+    <p class="quote">I can make my notes not only functional but visually pleasing — which really motivates me to stay organized.</p>
+    <p class="attrib">— Deanna</p>
+    <p class="eyebrow">CUSTOMIZATION</p>
+    <h2>Make it unmistakably yours</h2>
+    <p class="lede"><a data-dead>Learn more</a></p>
+    <div class="themes">
+      <div class="theme"><div class="swatch" style="background: crimson"></div><p>Crimson Coil</p></div>
+      <div class="theme"><div class="swatch" style="background: white"></div><p>Writer</p></div>
+      <div class="theme"><div class="swatch" style="background: lavender"></div><p>Shape Shift</p></div>
+      <div class="theme"><div class="swatch" style="background: pink"></div><p>Hopefully Sweet</p></div>
+      <div class="theme"><div class="swatch" style="background: lightgreen"></div><p>Little World</p></div>
+      <div class="theme"><div class="swatch" style="background: lightblue"></div><p>Blurry Bloom</p></div>
+      <div class="theme"><div class="swatch" style="background: lightyellow"></div><p>Market Walks</p></div>
+      <div class="theme"><div class="swatch" style="background: orange"></div><p>Start of the Day</p></div>
+      <div class="theme"><div class="swatch" style="background: grey"></div><p>Infini...</p></div>
+      <div class="theme"><div class="swatch" style="background: black"></div><p>Void</p></div>
+    </div>
+  </section>
+
+  <section class="community">
+    <p class="quote">I used to think notes had to be boring, but Craft showed me they can be beautiful and useful at the same time.</p>
+    <p class="attrib">— Leo</p>
+    <h2>Stay in the loop</h2>
+    <div class="row">
+      <div class="card"><b>R/CRAFTDOCS</b><br>Discuss, share, and explore</div>
+      <div class="card"><b>SLACK</b><br>Get the inside track on new features</div>
+      <div class="card"><b>@northstackcraft</b><br>Stay up to date on our latest releases</div>
+      <div class="card"><b>@northstackcraft</b><br>Tips, tutorials, and feature deep dives</div>
+    </div>
+  </section>
+
+  <section class="pricing">
+    <p class="eyebrow">PRICING</p>
+    <h2>Your pace, your plan</h2>
+    <p class="lede">Use it now and then, or integrate it into your daily flow.</p>
+    <div class="pricecards">
+      <div class="pricecard">
+        <div class="plan-name">Free</div>
+        <p>Full access, great if you use it occasionally each week.</p>
+        <div class="price">$0 <span class="per">/month</span></div>
+        <button class="btn-dark" data-dead>Get Started</button>
+      </div>
+      <div class="pricecard">
+        <div class="plan-name">CRAFT PLUS</div>
+        <p>Designed to effortlessly fit into your everyday flow.</p>
+        <div class="price"><s>$8.0</s> $4.8 <span class="per">/month</span></div>
+        <button class="btn-dark" data-dead>Upgrade to Plus</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <h2>Let's get started</h2>
+    <p>Start for free. No credit card required.</p>
+    <div class="row">
+      <button class="btn-dark" data-dead>Continue on web</button>
+      <button class="btn-light" data-dead>Download on the App Store</button>
+    </div>
+  </section>
+
+  <footer>
+    <div><b>PRODUCT</b>Product Releases<br>Features<br>Write<br>Plan<br>Organize<br>Customize<br>Craft Assistant<br>Imagine With Craft</div>
+    <div><b>COMMUNITY</b>Slack<br>Reddit Community<br>X / Twitter</div>
+    <div><b>Learn</b>Use Cases<br>Compare Craft<br>Getting Started Guide</div>
+    <div><b>SUPPORT</b>Help Center<br>Contact Support</div>
+    <div><b>COMPANY</b>About us<br>Blog<br>Careers<br>Affiliate Program<br>Media<br>Legal<br>Terms</div>
+    <div><b>DOWNLOAD</b>Craft for iPhone<br>iPad<br>Mac<br>Windows<br>Windows x64<br>Windows ARM64<br>Vision Pro<br>Android</div>
+  </footer>
+</div>
+
+<!-- ============ VIEW: PRICING ============ -->
+<div class="view" id="view-pricing">
+  <div class="bfbar">Black Friday &rarr; Get up to 40% off Craft Plus and Family <span class="dot">&bull; &bull; &bull;</span></div>
+  <header class="site-header">
+    <span class="brand">CRAFT</span>
+    <nav>
+      <a data-dead>Product</a>
+      <a data-dead>Imagine</a>
+      <a data-dead>Community</a>
+      <a data-nav="home">Pricing</a>
+      <a data-dead>Learn</a>
+      <a data-dead>Download</a>
+      <a data-dead>Log in</a>
+      <button class="btn-dark" data-dead>Try Craft Free</button>
+    </nav>
+  </header>
+
+  <div class="pricing-page">
+    <h1>Choose The Plan That's Right For You</h1>
+    <p class="promo-code">40% OFF YEARLY: BLACKFRIDAY26-A &middot; 20% OFF MONTHLY: BLACKFRIDAY26-M</p>
+    <div class="toggle">
+      <button class="on" data-dead>Yearly</button>
+      <button data-dead>Monthly</button>
+    </div>
+
+    <p class="tier-label">FOR INDIVIDUALS</p>
+    <div class="pricecards">
+      <div class="pricecard">
+        <div class="plan-name">STARTER</div>
+        <div class="price">$0</div>
+        <p>A complete Craft experience, perfect for exploring.</p>
+        <button class="btn-dark" data-dead>Get Started</button>
+        <ul><li>1,500 blocks total</li><li>1 Personal Space</li><li>AI Models: Core, Fast, Max</li><li>Basic export options</li></ul>
+      </div>
+      <div class="pricecard">
+        <div class="plan-name">PLUS</div>
+        <div class="price"><s>$8.0</s> $4.8 <span class="per">/month</span></div>
+        <p><span class="tag">Most popular</span></p>
+        <p>Remove all limits and make Craft your everyday creative home.</p>
+        <button class="btn-dark" data-dead>Get Started</button>
+        <ul><li>Unlimited content and blocks</li><li>10 personal spaces</li><li>AI max model</li><li>Advanced export options</li></ul>
+      </div>
+    </div>
+
+    <p class="tier-label">FOR TEAMS &amp; ORGANISATIONS</p>
+    <div class="pricecards">
+      <div class="pricecard">
+        <div class="plan-name">TEAM</div>
+        <div class="price">$5 <span class="per">/member /month</span></div>
+        <p>Min. 3 members</p>
+        <p>Full Craft for everyone &amp; Shared spaces for the team.</p>
+        <button class="btn-dark" data-dead>Get Started</button>
+        <ul><li>Everything in Plus for everyone</li><li>25 Shared Team Spaces</li><li>Roles &amp; permissions</li><li>Centralised Billing</li></ul>
+      </div>
+    </div>
+    <p style="margin-top: 40px;"><a data-nav="home">&larr; CRAFT</a></p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); showView(el.getAttribute('data-nav')); });
+  });
+</script>
+</body>
+</html>

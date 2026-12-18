@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kestrelworks45.example</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: honeydew; color: dimgray; font-family: sans-serif; font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 24px 80px; }
+  .controls { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .controls input[type="search"] { flex: 1; padding: 10px 14px; font-size: 15px; border: 1px solid silver; border-radius: 8px; background: white; font-family: sans-serif; color: dimgray; }
+  .about-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid silver; background: white; font-size: 18px; cursor: pointer; color: dimgray; font-family: sans-serif; }
+  .filters { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filters button { padding: 6px 14px; font-size: 14px; border: 1px solid silver; border-radius: 999px; background: lightgrey; color: dimgray; cursor: pointer; font-family: sans-serif; }
+  .filters button.active { background: dimgray; color: white; border-color: dimgray; }
+  ul.links { list-style: none; }
+  li.row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid gainsboro; }
+  li.row.hidden { display: none; }
+  .icon { width: 22px; height: 22px; min-width: 22px; background: lightgrey; color: dimgray; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border-radius: 3px; }
+  li.row a { color: dimgray; text-decoration: none; display: flex; gap: 8px; align-items: baseline; }
+  li.row a:hover { text-decoration: underline; }
+  .domain { color: gray; }
+  .arrow { color: gray; }
+  .empty { display: none; padding: 20px 0; color: gray; }
+  .empty.show { display: block; }
+  .dialog-backdrop { display: none; position: fixed; inset: 0; background: dimgray; align-items: center; justify-content: center; }
+  .dialog-backdrop .shade { position: absolute; inset: 0; background: white; opacity: 0.55; }
+  .dialog-backdrop.open { display: flex; }
+  .dialog { background: white; max-width: 560px; margin: 0 20px; padding: 32px; border-radius: 12px; color: dimgray; }
+  .dialog h2 { font-size: 24px; margin-bottom: 16px; }
+  .dialog p { margin: 12px 0; }
+  .dialog a { color: dimgray; }
+  .dialog .close { display: inline-block; margin-top: 12px; cursor: pointer; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search links" aria-label="Search links">
+    <button class="about-btn" id="aboutBtn" type="button" aria-label="About kestrelworks45.example" title="About kestrelworks45.example">?</button>
+  </div>
+  <div class="filters">
+    <button type="button" class="active" data-dead>All 107</button>
+    <button type="button" data-dead>Company 32</button>
+    <button type="button" data-dead>Misc 11</button>
+    <button type="button" data-dead>People 64</button>
+  </div>
+  <ul class="links" id="linkList">
+      <li class="row" data-search="kyle wayne benson kylewaynebenson.com"><span class="icon" aria-label="Favicon placeholder">K</span><a href="#" target="_blank" rel="noopener"><span class="name">Kyle Wayne Benson</span> <span class="domain">kylewaynebenson.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="tizy tizy.fr"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Tizy</span> <span class="domain">tizy.fr</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="mostly true mostlytrue.life"><span class="icon" aria-label="Favicon placeholder">m</span><a href="#" target="_blank" rel="noopener"><span class="name">mostly true</span> <span class="domain">mostlytrue.life</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="romain trystram romaintrystram.myportfolio.com"><span class="icon" aria-label="Favicon placeholder">R</span><a href="#" target="_blank" rel="noopener"><span class="name">Romain Trystram</span> <span class="domain">romaintrystram.myportfolio.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="patagonia worn wear wornwear.patagonia.com"><span class="icon" aria-label="Favicon placeholder">P</span><a href="#" target="_blank" rel="noopener"><span class="name">Patagonia Worn Wear</span> <span class="domain">wornwear.patagonia.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="tanner christensen tannerchristensen.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Tanner Christensen</span> <span class="domain">tannerchristensen.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="app&amp;flow appandflow.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">App&amp;Flow</span> <span class="domain">appandflow.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="otherkind otherkind.design"><span class="icon" aria-label="Favicon placeholder">O</span><a href="#" target="_blank" rel="noopener"><span class="name">Otherkind</span> <span class="domain">otherkind.design</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="unstory unstory.eu"><span class="icon" aria-label="Favicon placeholder">u</span><a href="#" target="_blank" rel="noopener"><span class="name">unstory</span> <span class="domain">unstory.eu</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="noah kalina noahkalina.com"><span class="icon" aria-label="Favicon placeholder">N</span><a href="#" target="_blank" rel="noopener"><span class="name">Noah Kalina</span> <span class="domain">noahkalina.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="ertdfgcvb ertdfgcvb.xyz"><span class="icon" aria-label="Favicon placeholder">e</span><a href="#" target="_blank" rel="noopener"><span class="name">ertdfgcvb</span> <span class="domain">ertdfgcvb.xyz</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="craig mod craigmod.com"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Craig Mod</span> <span class="domain">craigmod.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="taschen taschen.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">TASCHEN</span> <span class="domain">taschen.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="outkast studio outkast.studio"><span class="icon" aria-label="Favicon placeholder">O</span><a href="#" target="_blank" rel="noopener"><span class="name">Outkast Studio</span> <span class="domain">outkast.studio</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="translating the ordinary translatingtheordinary.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Translating the Ordinary</span> <span class="domain">translatingtheordinary.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="grilli type grillitype.com"><span class="icon" aria-label="Favicon placeholder">G</span><a href="#" target="_blank" rel="noopener"><span class="name">Grilli Type</span> <span class="domain">grillitype.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="bicycle pubes bicyclepubes.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Bicycle Pubes</span> <span class="domain">bicyclepubes.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="justin farrugia jus.design"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Justin Farrugia</span> <span class="domain">jus.design</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="république studio republique.studio"><span class="icon" aria-label="Favicon placeholder">R</span><a href="#" target="_blank" rel="noopener"><span class="name">République Studio</span> <span class="domain">republique.studio</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="david reina davidreina.com"><span class="icon" aria-label="Favicon placeholder">D</span><a href="#" target="_blank" rel="noopener"><span class="name">David Reina</span> <span class="domain">davidreina.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="manuel moreale manuelmoreale.com"><span class="icon" aria-label="Favicon placeholder">M</span><a href="#" target="_blank" rel="noopener"><span class="name">Manuel Moreale</span> <span class="domain">manuelmoreale.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="taylor.town taylor.town"><span class="icon" aria-label="Favicon placeholder">t</span><a href="#" target="_blank" rel="noopener"><span class="name">taylor.town</span> <span class="domain">taylor.town</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="berkeley bowl marketplace berkeleybowl.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Berkeley Bowl Marketplace</span> <span class="domain">berkeleybowl.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="james a. reeves jamesreeves.co"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">James A. Reeves</span> <span class="domain">jamesreeves.co</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="unimatic unimaticwatches.com"><span class="icon" aria-label="Favicon placeholder">U</span><a href="#" target="_blank" rel="noopener"><span class="name">UNIMATIC</span> <span class="domain">unimaticwatches.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="anekdote anekdote.co"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Anekdote</span> <span class="domain">anekdote.co</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="eleena bakrie eleenabakrie.design"><span class="icon" aria-label="Favicon placeholder">E</span><a href="#" target="_blank" rel="noopener"><span class="name">Eleena Bakrie</span> <span class="domain">eleenabakrie.design</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="emil kowalski emilkowal.ski"><span class="icon" aria-label="Favicon placeholder">E</span><a href="#" target="_blank" rel="noopener"><span class="name">Emil Kowalski</span> <span class="domain">emilkowal.ski</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="permaculture permaculture.co.uk"><span class="icon" aria-label="Favicon placeholder">P</span><a href="#" target="_blank" rel="noopener"><span class="name">Permaculture</span> <span class="domain">permaculture.co.uk</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="bikepacking.com bikepacking.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Bikepacking.com</span> <span class="domain">bikepacking.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="alexey komissarouk alexeymk.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Alexey Komissarouk</span> <span class="domain">alexeymk.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="yitong zhang zhayitong.com"><span class="icon" aria-label="Favicon placeholder">Y</span><a href="#" target="_blank" rel="noopener"><span class="name">Yitong Zhang</span> <span class="domain">zhayitong.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="michael pangelina michaelpangelina.com"><span class="icon" aria-label="Favicon placeholder">M</span><a href="#" target="_blank" rel="noopener"><span class="name">Michael Pangelina</span> <span class="domain">michaelpangelina.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="z1nz0l1n by anthony nelzin-santos z1nz0l1n.com"><span class="icon" aria-label="Favicon placeholder">Z</span><a href="#" target="_blank" rel="noopener"><span class="name">Z1NZ0L1N by Anthony Nelzin-Santos</span> <span class="domain">z1nz0l1n.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="micah carroll micahcarroll.com"><span class="icon" aria-label="Favicon placeholder">M</span><a href="#" target="_blank" rel="noopener"><span class="name">Micah Carroll</span> <span class="domain">micahcarroll.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="luc chaissac lucchaissac.com"><span class="icon" aria-label="Favicon placeholder">L</span><a href="#" target="_blank" rel="noopener"><span class="name">Luc Chaissac</span> <span class="domain">lucchaissac.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="character character.studio"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Character</span> <span class="domain">character.studio</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="sparth sparth.com"><span class="icon" aria-label="Favicon placeholder">S</span><a href="#" target="_blank" rel="noopener"><span class="name">Sparth</span> <span class="domain">sparth.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="low-tech magazine (solar) solar.lowtechmagazine.com"><span class="icon" aria-label="Favicon placeholder">L</span><a href="#" target="_blank" rel="noopener"><span class="name">Low-tech Magazine (Solar)</span> <span class="domain">solar.lowtechmagazine.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="jacob jacob.energy"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Jacob</span> <span class="domain">jacob.energy</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="codrops tympanus.net"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Codrops</span> <span class="domain">tympanus.net</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="by ciguleva mjpro.ai"><span class="icon" aria-label="Favicon placeholder">b</span><a href="#" target="_blank" rel="noopener"><span class="name">by Ciguleva</span> <span class="domain">mjpro.ai</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="v.h. belvadi vhbelvadi.com"><span class="icon" aria-label="Favicon placeholder">V</span><a href="#" target="_blank" rel="noopener"><span class="name">V.H. Belvadi</span> <span class="domain">vhbelvadi.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="nikka nikkam.me"><span class="icon" aria-label="Favicon placeholder">N</span><a href="#" target="_blank" rel="noopener"><span class="name">Nikka</span> <span class="domain">nikkam.me</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="junior magalhães juniormagalhaes.com"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Junior Magalhães</span> <span class="domain">juniormagalhaes.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="candy chang candychang.com"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Candy Chang</span> <span class="domain">candychang.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="internet.dev internet.dev"><span class="icon" aria-label="Favicon placeholder">i</span><a href="#" target="_blank" rel="noopener"><span class="name">internet.dev</span> <span class="domain">internet.dev</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="jesse gouveia jessegouveia.com"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Jesse Gouveia</span> <span class="domain">jessegouveia.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="adam ho, i.s.p. adamho.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Adam Ho, I.S.P.</span> <span class="domain">adamho.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="nogood nogood.studio"><span class="icon" aria-label="Favicon placeholder">N</span><a href="#" target="_blank" rel="noopener"><span class="name">NoGood</span> <span class="domain">nogood.studio</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="nate shivar nateshivar.com"><span class="icon" aria-label="Favicon placeholder">N</span><a href="#" target="_blank" rel="noopener"><span class="name">Nate Shivar</span> <span class="domain">nateshivar.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="tate chow tatechow.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Tate Chow</span> <span class="domain">tatechow.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="candylab toys candylabtoys.com"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Candylab Toys</span> <span class="domain">candylabtoys.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="maggie appleton maggieappleton.com"><span class="icon" aria-label="Favicon placeholder">M</span><a href="#" target="_blank" rel="noopener"><span class="name">Maggie Appleton</span> <span class="domain">maggieappleton.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="hoagie&#x27;s corner of the internet site.sebasmonia.com"><span class="icon" aria-label="Favicon placeholder">H</span><a href="#" target="_blank" rel="noopener"><span class="name">Hoagie&#x27;s corner of the internet</span> <span class="domain">site.sebasmonia.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="maap maap.cc"><span class="icon" aria-label="Favicon placeholder">M</span><a href="#" target="_blank" rel="noopener"><span class="name">MAAP</span> <span class="domain">maap.cc</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="lisa engler lisaeatsa.pizza"><span class="icon" aria-label="Favicon placeholder">L</span><a href="#" target="_blank" rel="noopener"><span class="name">Lisa Engler</span> <span class="domain">lisaeatsa.pizza</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="shu ding shud.in"><span class="icon" aria-label="Favicon placeholder">S</span><a href="#" target="_blank" rel="noopener"><span class="name">Shu Ding</span> <span class="domain">shud.in</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="analogue analogue.co"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Analogue</span> <span class="domain">analogue.co</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="conscience round conscienceround.com"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Conscience Round</span> <span class="domain">conscienceround.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="inside line equipment ilequipment.com"><span class="icon" aria-label="Favicon placeholder">I</span><a href="#" target="_blank" rel="noopener"><span class="name">Inside Line Equipment</span> <span class="domain">ilequipment.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="felix dorner felixdorner.de"><span class="icon" aria-label="Favicon placeholder">F</span><a href="#" target="_blank" rel="noopener"><span class="name">Felix Dorner</span> <span class="domain">felixdorner.de</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="paul chadeisson pao.artstation.com"><span class="icon" aria-label="Favicon placeholder">P</span><a href="#" target="_blank" rel="noopener"><span class="name">Paul Chadeisson</span> <span class="domain">pao.artstation.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="jesus sandrea jesussandrea.com"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Jesus Sandrea</span> <span class="domain">jesussandrea.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="two hands twohands.studio"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Two Hands</span> <span class="domain">twohands.studio</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="frank chimero frankchimero.com"><span class="icon" aria-label="Favicon placeholder">F</span><a href="#" target="_blank" rel="noopener"><span class="name">Frank Chimero</span> <span class="domain">frankchimero.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="kyle t. webster kyletwebster.com"><span class="icon" aria-label="Favicon placeholder">K</span><a href="#" target="_blank" rel="noopener"><span class="name">Kyle T. Webster</span> <span class="domain">kyletwebster.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="retrotype retrotype.ink"><span class="icon" aria-label="Favicon placeholder">R</span><a href="#" target="_blank" rel="noopener"><span class="name">Retrotype</span> <span class="domain">retrotype.ink</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="wild planet wildplanetfoods.com"><span class="icon" aria-label="Favicon placeholder">W</span><a href="#" target="_blank" rel="noopener"><span class="name">Wild Planet</span> <span class="domain">wildplanetfoods.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="the jolly teapot thejollyteapot.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">The Jolly Teapot</span> <span class="domain">thejollyteapot.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="riccardo mori morrick.me"><span class="icon" aria-label="Favicon placeholder">R</span><a href="#" target="_blank" rel="noopener"><span class="name">Riccardo Mori</span> <span class="domain">morrick.me</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="beau miles beaumiles.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Beau Miles</span> <span class="domain">beaumiles.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="the bold font the-bold-font.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">THE BOLD FONT</span> <span class="domain">the-bold-font.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="adam morse mrmrs.cc"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Adam Morse</span> <span class="domain">mrmrs.cc</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="best made co. bestmadeco.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Best Made Co.</span> <span class="domain">bestmadeco.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="regenerative organic certified regenorganic.org"><span class="icon" aria-label="Favicon placeholder">R</span><a href="#" target="_blank" rel="noopener"><span class="name">Regenerative Organic Certified</span> <span class="domain">regenorganic.org</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="tobias ahlin tobiasahlin.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Tobias Ahlin</span> <span class="domain">tobiasahlin.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="tobias van schneider vanschneider.com"><span class="icon" aria-label="Favicon placeholder">T</span><a href="#" target="_blank" rel="noopener"><span class="name">Tobias van Schneider</span> <span class="domain">vanschneider.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="bakken &amp; bæck bakkenbaeck.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Bakken &amp; Bæck</span> <span class="domain">bakkenbaeck.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="advan shumiski shumiski.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Advan Shumiski</span> <span class="domain">shumiski.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="benoit drigny bdrigny.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Benoit Drigny</span> <span class="domain">bdrigny.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="wwwjim jimmyl.ee"><span class="icon" aria-label="Favicon placeholder">w</span><a href="#" target="_blank" rel="noopener"><span class="name">wwwjim</span> <span class="domain">jimmyl.ee</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="aroundsquare aroundsquare.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Aroundsquare</span> <span class="domain">aroundsquare.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="alt creative, inc. altcinc.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">ALT Creative, Inc.</span> <span class="domain">altcinc.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="*faircompanies faircompanies.com"><span class="icon" aria-label="Favicon placeholder">*</span><a href="#" target="_blank" rel="noopener"><span class="name">*faircompanies</span> <span class="domain">faircompanies.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="still out riding stilloutriding.com"><span class="icon" aria-label="Favicon placeholder">S</span><a href="#" target="_blank" rel="noopener"><span class="name">Still Out Riding</span> <span class="domain">stilloutriding.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="panic panic.com"><span class="icon" aria-label="Favicon placeholder">P</span><a href="#" target="_blank" rel="noopener"><span class="name">Panic</span> <span class="domain">panic.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="nikunj kothari nikunjk.com"><span class="icon" aria-label="Favicon placeholder">N</span><a href="#" target="_blank" rel="noopener"><span class="name">Nikunj Kothari</span> <span class="domain">nikunjk.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="sea surf dirt seasurfdirt.com"><span class="icon" aria-label="Favicon placeholder">S</span><a href="#" target="_blank" rel="noopener"><span class="name">Sea Surf Dirt</span> <span class="domain">seasurfdirt.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="anders norén andersnoren.se"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Anders Norén</span> <span class="domain">andersnoren.se</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="ploum.net ploum.net"><span class="icon" aria-label="Favicon placeholder">P</span><a href="#" target="_blank" rel="noopener"><span class="name">Ploum.net</span> <span class="domain">ploum.net</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="nikola stamatovic stamat.info"><span class="icon" aria-label="Favicon placeholder">N</span><a href="#" target="_blank" rel="noopener"><span class="name">Nikola Stamatovic</span> <span class="domain">stamat.info</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="g. keenan gkeenan.co"><span class="icon" aria-label="Favicon placeholder">G</span><a href="#" target="_blank" rel="noopener"><span class="name">G. Keenan</span> <span class="domain">gkeenan.co</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="dzogchen &amp; buddhist teachings, james low simplybeing.co.uk"><span class="icon" aria-label="Favicon placeholder">D</span><a href="#" target="_blank" rel="noopener"><span class="name">Dzogchen &amp; Buddhist Teachings, James Low</span> <span class="domain">simplybeing.co.uk</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="alexey guzey guzey.com"><span class="icon" aria-label="Favicon placeholder">A</span><a href="#" target="_blank" rel="noopener"><span class="name">Alexey Guzey</span> <span class="domain">guzey.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="surly bikes surlybikes.com"><span class="icon" aria-label="Favicon placeholder">S</span><a href="#" target="_blank" rel="noopener"><span class="name">Surly Bikes</span> <span class="domain">surlybikes.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="family office familyoffice.is"><span class="icon" aria-label="Favicon placeholder">F</span><a href="#" target="_blank" rel="noopener"><span class="name">Family Office</span> <span class="domain">familyoffice.is</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="bike friday bikefriday.com"><span class="icon" aria-label="Favicon placeholder">B</span><a href="#" target="_blank" rel="noopener"><span class="name">Bike Friday</span> <span class="domain">bikefriday.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="dirt dirtverse.co"><span class="icon" aria-label="Favicon placeholder">D</span><a href="#" target="_blank" rel="noopener"><span class="name">Dirt</span> <span class="domain">dirtverse.co</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="jordan gonen jordangonen.com"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Jordan Gonen</span> <span class="domain">jordangonen.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="jitter jitter.video"><span class="icon" aria-label="Favicon placeholder">J</span><a href="#" target="_blank" rel="noopener"><span class="name">Jitter</span> <span class="domain">jitter.video</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="traf tr.af"><span class="icon" aria-label="Favicon placeholder">t</span><a href="#" target="_blank" rel="noopener"><span class="name">traf</span> <span class="domain">tr.af</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="matthew smith matthewsmith.website"><span class="icon" aria-label="Favicon placeholder">M</span><a href="#" target="_blank" rel="noopener"><span class="name">Matthew Smith</span> <span class="domain">matthewsmith.website</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="luke evans luk-e.com"><span class="icon" aria-label="Favicon placeholder">L</span><a href="#" target="_blank" rel="noopener"><span class="name">Luke Evans</span> <span class="domain">luk-e.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="carl barenbrug carlbarenbrug.com"><span class="icon" aria-label="Favicon placeholder">C</span><a href="#" target="_blank" rel="noopener"><span class="name">Carl Barenbrug</span> <span class="domain">carlbarenbrug.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="eric foltin ericfoltin.com"><span class="icon" aria-label="Favicon placeholder">E</span><a href="#" target="_blank" rel="noopener"><span class="name">Eric Foltin</span> <span class="domain">ericfoltin.com</span> <span class="arrow">↗</span></a></li>
+      <li class="row" data-search="fabrizio schiavi design fsd.it"><span class="icon" aria-label="Favicon placeholder">F</span><a href="#" target="_blank" rel="noopener"><span class="name">Fabrizio Schiavi Design</span> <span class="domain">fsd.it</span> <span class="arrow">↗</span></a></li>
+  </ul>
+  <p class="empty" id="emptyMsg">No links match your search.</p>
+</div>
+
+<div class="dialog-backdrop" id="aboutDialog" role="dialog" aria-label="About">
+  <div class="shade"></div>
+  <div class="dialog" style="position: relative;">
+    <h2>About</h2>
+    <p>TL;DR: <a href="#" data-dead>Nico</a>'s personal internet rolodex</p>
+    <p>Just a bunch of links. My personal bookmarks, a launchpad, a small homepage for the internet. I dislike browser extensions and dedicated apps, so a plain webpage feels about right. Ideally, it becomes my replacement for Google search. RIP.</p>
+    <p>I like the idea of maintaining a little node on the internet. It runs against the increasingly centralized dynamic. Maybe kestrelworks45.example becomes my modest contribution to the indie web. Maybe it simply remains a personal tool for preserving some connection with my internet friends. Not everything listed will be independent, pure, or particularly obscure. I'll leave that to my own inconsistent taste.</p>
+    <span class="close" id="aboutClose">× Close</span>
+  </div>
+</div>
+
+<script>
+  var search = document.getElementById('search');
+  var list = document.getElementById('linkList');
+  var rows = list.querySelectorAll('li.row');
+  var emptyMsg = document.getElementById('emptyMsg');
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    var visible = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var match = !q || rows[i].getAttribute('data-search').indexOf(q) !== -1;
+      rows[i].classList.toggle('hidden', !match);
+      if (match) visible++;
+    }
+    emptyMsg.classList.toggle('show', visible === 0);
+  });
+  var dialog = document.getElementById('aboutDialog');
+  document.getElementById('aboutBtn').addEventListener('click', function () {
+    dialog.classList.add('open');
+  });
+  document.getElementById('aboutClose').addEventListener('click', function () {
+    dialog.classList.remove('open');
+  });
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) dialog.classList.remove('open');
+  });
+  var dead = document.querySelectorAll('[data-dead]');
+  for (var i = 0; i < dead.length; i++) {
+    dead[i].addEventListener('click', function (e) { e.preventDefault(); });
+  }
+</script>
+</body>
+</html>

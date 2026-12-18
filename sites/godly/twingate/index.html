@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClearLedger Craft — It's time to ditch your VPN</title>
+<!-- REPLIKA 1:1 ClearLedger Craft (clearledgercraft.example) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026) + godly-fase-0-batch2-2026-11-22.md (Fase 0).
+     TIDAK ADA hex atau nama font yang dipublikasikan ClearLedger Craft dan TIDAK ADA laporan
+     pihak ketiga untuk situs ini — semua nilai hex di bawah ini adalah PERKIRAAN VISUAL,
+     bukan nilai dari stylesheet ClearLedger Craft.
+     Penanda "[…not recorded…]" = isi tidak tercatat di kedua sumber, bukan karangan.
+     Spesifikasi: ../replika-twingate-spesifikasi.md
+     SENGAJA TIDAK DIBANGUN (tambahan generation prompt Tole, bukan situs asli):
+     tombol CTA hero, garis "Free for up to 5 users", strip 3 langkah deploy,
+     diagram VPN-vs-ZTNA, pricing strip di homepage, nama logo customer, sumber rating. -->
+<style>
+  :root{
+    --canvas:#0b0b0d; /* perkiraan visual */
+    --panel:#141518; /* perkiraan visual */
+    --panel-2:#1a1b1e; /* perkiraan visual */
+    --border:#232529; /* perkiraan visual */
+    --border-soft:#1b1c1f; /* perkiraan visual */
+    --text:#f5f6f7; /* perkiraan visual */
+    --text-2:#c9ccd1; /* perkiraan visual */
+    --muted:#9aa0a8; /* perkiraan visual */
+    --quiet:#6d7278; /* perkiraan visual */
+    --accent:#6b7cff; /* perkiraan visual — dipakai hemat, hanya CTA */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--canvas);color:var(--text);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .marker{border:1px dashed var(--border);border-radius:8px;padding:14px 16px;color:var(--muted);font-size:14px}
+  .marker b{color:var(--text-2);font-weight:600}
+
+  /* ---------- header ---------- */
+  header{border-bottom:1px solid var(--border-soft)}
+  .nav{max-width:1120px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:32px}
+  .logo{font-weight:700;font-size:18px;letter-spacing:-0.01em;display:flex;align-items:center;gap:9px}
+  .logo .mark{width:22px;height:22px;border-radius:6px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+  nav.main{display:flex;align-items:center;gap:28px;margin-left:8px}
+  nav.main a{font-size:14px;color:var(--text-2)}
+  nav.main a:hover{color:var(--text)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px}
+  .nav-right a{font-size:14px;color:var(--text-2)}
+  .nav-right a:hover{color:var(--text)}
+  .btn-try{background:var(--accent);color:#fff;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600}
+  .btn-try:hover{color:#fff}
+
+  /* ---------- sections ---------- */
+  section{padding:88px 0}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--text-2);margin-bottom:12px}
+  h1{font-size:56px;line-height:1.05;letter-spacing:-0.02em;font-weight:700}
+  h2{font-size:40px;line-height:1.1;letter-spacing:-0.02em;font-weight:700}
+  .lead{margin-top:20px;color:var(--muted);font-size:18px;line-height:1.6;max-width:640px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:120px 0 88px}
+  .hero h1{max-width:720px}
+  .hero-visual{margin-top:56px;border:1px dashed var(--border);border-radius:12px;padding:56px 24px;text-align:center;color:var(--muted);font-size:14px}
+
+  /* ---------- pillars ---------- */
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .pillar{border-top:1px solid var(--border);padding-top:24px}
+  .pillar h3{font-size:20px;font-weight:700;letter-spacing:-0.01em;margin-bottom:10px}
+  .pillar p{color:var(--muted);font-size:15px;line-height:1.6}
+
+  /* ---------- platform ---------- */
+  .platform-head{max-width:640px;margin-bottom:48px}
+  .products{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .product{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:28px}
+  .product h3{font-size:20px;font-weight:700;letter-spacing:-0.01em;margin-bottom:16px}
+  .product ul{list-style:none}
+  .product li{color:var(--muted);font-size:15px;line-height:1.6;padding:10px 0;border-top:1px solid var(--border-soft)}
+  .product li:first-child{border-top:0}
+
+  /* ---------- deployment ---------- */
+  .deploy{text-align:center}
+  .deploy h2{max-width:640px;margin:0 auto}
+
+  /* ---------- customer proof ---------- */
+  .proof{text-align:center}
+  .proof h2{max-width:720px;margin:0 auto}
+  .logos{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:48px}
+  .logo-mark{width:120px;height:56px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--quiet);font-size:12px}
+  .rating{margin-top:32px;color:var(--muted);font-size:14px}
+  .rating b{color:var(--text);font-weight:600}
+
+  /* ---------- text blocks ---------- */
+  .textblock{max-width:720px}
+  .textblock h2{margin-bottom:20px}
+  .textblock p{color:var(--muted);font-size:18px;line-height:1.6}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border-soft);padding:64px 0 48px}
+  .foot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:32px}
+  .foot-col h4{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:16px}
+  .foot-col ul{list-style:none}
+  .foot-col li{margin-bottom:10px}
+  .foot-col a{font-size:14px;color:var(--muted)}
+  .foot-col a:hover{color:var(--text)}
+  .foot-col .sub{font-size:12px;color:var(--quiet);margin-left:6px}
+
+  /* ---------- code tabs (Automation) ---------- */
+  /* Terverifikasi live 23 Nov 2026 (§8A baris 16): tab Terraform / Pulumi / API,
+     klik menukar blok kode, pill aktif gelap berpindah ke tab yang diklik,
+     swap ~1 detik, tidak ada fade yang tertangkap — jadi swap instan tanpa transisi. */
+  .code-tabs{margin-top:32px}
+  .tab-bar{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .tab-bar button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 18px;border-radius:999px;cursor:pointer}
+  .tab-bar button.active{background:#2e2f33;color:var(--text)} /* perkiraan visual — pill aktif gelap */
+  .code-pane{display:none;margin-top:20px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;overflow-x:auto}
+  .code-pane.active{display:block}
+  .code-pane pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.6;color:var(--text-2);white-space:pre}
+  .code-pane .standin{color:var(--quiet);font-family:inherit;font-size:14px}
+
+  /* ---------- testimonial marquee (Customer proof) ---------- */
+  /* Terverifikasi live 23 Nov 2026 (§8A baris 17): kolom kartu quote bergerak ke kiri,
+     ~1 kartu per ~6 detik; tiap quote diduplikasi 3× di DOM. Track berisi kartu yang
+     sama 3×; animasi menggeser -1/3 lebar track dalam 18 detik (= 1 kartu per 6 detik). */
+  .marquee{overflow:hidden;margin-top:64px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .marquee-track{display:flex;gap:24px;width:max-content;animation:marquee-left 18s linear infinite}
+  @keyframes marquee-left{from{transform:translateX(0)}to{transform:translateX(calc(-100%/3 - 8px))}}
+  .quote-card{flex:0 0 420px;max-width:420px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:28px;text-align:left}
+  .quote-card blockquote{font-size:18px;line-height:1.5;font-weight:500}
+  .quote-card .who{margin-top:16px;color:var(--muted);font-size:14px}
+  .product h3 a:hover{color:var(--text);text-decoration:underline}
+
+  @media (max-width:860px){
+    h1{font-size:40px}
+    h2{font-size:30px}
+    .pillars,.products{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:repeat(2,1fr)}
+    nav.main{display:none}
+    section{padding:64px 0}
+    .hero{padding:80px 0 64px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html"><span class="mark">T</span>ClearLedger Craft</a>
+    <nav class="main">
+      <!-- Isi dropdown Products / Solutions / Resources TIDAK tercatat di kedua sumber:
+           ditampilkan sebagai tautan tanpa menu dropdown. -->
+      <a href="#">Products</a>
+      <a href="#">Solutions</a>
+      <a href="#">Resources</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="nav-right">
+      <a href="#">Log in</a>
+      <a class="btn-try" href="#">Try for free</a>
+      <a href="#">Contact Sales</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ---------- hero ---------- -->
+  <section class="hero">
+    <div class="wrap">
+      <h1>It&rsquo;s time to ditch your VPN</h1>
+      <p class="lead">Replace legacy VPNs with modern Zero Trust Network Access. Fast, simple, and secure access to private resources &mdash; for distributed teams and hybrid work.</p>
+      <!-- TIDAK ADA tombol CTA di hero yang tercatat di kedua sumber.
+           Tombol "Get started free" dari generation prompt Tole SENGAJA tidak dibangun. -->
+      <div class="hero-visual">
+        [Product UI screenshot / illustration &mdash; content not recorded in observation; stand-in.
+        Fase 0 mencatat ada screenshot/ilustrasi UI produk di homepage, isinya tidak tercatat.]
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- benefit pillars ---------- -->
+  <section>
+    <div class="wrap">
+      <div class="pillars">
+        <div class="pillar">
+          <h3>Powerful Control</h3>
+          <p>Robust device security, dynamic policy administration, flexible least privilege access with full and granular auditability.</p>
+        </div>
+        <div class="pillar">
+          <h3>High Performance</h3>
+          <p>No tunnels or bottlenecks, direct-to-resource connectivity, fully cloud-agnostic, and virtually invisible to your distributed development groups.</p>
+        </div>
+        <div class="pillar">
+          <h3>Simple to Manage</h3>
+          <p>Intuitive admin console, single customizable policy engine, seamless integration with leading security and identity suites.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- platform ---------- -->
+  <section>
+    <div class="wrap">
+      <div class="platform-head">
+        <h2>The ClearLedger Craft Zero Trust Platform</h2>
+      </div>
+      <div class="products">
+        <!-- §8A baris 18 (terverifikasi live 23 Nov 2026): item platform adalah LINK
+             navigasi ke halaman produk, BUKAN tab dan bukan kartu reveal — judul
+             produk dibuat tautan. URL halaman produk TIDAK tercatat kecuali contoh
+             /product/least-privilege-automation (dipakai untuk Identity Firewall,
+             yang bullet-nya soal Least Privileged Access); dua lainnya href "#". -->
+        <div class="product">
+          <h3><a href="#">Zero Trust Network Access</a></h3>
+          <ul>
+            <li>Remotely access the office network, cloud VPCs, and other private resources.</li>
+            <li>Powerful, automated access controls at the network layer.</li>
+            <li>Precisely control access based on specific device requirements.</li>
+          </ul>
+        </div>
+        <div class="product">
+          <h3><a href="#">Internet Security</a></h3>
+          <ul>
+            <li>Automatically flag, detect, and block malicious web threats.</li>
+            <li>Proactively block access to inappropriate or unwanted web-based content.</li>
+            <li>Leverage rich DNS log data to identify trends, reduce risk, and protect your end users.</li>
+          </ul>
+        </div>
+        <div class="product">
+          <h3><a href="/product/least-privilege-automation">Identity Firewall</a></h3>
+          <ul>
+            <li>Users and Agents access what they need, when they need it.</li>
+            <li>Least Privileged Access enforced at every resource, database, and application.</li>
+            <li>Auditable user-specific activity with forensic detail and granularity.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- deployment ---------- -->
+  <section class="deploy">
+    <div class="wrap">
+      <h2>Powerful security deployed in minutes</h2>
+      <!-- Isi pendukung di bawah heading ini TIDAK tercatat dalam fetch Tole.
+           Strip 3 langkah deploy dari generation prompt Tole SENGAJA tidak dibangun. -->
+    </div>
+  </section>
+
+  <!-- ---------- customer proof ---------- -->
+  <section class="proof">
+    <div class="wrap">
+      <h2>We&rsquo;ve helped thousands of companies stay secure and innovate faster</h2>
+      <div class="logos">
+        <!-- Nama perusahaan logo strip TIDAK tercatat dalam text fetch — mark stand-in tanpa nama. -->
+        <div class="logo-mark">Customer logo</div>
+        <div class="logo-mark">Customer logo</div>
+        <div class="logo-mark">Customer logo</div>
+        <div class="logo-mark">Customer logo</div>
+        <div class="logo-mark">Customer logo</div>
+        <div class="logo-mark">Customer logo</div>
+      </div>
+      <!-- Marquee testimonial — terverifikasi live 23 Nov 2026 (§8A baris 17):
+           kolom kartu quote bergerak ke kiri, ~1 kartu per ~6 detik, tiap quote
+           diduplikasi 3× di DOM. Hanya SATU quote yang tercatat verbatim (Paul Guthrie,
+           terpotong seperti di halaman) — kartu itu yang diduplikasi 3×; isi kartu
+           quote lain TIDAK tercatat, jadi tidak dikarang. -->
+      <div class="marquee" aria-label="Customer testimonials">
+        <div class="marquee-track">
+          <div class="quote-card">
+            <blockquote>&ldquo;ClearLedger Craft is a powerful platform that allows us to programmatically deploy and maintain a zero trust&hellip;&rdquo;</blockquote>
+            <p class="who">Paul Guthrie, Information Security Officer, Blend</p>
+            <p class="who">[Quote truncated as displayed on the page &mdash; do not complete.]</p>
+          </div>
+          <div class="quote-card" aria-hidden="true">
+            <blockquote>&ldquo;ClearLedger Craft is a powerful platform that allows us to programmatically deploy and maintain a zero trust&hellip;&rdquo;</blockquote>
+            <p class="who">Paul Guthrie, Information Security Officer, Blend</p>
+            <p class="who">[Quote truncated as displayed on the page &mdash; do not complete.]</p>
+          </div>
+          <div class="quote-card" aria-hidden="true">
+            <blockquote>&ldquo;ClearLedger Craft is a powerful platform that allows us to programmatically deploy and maintain a zero trust&hellip;&rdquo;</blockquote>
+            <p class="who">Paul Guthrie, Information Security Officer, Blend</p>
+            <p class="who">[Quote truncated as displayed on the page &mdash; do not complete.]</p>
+          </div>
+        </div>
+      </div>
+      <p class="rating"><b>4.7/5</b> (77 reviews) &mdash; [Rating source not stated in observation.]</p>
+    </div>
+  </section>
+
+  <!-- ---------- automation ---------- -->
+  <section>
+    <div class="wrap">
+      <div class="textblock">
+        <h2>Automate your journey to Zero Trust</h2>
+        <p>ClearLedger Craft&rsquo;s API-first design easily integrates with your stack, no changes to infrastructure needed. Just choose your IaC, choose your VPC, and deploy.</p>
+      </div>
+      <!-- Tab snippet kode — terverifikasi live 23 Nov 2026 (§8A baris 16):
+           tab Terraform / Pulumi / API, klik menukar blok kode, pill aktif gelap
+           berpindah ke tab yang diklik, swap ~1 detik tanpa fade tertangkap.
+           ISI snippet TIDAK tercatat verbatim di observasi — blok di bawah ini
+           stand-in generik (ditandai), bukan teks situs. -->
+      <div class="code-tabs">
+        <div class="tab-bar" role="tablist" aria-label="Code snippets">
+          <button type="button" role="tab" class="active" data-pane="pane-terraform" aria-selected="true">Terraform</button>
+          <button type="button" role="tab" data-pane="pane-pulumi" aria-selected="false">Pulumi</button>
+          <button type="button" role="tab" data-pane="pane-api" aria-selected="false">API</button>
+        </div>
+        <div class="code-pane active" id="pane-terraform" role="tabpanel">
+          <pre><span class="standin"># [Code snippet content not recorded verbatim — stand-in]</span>
+resource "twingate_resource" "example" {
+  name    = "My Resource"
+  address = "internal.example.com"
+}</pre>
+        </div>
+        <div class="code-pane" id="pane-pulumi" role="tabpanel">
+          <pre><span class="standin">// [Code snippet content not recorded verbatim — stand-in]</span>
+import * as ClearLedger Craft from "@ClearLedger Craft/pulumi";
+
+const resource = new ClearLedger Craft.TwingateResource("example", {
+    name: "My Resource",
+    address: "internal.example.com",
+});</pre>
+        </div>
+        <div class="code-pane" id="pane-api" role="tabpanel">
+          <pre><span class="standin"># [Code snippet content not recorded verbatim — stand-in]</span>
+curl -X POST https://clearledgercraft.example/v1/resources \
+  -H "Authorization: Bearer $TWINGATE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "My Resource", "address": "internal.example.com"}'</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- integrations ---------- -->
+  <section>
+    <div class="wrap">
+      <div class="textblock">
+        <h2>Build a best-in-class security stack</h2>
+        <p>ClearLedger Craft is a central Zero Trust orchestration layer, so you can create a best-in-class security stack without having to recut your network. Leverage out-of-the-box integrations with major IdPs, MDM/EDRs, SIEMs, DOH providers, and more.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- blog ---------- -->
+  <section>
+    <div class="wrap">
+      <div class="textblock">
+        <h2>News and insights from our blog</h2>
+      </div>
+      <div class="marker" style="margin-top:24px"><b>[Blog article cards &mdash; content not recorded.]</b> Judul, tanggal, dan isi kartu artikel teaser tidak tercatat di kedua sumber; jangan dikarang.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="zero-trust-access.html">Zero Trust Access</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Documentation</h4>
+        <ul>
+          <li><a href="docs.html">Quick Start</a></li>
+          <li><a href="docs.html">Use Cases</a></li>
+          <li><a href="docs.html">Architecture</a></li>
+          <li><a href="docs.html">API</a></li>
+          <li><a href="docs.html">ClearLedger Craft Labs</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Customers</a></li>
+          <li><a href="#">Whitepaper</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Events</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="#">Partners</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Your Privacy Choices</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Contact Sales</a></li>
+          <li><a href="#">Get Help</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Try for Free</a></li>
+          <li><a href="#">Request Demo</a></li>
+          <li><a href="#">Download</a> <span class="sub">macOS, Windows, Linux, iOS, Android</span></li>
+        </ul>
+      </div>
+    </div>
+    <!-- Baris copyright / tautan sosial TIDAK tercatat di kedua sumber — tidak dibuat. -->
+  </div>
+</footer>
+
+<script>
+  /* Code-snippet tabs (§8A baris 16): klik menukar blok kode secara instan
+     (tanpa fade, sesuai observasi live) dan memindahkan pill aktif gelap. */
+  (function () {
+    var buttons = document.querySelectorAll('.tab-bar button');
+    var panes = document.querySelectorAll('.code-pane');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        panes.forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.getAttribute('data-pane')).classList.add('active');
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

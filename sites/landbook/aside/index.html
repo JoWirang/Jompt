@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncHarbor Press | The browser built to do real work for you</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  button:disabled { cursor: not-allowed; opacity: 0.7; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Header */
+  header.site { position: sticky; top: 0; background: aliceblue; opacity: 0.96; z-index: 50; border-bottom: 1px solid gainsboro; }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; position: relative; }
+  .logo { font-size: 22px; font-weight: 800; }
+  nav.main { display: flex; gap: 24px; font-size: 15px; align-items: center; }
+  nav.main a, nav.main button { color: black; font-size: 15px; }
+  .header-right { display: flex; gap: 16px; align-items: center; font-size: 15px; }
+  .pill-dark { background: black; color: white; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+  .dropdown { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); background: white; border: 1px solid gainsboro; border-radius: 14px; padding: 12px 0; min-width: 220px; box-shadow: 0 12px 40px lightgrey; display: none; z-index: 60; }
+  .dropdown.open { display: block; }
+  .dropdown a { display: block; padding: 10px 20px; font-size: 15px; }
+  .dropdown a:hover { background: whitesmoke; }
+
+  /* Hero */
+  .hero { background: aliceblue; padding: 88px 24px 0; text-align: center; overflow: hidden; }
+  .eyebrow { font-size: 13px; letter-spacing: 2px; font-weight: 700; color: dimgrey; }
+  .hero h1 { font-size: 64px; line-height: 1.05; font-weight: 700; max-width: 1000px; margin: 18px auto 0; letter-spacing: -1px; }
+  .hero .sub { font-size: 18px; color: dimgrey; max-width: 720px; margin: 20px auto 0; }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 30px; flex-wrap: wrap; }
+  .pill-light { background: white; color: black; border: 1px solid silver; border-radius: 999px; padding: 12px 22px; font-size: 16px; font-weight: 700; }
+  .hero-note { font-size: 14px; color: grey; margin-top: 14px; }
+  .mockup { max-width: 1000px; margin: 48px auto 0; background: white; border: 1px solid gainsboro; border-radius: 16px 16px 0 0; padding: 24px; text-align: left; min-height: 300px; box-shadow: 0 8px 40px lightgrey; opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .mockup.in { opacity: 1; transform: none; }
+  .mockup .bar { display: flex; gap: 8px; margin-bottom: 18px; }
+  .mockup .bar span { width: 12px; height: 12px; border-radius: 50%; background: gainsboro; display: inline-block; }
+  .mockup p { color: dimgrey; font-size: 15px; }
+
+  /* Sections */
+  section.block { max-width: 1200px; margin: 0 auto; padding: 88px 24px; }
+  section.block.grey { background: whitesmoke; max-width: none; }
+  section.block.grey .inner { max-width: 1200px; margin: 0 auto; }
+  h2.sec { font-size: 46px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
+  .sec-body { font-size: 18px; color: dimgrey; margin-top: 14px; max-width: 640px; }
+  .fadein { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fadein.in { opacity: 1; transform: none; }
+  .shot { background: linear-gradient(135deg, aliceblue, lavender); border: 1px solid gainsboro; border-radius: 16px; min-height: 320px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 15px; padding: 24px; text-align: center; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 8px; }
+  .link-arrow { font-size: 16px; font-weight: 700; display: inline-block; margin-top: 20px; }
+  .trusted { margin-top: 28px; font-size: 14px; color: grey; letter-spacing: 1px; }
+  .trusted .names { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 10px; font-size: 18px; font-weight: 700; color: dimgrey; letter-spacing: 0; }
+
+  /* Feature rows */
+  .feat-rows { margin-top: 44px; }
+  .feat-row { padding: 26px 0; border-top: 1px solid gainsboro; }
+  .feat-row:first-child { border-top: none; }
+  .feat-row h3 { font-size: 22px; }
+  .feat-row p { color: dimgrey; margin-top: 8px; font-size: 16px; max-width: 560px; }
+  .chat { background: white; border: 1px solid gainsboro; border-radius: 16px; padding: 24px; }
+  .chat .bubble { border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; font-size: 15px; }
+  .chat .bubble.aside { background: aliceblue; }
+  .chat .bubble.user { background: whitesmoke; margin-left: 40px; }
+  .chat .popup { background: lightyellow; border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-top: 8px; }
+
+  /* Benchmarks */
+  .sota-pill { display: inline-block; background: black; color: white; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+  .tabs { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid silver; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 600; }
+  .tabs button.on { background: black; color: white; border-color: black; }
+  .bench { margin-top: 28px; }
+  .bench-row { display: grid; grid-template-columns: 220px 1fr 70px; gap: 16px; align-items: center; padding: 10px 0; font-size: 15px; }
+  .bench-row .bar-wrap { background: whitesmoke; border-radius: 999px; height: 14px; overflow: hidden; }
+  .bench-row .bar { height: 100%; background: gainsboro; border-radius: 999px; transition: width 0.6s ease; }
+  .bench-row.top .bar { background: black; }
+  .bench-row .pct { text-align: right; font-weight: 700; }
+  .footnote { color: dimgrey; font-size: 15px; margin-top: 24px; max-width: 720px; }
+
+  /* Pills + quotes */
+  .grey-pill { display: inline-block; background: lightgrey; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; margin-top: 20px; }
+  .task-list { background: white; border: 1px solid gainsboro; border-radius: 16px; padding: 20px; font-size: 15px; margin-top: 20px; }
+  .task-list li { list-style: none; padding: 8px 0; border-top: 1px solid whitesmoke; }
+  .task-list li:first-child { border-top: none; }
+  .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .quote-card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; font-size: 19px; line-height: 1.45; }
+  .fav-list { margin-top: 16px; font-size: 15px; color: dimgrey; }
+  .fav-list li { list-style: none; padding: 5px 0; }
+
+  /* Final CTA + footer */
+  .final-cta { background: black; color: white; text-align: center; padding: 96px 24px; }
+  .final-cta .wordmark { font-size: 96px; font-weight: 800; letter-spacing: -3px; opacity: 0.95; }
+  .final-cta h2 { font-size: 44px; margin-top: 24px; }
+  .final-cta p { color: lightgrey; font-size: 18px; margin-top: 12px; }
+  .final-cta .cta-row { display: flex; gap: 14px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+  .final-cta .pill-light { background: white; }
+  footer.site { max-width: 1200px; margin: 0 auto; padding: 56px 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; font-size: 15px; color: dimgrey; }
+  footer.site strong { color: black; display: block; margin-bottom: 12px; }
+  footer.site li { list-style: none; padding: 4px 0; }
+  footer.site .social { margin-top: 12px; display: flex; gap: 16px; }
+
+  /* Pricing */
+  .pricing-hero { text-align: center; padding: 72px 24px 24px; }
+  .pricing-hero h1 { font-size: 52px; letter-spacing: -1px; }
+  .pricing-hero p { color: dimgrey; font-size: 18px; margin-top: 10px; }
+  .toggle { display: inline-flex; border: 1px solid silver; border-radius: 999px; overflow: hidden; margin-top: 28px; }
+  .toggle button { padding: 10px 22px; font-size: 15px; font-weight: 700; }
+  .toggle button.on { background: black; color: white; }
+  .toggle .off-note { font-size: 13px; color: dimgrey; align-self: center; padding: 0 14px 0 0; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1000px; margin: 40px auto; padding: 0 24px; }
+  .plan { border: 1px solid gainsboro; border-radius: 18px; padding: 32px; }
+  .plan.hot { border-color: black; }
+  .plan .badge { display: inline-block; background: black; color: white; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .plan h3 { font-size: 24px; }
+  .plan .price { font-size: 40px; font-weight: 700; margin: 12px 0; }
+  .plan .tag { color: dimgrey; font-size: 15px; }
+  .pricing-foot { text-align: center; padding: 0 24px 80px; color: dimgrey; font-size: 15px; }
+  .pricing-foot .trusted { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/">SyncHarbor Press</a>
+      <nav class="main">
+        <button type="button" id="featuresBtn" aria-haspopup="true">Features ▾</button>
+        <a href="#/pricing">Pricing</a>
+        <a href="#" data-dead>Blog</a>
+        <a href="#" data-dead>Careers</a>
+        <a href="#" data-dead>About</a>
+      </nav>
+      <div class="header-right">
+        <a href="#" data-dead>Log in</a>
+        <button class="pill-dark" type="button" disabled>Get started</button>
+      </div>
+      <div class="dropdown" id="featuresDrop">
+        <a href="#" data-dead>Browser agent</a>
+        <a href="#" data-dead>Password Manager</a>
+        <a href="#" data-dead>Memory</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">GET THE NEW BROWSER</p>
+    <h1>The most intelligent AI assistant<br>isn&rsquo;t on a tab or a sidebar, it&rsquo;s right where you work</h1>
+    <p class="sub">SyncHarbor Press is the agentic browser with world-leading AI. It plans, executes, and reviews tasks that used to take hours of manual work, all on its own.</p>
+    <div class="hero-cta">
+      <button class="pill-dark" type="button" disabled>Download SyncHarbor Press for Mac</button>
+      <button class="pill-light" type="button" disabled>Get SyncHarbor Press for Windows</button>
+    </div>
+    <p class="hero-note">macOS 14+ · Apple Silicon · free</p>
+    <div class="mockup" id="heroMockup">
+      <div class="bar"><span></span><span></span><span></span></div>
+      <p>Browser window mock-up — a task being done in the browser (placeholder for the original screenshot).</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="two-col">
+      <div class="fadein">
+        <p class="eyebrow">Introducing SyncHarbor Press</p>
+        <h2 class="sec" style="margin-top:12px">The browser built to do real work for you</h2>
+        <p class="sec-body">SyncHarbor Press isn&rsquo;t just a browser. It&rsquo;s an AI agent with the web at its fingertips, letting it do real work for you — while you watch or step away.</p>
+        <a class="link-arrow" href="#" data-dead>Read the announcement →</a>
+      </div>
+      <div class="fadein">
+        <div class="shot">Browser screenshot with a &ldquo;Download SyncHarbor Press&rdquo; panel (placeholder for the original screenshot).</div>
+        <div class="trusted">TRUSTED BY
+          <div class="names"><span>Nexa</span><span>Dribl</span><span>Cogent</span><span>Yogurt</span><span>Hobbit</span><span>Bloop</span><span>Nexa</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block grey"><div class="inner">
+    <div class="two-col">
+      <div class="fadein">
+        <p class="eyebrow">Unlimited capability</p>
+        <h2 class="sec" style="margin-top:12px">Ask SyncHarbor Press anything, it can do it</h2>
+        <p class="sec-body">SyncHarbor Press isn&rsquo;t limited to a handful of built-in integrations. It can use anything on the web, with a state-of-the-art agentic model.</p>
+        <div class="feat-rows">
+          <div class="feat-row"><h3>Navigate</h3><p>Your browser shouldn&rsquo;t slow you down. It should speed you up. SyncHarbor Press moves at the pace of your thought.</p></div>
+          <div class="feat-row"><h3>Automate</h3><p>Ask, delegate, and let SyncHarbor Press handle the routine. It plans and executes workflows for you.</p></div>
+          <div class="feat-row"><h3>Explore</h3><p>SyncHarbor Press doesn&rsquo;t wait for you to find the information — it actively looks for it on your behalf.</p></div>
+        </div>
+      </div>
+      <div class="fadein">
+        <div class="chat">
+          <p style="font-weight:700;margin-bottom:14px">Your daily briefing</p>
+          <p class="bubble aside">Hi, I&rsquo;m SyncHarbor Press. How can I help you today?</p>
+          <p class="bubble user">SyncHarbor Press, find a hotel in Sydney with a heated pool near the CBD and put together the most popular options</p>
+          <p class="bubble aside">I&rsquo;ll search for Sydney hotels with heated pools near the CBD and pull together the top options.</p>
+          <p class="popup">Good job! We created your daily digest. What do you want me to do next?</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block">
+    <div class="fadein">
+      <span class="sota-pill">SOTA</span>
+      <h2 class="sec" style="margin-top:16px">A model that doesn&rsquo;t mess around</h2>
+      <p class="sec-body">Whether it&rsquo;s your day-to-day tasks or complex deep research, SyncHarbor Press just gets things done. Even at the cutting edge of computer-use benchmarks.</p>
+      <div class="tabs" id="benchTabs">
+        <button type="button" class="on" data-bench="mind2web">Online-Mind2Web</button>
+        <button type="button" data-bench="bu">BU Bench</button>
+        <button type="button" data-bench="odyssey">Odyssey</button>
+      </div>
+      <div class="bench" id="benchList"></div>
+      <p class="footnote">In our benchmarks, SyncHarbor Press&rsquo;s world-leading model beats the strongest contenders by a significant margin. Our testing methodology is described in detail in our research blog.</p>
+    </div>
+  </section>
+
+  <section class="block grey"><div class="inner">
+    <div class="two-col">
+      <div class="fadein">
+        <p class="eyebrow">Memory</p>
+        <h2 class="sec" style="margin-top:12px">Always there, always yours</h2>
+        <p class="sec-body">Get assistance that&rsquo;s personal to you and your work. SyncHarbor Press remembers what matters, forgets what doesn&rsquo;t, and puts you in control of the rest.</p>
+        <span class="grey-pill">Memory in action</span>
+        <ul class="task-list">
+          <li>Get SyncHarbor Press to email your daily digest every 9am</li>
+          <li>Get SyncHarbor Press to look for a flight to Sydney next week</li>
+        </ul>
+      </div>
+      <div class="fadein">
+        <div class="shot">Browser mock-up with a task sidebar and a &ldquo;Memory&rdquo; pop-up panel listing &ldquo;Daily digest: emailed every 9am&rdquo; (placeholder for the original screenshot).</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block">
+    <div class="two-col">
+      <div class="fadein">
+        <p class="eyebrow">Password</p>
+        <h2 class="sec" style="margin-top:12px">Passwords should be personal</h2>
+        <p class="sec-body">SyncHarbor Press stores and manages passwords for the websites you trust, without saving them in the browser — and without sending them to the cloud. They&rsquo;re kept on your device, in your control.</p>
+        <span class="grey-pill">Password manager in action</span>
+        <p style="margin-top:20px;font-weight:700">Keep your passwords in one place</p>
+        <ul class="fav-list">
+          <li>Your top 5 favorites: Google, YouTube, Gmail, Facebook, Amazon</li>
+          <li>1,000+ entries</li>
+          <li>Your passwords are stored locally in SyncHarbor Press and never sent to the cloud.</li>
+        </ul>
+      </div>
+      <div class="fadein">
+        <div class="shot">Password manager interface screenshot (placeholder for the original screenshot).</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block grey"><div class="inner">
+    <div class="fadein">
+      <h2 class="sec">Private enough to use real data</h2>
+      <p class="sec-body">The more SyncHarbor Press helps you, the more it knows about you. That&rsquo;s why we take privacy seriously: no training on your data, no ads, no cross-site tracking, and full control over what SyncHarbor Press can see and do.</p>
+      <div class="quotes">
+        <div class="quote-card">&ldquo;The most privacy-respecting browser I&rsquo;ve used. I trust it with my data.&rdquo;</div>
+        <div class="quote-card">&ldquo;The only browser that gives me real control over my data.&rdquo;</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="final-cta">
+    <p class="wordmark">SyncHarbor Press</p>
+    <h2>Take the browser home</h2>
+    <p>Get SyncHarbor Press for Mac or Windows. It&rsquo;s free to use.</p>
+    <div class="cta-row">
+      <button class="pill-dark" type="button" disabled>Download SyncHarbor Press for Mac</button>
+      <button class="pill-light" type="button" disabled>Get SyncHarbor Press for Windows</button>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div><strong>Product</strong><ul><li>Pricing</li><li>Download</li><li>Blog</li><li>Changelog</li><li>Press kit</li></ul></div>
+    <div><strong>Features</strong><ul><li>Browser agent</li><li>Password Manager</li><li>Memory</li></ul></div>
+    <div><strong>About</strong><ul><li>Careers</li><li>About us</li><li>Contact</li><li>Legal</li><li>Privacy</li><li>Terms</li></ul><div class="social"><span>X</span><span>LinkedIn</span><span>Instagram</span><span>YouTube</span></div></div>
+  </footer>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="view" id="view-pricing">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/">SyncHarbor Press</a>
+      <nav class="main">
+        <button type="button" id="featuresBtn2" aria-haspopup="true">Features ▾</button>
+        <a href="#/pricing">Pricing</a>
+        <a href="#" data-dead>Blog</a>
+        <a href="#" data-dead>Careers</a>
+        <a href="#" data-dead>About</a>
+      </nav>
+      <div class="header-right">
+        <a href="#" data-dead>Log in</a>
+        <button class="pill-dark" type="button" disabled>Get started</button>
+      </div>
+      <div class="dropdown" id="featuresDrop2">
+        <a href="#" data-dead>Browser agent</a>
+        <a href="#" data-dead>Password Manager</a>
+        <a href="#" data-dead>Memory</a>
+      </div>
+    </div>
+  </header>
+  <section class="pricing-hero">
+    <p class="eyebrow">PRICING</p>
+    <h1>Pricing that works for everyone</h1>
+    <div class="toggle">
+      <button id="tglMonthly" type="button">Monthly</button>
+      <button id="tglYearly" class="on" type="button">Yearly</button>
+      <span class="off-note">-20% off</span>
+    </div>
+  </section>
+  <div class="plans">
+    <div class="plan">
+      <h3>Free</h3>
+      <p class="price">$0 <span style="font-size:18px;font-weight:400">/forever</span></p>
+      <p class="tag">Perfect for trying out SyncHarbor Press</p>
+    </div>
+    <div class="plan hot">
+      <span class="badge">MOST POPULAR</span>
+      <h3>Pro</h3>
+      <p class="price" id="proPrice">$200 <span style="font-size:18px;font-weight:400">/year</span></p>
+      <p class="tag">For professionals and power users</p>
+    </div>
+    <div class="plan">
+      <h3>Max</h3>
+      <p class="price" id="maxPrice">$2000 <span style="font-size:18px;font-weight:400">/year</span></p>
+      <p class="tag">For teams and heavy users</p>
+    </div>
+  </div>
+  <div class="pricing-foot">
+    <p>Compare plans in detail</p>
+    <p class="trusted">TRUSTED BY TEAMS AT</p>
+  </div>
+  <footer class="site">
+    <div><strong>Product</strong><ul><li>Pricing</li><li>Download</li><li>Blog</li><li>Changelog</li><li>Press kit</li></ul></div>
+    <div><strong>Features</strong><ul><li>Browser agent</li><li>Password Manager</li><li>Memory</li></ul></div>
+    <div><strong>About</strong><ul><li>Careers</li><li>About us</li><li>Contact</li><li>Legal</li><li>Privacy</li><li>Terms</li></ul><div class="social"><span>X</span><span>LinkedIn</span><span>Instagram</span><span>YouTube</span></div></div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Router */
+  var views = { '#/': 'view-home', '#/pricing': 'view-pricing' };
+  function route() {
+    var hash = window.location.hash || '#/';
+    var id = views[hash] || 'view-home';
+    Object.keys(views).forEach(function (h) {
+      document.getElementById(views[h]).classList.toggle('active', views[h] === id);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* Dead links */
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  /* Features dropdown (both headers) */
+  function wireDropdown(btnId, dropId) {
+    var btn = document.getElementById(btnId);
+    var drop = document.getElementById(dropId);
+    if (!btn || !drop) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      drop.classList.toggle('open');
+    });
+    document.addEventListener('click', function (e) {
+      if (!drop.contains(e.target)) drop.classList.remove('open');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') drop.classList.remove('open');
+    });
+  }
+  wireDropdown('featuresBtn', 'featuresDrop');
+  wireDropdown('featuresBtn2', 'featuresDrop2');
+
+  /* Fade / slide in on scroll */
+  var fadeObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        fadeObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  document.querySelectorAll('.fadein, .mockup').forEach(function (el) { fadeObs.observe(el); });
+
+  /* Benchmark tabs */
+  var benchData = {
+    mind2web: [
+      { n: 'SyncHarbor Press', v: 94.8 }, { n: 'Claude Computer Use', v: 92 },
+      { n: 'OpenAI Operator', v: 92 }, { n: 'Browser Use', v: 78 },
+      { n: 'GPT-5.1', v: 63.3 }, { n: 'Gemini 3.5', v: 59.9 }
+    ],
+    bu: [
+      { n: 'SyncHarbor Press', v: 93.0 }, { n: 'Browser Use', v: 89.5 },
+      { n: 'Claude Fable 5', v: 80 }, { n: 'GPT-5.5', v: 68 },
+      { n: 'Gemini 3.6 Flash', v: 58 }
+    ],
+    odyssey: [
+      { n: 'SyncHarbor Press', v: 75.5 }, { n: 'Browser Use', v: 70 },
+      { n: 'WebWright', v: 60.8 }, { n: 'Claude Opus 4.6', v: 44.5 },
+      { n: 'GPT-5.4', v: 33.5 }
+    ]
+  };
+  var benchList = document.getElementById('benchList');
+  function renderBench(key) {
+    var max = 100;
+    benchList.innerHTML = benchData[key].map(function (row, i) {
+      var pct = (row.v / max * 100).toFixed(1);
+      return '<div class="bench-row' + (i === 0 ? ' top' : '') + '"><span>' + row.n + '</span>' +
+        '<span class="bar-wrap"><span class="bar" style="display:block;width:' + pct + '%"></span></span>' +
+        '<span class="pct">' + row.v.toFixed(1) + '%</span></div>';
+    }).join('');
+  }
+  renderBench('mind2web');
+  document.querySelectorAll('#benchTabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#benchTabs button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      renderBench(btn.getAttribute('data-bench'));
+    });
+  });
+
+  /* Pricing toggle */
+  var tM = document.getElementById('tglMonthly');
+  var tY = document.getElementById('tglYearly');
+  var proPrice = document.getElementById('proPrice');
+  var maxPrice = document.getElementById('maxPrice');
+  tM.addEventListener('click', function () {
+    tM.classList.add('on'); tY.classList.remove('on');
+    proPrice.innerHTML = '$20 <span style="font-size:18px;font-weight:400">/month</span>';
+    maxPrice.innerHTML = '$200 <span style="font-size:18px;font-weight:400">/month</span>';
+  });
+  tY.addEventListener('click', function () {
+    tY.classList.add('on'); tM.classList.remove('on');
+    proPrice.innerHTML = '$200 <span style="font-size:18px;font-weight:400">/year</span>';
+    maxPrice.innerHTML = '$2000 <span style="font-size:18px;font-weight:400">/year</span>';
+  });
+})();
+</script>
+</body>
+</html>

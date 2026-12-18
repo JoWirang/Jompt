@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pebble Craft Nine — Good Light.</title>
+<meta name="description" content="Pebble Craft Nine — fictional lighting specialist demo site.">
+<style>
+:root{--ink:#111;--warm:#8a8378;--pale:#cfcbc4;--line:#d9d9d9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.02em}
+.up{text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.view{display:none}.view.on{display:block}
+/* header */
+.hdr{position:fixed;top:0;left:0;right:0;height:58px;z-index:40;background:#fff;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 28px}
+.hdr .l{display:flex;align-items:center;gap:14px;font-weight:800;font-size:17px}
+.hdr .clock{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--warm)}
+.hdr nav{display:flex;gap:30px}
+.hdr .r{display:flex;justify-content:flex-end;align-items:center;gap:18px}
+.login{background:#ececea;border:0;border-radius:3px;padding:7px 16px;font-size:11px;letter-spacing:.08em}
+.ic{width:18px;height:18px;stroke:#111;fill:none;stroke-width:1.6}
+.sun{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd98a,#d89a3a)}
+/* panel */
+.dyn{position:fixed;left:0;top:58px;width:min(585px,100%);z-index:35;background:#8c8c8a;color:#fff;padding:34px 36px 40px;transition:background 2s ease}
+.dyn.dark{background:rgba(20,20,20,.72)}
+.dyn h3{font-size:56px;font-weight:300;margin-bottom:16px;letter-spacing:-.02em}
+.dyn p{font-size:14px;max-width:38ch;margin-bottom:8px}
+.dyn .modes{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:11px;letter-spacing:.06em}
+.dyn .modes button{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;padding:6px 12px;border-radius:2px;font-size:11px;letter-spacing:.06em}
+.dyn .modes button.sel{background:#fff;color:#111}
+.dyn .x{position:absolute;right:14px;top:10px;background:none;border:0;color:#fff;font-size:26px}
+/* hero */
+.hero{position:relative;height:100vh;min-height:640px;background:linear-gradient(#1c2434 0%,#2a2f3d 38%,#3a3532 62%,#17140f 100%);overflow:hidden;padding-top:58px}
+.house{position:absolute;left:30%;right:6%;bottom:12%;height:44%;background:#2d2c2b;box-shadow:0 0 80px rgba(0,0,0,.6)}
+.house::before{content:"";position:absolute;left:8%;width:34%;top:18%;bottom:20%;background:linear-gradient(#ffcc77,#e69a3c);box-shadow:0 0 70px rgba(255,190,100,.55)}
+.house::after{content:"";position:absolute;right:10%;width:26%;top:18%;bottom:20%;background:linear-gradient(#ffdc9c,#c88a40);opacity:.85;box-shadow:0 0 60px rgba(255,190,100,.4)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:14%;background:repeating-linear-gradient(90deg,#393633 0 70px,#2f2d2a 70px 72px)}
+.fern{position:absolute;bottom:12%;width:70px;height:90px;background:radial-gradient(ellipse at bottom,#2d4a2d,transparent 70%)}
+.lab{position:absolute;left:20px;bottom:20px;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:4px 8px;letter-spacing:.1em;text-transform:uppercase}
+.hero h1{position:absolute;left:34px;bottom:16%;font-size:clamp(68px,9.8vw,188px);line-height:.85;color:var(--pale);z-index:2}
+.heroin{padding:90px 6vw 90px 38vw}
+.heroin p{font-size:clamp(17px,1.5vw,22px);max-width:56ch;margin-bottom:26px}
+.link{display:inline-block;border-bottom:1.5px solid #111;padding-bottom:2px;font-size:12px;letter-spacing:.08em;font-weight:600}
+/* sections */
+.sec{padding:130px 6vw 100px 38vw}
+.sec h2{font-size:clamp(44px,5.6vw,96px);line-height:.95;margin-bottom:28px}
+.sec>p{max-width:62ch;font-size:17px;margin-bottom:46px;color:#333}
+.prow{display:grid;grid-template-columns:130px 1fr 1fr;gap:26px;align-items:center;border-top:1px solid var(--line);padding:22px 0}
+.prow .pic{width:110px;height:110px;position:relative;background:#f3f2ef;border-radius:4px}
+.cyl::after{content:"";position:absolute;left:30%;right:30%;top:22%;bottom:22%;background:linear-gradient(90deg,#111,#444,#111);border-radius:6px}
+.sph::after{content:"";position:absolute;left:24%;right:24%;top:24%;bottom:24%;background:radial-gradient(circle at 35% 30%,#fff,#bbb 70%);border-radius:50%;border:1px solid #ccc}
+.pend::after{content:"";position:absolute;left:34%;right:34%;top:10%;bottom:36%;background:#222;border-radius:3px 3px 40% 40%}
+.brass::after{content:"";position:absolute;left:26%;right:26%;top:26%;bottom:34%;background:linear-gradient(90deg,#7c5a1c,#d6a640,#7c5a1c);border-radius:4px}
+.code{font-weight:700;font-size:15px}
+.name{font-size:15px;max-width:34ch}
+.spec{display:flex;gap:26px;flex-wrap:wrap;font-size:11px;letter-spacing:.06em;color:#555}
+.spec b{display:block;font-weight:600;color:#111;font-size:13px}
+.sw{display:flex;gap:8px;margin-top:6px;font-size:11px;color:#555;flex-wrap:wrap}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid #bbb;display:inline-block}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.tabs button{border:1px solid #111;background:#fff;padding:9px 16px;font-size:11px;letter-spacing:.08em}
+.tabs button.sel{background:#111;color:#fff}
+.note{font-size:11px;color:var(--warm);margin-top:14px;font-family:ui-monospace,monospace}
+.tfp{background:#f1efe9;padding:130px 6vw 100px 38vw;position:relative;overflow:hidden}
+.tfp h2{font-size:clamp(44px,5.6vw,96px);line-height:.95;margin-bottom:28px}
+.tfp>p{max-width:60ch;font-size:17px;margin-bottom:34px;color:#333}
+.tape{position:absolute;right:-6%;top:6%;width:44%;height:34%;background:repeating-linear-gradient(90deg,#fff 0 22px,#ffe9b8 22px 26px);transform:rotate(-14deg);box-shadow:0 20px 50px rgba(0,0,0,.2);opacity:.9}
+.hl{display:grid;grid-template-columns:1.3fr 1fr;gap:26px}
+.hl .big,.hl .sm{position:relative;border-radius:6px;overflow:hidden;opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s ease}
+.hl .show{opacity:1;transform:none}
+.hl .big{grid-row:span 2;min-height:460px;background:linear-gradient(160deg,#e9c58a,#7d4c24)}
+.hl .sm{min-height:220px}.sm.a{background:linear-gradient(170deg,#6a7fa0,#243428)}.sm.b{background:linear-gradient(170deg,#8a8f98,#3a3d44)}
+.hl .cap{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff}
+.hl .cap small{display:block;font-size:10px;letter-spacing:.14em;margin-bottom:4px}
+.hl .cap h3{font-size:20px;font-weight:500;line-height:1.2}
+/* footer */
+.ft{background:#0d0d0d;color:#fff;position:relative;overflow:hidden;padding:110px 6vw 40px 38vw;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 1px,transparent 1px 14px)}
+.ft h2{font-size:clamp(40px,5vw,80px);margin-bottom:20px}
+.ft p{max-width:50ch;opacity:.8;margin-bottom:26px}
+.em{display:flex;max-width:480px;border-bottom:1px solid #fff;margin-bottom:16px}
+.em input{flex:1;background:none;border:0;color:#fff;padding:10px 0;font-size:12px;letter-spacing:.08em;outline:0}
+.em button{background:none;border:0;color:#fff;font-size:20px}
+.chk{font-size:12px;display:flex;gap:10px;margin-bottom:60px;opacity:.8}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(120px,200px));gap:30px;font-size:12px;letter-spacing:.06em;margin-bottom:90px}
+.cols b{display:block;margin-bottom:12px;color:#999;font-weight:500}.cols a{display:block;margin-bottom:6px}
+.word{position:absolute;right:-2vw;bottom:70px;font-size:clamp(100px,17vw,300px);line-height:.8;color:#2b2b2b;white-space:nowrap;pointer-events:none;font-weight:700;letter-spacing:-.04em}
+.bar{position:relative;z-index:2;display:flex;gap:26px;flex-wrap:wrap;font-size:11px;letter-spacing:.06em;opacity:.8;align-items:center}
+.bar .soc{position:absolute;left:-32vw;display:flex;gap:12px}
+.bar svg{width:18px;height:18px;fill:#fff}
+/* popup */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;opacity:0;pointer-events:none;transition:opacity .3s ease-out;display:grid;place-items:center}
+.ov.on{opacity:1;pointer-events:auto}
+.modal{background:#fff;width:min(460px,92%);transform:scale(.96);transition:all .3s ease;position:relative}
+.ov.on .modal{transform:none}
+.modal .ph{height:130px;background:linear-gradient(#1a2233,#2b2a2a)}
+.modal .ph::after{content:"";display:block;margin:34px auto 0;width:150px;height:70px;background:#2d2c2b;box-shadow:inset 0 0 0 100px rgba(255,190,100,.55) }
+.modal .in{padding:24px 28px 30px}
+.modal h3{font-size:26px;margin-bottom:4px}.modal small{font-size:10px;letter-spacing:.14em;color:#666;display:block;margin-bottom:12px}
+.modal p{font-size:13px;margin-bottom:16px;color:#333}
+.modal input,.modal select{width:100%;border:1px solid #bbb;padding:10px;margin-bottom:10px;font-size:13px;background:#fff}
+.modal .go{width:100%;background:#111;color:#fff;border:0;padding:12px;letter-spacing:.1em;font-size:12px;margin-top:6px}
+.modal .cl{position:absolute;right:10px;top:4px;background:none;border:0;color:#fff;font-size:26px}
+/* 404 */
+.nf{padding:130px 6vw 100px 38vw;min-height:100vh;background:#fff repeating-linear-gradient(160deg,transparent 0 40px,rgba(0,0,0,.05) 40px 41px)}
+.nf h1{font-size:clamp(50px,7vw,120px);line-height:.95;margin-bottom:24px}
+.nf .link{margin-bottom:50px}
+.rng{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rng div{min-height:300px;position:relative;border-radius:4px;overflow:hidden;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.rng b{font-size:20px;font-weight:500}.rng small{font-size:11px;letter-spacing:.1em;margin-top:6px}
+.plain{max-width:640px;margin:0 auto;padding:90px 24px;font-family:Arial,sans-serif;color:#222}
+.plain .tri{width:0;height:0;border-left:34px solid transparent;border-right:34px solid transparent;border-bottom:60px solid #f2c200;margin-bottom:18px}
+.plain h1{font-size:28px;margin-bottom:26px}.plain h2{font-size:18px;margin:18px 0 8px}.plain ul{margin-left:22px}.plain a{color:#1a5fb4;text-decoration:underline}
+@media(max-width:900px){
+.hdr nav{display:none}.hdr{grid-template-columns:1fr auto}
+.dyn{width:100%;padding:20px}.dyn h3{font-size:36px}
+.heroin,.sec,.tfp,.ft,.nf{padding-left:6vw}
+.hero h1{bottom:22%}
+.prow{grid-template-columns:90px 1fr}.prow .spec{grid-column:1/-1}
+.hl,.rng{grid-template-columns:1fr}.hl .big{grid-row:auto;min-height:300px}
+.bar .soc{position:static}.tape{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.hl .big,.hl .sm{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="l"><a href="#/">Pebble Craft Nine</a><span class="sun"></span><span class="clock up" id="clock">05:00 MORNING</span></div>
+  <nav class="up"><a href="#products">PRODUCTS</a><a href="#/about">ABOUT</a><a href="#highlights">HIGHLIGHTS</a><a href="#footer">STOCKISTS</a><a href="#/contact">CONTACT</a></nav>
+  <div class="r">
+    <svg class="ic" viewBox="0 0 24 24" aria-label="Search"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-label="Favourites"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg>
+    <button class="login" type="button">LOGIN</button>
+  </div>
+</header>
+
+<aside class="dyn dark" id="dyn">
+  <button class="x" type="button" id="dynx" aria-label="Close">×</button>
+  <h3 class="serif">OFF</h3>
+  <p>This is a dynamic browsing experience that adapts to your time of day.</p>
+  <p>You can turn off or adjust this experience using the controls below.</p>
+  <div class="modes up"><span>SELECT MODE</span><button type="button">AUTO</button><button type="button">MORNING</button><button type="button">DAY</button><button type="button">EVENING</button><button type="button">NIGHT</button><button type="button" class="sel">OFF</button></div>
+  <p style="margin-top:14px;font-size:11px;opacity:.7;font-family:ui-monospace,monospace">Mode buttons are non-functional in this replica.</p>
+</aside>
+
+<!-- HOME -->
+<main id="v-home" class="view on">
+  <section class="hero" id="hero">
+    <div class="house"></div><div class="ground"></div>
+    <span class="fern" style="left:26%"></span><span class="fern" style="left:88%"></span>
+    <span class="lab">Photo panel: dark concrete house at dusk</span>
+    <h1 class="serif">Good Light.</h1>
+  </section>
+  <section class="heroin">
+    <p>At Pebble Craft Nine we make Pebble Craft Nine lighting to perform, and we make it to last. Designed in Northmere since 1982, our luminaires are manufactured to industry-leading standards using the best possible materials and components. From careful assembly to rigorous quality control, every detail matters in our pursuit of good light.</p>
+    <a class="link" href="#/about">OUR STORY</a>
+  </section>
+
+  <section class="sec" id="products">
+    <h2 class="serif">Cevon M-Type</h2>
+    <p>M-Type is a modular system for refined interiors where lighting must integrate seamlessly. Designed for visual comfort and long-term relevance, it combines precision engineering with colour quality. The M40, M60 and M80 ranges share the same principles and cover discreet, feature and ambient light.</p>
+    <div class="prow"><div class="pic cyl"></div><div><div class="code">M80-T1</div><div class="name">Cevon M80 Type 1 Dark Art Adjustable Black, Gold 3000K</div><div class="sw"><i style="background:#c9a24a"></i>View Black, Gold finish <i style="background:#fff"></i>View White finish <i style="background:#111"></i>View Black finish <span>+ 3</span></div></div><div class="spec"><span>LUMENS<b>730LM</b></span><span>TILT ANGLE<b>25°</b></span><span>WATTS<b>9W</b></span><span>ROTATE ANGLE<b>355°</b></span></div></div>
+    <div class="prow"><div class="pic cyl"></div><div><div class="code">M80-T10</div><div class="name">Cevon M80 Type 10 Wallwasher White Trim 3000K</div></div><div class="spec"><span>LUMENS<b>900LM</b></span><span>WATTS<b>12W</b></span></div></div>
+    <div class="prow"><div class="pic cyl"></div><div><div class="code">M80-T5</div><div class="name">Cevon M80 Type 5 Dark Art Adj Spot Black, High Gloss Black 3000K</div></div><div class="spec"><span>LUMENS<b>700LM</b></span><span>TILT ANGLE<b>38°</b></span><span>WATTS<b>9.5W</b></span><span>ROTATE ANGLE<b>355°</b></span></div></div>
+    <div class="prow"><div class="pic pend"></div><div><div class="code">M80-T22</div><div class="name">Cevon M80 Type 22 Dark Art Pendant Spot Black, Silver 3000K</div></div><div class="spec"><span>LUMENS<b>1030LM</b></span><span>WATTS<b>12W</b></span></div></div>
+    <div class="prow"><div class="pic sph"></div><div><div class="code">M80-T16</div><div class="name">Cevon M80 Type 16 Dark Art Sphere White 3000K</div></div><div class="spec"><span>LUMENS<b>1050LM</b></span><span>TILT ANGLE<b>60°</b></span><span>WATTS<b>12W</b></span><span>ROTATE ANGLE<b>355°</b></span></div></div>
+    <div style="margin-top:30px"><a class="link" href="#/pricing">VIEW ALL M-TYPE SERIES</a></div>
+  </section>
+
+  <section class="sec" style="padding-top:60px">
+    <h2 class="serif">Latest Collections</h2>
+    <div class="tabs"><button class="sel" type="button">MINI MARINER</button><button type="button">KESTREL FLOOD SERIES</button><button type="button">PROLINE PANELS</button><button type="button">OCULAR DOWNLIGHTS</button></div>
+    <div class="prow"><div class="pic brass"></div><div><div class="code">X980</div><div class="name">Mini Mariner Elbow Brass 2700K</div><div class="sw"><i style="background:#c9a24a"></i>View Brass finish <i style="background:#111"></i>View Black finish <i style="background:#bbb"></i>View Stainless Steel finish</div></div><div class="spec"><span>LUMENS<b>110LM</b></span><span>WATTS<b>1.5W</b></span></div></div>
+    <div class="prow"><div class="pic brass"></div><div><div class="code">X981</div><div class="name">Mini Mariner Wedge Brass 2700K</div><div class="sw"><i style="background:#c9a24a"></i>View Brass finish <i style="background:#111"></i>View Black finish <i style="background:#bbb"></i>View Stainless Steel finish</div></div><div class="spec"><span>LUMENS<b>110LM</b></span><span>WATTS<b>1.5W</b></span></div></div>
+    <div class="prow"><div class="pic brass"></div><div><div class="code">X982</div><div class="name">Mini Mariner Dome Brass 2700K</div><div class="sw"><i style="background:#c9a24a"></i>View Brass finish <i style="background:#111"></i>View Black finish <i style="background:#bbb"></i>View Stainless Steel finish</div></div><div class="spec"><span>LUMENS<b>110LM</b></span><span>WATTS<b>1.5W</b></span></div></div>
+    <div class="prow"><div class="pic brass"></div><div><div class="code">X983</div><div class="name">Mini Mariner Block Brass 2700K</div><div class="sw"><i style="background:#c9a24a"></i>View Brass finish <i style="background:#111"></i>View Black finish <i style="background:#bbb"></i>View Stainless Steel finish</div></div><div class="spec"><span>LUMENS<b>110LM</b></span><span>WATTS<b>1.5W</b></span></div></div>
+    <p class="note">The other three collection tabs are non-functional; their content was not observed.</p>
+  </section>
+
+  <section class="tfp">
+    <div class="tape"></div>
+    <h2 class="serif">Trade Flex Pro</h2>
+    <p>A premium, versatile linear LED lighting solution designed for professionals, available in custom lengths and kits.</p>
+    <div class="prow" style="position:relative;background:#f1efe9"><div class="pic" style="background:#fff"></div><div><div class="code">LT-TFP-5W</div><div class="name">5W/m 3000K Trade Flex Pro Tape - Custom Length</div></div><div class="spec"><span>LUMENS<b>665 LM/M</b></span><span>WATTS<b>5W/M</b></span></div></div>
+    <div class="prow" style="position:relative;background:#f1efe9"><div class="pic" style="background:#fff"></div><div><div class="code">LT-TFP-10W</div><div class="name">10W/m 4000K Trade Flex Pro Tape - 5m Trade Kit</div></div><div class="spec"><span>LUMENS<b>1390LM/M</b></span><span>WATTS<b>10W/M</b></span></div></div>
+    <div style="margin-top:30px;position:relative"><a class="link" href="#/pricing">VIEW TRADE FLEX PRO RANGE</a></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="serif">Resources</h2>
+    <p>Knowledge at your fingertips. From range information to technical guides, you'll find everything you need in one place.</p>
+    <a class="link" href="#/blog">BROWSE Pebble Craft Nine RESOURCE HUB</a>
+  </section>
+
+  <section class="sec" id="highlights">
+    <h2 class="serif">Highlights</h2>
+    <p>Inspiration, ideas and the latest in lighting innovation, bringing together projects, technical content and more.</p>
+    <div class="hl">
+      <article class="big"><div class="cap"><h3>The Art of Bedroom Reading Light: Precision Over Power</h3></div></article>
+      <article class="sm a"><div class="cap"><small>GUIDES</small><h3>How Good Pebble Craft Nine Transforms a Garden?</h3></div></article>
+      <article class="sm b"><div class="cap"><small>GUIDES</small><h3>What Should You Consider When Selecting Pebble Craft Nine for a Warehouse?</h3></div></article>
+    </div>
+  </section>
+
+  <footer class="ft" id="footer">
+    <h2 class="serif">Stay in the loop.</h2>
+    <p>A monthly digest from Pebble Craft Nine to keep up to date with the latest products, tech tips and industry news.</p>
+    <div class="em"><input type="text" placeholder="ENTER EMAIL" aria-label="Email"><button type="button" aria-label="Submit">→</button></div>
+    <label class="chk"><input type="checkbox"> I consent to being contacted by Pebble Craft Nine</label>
+    <div class="cols"><div><b>SHOP</b><a href="#/pricing">CATEGORIES</a><a href="#/pricing">LIGHT FINDER</a><a href="#/pricing">STOCKISTS</a><a href="#/pricing">ACCOUNT</a></div><div><b>HELP</b><a href="#/blog">FAQ</a><a href="#/blog">RESOURCES</a><a href="#/about">ABOUT</a><a href="#/contact">CONTACT US</a></div></div>
+    <div class="word">Pebble Craft Nine</div>
+    <div class="bar"><span class="soc"><svg viewBox="0 0 24 24" aria-label="Instagram"><path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3.5A4.5 4.5 0 1112 16.5 4.5 4.5 0 0112 7.5zm0 2a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/></svg><svg viewBox="0 0 24 24" aria-label="Facebook"><path d="M14 8V6.5c0-.7.2-1 1.1-1H17V2h-2.8C11.2 2 10 3.7 10 6v2H8v3.5h2V22h4V11.5h2.7L17 8z"/></svg></span><span>© 2026, Pebble Craft Nine. ALL RIGHTS RESERVED.</span><a href="#/about">PRIVACY POLICY</a><a href="#/about">TERMS &amp; CONDITIONS</a><a href="#/about">SITE BY STUDIO N</a></div>
+  </footer>
+</main>
+
+<!-- BRANDED 404 -->
+<main id="v-404" class="view">
+  <section class="nf">
+    <h1 class="serif">404 Page not found</h1>
+    <a class="link" href="#/">BACK TO HOMEPAGE</a>
+    <div class="rng">
+      <div style="background:linear-gradient(#78a8d8,#2d2d2d)"><b class="serif">Interior Pebble Craft Nine</b><small>VIEW RANGE</small></div>
+      <div style="background:linear-gradient(#2a2a2a,#111)"><b class="serif">Exterior Pebble Craft Nine</b><small>VIEW RANGE</small></div>
+      <div style="background:linear-gradient(#26364f,#6b7f6a 60%,#2b2118)"><b class="serif">Wireless Systems</b><small>VIEW RANGE</small></div>
+    </div>
+    <p class="note" style="margin-top:20px">The browsing panel may be absent on the first view of /pricing in the original; kept visible here.</p>
+  </section>
+</main>
+
+<!-- PLAIN 404 -->
+<main id="v-plain" class="view">
+  <div class="plain">
+    <div class="tri"></div>
+    <h1>Something went wrong.</h1>
+    <h2>What happened?</h2>
+    <p>404 Not Found</p>
+    <h2>What can I do?</h2>
+    <ul><li><a href="#/">Return to the previous page.</a></li></ul>
+  </div>
+</main>
+
+<!-- popup -->
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="modal" role="dialog" aria-label="Newsletter">
+    <button class="cl" type="button" id="cl" aria-label="Close">×</button>
+    <div class="ph"></div>
+    <div class="in">
+      <h3 class="serif">Pebble Craft Nine Highlights</h3>
+      <small>AN INFREQUENT INDUSTRY NEWSLETTER</small>
+      <p>Subscribe to our monthly email to keep up to date with new releases, tech tips and industry news.</p>
+      <input type="text" placeholder="First Name*"><input type="text" placeholder="Last Name*"><input type="email" placeholder="Email Address*">
+      <select><option>Occupation</option></select>
+      <button class="go" type="button">SUBSCRIBE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var V={home:document.getElementById('v-home'),nf:document.getElementById('v-404'),plain:document.getElementById('v-plain')};
+  var hdr=document.getElementById('hdr'),dyn=document.getElementById('dyn');
+  function route(){
+    var h=location.hash||'#/',k='home';
+    if(h==='#/contact') k='plain';
+    else if(/^#\/(pricing|about|blog|careers)$/.test(h)||(/^#\//.test(h)&&h!=='#/')) k='nf';
+    for(var n in V) V[n].classList.toggle('on',n===k);
+    hdr.style.display=k==='plain'?'none':'grid';
+    dyn.style.display=(k==='plain'||dynClosed)?'none':'block';
+    document.title=k==='plain'?'404 Not Found':(k==='nf'?'404 Not Found – Pebble Craft Nine':'Pebble Craft Nine — Good Light.');
+    if(k!=='home') scrollTo(0,0);
+  }
+  var dynClosed=false;
+  document.getElementById('dynx').onclick=function(){dynClosed=true;dyn.style.display='none'};
+  window.addEventListener('hashchange',route);route();
+  // live clock
+  function tick(){
+    var d=new Date(),h=d.getHours(),m=d.getMinutes();
+    var lab=h<5?'NIGHT':h<11?'MORNING':h<17?'DAY':h<21?'EVENING':'NIGHT';
+    document.getElementById('clock').textContent=('0'+h).slice(-2)+':'+('0'+m).slice(-2)+' '+lab;
+  }
+  tick();setInterval(tick,15000);
+  // panel background follows hero visibility
+  var hero=document.getElementById('hero'),ov=document.getElementById('ov'),wentDown=false,shown=false;
+  function onScroll(){
+    var y=scrollY,vh=innerHeight;
+    dyn.classList.toggle('dark',y<vh*.7);
+    if(y>vh*1.5) wentDown=true;
+    if(wentDown&&!shown&&y<20&&V.home.classList.contains('on')){shown=true;ov.classList.add('on');ov.setAttribute('aria-hidden','false')}
+    [].forEach.call(document.querySelectorAll('.hl>article'),function(a){var r=a.getBoundingClientRect();if(r.top<vh*.9) a.classList.add('show')});
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  document.getElementById('cl').onclick=function(){ov.classList.remove('on');ov.setAttribute('aria-hidden','true')};
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

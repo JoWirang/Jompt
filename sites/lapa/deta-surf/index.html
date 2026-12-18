@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metrik Works — Elevate your thinking</title>
+<!-- REPLIKA 1:1 Metrik Works (metrikworks.example) — format Moy v2.
+     FIX 23 Nov 2026 (live observation, cloud browser Env 2 — see spec §8A / §12 REVISI):
+     (1) Hero is a BRIGHT BLUE SKY (not dark navy) — theme switched to bright blue-sky hero.
+     (2) Testimonial section "What people are saying about Metrik Works" DOES exist — added with dots.
+     (3) Typewriter animation in the hero search box cycling the four prompts — added.
+     (4) Floating cards fade in shortly after load + four floating images drift subtly — added.
+     (5) "Open Source" card selection in "Private and open." — added.
+     Fast Company logo FAILED to load live — represented as broken-image alt text
+     "Fast Company logo" (img with no working source); do NOT invent a working logo.
+     No promo/demo video players, no download/install flows (not played/clicked live).
+     All hex values are VISUAL APPROXIMATIONS, not stylesheet values.
+     Durations in comments are APPROXIMATIONS (no durations were observed live).
+     Spesifikasi: ../replika-deta-surf-spesifikasi.md -->
+<style>
+  :root{
+    --canvas:#ffffff; /* light page — live 23 Nov: bright theme, not dark navy */
+    --panel:#ffffff;
+    --sky-top:#5fb2f0; /* approx — bright blue sky hero */
+    --sky-mid:#8ecdf8; /* approx */
+    --sky-bottom:#d6efff; /* approx */
+    --border:#dbe4ee; /* approx */
+    --text:#1f2937; /* approx — dark grey text on light page */
+    --text-2:#4b5563; /* approx */
+    --muted:#6b7a8d; /* approx */
+    --accent-blue:#2f7de1; /* approx — blue "Download" button / selected card */
+    --accent-blue-dark:#2563c8; /* approx */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--canvas);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+
+  /* Header */
+  header{background:#ffffff;border-bottom:1px solid var(--border)}
+  .header-inner{max-width:1120px;margin:0 auto;padding:20px 24px;
+    display:flex;align-items:center;gap:32px}
+  .wordmark{font-size:22px;font-weight:500;letter-spacing:-0.01em}
+  nav.main-nav{display:flex;gap:28px;margin-left:8px}
+  nav.main-nav a{color:var(--text-2);font-size:15px}
+  nav.main-nav a:hover{color:var(--text)}
+  .header-ctas{margin-left:auto;display:flex;gap:12px;align-items:center}
+  .btn{display:inline-block;padding:9px 20px;border-radius:999px;font-size:15px;
+    font-weight:500;line-height:1.4;cursor:pointer;border:1px solid transparent}
+  .btn-light{background:#eef2f7;color:var(--text)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--border)}
+  .btn-blue{background:var(--accent-blue);color:#ffffff}
+  /* Live 23 Nov: hovering the blue "Download" button produced NO visible change. */
+  .btn-blue:hover{text-decoration:none}
+  .btn:hover{text-decoration:none;opacity:.92}
+  .btn-blue:hover{opacity:1}
+
+  /* Announcement */
+  .announcement{border-bottom:1px solid var(--border);text-align:center;
+    padding:12px 24px;font-size:14px;color:var(--text-2);background:#ffffff}
+
+  /* Hero — bright blue sky (live 23 Nov). Very tall: one full scroll step
+     barely moved the page live, so the hero is given a large minimum height. */
+  .hero{position:relative;overflow:hidden;text-align:center;
+    padding:96px 24px 64px;min-height:110vh;
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 45%,var(--sky-bottom) 100%)}
+  .hero h1{font-size:56px;line-height:1.1;font-weight:500;letter-spacing:-0.02em;color:#12233a}
+  .hero .subhead{margin:24px auto 0;max-width:640px;font-size:19px;line-height:1.55;
+    color:#1e3a56}
+  .truncation-note{color:#3d5a76;font-size:13px}
+  .promptbar{margin:40px auto 0;max-width:640px;display:flex;gap:4px;
+    background:#ffffff;border:1px solid var(--border);border-radius:12px;
+    padding:16px 18px;align-items:center;text-align:left;min-height:56px}
+  .promptbar .tw-text{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden}
+  .promptbar .tw-caret{font-size:16px;color:var(--text)}
+  .promptbar .tw-label{position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Floating cards/images around the hero (stand-ins — original floating images
+     not reproduced). Fade in shortly after load, then drift subtly, continuously.
+     Durations are APPROXIMATIONS (not observed live). */
+  .float-card{position:absolute;width:150px;height:100px;background:rgba(255,255,255,.92);
+    border:1px solid rgba(255,255,255,.9);border-radius:12px;
+    box-shadow:0 8px 24px rgba(18,35,58,.18);
+    opacity:0;animation:float-fade-in 0.9s ease forwards, float-drift 6s ease-in-out infinite alternate}
+  .float-card .line{height:10px;border-radius:5px;background:#dbe4ee;margin:16px 14px 0}
+  .float-card .line.short{width:60%}
+  .float-card-1{top:22%;left:6%;animation-delay:.2s,1.1s}
+  .float-card-2{top:16%;right:7%;animation-delay:.45s,1.35s}
+  .float-card-3{top:58%;left:3%;animation-delay:.7s,1.6s}
+  .float-card-4{top:52%;right:4%;animation-delay:.95s,1.85s}
+  @keyframes float-fade-in{from{opacity:0}to{opacity:1}}
+  @keyframes float-drift{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+
+  /* Product visual (stand-in mockup — screenshot produk asli berhak cipta,
+     diganti mockup UI yang dibangun dari copy terekam; lihat laporan verifikasi) */
+  .product-visual{position:relative;margin:64px auto 0;max-width:880px;background:#ffffff;
+    border:1px solid var(--border);border-radius:14px;overflow:hidden;text-align:left;
+    box-shadow:0 16px 40px rgba(18,35,58,.15)}
+  .product-visual .chrome{display:flex;gap:8px;align-items:center;
+    padding:12px 16px;border-bottom:1px solid var(--border)}
+  .product-visual .dot{width:11px;height:11px;border-radius:50%;background:var(--border)}
+  .product-visual .body{display:flex;min-height:340px}
+  .product-visual .sidebar{flex:none;width:200px;border-right:1px solid var(--border);
+    padding:20px 16px}
+  .product-visual .sidebar .line{height:10px;border-radius:5px;background:var(--border);
+    margin-bottom:14px}
+  .product-visual .sidebar .line.short{width:60%}
+  .product-visual .note{flex:1;padding:28px 28px}
+  .product-visual .note .line{height:12px;border-radius:6px;background:var(--border);
+    margin-bottom:16px}
+  .product-visual .note .line.w80{width:80%}
+  .product-visual .note .line.w65{width:65%}
+  .product-visual .note .line.w90{width:90%}
+  .product-visual .note .line.thin{height:10px;opacity:.7}
+
+  /* Statement blocks */
+  .statements{padding:40px 0 24px;background:#ffffff}
+  .statement{padding:72px 24px;text-align:left;max-width:760px;margin:0 auto}
+  .statement h2{font-size:36px;line-height:1.2;font-weight:500;letter-spacing:-0.015em}
+  .statement p{margin-top:16px;font-size:18px;line-height:1.6;color:var(--text-2)}
+
+  /* "Private and open." — feature media + selectable cards (live 23 Nov, §8A #6) */
+  .feature-media{max-width:760px;margin:32px auto 0;background:#ffffff;
+    border:1px solid var(--border);border-radius:14px;overflow:hidden;text-align:left}
+  .feature-media .media-body{padding:28px}
+  .feature-media .media-title{font-size:18px;font-weight:500}
+  .feature-media .media-sub{margin-top:8px;font-size:16px;color:var(--text-2)}
+  .feature-media .media-lines{margin-top:20px}
+  .feature-media .media-lines .line{height:10px;border-radius:5px;background:var(--border);
+    margin-bottom:12px}
+  .feature-media .media-lines .line.w80{width:80%}
+  .feature-media .media-lines .line.w65{width:65%}
+  .open-cards{max-width:760px;margin:24px auto 0;display:flex;gap:16px;flex-wrap:wrap}
+  .open-card{flex:1;min-width:180px;text-align:left;background:#ffffff;color:var(--text);
+    border:1px solid var(--border);border-radius:12px;padding:20px;font-size:16px;
+    font-weight:500;font-family:inherit;cursor:pointer}
+  .open-card.selected{background:var(--accent-blue);border-color:var(--accent-blue);color:#ffffff}
+  .open-card div{font-size:14px;font-weight:400;margin-top:6px;color:var(--text-2)}
+  .open-card.selected div{color:#dbeafe}
+
+  /* Testimonials — verified live 23 Nov (§8A #5). Dot 2 switches to the
+     Fast Company quote and becomes the filled/active dot. */
+  .testimonials{text-align:center;padding:88px 24px;background:#ffffff}
+  .testimonials h2{font-size:36px;line-height:1.2;font-weight:500;letter-spacing:-0.015em}
+  .testimonials blockquote{max-width:720px;margin:32px auto 0;font-size:22px;line-height:1.5}
+  .testimonials .attribution{margin-top:20px;font-size:16px;color:var(--text-2)}
+  /* Fast Company logo image FAILED to load live — its alt text "Fast Company logo"
+     is shown as broken-image text. The img below has no working source on purpose;
+     do NOT replace it with an invented working logo image. */
+  .testimonials .press-logo{margin-top:16px;font-size:14px;color:var(--muted)}
+  .testimonials .press-logo img{max-width:180px}
+  .dots{margin-top:28px;display:flex;gap:12px;justify-content:center}
+  .dots button{width:12px;height:12px;border-radius:50%;border:1px solid var(--muted);
+    background:#ffffff;cursor:pointer;padding:0}
+  .dots button.active{background:var(--text);border-color:var(--text)}
+
+  /* Wait — There's More */
+  .more{text-align:center;padding:88px 24px;background:#ffffff}
+  .more h2{font-size:36px;line-height:1.2;font-weight:500;letter-spacing:-0.015em}
+  .more p{margin-top:16px;font-size:18px;color:var(--text-2)}
+  .more ul{list-style:none;max-width:640px;margin:36px auto 0;display:flex;
+    flex-wrap:wrap;gap:12px;justify-content:center}
+  .more ul li{border:1px solid var(--border);border-radius:999px;padding:10px 20px;
+    font-size:16px;color:var(--text)}
+
+  /* Beta CTA */
+  .beta{text-align:center;padding:88px 24px;border-top:1px solid var(--border);background:#ffffff}
+  .beta p{font-size:24px;font-weight:500;line-height:1.4}
+  .beta .btn{margin-top:28px}
+  .beta .tagline{margin-top:32px;font-size:20px;font-weight:500}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:48px 24px 56px;text-align:center;background:#ffffff}
+  footer .felix{font-size:15px;color:var(--text-2)}
+  footer .berlin{margin-top:8px;font-size:15px;color:var(--text-2)}
+  footer nav{margin-top:24px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+  footer nav a{font-size:15px;color:var(--muted)}
+  footer nav a:hover{color:var(--text)}
+
+  @media (max-width:720px){
+    .hero{padding:64px 20px 48px}
+    .hero h1{font-size:38px}
+    .hero .subhead{font-size:17px}
+    nav.main-nav{display:none}
+    .statement{padding:48px 20px}
+    .statement h2{font-size:28px}
+    .product-visual .sidebar{display:none}
+    .header-ctas .btn-ghost{display:none}
+    .float-card{display:none}
+    .testimonials blockquote{font-size:19px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="wordmark" href="index.html">Metrik Works</a>
+    <nav class="main-nav" aria-label="Main">
+      <!-- Penempatan tautan di header adalah PENDEKATAN: label nav TIDAK terverifikasi.
+           Yang terverifikasi ADA: tautan Students di homepage; halaman FAQ (/faq). -->
+      <a href="students.html">Students</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="header-ctas">
+      <!-- CTA "Waitlist" dan "Download the app" terverifikasi di Fase 0.
+           Bentuk/posisi persisnya TIDAK tercatat. Alur di baliknya TIDAK teramati.
+           Live 23 Nov: tombol "Download" berwarna biru; hover tidak mengubah tampilannya. -->
+      <a class="btn btn-ghost" href="#">Waitlist</a>
+      <a class="btn btn-blue" href="#">Download the app</a>
+    </div>
+  </div>
+</header>
+
+<div class="announcement">Metrik Works becomes Open Source</div>
+
+<main>
+  <section class="hero">
+    <!-- Four floating images around the hero (stand-ins). Fade in shortly after
+         load, then drift subtly — live 23 Nov, §8A #2/#3. -->
+    <div class="float-card float-card-1" role="img" aria-label="Floating image (stand-in)"><div class="line"></div><div class="line short"></div></div>
+    <div class="float-card float-card-2" role="img" aria-label="Floating image (stand-in)"><div class="line"></div><div class="line short"></div></div>
+    <div class="float-card float-card-3" role="img" aria-label="Floating image (stand-in)"><div class="line"></div><div class="line short"></div></div>
+    <div class="float-card float-card-4" role="img" aria-label="Floating image (stand-in)"><div class="line"></div><div class="line short"></div></div>
+    <h1>Elevate your thinking</h1>
+    <!-- Subhead TERPOTONG seperti tercatat di Fase 0 — JANGAN dilengkapi.
+         Text fetch Tole mencatat kalimat lengkap "...stream of thought." (lihat §12);
+         build menampilkan versi terpotong sesuai instruksi Fase 0. -->
+    <p class="subhead">Metrik Works is an intelligent notebook that brings your files and the web directly into your stream of thou&hellip; <span class="truncation-note">[truncated as recorded — do not complete]</span></p>
+    <!-- Typewriter: cycles the four prompts observed live 23 Nov (§8A #1),
+         with the "|" caret. Prompts verbatim as observed (including truncation
+         "Find theologica" / "visio" — do not complete). Timings are APPROXIMATIONS. -->
+    <form class="promptbar" action="#" onsubmit="return false;">
+      <span class="tw-label" id="surf-prompt-label">Ask anything or navigate...</span>
+      <span class="tw-text" id="typewriter-text" aria-live="polite" aria-labelledby="surf-prompt-label"></span><span class="tw-caret" aria-hidden="true">|</span>
+    </form>
+    <!-- Visual produk besar (Fase 0). Isi persis screenshot produk TIDAK tercatat;
+         mockup di bawah ini adalah STAND-IN, bukan screenshot asli. -->
+    <div class="product-visual" role="img" aria-label="Product visual — Metrik Works notebook interface (stand-in mockup; original product screenshot not reproduced)">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="body">
+        <div class="sidebar" aria-hidden="true">
+          <div class="line"></div><div class="line short"></div>
+          <div class="line"></div><div class="line short"></div><div class="line"></div>
+        </div>
+        <div class="note" aria-hidden="true">
+          <div class="line w80"></div>
+          <div class="line w90 thin"></div>
+          <div class="line w65 thin"></div>
+          <div class="line w90 thin"></div>
+          <div class="line w65 thin"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="statements">
+    <div class="statement">
+      <h2>Generate personal notes from your media.</h2>
+      <p>Less scrolling, typing, and copying than your browser.</p>
+      <p>Trillions of pages more powerful than your notes app.</p>
+    </div>
+    <div class="statement">
+      <h2>Explore your interests from another level.</h2>
+      <p>Get the summary and the deep dive.</p>
+    </div>
+    <div class="statement">
+      <h2>Private and open.</h2>
+      <p>Metrik Works is designed to be both radically personal and open.</p>
+      <!-- Feature media above the cards (§8A #6). Default: neutral stand-in panel.
+           Clicking "Open Source" swaps it to the Godot notebook screenshot. -->
+      <div class="feature-media" id="feature-media">
+        <div class="media-body" id="feature-media-body">
+          <div class="media-lines" aria-hidden="true">
+            <div class="line w80"></div><div class="line w65"></div><div class="line w80"></div>
+          </div>
+        </div>
+      </div>
+      <div class="open-cards">
+        <div class="open-card">Local &amp; open data</div>
+        <div class="open-card">Open Intelligence</div>
+        <button class="open-card" id="open-source-card" type="button" aria-pressed="false">Open Source</button>
+      </div>
+    </div>
+    <div class="statement">
+      <h2>All in one place.</h2>
+      <p>Explore the web, your favorite YouTube videos, and your PDFs without leaving your notes. Ask questions, get answers, and keep writing&mdash;without context switching.</p>
+    </div>
+  </section>
+
+  <!-- Testimonials — verified live 23 Nov (§8A #5). Dot 1: XDA Developers press
+       quote (verbatim, spec §7.4). Dot 2: Fast Company quote (verbatim, as observed
+       on dot-2 click). Fast Company logo failed to load live: broken-image alt text. -->
+  <section class="testimonials">
+    <h2>What people are saying about Metrik Works</h2>
+    <blockquote id="testimonial-quote">Its main selling point is AI (I know, I know, bear with me), but in a way that actually makes sense.</blockquote>
+    <p class="attribution" id="testimonial-attribution">XDA Developers</p>
+    <p class="press-logo" id="testimonial-logo" hidden><img src="fast-company-logo.png" alt="Fast Company logo"></p>
+    <div class="dots" role="tablist" aria-label="Testimonials">
+      <button type="button" class="active" data-dot="1" aria-label="Testimonial 1"></button>
+      <button type="button" data-dot="2" aria-label="Testimonial 2"></button>
+    </div>
+  </section>
+
+  <section class="more">
+    <h2>Wait &mdash; There&rsquo;s More</h2>
+    <p>Find your curiosity.</p>
+    <!-- Items observed live 23 Nov in "Wait — There's More" (spec §12 REVISI). -->
+    <ul>
+      <li>Citations</li>
+      <li>Personalize your Notebooks</li>
+      <li>Vertical Tabs</li>
+      <li>Surflets</li>
+      <li>Dark Mode</li>
+      <li>Import local Files</li>
+    </ul>
+  </section>
+
+  <section class="beta">
+    <p>Join the open Beta for Metrik Works now.</p>
+    <!-- Bentuk persis aksi enrolment TIDAK tercatat; tombol "Waitlist" dipakai sebagai
+         pendekatan (CTA terverifikasi di Fase 0). -->
+    <a class="btn btn-light" href="#">Waitlist</a>
+    <p class="tagline">Search less. Think better.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="felix">felix notebook</p>
+  <p class="berlin">handcrafted in the heart of Berlin</p>
+  <nav aria-label="Footer">
+    <!-- URL persis X / Legal / Message from the Team TIDAK tercatat;
+         halaman Legal dan Message from the Team tidak dibangun (isi tidak tercatat). -->
+    <a href="#">X</a>
+    <a href="#">Legal</a>
+    <a href="faq.html">FAQ</a>
+    <a href="#">Message from the Team</a>
+  </nav>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  /* Typewriter (§8A #1) — prompts verbatim as observed live 23 Nov, including
+     the truncated "Find theologica" and "visio". Timings are APPROXIMATIONS. */
+  var prompts = [
+    "Find theologica",
+    "Summarize interesting articles from all-tabs today",
+    "Research this city council candidate using NYC City Council Tab",
+    "Turn this CSV into an interactive table with visio"
+  ];
+  var el = document.getElementById("typewriter-text");
+  var idx = 0, pos = 0;
+  function tick() {
+    var current = prompts[idx];
+    if (pos <= current.length) {
+      el.textContent = current.slice(0, pos);
+      pos++;
+      setTimeout(tick, 45); /* approx typing speed — not observed */
+    } else {
+      setTimeout(function () {
+        idx = (idx + 1) % prompts.length;
+        pos = 0;
+        tick();
+      }, 1800); /* approx rest between prompts — not observed */
+    }
+  }
+  tick();
+
+  /* Testimonials (§8A #5) — dot 2 switches to the Fast Company quote and
+     becomes the filled/active dot. */
+  var quotes = {
+    1: { text: "Its main selling point is AI (I know, I know, bear with me), but in a way that actually makes sense.", source: "XDA Developers", logo: false },
+    2: { text: "As a way to actually make sense of ... research you do around [your browser tabs], there's nothing else like it.", source: "Fast Company", logo: true }
+  };
+  var quoteEl = document.getElementById("testimonial-quote");
+  var attrEl = document.getElementById("testimonial-attribution");
+  var logoEl = document.getElementById("testimonial-logo");
+  var dotButtons = document.querySelectorAll(".dots button");
+  dotButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var q = quotes[btn.getAttribute("data-dot")];
+      if (!q) return;
+      quoteEl.textContent = q.text;
+      attrEl.textContent = q.source;
+      logoEl.hidden = !q.logo;
+      dotButtons.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+    });
+  });
+
+  /* "Open Source" card (§8A #6) — click turns it blue/highlighted and swaps the
+     feature media above to the Godot notebook screenshot. The other two cards
+     stay white. */
+  var openSourceCard = document.getElementById("open-source-card");
+  var mediaBody = document.getElementById("feature-media-body");
+  openSourceCard.addEventListener("click", function () {
+    openSourceCard.classList.add("selected");
+    openSourceCard.setAttribute("aria-pressed", "true");
+    mediaBody.innerHTML = "";
+    var title = document.createElement("p");
+    title.className = "media-title";
+    title.textContent = "Metrik Works / Learning Godot";
+    var sub = document.createElement("p");
+    sub.className = "media-sub";
+    sub.textContent = "Chapter 2: Core Concepts";
+    mediaBody.appendChild(title);
+    mediaBody.appendChild(sub);
+  });
+})();
+</script>
+
+</body>
+</html>

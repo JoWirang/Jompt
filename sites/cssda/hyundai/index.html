@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseGrid Lab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: navy; color: white; overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .view { display: none; position: fixed; inset: 0; }
+  .view.active { display: block; }
+  /* Page-load four-square loader (static placeholder) */
+  #pageLoader { position: fixed; inset: 0; background: white; z-index: 200; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #pageLoader .squares { display: grid; grid-template-columns: 14px 14px; gap: 6px; }
+  #pageLoader .squares i { width: 14px; height: 14px; background: black; display: block; }
+  /* Experience */
+  #exp { background: navy; }
+  header.exp-head { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 28px; padding: 24px 32px; z-index: 10; font-size: 14px; letter-spacing: .12em; }
+  header.exp-head .logo { font-size: 20px; font-weight: bold; letter-spacing: .2em; cursor: pointer; }
+  header.exp-head .visit { cursor: pointer; }
+  header.exp-head .right { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+  header.exp-head .arabic { width: 34px; height: 34px; border: 1px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  header.exp-head .music { font-size: 18px; }
+  .pill-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 5; }
+  .pill { display: inline-block; border: 1px solid white; border-radius: 999px; padding: 16px 32px; font-size: 13px; letter-spacing: .16em; cursor: pointer; background: transparent; color: white; }
+  .pill:hover { background: white; color: navy; }
+  #expLoader { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 6; font-size: 14px; letter-spacing: .14em; }
+  #expLoader .spinner { width: 50px; height: 50px; border: 4px solid white; border-right-color: transparent; border-radius: 50%; margin: 18px auto 0; animation: spin .75s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #rail { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); z-index: 10; display: none; flex-direction: column; gap: 18px; }
+  #rail.show { display: flex; }
+  #rail .ritem { display: flex; align-items: center; gap: 12px; cursor: pointer; color: gray; }
+  #rail .ritem .ico { font-size: 20px; width: 28px; text-align: center; }
+  #rail .ritem .lbl { display: none; font-size: 13px; letter-spacing: .08em; color: white; white-space: nowrap; }
+  #rail:hover .lbl { display: inline; }
+  #rail .ritem.active { color: white; }
+  #rail .ritem.active .lbl { color: white; }
+  #scenePill { display: none; }
+  #scenePill.show { display: block; }
+  #scenePill.gone { opacity: 0; pointer-events: none; }
+  #scenePill .pill { transition: opacity .5s; }
+  #pillCircle { display: none; position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 1px solid white; border-radius: 50%; }
+  #pillCircle.show { display: block; }
+  .tco-phase-2 #pillCircle.show { animation: tco-chrome-in .45s both; }
+  @keyframes tco-chrome-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+  /* View 2 — /en/PulseGrid Lab */
+  #mynaghi { background: white; color: black; overflow-y: auto; }
+  header.mh-head { display: flex; align-items: center; gap: 26px; padding: 20px 32px; font-size: 13px; letter-spacing: .1em; border-bottom: 1px solid lightgray; flex-wrap: wrap; }
+  header.mh-head .logo { font-size: 20px; font-weight: bold; letter-spacing: .2em; cursor: pointer; }
+  header.mh-head .right { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .photo { position: relative; margin: 28px 32px; background: dimgray; color: white; min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; font-size: 15px; line-height: 1.8; }
+  .photo .plates { margin-top: 16px; font-size: 13px; letter-spacing: .2em; }
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); font-size: 34px; color: white; cursor: pointer; background: transparent; border: none; }
+  .arrow.left { left: 18px; }
+  .arrow.right { right: 18px; }
+  .mh-note { padding: 0 32px 40px; font-size: 13px; color: gray; }
+</style>
+</head>
+<body>
+
+<div id="pageLoader" title="Klik untuk masuk">
+  <div class="squares"><i></i><i></i><i></i><i></i></div>
+</div>
+
+<!-- View 1: experience -->
+<div class="view active" id="exp">
+  <header class="exp-head">
+    <span class="logo">PulseGrid Lab</span>
+    <span class="visit" id="visitSite">Visit PulseGrid Lab website</span>
+    <span class="right">
+      <span class="arabic">ع</span>
+      <span class="music">♪</span>
+    </span>
+  </header>
+
+  <div class="pill-center" id="entryPill">
+    <button class="pill" type="button" id="soundBtn">Experience with sound</button>
+  </div>
+
+  <div id="expLoader">
+    <span id="loadText">Loading Experience 0%</span>
+    <div class="spinner" id="loadSpinner"></div>
+  </div>
+
+  <nav id="rail">
+    <div class="ritem active"><span class="ico">⌂</span><span class="lbl">How it started</span></div>
+    <div class="ritem"><span class="ico">▤</span><span class="lbl">The series</span></div>
+    <div class="ritem"><span class="ico">▣</span><span class="lbl">Pillars</span></div>
+    <div class="ritem"><span class="ico">☰</span><span class="lbl">Menu</span></div>
+  </nav>
+
+  <div class="pill-center" id="scenePill">
+    <span class="pill" id="scenePillText">HOW IT STARTED? SCROLL TO KNOW</span>
+  </div>
+  <div id="pillCircle"></div>
+</div>
+
+<!-- View 2: /en/PulseGrid Lab -->
+<div class="view" id="mynaghi">
+  <header class="mh-head">
+    <span class="logo" id="backLogo">PulseGrid Lab</span>
+    <span>Find a Car</span>
+    <span>Find us</span>
+    <span>Offers</span>
+    <span>Connect to Service</span>
+    <span>Ownership Value</span>
+    <span>Quick links</span>
+    <span class="right"><span>ع</span><span>Jeddah</span><span>Login</span><span>☰</span></span>
+  </header>
+  <div class="photo">
+    <button class="arrow left" type="button" aria-label="Previous">‹</button>
+    <button class="arrow right" type="button" aria-label="Next">›</button>
+    <p>[GAMBAR] Foto tiga mobil di jalan Jeddah lama</p>
+    <p class="plates">HAD 2301 &nbsp;·&nbsp; HSX 2301 &nbsp;·&nbsp; HCN 7601</p>
+  </div>
+  <p class="mh-note">Tidak ada headline yang terbaca di halaman ini saat observasi.</p>
+</div>
+
+<script>
+(function () {
+  var exp = document.getElementById('exp');
+  var myn = document.getElementById('mynaghi');
+  var loader = document.getElementById('pageLoader');
+  loader.addEventListener('click', function () { loader.style.display = 'none'; });
+
+  var entryPill = document.getElementById('entryPill');
+  var expLoader = document.getElementById('expLoader');
+  var loadText = document.getElementById('loadText');
+  var loadSpinner = document.getElementById('loadSpinner');
+  var rail = document.getElementById('rail');
+  var scenePill = document.getElementById('scenePill');
+  var pillCircle = document.getElementById('pillCircle');
+  var advanced = false;
+
+  document.getElementById('soundBtn').addEventListener('click', function () {
+    entryPill.style.display = 'none';
+    expLoader.style.display = 'block';
+    loadText.textContent = 'Loading Experience 0%';
+    setTimeout(function () { loadText.textContent = 'Loading Experience 93%'; }, 1000);
+    setTimeout(function () {
+      loadText.textContent = 'Loading Experience';
+      loadSpinner.style.display = 'block';
+    }, 2000);
+    setTimeout(function () {
+      expLoader.style.display = 'none';
+      rail.classList.add('show');
+      scenePill.classList.add('show');
+    }, 3000);
+  });
+
+  function advance() {
+    if (advanced || !scenePill.classList.contains('show')) { return; }
+    advanced = true;
+    scenePill.classList.add('gone');
+    exp.classList.add('tco-phase-2');
+    pillCircle.classList.add('show');
+  }
+  window.addEventListener('wheel', advance, { passive: true });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { advance(); }
+  });
+
+  document.getElementById('visitSite').addEventListener('click', function () {
+    exp.classList.remove('active');
+    myn.classList.add('active');
+    document.body.style.overflow = 'auto';
+  });
+  document.getElementById('backLogo').addEventListener('click', function () {
+    myn.classList.remove('active');
+    exp.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  });
+})();
+</script>
+</body>
+</html>

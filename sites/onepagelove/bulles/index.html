@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sightline East | Découvrez les univers créatifs d'élèves autistes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; background: lightblue; color: indigo; }
+  a[data-dead], button[data-dead] { cursor: default; }
+  .hidden { display: none !important; }
+  /* Layar loading */
+  #loader { position: fixed; inset: 0; background: ivory; display: flex; align-items: center; justify-content: center; z-index: 60; transition: opacity 1s; font-size: 20px; }
+  #loader.fade { opacity: 0; pointer-events: none; }
+  /* Hero / langit */
+  #view-home { min-height: 100vh; background: linear-gradient(lightblue, lavender, pink, peachpuff); position: relative; overflow: hidden; padding: 24px 32px 120px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; }
+  .logo { border: 1px solid indigo; background: white; padding: 10px 14px; font-size: 13px; text-align: center; }
+  .headbtns { display: flex; gap: 10px; align-items: center; }
+  .pill { border: 1px solid indigo; border-radius: 999px; background: ivory; color: indigo; padding: 8px 18px; font-size: 15px; }
+  .roundbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid indigo; background: ivory; color: indigo; font-size: 16px; }
+  .hero { text-align: center; margin-top: 60px; transition: opacity 1s; }
+  .hero.faded { opacity: 0; }
+  .wordmark { font-size: 110px; font-weight: 700; color: ivory; margin: 0; line-height: 1; }
+  .tagline { font-size: 20px; color: ivory; max-width: 640px; margin: 18px auto 0; }
+  .tree { margin: 40px auto 0; max-width: 420px; border: 1px dashed indigo; padding: 18px; font-size: 14px; background: lavender; }
+  .bubble { position: absolute; border-radius: 50%; background: pink; opacity: 0.45; border: 1px solid white; animation: drift 14s ease-in-out infinite alternate; }
+  .bubble.b2 { background: ivory; width: 90px; height: 90px; top: 22%; right: 12%; animation-duration: 18s; }
+  .bubble.b3 { background: lightblue; width: 60px; height: 60px; top: 55%; left: 8%; animation-duration: 11s; }
+  .bubble.b1 { width: 120px; height: 120px; top: 12%; left: 18%; }
+  @keyframes drift { from { transform: translateY(0) translateX(0); } to { transform: translateY(-28px) translateX(18px); } }
+  .corner { position: absolute; left: 24px; bottom: 90px; width: 180px; height: 180px; }
+  .corner svg { width: 100%; height: 100%; animation: spin 30s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .corner .plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; }
+  .discover { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); }
+  /* Intro */
+  #intro { text-align: center; margin-top: 80px; }
+  #intro-pill { display: inline-block; background: ivory; border: 1px solid indigo; border-radius: 999px; padding: 16px 30px; font-size: 20px; min-height: 60px; }
+  #skip-intro { display: block; margin: 26px auto 0; }
+  /* Modal */
+  #modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50; }
+  #modal .card { background: ivory; border: 1px solid indigo; padding: 28px 34px; text-align: center; max-width: 420px; }
+  #modal h2 { margin: 0 0 10px; font-size: 22px; }
+  /* Pulau */
+  #island { max-width: 900px; margin: 60px auto 0; text-align: center; padding: 0 16px 60px; }
+  .island-ph { border: 1px dashed indigo; background: lavender; padding: 26px; font-size: 15px; margin-bottom: 30px; }
+  .bubbles-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .art-bubble { width: 150px; height: 150px; border-radius: 50%; border: 1px solid indigo; background: ivory; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; padding: 12px; transform: scale(0.85); transition: transform 1s; }
+  .art-bubble.grown { transform: scale(1); }
+  .arrows { margin-top: 26px; display: flex; gap: 14px; justify-content: center; }
+  /* Banner cookie */
+  #cookie { position: fixed; left: 16px; bottom: 16px; max-width: 420px; background: ivory; border: 1px solid indigo; padding: 16px 18px; z-index: 40; font-size: 14px; }
+  #cookie h2 { font-size: 16px; margin: 0 0 8px; }
+  #cookie .cbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #cookie .cbtns button { border: 1px solid indigo; background: white; color: indigo; padding: 7px 12px; font-size: 13px; }
+  .a11y { font-size: 12px; margin: 40px 16px 16px; text-align: center; }
+  /* Halaman form */
+  #view-form { min-height: 100vh; background: linear-gradient(to right, lightblue, lavender, pink); padding: 24px 32px 120px; }
+  .formwrap { display: flex; gap: 40px; max-width: 1000px; margin: 40px auto 0; align-items: flex-start; }
+  .formintro { flex: 1; }
+  .formcard { flex: 1; background: ivory; border: 1px solid indigo; padding: 28px; }
+  .formcard h2 { margin-top: 0; }
+  .formcard label { display: block; margin: 14px 0 4px; font-size: 15px; }
+  .formcard input, .formcard select { width: 100%; padding: 9px 10px; border: 1px solid indigo; background: white; font-size: 15px; }
+  .formcard .req { font-size: 13px; }
+  .btn { border: 1px solid indigo; background: indigo; color: ivory; padding: 10px 22px; font-size: 15px; margin-top: 20px; }
+  .backlink { background: none; border: 1px solid indigo; border-radius: 999px; padding: 8px 18px; font-size: 15px; color: indigo; }
+</style>
+</head>
+<body>
+
+<div id="loader">Chargement de l’expérience</div>
+
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<main id="view-home">
+  <header>
+    <div class="logo">[logo bunga lima kelopak — "Logo gif"]</div>
+    <div class="headbtns">
+      <button type="button" class="pill" data-dead>English</button>
+      <button type="button" class="roundbtn" data-dead>i</button>
+      <button type="button" class="roundbtn" data-dead>♪</button>
+    </div>
+  </header>
+
+  <div class="bubble b1"></div>
+  <div class="bubble b2"></div>
+  <div class="bubble b3"></div>
+
+  <section class="hero" id="hero">
+    <h1 class="wordmark">Sightline East</h1>
+    <p class="tagline">Crée ton univers, partage tes idées et explore des mondes colorés remplis d’histoires et de créations uniques !</p>
+    <div class="tree">[pohon/semak berdaun ungu — tengah bawah hero]</div>
+  </section>
+
+  <div class="corner" id="corner-link" role="link" tabindex="0" title="Je veux créer ma bulle">
+    <svg viewBox="0 0 200 200" aria-label="Je veux créer ma bulle">
+      <defs><path id="circlePath" d="M 100,100 m -70,0 a 70,70 0 1,1 140,0 a 70,70 0 1,1 -140,0"></path></defs>
+      <text font-size="17"><textPath href="#circlePath">Je veux créer ma bulle • Je veux créer ma bulle •</textPath></text>
+    </svg>
+    <span class="plus">+</span>
+  </div>
+
+  <button type="button" class="pill discover" id="btn-discover">Découvrir les Sightline East</button>
+
+  <section id="intro" class="hidden">
+    <div id="intro-pill"></div>
+    <button type="button" class="pill" id="skip-intro" data-dead>Passer l'introduction ▶</button>
+  </section>
+
+  <section id="island" class="hidden">
+    <div class="island-ph">[pulau melayang — pohon pink/ungu dengan batang berpilin, puncak hijau dan jamur, dikelilingi bubble berisi gambar]</div>
+    <div class="bubbles-grid">
+      <div class="art-bubble">[sketsa anjing]</div>
+      <div class="art-bubble">[wajah-wajah gaya anime]</div>
+      <div class="art-bubble">[sketsa kapal/pemandangan]</div>
+      <div class="art-bubble">[matahari tersenyum]</div>
+      <div class="art-bubble">2763</div>
+      <div class="art-bubble">[karakter oranye]</div>
+      <div class="art-bubble">[wajah anime berambut biru]</div>
+      <div class="art-bubble">[gambar pink]</div>
+      <div class="art-bubble">[dua wajah]</div>
+    </div>
+    <div class="arrows">
+      <button type="button" class="roundbtn" data-dead>←</button>
+      <button type="button" class="roundbtn" data-dead>→</button>
+    </div>
+  </section>
+
+  <p class="a11y">Ce site internet n'est pas optimisé pour les lecteurs d'écran et les outils d'assistance.</p>
+</main>
+
+<!-- ============ VIEW: CREER MA BULLE ============ -->
+<main id="view-form" class="hidden">
+  <header>
+    <div class="logo">[logo bunga lima kelopak — "Logo gif"]</div>
+    <div class="headbtns">
+      <button type="button" class="backlink" id="btn-back">← Retour aux Sightline East</button>
+      <button type="button" class="pill" data-dead>English</button>
+      <button type="button" class="roundbtn" data-dead>i</button>
+      <button type="button" class="roundbtn" data-dead>♪</button>
+    </div>
+  </header>
+
+  <div class="formwrap">
+    <div class="formintro">
+      <h1>Crée ta bulle</h1>
+      <p>Tu aimerais donner vie à tes histoires ? Avant de remplir ce formulaire en ligne, télécharge notre formulaire en PDF pour toi ou tes élèves.</p>
+      <p>Il faut :</p>
+      <ul>
+        <li>Imaginer ta bulle, ton univers</li>
+        <li>Créer de 1 à 12 dessins qui habiteront ton univers</li>
+        <li>Numériser tes dessins (demande de l'aide d'un adulte au besoin)</li>
+        <li>Ensuite, remplir ce formulaire en ligne pour créer ta bulle et voir ton univers avec tes créations.</li>
+      </ul>
+      <p>Tu enseignes? Le PDF est un outil utile pour préparer les Sightline East de tes élèves avant leur soumission sur le site.</p>
+    </div>
+    <form class="formcard" action="#" data-dead>
+      <h2>Parle-nous de toi!</h2>
+      <p>On aimerait en savoir un peu plus sur toi pour créer un univers qui te ressemble.</p>
+      <label for="f-prenom">Prénom ou surnom *</label>
+      <input id="f-prenom" type="text" required>
+      <label for="f-niveau">Niveau scolaire</label>
+      <select id="f-niveau">
+        <option>Choisir</option>
+        <option>Préscolaire</option>
+        <option>Primaire</option>
+        <option>Secondaire</option>
+        <option>Adulte</option>
+      </select>
+      <label for="f-ecole">École</label>
+      <input id="f-ecole" type="text">
+      <label for="f-enseignant">Enseignant</label>
+      <input id="f-enseignant" type="text">
+      <h2>Contact principal</h2>
+      <p>Ça peut être un parent, un tuteur, ton prof ou toi-même.</p>
+      <label for="f-cprenom">Prénom *</label>
+      <input id="f-cprenom" type="text" required>
+      <label for="f-nom">Nom *</label>
+      <input id="f-nom" type="text" required>
+      <label for="f-email">Adresse courriel *</label>
+      <input id="f-email" type="email" required>
+      <button type="submit" class="btn" data-dead>Suivant</button>
+    </form>
+  </div>
+
+  <p class="a11y">Ce site internet n'est pas optimisé pour les lecteurs d'écran et les outils d'assistance.</p>
+</main>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" class="hidden">
+  <div class="card">
+    <h2>Fais défiler les Sightline East</h2>
+    <p>Pour découvrir l'univers de chaque bulle, fais défiler vers le bas.</p>
+    <button type="button" class="btn" id="btn-compris">Compris !</button>
+  </div>
+</div>
+
+<!-- ============ BANNER COOKIE ============ -->
+<aside id="cookie">
+  <h2>Nous utilisons des témoins (cookies) sur ce site</h2>
+  <p>Nos témoins et ceux de nos partenaires aident à améliorer votre expérience et analyser votre utilisation du site web. Pour tout savoir sur les témoins, consultez notre politique de confidentialité.</p>
+  <div class="cbtns">
+    <button type="button" data-dead>Autoriser tous les témoins</button>
+    <button type="button" data-dead>Autoriser les témoins nécessaires</button>
+    <button type="button" data-dead>Gérer les témoins</button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var homeTitle = "Bulles | Découvrez les univers créatifs d'élèves autistes";
+  var formTitle = "Crée ta bulle | Sightline East";
+  var home = document.getElementById("view-home");
+  var form = document.getElementById("view-form");
+  var loader = document.getElementById("loader");
+
+  setTimeout(function () { loader.classList.add("fade"); }, 1200);
+
+  function showForm() {
+    home.classList.add("hidden");
+    form.classList.remove("hidden");
+    document.title = formTitle;
+    window.scrollTo(0, 0);
+  }
+  function showHome() {
+    form.classList.add("hidden");
+    home.classList.remove("hidden");
+    document.title = homeTitle;
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("corner-link").addEventListener("click", showForm);
+  document.getElementById("btn-back").addEventListener("click", showHome);
+
+  var introLines = [
+    "Dans ma tête,",
+    "il y a un monde",
+    "plein de créatures,",
+    "de couleurs",
+    "et d'histoires.",
+    "Certains l'appellent",
+    "l'imagination.",
+    "Ici, on l'appelle",
+    "une bulle."
+  ];
+  var intro = document.getElementById("intro");
+  var introPill = document.getElementById("intro-pill");
+  var modal = document.getElementById("modal");
+  var island = document.getElementById("island");
+  var hero = document.getElementById("hero");
+
+  document.getElementById("btn-discover").addEventListener("click", function () {
+    hero.classList.add("faded");
+    intro.classList.remove("hidden");
+    var i = 0;
+    introPill.textContent = introLines[0];
+    var timer = setInterval(function () {
+      i++;
+      if (i >= introLines.length) {
+        clearInterval(timer);
+        modal.classList.remove("hidden");
+        return;
+      }
+      introPill.textContent = introLines[i];
+    }, 900);
+  });
+
+  document.getElementById("btn-compris").addEventListener("click", function () {
+    modal.classList.add("hidden");
+    island.classList.remove("hidden");
+    island.scrollIntoView();
+  });
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        var bubbles = island.querySelectorAll(".art-bubble");
+        bubbles.forEach(function (b) { b.classList.add("grown"); });
+      }
+    });
+  });
+  observer.observe(island);
+
+  document.querySelectorAll("[data-dead]").forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+  document.querySelector("form[data-dead]").addEventListener("submit", function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

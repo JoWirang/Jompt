@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Press Craft</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: saddlebrown; color: white; overflow: hidden; height: 100vh; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  /* Loader auto-search (baris §8A a, Terverifikasi; durasi terukur dari CSS) */
+  #loader { position: fixed; inset: 0; z-index: 100; background: black; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; transition: opacity 0.45s ease; }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  #loader .static { width: 320px; height: 200px; background: dimgray; border: 2px solid gray; animation: mtRoll 3.2s linear infinite, mtFlicker 2.6s steps(1) infinite, mtJitter 4s steps(1) infinite; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 28px; }
+  @keyframes mtRoll { from { background-position: 0 100%; } to { background-position: 0 -200%; } }
+  @keyframes mtFlicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.9; } }
+  @keyframes mtJitter { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(2px); } 75% { transform: translateX(-2px); } }
+  #loader .search { font-family: monospace; font-size: 15px; letter-spacing: 2px; }
+  /* Ruangan */
+  .room { position: fixed; inset: 0; background: saddlebrown; overflow: hidden; }
+  .room .top-left { position: absolute; top: 20px; left: 24px; font-size: 15px; letter-spacing: 2px; }
+  .room .top-center { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 14px; letter-spacing: 2px; text-align: center; }
+  .room .top-center .swap { display: inline-block; }
+  .room .top-center .swap.glitch { animation: swapGlitch 0.38s steps(1); }
+  @keyframes swapGlitch { 0% { opacity: 0.4; transform: translateX(2px); } 50% { opacity: 1; transform: translateX(-2px); } 100% { opacity: 1; transform: translateX(0); } }
+  .room .top-right { position: absolute; top: 20px; right: 24px; font-size: 14px; letter-spacing: 2px; display: flex; gap: 24px; }
+  .room .edge-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-size: 13px; letter-spacing: 2px; }
+  .room .edge-right { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font-size: 13px; letter-spacing: 2px; }
+  .tv { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 420px; max-width: 70vw; }
+  .tv .screen { background: blue; border: 10px solid black; border-radius: 6px; padding: 56px 24px; text-align: center; font-family: monospace; font-size: 18px; letter-spacing: 2px; }
+  .tv .screen .play { font-size: 28px; margin-bottom: 12px; }
+  .tv .ch { text-align: center; margin-top: 12px; font-family: monospace; font-size: 15px; letter-spacing: 2px; }
+  .tag-circle { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 132px; height: 132px; border-radius: 50%; background: white; color: black; display: none; align-items: center; justify-content: center; text-align: center; font-size: 11px; padding: 16px; z-index: 10; pointer-events: none; }
+  .tag-circle.show { display: flex; }
+  .objects { position: absolute; bottom: 96px; left: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .obj { border: 1px dashed lightgray; border-radius: 4px; padding: 10px 14px; font-size: 13px; cursor: pointer; background: black; opacity: 0.25; }
+  .bottom-left { position: absolute; left: 24px; bottom: 20px; font-size: 13px; line-height: 1.7; }
+  .thought { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-family: cursive; font-size: 27px; text-align: center; white-space: nowrap; }
+  .bottom-right { position: absolute; right: 24px; bottom: 20px; font-size: 13px; line-height: 1.7; text-align: right; }
+  /* Dialog CONTACTS (second view) */
+  #pager { position: fixed; inset: 0; z-index: 60; background: black; opacity: 0.75; display: none; align-items: center; justify-content: center; }
+  #pager.open { display: flex; }
+  #pager .pager-screen { background: darkgray; color: black; width: 420px; max-width: 90vw; border-radius: 4px; padding: 32px 24px; text-align: center; font-family: monospace; }
+  #pager .pager-screen .email-lbl { font-size: 13px; letter-spacing: 2px; }
+  #pager .pager-screen .page { font-size: 13px; margin: 12px 0; }
+  #pager .pager-screen .addr { font-size: 22px; margin-bottom: 24px; word-break: break-all; }
+  #pager .put-away { display: block; margin-top: 16px; background: none; border: none; color: white; font-size: 14px; cursor: pointer; font-family: sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- LOADER: auto-search (baris a Terverifikasi) -->
+<div id="loader">
+  <div class="static">STATIC</div>
+  <div class="search">AUTO SEARCH.. <span id="loader-ch">CH 07</span></div>
+</div>
+
+<!-- RUANGAN -->
+<div class="room" id="room">
+  <div class="top-left">D______ N______</div>
+  <div class="top-center">OPEN FOR NEW <span class="swap" id="swap-word">MISSIONS</span></div>
+  <div class="top-right"><a id="contacts-link">CONTACTS</a><span>SOUND OFF</span></div>
+  <div class="edge-left">BCN <span id="bcn-clock">03:42:09</span></div>
+  <div class="edge-right">IP NOTICE</div>
+
+  <div class="tv" id="tv">
+    <div class="screen">
+      <div class="play">PLAY</div>
+      <div>SP</div>
+      <div>CH02</div>
+      <div style="font-size:12px;margin-top:12px;">[GAMBAR] Layar TV biru</div>
+    </div>
+    <div class="ch"><span id="room-ch">CH 07</span></div>
+  </div>
+  <div class="tag-circle" id="tag-circle">FLIP THROUGH THE CHANNELS</div>
+
+  <div class="objects">
+    <span class="obj" data-obj="tote">Tote — "In art we trust."</span>
+    <span class="obj" data-obj="matrix">Buku MATRIX</span>
+    <span class="obj" data-obj="munchkin">Buku MUNCHKIN</span>
+    <span class="obj" data-obj="tokyo">Buku merah TOKYO STYLE</span>
+    <span class="obj" data-obj="ball">Bola basket</span>
+    <span class="obj" data-obj="trainers">Trainers</span>
+    <span class="obj" data-obj="chair">Kursi</span>
+    <span class="obj" data-obj="cat">Figur kucing</span>
+  </div>
+
+  <div class="bottom-left">AUTO SEARCH..<br>CREATIVE LOW_CODE DEVELOPER UX/UI DESIGNER</div>
+  <div class="thought" id="thought">Wait, what's that glowing screen?</div>
+  <div class="bottom-right"><span id="memories">0/18 MEMORIES FOUND ↗</span><br>EXPLORE THE TV</div>
+</div>
+
+<!-- DIALOG CONTACTS (second view, URL sama) -->
+<div id="pager">
+  <div>
+    <div class="pager-screen">
+      <div class="email-lbl">EMAIL</div>
+      <div class="page">1/3</div>
+      <div class="addr">Cinder Press Craft.sp</div>
+    </div>
+    <button class="put-away" id="put-away" type="button">PUT AWAY ×</button>
+  </div>
+</div>
+
+<script>
+  // Loader auto-search: nomor channel berputar (interval stand-in 0,6 detik —
+  // interval asli JS, tidak terukur dari CSS), lalu ruangan fade in 0.45 detik ease.
+  var channels = ['CH 07', 'CH 08', 'CH 10', 'CH 12'];
+  var chIdx = 0;
+  var loaderCh = document.getElementById('loader-ch');
+  var roomCh = document.getElementById('room-ch');
+  var chTimer = setInterval(function () {
+    chIdx = (chIdx + 1) % channels.length;
+    loaderCh.textContent = channels[chIdx];
+    roomCh.textContent = channels[chIdx];
+  }, 600);
+  setTimeout(function () {
+    clearInterval(chTimer);
+    document.getElementById('loader').classList.add('hide');
+  }, 2600);
+
+  // Jam BCN JS nyata, tick per detik, zona Barcelona.
+  function tickBcn() {
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Madrid',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+    document.getElementById('bcn-clock').textContent = fmt.format(now);
+  }
+  tickBcn();
+  setInterval(tickBcn, 1000);
+
+  // Baris atas "OPEN FOR NEW …" ganti kata dengan glitch 0.38 detik steps(1)
+  // (terukur dari CSS); interval antar kata stand-in 4 detik (JS, tidak terukur).
+  var words = ['MISSIONS', 'PROJECTS', 'QUESTS', 'WEBSITES'];
+  var wIdx = 0;
+  var swapEl = document.getElementById('swap-word');
+  setInterval(function () {
+    wIdx = (wIdx + 1) % words.length;
+    swapEl.textContent = words[wIdx];
+    swapEl.classList.remove('glitch');
+    void swapEl.offsetWidth;
+    swapEl.classList.add('glitch');
+  }, 4000);
+
+  // Hover objek ruangan: caption tulisan tangan berganti INSTAN (tanpa transisi,
+  // §8A baris d BELUM). Pemetaan objek→caption tidak tercatat di laporan;
+  // hover mengganti ke caption berikutnya dari 4 caption teramati (stand-in).
+  var captions = [
+    "Wait, what's that glowing screen?",
+    "Someone left the TV on.",
+    "One more look around, then the TV.",
+    "I could stay here all evening."
+  ];
+  var capIdx = 0;
+  var thought = document.getElementById('thought');
+  document.querySelectorAll('.obj').forEach(function (el) {
+    el.addEventListener('mouseenter', function () {
+      thought.textContent = captions[capIdx];
+      capIdx = (capIdx + 1) % captions.length;
+    });
+  });
+
+  // Scroll: lingkaran putih "FLIP THROUGH THE CHANNELS" muncul INSTAN
+  // (tanpa transisi, §8A baris e BELUM). Ruangan tanpa scroll vertikal.
+  var tag = document.getElementById('tag-circle');
+  window.addEventListener('wheel', function () { tag.classList.add('show'); }, { passive: true });
+
+  // Dialog CONTACTS (second view, URL sama).
+  var pager = document.getElementById('pager');
+  document.getElementById('contacts-link').addEventListener('click', function () {
+    pager.classList.add('open');
+  });
+  document.getElementById('put-away').addEventListener('click', function () {
+    pager.classList.remove('open');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: darkslategrey; color: white; font-family: sans-serif; }
+  body { line-height: 1.5; overflow-x: hidden; }
+  button { font-family: inherit; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  a { color: inherit; }
+  .view { display: none; min-height: 100vh; }
+  .view.active { display: block; }
+
+  /* Aurora background */
+  .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .glow { position: absolute; border-radius: 50%; background: teal; opacity: 0.55; filter: blur(60px); animation: drift 14s ease-in-out infinite alternate; }
+  .glow.g1 { width: 480px; height: 480px; left: -120px; top: -80px; }
+  .glow.g2 { width: 420px; height: 420px; right: -100px; top: 30%; background: palegreen; opacity: 0.35; animation-delay: 4s; }
+  .glow.g3 { width: 360px; height: 360px; left: 30%; bottom: -140px; animation-delay: 8s; }
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(60px, 40px); } }
+
+  /* White dot cursor */
+  #dot { position: fixed; width: 10px; height: 10px; border-radius: 50%; background: white; z-index: 90; pointer-events: none; transform: translate(-50%, -50%); }
+
+  /* Hero */
+  #view-home { position: relative; z-index: 1; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 28px; font-size: 13px; letter-spacing: 2px; }
+  header .sq { width: 22px; height: 22px; background: white; display: inline-block; }
+  .hero { padding: 12vh 28px 0; max-width: 1000px; }
+  .hero h1 { font-family: serif; font-size: 64px; font-weight: 400; line-height: 1.15; }
+  .hero h1 .w { display: inline-block; opacity: 0; filter: blur(8px); transition: opacity 0.7s ease, filter 0.7s ease; }
+  .hero h1 .w.on { opacity: 1; filter: blur(0); }
+  .hero h1 .w.insp { font-family: serif; border-bottom: 1px solid palegreen; color: palegreen; }
+  .hero .sub { margin-top: 26px; color: lightgrey; font-size: 15px; max-width: 560px; }
+  .hero .cta { margin-top: 34px; display: inline-block; background: palegreen; color: black; padding: 14px 26px; border-radius: 999px; font-size: 14px; }
+  .hero .bottom { display: flex; gap: 22px; margin-top: 18vh; padding-bottom: 30px; font-size: 12px; letter-spacing: 3px; color: lightgrey; }
+
+  /* Archive */
+  #archive { position: relative; z-index: 1; padding: 40px 0 60px; }
+  #archive h2 { padding: 0 28px 8px; font-family: serif; font-size: 30px; font-weight: 400; }
+  #archive .hint { padding: 0 28px 22px; color: lightgrey; font-size: 13px; letter-spacing: 1px; }
+  .strip { display: flex; gap: 22px; overflow-x: auto; padding: 40px 28px; scroll-snap-type: x proximity; }
+  .card { flex: 0 0 300px; min-height: 200px; background: black; border: 1px solid dimgrey; padding: 24px; scroll-snap-align: center; filter: blur(3px); opacity: 0.55; transform: rotate(-2deg) translateY(10px); transition: filter 0.5s ease, opacity 0.5s ease, transform 0.5s ease; animation: floaty 5s ease-in-out infinite alternate; }
+  .card:nth-child(even) { transform: rotate(2deg) translateY(-8px); }
+  .card.center { filter: blur(0); opacity: 1; transform: rotate(0) translateY(0); outline: 1px dotted palegreen; outline-offset: 10px; }
+  @keyframes floaty { from { margin-top: 0; } to { margin-top: -10px; } }
+  .card .t { font-family: serif; font-size: 20px; line-height: 1.3; margin-bottom: 16px; }
+  .card .n { font-size: 12px; letter-spacing: 2px; color: lightgrey; }
+  .card .o { font-size: 12px; letter-spacing: 2px; color: palegreen; }
+  #archive .back { margin: 10px 28px 0; display: inline-block; border: 1px solid lightgrey; padding: 10px 18px; font-size: 13px; letter-spacing: 2px; }
+
+  /* Testimonial view */
+  #view-story { background: white; color: black; position: relative; z-index: 1; }
+  #view-story header { color: black; }
+  #view-story header .sq { background: black; }
+  .story { display: flex; max-width: 900px; margin: 0 auto; padding: 20px 28px 80px; gap: 40px; }
+  .story .side { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 3px; color: grey; white-space: nowrap; }
+  .story .main { flex: 1; }
+  .story h1 { font-family: serif; font-size: 44px; font-weight: 400; line-height: 1.2; }
+  .story .who { font-size: 13px; letter-spacing: 2px; margin-top: 14px; }
+  .portrait { width: 72px; height: 72px; border-radius: 50%; background: lightgrey; margin: 22px 0; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 1px; color: grey; }
+  .story h2 { font-family: serif; font-size: 15px; letter-spacing: 3px; margin: 30px 0 14px; }
+  .story p { font-family: serif; font-size: 17px; line-height: 1.7; margin-bottom: 16px; }
+  .story .nav { margin-top: 40px; font-size: 13px; letter-spacing: 2px; display: flex; gap: 22px; flex-wrap: wrap; }
+  .story .nav button { border-bottom: 1px solid black; padding-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+</div>
+<div id="dot" aria-hidden="true"></div>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="view-home" class="view active">
+  <header>
+    <div>Folio System</div>
+    <div>ENG &nbsp; <span class="sq"></span></div>
+  </header>
+
+  <div class="hero" id="hero">
+    <h1 id="headline"></h1>
+    <p class="sub">Our journey through 33 Folio System stories. Thank you to everyone who has been part of it.</p>
+    <button class="cta" id="explorebtn">Explore the inspiration archive</button>
+    <div class="bottom"><span>SWIPE TO EXPLORE</span><span>YOUR SPARKS 0/33</span></div>
+  </div>
+
+  <div id="archive" hidden>
+    <h2>The inspiration archive</h2>
+    <p class="hint">33 Folio System stories — scroll the archive, click the centred card to read it.</p>
+    <div class="strip" id="strip"></div>
+    <button class="back" id="backhero">BACK TO TOP</button>
+  </div>
+</div>
+
+<!-- ============ TESTIMONIAL VIEW ============ -->
+<div id="view-story" class="view">
+  <header>
+    <div>Folio System</div>
+    <div>ENG &nbsp; <span class="sq"></span></div>
+  </header>
+  <div class="story">
+    <div class="side">0% OF INSPIRATION SUMMED | 1:58 READING TIME</div>
+    <div class="main">
+      <h1>The beauty of the invisible</h1>
+      <div class="who">Patricia Pomies</div>
+      <div class="who">FORMER CHIEF OPERATING OFFICER AT GLOBANT</div>
+      <div class="portrait">PHOTO</div>
+      <h2>INTRODUCTION</h2>
+      <p>If I have to think about something that truly inspires me, I often go back to Baricco. No a una frase puntual, sino a lo que me pasa cuando lo leo. Not to one specific quote, but to what happens to me when I read him.</p>
+      <h2>DISCOVER PATRICIA'S STORY</h2>
+      <p>In books like Silk, there is a way of telling a story where almost nothing happens… and yet everything happens. A glance, a minimal gesture, a silence. And you understand that there is something enormous there, even if it is not obvious.</p>
+      <p>And at some point, that started to make me question the way I was experiencing work.</p>
+      <p>Because we are very trained to think that value is in what is visible: in the results, in speed, in what can be shown. And Baricco, without saying it directly, moves you away from that. He forces you to slow down and look differently.</p>
+      <p>It changed me more than I expected.</p>
+      <p>It made me start paying attention to other things: to a difficult conversation someone dares to have, to a gesture of generosity under pressure, to someone holding the team together quietly, to those moments where “nothing happens”… but in reality, everything is being built.</p>
+      <p>Today, even in highly demanding contexts, I try not to lose sight of that.</p>
+      <p>Because in the end, work is not only what we deliver. It is what we generate along the way. It is the atmosphere, the trust, the way we treat each other when things do not go as planned.</p>
+      <p>And many of those things are not visible. But they are the things that remain.</p>
+      <p>Baricco reminds me of that.</p>
+      <p>That there is beauty —and responsibility— in the invisible.</p>
+      <p>And that perhaps leadership also has a bit of that: learning to see what is not obvious, and caring for it anyway.</p>
+      <p>Thank you for inviting me to return to this place.</p>
+      <p>We invited Patricia because her way of understanding leadership has Folio System us for a long time.</p>
+      <p>There is one idea of hers that stayed with us deeply: when she stepped into a new role at Globant and, instead of arriving by telling her team what had to be done, she asked them: “How can I help you?”</p>
+      <p>It may seem like a simple question, but to us it says a lot. It speaks of humility, listening, and a way of leading that does not stand above others, but in service of what the team needs in order to move forward.</p>
+      <p>Patricia Folio System us through that way of showing up in the industry: with clarity, sensitivity, and a deeply human perspective on work.</p>
+      <div class="nav">
+        <button id="homebtn">Home</button>
+        <button data-dead>M…</button>
+        <button id="archivebtn">Explore the inspiration archive</button>
+        <button data-dead>ENG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // White dot cursor follows the pointer
+  var dot = document.getElementById("dot");
+  document.addEventListener("mousemove", function (e) {
+    dot.style.left = e.clientX + "px";
+    dot.style.top = e.clientY + "px";
+  });
+
+  // Hero headline: words reveal one by one, blur sharpening; "inspired" twice as buttons
+  var words = ["Before", "we", "inspired", "others,", "we", "were", "Folio System."];
+  var headline = document.getElementById("headline");
+  words.forEach(function (w, i) {
+    var el;
+    if (w.indexOf("inspired") === 0) {
+      el = document.createElement("button");
+      el.className = "w insp";
+    } else {
+      el = document.createElement("span");
+      el.className = "w";
+    }
+    el.textContent = w;
+    headline.appendChild(el);
+    headline.appendChild(document.createTextNode(" "));
+    setTimeout(function () { el.classList.add("on"); }, 350 + i * 320);
+  });
+
+  // Archive cards (35 entries as recorded, including the duplicate)
+  var cards = [
+    ["The beauty of the invisible", "Patricia Pomies", "GLOBANT"],
+    ["Before healing", "Nicolas Waisman", "LOVELACE"],
+    ["Leading from the kitchen", "Matias Garcia Teran", "GLOBANT"],
+    ["Today is right away — What we do now is what matters", "Juan Pablo Costa", "GLOBANT"],
+    ["The new quiet, another era", "Maria Belén Arce", "GLOBANT"],
+    ["When curiosity becomes community", "Pablo M. A.", "GLOBANT"],
+    ["The art of looking", "A.", "GLOBANT"],
+    ["A place to call home", "G.", "GLOBANT"],
+    ["A space that holds", "R.", "GLOBANT"],
+    ["Inspire, be Folio System", "G.", "GLOBANT"],
+    ["The beauty of the invisible", "Patricia Pomies", "GLOBANT"],
+    ["The power of small details", "G.", "GLOBANT"],
+    ["A story that stays", "G.", "GLOBANT"],
+    ["The quiet revolution", "G.", "GLOBANT"],
+    ["The art of listening", "G.", "GLOBANT"],
+    ["The power of words", "G.", "GLOBANT"],
+    ["The beauty of imperfection", "G.", "GLOBANT"],
+    ["The art of patience", "G.", "GLOBANT"],
+    ["The power of empathy", "G.", "GLOBANT"],
+    ["The beauty of simplicity", "G.", "GLOBANT"],
+    ["The art of resilience", "G.", "GLOBANT"],
+    ["The power of curiosity", "G.", "GLOBANT"],
+    ["The beauty of diversity", "G.", "GLOBANT"],
+    ["The art of collaboration", "G.", "GLOBANT"],
+    ["The power of gratitude", "G.", "GLOBANT"],
+    ["The beauty of kindness", "G.", "GLOBANT"],
+    ["The art of generosity", "G.", "GLOBANT"],
+    ["The power of humility", "G.", "GLOBANT"],
+    ["The beauty of vulnerability", "G.", "GLOBANT"],
+    ["The art of forgiveness", "G.", "GLOBANT"],
+    ["The power of hope", "G.", "GLOBANT"],
+    ["The beauty of love", "G.", "GLOBANT"],
+    ["The art of joy", "G.", "GLOBANT"],
+    ["The power of peace", "G.", "GLOBANT"],
+    ["The beauty of freedom", "G.", "GLOBANT"]
+  ];
+  var strip = document.getElementById("strip");
+  cards.forEach(function (c, i) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.setAttribute("data-i", i);
+    var t = document.createElement("div"); t.className = "t"; t.textContent = c[0];
+    var n = document.createElement("div"); n.className = "n"; n.textContent = c[1];
+    var o = document.createElement("div"); o.className = "o"; o.textContent = c[2];
+    card.appendChild(t); card.appendChild(n); card.appendChild(o);
+    card.addEventListener("click", function () {
+      // Only the centred card opens its story; a click on a non-centred card does nothing (as observed).
+      if (card.classList.contains("center") && c[1] === "Patricia Pomies") {
+        showStory();
+      }
+    });
+    strip.appendChild(card);
+  });
+
+  // Centred card: sharp inside the dotted circle, others blurred
+  function markCenter() {
+    var mid = strip.scrollLeft + strip.clientWidth / 2;
+    var best = null, bestDist = Infinity;
+    strip.querySelectorAll(".card").forEach(function (card) {
+      var c = card.offsetLeft + card.offsetWidth / 2;
+      var d = Math.abs(c - mid);
+      if (d < bestDist) { bestDist = d; best = card; }
+    });
+    strip.querySelectorAll(".card").forEach(function (card) { card.classList.remove("center"); });
+    if (best) best.classList.add("center");
+  }
+  strip.addEventListener("scroll", markCenter);
+
+  // Views
+  var home = document.getElementById("view-home");
+  var story = document.getElementById("view-story");
+  var archive = document.getElementById("archive");
+  function showStory() {
+    home.classList.remove("active");
+    story.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+  function showHome() {
+    story.classList.remove("active");
+    home.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+  document.getElementById("homebtn").addEventListener("click", showHome);
+  document.getElementById("archivebtn").addEventListener("click", function () {
+    showHome();
+    setTimeout(function () {
+      archive.hidden = false;
+      archive.scrollIntoView();
+      markCenter();
+    }, 50);
+  });
+
+  // Explore button opens the archive (after a short delay, as observed)
+  document.getElementById("explorebtn").addEventListener("click", function () {
+    setTimeout(function () {
+      archive.hidden = false;
+      archive.scrollIntoView();
+      markCenter();
+    }, 600);
+  });
+  document.getElementById("backhero").addEventListener("click", function () {
+    document.getElementById("hero").scrollIntoView();
+  });
+
+  // Dead links do nothing
+  document.querySelectorAll("[data-dead]").forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+
+  // Initial centre marking once laid out
+  setTimeout(markCenter, 300);
+})();
+</script>
+</body>
+</html>

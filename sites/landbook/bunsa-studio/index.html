@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris Lindholm 75</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: ivory; color: black; }
+  [data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; pointer-events: none; }
+  header .dot-wrap { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: blue; border: none; cursor: pointer; }
+  .menu-label { color: blue; font-size: 13px; background: lightblue; border-radius: 999px; padding: 6px 12px; border: none; cursor: pointer; }
+  .brand { color: blue; font-size: 14px; letter-spacing: 2px; pointer-events: auto; cursor: pointer; }
+  .slide { position: relative; height: 100vh; min-height: 600px; background: beige; display: flex; align-items: flex-end; overflow: hidden; }
+  .slide .photo { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: dimgray; font-size: 15px; padding: 24px; }
+  .slide h2 { position: relative; z-index: 2; font-family: serif; font-weight: normal; color: white; font-size: 4rem; line-height: 1.05; padding: 0 28px 48px; cursor: pointer; text-shadow: 0 1px 12px dimgray; }
+  .slide.first h2 { display: none; }
+  .slide .note { position: relative; z-index: 2; color: white; font-size: 14px; padding: 0 28px 48px; text-shadow: 0 1px 8px dimgray; }
+  footer { border-top: 2px solid blue; display: flex; justify-content: space-between; padding: 18px 28px; color: blue; font-size: 14px; background: ivory; }
+  footer span { cursor: pointer; }
+  /* Overlay "B" saat pindah halaman: fade 0,4 detik */
+  .page-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10000; background: ivory; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.4s ease-out, visibility 0s; pointer-events: none; }
+  .page-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; }
+  .page-overlay .b-mark { color: blue; font-family: serif; font-size: 6rem; border: 3px double blue; border-radius: 50%; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; }
+  .lenox { position: relative; height: 100vh; min-height: 600px; background: beige; display: flex; align-items: center; justify-content: center; text-align: center; color: dimgray; font-size: 15px; }
+  .lenox .back { position: absolute; left: 28px; bottom: 24px; background: none; border: none; font: inherit; font-size: 15px; color: blue; cursor: pointer; text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="dot-wrap">
+    <button type="button" class="dot" data-dead aria-label="Menu"></button>
+    <button type="button" class="menu-label" data-dead>Menu</button>
+  </div>
+  <span class="brand" data-dead>Iris Lindholm 75</span>
+</header>
+
+<div class="page-overlay" id="overlay"><div class="b-mark">B</div></div>
+
+<main id="view-home" class="view active">
+  <section class="slide first">
+    <div class="photo">[FOTO — ruang tamu berpanel kayu, sofa krem, bunga kuning — tanpa judul]</div>
+    <!-- Foto pertama — tidak ada judul yang terlihat -->
+  </section>
+  <section class="slide"><div class="photo">[FOTO — Los Arcos]</div><h2 data-project="lenox">Los Arcos</h2></section>
+  <section class="slide"><div class="photo">[FOTO — Grove Townhouse]</div><h2 data-project="lenox">Grove Townhouse</h2></section>
+  <section class="slide"><div class="photo">[FOTO — Lenox House]</div><h2 id="lenox-title">Lenox House</h2></section>
+  <section class="slide"><div class="photo">[FOTO — Sea Ranch Lakes]</div><h2 data-project="lenox">Sea Ranch Lakes</h2></section>
+  <section class="slide"><div class="photo">[FOTO — Ponte Vedra]</div><h2 data-project="lenox">Ponte Vedra</h2></section>
+  <section class="slide"><div class="photo">[FOTO — The Roads]</div><h2 data-project="lenox">The Roads</h2></section>
+  <section class="slide"><div class="photo">[FOTO — Sound Shore]</div><h2 data-project="lenox">Sound Shore</h2></section>
+  <section class="slide"><div class="photo">[FOTO — John Lord House]</div><h2 data-project="lenox">John Lord House</h2></section>
+  <section class="slide"><div class="photo">[FOTO — San Juan]</div><h2 data-project="lenox">San Juan</h2></section>
+  <section class="slide"><div class="photo">[FOTO — Hudson Farmhouse]</div><h2 data-project="lenox">Hudson Farmhouse</h2></section>
+  <footer>
+    <span data-dead>©2026</span>
+    <span data-dead>Instagram</span>
+    <span data-dead>Site Credit</span>
+  </footer>
+</main>
+
+<main id="view-lenox" class="view">
+  <div class="lenox">
+    <div>[FOTO — ruang tamu Lenox House — tanpa judul]</div>
+    <button type="button" class="back" id="back-home">Back to home</button>
+  </div>
+</main>
+
+<script>
+  var overlay = document.getElementById('overlay');
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  // Klik "Lenox House": overlay "B" memudar di atas foto (0,4 detik), lalu tampil view Lenox.
+  document.getElementById('lenox-title').addEventListener('click', function () {
+    overlay.classList.add('show');
+    setTimeout(function () {
+      showView('view-lenox');
+      overlay.classList.remove('show');
+    }, 400);
+  });
+  document.getElementById('back-home').addEventListener('click', function () { showView('view-home'); });
+</script>
+</body>
+</html>

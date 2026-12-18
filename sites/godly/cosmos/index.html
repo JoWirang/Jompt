@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Finance — Digital asset infrastructure for banks</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a, span, button { color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .ticker { background: black; border-bottom: 1px solid dimgray; overflow: hidden; padding: 12px 0; font-size: 14px; white-space: nowrap; }
+  .ticker .track { display: inline-flex; white-space: nowrap; animation: tick 28s linear infinite; }
+  .ticker:hover .track { animation-play-state: paused; }
+  .ticker .osq { color: orange; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  header { display: flex; align-items: center; gap: 28px; padding: 18px 32px; background: black; }
+  header .wordmark { font-size: 24px; font-weight: bold; letter-spacing: 2px; cursor: pointer; background: none; border: none; font-family: sans-serif; }
+  header nav { display: flex; align-items: center; gap: 26px; font-size: 15px; margin-left: 30px; }
+  header nav button { background: none; border: none; font-size: 15px; font-family: sans-serif; cursor: pointer; }
+  header .demo { margin-left: auto; background: white; color: black; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; cursor: pointer; font-family: sans-serif; }
+  .navitem { position: relative; }
+  .dropdown { display: none; position: absolute; top: 100%; left: 0; background: black; border: 1px solid dimgray; padding: 12px 0; min-width: 240px; z-index: 20; }
+  .dropdown button { display: block; width: 100%; text-align: left; background: none; border: none; font-size: 15px; font-family: sans-serif; padding: 10px 18px; cursor: pointer; }
+  .navitem:hover .dropdown { display: block; }
+  .hero { display: flex; gap: 40px; padding: 80px 32px 70px; background: black; }
+  .hero .left { flex: 1; max-width: 640px; }
+  .hero h1 { font-size: 64px; line-height: 0.95; font-weight: 300; margin-bottom: 26px; }
+  .hero h1 .line { display: block; position: relative; overflow: hidden; }
+  .hero h1 .cover { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: black; animation: wipe 0.8s ease forwards; }
+  @keyframes wipe { to { transform: translateX(101%); } }
+  .hero h2 { font-size: 30px; line-height: 1.25; font-weight: 300; margin-bottom: 18px; }
+  .hero p { font-size: 17px; line-height: 1.6; color: lightgray; max-width: 560px; margin-bottom: 28px; }
+  .hero .demo-dark { background: dimgray; color: white; border: none; border-radius: 999px; padding: 12px 26px; font-size: 16px; cursor: pointer; font-family: sans-serif; }
+  .stats { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 40px; font-size: 16px; line-height: 1.5; }
+  .stats b { display: block; font-size: 26px; font-weight: 300; }
+  .globe-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 420px; }
+  .globe { width: 380px; height: 380px; border: 2px dotted dimgray; border-radius: 50%; position: relative; }
+  .globe .ring-o { position: absolute; inset: -18px; border: 1px solid orange; border-radius: 50%; }
+  .globe .ring-b { position: absolute; inset: 26px; border: 1px solid lightblue; border-radius: 50%; }
+  .globe .spin { position: absolute; inset: 0; animation: spin 30s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .globe .lbl { position: absolute; font-size: 15px; background: black; padding: 2px 6px; }
+  section { padding: 70px 32px; background: black; }
+  section h2 { font-size: 40px; line-height: 1.2; font-weight: 300; margin-bottom: 16px; }
+  section p { font-size: 17px; line-height: 1.6; color: lightgray; max-width: 620px; margin-bottom: 14px; }
+  section .link { color: white; background: none; border: none; font-size: 16px; font-family: sans-serif; cursor: pointer; text-decoration: underline; padding: 0; }
+  .ph { background: royalblue; color: white; min-height: 300px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 16px; margin: 24px 0; }
+  .ph.dark { background: dimgray; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+  .card { background: white; color: black; padding: 28px; }
+  .card h3 { font-size: 22px; margin-bottom: 10px; }
+  .card p { color: dimgray; font-size: 16px; line-height: 1.55; }
+  .card .tag { font-size: 14px; color: gray; margin-top: 12px; }
+  .benefits { list-style: none; margin-top: 20px; font-size: 19px; line-height: 2.2; }
+  .news { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 28px; }
+  .news article { border: 1px solid dimgray; padding: 22px; }
+  .news h3 { font-size: 20px; line-height: 1.35; margin: 14px 0 10px; font-weight: normal; }
+  .news p { color: lightgray; font-size: 15px; line-height: 1.55; }
+  .news button { background: none; border: none; color: white; font-size: 15px; font-family: sans-serif; cursor: pointer; text-decoration: underline; padding: 0; margin-top: 12px; }
+  footer { border-top: 1px solid dimgray; padding: 48px 32px 60px; background: black; font-size: 14px; line-height: 1.9; color: lightgray; }
+  footer .cols { display: flex; gap: 60px; flex-wrap: wrap; }
+  footer .col b { color: white; font-weight: normal; display: block; margin-bottom: 6px; }
+  footer .col button { display: block; background: none; border: none; font-size: 14px; font-family: sans-serif; color: lightgray; cursor: pointer; padding: 0; text-align: left; line-height: 1.9; }
+  footer .fine { margin-top: 28px; color: gray; }
+  footer .newsbox { margin: 28px 0; }
+  footer .newsbox input { background: black; color: white; border: 1px solid dimgray; padding: 10px 14px; font-size: 15px; font-family: sans-serif; width: 280px; }
+  footer .newsbox button { background: white; color: black; border: none; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-family: sans-serif; cursor: pointer; margin-left: 8px; }
+  .subpage { padding: 70px 32px; background: black; }
+  .subpage h1 { font-size: 52px; font-weight: 300; margin-bottom: 18px; }
+  .subpage h2 { font-size: 30px; font-weight: 300; margin: 34px 0 14px; }
+  .subpage p { font-size: 17px; line-height: 1.6; color: lightgray; max-width: 620px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div class="view active" id="view-home">
+  <div class="ticker"><div class="track"><span>IBC JOINS LFDT Engineer the future of finance Read the announcement → <span class="osq">■</span> IBC JOINS LFDT Engineer the future of finance Read the announcement → <span class="osq">■</span> IBC JOINS LFDT Engineer the future of finance Rea&nbsp;&nbsp;</span><span>IBC JOINS LFDT Engineer the future of finance Read the announcement → <span class="osq">■</span> IBC JOINS LFDT Engineer the future of finance Read the announcement → <span class="osq">■</span> IBC JOINS LFDT Engineer the future of finance Rea&nbsp;&nbsp;</span></div></div>
+  <header>
+    <button class="wordmark" data-goto="home">CØSMOS</button>
+    <nav>
+      <span class="navitem"><button>Solutions</button>
+        <span class="dropdown">
+          <button>Solutions</button>
+          <button data-goto="tokenization">Tokenization Core</button>
+          <button>Enterprise Interoperability</button>
+        </span>
+      </span>
+      <button>Technology</button>
+      <button>Resources</button>
+      <button>About</button>
+      <button>Partners</button>
+    </nav>
+    <button class="demo">Request a demo</button>
+  </header>
+
+  <div class="hero">
+    <div class="left">
+      <h1><span class="line">Engineer<span class="cover"></span></span><span class="line">the future<span class="cover"></span></span><span class="line">of finance<span class="cover"></span></span></h1>
+      <h2>Digital asset infrastructure for banks</h2>
+      <p>Alder Finance helps banks and credit unions grow deposits, modernize their cores, enable instant payments, launch new products, and automate operations with digital assets.</p>
+      <button class="demo-dark">Request a demo</button>
+      <div class="stats">
+        <div><b>200+ chains</b></div>
+        <div><b>$100bn</b> of assets secured</div>
+        <div><b>Millions</b> of accounts</div>
+        <div><b>10+ years</b> of resilience</div>
+      </div>
+    </div>
+    <div class="globe-wrap">
+      <div class="globe">
+        <div class="ring-o"></div>
+        <div class="ring-b"></div>
+        <div class="spin">
+          <span class="lbl" style="top: 8%; left: 38%;">FIGURE</span>
+          <span class="lbl" style="top: 26%; left: 72%;">progmat</span>
+          <span class="lbl" style="top: 52%; left: 82%;">TOKI</span>
+          <span class="lbl" style="top: 74%; left: 58%;">fetch.ai</span>
+          <span class="lbl" style="top: 68%; left: 12%;">ripple</span>
+          <span class="lbl" style="top: 30%; left: 2%;">CB W3B</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Modernize your bank, without breaking it</h2>
+    <h2>Tokenization Core</h2>
+    <p>A side-core with tokenized deposits that seamlessly integrates into your existing cores and payment engines to unlock digital asset capabilities and products</p>
+    <p>Tokenize and make any asset or liability on your balance sheet programmable: Deposits, loans, treasuries, and other securities</p>
+    <p>Add digital asset accounts and enable customers to hold and use stablecoins and other cryptocurrencies in your platform</p>
+    <p>Launch new products and services using these primitives</p>
+    <button class="link" data-goto="tokenization">Explore Tokenization Core ↗</button>
+    <div class="ph">[GAMBAR — panel foto biru terang Tokenization Core]</div>
+    <p>Enterprise Interoperability (IBC)</p>
+  </section>
+
+  <section>
+    <h2>Global institutions choose Alder Finance for tokenization</h2>
+    <p>1 / 4</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Swift</h3>
+        <p>Alder Finance enables global banks to issue tokenized deposits and integrate into Swift's Ledger to make cross-border payments with them.</p>
+        <p class="tag">Payments</p>
+      </div>
+      <div class="card">
+        <h3>Figure</h3>
+        <p>Figure unlocked $20B+ in home equity across 253k HELOC loan customers, and saved 117 basis points in operational costs through automation.</p>
+        <p class="tag">Lending</p>
+      </div>
+      <div class="card">
+        <h3>Progmat</h3>
+        <p>A Japanese bank consortium backed Japan Exchange Group, SMBC, and Mizuho leveraged Alder Finance to achieve 48% tokenized asset market share in Japan.</p>
+        <p class="tag">Tokenization</p>
+      </div>
+      <div class="card">
+        <p>A cross-border tokenization initiative backed by a consortium of 26 central banks in Latin America and the Caribbean uses Alder Finance for instant payments and FX.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your benefits from working with Alder Finance</h2>
+    <ul class="benefits">
+      <li>Fee revenue growth</li>
+      <li>Launch new and better products, including automated cash sweeps, intraday lending, 24/7 liquidity ma</li>
+      <li>Bank modernization</li>
+      <li>Safe instant payments</li>
+      <li>Business process automation</li>
+    </ul>
+    <p style="margin-top: 22px;">See what the world's most advanced and interoperable banking core can do for you.</p>
+    <button class="demo-dark">Request a demo</button>
+  </section>
+
+  <section>
+    <h2>Latest news and blog posts</h2>
+    <div class="news">
+      <article>
+        <div class="ph dark">[GAMBAR — artikel Fiserv dan Jack Henry]</div>
+        <h3>Alder Finance Tokenization Suite Now Listed with Fiserv and Jack Henry</h3>
+        <p>Banks can access the Alder Finance Tokenization Suite through Fiserv AppMarket and Jack Henry's Fintech Int</p>
+        <button>Read More</button>
+      </article>
+      <article>
+        <div class="ph dark">[GAMBAR — artikel Swift's Ledger]</div>
+        <h3>Alder Finance Provides Connectivity to Swift's Ledger for 24/7 Cross-Border Payments</h3>
+        <p>Alder Finance provides connectivity to help banks participate in Swift's ledger for 24/7 cross-border payme</p>
+        <button>Read More</button>
+      </article>
+      <article>
+        <div class="ph dark">[GAMBAR — artikel Honduras]</div>
+        <h3>Honduras Begins Exploring a Digital Currency with Alder Finance Labs and Peersyst</h3>
+        <p>A new MOU with the Central Bank of Honduras brings Alder Finance Labs and Peersyst in to explore what a dig</p>
+        <button>Read More</button>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div class="col">
+        <b>cosmos-labs</b>
+        <p>Alder Finance Labs leads engineering and growth for Alder Finance and provides blockchain advisory services. It is</p>
+        <button>X / Twitter</button>
+      </div>
+      <div class="col">
+        <b>interchain</b>
+        <p>The Interchain Foundation is the Swiss nonprofit responsible for treasury management, funding public</p>
+        <button>Website</button>
+        <button>LinkedIn Hear about customer and company news on LinkedIn.</button>
+        <button>LinkedIn</button>
+        <button>X / Twitter Follow @alderfinance to get the latest news.</button>
+        <button>X / Twitter</button>
+        <button>Support Discord Have technical questions about Alder Finance tools? Get developer support on Discord.</button>
+        <button>Support Discord</button>
+      </div>
+      <div class="col">
+        <b>Products and Solutions</b>
+        <button>Tokenized Deposits</button>
+        <button>Enterprise Interoperability</button>
+        <button>Alder Finance Stack</button>
+        <button>Technical Support</button>
+        <button>Documentation</button>
+        <button>Get a Demo</button>
+        <button>Alder Finance SDK Github</button>
+        <button>IBC Interoperability Github</button>
+        <button>Alder Finance EVM Github</button>
+        <button>CometBFT Github</button>
+        <button>Technical Support</button>
+      </div>
+      <div class="col">
+        <b>About</b>
+        <button>About Alder Finance</button>
+        <button>Partner Network</button>
+        <button>Careers</button>
+        <button>LinkedIn</button>
+        <button>X / Twitter</button>
+        <button>Press</button>
+        <button>Community Forum</button>
+        <button>Privacy Policy</button>
+        <button>Trademark Policy</button>
+        <button>Interchain Foundation</button>
+      </div>
+    </div>
+    <div class="newsbox">
+      <p>Sign up for our newsletter</p>
+      <input type="text" value="Email">
+      <button>Subscribe</button>
+      <button>Submit</button>
+    </div>
+    <p class="fine">This website is maintained by Alder Finance Labs. Alder Finance Labs does not warrant that the information provide</p>
+    <p class="fine">hello@alderfinance.example</p>
+    <p class="fine">hello@alderfinance.example</p>
+    <p class="fine">Alder Finance is a registered trademark of the</p>
+  </footer>
+</div>
+
+<div class="view" id="view-tokenization">
+  <header>
+    <button class="wordmark" data-goto="home">CØSMOS</button>
+    <nav>
+      <span class="navitem"><button>Solutions</button>
+        <span class="dropdown">
+          <button>Solutions</button>
+          <button data-goto="tokenization">Tokenization Core</button>
+          <button>Enterprise Interoperability</button>
+        </span>
+      </span>
+      <button>Technology</button>
+      <button>Resources</button>
+      <button>About</button>
+      <button>Partners</button>
+    </nav>
+    <button class="demo">Request a demo</button>
+  </header>
+  <div class="subpage">
+    <h1>Tokenized Deposits</h1>
+    <p>Grow deposits, grow the bottom line.</p>
+    <button class="demo-dark">Explore the Suite</button>
+    <p style="margin-top: 26px;">Grow deposits by offering tokenized products and services to your clients.</p>
+    <div class="ph">[GAMBAR — The Alder Finance Tokenization Suite]</div>
+    <h2>The Alder Finance Tokenization Suite</h2>
+    <h2>Tokenized Deposits</h2>
+    <h2>Tokenization Platform</h2>
+  </div>
+  <footer>
+    <p class="fine">hello@alderfinance.example</p>
+    <p class="fine">hello@alderfinance.example</p>
+    <p class="fine">Alder Finance is a registered trademark of the</p>
+  </footer>
+</div>
+
+<script>
+  function show(view) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + view).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () { show(el.getAttribute('data-goto')); });
+  });
+</script>
+</body>
+</html>

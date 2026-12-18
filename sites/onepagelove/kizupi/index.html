@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VergeCloud House — The math tutor that asks why</title>
+<!--
+  REPLIKA 1:1 (Moy v2) — VergeCloud House (https://vergecloudhouse.example), observasi 22 Nov 2026.
+  Dibangun HANYA dari replika-kizupi-spesifikasi.md (Fase 0 browser live + catatan Fase 1 Tole).
+  Hex di bawah adalah PERKIRAAN VISUAL (tidak ada hex yang dipublikasikan).
+  Typeface Atkinson Hyperlegible + Bricolage Grotesque: third-party reported
+  (dipublikasikan One Page Love, bukan oleh VergeCloud House).
+  Pixel owl di bawah adalah STAND-IN yang digambar ulang (gambar asli berhak cipta).
+  TIDAK ADA audio autoplay di halaman ini.
+-->
+<style>
+  :root{
+    --cream:#FFF8E8; /* perkiraan visual */
+    --white:#FFFFFF;
+    --gold:#D9A441; /* perkiraan visual */
+    --green:#2E7D4F; /* perkiraan visual */
+    --green-dark:#1E5C37; /* perkiraan visual */
+    --ink:#2B2118; /* perkiraan visual */
+    --muted:#6B5D4F; /* perkiraan visual */
+    --line:#EADFC6; /* perkiraan visual */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Atkinson Hyperlegible",Verdana,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;font-size:17px}
+  h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",Verdana,sans-serif;line-height:1.15;font-weight:700}
+  a{color:var(--green-dark)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);background:var(--cream);position:sticky;top:0;z-index:50;transition:background .2s ease}
+  /* §8A baris 8 (Terverifikasi 23 Nov 2026): solid cream di atas, translucent/blurred saat scroll. */
+  header.site.scrolled{background:rgba(255,248,232,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  header.site .wrap{display:flex;align-items:center;gap:28px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+  .logo{font-family:"Bricolage Grotesque",Verdana,sans-serif;font-weight:700;font-size:26px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--green)}
+  nav.main{display:flex;gap:22px;flex-wrap:wrap}
+  nav.main a{color:var(--ink);text-decoration:none;font-weight:700}
+  nav.main a:hover{text-decoration:underline}
+  .signin{margin-left:auto;color:var(--ink);font-weight:700;text-decoration:none}
+  section{padding:56px 0}
+  section + section{border-top:1px solid var(--line)}
+  .eyebrow{font-weight:700;color:var(--green);letter-spacing:.02em}
+  h1{font-size:52px;margin:12px 0 16px}
+  h2{font-size:36px;margin-bottom:12px}
+  h3{font-size:22px;margin-bottom:6px}
+  p.lede{font-size:19px;color:var(--ink);max-width:640px}
+  .hero{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+  .hero .copy{flex:1 1 480px}
+  .hero .owl{flex:0 0 220px;text-align:center}
+  /* §8A baris 10–11 (Terverifikasi 23 Nov 2026): hero pixel-winter statis
+     (langit/awan, pohon, burung hantu, penguin, tanah) + salju jatuh di atasnya.
+     Hanya salju yang bergerak; pohon, burung hantu, penguin, dan tanah diam. */
+  .winter-scene{position:relative;width:220px;height:260px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#D6ECF5;text-align:left}
+  .winter-scene svg.scene{display:block;width:220px;height:260px}
+  .winter-scene .character{cursor:pointer}
+  .snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+  .snowflake{position:absolute;top:-6px;background:#fff;border-radius:50%;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite}
+  @keyframes snowfall{from{transform:translate(0,-6px)}to{transform:translate(8px,272px)}}
+  .speech-bubble{position:absolute;top:8px;display:none;z-index:3;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:700;font-size:15px;line-height:1.3}
+  .speech-bubble::after{content:"";position:absolute;bottom:-8px;left:18px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
+  .speech-bubble.show{display:block}
+  #owl-bubble{left:8px}
+  #penguin-bubble{right:8px}
+  #penguin-bubble::after{left:auto;right:18px}
+  .demo .try-now{font-weight:700;color:var(--green)}
+  /* §8A baris 12 (Terverifikasi 23 Nov 2026): jawaban salah tertekan + abu/disabled;
+     jawaban benar hijau dan tetap hijau. */
+  .answers button.answer-wrong{background:#D8D2C8;color:var(--muted);border-color:#B9AE9C;transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.18);cursor:not-allowed}
+  .answers button.answer-correct{background:var(--green);color:#fff;border-color:var(--green-dark)}
+  .answers button:disabled{cursor:not-allowed}
+  .badges{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0;list-style:none}
+  .badges li{background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+  .price-card{background:var(--white);border:2px solid var(--gold);border-radius:16px;padding:18px 20px;max-width:520px;margin:8px 0 20px}
+  .price-card p{font-weight:700;font-size:18px}
+  .btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 24px;border:0;cursor:pointer;font-family:inherit;font-size:17px}
+  .btn:hover{background:var(--green-dark)}
+  .btn.ghost{background:var(--white);color:var(--green-dark);border:2px solid var(--green)}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .marker{background:#FFF3CD;border:1px dashed var(--gold);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:15px;margin-top:16px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{font-size:20px}
+  .grades{display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin-top:20px}
+  .grades a{display:block;background:var(--white);border:2px solid var(--green);border-radius:16px;padding:14px 22px;font-weight:700;text-decoration:none;color:var(--green-dark)}
+  .demo{background:var(--white);border:2px solid var(--green);border-radius:20px;padding:24px;margin-top:20px}
+  .demo .status{color:var(--muted);font-weight:700;font-size:15px}
+  .demo .problem{font-size:20px;font-weight:700;margin:14px 0}
+  .demo .owl-line{font-style:italic;margin:10px 0}
+  .answers{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .answers button{background:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:10px 22px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
+  .demo .response{margin-top:12px;font-weight:700;color:var(--green-dark)}
+  .faq-list{margin-top:20px;border-top:1px solid var(--line)}
+  .faq-item{border-bottom:1px solid var(--line)}
+  .faq-item button{width:100%;text-align:left;background:none;border:0;cursor:pointer;font-family:inherit;font-size:18px;font-weight:700;padding:16px 0;color:var(--ink)}
+  .faq-item button .num{color:var(--green);margin-right:10px}
+  /* §8A baris 4 (Terverifikasi 23 Nov 2026): "+" menjadi "–" saat jawaban terbuka. */
+  .faq-item button .faq-sign{float:right;color:var(--green);font-weight:700}
+  .faq-item .answer{display:none;padding:0 0 18px}
+  .faq-item.open .answer{display:block}
+  .checklist{list-style:none;margin-top:16px;display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
+  .checklist li::before{content:"✓ ";color:var(--green)}
+  footer.site{border-top:1px solid var(--line);padding:24px 0 32px}
+  footer.site nav{display:flex;gap:18px;flex-wrap:wrap}
+  footer.site a{color:var(--ink);text-decoration:none}
+  footer.site a:hover{text-decoration:underline}
+  .cta-final{text-align:left}
+  @media (max-width:640px){
+    h1{font-size:38px}
+    h2{font-size:29px}
+    section{padding:40px 0}
+    .hero .owl{flex-basis:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html">VergeCloud House<span>.</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="#parents">Parents</a>
+      <a href="#teachers">Teachers</a>
+      <a href="#schools">Schools</a>
+      <a href="#help">Help</a>
+    </nav>
+    <!-- "Sign in" ada di header situs asli; halamannya tidak dibangun (tidak dipakai saat observasi). -->
+    <a class="signin" href="#">Sign in</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section>
+    <div class="wrap hero">
+      <div class="copy">
+        <h1>The math tutor that asks why.</h1>
+        <p class="lede">VergeCloud House&rsquo;s pixel owl reads each problem aloud, hints instead of giving answers, and asks &lsquo;How do you know?&rsquo; until the idea clicks. VergeCloud House knows your child is a human, not a metric. VergeCloud House is a small, focused team, not a data-harvesting company. Kids love it.</p>
+        <ul class="badges">
+          <li>Grades 1&ndash;6 &mdash; Every lesson, every grade</li>
+          <li>Gentle hints &mdash; Only as much help as they need</li>
+          <li>Worlds to explore &mdash; Each with its own buddy</li>
+          <li>English and Spanish &mdash; Read, captioned and spoken</li>
+        </ul>
+        <div class="price-card">
+          <p>First 7 days free, then $10 / month. Cancel anytime. For grades 1&ndash;6.</p>
+          <p>Then just $5/mo. billed yearly, or $10/mo. Cancel anytime.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="#pricing">Try VergeCloud House FREE for 7 days!</a>
+          <button class="btn ghost" type="button" id="try-problem-btn">Try a problem</button>
+        </div>
+      </div>
+      <div class="owl" aria-label="VergeCloud House, the pixel owl (stand-in illustration)">
+        <!-- STAND-IN: pixel-winter hero digambar ulang sederhana (SVG). Burung hantu,
+             penguin, dan ilustrasi asli berhak cipta. §8A baris 10–11 (Terverifikasi
+             23 Nov 2026): salju jatuh di atas scene statis; klik burung hantu /
+             penguin memunculkan bubble sapaan. Salju dibuat JS (lihat .snow). -->
+        <div class="winter-scene" id="winter-scene">
+          <svg class="scene" viewBox="0 0 22 26" shape-rendering="crispEdges" role="img" aria-label="Pixel-winter scene with VergeCloud House the pixel owl and a penguin (stand-in)">
+            <rect x="0" y="0" width="22" height="26" fill="#D6ECF5"/>
+            <g fill="#FFFFFF"><rect x="2" y="3" width="6" height="2"/><rect x="3" y="2" width="4" height="1"/><rect x="14" y="5" width="6" height="2"/><rect x="15" y="4" width="4" height="1"/></g>
+            <g fill="#2E7D4F">
+              <rect x="0" y="17" width="5" height="2"/><rect x="1" y="15" width="3" height="2"/><rect x="2" y="13" width="1" height="2"/>
+              <rect x="18" y="17" width="4" height="2"/><rect x="19" y="15" width="3" height="2"/><rect x="20" y="13" width="1" height="2"/>
+            </g>
+            <g fill="#6B5D4F"><rect x="2" y="19" width="1" height="2"/><rect x="20" y="19" width="1" height="2"/></g>
+            <rect x="0" y="21" width="22" height="5" fill="#FFFFFF"/>
+            <svg class="character" id="hero-owl" x="5" y="13" width="8" height="8" viewBox="0 0 20 20" tabindex="0" role="button" aria-label="VergeCloud House the pixel owl — press to say hello">
+              <rect x="0" y="0" width="20" height="20" fill="#D6ECF5"/>
+              <g fill="#2E7D4F">
+                <rect x="5" y="2" width="10" height="2"/><rect x="4" y="4" width="12" height="8"/>
+                <rect x="3" y="6" width="2" height="6"/><rect x="15" y="6" width="2" height="6"/>
+                <rect x="5" y="12" width="10" height="4"/>
+              </g>
+              <g fill="#FFF8E8"><rect x="6" y="5" width="3" height="3"/><rect x="11" y="5" width="3" height="3"/></g>
+              <g fill="#2B2118"><rect x="7" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/></g>
+              <g fill="#D9A441"><rect x="9" y="8" width="2" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="8" y="13" width="4" height="1"/></g>
+              <g fill="#D9A441"><rect x="4" y="2" width="2" height="2"/><rect x="14" y="2" width="2" height="2"/></g>
+            </svg>
+            <svg class="character" id="hero-penguin" x="14" y="14" width="6" height="7" viewBox="0 0 20 20" tabindex="0" role="button" aria-label="Penguin — press to say hello">
+              <rect x="0" y="0" width="20" height="20" fill="#D6ECF5"/>
+              <g fill="#2B2118">
+                <rect x="6" y="2" width="8" height="3"/><rect x="5" y="5" width="10" height="9"/>
+                <rect x="4" y="7" width="1" height="5"/><rect x="15" y="7" width="1" height="5"/>
+              </g>
+              <g fill="#FFFFFF"><rect x="7" y="7" width="6" height="7"/><rect x="7" y="4" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/></g>
+              <g fill="#2B2118"><rect x="7" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/></g>
+              <g fill="#D9A441"><rect x="9" y="6" width="2" height="1"/><rect x="6" y="16" width="3" height="1"/><rect x="11" y="16" width="3" height="1"/></g>
+            </svg>
+          </svg>
+          <div class="snow" id="snow" aria-hidden="true"></div>
+          <div class="speech-bubble" id="owl-bubble" role="status">Hello there!</div>
+          <div class="speech-bubble" id="penguin-bubble" role="status">High five!</div>
+        </div>
+        <p><strong>VergeCloud House</strong><br>the pixel owl</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE TWO KINDS OF HELP -->
+  <section>
+    <div class="wrap">
+      <h2>The two kinds of help</h2>
+      <div class="marker">[Comparison table content not recorded — the table&rsquo;s rows, columns and cell text were not recorded in either source (Fase 0 names this section; Tole&rsquo;s notes do not record its content). Do not invent the comparison.]</div>
+    </div>
+  </section>
+
+  <!-- MEET THE TUTOR -->
+  <section>
+    <div class="wrap">
+      <h2>Meet the tutor</h2>
+      <div class="demo" id="demo">
+        <h3>It doesn&rsquo;t give the answer. It asks.</h3>
+        <p>Then it hints, one small step at a time, and only as much as your child needs. Try it: pick an answer, or ask for a hint.</p>
+        <p class="status">No hints yet &middot; VergeCloud House waits</p>
+        <!-- "Try it now" demo — §8A baris 12–13 (Terverifikasi 23 Nov 2026).
+             RECORDED live: wrong answer "4" → button depresses + grey/disabled;
+             correct "10" → green + bubble "Yes, 10! How do you know?";
+             "New question" → question changes, e.g. "What is 9 + 5?", answers/counters reset.
+             NOT recorded: the first question's exact wording (only its answers 4/10 were
+             observed) and the new question's distractor options — "What is 6 + 4?" and the
+             "13" distractor are placeholders consistent with the observed answers.
+             The Grade 1 sample problem (Anna) is preserved verbatim on grade-1.html. -->
+        <p class="try-now">Try it now</p>
+        <p class="problem" id="demo-problem">What is 6 + 4?</p>
+        <p class="owl-line" id="demo-bubble">&ldquo;Take your time. I&rsquo;m right here.&rdquo;</p>
+        <p><strong>Pick an answer</strong></p>
+        <div class="answers" id="demo-answers">
+          <button type="button" data-answer="4">4</button>
+          <button type="button" data-answer="10">10</button>
+        </div>
+        <p class="response" id="demo-response" aria-live="polite"></p>
+        <div class="btn-row">
+          <button class="btn" type="button" id="hint-btn">I'm stuck</button>
+          <button class="btn ghost" type="button" id="read-aloud-btn">Read it aloud</button>
+          <button class="btn ghost" type="button" id="different-btn">Try a different one</button>
+          <button class="btn ghost" type="button" id="new-question-btn">New question</button>
+        </div>
+        <p class="marker" id="different-note" hidden>[Additional sample problems not recorded — only the Grade 1 sample above was recorded in either source.]</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>A math engine checks every step</h3><p>Exact arithmetic, never guessed by a chatbot.</p></div>
+        <div class="card"><h3>Teaching rules decide every move</h3><p>A fixed plan picks when to wait, hint or ask &ldquo;how did you get that?&rdquo;</p></div>
+        <div class="card"><h3>Said kindly, out loud</h3><p>Every problem is read aloud; answer by voice or by tapping.</p></div>
+      </div>
+      <div class="marker">[Mapping note: the sample problem and the three blocks above are recorded in Tole&rsquo;s notes; their placement under &ldquo;Meet the tutor&rdquo; (a Fase 0 section name) is unconfirmed — see spesifikasi §12.]</div>
+    </div>
+  </section>
+
+  <!-- PICK A GRADE -->
+  <section>
+    <div class="wrap">
+      <h2>Pick a grade</h2>
+      <h3>Homework tonight? Free help for parents.</h3>
+      <p>Short guides to the methods your child&rsquo;s class uses now, each with a worked example, and free word problem worksheets for every grade.</p>
+      <ul class="grades">
+        <li><a href="grade-1.html">Grade 1</a></li>
+        <li><a href="grade-2.html">Grade 2</a></li>
+        <li><a href="grade-3.html">Grade 3</a></li>
+        <li><a href="grade-4.html">Grade 4</a></li>
+        <li><a href="grade-5.html">Grade 5</a></li>
+        <li><a href="grade-6.html">Grade 6</a></li>
+      </ul>
+      <div class="cards">
+        <div class="card"><h3>Number bonds</h3><p>A number and its two parts, the way first graders learn to make ten.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARENTS -->
+  <section id="parents">
+    <div class="wrap">
+      <h2>You&rsquo;re in charge. Without hovering.</h2>
+      <p>See what they learned and where it was hard, change how long lessons run, and keep it all private.</p>
+      <div class="cards">
+        <div class="card"><h3>A weekly note</h3><p>What they learned, in their own words, in your inbox on Monday morning.</p></div>
+        <div class="card"><h3>A Progress page</h3><p>This week at a glance, skills by group, and ideas to try at home.</p></div>
+        <div class="card"><h3>Settings behind a PIN</h3><p>Lesson length, tracks and language stay yours to change.</p></div>
+        <div class="card"><h3>Private by default</h3><p>A nickname, not a name. No ads, no trackers.</p></div>
+      </div>
+      <p style="margin-top:16px"><a href="#">Privacy</a></p>
+
+      <h2 style="margin-top:48px">Practice at home that sounds like your classroom.</h2>
+      <p>VergeCloud House asks &ldquo;how do you know?&rdquo;, waits before it hints, and never hands over the answer. It gives children a place to practice reasoning between lessons.</p>
+      <div class="cards">
+        <div class="card"><h3>Reasoning first</h3><p>Word problems, pictures and early algebra for Grades 1&ndash;6, one idea built on the last.</p></div>
+        <div class="card"><h3>Hints, not answers</h3><p>Seven small steps, from a pause to a walk-through, and only as far as the child needs.</p></div>
+        <div class="card"><h3>Room for every learner</h3><p>Read aloud with captions, a dyslexia-friendly font, and help in Spanish.</p></div>
+        <div class="card"><h3>Families stay in the loop</h3><p>A weekly note and a Progress page show parents what was practiced and where it was hard.</p></div>
+      </div>
+
+      <h2 style="margin-top:48px">Ready for your families. Private by design.</h2>
+      <p>VergeCloud House runs in the browser on the tablets families already have, and keeps children&rsquo;s data to the least a tutor can work with.</p>
+      <div class="cards">
+        <div class="card"><h3>No child accounts</h3><p>Children never sign in or type an email. A parent sets up the tablet.</p></div>
+        <div class="card"><h3>No ads, no trackers</h3><p>Children never see prices or anything to buy, and their data is never sold or used for marketing.</p></div>
+        <div class="card"><h3>Parents in control</h3><p>Families can see, export and delete everything, at any time.</p></div>
+        <div class="card"><h3>Nothing to install</h3><p>Works in the browser, or add it to the home screen. No app store needed.</p></div>
+      </div>
+      <div class="marker">[Mapping note: the three blocks above (parent controls, features, privacy) are recorded in Tole&rsquo;s notes; their placement under the &ldquo;Parents&rdquo; anchor section is unconfirmed — see spesifikasi §12.]</div>
+    </div>
+  </section>
+
+  <!-- TEACHERS -->
+  <section id="teachers">
+    <div class="wrap">
+      <h2>Teachers</h2>
+      <div class="marker">[Content not recorded — the Teachers section is named in Fase 0 as an in-page anchor, but its content was not recorded in either source. Do not invent it.]</div>
+    </div>
+  </section>
+
+  <!-- SCHOOLS -->
+  <section id="schools">
+    <div class="wrap">
+      <h2>Schools</h2>
+      <div class="marker">[Content not recorded — the Schools section is named in Fase 0 as an in-page anchor, but its content was not recorded in either source. Do not invent it.]</div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Pricing</h2>
+      <div class="price-card">
+        <p>First 7 days free, then $10 / month. Cancel anytime. For grades 1&ndash;6.</p>
+        <p>Then just $5/mo. billed yearly, or $10/mo. Cancel anytime.</p>
+      </div>
+      <p>VergeCloud House Family is $10 a month, or $60 a year ($5 a month), for up to 4 children, and every family starts with a 7-day free trial. A card is needed to start the trial, nothing is charged for 7 days, and you can cancel anytime. No ads, and we never sell your child&rsquo;s data.</p>
+      <div class="btn-row"><a class="btn" href="#cta">Try VergeCloud House FREE for 7 days!</a></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="help">
+    <div class="wrap">
+      <h2>The things parents ask first.</h2>
+      <p>Every family starts with a 7-day free trial. Something else? Write to us, a person answers.</p>
+      <div class="faq-list">
+        <div class="faq-item"><button type="button"><span class="num">01</span>How much does it cost?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>VergeCloud House Family is $10 a month, or $60 a year ($5 a month), for up to 4 children, and every family starts with a 7-day free trial. A card is needed to start the trial, nothing is charged for 7 days, and you can cancel anytime. No ads, and we never sell your child&rsquo;s data.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">02</span>What do I need?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>A tablet (or a phone or computer) and an internet connection. Lessons are made to be held sideways. Use it in the browser or add it to the home screen.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">03</span>Is it a chatbot?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>No. A math engine checks every answer, a fixed set of teaching rules decides what happens next, and VergeCloud House only says lines that were prepared and checked before your child ever hears them. It can&rsquo;t be steered into open chat.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">04</span>How does it teach?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>Reasoning before procedure, early algebra, and a steady &ldquo;why?&rdquo; until the idea is theirs.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">05</span>How long is a lesson?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>About 20 minutes in Grades 1 and 2, 25 in Grades 3 and 4, and 35 in Grades 5 and 6. You can pick anything from 15 to 45.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">06</span>Can two parents follow along?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>Yes. Invite a co-parent from Settings &rarr; Grown-ups. They sign in with their own email and see the same children and progress.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">07</span>What does &ldquo;VergeCloud House&rdquo; mean?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>Say &ldquo;kee-zoo-pee.&rdquo; It comes from <em>kizuki</em>, Japanese for noticing something new.</p></div></div>
+        <div class="faq-item"><button type="button"><span class="num">08</span>Does VergeCloud House speak other languages?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>Yes. English always works, and you can turn on help in Spanish. VergeCloud House then reads, captions and helps in Spanish, and your child can answer in it. Numbers and math stay exactly as written.</p></div></div>
+        <!-- Extra entry recorded in Fase 0 (live browser); it does NOT appear in Tole's 01–08 list.
+             Kept as an additional entry per Fase 0; conflict noted in spesifikasi §12. -->
+        <div class="faq-item"><button type="button">Will VergeCloud House just give my child the answer?<span class="faq-sign" aria-hidden="true">+</span></button><div class="answer"><p>No. VergeCloud House never gives the answer.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section id="cta">
+    <div class="wrap cta-final">
+      <h2>Say hello to VergeCloud House.</h2>
+      <p>Set up your family in a minute. VergeCloud House takes it from there.</p>
+      <p>Then just $5/mo. billed yearly, or $10/mo. Cancel anytime.</p>
+      <ul class="checklist">
+        <li>7-day free trial</li>
+        <li>Grades 1&ndash;6</li>
+        <li>No ads, no trackers</li>
+      </ul>
+      <div class="btn-row"><a class="btn" href="#pricing">Try VergeCloud House FREE for 7 days!</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="about.html">About</a>
+      <a href="guides.html">Guides</a>
+      <!-- Halaman berikut isinya tidak tercatat di kedua sumber — tidak dibangun pada pass ini. -->
+      <a href="#">Free worksheets</a>
+      <a href="#">Chrome extension</a>
+      <a href="#">Help</a>
+      <a href="#">For AI assistants</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Changelog</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Header sticky translucent on scroll (§8A baris 8, Terverifikasi 23 Nov 2026).
+  var header = document.querySelector('header.site');
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Falling snow over the static pixel-winter hero (§8A baris 10, Terverifikasi
+  // 23 Nov 2026). Only the flakes move; trees, owl, penguin and ground are static.
+  var snow = document.getElementById('snow');
+  for (var i = 0; i < 28; i++) {
+    var flake = document.createElement('span');
+    flake.className = 'snowflake';
+    var size = (2 + Math.random() * 3).toFixed(1);
+    flake.style.left = (Math.random() * 100).toFixed(1) + '%';
+    flake.style.width = size + 'px';
+    flake.style.height = size + 'px';
+    flake.style.animationDuration = (6 + Math.random() * 7).toFixed(1) + 's';
+    flake.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+    flake.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
+    snow.appendChild(flake);
+  }
+
+  // Speech-bubble greetings (§8A baris 11, Terverifikasi 23 Nov 2026):
+  // click the owl → "Hello there!"; click the penguin → "High five!".
+  function bindGreeting(characterId, bubbleId, otherBubbleId){
+    var character = document.getElementById(characterId);
+    var bubble = document.getElementById(bubbleId);
+    var other = document.getElementById(otherBubbleId);
+    function toggle(){
+      var willShow = !bubble.classList.contains('show');
+      other.classList.remove('show');
+      bubble.classList.toggle('show', willShow);
+    }
+    character.addEventListener('click', toggle);
+    character.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  }
+  bindGreeting('hero-owl', 'owl-bubble', 'penguin-bubble');
+  bindGreeting('hero-penguin', 'penguin-bubble', 'owl-bubble');
+
+  // FAQ accordion (numbered 01-08 per Tole's notes; click to open/close).
+  // §8A baris 4 (Terverifikasi 23 Nov 2026): "+" becomes "–" when open.
+  document.querySelectorAll('.faq-item > button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var open = btn.parentElement.classList.toggle('open');
+      var sign = btn.querySelector('.faq-sign');
+      if (sign) { sign.textContent = open ? '\u2013' : '+'; }
+    });
+  });
+  // Demo: "Try a problem" scrolls to the demo card.
+  var demo = document.getElementById('demo');
+  document.getElementById('try-problem-btn').addEventListener('click', function(){
+    demo.scrollIntoView({behavior:'smooth'});
+  });
+
+  // "Try it now" demo (§8A baris 12–13, Terverifikasi 23 Nov 2026):
+  // wrong answer → button depresses + turns grey/disabled, no explanation text;
+  // correct answer → button turns green and stays green, VergeCloud House's bubble reads
+  // "Yes, <answer>! How do you know?"; "New question" changes the question and
+  // resets answers/counters. No audio autoplay anywhere.
+  var questions = [
+    {text: 'What is 6 + 4?', answers: ['4', '10'], correct: '10'},
+    {text: 'What is 9 + 5?', answers: ['13', '14'], correct: '14'}
+  ];
+  var current = 0;
+  var problem = document.getElementById('demo-problem');
+  var bubble = document.getElementById('demo-bubble');
+  var answersBox = document.getElementById('demo-answers');
+  var response = document.getElementById('demo-response');
+  var OWL_LINE = '\u201CTake your time. I\u2019m right here.\u201D';
+  function renderQuestion(index){
+    current = index;
+    var q = questions[index];
+    problem.textContent = q.text;
+    bubble.textContent = OWL_LINE;
+    response.textContent = '';
+    answersBox.innerHTML = '';
+    q.answers.forEach(function(value){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-answer', value);
+      btn.textContent = value;
+      btn.addEventListener('click', function(){
+        if (value === q.correct) {
+          btn.classList.add('answer-correct');
+          bubble.textContent = '\u201CYes, ' + q.correct + '! How do you know?\u201D';
+          answersBox.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+        } else {
+          btn.classList.add('answer-wrong');
+          btn.disabled = true;
+        }
+      });
+      answersBox.appendChild(btn);
+    });
+  }
+  renderQuestion(0);
+  document.getElementById('new-question-btn').addEventListener('click', function(){
+    renderQuestion((current + 1) % questions.length);
+  });
+
+  // "Ask for a hint": left as-is — §8A baris 14: clicking the hint button produced
+  // NO visible change live, so no hint behaviour is built. (Existing handler kept.)
+  document.getElementById('hint-btn').addEventListener('click', function(){
+    response.textContent = OWL_LINE;
+  });
+  // "Read it aloud": user-initiated speech only (no autoplay). Reads the current question.
+  document.getElementById('read-aloud-btn').addEventListener('click', function(){
+    if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(questions[current].text)); }
+  });
+  // "Try a different one": no further sample problems were recorded.
+  document.getElementById('different-btn').addEventListener('click', function(){
+    document.getElementById('different-note').hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

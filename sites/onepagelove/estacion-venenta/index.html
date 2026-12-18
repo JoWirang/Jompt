@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currents Media House</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: white; color: black; font-family: sans-serif; line-height: 1.5; }
+  .page { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  .view { display: none; height: 100%; flex-direction: column; }
+  .view.active { display: flex; }
+  header.top { display: flex; align-items: baseline; gap: 28px; padding: 28px 36px 0; }
+  header.top h1 { font-size: 46px; font-weight: 400; margin: 0; line-height: 1; }
+  header.top .logo { flex: 0 0 auto; align-self: center; }
+  header.top nav { display: flex; gap: 28px; }
+  header.top nav a { font-size: 28px; color: black; text-decoration: underline; }
+  a[data-dead] { cursor: default; }
+  .body-text { padding: 30px 36px 0; font-size: 19px; }
+  .body-text a { color: black; text-decoration: underline; }
+  .portrait { display: inline-block; width: 26px; height: 26px; background: red; color: white; font-size: 7px; line-height: 26px; text-align: center; vertical-align: middle; margin: 0 4px; overflow: hidden; }
+  .graphic { flex: 1; min-height: 0; }
+  .graphic svg { display: block; width: 100%; height: 100%; }
+  .releases-body { padding: 30px 36px 0; font-size: 19px; }
+  .releases-body .year { margin: 0 0 18px; }
+  .release-entry { display: flex; align-items: center; gap: 14px; }
+  .cover { flex: 0 0 auto; width: 64px; height: 64px; background-color: sienna; background-image: radial-gradient(circle, black 1px, transparent 1.5px); background-size: 7px 7px; color: white; font-size: 9px; line-height: 64px; text-align: center; overflow: hidden; }
+  .release-entry a { color: black; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HOMEPAGE -->
+  <section class="view active" id="home-view">
+    <header class="top">
+      <h1>Currents Media House</h1>
+      <svg class="logo" width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="logo lingkaran dengan tiga bentuk tegak"><circle cx="15" cy="15" r="14" fill="white" stroke="black" stroke-width="1.5"/><rect x="9" y="8" width="2.5" height="14" fill="black"/><rect x="14" y="8" width="2.5" height="14" fill="black"/><rect x="19" y="8" width="2.5" height="14" fill="black"/></svg>
+      <nav>
+        <a href="#releases" id="nav-releases">releases</a>
+        <a href="#" data-dead>about</a>
+      </nav>
+    </header>
+    <p class="body-text">Experimental music project led by composers <a href="#" data-dead>Charlotte Daniélou</a><span class="portrait" aria-label="portrait Charlotte Daniélou">portrait</span> and <a href="#" data-dead>René Coignard</a><span class="portrait" aria-label="portrait René Coignard">portrait</span></p>
+    <div class="graphic" aria-label="grafik perspektif titik hitam-putih">
+      <svg id="dots-graphic" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice"></svg>
+    </div>
+  </section>
+
+  <!-- RELEASES -->
+  <section class="view" id="releases-view">
+    <header class="top">
+      <h1>Currents Media House</h1>
+      <svg class="logo" width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="logo lingkaran dengan tiga bentuk tegak"><circle cx="15" cy="15" r="14" fill="white" stroke="black" stroke-width="1.5"/><rect x="9" y="8" width="2.5" height="14" fill="black"/><rect x="14" y="8" width="2.5" height="14" fill="black"/><rect x="19" y="8" width="2.5" height="14" fill="black"/></svg>
+      <nav>
+        <a href="#" id="nav-home">home</a>
+        <a href="#" data-dead>about</a>
+      </nav>
+    </header>
+    <div class="releases-body">
+      <p class="year">2026</p>
+      <div class="release-entry">
+        <span class="cover" aria-label="cover california rocket fuel (single)">cover</span>
+        <a href="#" data-dead>california rocket fuel (single)</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+(function () {
+  var homeView = document.getElementById('home-view');
+  var releasesView = document.getElementById('releases-view');
+
+  function showReleases() {
+    homeView.classList.remove('active');
+    releasesView.classList.add('active');
+    document.title = 'releases » Currents Media House';
+    try { history.replaceState(null, '', '#releases'); } catch (e) {}
+  }
+  function showHome() {
+    releasesView.classList.remove('active');
+    homeView.classList.add('active');
+    document.title = 'Currents Media House';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+
+  document.getElementById('nav-releases').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    showReleases();
+  });
+  document.getElementById('nav-home').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    showHome();
+  });
+  var dead = document.querySelectorAll('[data-dead]');
+  for (var i = 0; i < dead.length; i++) {
+    dead[i].addEventListener('click', function (ev) { ev.preventDefault(); });
+  }
+
+  // Grafik perspektif titik: titik halus + garis lengkung hitam tebal yang
+  // mengarah ke satu titik dekat tengah horizon, lebih padat/gelap ke bawah.
+  // Bentuk persisnya perkiraan implementasi (lihat laporan beda).
+  var svg = document.getElementById('dots-graphic');
+  var NS = 'http://www.w3.org/2000/svg';
+  var W = 1200, H = 500, VX = 600, VY = 0;
+
+  // Garis lengkung dari titik hilang ke tepi bawah.
+  var targets = [0, 90, 200, 330, 470, 600, 730, 870, 1000, 1110, 1200];
+  for (var g = 0; g < targets.length; g++) {
+    var path = document.createElementNS(NS, 'path');
+    var tx = targets[g];
+    var bend = (tx - VX) * 0.25;
+    path.setAttribute('d', 'M ' + VX + ' ' + VY + ' Q ' + (VX + bend) + ' ' + (H * 0.45) + ' ' + tx + ' ' + H);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'black');
+    path.setAttribute('stroke-width', g === 5 ? 5 : 3.5);
+    svg.appendChild(path);
+  }
+
+  // Titik-titik: baris dari horizon ke bawah, jarak dan ukuran membesar ke bawah.
+  for (var row = 0; row < 15; row++) {
+    var y = 18 + row * 33;
+    var spacing = 14 + y * 0.16;
+    var r = 1 + y * 0.008;
+    var maxN = Math.floor((W / 2) / spacing);
+    for (var n = -maxN; n <= maxN; n++) {
+      var cx = VX + n * spacing;
+      if (cx < 0 || cx > W) { continue; }
+      var dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', y);
+      dot.setAttribute('r', r);
+      dot.setAttribute('fill', 'black');
+      svg.appendChild(dot);
+    }
+  }
+})();
+</script>
+</body>
+</html>

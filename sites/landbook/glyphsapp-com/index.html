@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vespera 32 4 — Create pictos. Love the process.</title>
+<style>
+  :root {
+    --lime: #9aff00;
+    --forest: #1e3219;
+    --hero: #e9f3eb;
+    --cream: #f9f5ec;
+    --line: #dcdcd6;
+    --mute: #5e665a;
+    --corner: .5rem;
+    --sans: "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); color: #000; background: #fff; font-size: 17px; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font: inherit; cursor: pointer; }
+  .view { display: none; }
+  .view.on { display: block; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 32px; background: #fff; position: sticky; top: 0; z-index: 5; }
+  .wordmark { font-family: var(--serif); font-size: 24px; font-weight: 700; }
+  header nav { display: flex; gap: 26px; }
+  header nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .right { display: flex; align-items: center; gap: 16px; }
+  .get { background: var(--lime); color: #000; border: 0; border-radius: var(--corner); padding: 10px 18px; font-weight: 700; }
+  .lang { font-size: .9rem; }
+
+  .hero { background: var(--hero); padding: 48px 32px 64px; position: relative; }
+  .hero h1 { font-size: clamp(3rem, 3.92vw + 2rem, 6rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+  .hero h1 span { display: block; }
+  .draw { position: relative; margin-top: 36px; min-height: 380px; border-radius: var(--corner); background: #fff8; overflow: hidden; }
+  .variant { position: absolute; inset: 0; padding: 24px; opacity: 0; }
+  .variant[data-active] { opacity: 1; animation: reveal .4s ease; }
+  @keyframes reveal { from { opacity: 0; } }
+  .variant svg { width: 100%; height: 280px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .9rem; color: var(--mute); font-family: ui-monospace, Menlo, monospace; }
+  .meta b { color: #000; }
+  .pause { position: absolute; top: 12px; right: 12px; width: 1rem; height: 1rem; opacity: .5; }
+  .pause::before, .pause::after { content: ""; position: absolute; top: 0; width: 4px; height: 100%; background: var(--forest); }
+  .pause::before { left: 2px; } .pause::after { right: 2px; }
+
+  main section { max-width: 1200px; margin: 0 auto; padding: 72px 32px; }
+  h2 { font-size: clamp(2.4rem, 3vw + 1rem, 4rem); line-height: 1.05; font-weight: 800; margin-bottom: 20px; }
+  .eyebrow { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin-bottom: 12px; }
+  .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border-top: 1px solid var(--line); padding: 40px 0; }
+  .feature h3 { font-size: 2.2rem; line-height: 1.1; font-weight: 800; margin-bottom: 12px; }
+  .feature p { color: #222; }
+  .credit { margin-top: 10px; font-size: .9rem; color: var(--mute); }
+  .panel { background: var(--cream); border-radius: var(--corner); min-height: 200px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: .9rem; color: var(--mute); }
+  .panel .glyph { font-family: var(--serif); font-size: 120px; color: #000; line-height: 1; }
+  .p-colr { background: conic-gradient(from 30deg, #f66a06, #f2ad0d, #9aff00, #1ad1e6, #f7eef1, #f66a06); }
+  .p-var { background: linear-gradient(90deg, #eef5f6, #e9f3eb); font-family: var(--serif); font-size: 64px; color: #000; letter-spacing: .1em; }
+  .price { background: var(--forest); color: #fff; border-radius: var(--corner); padding: 48px; }
+  .price p { font-size: 1.4rem; max-width: 760px; margin-bottom: 18px; }
+  .names { display: flex; flex-wrap: wrap; gap: 14px; }
+  .names span { background: #f5f0ed; border-radius: 999px; padding: 8px 16px; }
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+  .tier { border: 1px solid var(--line); border-radius: var(--corner); padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+  .tier h4 { font-size: 1.2rem; }
+  .amt { font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+  .small { font-size: .85rem; color: var(--mute); }
+  .tier .get { margin-top: auto; align-self: flex-start; }
+
+  footer { border-top: 1px solid var(--line); padding: 48px 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; font-size: .95rem; }
+  footer ul { list-style: none; display: grid; gap: 6px; }
+  footer a:hover { text-decoration: underline; }
+  .copy { grid-column: 1 / -1; color: var(--mute); margin-top: 20px; }
+
+  .learn { max-width: 1200px; margin: 0 auto; padding: 56px 32px; display: grid; grid-template-columns: 240px 1fr; gap: 48px; }
+  .learn ul { list-style: none; display: grid; gap: 8px; }
+  .learn h1 { font-size: 3.6rem; font-weight: 800; margin-bottom: 24px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .cards div { background: #eef5f6; border-radius: var(--corner); padding: 18px; min-height: 110px; font-weight: 700; }
+  .cards div:nth-child(3n+2) { background: #f9f5ec; } .cards div:nth-child(3n) { background: #f7eef1; }
+
+  @media (max-width: 800px) {
+    header nav { display: none; }
+    .feature, .tiers, footer, .learn, .cards { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .variant[data-active] { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="#/">Vespera 32 4</a>
+  <nav><a href="#/learn">Learn</a><a data-dead>Forum</a><a data-dead>News</a><a data-dead>Events</a></nav>
+  <div class="right"><button class="get" data-dead>Get Vespera 32</button><span class="lang">EN</span></div>
+</header>
+
+<div class="view on" id="home">
+  <div class="hero">
+    <h1><span>Create pictos.</span><span>Love the process.</span></h1>
+    <div class="draw" id="draw">
+      <div class="variant" data-active>
+        <svg viewBox="0 0 900 280" aria-label="Face interpolation artwork">
+          <g fill="none" stroke="#1e3219" stroke-width="10" stroke-linecap="round">
+            <circle cx="170" cy="140" r="110"/><circle cx="130" cy="110" r="14"/><circle cx="210" cy="110" r="14"/>
+            <path d="M120 195 Q170 160 220 195"/>
+            <circle cx="450" cy="140" r="110" stroke="#1ad1e6"/><path d="M410 105 l20 10 M490 105 l-20 10 M410 195 Q450 175 490 195" stroke="#1ad1e6"/>
+            <circle cx="730" cy="140" r="110" stroke="#f66a06"/><circle cx="690" cy="110" r="18" stroke="#f66a06"/><circle cx="770" cy="110" r="18" stroke="#f66a06"/><ellipse cx="730" cy="195" rx="26" ry="18" stroke="#f66a06"/>
+          </g>
+        </svg>
+        <div class="meta"><b>Vespera 32 4</b><span>150</span><span>159</span><span>fearfulFace.ss01</span><span>17 auto (118)</span><span>H auto (118) 17</span><span>O auto (1000) O</span></div>
+      </div>
+      <div class="variant">
+        <svg viewBox="0 0 900 280" aria-label="Abrazo Bezier curve artwork">
+          <text x="40" y="200" font-family="cursive" font-size="170" fill="#1e3219">Abrazo</text>
+          <path d="M60 230 C 200 40, 420 300, 600 90 S 840 120, 860 60" fill="none" stroke="#f66a06" stroke-width="3"/>
+          <g fill="#fff" stroke="#f66a06" stroke-width="3"><circle cx="60" cy="230" r="7"/><circle cx="600" cy="90" r="7"/><circle cx="860" cy="60" r="7"/></g>
+          <g stroke="#1ad1e6" stroke-width="2"><line x1="60" y1="230" x2="200" y2="40"/><line x1="600" y1="90" x2="420" y2="300"/></g>
+        </svg>
+        <div class="meta"><b>Abrazo</b><span>A</span><span>a</span><span>Bézier curve</span><span>Curve 1</span><span>Curve 2</span></div>
+      </div>
+      <span class="pause" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <main>
+    <section>
+      <p class="eyebrow">What's new</p>
+      <div class="feature">
+        <div><h3>Pen points for strokes.</h3><p>Turn any path into a living shape. Drop pen points on a segment to command width, height, and angle—all adapting perfectly to the path's direction emitting smooth transitions to the next node.</p><p class="credit">Pointed-nib design by Teodoro Valli, Ombra Type</p></div>
+        <div class="panel"><span>Show All Instances</span><span class="glyph">F</span><span>3000 pt</span></div>
+      </div>
+      <div class="feature">
+        <div><h3>COLRv1 support</h3><p><b>Colors, blends, gradients. You got it.</b></p><p>A piece of colored cake: combine colored shapes with blending modes and opacities and achieve smoother gradients. Customize everything, see it live. Export as images—or</p></div>
+        <div class="panel p-colr"></div>
+      </div>
+      <div class="feature">
+        <div><h3>Variable fonts</h3><p>A whole range of fonts at your fingertips. Design and export variable fonts with ease.</p></div>
+        <div class="panel p-var"><span style="font-weight:300">a</span><span style="font-weight:500">a</span><span style="font-weight:900">a</span></div>
+      </div>
+      <div class="feature">
+        <div><h3>Stroke caps</h3><p>Choose between round, butt, square, and triangular caps for your strokes. In Vespera 32 you can mix and match.</p></div>
+        <div class="panel"><svg viewBox="0 0 300 120" width="260"><g stroke="#1e3219" stroke-width="22"><line x1="30" y1="30" x2="270" y2="30" stroke-linecap="round"/><line x1="30" y1="90" x2="270" y2="90" stroke-linecap="square"/></g></svg></div>
+      </div>
+      <div class="feature">
+        <div><h3>Slanter</h3><p>Let Vespera 32 slant your font for you. No need to draw a second font.</p></div>
+        <div class="panel"><span class="glyph" style="font-style:italic">Rg</span></div>
+      </div>
+      <div class="feature">
+        <div><h3>Head components</h3><p>Create a head component and use it in all your Vespera 32. Change the head once, and all Vespera 32 will follow.</p></div>
+        <div class="panel"><span class="glyph">ö ä ü</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="price">
+        <p>Vespera 32 4 is available for a one-time payment of $99 for a single license.</p>
+        <p>Upgrade from Vespera 32 3 for $49, or from Vespera 32 2 for $99.</p>
+        <button class="get" data-dead>Get Vespera 32</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="names">
+        <span>Anselm Varnholt</span><span>Hedda</span><span>Amelia Gorst</span><span>Dalia</span><span>Irida</span><span>Noelle</span><span>Selma</span><span>Gisela</span><span>Maren</span><span>Jorun</span><span>Rhea</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Pricing</h2>
+      <p>A free trial that includes all features of the full version for 30 days is available.</p>
+      <p class="small">All prices are exclusive of VAT.</p>
+      <div class="tiers">
+        <div class="tier"><h4>Upgrade</h4><p class="small">from Vespera 32 2 or 3 to Vespera 32 4 for</p><p class="amt">$49</p><p class="amt">$99</p><p class="small">per seat, excludes VAT</p></div>
+        <div class="tier"><h4>Single license</h4><p class="amt">$249</p><p class="small">per seat, excludes VAT</p><button class="get" data-dead>Buy now</button></div>
+        <div class="tier"><h4>Schools &amp; universities</h4><p>Students</p><p class="small">Vespera 32 4 for Students</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="view" id="learn">
+  <div class="learn">
+    <ul>
+      <li><b>Learn</b></li><li>Tutorials</li><li>Handbook</li><li>Forum</li><li>Blog</li><li>Vespera 32 App</li><li>Vespera 32 Mini</li>
+      <li>Vespera 32 4.5</li><li>Vespera 32 4.4</li><li>Vespera 32 4.3</li><li>Vespera 32 4.2</li><li>Vespera 32 4.1</li><li>Vespera 32 4</li><li>Vespera 32 3</li><li>Vespera 32 2</li><li>Other</li>
+    </ul>
+    <div>
+      <h1>Learn</h1>
+      <p class="eyebrow">All tutorials</p>
+      <div class="cards">
+        <div>Vespera 32 4 features</div><div>What's new in Vespera 32 4.5?</div><div>What's new in Vespera 32 4.4?</div>
+        <div>What's new in Vespera 32 4.3?</div><div>What's new in Vespera 32 4.2?</div><div>What's new in Vespera 32 4.1?</div>
+        <div>What's new in Vespera 32 4.0?</div><div>Drawing</div><div>Multiple Masters</div>
+        <div>Interpolations</div><div>Drawing Good Paths</div><div>Drawing Paths</div>
+        <div>Drawing Curves</div><div>Filters</div><div>Components</div>
+        <div>Drawing good outlines</div><div>Mastering drawing</div><div>Vespera 32 4 features</div>
+        <div>The best font editor</div><div>Vespera 32 4.5</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <ul><li><a href="#/learn">Learn</a></li><li><a data-dead>Tutorials</a></li><li><a data-dead>Handbook</a></li></ul>
+  <ul><li><a data-dead>Forum</a></li><li><a data-dead>Blog</a></li><li><a href="#/learn">Learn Vespera 32</a></li></ul>
+  <ul><li><a data-dead>Pricing</a></li><li><a data-dead>Get Vespera 32</a></li></ul>
+  <ul><li><a data-dead>Download the app</a></li><li><a data-dead>Vespera 32 App</a></li></ul>
+  <p class="copy">© 2025 Vespera 32</p>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  function route() {
+    var learn = location.hash === '#/learn';
+    document.getElementById('home').classList.toggle('on', !learn);
+    document.getElementById('learn').classList.toggle('on', learn);
+    document.title = learn ? 'Learn — Vespera 32' : 'Vespera 32 4 — Create pictos. Love the process.';
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // Hero cycle: measured 0.4 s ease fade; the 6 s interval is a stand-in.
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var variants = document.querySelectorAll('#draw .variant');
+  var i = 0;
+  if (!reduce) {
+    setInterval(function () {
+      variants[i].removeAttribute('data-active');
+      i = (i + 1) % variants.length;
+      variants[i].setAttribute('data-active', '');
+    }, 6000);
+  }
+</script>
+</body>
+</html>

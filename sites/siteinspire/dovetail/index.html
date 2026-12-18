@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftless Lab | Customer Context Layer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a { color: inherit; text-decoration: none; }
+  a[data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .banner { display: flex; justify-content: space-between; align-items: center; padding: 10px 30px; font-size: 12px; letter-spacing: 2px; border-bottom: 1px solid dimgrey; }
+  .banner button { background: none; border: 1px solid dimgrey; color: white; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 30px; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; background: black; z-index: 30; border-bottom: 1px solid dimgrey; }
+  header nav a { margin-right: 20px; font-size: 14px; }
+  header .right a { margin-left: 20px; font-size: 14px; }
+  .btn { display: inline-block; padding: 12px 22px; font-size: 14px; cursor: pointer; border-radius: 6px; }
+  .btn-blue { background: dodgerblue; color: white; }
+  .btn-outline { background: black; color: white; border: 1px solid white; }
+  .hero { max-width: 1100px; margin: 0 auto; padding: 70px 30px; text-align: center; }
+  .hero h1 { font-size: 52px; line-height: 1.15; font-weight: bold; margin-bottom: 24px; }
+  .hero h1 .pix { font-family: monospace; letter-spacing: 2px; }
+  .hero .badges { font-size: 13px; letter-spacing: 2px; color: lightgrey; margin: 22px 0; }
+  .hero .panel { max-width: 620px; margin: 30px auto 0; background: dimgrey; border-radius: 12px; padding: 22px; text-align: left; }
+  .hero .panel h3 { font-size: 16px; margin-bottom: 10px; }
+  .hero .panel p { font-size: 14px; line-height: 1.7; color: lightgrey; }
+  .hero .panel .chat { margin-top: 14px; background: black; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+  section { max-width: 1100px; margin: 0 auto; padding: 50px 30px; border-top: 1px solid dimgrey; }
+  section h2 { font-size: 34px; line-height: 1.25; font-weight: bold; margin-bottom: 16px; }
+  section h2 .eyebrow { display: block; font-size: 12px; letter-spacing: 2px; color: lightgrey; margin-bottom: 10px; }
+  section p { font-size: 16px; line-height: 1.7; color: lightgrey; margin-bottom: 14px; }
+  section ul { list-style: none; }
+  section li { font-size: 15px; line-height: 1.7; color: lightgrey; margin-bottom: 12px; }
+  section li strong { color: white; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+  .card { border: 1px solid dimgrey; border-radius: 12px; padding: 22px; background: dimgrey; }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p { font-size: 14px; line-height: 1.7; color: lightgrey; }
+  .stat { font-size: 40px; font-weight: bold; }
+  .stat-label { font-size: 13px; color: lightgrey; }
+  blockquote { font-size: 19px; line-height: 1.6; margin: 14px 0; }
+  .who { font-size: 14px; color: lightgrey; }
+  .steps { counter-reset: step; }
+  .steps li { counter-increment: step; padding-left: 8px; }
+  .steps li::before { content: "0" counter(step) "  "; color: white; font-weight: bold; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+  .plan { border: 1px solid dimgrey; border-radius: 12px; padding: 26px; background: dimgrey; }
+  .plan h3 { font-size: 22px; margin-bottom: 6px; }
+  .plan .for { font-size: 14px; color: lightgrey; margin-bottom: 14px; }
+  .plan .price { font-size: 26px; font-weight: bold; margin-bottom: 6px; }
+  .plan ul li { font-size: 14px; line-height: 1.8; color: lightgrey; }
+  .plan .btn { width: 100%; text-align: center; margin-top: 16px; }
+  .plan button:disabled { opacity: 0.6; cursor: default; }
+  .faq h3 { font-size: 16px; margin: 16px 0 4px 0; }
+  .note { font-size: 13px; line-height: 1.7; color: darkgrey; background: whitesmoke; border: 1px solid dimgrey; border-radius: 8px; padding: 14px 16px; margin-top: 18px; color: dimgrey; }
+  footer { border-top: 1px solid dimgrey; padding: 44px 30px 30px 30px; }
+  footer .foot-cols { display: flex; gap: 50px; flex-wrap: wrap; margin: 20px 0; }
+  footer .foot-cols h3 { font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; color: lightgrey; }
+  footer .foot-cols a, footer .foot-cols p { display: block; font-size: 14px; color: lightgrey; line-height: 2.1; }
+  footer .bottom { font-size: 13px; color: lightgrey; line-height: 1.8; }
+  .modal { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: black; display: flex; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
+  .modal.hidden { display: none; }
+  .modal .mbox { max-width: 560px; background: dimgrey; border-radius: 16px; padding: 34px; text-align: center; }
+  .modal .mbox h2 { font-size: 28px; margin-bottom: 12px; }
+  .modal .mbox p { font-size: 15px; line-height: 1.7; color: lightgrey; margin-bottom: 16px; }
+  .modal .mbox .tag { font-size: 12px; letter-spacing: 2px; color: lightgrey; }
+  .closing { text-align: center; }
+  .closing h2 { font-size: 44px; }
+  .logo-strip { text-align: center; font-size: 15px; letter-spacing: 2px; color: lightgrey; padding: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="modal" id="twins-modal">
+  <div class="mbox">
+    <p class="tag">NEW</p>
+    <h2>Introducing Digital Twins</h2>
+    <p>Talk to your customers, without talking to your customers.</p>
+    <p>Build a portfolio of Digital Twins to pressure-test ideas, run sales role plays, and run ultra fast interviews on real evidence, not vibes.</p>
+    <p><a href="#" data-dead class="btn btn-blue">Build a Digital Twin</a></p>
+    <p><a href="#" data-dead>Explore Digital Twins</a> &nbsp;·&nbsp; <a href="#" data-dead>See what's new</a></p>
+    <p class="tag">Driftless Lab &nbsp;·&nbsp; ASK. NEVER GUESS.</p>
+    <p style="margin-top:14px;"><button class="btn btn-outline" id="modal-close">Close</button></p>
+  </div>
+</div>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<main id="view-home" class="view active">
+  <div class="banner">
+    <span><a href="#" data-dead>ASK. NEVER GUESS. INTRODUCING DIGITAL TWINS →</a></span>
+    <button id="dismiss-banner">Dismiss banner</button>
+  </div>
+  <header>
+    <nav>
+      <a href="#" data-dead>Product ▾</a><a href="#" data-dead>Solutions ▾</a><a href="#" data-dead>Resources ▾</a><a href="#" data-dead>Enterprise</a><a href="#" data-dead>Customers</a><a href="#" data-view="pricing">Pricing</a>
+    </nav>
+    <div class="right">
+      <a href="#" data-dead>Log in</a><a href="#" data-dead class="btn btn-blue" style="padding:8px 16px;">Book a demo</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>The Customer Context Layer that turns every sales call, support ticket, and user interview into <span class="pix">context for agents, each linked to underlying evidence and revenue impact.</span></h1>
+    <p style="margin-top:20px;"><a href="#" data-dead class="btn btn-blue">Book a demo</a> &nbsp; <a href="#" data-dead class="btn btn-outline">Start free trial</a></p>
+    <p class="badges">G2 / CAPTERRA / TRUSTRADIUS</p>
+    <div class="panel">
+      <h3>Feed the facts machine</h3>
+      <p>Customer Success Twin</p>
+      <div class="chat">
+        <p>Which accounts are at risk this quarter?</p>
+        <p>Corvel Health. Their champion left in August, and the new stakeholder has asked about cost per seat on every call since. Get their VP Product in the room before renewal.</p>
+        <p>5 sources from Sales calls and Customer success</p>
+      </div>
+      <p style="margin-top:12px;"><a href="#" data-dead class="btn btn-outline">Chat with Customer Success Twin</a> &nbsp; <a href="#" data-dead>Stop</a></p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Build your customer context layer</h2>
+    <p>From support tickets to call center conversations, Driftless Lab runs pre-inference on every customer interaction and pulls it into a live, context-rich system of record.</p>
+  </section>
+
+  <section>
+    <h2>Turn every customer interaction into context</h2>
+    <p>Stop paying to process the same data twice</p>
+    <p>Bring customer context into your AI tools</p>
+    <p>Integrate Driftless Lab into your existing stack</p>
+    <p>Connect 30+ sources, including Gong, Salesforce Service Cloud, Qualtrics, Google Play Store, and G2 reviews, so your teams and agents work from every customer conversation, not just the ones in their own tools.</p>
+    <p><a href="#" data-dead class="btn btn-outline">Explore integrations</a></p>
+  </section>
+
+  <section>
+    <p class="eyebrow" style="font-size:12px; letter-spacing:2px; color:lightgrey;">READ CUSTOMER STORY</p>
+    <blockquote>"For us, the value of Driftless Lab is efficiency. And with the AI features, it means we can extract more value from the existing customer data that we already have. It's very powerful and has changed the way we work."</blockquote>
+    <p class="who">Renato Leite — Head of Research Ops, Itaú Unibanco</p>
+    <p style="margin-top:18px;"><span class="stat">30hrs</span><br><span class="stat-label">Weekly time saved per user</span><br>A full workweek back, every week. Powered by AI analysis.</p>
+    <p style="margin-top:14px;"><a href="#" data-dead>Download the Forrester Total Economic Impact™ Study</a></p>
+  </section>
+
+  <section>
+    <h2>Turn raw data into rich context</h2>
+    <p>Driftless Lab's multimodal engine automatically turns millions of pieces of raw feedback, from text and documents to audio and video, into structured customer context ready for your next prompt.</p>
+    <h3 style="font-size:13px; letter-spacing:2px; margin:18px 0 12px 0;">MULTIMODAL DATA PROCESSING</h3>
+    <ul>
+      <li><strong>Indexation</strong> — Every piece of feedback is indexed the moment it lands, ready for keyword and semantic search across your workspace.</li>
+      <li><strong>Classification</strong> — Feedback is sorted into themes, topics, and sentiment automatically, using the structure your team defines.</li>
+      <li><strong>Synthesis</strong> — Patterns across thousands of conversations come together into clear themes and summaries you can act on.</li>
+      <li><strong>Embedding</strong> — Content is turned into vector embeddings, so AI can find related feedback by meaning, not just keywords.</li>
+      <li><strong>Enrichment</strong> — Feedback is enriched with customer and account data, so every insight carries the context of who said it.</li>
+      <li><strong>Redaction</strong> — Driftless Lab automatically finds personal and confidential information based on your own instructions, then blurs or deletes it.</li>
+      <li><strong>Transcription</strong> — Every call, interview, and video is transcribed automatically, with each line linked back to the moment it was said.</li>
+      <li><strong>Translation</strong> — Driftless Lab automatically translates transcripts into another language using the latest LLM translation models.</li>
+      <li><strong>Diarization</strong> — Speakers are detected and separated in every recording, so you always know who said what.</li>
+      <li><strong>Optical Character Recognition</strong> — Text in images, screenshots, and scanned documents is extracted and made searchable with the rest of your feedback.</li>
+    </ul>
+    <p style="margin-top:16px; font-size:13px; letter-spacing:1px;">INDEXATION / CLASSIFICATION / SYNTHESIS / EMBEDDING / ENRICHMENT / REDACTION / TRANSCRIPTION / TRANSLATION / DIARIZATION / OCR</p>
+  </section>
+
+  <section>
+    <h2>Put the customer in every prompt</h2>
+    <p>Keep customer insights at the center of decisions and coding prompts. Test ideas against a Digital Twin, get cited answers with Agents, and bring context into coding tools.</p>
+    <ul>
+      <li>Simulate customers and market segments</li>
+      <li>Bring customer evidence into every build</li>
+      <li>Align your whole team with your customers</li>
+      <li>Automate entire workflows</li>
+    </ul>
+    <p>Build a portfolio of evergreen Digital Twins to bring your customers, personas, archetypes, or market segments to life based on real underlying data and enable your team to run ultra fast interviews and usability tests.</p>
+    <p><a href="#" data-dead class="btn btn-outline">Explore Digital Twins</a></p>
+  </section>
+
+  <section>
+    <blockquote>"Every time a stakeholder does a search and finds something interesting from our repository—that kind of smile or that look of surprise or that wow moment, that realization that customer insights are actually important. That's how I measure the ROI of Driftless Lab."</blockquote>
+    <p class="who">Kevonte Mitchell — Staff UX Researcher, Okta</p>
+    <p style="margin-top:18px;"><span class="stat">66%</span><br><span class="stat-label">Faster shipping</span><br>Faster from discovery to delivery—without sacrificing quality.</p>
+  </section>
+
+  <section>
+    <h2>Make your software self improving</h2>
+    <p>Compress the time between customer feedback and shipped code. Driftless Lab Agents monitor feedback, draft requirements docs, and send work to Jira, Linear, Claude, or Cursor via MCP.</p>
+    <ul class="steps">
+      <li><strong>Stack ranked ideas</strong> — Automate customer feedback synthesis with Channels. Turn related feedback into evidence-backed ideas, see the accounts behind each one, and rank them by customer and business impact.</li>
+      <li><strong>Faster customer discovery</strong> — Speed up customer discovery and user research. Equip your teams with end-to-end AI automation and guardrails across transcription, summarization, classification, synthesis, and reporting.</li>
+      <li><strong>Synthesized into context</strong> — Turn voice of customer trends and user research projects into product requirements, executive summaries, strategy docs, and enablement content, with the evidence always attached.</li>
+      <li><strong>Hand off to coding agents</strong> — Send feature requests, bug reports, and usability issues directly to Claude Code or Cursor. Once the fix ships, new feedback flows back into Driftless Lab and the loop starts again.</li>
+      <li><strong>Close the loop with customers</strong> — Use Agents to automate follow-ups with everyone who shared feedback. Your team closes the loop without writing replies by hand, so customers know their input counts and stay engaged.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Govern customer context at scale</h2>
+    <p>Scale agent adoption without compromising on security and compliance. Set up reusable skills, and control access down to individual users. Automate redaction to protect PII, and give admins a full audit log, token spend tracking, and a kill switch.</p>
+    <ul>
+      <li><strong>Multiplayer AI</strong> — Bring every team into the same workspace. Share Driftless Lab Agents, skills, and outputs so AI work compounds instead of disappearing into silos.</li>
+      <li><strong>Built-in privacy</strong> — Redact names, faces, and voices automatically. Set custom retention periods, and choose the US, Europe, or Australia for hosting and inference.</li>
+      <li><strong>Shared standards</strong> — Set AI guardrails once with workspace context docs. Reuse global skills, templates, fields, and tags across every team.</li>
+      <li><strong>Predictable token usage</strong> — Roll out Driftless Lab Agents and Digital Twins to every team. Track token usage and decide whether to allow monthly overages.</li>
+      <li><strong>Granular permissions</strong> — Control who sees what, down to the individual. Sign in with enterprise SSO and automate provisioning with SCIM.</li>
+      <li><strong>Enterprise-grade security</strong> — Certified for SOC 2 Type II, ISO 27001, and ISO 42001. GDPR compliant, with HIPAA add-on for enterprise customers.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>In their words, not ours</h2>
+    <p><a href="#" data-dead>See all stories</a></p>
+    <div class="grid">
+      <div class="card"><h3>How Itaú Unibanco delivers better banking experiences with Driftless Lab</h3><p class="who">Renato Cerqueira Leite — Head of research Operations, Itaú Unibanco</p></div>
+      <div class="card"><h3>How Atlassian turns customer signals into confident product decisions</h3><p class="who">Martin Jerkovic — Lead Product Designer, Atlassian</p><blockquote>"I want to literally chat with nine hours of the footage that we have: 'What do they think about this? What do they think about that?' I want to really test my own assumptions very quickly."</blockquote></div>
+      <div class="card"><h3>Driftless Lab helps Canva turn millions of design moments into product decisions</h3><p class="who">Craig Boustred — Design Researcher, Canva</p><blockquote>"Just being able to upload a video into Driftless Lab, have it transcribed, then start working your way through the data—that's really made the process a lot more efficient."</blockquote></div>
+      <div class="card"><h3>How customer insights drive and inspire Breville's product innovation</h3><p class="who">Constance Docos — Senior UX Designer, Breville</p><blockquote>"Driftless Lab enables us to access all of Breville's insights gathered from around the globe—all in one place. This is incredibly valuable and saves us from losing or repeating invaluable information about our customers."</blockquote></div>
+      <div class="card"><h3>How CNH builds better agricultural machinery, 50% faster with Driftless Lab</h3><p class="who">Matthew Klopfenstein — Portfolio Management–Cash Crop Segment Specialist, CNH</p><blockquote>"Driftless Lab has been invaluable. I've been able to synthesize hours of customer feedback collected over the years; it would have taken months and multiple rounds of new research to identify the same insights."</blockquote></div>
+      <div class="card"><h3>Unlocking the AI edge for hiring the best talent with SmartRecruiters and Driftless Lab</h3><p class="who">Danielle Reid — Director of Product Design, SmartRecruiters</p><blockquote>"Thanks to Driftless Lab, customer knowledge is available to everyone at SmartRecruiters, so anyone can quickly explore insights almost instantly with Driftless Lab's AI to make decisions faster. It's incredibly powerful."</blockquote></div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <h2>The best never guess</h2>
+    <p style="margin-top:16px;"><a href="#" data-dead class="btn btn-blue">Book a demo</a> &nbsp; <a href="#" data-dead class="btn btn-outline">Start free trial</a></p>
+  </section>
+
+  <footer>
+    <div class="foot-cols">
+      <div><h3>PLATFORM</h3><a href="#" data-dead>Digital Twins NEW</a><a href="#" data-dead>Channels 2.0</a><a href="#" data-dead>Agents</a><a href="#" data-dead>Dashboards BETA</a><a href="#" data-dead>Projects</a><a href="#" data-dead>Chat</a><a href="#" data-dead>Docs</a><a href="#" data-dead>Deploy</a><a href="#" data-dead>Enterprise</a><a href="#" data-dead>Customers</a><a href="#" data-view="pricing">Pricing</a></div>
+      <div><h3>ROLES</h3><a href="#" data-dead>Designer</a><a href="#" data-dead>Researcher</a><a href="#" data-dead>Product Manager</a><a href="#" data-dead>Customer Experience</a><a href="#" data-dead>Sales &amp; CS</a><a href="#" data-dead>Marketing</a></div>
+      <div><h3>USE CASES</h3><a href="#" data-dead>Voice of Customer</a><a href="#" data-dead>Product Research</a><a href="#" data-dead>Research Repository</a></div>
+      <div><h3>RESOURCES</h3><a href="#" data-dead>Blog</a><a href="#" data-dead>Changelog</a><a href="#" data-dead>Community</a><a href="#" data-dead>Events</a><a href="#" data-dead>Help centre</a><a href="#" data-dead>Academy</a><a href="#" data-dead>Live Demos</a></div>
+      <div><h3>COMPARISONS</h3><a href="#" data-dead>Marvin</a><a href="#" data-dead>Condens</a><a href="#" data-dead>Maze</a><a href="#" data-dead>UserTesting</a><a href="#" data-dead>Lookback</a><a href="#" data-dead>Great Question</a><a href="#" data-dead>Enterpret</a><a href="#" data-dead>Qualtrics</a><a href="#" data-dead>Medallia</a><a href="#" data-dead>Pendo</a><a href="#" data-dead>Chattermill</a><a href="#" data-dead>Thematic</a><a href="#" data-dead>Aurelius</a></div>
+      <div><h3>CUSTOMERS</h3><a href="#" data-dead>Breville</a><a href="#" data-dead>Okta</a><a href="#" data-dead>Atlassian</a><a href="#" data-dead>Canva</a><a href="#" data-dead>Itaú Unibanco</a><a href="#" data-dead>Zapier</a><a href="#" data-dead>AWS</a><a href="#" data-dead>CNH</a></div>
+      <div><h3>CONTACT</h3><a href="#" data-dead>Request a demo</a><a href="#" data-dead>Contact sales</a></div>
+      <div><h3>COMPANY</h3><a href="#" data-dead>Careers</a><a href="#" data-dead>Trust center</a></div>
+    </div>
+    <p class="bottom">© 2026 Driftless Lab RESEARCH PTY. LTD. &nbsp;·&nbsp; <a href="#" data-dead>COOKIE PREFERENCES</a> &nbsp;·&nbsp; <a href="#" data-dead>LEGAL &amp; PRIVACY</a> &nbsp;·&nbsp; FOLLOW US: <a href="#" data-dead>LinkedIn</a> <a href="#" data-dead>X</a> <a href="#" data-dead>Instagram</a> <a href="#" data-dead>YouTube</a></p>
+  </footer>
+</main>
+
+<!-- ============ PRICING VIEW ============ -->
+<main id="view-pricing" class="view">
+  <div class="banner">
+    <span><a href="#" data-dead>ASK. NEVER GUESS. INTRODUCING DIGITAL TWINS →</a></span>
+    <button class="dismiss-banner">Dismiss banner</button>
+  </div>
+  <header>
+    <nav>
+      <a href="#" data-dead>Product ▾</a><a href="#" data-dead>Solutions ▾</a><a href="#" data-dead>Resources ▾</a><a href="#" data-dead>Enterprise</a><a href="#" data-dead>Customers</a><a href="#" data-view="home" class="active">Pricing</a>
+    </nav>
+    <div class="right">
+      <a href="#" data-dead>Log in</a><a href="#" data-dead class="btn btn-blue" style="padding:8px 16px;">Book a demo</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Turn customer context into your competitive edge</h1>
+    <p>Every customer conversation holds a signal. Driftless Lab One brings them together as the shared customer context layer your teams and agents can act on.</p>
+    <p class="badges">THE BEST NEVER GUESS</p>
+    <p class="logo-strip">Amazon &nbsp;·&nbsp; Toyota &nbsp;·&nbsp; Canva &nbsp;·&nbsp; Ford &nbsp;·&nbsp; Notion</p>
+    <h2 style="font-size:28px; margin-top:20px;">Choose your Driftless Lab One plan</h2>
+  </div>
+
+  <section>
+    <div class="plans">
+      <div class="plan">
+        <h3>Bronze</h3>
+        <p class="for">For startups and small teams to turn customer feedback into business outcomes.</p>
+        <p>5 users</p>
+        <p class="for">WHAT'S INCLUDED</p>
+        <p class="price">$4,800 a year</p>
+        <p>for the platform, plus credits at 15c each</p>
+        <ul>
+          <li>More than 40 integrations</li>
+          <li>MCP</li>
+          <li>Channels</li>
+          <li>Agents</li>
+          <li>Digital Twins</li>
+          <li>Chat</li>
+          <li>Projects</li>
+          <li>Pay by card, billed annually</li>
+        </ul>
+        <p><button class="btn btn-blue" disabled>Coming soon</button></p>
+      </div>
+      <div class="plan">
+        <h3>Silver</h3>
+        <p class="for">For businesses putting customer context to work across multiple teams.</p>
+        <p>25+ users</p>
+        <p class="for">EVERYTHING IN BRONZE, PLUS</p>
+        <ul>
+          <li>Workspace context</li>
+          <li>Folders, workspace tags, fields, and templates</li>
+          <li>Contacts enrichment and segments</li>
+          <li>User and security controls</li>
+          <li>Access control and user groups</li>
+          <li>Single sign-on (SSO)</li>
+          <li>Custom subdomain</li>
+          <li>Pay by invoice</li>
+          <li>Priority support</li>
+        </ul>
+        <p><a href="#" data-dead class="btn btn-outline">Talk to sales</a></p>
+      </div>
+      <div class="plan">
+        <h3>Gold</h3>
+        <p class="for">For enterprises equipping every team and agent with customer context.</p>
+        <p>100+ users</p>
+        <p class="for">EVERYTHING IN SILVER, PLUS</p>
+        <ul>
+          <li>AI-redaction</li>
+          <li>Your choice of LLM provider and custom data retention</li>
+          <li>SCIM provisioning</li>
+          <li>Custom reporting</li>
+          <li>Custom contracts and security reviews, and a dedicated customer success manager</li>
+          <li>30-day free trial</li>
+        </ul>
+        <p><a href="#" data-dead class="btn btn-outline">Talk to sales</a></p>
+      </div>
+    </div>
+    <p style="margin-top:16px;">Additional users available on Silver and Gold plans. Gold includes a 30-day free trial.</p>
+  </section>
+
+  <section>
+    <h2>One platform for every team</h2>
+    <p>Voice of Customer / Product and Design / User Research / Revenue Intelligence</p>
+  </section>
+  <section>
+    <h2>Turn every customer interaction into context</h2>
+  </section>
+  <section>
+    <h2>Find feedback patterns, ranked by impact</h2>
+  </section>
+  <section>
+    <h2>Put customer context in every prompt</h2>
+  </section>
+  <section>
+    <h2>Go from feedback to shipped code faster</h2>
+  </section>
+  <section>
+    <h2>Control who sees what, at enterprise scale</h2>
+    <p>Certifications: SOC 2 Type II, ISO 27001, ISO 42001, and GDPR.</p>
+  </section>
+  <section>
+    <h2>Build customer context with expert support</h2>
+  </section>
+  <section>
+    <h2>Pay only for the work that gets done</h2>
+    <ul>
+      <li><strong>Turning raw feedback into customer context</strong> — 1 credit PER DATA POINT</li>
+      <li><strong>Redacting sensitive data</strong> — 1 credit PER REDACTED DATA POINT</li>
+      <li><strong>Getting answers and automating work</strong> — Variable PER TASK, BASED ON COMPLEXITY</li>
+    </ul>
+    <p style="margin-top:14px;">You stay in control</p>
+    <p><a href="#" data-dead>Get an estimate</a> &nbsp;·&nbsp; <a href="#" data-dead>Learn how credits work</a></p>
+  </section>
+  <section class="closing">
+    <h2>The best never guess</h2>
+    <p>Give every team and AI agent the customer context they need to do their best work. Start a free 30-d[ay trial]</p>
+  </section>
+  <section class="faq">
+    <h2>FAQs</h2>
+    <h3>How does Driftless Lab One pricing work?</h3>
+    <h3>What uses credits?</h3>
+    <h3>How are redaction credits counted?</h3>
+    <h3>Do actions that fail or are canceled use credits?</h3>
+    <h3>Does Driftless Lab in Slack and Teams use credits?</h3>
+    <h3>What happens when we use all our contracted credits?</h3>
+    <h3>Do unused credits roll over?</h3>
+    <h3>Can we set credit budgets per user or feature?</h3>
+    <h3>Can we change our users or credits during the contract?</h3>
+    <p style="margin-top:24px;"><a href="#" data-view="home">← Back to homepage</a></p>
+  </section>
+
+  <footer>
+    <div class="foot-cols">
+      <div><h3>PLATFORM</h3><a href="#" data-dead>Digital Twins NEW</a><a href="#" data-dead>Channels 2.0</a><a href="#" data-dead>Agents</a><a href="#" data-dead>Dashboards BETA</a><a href="#" data-dead>Projects</a><a href="#" data-dead>Chat</a><a href="#" data-dead>Docs</a><a href="#" data-dead>Deploy</a><a href="#" data-dead>Enterprise</a><a href="#" data-dead>Customers</a><a href="#" data-dead>Pricing</a></div>
+      <div><h3>ROLES</h3><a href="#" data-dead>Designer</a><a href="#" data-dead>Researcher</a><a href="#" data-dead>Product Manager</a><a href="#" data-dead>Customer Experience</a><a href="#" data-dead>Sales &amp; CS</a><a href="#" data-dead>Marketing</a></div>
+      <div><h3>USE CASES</h3><a href="#" data-dead>Voice of Customer</a><a href="#" data-dead>Product Research</a><a href="#" data-dead>Research Repository</a></div>
+      <div><h3>RESOURCES</h3><a href="#" data-dead>Blog</a><a href="#" data-dead>Changelog</a><a href="#" data-dead>Community</a><a href="#" data-dead>Events</a><a href="#" data-dead>Help centre</a><a href="#" data-dead>Academy</a><a href="#" data-dead>Live Demos</a></div>
+      <div><h3>COMPARISONS</h3><a href="#" data-dead>Marvin</a><a href="#" data-dead>Condens</a><a href="#" data-dead>Maze</a><a href="#" data-dead>UserTesting</a><a href="#" data-dead>Lookback</a><a href="#" data-dead>Great Question</a><a href="#" data-dead>Enterpret</a><a href="#" data-dead>Qualtrics</a><a href="#" data-dead>Medallia</a><a href="#" data-dead>Pendo</a><a href="#" data-dead>Chattermill</a><a href="#" data-dead>Thematic</a><a href="#" data-dead>Aurelius</a></div>
+      <div><h3>CUSTOMERS</h3><a href="#" data-dead>Breville</a><a href="#" data-dead>Okta</a><a href="#" data-dead>Atlassian</a><a href="#" data-dead>Canva</a><a href="#" data-dead>Itaú Unibanco</a><a href="#" data-dead>Zapier</a><a href="#" data-dead>AWS</a><a href="#" data-dead>CNH</a></div>
+      <div><h3>CONTACT</h3><a href="#" data-dead>Request a demo</a><a href="#" data-dead>Contact sales</a></div>
+      <div><h3>COMPANY</h3><a href="#" data-dead>Careers</a><a href="#" data-dead>Trust center</a></div>
+    </div>
+    <p class="bottom">© 2026 Driftless Lab RESEARCH PTY. LTD. &nbsp;·&nbsp; <a href="#" data-dead>COOKIE PREFERENCES</a> &nbsp;·&nbsp; <a href="#" data-dead>LEGAL &amp; PRIVACY</a> &nbsp;·&nbsp; FOLLOW US: <a href="#" data-dead>LinkedIn</a> <a href="#" data-dead>X</a> <a href="#" data-dead>Instagram</a> <a href="#" data-dead>YouTube</a></p>
+  </footer>
+</main>
+
+<script>
+  // View switching (homepage <-> pricing page). The pricing view carries
+  // the tab title "Pricing | Driftless Lab One", as observed on the live site.
+  document.querySelectorAll('[data-view]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + a.getAttribute('data-view')).classList.add('active');
+      document.title = (a.getAttribute('data-view') === 'pricing') ? 'Pricing | Driftless Lab One' : 'Driftless Lab | Customer Context Layer';
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+  // Modal "Introducing Digital Twins" appears on first load; Close hides it.
+  document.getElementById('modal-close').addEventListener('click', function () {
+    document.getElementById('twins-modal').classList.add('hidden');
+  });
+  // Dismiss banner hides the top banner (both views).
+  document.querySelectorAll('.banner button, .dismiss-banner').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.closest('.banner').style.display = 'none';
+    });
+  });
+</script>
+</body>
+</html>

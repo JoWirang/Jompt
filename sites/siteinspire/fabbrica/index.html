@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote Guild Systems</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#111;--cream:#f4ecd9;--red:#e11010;--ease:cubic-bezier(0.215,0.61,0.355,1)}
+body{background:var(--black);color:#fff;font-family:Georgia,"Times New Roman",serif}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"Courier New",Courier,monospace;font-size:12px;letter-spacing:.04em}
+.view{display:none}.view.on{display:block}
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:28px 40px;z-index:5}
+.burger{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.burger span{display:block;width:28px;height:2px;background:#fff}
+.social{width:22px;height:22px;border:2px solid #fff;border-radius:6px;position:relative}
+.social:after{content:"";position:absolute;inset:4px;border:2px solid #fff;border-radius:50%}
+.hero{position:relative;height:100vh;min-height:700px;display:grid;grid-template-columns:1fr 1fr;background:var(--black)}
+.ph{position:relative;overflow:hidden}
+.brick{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 22px),repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 48px),linear-gradient(160deg,#7a3a26,#4b2116 60%,#2a120c)}
+.brick:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#8d1414,#5a0b0b)}
+.table{background:radial-gradient(circle at 50% 52%,#f3f1ea 0 9%,#c9d8a6 9.5% 11%,#e9e6dc 11% 20%,transparent 20.5%),radial-gradient(circle at 44% 48%,#d0332a 0 3%,transparent 3.5%),radial-gradient(circle at 56% 56%,#3c7d2b 0 3%,transparent 3.5%),linear-gradient(135deg,#9b9a95,#6f6e6a)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.on-reveal .reveal{opacity:1;transform:none}
+.htitle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;pointer-events:none}
+.htitle h1{font-weight:400;font-size:42px;line-height:1;opacity:0;transition:opacity 0s linear 1s}
+.on-reveal .htitle h1{opacity:1}
+.rest{padding:140px 40px;text-align:center}
+.rest .mono{color:var(--red)}
+.big{font-size:clamp(64px,11vw,170px);font-weight:400;margin:30px 0 70px}
+.entries{display:grid;grid-template-columns:repeat(2,1fr);gap:40px;max-width:1000px;margin:0 auto 80px}
+.entry .img{aspect-ratio:4/3;margin-bottom:16px}
+.e1{background:linear-gradient(150deg,#3b2a20,#8a5a3a 55%,#2b1d15)}
+.e2{background:radial-gradient(circle at 30% 40%,#c99a55,transparent 40%),linear-gradient(200deg,#1e2a24,#4a3b2a)}
+.entry h3{font-weight:400;font-size:34px}
+.group{margin:40px 0}.group h3{font-weight:400;font-size:30px;margin-top:10px}
+footer{border-top:1px solid #222;padding:70px 40px 30px;display:grid;grid-template-columns:120px repeat(3,1fr);gap:40px}
+.mono-f{font-size:64px;color:var(--cream)}
+footer h4{font-weight:400;margin-bottom:14px;color:var(--red)}
+footer li{list-style:none;font-size:20px;margin-bottom:6px}
+.bottom{grid-column:1/-1;display:flex;justify-content:space-between;color:#717171;margin-top:40px}
+.curtain{position:fixed;inset:0;background:var(--black);z-index:20;display:flex;align-items:center;justify-content:center;transition:opacity .6s var(--ease)}
+.curtain.white{background:#fff}
+.curtain.gone{opacity:0;pointer-events:none}
+.curtain svg{width:60px;height:60px;display:none}.curtain.hand svg{display:block}
+.mpage{display:grid;grid-template-columns:1fr 1fr;height:100vh;min-height:700px}
+.mleft{background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.mleft svg{width:240px}
+.mleft em{font-size:64px}
+.waiter{background:radial-gradient(circle at 35% 45%,#d54a2c 0 9%,#f4e2b8 9% 14%,transparent 14.5%),radial-gradient(circle at 65% 55%,#e1572f 0 9%,#f4e2b8 9% 14%,transparent 14.5%),linear-gradient(180deg,#2e2c2a,#f2f0ea 30%,#1a1a1a)}
+@media(max-width:699px){.hero,.mpage{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.entries{grid-template-columns:1fr}footer{grid-template-columns:1fr 1fr}header{padding:20px}}
+@media(prefers-reduced-motion:reduce){.reveal,.htitle h1,.curtain{transition:none}}
+</style>
+</head>
+<body>
+<div class="curtain" id="curtain"><svg viewBox="0 0 60 60" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true"><path d="M22 50V24c0-3 4-3 4 0v12M26 34V14c0-3 4-3 4 0v20M30 32V12c0-3 4-3 4 0v20M34 33V17c0-3 4-3 4 0v22c0 7-5 12-11 12h-2c-4 0-6-2-8-5l-7-10c-2-3 1-5 3-3l5 5"/></svg></div>
+<header><button class="burger" aria-label="Menu"><span></span><span></span><span></span></button><a href="#/" class="mono">Fieldnote Guild Systems</a><span class="social" aria-label="social"></span></header>
+
+<main class="view" id="home">
+ <section class="hero">
+  <div class="ph brick reveal"></div><div class="ph table reveal"></div>
+  <div class="htitle"><p class="reveal" style="font-size:22px">Fieldnote Guild Systems</p><h1>Bello. &amp; Buono.</h1></div>
+ </section>
+ <section class="rest">
+  <p class="mono">RESTAURANTS</p>
+  <h2 class="big"><a href="#/belmonte">Belmonte</a></h2>
+  <div class="entries">
+   <div class="entry"><div class="img e1"></div><h3>Terrasse</h3></div>
+   <div class="entry"><div class="img e2"></div><h3>Saint-Orvel</h3></div>
+  </div>
+  <div class="group"><p class="mono">EN LIVRAISON UNIQUEMENT</p><h3>Courvane</h3></div>
+  <div class="group"><p class="mono">LA STORIA</p><h3>Cosa si mangia</h3><h3>Noi</h3></div>
+ </section>
+ <footer>
+  <div class="mono-f">F</div>
+  <div><h4 class="mono">RESTAURANTS</h4><ul><li><a href="#/belmonte">Belmonte</a></li><li>Terrasse</li><li>Saint-Orvel</li></ul></div>
+  <div><h4 class="mono">EN LIVRAISON UNIQUEMENT</h4><ul><li>Courvane</li></ul></div>
+  <div><h4 class="mono">LA STORIA</h4><ul><li>Cosa si mangia</li><li>Noi</li></ul></div>
+  <div class="bottom mono"><span>Mentions légales - Liste des allergènes</span><span>Crédits</span></div>
+ </footer>
+</main>
+
+<main class="view" id="belmonte">
+ <section class="mpage">
+  <div class="mleft">
+   <svg viewBox="0 0 240 160" fill="none" stroke="#fff" stroke-width="1.4" aria-hidden="true"><path d="M20 150h200M40 150V95h160v55M70 95c0-30 20-50 50-50s50 20 50 50M120 45V25M114 31h12M55 95c0-15 7-24 15-24s15 9 15 24M155 95c0-15 7-24 15-24s15 9 15 24M100 150v-30h40v30"/></svg>
+   <em>Belmonte</em>
+  </div>
+  <div class="waiter"></div>
+ </section>
+</main>
+<script>
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var c=document.getElementById('curtain');
+ function show(){
+  var r=location.hash.replace('#/','');
+  var id=r==='belmonte'?'belmonte':'home';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});
+  document.title=id==='belmonte'?'Fieldnote Guild Systems - Belmonte':'Fieldnote Guild Systems';
+  window.scrollTo(0,0);
+  return id;
+ }
+ function intro(id){
+  document.body.classList.remove('on-reveal');
+  c.className='curtain'+(id==='belmonte'?' white':'');
+  var d=reduce?0:900;
+  setTimeout(function(){
+   if(id==='belmonte'){c.className='curtain hand';setTimeout(done,reduce?0:900)}else done();
+  },d);
+ }
+ function done(){c.className='curtain gone';document.body.classList.add('on-reveal')}
+ intro(show());
+ addEventListener('hashchange',function(){intro(show())});
+})();
+</script>
+</body>
+</html>

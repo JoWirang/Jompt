@@ -1,0 +1,61 @@
+name: Capture original sites
+
+# Takes a screenshot of the real site of every template without a generated
+# preview and records whether it can be embedded. Run it from the Actions tab
+# (or `gh workflow run capture-originals.yml`). It resumes: already captured
+# templates are skipped, so it can be run again after a timeout.
+on:
+  workflow_dispatch:
+    inputs:
+      retry:
+        description: "Also retry templates whose screenshot failed"
+        type: boolean
+        default: false
+      blank:
+        description: "Retake screenshots that came out blank (loader screens)"
+        type: boolean
+        default: false
+      only:
+        description: "Only these template slugs, space-separated (a quick test run; leave empty for all pending)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: capture-originals
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Capture in groups of 250 and push after each group
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          RETRY=""
+          if [ "${{ inputs.retry }}" = "true" ]; then RETRY="--retry"; fi
+          if [ "${{ inputs.blank }}" = "true" ]; then RETRY="--blank"; fi
+          for i in $(seq 1 14); do
+            ORIGINALS_LIMIT=250 node scripts/capture-originals.mjs $RETRY $ONLY | tee /tmp/run.log
+            git add public/originals data/original-status.json data/original-failures.json
+            if git diff --cached --quiet; then break; fi
+            git commit -m "Capture original sites (group $i)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            if grep -q "originals to capture: 0" /tmp/run.log || [ -n "$ONLY" ]; then break; fi
+          done

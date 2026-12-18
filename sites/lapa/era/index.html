@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KinetixOps Two — Make your agent manage your money</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: whitesmoke; color: black; }
+  a, span { color: inherit; }
+  header { display: flex; align-items: center; gap: 20px; padding: 16px 32px; flex-wrap: wrap; position: sticky; top: 0; background: whitesmoke; z-index: 10; }
+  .logo { font-size: 26px; font-weight: 900; }
+  .logo small { font-size: 13px; font-weight: normal; color: dimgray; margin-left: 6px; }
+  nav { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+  nav span { cursor: pointer; padding-bottom: 2px; }
+  nav span:hover { text-decoration: underline; }
+  .spacer { flex: 1; }
+  .btn-dark { background: black; color: white; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; cursor: pointer; }
+  .btn-white { background: white; color: black; border: 1px solid dimgray; border-radius: 999px; padding: 10px 22px; font-size: 15px; cursor: pointer; }
+  .hero { display: flex; gap: 32px; flex-wrap: wrap; padding: 64px 32px; max-width: 1150px; margin: 0 auto; align-items: flex-start; }
+  .hero-text { flex: 1 1 420px; }
+  .hero-text h1 { font-size: 52px; line-height: 1.1; }
+  .hero-text p { margin-top: 16px; font-size: 18px; color: dimgray; line-height: 1.6; }
+  .hero-text .row { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .hero-text .fine { font-size: 14px; color: dimgray; }
+  .assistants { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 15px; }
+  .assistants span { border: 1px solid lightgray; background: white; border-radius: 999px; padding: 8px 16px; }
+  .chat { flex: 1 1 380px; background: white; border: 1px solid lightgray; border-radius: 20px; padding: 24px; font-size: 16px; line-height: 1.7; }
+  .chat .q { font-weight: bold; }
+  .chat .a { margin-top: 12px; background: whitesmoke; border-radius: 12px; padding: 14px; }
+  section { padding: 56px 32px; max-width: 1150px; margin: 0 auto; }
+  section h2 { font-size: 36px; line-height: 1.25; }
+  section .lede { margin-top: 10px; font-size: 17px; color: dimgray; line-height: 1.6; }
+  .steps { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+  .step { flex: 1 1 220px; background: white; border: 1px solid lightgray; border-radius: 16px; padding: 24px; font-size: 16px; line-height: 1.7; }
+  .step .num { font-size: 26px; font-weight: 900; }
+  .step h3 { font-size: 19px; margin: 8px 0; }
+  .docs { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .docs span { border: 1px solid lightgray; background: white; border-radius: 999px; padding: 10px 18px; font-size: 15px; }
+  .guards { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+  .guard { flex: 1 1 200px; background: white; border: 1px solid lightgray; border-radius: 16px; padding: 20px; font-size: 16px; }
+  details { margin-top: 12px; border-bottom: 1px solid lightgray; padding: 14px 0; font-size: 17px; cursor: pointer; background: white; border-radius: 12px; padding: 16px 20px; }
+  details summary { font-weight: bold; }
+  details p { margin-top: 10px; color: dimgray; line-height: 1.6; }
+  .final { text-align: center; padding: 64px 32px; }
+  .final h2 { font-size: 40px; }
+  .final p { margin-top: 12px; font-size: 17px; color: dimgray; line-height: 1.6; }
+  .ref { margin: 32px auto 0; max-width: 640px; background: white; border: 1px solid lightgray; border-radius: 20px; padding: 28px; font-size: 16px; line-height: 1.7; text-align: left; }
+  footer { border-top: 1px solid lightgray; padding: 40px 32px; font-size: 14px; line-height: 2; color: dimgray; display: flex; gap: 48px; flex-wrap: wrap; max-width: 1150px; margin: 0 auto; }
+  footer h3 { color: black; font-size: 15px; }
+  footer .legal { flex: 1 1 100%; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .back { display: inline-block; margin-bottom: 24px; cursor: pointer; font-size: 15px; color: dimgray; }
+  .tiers { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+  .tier { flex: 1 1 220px; background: white; border: 1px solid lightgray; border-radius: 20px; padding: 24px; font-size: 16px; line-height: 1.8; }
+  .tier h3 { font-size: 20px; }
+  .tier .price { font-size: 30px; font-weight: 900; }
+  .tier .price small { font-size: 15px; color: dimgray; font-weight: normal; }
+  .addons { margin-top: 32px; background: white; border: 1px solid lightgray; border-radius: 20px; padding: 28px; font-size: 16px; line-height: 2; }
+</style>
+</head>
+<body>
+
+<div id="view-home" class="view active">
+  <header>
+    <span class="logo">KinetixOps Two<small>intelligent finance</small></span>
+    <nav>
+      <span>Home</span>
+      <span>Solutions</span>
+      <span>Guides</span>
+      <span id="linkPricing">Pricing</span>
+      <span>About</span>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn-white" type="button">Sign in</button>
+    <button class="btn-dark" type="button">Get started free</button>
+  </header>
+
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Make your agent manage your money</h1>
+      <p>KinetixOps Two gives you the complete picture: your accounts, assets, and paperwork — with control over every action your agent can take.</p>
+      <div class="row">
+        <button class="btn-dark" type="button">Get started free</button>
+        <span class="fine">No credit card required</span>
+      </div>
+      <div class="assistants">
+        <span>ChatGPT</span>
+        <span>Claude</span>
+        <span>Gemini</span>
+        <span>Copilot</span>
+      </div>
+      <p>Connect 12,000+ banks, brokerages, and cards, then let your AI handle the routine work.</p>
+      <p class="fine">No credit card required.</p>
+      <p><button class="btn-white" type="button">Get started free</button></p>
+    </div>
+    <div class="chat">
+      <p class="q">How much did I spend on dining last month?</p>
+      <p class="a">Your total dining spend for November was $1,245.36 across 32 transactions.</p>
+      <p class="a">That's 12% less than last month.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Connect your assistant to your money.</h2>
+    <p class="lede">Give any AI the full picture. Let it search transactions, read documents, and execute actions with your approval.</p>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h3>Connect your accounts</h3><p>Banks, brokerages, cards, and mortgages — synced live</p></div>
+      <div class="step"><span class="num">2</span><h3>Add your documents</h3><p>Any format, searchable in seconds</p></div>
+      <div class="step"><span class="num">3</span><h3>Set guardrails</h3><p>Rules and spending caps keep every action in check</p></div>
+      <div class="step"><span class="num">4</span><h3>Automate the routine</h3><p>Payments, transfers, and reports on autopilot</p></div>
+    </div>
+    <p class="lede" style="margin-top:24px">Ask it anything</p>
+  </section>
+
+  <section>
+    <h2>Keep documents with your money.</h2>
+    <p class="lede">Upload documents in any format and your AI can find every detail — balances, due dates, terms, beneficiaries — in seconds.</p>
+    <p class="lede">What lives in KinetixOps Two</p>
+    <div class="docs">
+      <span>Tax returns</span>
+      <span>Estate documents</span>
+      <span>Bank statements</span>
+      <span>Insurance</span>
+      <span>Wills &amp; trusts</span>
+    </div>
+    <p class="lede" style="margin-top:24px">Search everything in seconds</p>
+    <p class="lede">Ask about taxes, benefits, or coverage in plain English and get an answer with sources.</p>
+  </section>
+
+  <section>
+    <h2>Trust by design.</h2>
+    <p class="lede">You decide what your assistant can do — and what it can't.</p>
+    <div class="guards">
+      <div class="guard">Approval rules</div>
+      <div class="guard">Spending limits</div>
+      <div class="guard">Private by default</div>
+      <div class="guard">Read-only mode</div>
+    </div>
+    <p class="lede" style="margin-top:24px">Fewer financial mistakes</p>
+    <h2 style="margin-top:32px">Automate what you used to forget.</h2>
+    <p class="lede">Bills, subscriptions, and transfers — handled on autopilot.</p>
+  </section>
+
+  <section>
+    <h2>Frequently asked questions</h2>
+    <details open>
+      <summary>Can I try a paid plan before paying full price?</summary>
+      <p>Yes. Every paid plan starts with a free trial or a paid intro, and you'll see which one, and what you'll pay, before you commit.</p>
+    </details>
+    <details><summary>Can I cancel anytime?</summary></details>
+    <details><summary>Can I switch plans?</summary></details>
+    <details><summary>What payment methods do you accept?</summary></details>
+    <details><summary>Does KinetixOps Two sell my data?</summary></details>
+    <details><summary>How is my data protected?</summary></details>
+  </section>
+
+  <div class="final">
+    <h2>Ready to connect your AI to your money?</h2>
+    <p>Start with the free plan. No credit card required.</p>
+    <p><button class="btn-dark" type="button">Get started free</button></p>
+    <div class="ref">
+      <b>Earn $100 for every friend you refer</b><br>
+      Referral program<br>
+      Share your link and earn $100 when a friend subscribes to a paid plan. If they choose yearly billing, you’ll get $100 in KinetixOps Two credit instead of cash.
+    </div>
+  </div>
+
+  <footer>
+    <div class="legal">KinetixOps Two Financial Advisors LLC is an SEC-registered investment adviser (CRD #334404). Registration does not imply a certain level of skill or expertise.</div>
+    <div>
+      <h3>Guides</h3>
+      Form ADV<br>
+      Form CRS<br>
+      Guides<br>
+      Articles<br>
+      Comparisons<br>
+      Help center<br>
+      FAQ<br>
+      What's new<br>
+      Support
+    </div>
+    <div>
+      <h3>Developers</h3>
+      Developer overview<br>
+      API documentation<br>
+      MCP server
+    </div>
+    <div>
+      <h3>About</h3>
+      About<br>
+      Referrals<br>
+      Affiliate program
+    </div>
+    <div>
+      <h3>Legal</h3>
+      Terms of service<br>
+      Privacy policy
+    </div>
+    <div>
+      <h3>Connect</h3>
+      X<br>
+      LinkedIn<br>
+      TikTok<br>
+      Reddit<br>
+      Instagram
+    </div>
+    <div>
+      <h3>Apps</h3>
+      Download on the App Store<br>
+      Get it on Google Play
+    </div>
+    <div class="legal">© 2026 Tinwell Labs Inc. DBA KinetixOps Two<br>English</div>
+  </footer>
+</div>
+
+<div id="view-pricing" class="view">
+  <header>
+    <span class="logo">KinetixOps Two<small>intelligent finance</small></span>
+    <nav>
+      <span id="linkHome">Home</span>
+      <span>Solutions</span>
+      <span>Guides</span>
+      <span>Pricing</span>
+      <span>About</span>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn-white" type="button">Sign in</button>
+    <button class="btn-dark" type="button">Get started free</button>
+  </header>
+
+  <section>
+    <span class="back" id="backHome">← Back to KinetixOps Two</span>
+    <h2>Personal finance that pays for itself.</h2>
+    <p class="lede">Bring your accounts, investments and documents together, give any agent the full picture, and ask it anything about your money.</p>
+    <p class="lede">$USD — Student — Personal — Business and family offices</p>
+    <div class="tiers">
+      <div class="tier">
+        <h3>Basic</h3>
+        <p class="price">Free</p>
+        <p>Start with a few accounts you add yourself</p>
+      </div>
+      <div class="tier">
+        <h3>Organize</h3>
+        <p class="price">$9.99/mo <small>$6.99/mo</small></p>
+        <p>Good for students and individuals</p>
+      </div>
+      <div class="tier">
+        <h3>Automate</h3>
+        <p class="price">$24.99/mo <small>$17.49/mo</small></p>
+        <p>Busy households and freelancers</p>
+      </div>
+      <div class="tier">
+        <h3>Operate</h3>
+        <p class="price">$99.99/mo <small>$69.99/mo</small></p>
+        <p>Founders, family offices and small businesses with many accounts</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:16px">Per month, billed yearly</p>
+
+    <div class="ref" style="margin-top:32px">
+      <p>PLAN</p>
+      <h3>Automate</h3>
+      <p>Your AI can manage your money.</p>
+      <p><span class="price" style="font-size:28px; font-weight:900">$24.99/mo</span> $17.49 /mo</p>
+      <p>Billed $209.88 yearly</p>
+      <p>Free trial or paid intro. Cancel any time.</p>
+      <p><button class="btn-dark" type="button">Try Automate</button></p>
+      <p>Pay annually — Save $90 a year over 3 months free</p>
+      <p>100 live data connections<br>+5 investment accounts<br>1,000 documents<br>3,000 AI credits a month</p>
+      <p>Connect 100 live data connections, refreshed every 8 hours, plus 5 investment accounts. Keep 1,000 documents and spend 3,000 AI credits a month. Your agent gets edit access and 1,000 toolcalls a day, with 100 rules.</p>
+    </div>
+
+    <div class="addons">
+      <h3>ADD-ONS</h3>
+      Connections top-up — +$3.49/mo<br>
+      Fast-lane sync — +$6.99/mo<br>
+      Unlimited rules — +$6.99/mo<br>
+      Extra MCP calls — +$2.79/mo<br>
+      See every add-on
+    </div>
+  </section>
+
+  <footer>
+    <div class="legal">KinetixOps Two Financial Advisors LLC is an SEC-registered investment adviser (CRD #334404). Registration does not imply a certain level of skill or expertise.</div>
+    <div class="legal">© 2026 Tinwell Labs Inc. DBA KinetixOps Two</div>
+  </footer>
+</div>
+
+<script>
+  var homeView = document.getElementById('view-home');
+  var pricingView = document.getElementById('view-pricing');
+  document.getElementById('linkPricing').addEventListener('click', function () {
+    homeView.classList.remove('active');
+    pricingView.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('linkHome').addEventListener('click', function () {
+    pricingView.classList.remove('active');
+    homeView.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('backHome').addEventListener('click', function () {
+    pricingView.classList.remove('active');
+    homeView.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+</script>
+
+</body>
+</html>

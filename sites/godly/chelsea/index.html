@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio System Lab — Creative Production Company</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; line-height: 1.4; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  /* Intro splash: beige screen, giant stacked logo that shrinks away */
+  .intro { background: beige; color: black; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 4vw; position: fixed; inset: 0; z-index: 100; animation: introOut .3s linear 2.8s both; }
+  .intro .stack { font-size: 26vw; line-height: .82; font-weight: 900; letter-spacing: -6px; width: 50vw; max-width: 750px; animation: splashShrink 1.5s linear 1s forwards; transform-origin: left top; }
+  @keyframes splashShrink { from { width: 50vw; } to { width: 7.5rem; } }
+  @keyframes introOut { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+  .intro nav { display: flex; gap: 28px; font-size: 18px; padding: 20px 0; }
+  .intro nav a { position: relative; padding-bottom: 3px; }
+  .intro nav a:hover::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: black; }
+  .cursor-dot { position: fixed; width: 44px; height: 44px; background: blue; border-radius: 50%; pointer-events: none; z-index: 50; left: 0; top: 0; transform: translate(-50%, -50%); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; background: black; color: white; position: sticky; top: 0; z-index: 10; }
+  header .mark { font-size: 28px; font-weight: 900; line-height: .9; }
+  header nav { display: flex; gap: 28px; font-size: 17px; }
+  header nav a { position: relative; padding-bottom: 3px; }
+  header nav a:hover::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: white; }
+  .view { display: none; }
+  .view.on { display: block; }
+  /* Hero video: labelled placeholder frames cycling every 4s (stand-in, see spec section 11) */
+  .hero { background: black; min-height: 72vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
+  .hero .frame { border: 1px solid dimgrey; padding: 60px 40px; max-width: 900px; width: 100%; }
+  .hero .frame .tag { font-size: 13px; color: grey; letter-spacing: 2px; margin-bottom: 20px; }
+  .hero .frame h2 { font-size: 34px; font-weight: 700; line-height: 1.5; }
+  .hero .frame.blackframe { background: black; }
+  .hero .frame.blackframe h2 { color: black; }
+  .roster { padding: 60px 32px; }
+  .roster .filters { display: flex; gap: 20px; font-size: 16px; color: grey; margin-bottom: 28px; }
+  .roster .filters b { color: white; }
+  .roster ul { list-style: none; }
+  .roster li { font-size: 44px; font-weight: 800; line-height: 1.25; color: blue; cursor: pointer; }
+  .roster li:hover { color: white; }
+  .gap { height: 180px; background: black; }
+  .awards { padding: 60px 32px; }
+  .awards h2 { font-size: 36px; margin-bottom: 28px; }
+  .strip { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 16px; }
+  .award { flex: 0 0 320px; border: 1px solid dimgrey; padding: 20px; min-height: 220px; }
+  .award .ph { background: dimgrey; color: white; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 14px; text-align: center; padding: 10px; }
+  .award h3 { font-size: 22px; }
+  .award p { color: grey; margin-top: 6px; }
+  footer { padding: 60px 32px 32px; border-top: 1px solid dimgrey; }
+  footer .flogo { font-size: 64px; font-weight: 900; line-height: .9; color: blue; }
+  footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; }
+  footer h4 { color: grey; font-size: 14px; margin-bottom: 8px; }
+  footer p { padding: 2px 0; }
+  footer .legal { display: flex; gap: 24px; color: grey; font-size: 14px; margin-top: 40px; flex-wrap: wrap; }
+  .roster-top-black { background: black; min-height: 46vh; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 14px; padding: 40px; text-align: center; }
+  .note { color: grey; font-size: 14px; padding: 0 32px 40px; }
+</style>
+</head>
+<body>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<div class="intro" id="intro">
+  <nav>
+    <a href="#" data-view="roster">Roster</a>
+    <a href="#" data-dead>Longform</a>
+    <a href="#" data-dead>Latest</a>
+    <a href="#" data-dead>Team</a>
+  </nav>
+  <div class="stack">CH<br>EL<br>SEA.</div>
+</div>
+
+<header>
+  <div class="mark">CH<br>EL<br>SEA.</div>
+  <nav>
+    <a href="#" data-view="roster">Roster</a>
+    <a href="#" data-dead>Longform</a>
+    <a href="#" data-dead>Latest</a>
+    <a href="#" data-dead>Team</a>
+  </nav>
+</header>
+
+<main id="view-home" class="view on">
+  <section class="hero" aria-label="Hero video">
+    <div class="frame" id="heroFrame">
+      <div class="tag">[VIDEO HERO — frame <span id="frameNo">1</span> dari 3]</div>
+      <h2 id="frameText">NEWFOUNDLAND &amp; LABRADOR<br>QUÉBEC<br>ONTARIO<br>NOVA SCOTIA<br>PRINCE EDWARD ISLAND</h2>
+    </div>
+  </section>
+
+  <section class="roster">
+    <div class="filters"><b>US</b><span>INT'L</span></div>
+    <ul>
+      <li>Glenn F. Clements.</li>
+      <li>Anna &amp; Ewan.</li>
+      <li>Alex Gibney.</li>
+      <li>David Gordon Green.</li>
+      <li>Dumas Haddad.</li>
+      <li>Nadia Hallgren.</li>
+      <li>Lalou &amp; Joaquin.</li>
+      <li>Nadav Kander.</li>
+      <li>Johan Kramer.</li>
+      <li>Josh Locy.</li>
+      <li>Stacy Peralta.</li>
+      <li>Simon Ratigan.</li>
+      <li>Caroline Suh.</li>
+      <li>Marie Tomanova.</li>
+    </ul>
+  </section>
+
+  <div class="gap"></div>
+
+  <section class="awards">
+    <h2>Award Highlights</h2>
+    <div class="strip">
+      <article class="award"><div class="ph">[GAMBAR proyek NFL &amp; NoMore.org]</div><h3>NFL &amp; NoMore.org</h3><p>Listen · Grey · Nadav Kander</p></article>
+      <article class="award"><div class="ph">[GAMBAR proyek Apple Music]</div><h3>Apple Music</h3><p>Where's Usher? · Trailer · David Gordon Green</p></article>
+      <article class="award"><div class="ph">[GAMBAR proyek Christie's]</div><h3>Christie's</h3><p>The Last daVinci · Droga5 · Nadav Kander</p></article>
+      <article class="award"><div class="ph">[GAMBAR proyek Little Caesars — terpotong di tepi kanan]</div><h3>Little Caesars</h3><p>Strip melampaui viewport</p></article>
+    </div>
+  </section>
+</main>
+
+<main id="view-roster" class="view">
+  <div class="roster-top-black">[Area atas halaman /roster — hitam di screenshot yang tertangkap; daftar roster tidak terlihat di sana]</div>
+  <section class="roster">
+    <div class="filters"><b>US</b><span>INT'L</span></div>
+    <ul>
+      <li>Glenn F. Clements.</li>
+      <li>Anna &amp; Ewan.</li>
+      <li>Alex Gibney.</li>
+      <li>David Gordon Green.</li>
+      <li>Dumas Haddad.</li>
+      <li>Nadia Hallgren.</li>
+      <li>Lalou &amp; Joaquin.</li>
+      <li>Nadav Kander.</li>
+      <li>Johan Kramer.</li>
+      <li>Josh Locy.</li>
+      <li>Stacy Peralta.</li>
+      <li>Simon Ratigan.</li>
+      <li>Caroline Suh.</li>
+      <li>Marie Tomanova.</li>
+    </ul>
+  </section>
+  <section class="awards">
+    <h2>Award Highlights</h2>
+    <div class="strip">
+      <article class="award"><div class="ph">[GAMBAR proyek NFL &amp; NoMore.org]</div><h3>NFL &amp; NoMore.org</h3><p>Listen · Grey · Nadav Kander</p></article>
+      <article class="award"><div class="ph">[GAMBAR proyek Apple Music]</div><h3>Apple Music</h3><p>Where's Usher? · Trailer · David Gordon Green</p></article>
+      <article class="award"><div class="ph">[GAMBAR proyek Christie's]</div><h3>Christie's</h3><p>The Last daVinci · Droga5 · Nadav Kander</p></article>
+      <article class="award"><div class="ph">[GAMBAR proyek Little Caesars — terpotong di tepi kanan]</div><h3>Little Caesars</h3><p>Strip melampaui viewport</p></article>
+    </div>
+  </section>
+  <p class="note"><button data-view="home" style="background:white;color:black;border:none;padding:12px 20px;font-size:15px;">← Back to homepage</button></p>
+</main>
+
+<footer>
+  <div class="flogo">CH<br>EL<br>SEA.</div>
+  <div class="cols">
+    <div><h4>East</h4><p>Representation Co.</p></div>
+    <div><h4>Mid</h4><p>Get Reehl</p><p>Get Davis</p></div>
+    <div><h4>West</h4><p>Get Reehl</p><p>Get Davis</p></div>
+    <div><h4>UK</h4><p>Lisa Mehling</p></div>
+  </div>
+  <div class="cols">
+    <div><h4>Office</h4><p>1945 N Curson Ave.</p><p>Los Angeles, CA 90046 / 323-935-8030</p></div>
+  </div>
+  <div class="legal"><span>Terms &amp; Conditions</span><span>© 2026</span><span>Privacy Policy</span><span>All Rights Reserved</span><span>SPECIAL OFFER, INC</span></div>
+</footer>
+
+<script>
+  // Blue circle follows the cursor (real mouse-follow JS; no duration claimed, section 8A r3)
+  var dot = document.getElementById('cursorDot');
+  document.addEventListener('mousemove', function (e) {
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+  });
+  // View switching: home <-> /roster
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      var target = el.getAttribute('data-view');
+      document.getElementById('view-home').classList.toggle('on', target === 'home');
+      document.getElementById('view-roster').classList.toggle('on', target === 'roster');
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  // Hero video frames: stand-in cycle, 4 seconds per frame (see spec section 11)
+  var frames = [
+    { n: 1, cls: '', html: 'NEWFOUNDLAND &amp; LABRADOR<br>QUÉBEC<br>ONTARIO<br>NOVA SCOTIA<br>PRINCE EDWARD ISLAND' },
+    { n: 2, cls: 'blackframe', html: '[FRAME HITAM — video hero, frame hitam]' },
+    { n: 3, cls: '', html: '[FRAME FILM — gambar film berikutnya]' }
+  ];
+  var fi = 0;
+  var frameEl = document.getElementById('heroFrame');
+  var frameNo = document.getElementById('frameNo');
+  var frameText = document.getElementById('frameText');
+  setInterval(function () {
+    fi = (fi + 1) % frames.length;
+    frameEl.className = 'frame ' + frames[fi].cls;
+    frameNo.textContent = frames[fi].n;
+    frameText.innerHTML = frames[fi].html;
+  }, 4000);
+</script>
+</body>
+</html>

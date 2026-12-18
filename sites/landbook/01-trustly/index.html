@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smarter Payments with Strata Treasury — Strata Treasury</title>
+<style>
+:root{
+  --ink:#18191A; --grey:#767677; --grey2:#525252; --dark:#313134;
+  --navy:#2A374B; --steel:#3A5269; --pale-blue:#9CC0DA; --blue:#6AA2D3;
+  --blue2:#81A8C9; --deep:#0D1726;
+  --mint:#DDEDE3; --mint-pill:#CDE8D4; --white:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.placeholder{color:var(--grey);font-style:italic;font-size:14px}
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #ececec}
+.header-in{max-width:1280px;margin:0 auto;padding:0 32px;height:72px;display:flex;align-items:center;gap:28px}
+.logo{font-size:26px;font-weight:800;letter-spacing:-1.2px;color:var(--ink)}
+.logo span{color:var(--blue)}
+nav.main{display:flex;gap:26px;font-size:15px;font-weight:500}
+nav.main a{padding:6px 2px}
+nav.main a:hover{color:var(--blue)}
+.toggle{display:flex;background:var(--mint-pill);border-radius:999px;padding:3px;margin-left:auto}
+.toggle button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.toggle button.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.header-cta{display:flex;align-items:center;gap:20px}
+.contact{font-size:15px;font-weight:500}
+/* "Get started" button: NO visible change on hover (live 23 Nov, §8A #13) — deliberately no :hover rule for .btn. */
+.btn{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:600;border:0;cursor:pointer}
+.lang{font-size:18px;cursor:pointer;border:0;background:none}
+/* ---------- Hero ---------- */
+.hero{padding:72px 0 40px}
+.hero h1{font-size:64px;line-height:1.02;font-weight:800;letter-spacing:-2.5px;max-width:900px}
+/* Hero text is static at rest (live 23 Nov); the letter reveal below runs once on load and ends on readable text (§8A #1). */
+.hero-sub{margin-top:16px;font-size:24px;font-weight:600;color:var(--grey2)}
+.hero h1 .letter{display:inline-block;opacity:0;transform:translateY(14px);animation:rise .5s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.hero-collage{margin-top:44px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:16px}
+.tile{border-radius:20px;overflow:hidden;min-height:340px;position:relative}
+.tile.photo-laptop{background:linear-gradient(135deg,#3A5269,#0D1726)}
+.tile.photo-city{background:linear-gradient(135deg,#9CC0DA,#6AA2D3)}
+.tile.photo-laptop::after,.tile.photo-city::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 60px at 70% 30%,rgba(255,255,255,.35),transparent 70%)}
+.tile .cap{position:absolute;left:18px;bottom:14px;color:rgba(255,255,255,.85);font-size:13px;z-index:2}
+.dark-card{background:var(--deep);color:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-height:340px}
+.dark-card h2{font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15}
+.dark-card p{color:#B9C6D6;font-size:15px;line-height:1.5}
+/* Hero video area: live 23 Nov the video timecode advances (0:03 → 0:08) but its frame renders BLACK in every screenshot — built as an effectively black panel. No video element, no playing footage (§8A #9). */
+.video-tile{grid-column:1/-1;border-radius:20px;background:#000;min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;position:relative}
+.video-tile h3{font-size:22px;font-weight:700}
+.video-tile p{color:#8A97A8;font-size:14px}
+/* ---------- Statement ---------- */
+.statement{padding:90px 0}
+.statement p{font-size:44px;line-height:1.25;font-weight:700;letter-spacing:-1.5px;max-width:1000px}
+.statement p .w{color:#111;transition:color .3s}
+.statement p .w.dim{color:#C9C9C9}
+/* ---------- Marquee ---------- */
+.marquee-sec{padding:20px 0 70px;overflow:hidden}
+.marquee-title{text-align:center;font-size:15px;font-weight:600;color:var(--grey);margin-bottom:28px}
+.marquee{display:flex;gap:24px;width:max-content;animation:scroll 40s linear infinite}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.mlogo{width:150px;height:64px;border:1px solid #eee;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:12px}
+/* ---------- Section reveal on scroll ---------- */
+/* Durations/easing not recorded live — simple fade/slide values below are approximations (§8A #16). */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+/* ---------- How it works ---------- */
+.how{padding:70px 0}
+.how h2{font-size:44px;font-weight:800;letter-spacing:-1.5px;margin-bottom:36px}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{border:1px solid #e5e5e5;border-radius:16px;padding:20px 22px;cursor:pointer;background:#fff;text-align:left;font-family:inherit}
+.step h3{font-size:19px;font-weight:700}
+.step p{margin-top:6px;color:var(--grey);font-size:14px;line-height:1.5}
+.step.active{border-color:var(--ink);background:#f7f7f7}
+.phone{width:300px;height:560px;margin:0 auto;border:10px solid var(--ink);border-radius:36px;background:linear-gradient(180deg,#EAF3F8,#DDEDE3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.phone .screen-title{font-size:20px;font-weight:700}
+.phone .screen-body{color:var(--grey2);font-size:14px;line-height:1.5}
+.phone .bank-row{width:100%;background:#fff;border-radius:12px;padding:14px;font-size:14px;font-weight:600;text-align:left}
+/* ---------- Stats ---------- */
+.stats{background:#000;color:#fff;padding:90px 0;position:relative;overflow:hidden}
+.stats::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.3px);background-size:26px 26px;opacity:.5}
+.stats .wrap{position:relative}
+.stats h2{font-size:40px;font-weight:800;letter-spacing:-1.2px;margin-bottom:56px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 32px}
+.stat .num{font-size:56px;font-weight:800;letter-spacing:-2px}
+.stat .lbl{margin-top:8px;color:#B9C6D6;font-size:15px;line-height:1.5}
+/* ---------- Features ---------- */
+.features{background:var(--mint);padding:90px 0}
+.features h2{font-size:44px;font-weight:800;letter-spacing:-1.5px;margin-bottom:40px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.fcard{background:rgba(255,255,255,.55);backdrop-filter:blur(6px);border-radius:20px;padding:28px;min-height:220px}
+.fcard h3{font-size:20px;font-weight:700;margin-bottom:10px}
+.fcard p{color:var(--grey2);font-size:15px;line-height:1.6}
+/* ---------- Carousels ---------- */
+.carousel-sec{padding:80px 0}
+.carousel-sec h2{font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:8px}
+.carousel-sec .sub{color:var(--grey);font-size:16px;margin-bottom:32px}
+.car-viewport{overflow:hidden;border-radius:20px}
+.car-track{display:flex;transition:transform .45s ease}
+.slide{flex:0 0 100%;min-height:320px;background:linear-gradient(120deg,#EAF3F8,#DDEDE3);padding:48px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.slide h3{font-size:34px;font-weight:800;letter-spacing:-1px}
+.slide p{color:var(--grey2);font-size:16px;line-height:1.6;max-width:640px}
+.car-controls{display:flex;align-items:center;gap:16px;margin-top:20px}
+.car-controls button{border:1px solid #ddd;background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.counter{font-size:15px;font-weight:600}
+/* ---------- Security accordion ---------- */
+.security{padding:80px 0}
+.security h2{font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:36px}
+.acc{border-top:1px solid #e5e5e5}
+.acc-item{border-bottom:1px solid #e5e5e5}
+.acc-head{width:100%;background:none;border:0;padding:24px 4px;font-size:20px;font-weight:700;text-align:left;cursor:pointer;display:flex;justify-content:space-between;font-family:inherit}
+.acc-body{display:none;padding:0 4px 24px;color:var(--grey2);font-size:15px;line-height:1.6}
+.acc-item.open .acc-body{display:block}
+/* ---------- Articles ---------- */
+.articles{padding:80px 0}
+.articles h2{font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:36px}
+.art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.art{border:1px solid #eee;border-radius:20px;overflow:hidden}
+.art .thumb{height:180px;background:linear-gradient(120deg,#9CC0DA,#6AA2D3)}
+.art .body{padding:22px}
+.art h3{font-size:19px;font-weight:700;line-height:1.35;margin-bottom:8px}
+.art p{color:var(--grey);font-size:14px;line-height:1.55}
+/* ---------- CTA ---------- */
+.cta{background:var(--deep);color:#fff;padding:100px 0;text-align:left}
+.cta h2{font-size:52px;font-weight:800;letter-spacing:-2px;max-width:800px;line-height:1.08}
+.cta .btn{margin-top:32px;background:#fff;color:var(--deep)}
+/* ---------- Footer ---------- */
+footer{background:#fff;border-top:1px solid #eee;padding:70px 0 30px}
+.foot-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:24px}
+.foot-grid h4{font-size:14px;font-weight:700;margin-bottom:16px}
+.foot-grid ul{list-style:none}
+.foot-grid li{margin-bottom:10px}
+.foot-grid a{font-size:14px;color:var(--grey2)}
+.foot-grid a:hover{color:var(--ink)}
+.foot-bottom{margin-top:56px;padding-top:24px;border-top:1px solid #eee;display:flex;justify-content:space-between;font-size:14px;color:var(--grey)}
+/* ---------- Cookie banner + mega-menu blur overlay ---------- */
+/* Cookie banner bottom-left, live 23 Nov (§8A #17). */
+.cookie-banner{position:fixed;left:24px;bottom:24px;z-index:90;background:#fff;border:1px solid #e5e5e5;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:20px 22px;max-width:360px}
+.cookie-banner p{font-size:14px;line-height:1.5;color:var(--grey2);margin-bottom:14px}
+.cookie-banner button{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.cookie-banner.hidden{display:none}
+/* "Products" mega-menu: live 23 Nov the page background blurs but NO menu panel content is visible — blur overlay only, no menu items (§8A #15). Blur amount not recorded — approximation. */
+#mega-blur{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none}
+#mega-blur.active{display:block}
+@media(max-width:900px){
+  .hero h1{font-size:40px}
+  .hero-collage,.how-grid,.stat-grid,.feature-grid,.art-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:repeat(2,1fr)}
+  nav.main{display:none}
+  .statement p{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <a class="logo" href="index.html">Strata Treasury<span>.</span></a>
+    <nav class="main">
+      <a href="payment.html" id="nav-products">Products</a>
+      <a href="travel.html">Industries</a>
+      <a href="articles.html">Company</a>
+      <a href="articles.html">Resources</a>
+      <a href="index.html">Help</a>
+    </nav>
+    <div class="toggle" role="group" aria-label="Business or Personal">
+      <button class="active" id="btn-business">Business</button>
+      <button id="btn-personal">Personal</button>
+    </div>
+    <div class="header-cta">
+      <a class="contact" href="index.html">Contact sales</a>
+      <a class="btn" href="index.html">Get started</a>
+      <button class="lang" aria-label="Language: English (UK)">🇬🇧</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <h1 id="hero-title">Smarter Payments.</h1>
+      <p class="hero-sub">Every payment, smarter.</p>
+      <div class="hero-collage">
+        <div class="tile photo-laptop"><span class="cap">Hands with laptop — photo stand-in (see verification report)</span></div>
+        <div class="tile photo-city"><span class="cap">City skyline — photo stand-in</span></div>
+        <div class="dark-card">
+          <h2>Across 33 markets</h2>
+          <p>We serve over 9,000 merchants</p>
+          <p>Join leading companies…</p>
+        </div>
+        <div class="video-tile">
+          <h3>We are Strata Treasury</h3>
+          <p>Video frame renders black in observation (timecode advances 0:03 → 0:08) — no playable footage here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT -->
+  <section class="statement reveal">
+    <div class="wrap">
+      <p id="statement">We are the Pay by Bank leader…</p>
+      <p class="placeholder">[Full sentence not captured verbatim in observation — see specification §12.]</p>
+    </div>
+  </section>
+
+  <!-- LOGO MARQUEE -->
+  <section class="marquee-sec reveal" aria-label="Merchant logos">
+    <p class="marquee-title">Trusted by the world's most ambitious companies</p>
+    <div class="marquee" id="marquee"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how reveal">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div class="steps">
+          <button class="step active" data-step="0"><h3>Select your bank</h3><p class="placeholder">[Step description not captured verbatim — see specification §12.]</p></button>
+          <button class="step" data-step="1"><h3>2. A custom-made checkout flow</h3><p class="placeholder">[Step description not captured verbatim — see specification §12.]</p></button>
+          <button class="step" data-step="2"><h3>Confirm</h3><p class="placeholder">[Step description not captured verbatim — see specification §12.]</p></button>
+          <button class="step" data-step="3"><h3>Done</h3><p class="placeholder">[Step description not captured verbatim — see specification §12.]</p></button>
+        </div>
+        <div class="phone" id="phone">
+          <div class="screen-title" id="phone-title">Select your bank</div>
+          <div class="bank-row">Bank — [not captured]</div>
+          <div class="bank-row">Bank — [not captured]</div>
+          <div class="bank-row">Bank — [not captured]</div>
+          <div class="screen-body">Phone-screen mockup stand-in. Content not captured verbatim — see specification §12.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats reveal">
+    <div class="wrap">
+      <h2>Payments, at scale</h2>
+      <div class="stat-grid">
+        <div class="stat"><div class="num"><span class="count" data-target="39" data-prefix="$" data-suffix="b">$0b</span></div><div class="lbl">annual payments in $ billions</div></div>
+        <div class="stat"><div class="num"><span class="count" data-target="13" data-suffix="k+">0k+</span></div><div class="lbl">transactions</div></div>
+        <div class="stat"><div class="num">1-in-4</div><div class="lbl">online consumers in Europe</div></div>
+        <div class="stat"><div class="num">90M</div><div class="lbl">consumers</div></div>
+        <div class="stat"><div class="num">+45%</div><div class="lbl">purchase frequency</div></div>
+        <div class="stat"><div class="num">2×</div><div class="lbl">average order value</div></div>
+        <div class="stat"><div class="num">+14 pts</div><div class="lbl">conversion</div></div>
+      </div>
+      <p class="placeholder" style="margin-top:32px;color:#B9C6D6">Counter values $39b and 13k+ are the live values observed 23 Nov 2026 (count-up duration not recorded — approximation in script). Earlier snapshot 22 Nov 2026 showed 93 $bn and 275m transactions. Exact labels beside each figure were not fully captured — see specification §12.</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features reveal">
+    <div class="wrap">
+      <h2>Features</h2>
+      <div class="feature-grid">
+        <div class="fcard"><h3>[Feature card — title not captured]</h3><p class="placeholder">[Card text not captured verbatim — see specification §12. Frosted grey card over a photo.]</p></div>
+        <div class="fcard"><h3>[Feature card — title not captured]</h3><p class="placeholder">[Card text not captured verbatim — see specification §12.]</p></div>
+        <div class="fcard"><h3>[Feature card — title not captured]</h3><p class="placeholder">[Card text not captured verbatim — see specification §12.]</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INDUSTRY CAROUSEL -->
+  <section class="carousel-sec reveal">
+    <div class="wrap">
+      <h2>Solutions by industry</h2>
+      <p class="sub">Industry-solution carousel — 7 slides.</p>
+      <div class="car-viewport">
+        <div class="car-track" id="industry-track"></div>
+      </div>
+      <div class="car-controls">
+        <button id="ind-prev">Previous</button>
+        <button id="ind-next">Next</button>
+        <span class="counter" id="ind-counter">1/7</span>
+      </div>
+      <p class="placeholder" style="margin-top:12px">Slide titles are the seven industry names from the footer (Travel, E-Commerce, Subscription Services, Public Sector, Utilities, Financial Services, Gaming). This mapping to the carousel slides is NOT verified — see specification §12.</p>
+    </div>
+  </section>
+
+  <!-- CASE STUDY CAROUSEL -->
+  <section class="carousel-sec reveal">
+    <div class="wrap">
+      <h2>Case studies</h2>
+      <p class="sub">Case-study carousel.</p>
+      <div class="car-viewport">
+        <div class="car-track" id="case-track">
+          <div class="slide"><h3>Travel</h3><p class="placeholder">[Case-study content not captured verbatim — see specification §12.]</p></div>
+          <div class="slide"><h3>E-Commerce</h3><p class="placeholder">[Case-study content not captured verbatim — see specification §12.]</p></div>
+          <div class="slide"><h3>Financial services</h3><p class="placeholder">[Case-study content not captured verbatim — see specification §12.]</p></div>
+        </div>
+      </div>
+      <div class="car-controls">
+        <button id="case-next">Next slide</button>
+      </div>
+      <p class="placeholder" style="margin-top:12px">Number of slides beyond the three observed and slide contents were not captured in observation.</p>
+    </div>
+  </section>
+
+  <!-- SECURITY ACCORDION -->
+  <section class="security reveal">
+    <div class="wrap">
+      <h2>Security</h2>
+      <div class="acc">
+        <div class="acc-item open">
+          <button class="acc-head">Data protection <span>−</span></button>
+          <div class="acc-body"><p class="placeholder">[Accordion body text not captured verbatim — see specification §12.]</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head">Compliance <span>+</span></button>
+          <div class="acc-body"><p class="placeholder">[Accordion body text not captured verbatim — see specification §12.]</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head">Incident management <span>+</span></button>
+          <div class="acc-body"><p class="placeholder">[Accordion body text not captured verbatim — see specification §12.]</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head">Testing <span>+</span></button>
+          <div class="acc-body"><p class="placeholder">[Accordion body text not captured verbatim — see specification §12.]</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LATEST ARTICLES -->
+  <section class="articles reveal">
+    <div class="wrap">
+      <h2>Latest articles</h2>
+      <div class="art-grid">
+        <article class="art"><div class="thumb"></div><div class="body"><h3>[Article title not captured]</h3><p class="placeholder">[Article title, date and summary not captured verbatim — see specification §12.]</p></div></article>
+        <article class="art"><div class="thumb"></div><div class="body"><h3>[Article title not captured]</h3><p class="placeholder">[Article title, date and summary not captured verbatim — see specification §12.]</p></div></article>
+        <article class="art"><div class="thumb"></div><div class="body"><h3>[Article title not captured]</h3><p class="placeholder">[Article title, date and summary not captured verbatim — see specification §12.]</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta reveal">
+    <div class="wrap">
+      <h2>Raise conversion today…</h2>
+      <p class="placeholder" style="color:#B9C6D6;margin-top:12px">[Full CTA sentence and button not captured verbatim — see specification §12.]</p>
+      <a class="btn" href="index.html">Get started</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Products</h4><ul>
+        <li><a href="payment.html">Payment</a></li><li><a href="index.html">Payout</a></li>
+        <li><a href="index.html">Deposit</a></li><li><a href="index.html">Data Services</a></li>
+        <li><a href="index.html">Recurring Payments</a></li><li><a href="index.html">Strata Treasury Azura</a></li>
+      </ul></div>
+      <div><h4>Industries</h4><ul>
+        <li><a href="travel.html">Travel</a></li><li><a href="index.html">E-Commerce</a></li>
+        <li><a href="index.html">Subscription Services</a></li><li><a href="index.html">Public Sector</a></li>
+        <li><a href="index.html">Utilities</a></li><li><a href="index.html">Financial Services</a></li>
+        <li><a href="index.html">Gaming</a></li>
+      </ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="index.html">About Strata Treasury</a></li><li><a href="index.html">Careers</a></li>
+        <li><a href="index.html">Partner Hub</a></li><li><a href="index.html">Sustainability</a></li>
+        <li><a href="index.html">Press</a></li><li><a href="index.html">Security &amp; Compliance</a></li>
+        <li><a href="index.html">Investor Relations</a></li><li><a href="index.html">Feedback and Complaints</a></li>
+      </ul></div>
+      <div><h4>Resources</h4><ul>
+        <li><a href="articles.html">Articles</a></li><li><a href="articles.html">News &amp; More</a></li>
+      </ul></div>
+      <div><h4>Help</h4><ul>
+        <li><a href="index.html">Merchant Portal</a></li><li><a href="index.html">Branding Guidelines</a></li>
+        <li><a href="index.html">Dev Docs</a></li><li><a href="index.html">Status</a></li>
+        <li><a href="index.html">Checkout Guidelines</a></li>
+      </ul></div>
+      <div><h4>Legal</h4><ul><li><a href="index.html">Legal Hub</a></li></ul></div>
+      <div><h4>Personal</h4><ul>
+        <li><a href="index.html">Consumer Homepage</a></li><li><a href="index.html">Help Center</a></li>
+        <li><a href="index.html">Trace a Payment</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Strata Treasury Group AB</span>
+      <span>Social icons — platforms and links not captured (see specification §12).</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Cookie banner, bottom-left (live 23 Nov, §8A #17) -->
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie consent">
+  <p>We use cookies to improve your experience. You can accept or reject non-essential cookies.</p>
+  <button id="cookie-reject" type="button">Reject all</button>
+</div>
+<!-- Mega-menu blur overlay: no menu panel content inside, by observation (§8A #15) -->
+<div id="mega-blur" aria-hidden="true"></div>
+
+<script>
+// Hero letter-by-letter reveal
+(function(){
+  var h=document.getElementById('hero-title');
+  var text=h.textContent; h.textContent='';
+  var i=0;
+  text.split('').forEach(function(ch){
+    var s=document.createElement('span');
+    s.className='letter'; s.textContent=ch===' '?'\u00A0':ch;
+    s.style.animationDelay=(i*28)+'ms'; i++;
+    h.appendChild(s);
+  });
+})();
+// Statement scroll-linked colour reveal (black -> grey word by word)
+(function(){
+  var p=document.getElementById('statement');
+  var words=p.textContent.split(' ');
+  p.textContent='';
+  words.forEach(function(w,i){
+    var s=document.createElement('span');
+    s.className='w'; s.textContent=w+(i<words.length-1?' ':'');
+    p.appendChild(s);
+  });
+  var spans=p.querySelectorAll('.w');
+  function onScroll(){
+    var r=p.getBoundingClientRect();
+    var prog=Math.min(1,Math.max(0,(window.innerHeight*0.85-r.top)/(r.height+window.innerHeight*0.4)));
+    var n=Math.floor(prog*spans.length);
+    spans.forEach(function(s,i){ s.classList.toggle('dim', i>=n); });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+// Logo marquee: merchant logos observed live 23 Nov under "Trusted by the world's most ambitious companies" (§8A #4)
+(function(){
+  var names=['Farewise','ZARVO','Wisp','Stayhub','Coinlane'];
+  var m=document.getElementById('marquee');
+  var html=names.map(function(n){ return '<div class="mlogo">'+n+'</div>'; }).join('');
+  m.innerHTML=html+html; // duplicate for seamless loop
+})();
+// Section fade/slide-in on scroll into view (§8A #16; durations not recorded — approximations)
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in-view')}); return; }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in-view'); io.unobserve(en.target); } });
+  },{threshold:0.15});
+  els.forEach(function(e){ io.observe(e); });
+})();
+// How it works selector swaps phone mockup instantly — no transition (live 23 Nov, §8A #5)
+(function(){
+  var titles=['Select your bank','2. A custom-made checkout flow','Confirm','Done'];
+  var steps=document.querySelectorAll('.step');
+  var phoneTitle=document.getElementById('phone-title');
+  steps.forEach(function(st){
+    st.addEventListener('click',function(){
+      steps.forEach(function(s){s.classList.remove('active')});
+      st.classList.add('active');
+      phoneTitle.textContent=titles[+st.dataset.step];
+    });
+  });
+})();
+// Count-up stats on scroll into view (§8A #3; duration NOT recorded live — 1400ms is an approximation)
+(function(){
+  var done=false;
+  function run(){
+    if(done) return;
+    var el=document.querySelector('.stats');
+    if(!el) return;
+    if(el.getBoundingClientRect().top < window.innerHeight*0.9){
+      done=true;
+      document.querySelectorAll('.count').forEach(function(c){
+        var target=+c.dataset.target, start=null;
+        var prefix=c.dataset.prefix||'', suffix=c.dataset.suffix||'';
+        function tick(ts){
+          if(!start) start=ts;
+          var p=Math.min(1,(ts-start)/1400);
+          c.textContent=prefix+Math.round(target*p)+suffix;
+          if(p<1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+  }
+  window.addEventListener('scroll',run,{passive:true}); run();
+})();
+// Industry carousel: 7 slides, Previous/Next, counter 1/7
+(function(){
+  var names=['Travel','E-Commerce','Subscription Services','Public Sector','Utilities','Financial Services','Gaming'];
+  var track=document.getElementById('industry-track');
+  track.innerHTML=names.map(function(n){
+    return '<div class="slide"><h3>'+n+'</h3><p class="placeholder">[Industry solution text not captured verbatim — see specification §12.]</p></div>';
+  }).join('');
+  var idx=0;
+  var counter=document.getElementById('ind-counter');
+  function show(i){
+    idx=(i+names.length)%names.length;
+    track.style.transform='translateX(-'+(idx*100)+'%)';
+    counter.textContent=(idx+1)+'/7';
+  }
+  document.getElementById('ind-prev').addEventListener('click',function(){show(idx-1)});
+  document.getElementById('ind-next').addEventListener('click',function(){show(idx+1)});
+})();
+// Case-study carousel: "Next slide" shifts one card horizontally (live 23 Nov, §8A #7 — Travel slides left, E-Commerce enters; slide transition duration not recorded — approximation)
+(function(){
+  var track=document.getElementById('case-track');
+  var idx=0, total=3;
+  document.getElementById('case-next').addEventListener('click',function(){
+    idx=(idx+1)%total;
+    track.style.transform='translateX(-'+(idx*100)+'%)';
+  });
+})();
+// Security accordion — expands instantly, no transition (live 23 Nov, §8A #8)
+document.querySelectorAll('.acc-head').forEach(function(head){
+  head.addEventListener('click',function(){
+    var item=head.parentElement;
+    var wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.acc-item').forEach(function(it){
+      it.classList.remove('open');
+      it.querySelector('.acc-head span').textContent='+';
+    });
+    if(!wasOpen){ item.classList.add('open'); head.querySelector('span').textContent='−'; }
+  });
+});
+// Cookie banner: "Reject all" dismisses the banner (§8A #17; post-click behaviour not observed — dismiss only)
+(function(){
+  var banner=document.getElementById('cookie-banner');
+  document.getElementById('cookie-reject').addEventListener('click',function(){ banner.classList.add('hidden'); });
+})();
+// "Products" mega-menu: click blurs the page background; NO menu panel content is shown (§8A #15). Click the overlay again to close.
+(function(){
+  var link=document.getElementById('nav-products');
+  var overlay=document.getElementById('mega-blur');
+  link.addEventListener('click',function(e){
+    e.preventDefault();
+    overlay.classList.toggle('active');
+  });
+  overlay.addEventListener('click',function(){ overlay.classList.remove('active'); });
+})();
+// Business/Personal toggle (visual only; destination behaviour not captured)
+(function(){
+  var b=document.getElementById('btn-business'), p=document.getElementById('btn-personal');
+  b.addEventListener('click',function(){ b.classList.add('active'); p.classList.remove('active'); });
+  p.addEventListener('click',function(){ p.classList.add('active'); b.classList.remove('active'); });
+})();
+</script>
+</body>
+</html>

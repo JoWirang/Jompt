@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Studio 225</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: serif; overflow-x: hidden; }
+  button { background: transparent; border: none; color: white; cursor: pointer; font-family: serif; }
+  .view { display: none; min-height: 100vh; position: relative; }
+  .view.active { display: block; }
+  /* Homepage: dark clouds */
+  #homeView { background: radial-gradient(ellipse at 30% 20%, dimgrey, black 60%), radial-gradient(ellipse at 75% 80%, grey, black 65%); }
+  .nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 28px 40px; z-index: 10; }
+  .nav .wordmark { font-size: 34px; font-style: italic; letter-spacing: 0.35em; }
+  .nav button { font-size: 13px; letter-spacing: 0.3em; }
+  .cloud-note { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); color: lightgrey; font-size: 13px; font-style: italic; }
+  /* Gallery */
+  #galleryView { background: black; }
+  .intro { padding: 18vh 8vw 0; font-size: 44px; font-weight: 300; line-height: 1.25; }
+  .intro .faint { opacity: 0.45; }
+  .slide-stage { margin: 8vh auto 0; width: 78vw; max-width: 900px; height: 52vh; background: dimgrey; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .slide-stage .candle { width: 180px; height: 260px; background: darkgoldenrod; border-radius: 50% 50% 4px 4px; opacity: 0.85; }
+  .slide-stage .candle-label { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: lightgrey; font-size: 13px; letter-spacing: 0.2em; }
+  .slide-stage.black { background: black; }
+  .slide-stage.black .candle, .slide-stage.black .candle-label { display: none; }
+  .counter { position: absolute; left: 40px; bottom: 32px; font-size: 15px; letter-spacing: 0.2em; color: white; }
+  .countdown { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); font-size: 15px; letter-spacing: 0.25em; color: white; display: none; }
+  .countdown.show { display: block; }
+  .recaptcha { position: absolute; right: 24px; bottom: 24px; width: 34px; height: 34px; background: dimgrey; border-radius: 4px; }
+  .gallery-nav-hidden .nav, .gallery-nav-hidden .counter { visibility: hidden; }
+  .hint { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); color: grey; font-size: 12px; }
+</style>
+</head>
+<body>
+
+  <!-- Homepage -->
+  <section class="view active" id="homeView">
+    <nav class="nav">
+      <button id="goGalleryTop">GALLERY</button>
+      <span class="wordmark">AUŠRINE</span>
+      <button data-dead="inquire">INQUIRE</button>
+    </nav>
+    <p class="cloud-note">Meridian Studio 225 — exclusive photography collective</p>
+  </section>
+
+  <!-- Gallery -->
+  <section class="view" id="galleryView">
+    <nav class="nav">
+      <button id="goHome">— HOME</button>
+      <span></span>
+      <button data-dead="inquire">INQUIRE —</button>
+    </nav>
+    <div class="intro" id="introText">Meridian Studio 225 is an exclusive<br>photography collective, serving<br><span class="faint">those</span></div>
+    <div class="slide-stage" id="stage">
+      <div class="candle"></div>
+      <div class="candle-label" id="slideLabel">SLIDE 1 — CANDLELIT WEDDING PHOTOGRAPH</div>
+    </div>
+    <div class="counter" id="counter">1 — 30</div>
+    <div class="countdown" id="countdown">CONTINUING IN: 3</div>
+    <div class="recaptcha" title="reCAPTCHA"></div>
+    <p class="hint">Gallery auto-advances — click GALLERY to load slide 1</p>
+  </section>
+
+<script>
+  var TOTAL = 30;
+  var current = 1;
+  var slideTimer = null;
+  var countdownTimer = null;
+  var interstitialTimer = null;
+  var inInterstitial = false;
+
+  var homeView = document.getElementById('homeView');
+  var galleryView = document.getElementById('galleryView');
+  var stage = document.getElementById('stage');
+  var counterEl = document.getElementById('counter');
+  var countdownEl = document.getElementById('countdown');
+  var slideLabel = document.getElementById('slideLabel');
+
+  function showCounter(n) { counterEl.textContent = n + ' — ' + TOTAL; }
+  function showSlide(n) {
+    current = n;
+    stage.classList.remove('black');
+    slideLabel.textContent = n === 1
+      ? 'SLIDE 1 — CANDLELIT WEDDING PHOTOGRAPH'
+      : 'SLIDE ' + n;
+    showCounter(n);
+  }
+  function stopTimers() {
+    if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    if (interstitialTimer) { clearTimeout(interstitialTimer); interstitialTimer = null; }
+  }
+  function scheduleNext() {
+    // STAND-IN: interval auto-advance 4 detik/slide = default library Cycle2,
+    // BUKAN nilai terukur situs (data-timeout tidak terbaca).
+    slideTimer = setTimeout(advance, 4000);
+  }
+  function advance() {
+    if (inInterstitial) return;
+    if (current >= 5) { startInterstitial(); return; }
+    showSlide(current + 1);
+    scheduleNext();
+  }
+  function startInterstitial() {
+    inInterstitial = true;
+    stage.classList.add('black');
+    galleryView.classList.add('gallery-nav-hidden');
+    countdownEl.classList.add('show');
+    // Countdown: tick 1 detik (setInterval 1e3), mulai $i = 3;
+    // mentok di "1" (guard $i > 0) — JANGAN reset ke 3.
+    var i = 3;
+    countdownEl.textContent = 'CONTINUING IN: ' + i;
+    countdownTimer = setInterval(function () {
+      if (i > 0) { countdownEl.textContent = 'CONTINUING IN: ' + i; i--; }
+      // setelah i mencapai 0, interval terus jalan tapi tidak menulis apa-apa:
+      // tampilan membeku di "1".
+    }, 1000);
+    // Counter terus naik sementara layar hitam (cycle-after tiap ganti slide).
+    var stallCount = current;
+    var stallTimer = setInterval(function () {
+      stallCount++;
+      if (stallCount <= TOTAL) { showCounter(stallCount); }
+    }, 4000);
+    // Interstitial hitam ~15 detik, lalu slide 1 termuat normal.
+    interstitialTimer = setTimeout(function () {
+      clearInterval(stallTimer);
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      inInterstitial = false;
+      countdownEl.classList.remove('show');
+      galleryView.classList.remove('gallery-nav-hidden');
+      showSlide(1);
+      scheduleNext();
+    }, 15000);
+  }
+  function openGallery() {
+    stopTimers();
+    inInterstitial = false;
+    countdownEl.classList.remove('show');
+    galleryView.classList.remove('gallery-nav-hidden');
+    homeView.classList.remove('active');
+    galleryView.classList.add('active');
+    showSlide(1);
+    scheduleNext();
+  }
+  document.getElementById('goGalleryTop').addEventListener('click', openGallery);
+  document.getElementById('goHome').addEventListener('click', function () {
+    stopTimers();
+    galleryView.classList.remove('active');
+    homeView.classList.add('active');
+  });
+  // Scroll dari homepage masuk ke Gallery (seperti observasi i18).
+  window.addEventListener('wheel', function () {
+    if (homeView.classList.contains('active')) { openGallery(); }
+  }, { passive: true });
+</script>
+</body>
+</html>

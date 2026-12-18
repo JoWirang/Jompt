@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic Press Collective</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: serif; background: saddlebrown; color: white; }
+  body::before { content: ""; position: fixed; inset: 0; background: repeating-linear-gradient(45deg, saddlebrown 0 60px, sienna 60px 120px, peru 120px 180px, saddlebrown 180px 240px); opacity: .35; pointer-events: none; z-index: 0; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { position: relative; z-index: 1; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px 32px; flex-wrap: wrap; }
+  .brand { display: flex; gap: 16px; align-items: flex-start; }
+  .emblem { width: 64px; height: 64px; border: 2px solid gold; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; color: gold; flex-shrink: 0; }
+  .brand-name { font-size: 34px; color: gold; line-height: 1.1; }
+  .brand-sub { font-size: 15px; color: white; margin-top: 4px; }
+  nav { display: flex; gap: 28px; font-size: 18px; padding-top: 12px; flex-wrap: wrap; }
+  nav a, nav span { color: white; cursor: pointer; padding-bottom: 2px; }
+  nav a:hover, nav span:hover { color: gold; border-bottom: 1px solid gold; }
+  nav a.active { color: gold; border-bottom: 1px solid gold; }
+  .dropdown { position: relative; }
+  .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: dimgray; min-width: 180px; z-index: 50; }
+  .dropdown:hover .dropdown-menu { display: block; }
+  .dropdown-menu a, .dropdown-menu span { display: block; padding: 10px 14px; color: white; border-bottom: 1px solid white; font-size: 16px; }
+  .dropdown-menu a:last-child, .dropdown-menu span:last-child { border-bottom: none; }
+  .dropdown-menu a:hover, .dropdown-menu span:hover { color: gold; border-bottom-color: white; }
+  .hero-label { text-align: center; font-size: 22px; color: gold; padding: 24px 16px 8px; }
+  .hero { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; padding: 24px 48px 40px; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .portrait { position: relative; border: 4px solid gold; border-radius: 50% / 50%; aspect-ratio: 3/4; background: darkgoldenrod; display: flex; align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 15px; color: white; overflow: hidden; }
+  .portrait .overlay { position: absolute; left: 0; right: 0; bottom: 18%; text-align: center; color: gold; font-size: 20px; line-height: 1.3; }
+  .headline { font-size: 64px; line-height: 1.15; color: white; }
+  .hero-links { grid-column: 1 / -1; display: flex; gap: 32px; flex-wrap: wrap; font-size: 18px; }
+  .hero-links a { color: white; border-bottom: 1px solid gold; padding-bottom: 2px; }
+  .hero-links a:hover { color: gold; }
+  .white-bar { height: 14px; background: white; position: relative; max-width: 1200px; margin: 8px auto 0; }
+  .white-bar::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 18px solid white; }
+  .awards { max-width: 900px; margin: 48px auto; border: 2px solid gold; border-radius: 24px; padding: 40px 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background: transparent; position: relative; }
+  .award { display: flex; gap: 20px; align-items: center; }
+  .badge { width: 110px; height: 110px; border: 3px solid gold; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: gold; font-size: 11px; line-height: 1.4; padding: 8px; flex-shrink: 0; }
+  .award p { font-size: 15px; line-height: 1.5; color: white; }
+  .story-panel { position: relative; max-width: 900px; margin: 40px auto; padding: 48px 40px; text-align: center; border-radius: 8px; overflow: hidden; }
+  .story-panel::before { content: ""; position: absolute; inset: 0; background: black; opacity: .55; }
+  .story-panel p, .story-panel .gold-btn { position: relative; z-index: 1; }
+  .story-panel p { font-size: 20px; line-height: 1.7; color: white; }
+  .gold-btn { display: inline-block; margin-top: 32px; background: gold; color: black; font-size: 20px; padding: 12px 28px; border-bottom: 2px solid black; cursor: pointer; }
+  .gold-btn:hover { background: goldenrod; }
+  .below { max-width: 900px; margin: 40px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; padding: 0 24px; }
+  .ph { border: 1px dashed gold; padding: 48px 16px; text-align: center; font-size: 14px; line-height: 1.6; color: white; min-height: 180px; display: flex; align-items: center; justify-content: center; }
+  .laurel { text-align: center; color: white; font-size: 18px; line-height: 1.6; padding: 16px; }
+  .laurel .branch { font-size: 40px; color: gold; display: block; margin-bottom: 8px; }
+  footer { margin-top: 48px; }
+  .diamond-strip { height: 14px; background: repeating-linear-gradient(45deg, gold 0 10px, saddlebrown 10px 20px), repeating-linear-gradient(-45deg, gold 0 10px, saddlebrown 10px 20px); }
+  .footer-ribbon { background: sienna; padding: 24px 32px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; color: gold; font-size: 18px; line-height: 1.6; }
+  .footer-ribbon .right { text-align: right; }
+  /* Halaman kedua: The Story */
+  .story-title { text-align: center; font-size: 64px; color: gold; padding: 24px 16px; }
+  .story-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; max-width: 1100px; margin: 0 auto; padding: 24px 32px; align-items: start; }
+  .paper { background: ivory; color: black; padding: 36px 32px; font-size: 18px; line-height: 1.7; }
+  .paper p + p { margin-top: 20px; }
+  .still { border: 1px dashed gold; min-height: 320px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 14px; line-height: 1.6; color: white; }
+  .flourish { text-align: center; font-size: 28px; color: black; padding: 16px; }
+  .caption { text-align: center; font-size: 18px; color: gold; padding: 8px 16px 24px; }
+  .divider { display: flex; align-items: center; gap: 16px; max-width: 700px; margin: 24px auto; padding: 0 24px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: gold; }
+  .divider span { color: gold; font-size: 18px; }
+  .story-lower { max-width: 900px; margin: 0 auto; padding: 0 32px 40px; }
+  .story-lower .still { margin-bottom: 8px; }
+  .back { display: inline-block; margin: 16px 32px 0; font-size: 16px; color: white; border-bottom: 1px solid gold; padding-bottom: 2px; cursor: pointer; }
+  .back:hover { color: gold; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<main id="view-home" class="view">
+<header>
+  <div class="brand">
+    <div class="emblem" aria-hidden="true">♛</div>
+    <div>
+      <div class="brand-name">Civic Press Collective</div>
+      <div class="brand-sub">A Civic Press Collective Film</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#" id="navStory">The Story</a>
+    <span>The Facts</span>
+    <span class="dropdown">The Movie ⌄
+      <span class="dropdown-menu">
+        <span>Cast &amp; Crew</span>
+        <span>Technical</span>
+        <span>Awards</span>
+        <span>Movie Trailer</span>
+        <span>Watch Movie</span>
+      </span>
+    </span>
+    <span>Background ⌄</span>
+  </nav>
+</header>
+
+<p class="hero-label">An Award-Winning Short Film</p>
+
+<section class="hero">
+  <div class="portrait">
+    [Photo] Gold-framed oval portrait — two men in suits, one holding a paper
+    <div class="overlay">Civic Press Collective<br>A Civic Press Collective Film</div>
+  </div>
+  <div class="headline">Secret Letters...<br>A Royal<br>Scandal</div>
+  <div class="hero-links">
+    <a href="#" class="link-story">»The Story</a>
+    <span>»The Facts</span>
+    <span>»The Movie</span>
+    <span>»Background</span>
+  </div>
+</section>
+
+<div class="white-bar" aria-hidden="true"></div>
+
+<section class="awards">
+  <div class="award">
+    <div class="badge">WEB DESIGN AWARDS<br>SITE OF THE DAY<br>2026</div>
+    <p>Awarded by Web Design Awards<br>Site of the Day<br>webdesignawards.example</p>
+  </div>
+  <div class="award">
+    <div class="badge">WEB DESIGN AWARDS<br>NOMINEE<br>2026</div>
+    <p>Featured on Web Design Awards<br>webdesignawards.example</p>
+  </div>
+</section>
+
+<section class="story-panel">
+  <p>An intriguing short film by award-winning filmmaker Civic Press Collective. Civic Press Collective speculates on the secret conversations in the days leading up to that abdication of King Aldwin VIII of Rendmark. The romantic story of the King who abdicated for love has become tarnished by the release of secret papers that reveal the obsessive and tawdry side of their relationship -- and of the lovers' disturbing sympathies for the dictator Adolph Krenn.</p>
+  <span class="gold-btn" id="btnStory">The Story &gt;&gt;</span>
+</section>
+
+<section class="below">
+  <div>
+    <div class="ph">[Photo] Newspaper — "World", "Capital City", "King Aldwin VIII abdica…", "December 11, 1936", "INSTRUMENT OF ABDICATION", "I, Aldwin the Eighth..."</div>
+  </div>
+  <div>
+    <div class="ph">[Image] Gold statue trophy</div>
+    <div class="laurel"><span class="branch" aria-hidden="true">❦</span>THE INDIE SCREEN FEST<br>AWARD WINNER<br>2012</div>
+  </div>
+</section>
+
+<footer>
+  <div class="diamond-strip" aria-hidden="true"></div>
+  <div class="footer-ribbon">
+    <div>Larkspur Films<br>PO Box 1042 - Fernhollow, EX 00000<br>(555) 010-4422</div>
+    <div class="right">Copyright © 2026 Larkspur Films| Powered by Civic Press Collective</div>
+  </div>
+  <div class="diamond-strip" aria-hidden="true"></div>
+</footer>
+</main>
+
+<main id="view-story" class="view" hidden>
+<header>
+  <div class="brand">
+    <div class="emblem" aria-hidden="true">♛</div>
+    <div>
+      <div class="brand-name">Civic Press Collective</div>
+      <div class="brand-sub">A Civic Press Collective Film</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#" class="active" id="navStoryActive">The Story</a>
+    <span>The Facts</span>
+    <span class="dropdown">The Movie ⌄
+      <span class="dropdown-menu">
+        <span>Cast &amp; Crew</span>
+        <span>Technical</span>
+        <span>Awards</span>
+        <span>Movie Trailer</span>
+        <span>Watch Movie</span>
+      </span>
+    </span>
+    <span>Background ⌄</span>
+  </nav>
+</header>
+
+<span class="back" id="backHome">← Civic Press Collective</span>
+<h1 class="story-title">The Story</h1>
+
+<section class="story-grid">
+  <div class="paper">
+    <p>The year is 1936, and Rendmark is in turmoil. The Prince of Rendmark, long known for his love for gambling and his many mistresses, has ascended the throne as King Aldwin VIII. His first act was as King was to appear with a married woman, Odessa Marlowe. Mrs. Marlowe, an American divorcee from Port Avalis, is still married her second husband, businessman Ernest Aldrich Marlowe.</p>
+    <p>The royal scandal escalated to a crisis when the new King announced his intent to marry Mrs. Marlowe — before she had even filed for divorce from her husband. The members of Parliament, outraged by such an unsuitable choice for a royal consort, have informed Aldwin that if he attempts to marry Odessa and name her queen, the entire government will resign en masse. Aldwins has proposed a compromise: a "morganatic" marriage in which Odessa will not be Queen. The option has been rejected by Parliament.</p>
+  </div>
+  <div class="still">[Film still] Man in a suit with a red-blue striped tie</div>
+</section>
+
+<div class="story-lower">
+  <div class="flourish" aria-hidden="true">❦</div>
+  <p class="caption">H. Alder Coyle as King Aldwin VIII</p>
+  <div class="divider" aria-hidden="true"><span>◆</span></div>
+  <div class="still">[Film still] Civic Press Collective as Prime Minister Harlan Voss</div>
+  <p class="caption">Civic Press Collective as Prime Minister Harlan Voss</p>
+  <div class="paper">
+    <p>Prime Minister HARLAN VOSS and Home Secretary SIR Civic Press Collective MARLOWE arrive unannounced at the King's country estate, Fort Belcrest, to discuss the situation. Aldwin is dismissive; his compromise has been rejected, he will move ahead with the marriage — even if it provokes a constitutional crisis.</p>
+  </div>
+  <div class="divider" aria-hidden="true"><span>◆</span></div>
+</div>
+
+<footer>
+  <div class="diamond-strip" aria-hidden="true"></div>
+  <div class="footer-ribbon">
+    <div>Larkspur Films<br>PO Box 1042 - Fernhollow, EX 00000<br>(555) 010-4422</div>
+    <div class="right">Copyright © 2026 Larkspur Films| Powered by Civic Press Collective</div>
+  </div>
+  <div class="diamond-strip" aria-hidden="true"></div>
+</footer>
+</main>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var story = document.getElementById('view-story');
+  function showStory(e) {
+    if (e) { e.preventDefault(); }
+    home.hidden = true;
+    story.hidden = false;
+    if (location.hash !== '#/story') history.replaceState(null, '', '#/story');
+    window.scrollTo(0, 0);
+  }
+  function showHome(e) {
+    if (e) { e.preventDefault(); }
+    story.hidden = true;
+    home.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('navStory').addEventListener('click', showStory);
+  document.getElementById('btnStory').addEventListener('click', showStory);
+  document.querySelector('.link-story').addEventListener('click', showStory);
+  document.getElementById('backHome').addEventListener('click', showHome);
+  if (location.hash === '#/story') showStory();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefcaseOps 79: Everything you saved. Finally findable.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; color: black; background: oldlace; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  section { padding: 72px 0; }
+  h2 { font-size: 52px; line-height: 1.05; margin-bottom: 18px; }
+  p.lead { font-size: 19px; line-height: 1.65; max-width: 720px; color: dimgrey; }
+  /* Header */
+  header { position: sticky; top: 16px; z-index: 100; display: flex; justify-content: center; }
+  .pillbar { display: flex; align-items: center; gap: 26px; background: white; border-radius: 999px; padding: 12px 26px; box-shadow: 0 4px 20px grey; }
+  .pillbar .mark { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 18px; }
+  .pillbar .bars { display: flex; gap: 3px; }
+  .pillbar .bars i { display: block; width: 4px; height: 18px; background: black; border-radius: 2px; }
+  .pillbar nav { display: flex; gap: 22px; font-size: 15px; }
+  .btn-wait { background: limegreen; color: black; border: none; border-radius: 999px; padding: 10px 20px; font-size: 15px; }
+  /* Hero */
+  .hero { text-align: center; padding: 90px 28px 60px; }
+  .eyebrow { font-size: 15px; color: dimgrey; margin-bottom: 18px; }
+  .hero h1 { font-size: 64px; line-height: 1.05; max-width: 800px; margin: 0 auto; }
+  .hero h1 .hl { position: relative; display: inline-block; padding: 0 10px; z-index: 0; }
+  .hero h1 .hl::before { content: ""; position: absolute; inset: 0; background: lightgreen; border-radius: 12px; z-index: -1; transform: scaleX(0); transform-origin: left center; animation: hl 1.2s ease forwards; }
+  @keyframes hl { to { transform: scaleX(1); } }
+  .hero .sub { margin-top: 22px; font-size: 19px; line-height: 1.6; color: dimgrey; }
+  .email-row { margin-top: 30px; display: flex; gap: 10px; justify-content: center; }
+  .email-row input { border: 1px solid grey; border-radius: 999px; padding: 12px 20px; font-size: 15px; width: 280px; font-family: inherit; background: white; }
+  .email-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+  /* App mock-up */
+  .mock { max-width: 1100px; margin: 40px auto 0; background: white; border-radius: 20px; padding: 24px; display: flex; gap: 24px; text-align: left; box-shadow: 0 8px 30px lightgrey; }
+  .mock .side { width: 220px; flex: none; font-size: 14px; line-height: 2; }
+  .mock .side .sec { font-size: 11px; letter-spacing: 2px; color: dimgrey; margin-top: 14px; }
+  .mock .side .num { float: right; color: dimgrey; }
+  .mock .main { flex: 1; }
+  .mock .main h3 { font-size: 22px; margin-bottom: 6px; }
+  .mock .main .note { font-size: 14px; color: dimgrey; margin-bottom: 18px; }
+  .mock .paste { border: 1px dashed grey; border-radius: 12px; padding: 14px 18px; font-size: 14px; color: dimgrey; margin-bottom: 20px; }
+  .mock .paste span { float: right; }
+  .save { border-top: 1px solid lightgrey; padding: 14px 0; font-size: 14px; line-height: 1.6; }
+  .save .tag { font-size: 11px; letter-spacing: 2px; color: dimgrey; }
+  .save .tag span { float: right; letter-spacing: 0; }
+  .save h4 { font-size: 16px; margin: 4px 0; }
+  .save .why { color: dimgrey; }
+  /* Search mock-up */
+  .searchbox { background: white; border-radius: 16px; padding: 22px; margin-top: 26px; box-shadow: 0 4px 20px lightgrey; }
+  .searchbox .q { font-size: 17px; min-height: 26px; border-bottom: 1px solid lightgrey; padding-bottom: 12px; }
+  .searchbox .q .cursor { display: inline-block; width: 2px; height: 18px; background: black; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .searchbox .filters { margin-top: 14px; font-size: 13px; color: dimgrey; display: flex; gap: 16px; flex-wrap: wrap; }
+  .searchbox .res { margin-top: 18px; display: none; }
+  .searchbox .res.show { display: block; }
+  .searchbox .res .item { border-top: 1px solid lightgrey; padding: 14px 0; font-size: 14px; line-height: 1.6; }
+  .searchbox .res .item h4 { font-size: 16px; margin: 4px 0; }
+  .searchbox .res .item .meta { color: dimgrey; font-size: 13px; }
+  .searchbox .keys { margin-top: 16px; font-size: 13px; color: dimgrey; display: flex; gap: 18px; flex-wrap: wrap; }
+  /* Steps */
+  .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; margin-top: 34px; }
+  .steps h3 { font-size: 22px; margin-bottom: 8px; }
+  .steps p { font-size: 15px; line-height: 1.6; color: dimgrey; }
+  /* FAQ */
+  .faq-head { display: flex; align-items: center; gap: 14px; }
+  .faq-head .qmark { width: 44px; height: 44px; background: limegreen; color: black; display: flex; align-items: center; justify-content: center; font-size: 24px; border-radius: 8px; flex: none; }
+  .faq { border-top: 1px solid grey; }
+  .faq .qh { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; cursor: pointer; }
+  .faq .qh h3 { font-size: 22px; }
+  .faq .qh .ic { font-size: 26px; color: black; }
+  .faq.open .qh .ic { color: limegreen; }
+  .faq .abody { display: none; padding: 0 0 22px; color: dimgrey; line-height: 1.7; font-size: 16px; }
+  .faq.open .abody { display: block; }
+  /* Closing + footer */
+  .closing { text-align: center; padding: 90px 28px; }
+  .closing h2 { font-size: 56px; }
+  footer.site { padding: 30px 28px 60px; text-align: center; font-size: 14px; color: dimgrey; border-top: 1px solid lightgrey; }
+</style>
+</head>
+<body>
+<header>
+  <div class="pillbar">
+    <span class="mark"><span class="bars"><i></i><i></i><i></i></span>BriefcaseOps 79</span>
+    <nav>
+      <a data-scroll="finding">Finding</a>
+      <a data-scroll="saving">Saving</a>
+      <a data-scroll="faq">FAQ</a>
+    </nav>
+    <button class="btn-wait" data-dead>Join waitlist →</button>
+  </div>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">Bookmarks with a Brain</p>
+  <h1>Everything you saved <span class="hl">finally</span> findable</h1>
+  <p class="sub">Your personal inspiration library that remembers<br>not just what you saved, but why.</p>
+  <div class="email-row">
+    <input type="email" placeholder="Your email address" required aria-label="Your email address" data-email>
+    <button class="btn-wait" disabled data-wait>Join waitlist</button>
+  </div>
+
+  <div class="mock">
+    <div class="side">
+      <div>Today</div>
+      <div>My BriefcaseOps 79 <span class="num">128</span></div>
+      <div>Favourites <span class="num">14</span></div>
+      <div class="sec">COLLECTIONS</div>
+      <div>Website redesign <span class="num">23</span></div>
+      <div>Brand refresh <span class="num">11</span></div>
+      <div>New pitch <span class="num">38</span></div>
+      <div class="sec">SOURCE</div>
+      <div>LinkedIn <span class="num">41</span></div>
+      <div>Instagram <span class="num">27</span></div>
+      <div>Web <span class="num">60</span></div>
+    </div>
+    <div class="main">
+      <h3>Good morning</h3>
+      <p class="note">Nine new saves this week, and four things came back from May.</p>
+      <div class="paste" data-dead>Paste a link, or drop it here <span>⌘V</span></div>
+      <h3>Your last saves</h3>
+      <p class="note">The most recent, straight from the extension</p>
+      <div class="save"><div class="tag">WEB <span>Today</span></div><h4>How Linear writes its changelog</h4><p class="why">The tone we want for release notes</p></div>
+      <div class="save"><div class="tag">OTHER <span>Mon</span></div><h4>[title omitted — names a typeface]</h4><p class="why">The weights actually worth licensing</p></div>
+      <div class="save"><div class="tag">LINKEDIN <span>Tue</span></div><h4>Why retainers beat project fees</h4><p class="why">Saved for the anchoring argument</p></div>
+      <div class="save"><div class="tag">WEB <span>Wed</span></div><h4>Stripe docs, the sidebar pattern</h4><p class="why">Three levels deep without getting lost</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="finding">
+  <h2>You save all over the place</h2>
+  <p class="lead">Every app has its own save button, and none of them talks to the next. What you keep ends up scatter…</p>
+  <h2 style="margin-top:56px">You can find them in one place now</h2>
+  <div class="searchbox" id="searchbox">
+    <div class="q"><span id="typed"></span><span class="cursor"></span></div>
+    <div class="filters"><span>Searching</span><span>source: LinkedIn</span><span>topic: pricing</span><span>Webflow</span><span>My BriefcaseOps 79</span></div>
+    <div class="res" id="searchres">
+      <div class="item"><h4>Why Webflow's per-site pricing breaks agency retainers</h4><p>LinkedIn, saved for the anchoring argument in the client deck</p><p class="meta">12 Aug · webflow.com/pricing</p></div>
+      <div class="item"><h4>Web, saved while comparing the Growth and Agency tiers</h4><p class="meta">3 Aug</p></div>
+      <div class="item"><a data-dead>Show all 9 results</a></div>
+    </div>
+    <div class="keys"><span>Enter — Enter to see all</span><span>Tab — Tab to browse</span><span>Esc — Esc to close</span></div>
+  </div>
+  <p class="lead" style="margin-top:40px">BriefcaseOps 79 catches all twelve of them. Ask in the same words you would use out loud, and it answers with…</p>
+</section>
+
+<section class="wrap" id="saving">
+  <h2>Save it where you found it.</h2>
+  <p class="lead">A button in your browser for the web, the share sheet on your phone. Three seconds, and you are back…</p>
+  <p class="lead" style="margin-top:14px">What you already have comes along too. Your bookmarks and saved posts import in one go, so you are n…</p>
+  <div class="steps">
+    <div><h3>You find a gem</h3><p>Halfway down a feed, in a message, or an idea that turns up on the walk home.</p></div>
+    <div><h3>One tap to save</h3><p>The browser button, or BriefcaseOps 79 in the share sheet.</p></div>
+    <div><h3>One line about why</h3><p>Written while it is still in your head. That line is what finds it back.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="faq">
+  <div class="faq-head"><span class="qmark">?</span><h2>Before you ask</h2></div>
+  <p class="lead" style="margin-bottom:30px">What people want to know before they hand over an archive they spent years building.</p>
+  <div class="faq" data-faq>
+    <div class="qh"><h3>Which sources can BriefcaseOps 79 pull from?</h3><span class="ic">+</span></div>
+    <div class="abody">Bookmarks, LinkedIn saved posts, Instagram collections, X bookmarks and any web page you send it. Yo…</div>
+  </div>
+  <div class="faq" data-faq>
+    <div class="qh"><h3>Do I have to tag everything?</h3><span class="ic">+</span></div>
+    <div class="abody">No. Tagging is the reason most swipe files die. BriefcaseOps 79 reads what you saved and takes the note you wr…</div>
+  </div>
+  <div class="faq" data-faq>
+    <div class="qh"><h3>What happens to the archive I already have?</h3><span class="ic">+</span></div>
+    <div class="abody">You import it. The point of BriefcaseOps 79 is not to start a sixth silo. It is to make the five you already h…</div>
+  </div>
+  <div class="faq" data-faq>
+    <div class="qh"><h3>Who can see what I save?</h3><span class="ic">+</span></div>
+    <div class="abody">Only you. A swipe file is competitive material, and a private one is the only kind worth keeping.</div>
+  </div>
+  <div class="faq" data-faq>
+    <div class="qh"><h3>What will it cost?</h3><span class="ic">+</span></div>
+    <div class="abody">Not settled yet. BriefcaseOps 79 is built for people who save professionally, and the price will reflect that rather than chase the free-app crowd. Waitlist members hear it first.</div>
+  </div>
+  <div class="faq" data-faq>
+    <div class="qh"><h3>When can I use it?</h3><span class="ic">+</span></div>
+    <div class="abody">BriefcaseOps 79 is in private testing. The waitlist is in order, and we widen it as fast as the import can keep up.</div>
+  </div>
+</section>
+
+<section class="closing">
+  <h2>Join the waitlist</h2>
+  <p class="lead" style="margin:18px auto 0">BriefcaseOps 79 is in private testing. The list moves in order, and members hear the price before anyone else.</p>
+  <div class="email-row">
+    <input type="email" placeholder="Your email address" required aria-label="Your email address" data-email>
+    <button class="btn-wait" disabled data-wait>Join waitlist</button>
+  </div>
+</section>
+
+<footer class="site">© 2026 BriefcaseOps 79. Bookmarks with a Brain. All rights reserved.<br>briefcaseops79.example</footer>
+
+<script>
+  document.querySelectorAll('[data-scroll]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var t = document.getElementById(el.getAttribute('data-scroll'));
+      if (t) t.scrollIntoView();
+    });
+  });
+  document.querySelectorAll('[data-email]').forEach(function (input) {
+    var btn = input.parentElement.querySelector('[data-wait]');
+    input.addEventListener('input', function () { btn.disabled = input.value.trim() === ''; });
+  });
+  document.querySelectorAll('[data-faq] .qh').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var item = h.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('[data-faq]').forEach(function (f) {
+        f.classList.remove('open');
+        f.querySelector('.ic').textContent = '+';
+      });
+      if (!wasOpen) {
+        item.classList.add('open');
+        item.querySelector('.ic').textContent = '×';
+      }
+    });
+  });
+  // Search demo: starts empty; typing starts when the panel scrolls into view.
+  var typedEl = document.getElementById('typed');
+  var resEl = document.getElementById('searchres');
+  var query = 'typography I saved about two weeks ago';
+  var started = false;
+  function typeQuery() {
+    if (started) return;
+    started = true;
+    var i = 0;
+    var iv = setInterval(function () {
+      i++;
+      typedEl.textContent = query.slice(0, i);
+      if (i >= query.length) {
+        clearInterval(iv);
+        resEl.classList.add('show');
+      }
+    }, 45);
+  }
+  var box = document.getElementById('searchbox');
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { typeQuery(); obs.disconnect(); }
+    }, { threshold: 0.4 });
+    obs.observe(box);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mateo Cruz Prime™ Mateo Cruz Prime — Photographer Duo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a, span { color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== Preloader intro view (black) ===== */
+  #preloader { position: fixed; inset: 0; z-index: 50; background: black; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #preloader .word { font-size: clamp(64px, 14vw, 180px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+  #preloader .stack { position: relative; width: 270px; height: 203px; margin-top: 32px; }
+  #preloader .stack .photo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 15px; line-height: 1.5; opacity: 0; transition: opacity 1s cubic-bezier(.165,.84,.44,1); }
+  #preloader .stack .photo.on { opacity: 1; }
+  #preloader .stack .p1 { background: darkblue; color: white; }
+  #preloader .stack .p2 { background: darkorange; color: white; }
+  #preloader .stack .p3 { background: dimgray; color: white; }
+
+  /* ===== Hero (one screen) ===== */
+  header { display: flex; align-items: center; gap: 32px; padding: 20px 32px; font-size: 15px; font-weight: bold; letter-spacing: 0.05em; }
+  header .spacer { flex: 1; }
+  header span { cursor: pointer; }
+  .hero-scroll { height: 220vh; position: relative; }
+  .hero-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  .wordmark { font-size: clamp(80px, 18vw, 220px); font-weight: 900; line-height: 0.95; letter-spacing: -0.04em; text-align: center; padding: 8px 16px 0; transform-origin: center top; }
+  .hero-photos { position: relative; flex: 1; margin: 16px 32px 0; }
+  .hero-photos .photo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 18px; line-height: 1.6; color: white; }
+  .hero-photos .photo.duo { background: darkblue; opacity: 1; }
+  .hero-photos .photo.orange { background: darkorange; opacity: 0; }
+  /* DISCOVER label — STATIS di atas foto hero (§8A r5 BELUM; mouse-follow tidak terverifikasi) */
+  .discover { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); background: white; color: black; border-radius: 999px; padding: 8px 20px; font-size: 13px; font-weight: bold; letter-spacing: 0.12em; z-index: 3; }
+  .hero-text { text-align: center; padding: 20px 16px 32px; font-size: 18px; line-height: 1.6; }
+
+  /* ===== Wipe transition to Work ===== */
+  #wipe { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: none; }
+  #wipe.run { display: block; }
+  #wipe .bar { position: absolute; left: 0; right: 0; height: 50%; background: black; }
+  #wipe .bar.top { top: 0; animation: wipeTop 0.8s ease forwards; }
+  #wipe .bar.bottom { bottom: 0; animation: wipeBottom 0.8s ease forwards; }
+  #wipe .frag { position: absolute; top: 50%; left: 0; transform: translateY(-50%); color: white; font-size: 64px; font-weight: 900; white-space: nowrap; animation: fragSlide 0.8s ease forwards; }
+  @keyframes wipeTop { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  @keyframes wipeBottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes fragSlide { from { transform: translate(-40%, -50%); opacity: 0; } to { transform: translate(0, -50%); opacity: 1; } }
+
+  /* ===== Work view ===== */
+  .workview { padding: 20px 32px 64px; }
+  .workview header { padding: 0 0 24px; }
+  .filters { display: flex; gap: 28px; flex-wrap: wrap; font-size: 15px; font-weight: bold; letter-spacing: 0.05em; margin-bottom: 32px; }
+  .filters span { cursor: pointer; }
+  .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .work-grid .item { background: lightgray; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 16px; line-height: 1.5; }
+  .back { cursor: pointer; font-size: 15px; margin-bottom: 24px; display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Preloader intro view: layar hitam + tumpukan foto berganti (§8A r2) -->
+<div id="preloader">
+  <div class="word">Mateo Cruz Prime™</div>
+  <div class="stack">
+    <div class="photo p1 on" id="pre-photo-1">[FOTO preloader — mata di atas potret duo]</div>
+    <div class="photo p2" id="pre-photo-2">[FOTO preloader — mata di atas potret jaket oranye]</div>
+    <div class="photo p3" id="pre-photo-3">[FOTO preloader — close-up mata]</div>
+  </div>
+</div>
+
+<!-- Wipe overlay -->
+<div id="wipe"><div class="bar top"></div><div class="bar bottom"></div><div class="frag">CONCEPT — EXPERIENTIAL — VFX</div></div>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="view-home" class="view active">
+  <header>
+    <span>LONDON, UK</span>
+    <span id="clock">--:-- --</span>
+    <span class="spacer"></span>
+    <span id="nav-work">WORK</span>
+    <span>INFO</span>
+  </header>
+  <div class="hero-scroll">
+    <div class="hero-sticky">
+      <div class="wordmark" id="wordmark">Mateo Cruz Prime™</div>
+      <div class="hero-photos">
+        <div class="photo duo" id="photo-duo">[FOTO hero — potret duo biru]</div>
+        <div class="photo orange" id="photo-orange">[FOTO hero — potret oranye, kacamata merah]</div>
+        <span class="discover">DISCOVER</span>
+      </div>
+      <div class="hero-text">
+        Mateo Cruz Prime™ Mateo Cruz Prime is a Photographer Duo<br>
+        Mason Branham and Jordan Johnson.<br>
+        Based out of London. Available for hire.<br>
+        Worldwide. ©2024
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ WORK VIEW (halaman kedua) ============ -->
+<div id="view-work" class="view">
+  <div class="workview">
+    <span class="back" id="nav-home">← Mateo Cruz Prime™</span>
+    <header>
+      <span>Mateo Cruz Prime™</span>
+      <span class="spacer"></span>
+      <span>WORK</span>
+      <span>INFO</span>
+    </header>
+    <div class="filters">
+      <span>ALL</span><span>CONCEPT</span><span>DESIGN</span><span>EXPERIENTIAL</span><span>VFX</span><span>SCROLL</span>
+    </div>
+    <div class="work-grid">
+      <div class="item">[FOTO proyek — CONCEPT]</div>
+      <div class="item">[FOTO proyek — DESIGN]</div>
+      <div class="item">[FOTO proyek — EXPERIENTIAL]</div>
+      <div class="item">[FOTO proyek — VFX]</div>
+      <div class="item">[FOTO proyek — CONCEPT]</div>
+      <div class="item">[FOTO proyek — DESIGN]</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- Jam London live (§8A r1 Terverifikasi) ----
+  // Refresh internal 1000 ms; tampilan jam:menit saja sehingga tick terlihat = 1 menit;
+  // zona Europe/London, format 12-jam, AM/PM huruf besar.
+  function tickClock() {
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/London', hour: 'numeric', minute: '2-digit', hour12: true
+    });
+    var parts = fmt.formatToParts(now);
+    var h = '', m = '', ap = '';
+    parts.forEach(function (p) { if (p.type === 'hour') h = p.value; if (p.type === 'minute') m = p.value; if (p.type === 'dayPeriod') ap = p.value.toUpperCase(); });
+    document.getElementById('clock').textContent = h + ':' + m + ' ' + ap;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // ---- Preloader: ganti varian (§8A r2 Terverifikasi) ----
+  // Loading -> Final setelah 4500 ms, Final -> Right setelah 1000 ms; transisi antar varian 1 detik.
+  var p1 = document.getElementById('pre-photo-1');
+  var p2 = document.getElementById('pre-photo-2');
+  var p3 = document.getElementById('pre-photo-3');
+  setTimeout(function () { p1.classList.remove('on'); p2.classList.add('on'); }, 4500);
+  setTimeout(function () { p2.classList.remove('on'); p3.classList.add('on'); }, 5500);
+  // Hero muncul setelah sekitar 10 detik (preloader ~10 detik).
+  setTimeout(function () { document.getElementById('preloader').style.display = 'none'; }, 10000);
+
+  // ---- Crossfade foto hero + skala wordmark saat scroll (§8A r4 BELUM, scroll-driven) ----
+  var duo = document.getElementById('photo-duo');
+  var orange = document.getElementById('photo-orange');
+  var wordmark = document.getElementById('wordmark');
+  function onScroll() {
+    var max = document.body.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    duo.style.opacity = 1 - p;
+    orange.style.opacity = p;
+    var scale = 1 + p * 0.25;
+    wordmark.style.transform = 'scale(' + scale.toFixed(3) + ')';
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // ---- Wipe ke Work (§8A r3 Terverifikasi; durasi wipe tidak tercatat — durasi di build stand-in) ----
+  function goWork() {
+    var wipe = document.getElementById('wipe');
+    wipe.classList.add('run');
+    setTimeout(function () {
+      document.getElementById('view-home').classList.remove('active');
+      document.getElementById('view-work').classList.add('active');
+      window.scrollTo(0, 0);
+      wipe.classList.remove('run');
+    }, 800);
+  }
+  document.getElementById('nav-work').addEventListener('click', goWork);
+  document.getElementById('nav-home').addEventListener('click', function () {
+    document.getElementById('view-work').classList.remove('active');
+    document.getElementById('view-home').classList.add('active');
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

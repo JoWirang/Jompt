@@ -1,0 +1,3137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanso Objects — Small-Batch BBQ Sauce</title>
+  <style>
+    :root {
+      --bg: #FFF6E8;
+      --surface: #FFFFFF;
+      --ink: #0D0D0D;
+      --muted: #5A5248;
+      --accent: #D42A1E;
+      --accent2: #E8A020;
+      --orange: #E85D1F;
+      --darkred: #8F1D12;
+      --chip: #F2E4CE;
+      --border: #0D0D0D;
+      --font-display: 'Oswald', 'Arial Narrow', 'Impact', sans-serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --container: 1400px;
+      --gutter: clamp(16px, 4vw, 48px);
+      --radius: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: var(--radius);
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      border-radius: var(--radius);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =====================================================================
+       MULTI-PHASE LOADER (§7.14 & §8A #1-3 — no text counter, no percent)
+       ===================================================================== */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      overflow: hidden;
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.45s ease;
+    }
+
+    .loader.is-done {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-phase {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .loader-phase.is-active {
+      opacity: 1;
+    }
+
+    /* Phase A */
+    .loader-phase-a {
+      background: #0D0D0D;
+    }
+
+    .loader-a-stage {
+      position: relative;
+      width: min(76vw, 340px);
+      height: min(76vw, 340px);
+      display: grid;
+      place-items: center;
+    }
+
+    .loader-fruit {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      animation: floatFruit 2.4s ease-in-out infinite alternate;
+    }
+
+    .loader-fruit.f1 { top: 4%; left: 6%; animation-delay: 0s; }
+    .loader-fruit.f2 { top: 8%; right: 4%; animation-delay: 0.3s; }
+    .loader-fruit.f3 { bottom: 6%; left: 8%; animation-delay: 0.6s; }
+    .loader-fruit.f4 { bottom: 4%; right: 6%; animation-delay: 0.9s; }
+
+    /* Phase B */
+    .loader-phase-b {
+      background: #0D0D0D;
+    }
+
+    .ring-stack {
+      position: relative;
+      width: 120vmax;
+      height: 120vmax;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0.2);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .loader-phase-b.is-active .ring {
+      transform: scale(1);
+    }
+
+    .ring-1 { width: 100%; height: 100%; background: #8F1D12; transition-delay: 0s; }
+    .ring-2 { width: 76%; height: 76%; background: #D42A1E; transition-delay: 0.06s; }
+    .ring-3 { width: 54%; height: 54%; background: #E85D1F; transition-delay: 0.12s; }
+    .ring-4 { width: 34%; height: 34%; background: #E8A020; transition-delay: 0.18s; }
+    .ring-5 { width: 16%; height: 16%; background: #0D0D0D; transition-delay: 0.24s; }
+
+    /* Phase C */
+    .loader-phase-c {
+      background: #D42A1E;
+    }
+
+    .loader-c-circle {
+      width: min(68vw, 340px);
+      height: min(68vw, 340px);
+      border-radius: 50%;
+      background: #0D0D0D;
+      display: grid;
+      place-items: center;
+      transform: scale(0.82);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .loader-phase-c.is-active .loader-c-circle {
+      transform: scale(1);
+    }
+
+    @keyframes floatFruit {
+      0% { transform: translateY(0px) rotate(-6deg); }
+      100% { transform: translateY(-14px) rotate(8deg); }
+    }
+
+    /* =====================================================================
+       PROMO BANNER MARQUEE (§7.1)
+       ===================================================================== */
+    .promo-banner {
+      position: relative;
+      background: var(--ink);
+      color: var(--surface);
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      height: 38px;
+      overflow: hidden;
+      z-index: 60;
+    }
+
+    .promo-banner.is-closed {
+      display: none;
+    }
+
+    .promo-track-wrap {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .promo-track {
+      display: flex;
+      white-space: nowrap;
+      will-change: transform;
+      animation: marqueeScroll 24s linear infinite;
+    }
+
+    .promo-banner:hover .promo-track {
+      animation-play-state: paused;
+    }
+
+    .promo-item {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding-inline: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .promo-item::after {
+      content: "★";
+      color: var(--accent2);
+      font-size: 11px;
+    }
+
+    .promo-close {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      background: var(--accent);
+      color: var(--surface);
+      border: 0;
+      border-left: 2px solid var(--ink);
+      font-size: 20px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .promo-close:hover {
+      background: var(--orange);
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* =====================================================================
+       HEADER / NAV (§7.2)
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.2vw, 32px);
+    }
+
+    .nav-link {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cart-trigger {
+      background: var(--ink);
+      color: var(--surface);
+      border: 2px solid var(--ink);
+      padding: 10px 16px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cart-trigger:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      padding: 9px 12px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 28px var(--gutter);
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .mobile-drawer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-block: 32px;
+    }
+
+    .mobile-drawer-links a {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 38px;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .mobile-drawer-links a:hover {
+      color: var(--accent2);
+    }
+
+    /* =====================================================================
+       BUTTONS & SHARED TYPOGRAPHY
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border: 2px solid var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(38px, 6vw, 78px);
+      line-height: 0.96;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+
+    .outline-text {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--ink);
+    }
+
+    .outline-reveal-line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .outline-reveal-line > span {
+      display: inline-block;
+      transform: translateY(105%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .is-revealed .outline-reveal-line > span,
+    .outline-reveal-line.is-visible > span {
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       HERO SECTION (§7.3)
+       ===================================================================== */
+    .hero {
+      border-bottom: 2px solid var(--border);
+      padding-block: clamp(36px, 5vw, 68px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(44px, 6.2vw, 88px);
+      line-height: 0.94;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      text-align: left;
+      margin-bottom: 28px;
+    }
+
+    .hero-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 2px;
+    }
+
+    .hero-line-inner {
+      display: inline-block;
+      animation: heroLineIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-line:nth-child(1) .hero-line-inner { animation-delay: 0.05s; }
+    .hero-line:nth-child(2) .hero-line-inner { animation-delay: 0.16s; }
+    .hero-line:nth-child(3) .hero-line-inner { animation-delay: 0.27s; }
+
+    .hero-line.is-outline .hero-line-inner {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--ink);
+    }
+
+    @keyframes heroLineIn {
+      from {
+        transform: translateY(105%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .hero-carousel-meta {
+      border-top: 2px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-product-code {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero-flavor-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .hero-flavor-desc {
+      max-width: 52ch;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .hero-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .arrow-group {
+      display: inline-flex;
+      border: 2px solid var(--border);
+      background: var(--surface);
+    }
+
+    .arrow-btn {
+      width: 48px;
+      height: 48px;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .arrow-btn + .arrow-btn {
+      border-left: 2px solid var(--border);
+    }
+
+    .arrow-btn:hover {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .hero-visual-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: clamp(340px, 42vw, 520px);
+    }
+
+    .hero-disc {
+      position: relative;
+      width: clamp(270px, 34vw, 430px);
+      height: clamp(270px, 34vw, 430px);
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      transition: background 0.35s ease;
+    }
+
+    .hero-bottle-wrap {
+      position: relative;
+      z-index: 2;
+      width: 48%;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-disc:hover .hero-bottle-wrap {
+      transform: translateY(-6px) rotate(-2deg);
+    }
+
+    .hero-floating-fruit {
+      position: absolute;
+      width: clamp(54px, 7vw, 84px);
+      height: clamp(54px, 7vw, 84px);
+      z-index: 3;
+      animation: floatFruit 2.8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .hf-1 { top: -8px; left: -12px; animation-delay: 0s; }
+    .hf-2 { top: 14%; right: -20px; animation-delay: 0.45s; }
+    .hf-3 { bottom: 12%; left: -24px; animation-delay: 0.9s; }
+    .hf-4 { bottom: -10px; right: 4%; animation-delay: 1.35s; }
+
+    /* =====================================================================
+       STICKY STACKED CLAIM CARDS (§7.4 & §8A #7)
+       ===================================================================== */
+    .claims-section {
+      border-bottom: 2px solid var(--border);
+      padding-block: clamp(48px, 6vw, 88px);
+      background: var(--bg);
+    }
+
+    .claims-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 32px;
+      padding-bottom: 24px;
+    }
+
+    .claim-card {
+      position: sticky;
+      border: 2px solid var(--border);
+      padding: clamp(28px, 4.5vw, 56px);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: clamp(20px, 3vw, 40px);
+      align-items: center;
+      min-height: 220px;
+    }
+
+    .claim-card:nth-child(1) { top: 94px; background: #0D0D0D; color: #FFFFFF; z-index: 1; }
+    .claim-card:nth-child(2) { top: 112px; background: #D42A1E; color: #FFFFFF; z-index: 2; }
+    .claim-card:nth-child(3) { top: 130px; background: #E8A020; color: #0D0D0D; z-index: 3; }
+    .claim-card:nth-child(4) { top: 148px; background: #FFF6E8; color: #0D0D0D; z-index: 4; }
+
+    .claim-index {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(24px, 3vw, 40px);
+      line-height: 1;
+      opacity: 0.72;
+    }
+
+    .claim-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(32px, 5vw, 62px);
+      line-height: 0.98;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .claim-copy {
+      max-width: 58ch;
+      font-size: 16px;
+      opacity: 0.92;
+    }
+
+    .claim-stamp {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       CHOOSE YOUR WEAPON — PRODUCT GRID (§7.5)
+       ===================================================================== */
+    .products-section {
+      padding-block: clamp(56px, 7vw, 96px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card-visual {
+      position: relative;
+      padding: 28px 20px;
+      border-bottom: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      min-height: 270px;
+      overflow: hidden;
+    }
+
+    .product-card-disc {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease;
+    }
+
+    .product-card:hover .product-card-disc {
+      transform: scale(1.04);
+    }
+
+    .product-card-bottle {
+      width: 88px;
+      transition: transform 0.25s ease;
+    }
+
+    .product-card:hover .product-card-bottle {
+      transform: translateY(-4px);
+    }
+
+    .product-card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .product-code-tag {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .product-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .product-price {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 22px;
+      margin-top: auto;
+    }
+
+    .product-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .product-actions .btn {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    /* =====================================================================
+       BUILD YOUR 3 PACK & GET 1 FREE (§7.6)
+       ===================================================================== */
+    .pack-section {
+      padding-block: clamp(56px, 7vw, 96px);
+      background: var(--chip);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+
+    .pack-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-block: 24px;
+    }
+
+    .pack-flavor-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 16px 14px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .pack-flavor-btn:hover {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .pack-flavor-btn .swatch {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .pack-tray {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: clamp(20px, 3vw, 32px);
+    }
+
+    .pack-tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pack-slots {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pack-slot {
+      border: 2px dashed var(--border);
+      min-height: 180px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .pack-slot.is-filled {
+      border-style: solid;
+      background: var(--surface);
+    }
+
+    .pack-slot.is-free {
+      border-color: var(--accent);
+      background: #FFF0EC;
+    }
+
+    .pack-slot-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .pack-slot-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--accent);
+      color: var(--surface);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 10px;
+      padding: 3px 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .pack-slot-remove {
+      background: transparent;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       WHY KANSO OBJECTS (§7.7)
+       ===================================================================== */
+    .why-section {
+      padding-block: clamp(56px, 7vw, 96px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .why-lead {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(24px, 3.2vw, 40px);
+      line-height: 1.12;
+      max-width: 34ch;
+      margin-top: 18px;
+      margin-bottom: 44px;
+    }
+
+    .why-list {
+      border-top: 2px solid var(--border);
+    }
+
+    .why-item {
+      display: grid;
+      grid-template-columns: 110px 1fr 1.2fr;
+      gap: 24px;
+      align-items: start;
+      padding-block: 28px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .why-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 32px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .why-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(24px, 2.8vw, 34px);
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .why-body {
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    /* =====================================================================
+       REVIEWS HORIZONTAL STRIP (§7.8 — repeated 3x, no controls)
+       ===================================================================== */
+    .reviews-section {
+      padding-block: clamp(56px, 7vw, 92px);
+      border-bottom: 2px solid var(--border);
+      background: var(--ink);
+      color: var(--surface);
+      overflow: hidden;
+    }
+
+    .reviews-strip-wrap {
+      margin-top: 36px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .reviews-strip {
+      display: flex;
+      gap: 18px;
+      width: max-content;
+      animation: reviewsScroll 38s linear infinite;
+    }
+
+    .reviews-strip-wrap:hover .reviews-strip {
+      animation-play-state: paused;
+    }
+
+    @keyframes reviewsScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-33.3333%); }
+    }
+
+    .creator-card {
+      width: 240px;
+      height: 390px;
+      flex-shrink: 0;
+      border: 2px solid var(--surface);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      background: #1A1715;
+    }
+
+    .creator-visual {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .creator-handle {
+      position: relative;
+      z-index: 1;
+      align-self: flex-start;
+      background: var(--ink);
+      color: var(--surface);
+      border: 1.5px solid var(--surface);
+      padding: 4px 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .creator-quote {
+      position: relative;
+      z-index: 1;
+      background: rgba(13, 13, 13, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    /* =====================================================================
+       SUB-PAGES (§6.2 - §6.9)
+       ===================================================================== */
+    .page-view {
+      display: none;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    .subpage-hero {
+      padding-block: clamp(44px, 6vw, 84px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .inline-peach {
+      display: inline-block;
+      width: 0.85em;
+      height: 0.85em;
+      vertical-align: middle;
+      margin-inline: 4px;
+    }
+
+    .pairs-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .tag-chip {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 10px 16px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-chip.is-accent {
+      background: var(--accent);
+      color: var(--surface);
+    }
+
+    .chef-video-thumb {
+      position: relative;
+      border: 2px solid var(--border);
+      background: #141210;
+      color: var(--surface);
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .chef-video-thumb-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.35;
+    }
+
+    .chef-video-thumb-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* Product detail page */
+    .product-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(28px, 4vw, 56px);
+      padding-block: clamp(40px, 5vw, 72px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .nutrition-box {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 20px;
+      margin-top: 24px;
+    }
+
+    .nutrition-row {
+      display: flex;
+      justify-content: space-between;
+      padding-block: 8px;
+      border-top: 1.5px solid var(--border);
+      font-size: 15px;
+    }
+
+    /* Find Us 13 Stores Grid */
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-block: 48px;
+    }
+
+    .store-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .store-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 22px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .store-city {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      border-top: 2px solid var(--border);
+      margin-block: 40px 64px;
+    }
+
+    .faq-item {
+      border-bottom: 2px solid var(--border);
+      background: var(--surface);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(20px, 2.5vw, 28px);
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .faq-panel {
+      display: none;
+      padding: 0 20px 24px;
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .faq-item.is-open .faq-panel {
+      display: block;
+    }
+
+    /* Forms (Wholesale / Contact) */
+    .form-grid {
+      display: grid;
+      gap: 18px;
+      max-width: 640px;
+      margin-top: 24px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .form-status {
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: var(--accent2);
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-transform: uppercase;
+      display: none;
+    }
+
+    .form-status.is-visible {
+      display: block;
+    }
+
+    /* 404 Page */
+    .error-404 {
+      padding-block: clamp(72px, 12vw, 140px);
+      text-align: left;
+    }
+
+    .error-404-code {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(96px, 18vw, 210px);
+      line-height: 0.88;
+      color: var(--accent);
+      margin-block: 16px 28px;
+    }
+
+    /* =====================================================================
+       FOOTER (§7.10)
+       ===================================================================== */
+    .site-footer {
+      background: var(--ink);
+      color: var(--surface);
+      padding-block: clamp(48px, 6vw, 80px) 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1.2fr;
+      gap: clamp(28px, 5vw, 64px);
+      padding-bottom: 44px;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent2);
+    }
+
+    .newsletter-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 28px;
+      text-transform: uppercase;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .newsletter-sub {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+
+    .newsletter-form {
+      display: flex;
+      border: 2px solid var(--surface);
+      background: var(--ink);
+    }
+
+    .newsletter-input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--surface);
+      padding: 14px 16px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .newsletter-input::placeholder {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .newsletter-submit {
+      background: var(--accent);
+      color: var(--surface);
+      border: 0;
+      border-left: 2px solid var(--surface);
+      padding: 0 20px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .newsletter-submit:hover {
+      background: var(--accent2);
+      color: var(--ink);
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .social-btn {
+      width: 42px;
+      height: 42px;
+      border: 1.5px solid var(--surface);
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .social-btn:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    /* =====================================================================
+       CART DRAWER (§7.2)
+       ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 13, 13, 0.62);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(100vw, 440px);
+      background: var(--bg);
+      border-left: 2px solid var(--border);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cart-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .cart-header {
+      padding: 20px 24px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cart-empty {
+      margin: auto 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cart-item {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cart-qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+    }
+
+    .cart-qty button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      font-weight: 700;
+    }
+
+    .cart-qty span {
+      padding-inline: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .cart-footer {
+      padding: 20px 24px;
+      border-top: 2px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =====================================================================
+       FULL-SCREEN VIMEO-STYLE CHEF VIDEO DIALOG (§7.9 & §8A #10)
+       ===================================================================== */
+    .video-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #0D0D0D;
+      color: #FFFFFF;
+      display: none;
+      flex-direction: column;
+    }
+
+    .video-dialog.is-open {
+      display: flex;
+    }
+
+    .video-dialog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .video-stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-caption-bar {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 13, 13, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 18px;
+      font-size: 15px;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .video-controls-bar {
+      padding: 14px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: #141414;
+    }
+
+    .vc-btn {
+      background: transparent;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .vc-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .vc-progress {
+      flex: 1;
+      min-width: 140px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .vc-progress-fill {
+      width: 24%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s linear;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS (1440px, 768px, 390px)
+       ===================================================================== */
+    @media (max-width: 1080px) {
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stores-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .why-item {
+        grid-template-columns: 76px 1fr;
+      }
+
+      .why-body {
+        grid-column: 2;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .main-nav {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .hero-grid,
+      .pack-grid,
+      .product-detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .claim-card {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .claim-stamp {
+        display: none;
+      }
+
+      .pack-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .product-grid,
+      .stores-grid,
+      .pack-buttons,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .why-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .why-body {
+        grid-column: 1;
+      }
+
+      .cart-trigger {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .brand-wordmark {
+        font-size: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .loader {
+        display: none !important;
+      }
+      .outline-reveal-line > span {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       MULTI-PHASE FULL-SCREEN LOADER (no text counter, no percent)
+       =================================================================== -->
+  <div class="loader" id="siteLoader" aria-hidden="true">
+    <div class="loader-phase loader-phase-a is-active" id="loaderPhaseA">
+      <div class="loader-a-stage">
+        <div class="loader-fruit f1" id="lf1"></div>
+        <div class="loader-fruit f2" id="lf2"></div>
+        <div class="loader-fruit f3" id="lf3"></div>
+        <div class="loader-fruit f4" id="lf4"></div>
+        <div id="loaderLogoA"></div>
+      </div>
+    </div>
+    <div class="loader-phase loader-phase-b" id="loaderPhaseB">
+      <div class="ring-stack">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring ring-4"></div>
+        <div class="ring ring-5"></div>
+      </div>
+    </div>
+    <div class="loader-phase loader-phase-c" id="loaderPhaseC">
+      <div class="loader-c-circle">
+        <div id="loaderLogoC"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       TOP PROMO MARQUEE BANNER
+       =================================================================== -->
+  <div class="promo-banner" id="promoBanner" role="region" aria-label="Promotion">
+    <div class="promo-track-wrap">
+      <div class="promo-track">
+        <span class="promo-item">BUY 2 BOTTLES, GET ONE FREE. ENDING ON CYBER MONDAY AT MIDNIGHT</span>
+        <span class="promo-item">BUY 2 BOTTLES, GET ONE FREE. ENDING ON CYBER MONDAY AT MIDNIGHT</span>
+        <span class="promo-item">BUY 2 BOTTLES, GET ONE FREE. ENDING ON CYBER MONDAY AT MIDNIGHT</span>
+        <span class="promo-item">BUY 2 BOTTLES, GET ONE FREE. ENDING ON CYBER MONDAY AT MIDNIGHT</span>
+      </div>
+    </div>
+    <button type="button" class="promo-close" id="closeBannerBtn" aria-label="Close banner">&times;</button>
+  </div>
+
+  <!-- ===================================================================
+       HEADER / NAVIGATION
+       =================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#/" class="brand-link" data-route="/">
+        <span id="headerLogo"></span>
+        <span class="brand-wordmark">Kanso Objects</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#/shop" class="nav-link" data-route="/shop">SHOP</a>
+        <a href="#/wholesale" class="nav-link" data-route="/wholesale">WHOLESALE</a>
+        <a href="#/about" class="nav-link" data-route="/about">ABOUT</a>
+        <a href="#/find-us" class="nav-link" data-route="/find-us">STORES</a>
+        <a href="#/contact" class="nav-link" data-route="/contact">CONTACT</a>
+        <a href="#/shop" class="sr-only" data-route="/shop">GET KANSO OBJECTS</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="cart-trigger" id="cartOpenBtn">CART(<span id="cartCount">0</span>)</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuOpenBtn" aria-label="Open menu">MENU</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-top">
+      <span class="brand-wordmark">Kanso Objects</span>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuCloseBtn" style="color:#FFFFFF;border-color:#FFFFFF;">CLOSE</button>
+    </div>
+    <div class="mobile-drawer-links">
+      <a href="#/" data-route="/">HOME</a>
+      <a href="#/shop" data-route="/shop">SHOP</a>
+      <a href="#/wholesale" data-route="/wholesale">WHOLESALE</a>
+      <a href="#/about" data-route="/about">ABOUT</a>
+      <a href="#/find-us" data-route="/find-us">STORES</a>
+      <a href="#/contact" data-route="/contact">CONTACT</a>
+      <a href="#/faq" data-route="/faq">FAQ</a>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.68);">Newtown, PA 18940 &bull; hello@kansoobjects.example</div>
+  </div>
+
+  <!-- ===================================================================
+       MAIN APP CONTAINER (MULTI-PAGE VIEWS)
+       =================================================================== -->
+  <main id="appMain">
+
+    <!-- 1. HOMEPAGE VIEW (/) -->
+    <div class="page-view is-active" data-view="/">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <h1 class="hero-headline">
+              <span class="hero-line"><span class="hero-line-inner">The BBQ Sauce</span></span>
+              <span class="hero-line is-outline"><span class="hero-line-inner">that makes other</span></span>
+              <span class="hero-line"><span class="hero-line-inner">sauces insecure</span></span>
+            </h1>
+
+            <div class="hero-carousel-meta">
+              <div class="hero-product-code" id="heroProductCode">PRODUCT N0.01</div>
+              <h2 class="hero-flavor-name" id="heroFlavorName">SMOKED PEACH CHIPOTLE</h2>
+              <p class="hero-flavor-desc" id="heroFlavorDesc">Ripe orchard peach smoked low over hickory and balanced with slow-building chipotle fire.</p>
+              <div class="hero-controls">
+                <div class="arrow-group">
+                  <button type="button" class="arrow-btn" id="heroPrevBtn" aria-label="Previous flavor">&larr;</button>
+                  <button type="button" class="arrow-btn" id="heroNextBtn" aria-label="Next flavor">&rarr;</button>
+                </div>
+                <a href="#/shop" class="btn btn-primary" data-route="/shop">SHOP NOW</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual-stage">
+            <div class="hero-disc" id="heroDisc" style="background:#E85D1F;">
+              <div class="hero-floating-fruit hf-1" id="hf1"></div>
+              <div class="hero-floating-fruit hf-2" id="hf2"></div>
+              <div class="hero-floating-fruit hf-3" id="hf3"></div>
+              <div class="hero-floating-fruit hf-4" id="hf4"></div>
+              <div class="hero-bottle-wrap" id="heroBottleSlot"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Claim Cards (sticky, stacked) -->
+      <section class="claims-section" aria-label="What goes in the bottle">
+        <div class="container">
+          <h2 class="section-title">ZERO JUNK. <span class="outline-text">ALL FIRE.</span></h2>
+          <div class="claims-stack">
+            <article class="claim-card">
+              <div class="claim-index">01</div>
+              <div>
+                <h3 class="claim-title">NO CORN SYRUP</h3>
+                <p class="claim-copy">Sweetness comes straight from crushed pineapple, ripe peaches, dark cherries, and organic cane — never high fructose filler.</p>
+              </div>
+              <svg class="claim-stamp" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+                <circle cx="42" cy="42" r="39" stroke="currentColor" stroke-width="3"/>
+                <path d="M22 62L62 22" stroke="#D42A1E" stroke-width="5"/>
+                <text x="42" y="46" text-anchor="middle" fill="currentColor" font-family="Oswald, sans-serif" font-weight="700" font-size="14">NO HFCS</text>
+              </svg>
+            </article>
+
+            <article class="claim-card">
+              <div class="claim-index">02</div>
+              <div>
+                <h3 class="claim-title">NO SEED OILS</h3>
+                <p class="claim-copy">No soybean, canola, or industrial vegetable oils hiding in the emulsion. Clean kitchen ingredients from start to pour.</p>
+              </div>
+              <svg class="claim-stamp" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+                <rect x="4" y="4" width="76" height="76" stroke="currentColor" stroke-width="3"/>
+                <path d="M20 20L64 64" stroke="#0D0D0D" stroke-width="5"/>
+                <text x="42" y="47" text-anchor="middle" fill="currentColor" font-family="Oswald, sans-serif" font-weight="700" font-size="13">PURE FAT-FREE</text>
+              </svg>
+            </article>
+
+            <article class="claim-card">
+              <div class="claim-index">03</div>
+              <div>
+                <h3 class="claim-title">NO ADDITIVES</h3>
+                <p class="claim-copy">No gums, liquid smoke shortcuts, artificial colors, or lab-made thickeners. Just kettle-simmered fruit, peppers, and spice.</p>
+              </div>
+              <svg class="claim-stamp" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+                <polygon points="42,4 80,42 42,80 4,42" stroke="currentColor" stroke-width="3"/>
+                <text x="42" y="47" text-anchor="middle" fill="currentColor" font-family="Oswald, sans-serif" font-weight="700" font-size="14">CLEAN</text>
+              </svg>
+            </article>
+
+            <article class="claim-card">
+              <div class="claim-index">04</div>
+              <div>
+                <h3 class="claim-title">GLUTEN FREE</h3>
+                <p class="claim-copy">Crafted in small batches without wheat-based soy fillers so everyone at the smoker or table can pour freely.</p>
+              </div>
+              <svg class="claim-stamp" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+                <circle cx="42" cy="42" r="39" stroke="currentColor" stroke-width="3"/>
+                <path d="M26 42L37 53L59 31" stroke="#D42A1E" stroke-width="5"/>
+              </svg>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Choose your weapon -->
+      <section class="products-section">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title">CHOOSE YOUR WEAPON</h2>
+            <a href="#/shop" class="btn btn-outline" data-route="/shop">VIEW ALL SAUCES</a>
+          </div>
+          <div class="product-grid" id="homeProductGrid"></div>
+        </div>
+      </section>
+
+      <!-- Build your 3 Pack & Get 1 Free -->
+      <section class="pack-section" id="packBuilderSection">
+        <div class="container pack-grid">
+          <div>
+            <h2 class="section-title">BUILD YOUR 3 PACK &amp; GET 1 FREE</h2>
+            <p style="margin-top:14px;color:var(--muted);max-width:48ch;">Pick any 3 bottles below and unlock your 4th bottle free on the house.</p>
+            <div class="pack-buttons">
+              <button type="button" class="pack-flavor-btn" data-pack-flavor="crushed-pineapple-sriracha">
+                <span>PINEAPPLE SRIRACHA</span>
+                <span class="swatch" style="background:#E8A020;"></span>
+              </button>
+              <button type="button" class="pack-flavor-btn" data-pack-flavor="crushed-habanero-garlic">
+                <span>HABANERO GARLIC</span>
+                <span class="swatch" style="background:#D42A1E;"></span>
+              </button>
+              <button type="button" class="pack-flavor-btn" data-pack-flavor="crushed-cherry-garlic">
+                <span>CHERRY GARLIC</span>
+                <span class="swatch" style="background:#8F1D12;"></span>
+              </button>
+              <button type="button" class="pack-flavor-btn" data-pack-flavor="smoked-peach-chipotle">
+                <span>PEACH CHIPOTLE</span>
+                <span class="swatch" style="background:#E85D1F;"></span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-primary" id="packSubmitBtn" disabled style="width:100%;">ADD 3 MORE</button>
+          </div>
+
+          <div class="pack-tray">
+            <div class="pack-tray-header">
+              <span>YOUR 3+1 BUNDLE</span>
+              <span id="packStatusText">0 / 3 SELECTED</span>
+            </div>
+            <div class="pack-slots" id="packSlots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Kanso Objects -->
+      <section class="why-section">
+        <div class="container">
+          <h2 class="section-title">WHY KANSO OBJECTS</h2>
+          <p class="why-lead">We make small-batch BBQ sauce because big-batch tastes like sadness. We're ending boring BBQ.</p>
+          <div class="why-list">
+            <div class="why-item">
+              <div class="why-num">01</div>
+              <div class="why-title">SMALL BATCHES</div>
+              <div class="why-body">Cooked slow in controlled batches in Pennsylvania so every jar keeps bright fruit acidity and real smoke character.</div>
+            </div>
+            <div class="why-item">
+              <div class="why-num">02</div>
+              <div class="why-title">REAL INGREDIENTS</div>
+              <div class="why-body">Fresh crushed pineapple, smoked peaches, dark cherries, roasted garlic, and whole chiles — zero corn syrup or seed oils.</div>
+            </div>
+            <div class="why-item">
+              <div class="why-num">03</div>
+              <div class="why-title">OH, THIS?</div>
+              <div class="why-body">Philly Hot Sauce Fest 2026 — 'Best Sauce on a Philly Cheesesteak' (2nd Place).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIEWS horizontal strip (repeated 3x, no controls) -->
+      <section class="reviews-section" aria-label="Creator reviews">
+        <div class="container">
+          <h2 class="section-title" style="color:#FFFFFF;">REVIEWS</h2>
+        </div>
+        <div class="reviews-strip-wrap">
+          <div class="reviews-strip" id="reviewsStripHome"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2. SHOP VIEW (/shop) -->
+    <div class="page-view" data-view="/shop">
+      <section class="subpage-hero">
+        <div class="container">
+          <h1 class="section-title">
+            Sauce made
+            <svg class="inline-peach" viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="34" r="21" fill="#E85D1F" stroke="#0D0D0D" stroke-width="3"/>
+              <path d="M30 14C34 6 44 6 46 12C39 16 33 17 30 14Z" fill="#2E7D32" stroke="#0D0D0D" stroke-width="2.5"/>
+            </svg>
+            from real ingredients
+          </h1>
+          <p class="why-lead" style="margin-bottom:0;">This is where you stop talking about Kanso Objects and actually get some.</p>
+        </div>
+      </section>
+
+      <section class="products-section">
+        <div class="container">
+          <div class="product-grid" id="shopProductGrid"></div>
+        </div>
+      </section>
+
+      <section class="claims-section">
+        <div class="container">
+          <h2 class="section-title">JUST REAL FOOD</h2>
+          <p style="margin-top:16px;font-size:18px;max-width:56ch;color:var(--muted);">Every bottle starts with ripe fruit, crushed peppers, and organic tomato purée.</p>
+          <h3 class="section-title" style="font-size:clamp(28px,3.6vw,44px);margin-top:44px;">PAIRS WITH</h3>
+          <div class="pairs-strip">
+            <span class="tag-chip">WINGS</span>
+            <span class="tag-chip">RIBS</span>
+            <span class="tag-chip">PULLED PORK</span>
+            <span class="tag-chip">SMOKED BRISKET</span>
+            <span class="tag-chip">GRILLED SHRIMP</span>
+            <span class="tag-chip">BBQ CHICKEN PIZZA</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="pack-section">
+        <div class="container">
+          <h2 class="section-title">BUILD YOUR 3 PACK &amp; GET 1 FREE</h2>
+          <p style="margin-top:14px;margin-bottom:20px;color:var(--muted);">Jump back to the bundle builder or add any bottle directly above.</p>
+          <a href="#/" class="btn btn-dark" data-route="/" data-scroll="packBuilderSection">OPEN 3-PACK BUILDER</a>
+        </div>
+      </section>
+
+      <section class="why-section">
+        <div class="container">
+          <h2 class="section-title" style="margin-bottom:28px;">MEET THE CHEF IN ACTION</h2>
+          <div class="chef-video-thumb">
+            <div class="chef-video-thumb-bg" id="chefThumbBgShop"></div>
+            <div class="chef-video-thumb-inner">
+              <div style="font-family:var(--font-display);font-weight:700;font-size:28px;text-transform:uppercase;">Kanso Objects Intro</div>
+              <button type="button" class="btn btn-primary open-chef-video">PLAY VIDEO</button>
+            </div>
+          </div>
+          <div style="margin-top:48px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;border-top:2px solid var(--border);padding-top:32px;">
+            <h3 class="section-title" style="font-size:clamp(28px,4vw,50px);">TRACK DOWN SOME KANSO OBJECTS</h3>
+            <a href="#/find-us" class="btn btn-dark" data-route="/find-us">FIND A STORE</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. PRODUCT DETAIL VIEW (/shop/crushed-pineapple-sriracha) -->
+    <div class="page-view" data-view="/shop/product">
+      <div class="container">
+        <div class="product-detail-grid">
+          <div style="border:2px solid var(--border);background:var(--surface);padding:40px;display:grid;place-items:center;">
+            <div class="hero-disc" id="pdpDisc" style="background:#E8A020;">
+              <div class="hero-bottle-wrap" id="pdpBottleSlot"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="hero-product-code" id="pdpCode">PRODUCT N0.02</div>
+            <h1 class="section-title" id="pdpTitle" style="margin-top:8px;">CRUSHED PINEAPPLE SRIRACHA</h1>
+            <p style="font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase;margin-top:16px;color:var(--accent);">MEET THE FLAVOR THAT MAKES YOU LOOK LIKE A BETTER COOK</p>
+
+            <div style="margin-top:24px;border-top:2px solid var(--border);padding-top:18px;">
+              <div class="field-label">TASTE PROFILE</div>
+              <p id="pdpTaste" style="margin-top:6px;font-size:16px;">Medium heat — sweet first, then a mild burn</p>
+            </div>
+
+            <div style="margin-top:18px;border-top:2px solid var(--border);padding-top:18px;">
+              <div class="field-label">PAIRS WITH</div>
+              <div class="pairs-strip" id="pdpPairs"></div>
+            </div>
+
+            <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <span class="tag-chip">1 BOTTLE (16OZ)</span>
+              <button type="button" class="btn btn-primary" id="pdpAddBtn">ADD TO CART — $12.00</button>
+            </div>
+
+            <div style="margin-top:24px;border-top:2px solid var(--border);padding-top:18px;">
+              <div class="field-label">INGREDIENTS</div>
+              <p id="pdpIngredients" style="margin-top:6px;font-size:15px;color:var(--muted);">Organic Tomato Purée, Fresh Pineapple, Apple Cider Vinegar, Organic Cane Sugar, Red Jalapeño Pepper, Roasted Garlic, Sea Salt, Spices.</p>
+            </div>
+
+            <div class="nutrition-box">
+              <div style="font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase;margin-bottom:10px;">NUTRITION</div>
+              <div class="nutrition-row"><span>Serving Size</span><strong>2 Tbsp (30ml / 1 fl oz)</strong></div>
+              <div class="nutrition-row"><span>Calories</span><strong>40 Calories</strong></div>
+              <div class="nutrition-row"><span>Sodium</span><strong>Sodium (280 mg) 12%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ABOUT VIEW (/about) -->
+    <div class="page-view" data-view="/about">
+      <section class="subpage-hero">
+        <div class="container">
+          <p style="font-family:var(--font-display);font-weight:700;font-size:24px;text-transform:uppercase;margin-bottom:8px;">It is not about cooking. It's about</p>
+          <h1 class="section-title outline-reveal-target">
+            <span class="outline-reveal-line"><span>BUILDING</span></span>
+            <span class="outline-reveal-line outline-text"><span>THE FLAVOR</span></span>
+          </h1>
+        </div>
+      </section>
+
+      <section class="why-section">
+        <div class="container">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:start;">
+            <div>
+              <div class="hero-product-code">SUPERPOWER</div>
+              <h2 class="section-title" style="margin-top:8px;">MEET CHEF DOUG</h2>
+              <p style="margin-top:18px;font-size:17px;">20+ years in the kitchen obsessing over real fruit reductions, wood-fired heat, and clean pantry ingredients.</p>
+              <p style="margin-top:12px;font-family:var(--font-display);font-weight:700;font-size:26px;text-transform:uppercase;color:var(--accent);">"The best BBQ sauce ever."</p>
+            </div>
+            <div style="border:2px solid var(--border);background:var(--surface);padding:28px;">
+              <div class="field-label" style="margin-bottom:14px;">WHAT WE STAND FOR</div>
+              <div class="pairs-strip" style="margin-top:0;">
+                <span class="tag-chip">REAL INGREDIENTS. NO JUNK.</span>
+                <span class="tag-chip">AWARD-WINNING</span>
+                <span class="tag-chip">SMALL-BATCH</span>
+                <span class="tag-chip">MADE BY HAND</span>
+                <span class="tag-chip">FLAVOR FIRST</span>
+                <span class="tag-chip">PUT ON ANYTHING</span>
+              </div>
+              <div class="pairs-strip" style="margin-top:20px;">
+                <span class="tag-chip is-accent">NO HFC</span>
+                <span class="tag-chip is-accent">GLUTEN FREE</span>
+                <span class="tag-chip is-accent">NO ADDITIVES</span>
+                <span class="tag-chip is-accent">NO SEED OILS</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chef-video-thumb" style="margin-top:48px;">
+            <div class="chef-video-thumb-inner">
+              <div style="font-family:var(--font-display);font-weight:700;font-size:28px;text-transform:uppercase;">MEET THE CHEF IN ACTION</div>
+              <button type="button" class="btn btn-primary open-chef-video">PLAY VIDEO</button>
+            </div>
+          </div>
+
+          <div style="margin-top:56px;">
+            <h2 class="section-title" style="margin-bottom:28px;">CHOOSE YOUR WEAPON</h2>
+            <div class="product-grid" id="aboutProductGrid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. WHOLESALE VIEW (/wholesale) -->
+    <div class="page-view" data-view="/wholesale">
+      <section class="subpage-hero">
+        <div class="container">
+          <h1 class="section-title">GOT SHELVES? <span class="outline-text">WE SHOULD PROBABLY TALK</span></h1>
+        </div>
+      </section>
+
+      <section class="why-section">
+        <div class="container">
+          <div class="why-list" style="margin-bottom:48px;">
+            <div class="why-item">
+              <div class="why-num">01</div>
+              <div class="why-title">WHY CARRY KANSO OBJECTS</div>
+              <div class="why-body">Flavor people remember &bull; Real ingredients &bull; A bottle with attitude &bull; A backstory &bull; Repeat customers.</div>
+            </div>
+            <div class="why-item">
+              <div class="why-num">02</div>
+              <div class="why-title">WHAT OUR PARTNERS GET</div>
+              <div class="why-body">Wholesale pricing, easy ordering, fast turnaround, and genuine menu differentiation.</div>
+            </div>
+            <div class="why-item">
+              <div class="why-num">03</div>
+              <div class="why-title">WHO KANSO OBJECTS WORKS FOR</div>
+              <div class="why-body">Specialty food shops, farm markets &amp; co-ops, breweries &amp; taprooms, butcher shops, BBQ joints &amp; pizza shops.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="reviews-section">
+        <div class="container">
+          <h2 class="section-title" style="color:#FFFFFF;">REVIEWS</h2>
+        </div>
+        <div class="reviews-strip-wrap">
+          <div class="reviews-strip" id="reviewsStripWholesale"></div>
+        </div>
+      </section>
+
+      <section class="why-section">
+        <div class="container">
+          <h2 class="section-title">SIGN UP TODAY</h2>
+          <form class="form-grid" id="wholesaleForm">
+            <div class="field-group">
+              <label class="field-label" for="wsName">Name *</label>
+              <input class="field-input" id="wsName" type="text" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wsEmail">Email *</label>
+              <input class="field-input" id="wsEmail" type="email" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wsBiz">Business Name *</label>
+              <input class="field-input" id="wsBiz" type="text" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wsHear">How did you hear about us?</label>
+              <select class="field-input" id="wsHear">
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Google">Google</option>
+                <option value="Quality Friends">Quality Friends</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wsMsg">Message</label>
+              <textarea class="field-input" id="wsMsg" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">SUBMIT</button>
+            <div class="form-status" id="wholesaleStatus">Inquiry received — we will be in touch soon.</div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. FIND US VIEW (/find-us — reached via nav "STORES") -->
+    <div class="page-view" data-view="/find-us">
+      <section class="subpage-hero">
+        <div class="container">
+          <p style="font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">Shop Small</p>
+          <h1 class="section-title outline-reveal-target">
+            <span class="outline-reveal-line"><span>FIND US</span></span>
+            <span class="outline-reveal-line outline-text"><span>LOCALLY</span></span>
+          </h1>
+        </div>
+      </section>
+
+      <section class="container">
+        <div class="stores-grid" id="storesGrid"></div>
+
+        <div style="border-top:2px solid var(--border);padding-block:48px 72px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;">
+          <h2 class="section-title" style="font-size:clamp(28px,4vw,52px);">WANT KANSO OBJECTS ON YOUR SHELVES?</h2>
+          <a href="#/wholesale" class="btn btn-primary" data-route="/wholesale">BECOME A RETAILER</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- 7. CONTACT VIEW (/contact) -->
+    <div class="page-view" data-view="/contact">
+      <section class="subpage-hero">
+        <div class="container">
+          <h1 class="section-title">CONTACT</h1>
+          <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:28px;font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase;">
+            <span>Newtown, PA 18940</span>
+            <span>hello@kansoobjects.example</span>
+          </div>
+          <form class="form-grid" id="contactForm" style="margin-top:36px;">
+            <div class="field-group">
+              <label class="field-label" for="ctName">Name</label>
+              <input class="field-input" id="ctName" type="text" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ctEmail">Email</label>
+              <input class="field-input" id="ctEmail" type="email" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ctMsg">Message</label>
+              <textarea class="field-input" id="ctMsg" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">SUBMIT</button>
+            <div class="form-status" id="contactStatus">Message sent to hello@kansoobjects.example.</div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- 8. FAQ VIEW (/faq) -->
+    <div class="page-view" data-view="/faq">
+      <section class="subpage-hero">
+        <div class="container">
+          <h1 class="section-title outline-reveal-target">
+            <span class="outline-reveal-line"><span>FREQUENTLY ASKED</span></span>
+            <span class="outline-reveal-line outline-text"><span>QUESTIONS</span></span>
+          </h1>
+          <div class="faq-list" id="faqList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 9. 404 VIEW (/stores) -->
+    <div class="page-view" data-view="/stores">
+      <section class="container error-404">
+        <p style="font-size:20px;max-width:44ch;">We are sorry but the page you are looking for does not exist</p>
+        <div class="error-404-code">404</div>
+        <a href="#/" class="btn btn-dark" data-route="/">GO HOME</a>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================
+       FOOTER (§7.10)
+       =================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div id="footerLogo"></div>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#/shop" data-route="/shop">SHOP</a>
+          <a href="#/wholesale" data-route="/wholesale">BECOME A RETAILER</a>
+          <a href="#/about" data-route="/about">ABOUT</a>
+          <a href="#/faq" data-route="/faq">FAQ</a>
+          <a href="#/contact" data-route="/contact">CONTACT</a>
+        </nav>
+
+        <div>
+          <div class="newsletter-title">JOIN THE KANSO OBJECTS CLUB</div>
+          <p class="newsletter-sub">New flavors. Restocks. Fire recipes. Merch drops.</p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" class="newsletter-input" id="newsletterEmail" placeholder="Your email..." required aria-label="Email address" />
+            <button type="submit" class="newsletter-submit" aria-label="Subscribe to newsletter">&rarr;</button>
+          </form>
+          <div id="newsletterStatus" style="margin-top:10px;font-size:13px;color:var(--accent2);display:none;">Welcome to the club.</div>
+
+          <div class="footer-socials">
+            <a href="#/" class="social-btn" aria-label="Instagram" data-route="/">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+              </svg>
+            </a>
+            <a href="#/" class="social-btn" aria-label="Facebook" data-route="/">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy;2026. Kanso Objects Co. All rights reserved.</span>
+        <span>Small-Batch BBQ Sauce &bull; Newtown, PA 18940</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       CART DRAWER (§7.2)
+       =================================================================== -->
+  <div class="drawer-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-header">
+      <span style="font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase;">YOUR CART</span>
+      <button type="button" class="btn btn-outline" id="cartCloseBtn" style="padding:8px 14px;font-size:13px;">CLOSE</button>
+    </div>
+    <div class="cart-body" id="cartBody"></div>
+    <div class="cart-footer" id="cartFooter"></div>
+  </aside>
+
+  <!-- ===================================================================
+       FULL-SCREEN CHEF VIDEO DIALOG (§7.9)
+       =================================================================== -->
+  <div class="video-dialog" id="chefVideoDialog" role="dialog" aria-modal="true" aria-label="Kanso Objects Intro">
+    <div class="video-dialog-top">
+      <span style="font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:0.06em;text-transform:uppercase;">Kanso Objects Intro</span>
+      <button type="button" class="vc-btn" id="closeVideoBtn">Close video</button>
+    </div>
+    <div class="video-stage">
+      <svg width="520" height="300" viewBox="0 0 520 300" fill="none" aria-hidden="true" style="max-width:100%;height:auto;">
+        <rect x="4" y="4" width="512" height="292" fill="#181412" stroke="#D42A1E" stroke-width="3"/>
+        <circle cx="260" cy="145" r="95" fill="#D42A1E" opacity="0.22"/>
+        <path d="M190 220C190 165 225 120 260 85C295 120 330 165 330 220H190Z" fill="#E85D1F" opacity="0.85"/>
+        <path d="M225 220C225 182 242 150 260 128C278 150 295 182 295 220H225Z" fill="#E8A020"/>
+        <text x="260" y="265" text-anchor="middle" fill="#FFF6E8" font-family="Oswald, sans-serif" font-weight="700" font-size="18" letter-spacing="3">SMALL-BATCH KETTLE FIRE</text>
+      </svg>
+      <div class="video-caption-bar">Or an obsessive rooted in the earth and forged over fire in Kanso Objects County, Pennsylvania.</div>
+    </div>
+    <div class="video-controls-bar">
+      <button type="button" class="vc-btn" id="vcPlayToggle">Pause</button>
+      <div class="vc-progress" aria-label="Progress Bar"><div class="vc-progress-fill" id="vcProgressFill"></div></div>
+      <button type="button" class="vc-btn" id="vcMuteBtn">Mute</button>
+      <span class="vc-btn" style="cursor:default;">Volume 100</span>
+      <button type="button" class="vc-btn">Settings</button>
+      <button type="button" class="vc-btn">Speed</button>
+      <button type="button" class="vc-btn">Picture-in-Picture</button>
+      <button type="button" class="vc-btn">Fullscreen</button>
+      <button type="button" class="vc-btn">Watch on Vimeo</button>
+      <button type="button" class="vc-btn">Like</button>
+      <button type="button" class="vc-btn">Add to Watch Later</button>
+      <button type="button" class="vc-btn">Share</button>
+      <button type="button" class="vc-btn">Embed</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         SHARED DATA
+         ------------------------------------------------------------------- */
+      const PRODUCTS = [
+        {
+          id: 'smoked-peach-chipotle',
+          code: 'PRODUCT N0.01',
+          name: 'SMOKED PEACH CHIPOTLE',
+          shortName: 'PEACH CHIPOTLE',
+          price: '$12.00',
+          unitPrice: 12,
+          color: '#E85D1F',
+          labelBg: '#FFF6E8',
+          desc: 'Ripe orchard peach smoked low over hickory and balanced with slow-building chipotle fire.',
+          taste: 'Smoky-sweet orchard peach upfront with lingering chipotle warmth.',
+          pairs: ['SMOKED RIBS', 'PULLED PORK', 'GRILLED PORK CHOPS', 'CHARRED CHICKEN'],
+          ingredients: 'Organic Tomato Purée, Smoked Peaches, Apple Cider Vinegar, Organic Cane Sugar, Chipotle Peppers in Adobo, Roasted Garlic, Sea Salt, Smoked Paprika.'
+        },
+        {
+          id: 'crushed-pineapple-sriracha',
+          code: 'PRODUCT N0.02',
+          name: 'CRUSHED PINEAPPLE SRIRACHA',
+          shortName: 'PINEAPPLE SRIRACHA',
+          price: '$12.00',
+          unitPrice: 12,
+          color: '#E8A020',
+          labelBg: '#FFF6E8',
+          desc: 'Bright crushed pineapple meets punchy red jalapeño sriracha for sticky wings and grilled skewers.',
+          taste: 'Medium heat — sweet first, then a mild burn',
+          pairs: ['BBQ CHICKEN PIZZA', 'CRISPY WINGS', 'SHRIMP SKEWERS', 'PORK BELLY'],
+          ingredients: 'Organic Tomato Purée, Fresh Pineapple, Apple Cider Vinegar, Organic Cane Sugar, Red Jalapeño Pepper, Roasted Garlic, Sea Salt, Spices.'
+        },
+        {
+          id: 'crushed-habanero-garlic',
+          code: 'PRODUCT N0.03',
+          name: 'CRUSHED HABANERO GARLIC',
+          shortName: 'HABANERO GARLIC',
+          price: '$12.00',
+          unitPrice: 12,
+          color: '#D42A1E',
+          labelBg: '#0D0D0D',
+          desc: 'Savory roasted garlic cloves folded into bright orange habanero heat without artificial capsaicin.',
+          taste: 'Bold habanero fire anchored by deep roasted garlic.',
+          pairs: ['CRISPY WINGS', 'CHEESESTEAKS', 'BURGER GLAZE', 'TACOS'],
+          ingredients: 'Organic Tomato Purée, Fresh Habanero Peppers, Roasted Garlic, Apple Cider Vinegar, Organic Cane Sugar, Lemon Juice, Sea Salt, Spices.'
+        },
+        {
+          id: 'crushed-cherry-garlic',
+          code: 'PRODUCT N0.04',
+          name: 'CRUSHED CHERRY GARLIC',
+          shortName: 'CHERRY GARLIC',
+          price: '$12.00',
+          unitPrice: 12,
+          color: '#8F1D12',
+          labelBg: '#FFF6E8',
+          desc: 'Tart dark sweet cherries reduced with toasted garlic and cracked black pepper for rich bark and glazes.',
+          taste: 'Deep tart cherry richness with savory garlic finish.',
+          pairs: ['SMOKED BRISKET', 'RIBS', 'BURNT ENDS', 'DUCK BREAST'],
+          ingredients: 'Organic Tomato Purée, Dark Sweet Cherries, Apple Cider Vinegar, Organic Cane Sugar, Roasted Garlic, Black Pepper, Sea Salt, Mustard Seed.'
+        }
+      ];
+
+      const STORES = [
+        { name: 'Shady Brook Farm', city: 'Yardley, PA' },
+        { name: 'Colonial Farms', city: 'Washington Crossing, PA' },
+        { name: "Deon's Beverage", city: 'Fairless Hills, PA' },
+        { name: "Solly's Farm", city: 'Warminster, PA' },
+        { name: 'Spring Creek Farm', city: 'New Hope, PA' },
+        { name: 'Newtown Hardware', city: 'Newtown, PA' },
+        { name: "Suzie's Hot Shoppe", city: 'New Hope, PA' },
+        { name: 'Fairless Hills Produce Center', city: 'Fairless Hills, PA' },
+        { name: 'Chops & Steaks', city: 'North Brunswick, NJ' },
+        { name: 'Organnons', city: 'Newtown, PA' },
+        { name: 'Beaver Brook Ranch', city: 'Blairstown, NJ' },
+        { name: 'Apple Ridge Farm', city: 'Saylorsburg, PA' },
+        { name: 'Willow Grove Beer Store', city: 'Willow Grove, PA' }
+      ];
+
+      const CREATORS = [
+        { handle: '@barrybites1', accent: '#E85D1F', quote: 'Glazed smoked ribs in Smoked Peach Chipotle — gone in ten minutes.' },
+        { handle: '@laurynclare_', accent: '#E8A020', quote: 'Crushed Pineapple Sriracha on crispy wings hits different.' },
+        { handle: '@cool_bobb_bbq', accent: '#D42A1E', quote: 'Zero corn syrup and actual texture in the pour.' },
+        { handle: '@munchies_with_melly', accent: '#8F1D12', quote: 'Cherry Garlic on burnt ends is unfair.' },
+        { handle: '@whereismarcus__', accent: '#E85D1F', quote: 'Habanero Garlic on a toasted cheesesteak = instant classic.' },
+        { handle: '@treyminter34', accent: '#E8A020', quote: 'Small batch flavor you can actually taste.' }
+      ];
+
+      const FAQS = [
+        { q: 'DOES IT REALLY TASTE THAT GOOD?', a: "Yes. We wouldn't bottle it if it didn't." },
+        { q: 'IS IT GLUTEN-FREE?', a: 'Yes, all four Kanso Objects flavors are crafted without gluten ingredients.' },
+        { q: 'IS IT SPICY?', a: 'Heat ranges from sweet smoky warmth on Peach Chipotle to medium-hot fire on Habanero Garlic.' },
+        { q: 'DOES THIS BBQ SAUCE CONTAIN HIGH FRUCTOSE CORN SYRUP?', a: 'Never. Zero high fructose corn syrup, zero corn syrup, and zero seed oils.' },
+        { q: 'CAN I DRINK IT?', a: 'Yes, you can do shots of this and be very happy with your decision.' }
+      ];
+
+      /* -------------------------------------------------------------------
+         SVG GENERATORS (ZERO EXTERNAL IMAGES)
+         ------------------------------------------------------------------- */
+      function deerChefSvg(size, darkBg, withArcText) {
+        const stroke = darkBg ? '#FFF6E8' : '#0D0D0D';
+        const fill = darkBg ? '#0D0D0D' : '#FFF6E8';
+        const accent = '#D42A1E';
+        const arc = withArcText
+          ? `<defs><path id="kansoArc-${size}" d="M 18 70 A 48 48 0 0 1 102 70"/></defs>
+             <text fill="#FFF6E8" font-family="Oswald, sans-serif" font-weight="700" font-size="11" letter-spacing="2">
+               <textPath href="#kansoArc-${size}" startOffset="50%" text-anchor="middle">KANSO OBJECTS</textPath>
+             </text>`
+          : '';
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            ${arc}
+            <!-- Antlers -->
+            <path d="M38 42C24 32 18 18 22 8M27 26L14 22M32 34L22 36" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M82 42C96 32 102 18 98 8M93 26L106 22M88 34L98 36" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Chef Hat -->
+            <path d="M40 38C34 26 42 14 52 18C56 10 66 10 70 18C80 14 86 26 80 38Z" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2.5"/>
+            <rect x="40" y="36" width="40" height="8" fill="${accent}" stroke="#0D0D0D" stroke-width="2"/>
+            <!-- Deer Head -->
+            <path d="M36 48L46 44H74L84 48L77 78L60 98L43 78Z" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+            <!-- Ears -->
+            <path d="M36 52L22 46L30 60Z" fill="${accent}" stroke="${stroke}" stroke-width="2.5"/>
+            <path d="M84 52L98 46L90 60Z" fill="${accent}" stroke="${stroke}" stroke-width="2.5"/>
+            <!-- Sunglasses -->
+            <rect x="39" y="56" width="18" height="11" fill="#0D0D0D" stroke="${stroke}" stroke-width="2"/>
+            <rect x="63" y="56" width="18" height="11" fill="#0D0D0D" stroke="${stroke}" stroke-width="2"/>
+            <line x1="57" y1="60" x2="63" y2="60" stroke="${stroke}" stroke-width="2.5"/>
+            <!-- Nose -->
+            <polygon points="55,83 65,83 60,91" fill="${accent}"/>
+          </svg>
+        `;
+      }
+
+      function bottleSvg(product) {
+        const isDarkLabel = product.labelBg === '#0D0D0D';
+        const textInk = isDarkLabel ? '#FFF6E8' : '#0D0D0D';
+        return `
+          <svg viewBox="0 0 140 310" fill="none" aria-hidden="true" style="width:100%;height:auto;display:block;">
+            <!-- Cap -->
+            <rect x="50" y="6" width="40" height="22" fill="#0D0D0D" stroke="#0D0D0D" stroke-width="2"/>
+            <rect x="46" y="28" width="48" height="14" fill="${product.color}" stroke="#0D0D0D" stroke-width="2"/>
+            <!-- Neck & Glass Body -->
+            <path d="M52 42H88L93 96C106 106 116 124 116 148V288C116 297 109 304 100 304H40C31 304 24 297 24 288V148C24 124 34 106 47 96L52 42Z" fill="${product.color}" stroke="#0D0D0D" stroke-width="3.5"/>
+            <!-- Specular strip -->
+            <rect x="34" y="138" width="8" height="142" fill="#FFFFFF" opacity="0.22"/>
+            <!-- Label -->
+            <rect x="29" y="132" width="82" height="128" fill="${product.labelBg}" stroke="#0D0D0D" stroke-width="2.5"/>
+            <rect x="29" y="132" width="82" height="20" fill="#0D0D0D"/>
+            <text x="70" y="146" text-anchor="middle" fill="#FFF6E8" font-family="Oswald, sans-serif" font-weight="700" font-size="11" letter-spacing="1.5">KANSO OBJECTS</text>
+            <circle cx="70" cy="182" r="18" fill="${product.color}" stroke="#0D0D0D" stroke-width="2"/>
+            <text x="70" y="187" text-anchor="middle" fill="#FFF6E8" font-family="Oswald, sans-serif" font-weight="700" font-size="11">16 OZ</text>
+            <text x="70" y="220" text-anchor="middle" fill="${textInk}" font-family="Oswald, sans-serif" font-weight="700" font-size="10.5">${product.shortName.split(' ')[0]}</text>
+            <text x="70" y="234" text-anchor="middle" fill="${textInk}" font-family="Oswald, sans-serif" font-weight="700" font-size="10.5">${product.shortName.split(' ')[1] || ''}</text>
+            <text x="70" y="252" text-anchor="middle" fill="${product.color}" font-family="Oswald, sans-serif" font-weight="700" font-size="9" letter-spacing="1">${product.code}</text>
+          </svg>
+        `;
+      }
+
+      function fruitSvg(type) {
+        if (type === 'habanero') {
+          return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 10C34 5 40 4 42 7" stroke="#2E7D32" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M22 18C14 24 14 42 26 52C32 57 42 54 46 44C52 32 48 18 36 16C30 15 26 16 22 18Z" fill="#D42A1E" stroke="#0D0D0D" stroke-width="3"/>
+            <path d="M28 24C24 30 24 38 28 44" stroke="#E8A020" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (type === 'cherry') {
+          return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M36 8C28 18 24 28 22 36M36 8C40 18 44 28 44 38" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="21" cy="44" r="12" fill="#8F1D12" stroke="#0D0D0D" stroke-width="3"/>
+            <circle cx="43" cy="46" r="12" fill="#D42A1E" stroke="#0D0D0D" stroke-width="3"/>
+          </svg>`;
+        }
+        if (type === 'pineapple') {
+          return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 4L26 20H38L32 4ZM22 10L28 22M42 10L36 22" stroke="#2E7D32" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="18" y="20" width="28" height="36" rx="12" fill="#E8A020" stroke="#0D0D0D" stroke-width="3"/>
+            <path d="M20 30L44 42M44 30L20 42" stroke="#0D0D0D" stroke-width="2"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="36" r="19" fill="#E85D1F" stroke="#0D0D0D" stroke-width="3"/>
+          <path d="M32 18C32 28 29 44 32 54" stroke="#0D0D0D" stroke-width="2.2"/>
+          <path d="M33 17C37 9 46 8 48 14C42 18 37 19 33 17Z" fill="#2E7D32" stroke="#0D0D0D" stroke-width="2.5"/>
+        </svg>`;
+      }
+
+      /* -------------------------------------------------------------------
+         STATE
+         ------------------------------------------------------------------- */
+      let heroIndex = 0;
+      let packSelected = [];
+      let cart = [];
+      let currentPdpId = 'crushed-pineapple-sriracha';
+
+      /* -------------------------------------------------------------------
+         MOUNT STATIC VISUALS
+         ------------------------------------------------------------------- */
+      document.getElementById('headerLogo').innerHTML = deerChefSvg(44, false, false);
+      document.getElementById('footerLogo').innerHTML = deerChefSvg(112, true, true);
+      document.getElementById('loaderLogoA').innerHTML = deerChefSvg(168, true, true);
+      document.getElementById('loaderLogoC').innerHTML = deerChefSvg(92, true, false);
+      document.getElementById('lf1').innerHTML = fruitSvg('habanero');
+      document.getElementById('lf2').innerHTML = fruitSvg('cherry');
+      document.getElementById('lf3').innerHTML = fruitSvg('pineapple');
+      document.getElementById('lf4').innerHTML = fruitSvg('peach');
+      document.getElementById('hf1').innerHTML = fruitSvg('habanero');
+      document.getElementById('hf2').innerHTML = fruitSvg('cherry');
+      document.getElementById('hf3').innerHTML = fruitSvg('pineapple');
+      document.getElementById('hf4').innerHTML = fruitSvg('peach');
+
+      /* -------------------------------------------------------------------
+         MULTI-PHASE LOADER SEQUENCE
+         ------------------------------------------------------------------- */
+      const loader = document.getElementById('siteLoader');
+      const pA = document.getElementById('loaderPhaseA');
+      const pB = document.getElementById('loaderPhaseB');
+      const pC = document.getElementById('loaderPhaseC');
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced) {
+        setTimeout(() => { pA.classList.remove('is-active'); pB.classList.add('is-active'); }, 650);
+        setTimeout(() => { pB.classList.remove('is-active'); pC.classList.add('is-active'); }, 1250);
+        setTimeout(() => { loader.classList.add('is-done'); }, 1850);
+      } else {
+        loader.classList.add('is-done');
+      }
+
+      /* -------------------------------------------------------------------
+         PROMO BANNER CLOSE
+         ------------------------------------------------------------------- */
+      document.getElementById('closeBannerBtn').addEventListener('click', () => {
+        document.getElementById('promoBanner').classList.add('is-closed');
+      });
+
+      /* -------------------------------------------------------------------
+         HERO CAROUSEL
+         ------------------------------------------------------------------- */
+      function renderHeroSlide() {
+        const p = PRODUCTS[heroIndex];
+        document.getElementById('heroProductCode').textContent = p.code;
+        document.getElementById('heroFlavorName').textContent = p.name;
+        document.getElementById('heroFlavorDesc').textContent = p.desc;
+        document.getElementById('heroDisc').style.background = p.color;
+        document.getElementById('heroBottleSlot').innerHTML = bottleSvg(p);
+      }
+
+      document.getElementById('heroPrevBtn').addEventListener('click', () => {
+        heroIndex = (heroIndex - 1 + PRODUCTS.length) % PRODUCTS.length;
+        renderHeroSlide();
+      });
+
+      document.getElementById('heroNextBtn').addEventListener('click', () => {
+        heroIndex = (heroIndex + 1) % PRODUCTS.length;
+        renderHeroSlide();
+      });
+
+      renderHeroSlide();
+
+      /* -------------------------------------------------------------------
+         PRODUCT GRIDS (HOME, SHOP, ABOUT)
+         ------------------------------------------------------------------- */
+      function buildProductCardsHtml() {
+        return PRODUCTS.map((p) => `
+          <article class="product-card">
+            <div class="product-card-visual">
+              <div class="product-card-disc" style="background:${p.color};">
+                <div class="product-card-bottle">${bottleSvg(p)}</div>
+              </div>
+            </div>
+            <div class="product-card-body">
+              <div class="product-code-tag">${p.code}</div>
+              <h3 class="product-title">${p.name}</h3>
+              <div class="product-price">${p.price}</div>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary add-to-cart-btn" data-product-id="${p.id}">ADD TO CART</button>
+                <a href="#/shop/${p.id}" class="btn btn-outline view-product-btn" data-route="/shop/${p.id}" data-product-id="${p.id}">VIEW PRODUCT</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.getElementById('homeProductGrid').innerHTML = buildProductCardsHtml();
+      document.getElementById('shopProductGrid').innerHTML = buildProductCardsHtml();
+      document.getElementById('aboutProductGrid').innerHTML = buildProductCardsHtml();
+
+      /* -------------------------------------------------------------------
+         BUILD YOUR 3 PACK & GET 1 FREE
+         ------------------------------------------------------------------- */
+      function renderPackSlots() {
+        const container = document.getElementById('packSlots');
+        const btn = document.getElementById('packSubmitBtn');
+        const statusText = document.getElementById('packStatusText');
+        const remaining = 3 - packSelected.length;
+
+        statusText.textContent = `${packSelected.length} / 3 SELECTED`;
+
+        let html = '';
+        for (let i = 0; i < 4; i++) {
+          if (i < 3) {
+            const pid = packSelected[i];
+            if (pid) {
+              const prod = PRODUCTS.find((item) => item.id === pid);
+              html += `
+                <div class="pack-slot is-filled">
+                  <div style="width:42px;">${bottleSvg(prod)}</div>
+                  <div class="pack-slot-label">${prod.shortName}</div>
+                  <button type="button" class="pack-slot-remove" data-remove-slot="${i}">REMOVE</button>
+                </div>
+              `;
+            } else {
+              html += `
+                <div class="pack-slot">
+                  <div style="font-family:var(--font-display);font-weight:700;font-size:22px;opacity:0.35;">0${i + 1}</div>
+                  <div class="pack-slot-label" style="opacity:0.55;">PICK FLAVOR</div>
+                </div>
+              `;
+            }
+          } else {
+            const bonusProd = packSelected.length === 3 ? PRODUCTS.find((item) => item.id === packSelected[0]) : null;
+            html += `
+              <div class="pack-slot is-free ${bonusProd ? 'is-filled' : ''}">
+                <span class="pack-slot-badge">FREE</span>
+                ${bonusProd
+                  ? `<div style="width:42px;">${bottleSvg(bonusProd)}</div><div class="pack-slot-label">${bonusProd.shortName} (FREE)</div>`
+                  : `<div style="font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--accent);">+1</div><div class="pack-slot-label" style="color:var(--accent);">FREE BOTTLE</div>`}
+              </div>
+            `;
+          }
+        }
+        container.innerHTML = html;
+
+        if (remaining > 0) {
+          btn.disabled = true;
+          btn.textContent = `ADD ${remaining} MORE`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'ADD 3 PACK + 1 FREE — $36.00';
+        }
+      }
+
+      document.querySelectorAll('.pack-flavor-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (packSelected.length < 3) {
+            packSelected.push(btn.dataset.packFlavor);
+            renderPackSlots();
+          }
+        });
+      });
+
+      document.getElementById('packSlots').addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-remove-slot]');
+        if (rm) {
+          const idx = Number(rm.dataset.removeSlot);
+          packSelected.splice(idx, 1);
+          renderPackSlots();
+        }
+      });
+
+      document.getElementById('packSubmitBtn').addEventListener('click', () => {
+        if (packSelected.length !== 3) return;
+        packSelected.forEach((pid) => addToCart(pid, 1, false));
+        addToCart(packSelected[0], 1, true);
+        packSelected = [];
+        renderPackSlots();
+        openCart();
+      });
+
+      renderPackSlots();
+
+      /* -------------------------------------------------------------------
+         REVIEWS STRIP (3x REPEAT, NO VIDEO CONTROLS)
+         ------------------------------------------------------------------- */
+      function buildReviewsHtml() {
+        const cards = [...CREATORS, ...CREATORS, ...CREATORS].map((c, idx) => `
+          <article class="creator-card">
+            <svg class="creator-visual" viewBox="0 0 240 390" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="240" height="390" fill="#181412"/>
+              <circle cx="120" cy="180" r="90" fill="${c.accent}" opacity="0.28"/>
+              <path d="M50 320C70 240 100 185 120 130C140 185 170 240 190 320Z" fill="${c.accent}" opacity="0.55"/>
+              <text x="120" y="210" text-anchor="middle" fill="#FFF6E8" opacity="0.2" font-family="Oswald, sans-serif" font-weight="700" font-size="38">0${(idx % 6) + 1}</text>
+            </svg>
+            <span class="creator-handle">${c.handle}</span>
+            <p class="creator-quote">${c.quote}</p>
+          </article>
+        `).join('');
+        return cards;
+      }
+
+      const reviewsMarkup = buildReviewsHtml();
+      document.getElementById('reviewsStripHome').innerHTML = reviewsMarkup;
+      document.getElementById('reviewsStripWholesale').innerHTML = reviewsMarkup;
+
+      /* -------------------------------------------------------------------
+         FIND US — ALL 13 STORES VERBATIM
+         ------------------------------------------------------------------- */
+      document.getElementById('storesGrid').innerHTML = STORES.map((s) => `
+        <article class="store-card">
+          <div>
+            <h2 class="store-name">${s.name}</h2>
+            <p class="store-city">${s.city}</p>
+          </div>
+          <a href="#/find-us" class="btn btn-outline store-directions-btn" data-store="${s.name}" style="width:100%;">DIRECTIONS</a>
+        </article>
+      `).join('');
+
+      document.getElementById('storesGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.store-directions-btn');
+        if (btn) {
+          e.preventDefault();
+          btn.textContent = 'LOCATED IN PA/NJ';
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         FAQ ACCORDION (5 ITEMS)
+         ------------------------------------------------------------------- */
+      document.getElementById('faqList').innerHTML = FAQS.map((item, i) => `
+        <div class="faq-item ${i === 0 ? 'is-open' : ''}">
+          <button type="button" class="faq-trigger" aria-expanded="${i === 0 ? 'true' : 'false'}">
+            <span>${item.q}</span>
+            <span>${i === 0 ? '&minus;' : '+'}</span>
+          </button>
+          <div class="faq-panel">${item.a}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('faqList').addEventListener('click', (e) => {
+        const trig = e.target.closest('.faq-trigger');
+        if (!trig) return;
+        const item = trig.closest('.faq-item');
+        const open = item.classList.toggle('is-open');
+        trig.setAttribute('aria-expanded', open ? 'true' : 'false');
+        trig.lastElementChild.innerHTML = open ? '&minus;' : '+';
+      });
+
+      /* -------------------------------------------------------------------
+         CART DRAWER
+         ------------------------------------------------------------------- */
+      const cartDrawer = document.getElementById('cartDrawer');
+      const cartBackdrop = document.getElementById('cartBackdrop');
+      const cartBody = document.getElementById('cartBody');
+      const cartFooter = document.getElementById('cartFooter');
+
+      function addToCart(productId, qty, isFree) {
+        const prod = PRODUCTS.find((p) => p.id === productId);
+        if (!prod) return;
+        const key = isFree ? `${productId}__free` : productId;
+        const existing = cart.find((c) => c.key === key);
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          cart.push({
+            key,
+            id: prod.id,
+            name: isFree ? `${prod.name} (FREE)` : prod.name,
+            unitPrice: isFree ? 0 : prod.unitPrice,
+            qty
+          });
+        }
+        renderCart();
+      }
+
+      function renderCart() {
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const totalAmt = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+        document.getElementById('cartCount').textContent = totalQty;
+
+        if (cart.length === 0) {
+          cartBody.innerHTML = `
+            <div class="cart-empty">
+              <div style="font-family:var(--font-display);font-weight:700;font-size:28px;text-transform:uppercase;">YOUR BOTTLE IS... EMPTY</div>
+              <button type="button" class="btn btn-primary" id="emptyShopBtn">ADD SOME KANSO OBJECTS</button>
+            </div>
+          `;
+          cartFooter.innerHTML = `
+            <button type="button" class="btn btn-dark" disabled style="width:100%;">PROCEED TO CHECKOUT</button>
+          `;
+          document.getElementById('emptyShopBtn').addEventListener('click', () => {
+            closeCart();
+            navigate('/shop');
+          });
+          return;
+        }
+
+        cartBody.innerHTML = cart.map((item) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-family:var(--font-display);font-weight:700;font-size:16px;text-transform:uppercase;">${item.name}</div>
+              <div style="font-size:14px;color:var(--muted);">$${item.unitPrice.toFixed(2)}</div>
+            </div>
+            <div class="cart-qty">
+              <button type="button" data-cart-dec="${item.key}" aria-label="Decrease">&minus;</button>
+              <span>${item.qty}</span>
+              <button type="button" data-cart-inc="${item.key}" aria-label="Increase">+</button>
+            </div>
+          </div>
+        `).join('');
+
+        cartFooter.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-display);font-weight:700;font-size:20px;text-transform:uppercase;">
+            <span>SUBTOTAL</span>
+            <span>$${totalAmt.toFixed(2)}</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="checkoutBtn" style="width:100%;">PROCEED TO CHECKOUT</button>
+          <div id="checkoutNote" style="display:none;font-size:13px;font-weight:700;color:var(--accent);text-align:center;">Order summary prepared for ${totalQty} bottle(s) ($${totalAmt.toFixed(2)}).</div>
+        `;
+
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+          document.getElementById('checkoutNote').style.display = 'block';
+        });
+      }
+
+      function openCart() {
+        cartDrawer.classList.add('is-open');
+        cartBackdrop.classList.add('is-open');
+        cartDrawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeCart() {
+        cartDrawer.classList.remove('is-open');
+        cartBackdrop.classList.remove('is-open');
+        cartDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('cartOpenBtn').addEventListener('click', openCart);
+      document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
+      cartBackdrop.addEventListener('click', closeCart);
+
+      cartBody.addEventListener('click', (e) => {
+        const inc = e.target.closest('[data-cart-inc]');
+        const dec = e.target.closest('[data-cart-dec]');
+        if (inc) {
+          const item = cart.find((c) => c.key === inc.dataset.cartInc);
+          if (item) item.qty += 1;
+          renderCart();
+        }
+        if (dec) {
+          const idx = cart.findIndex((c) => c.key === dec.dataset.cartDec);
+          if (idx !== -1) {
+            cart[idx].qty -= 1;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            renderCart();
+          }
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const addBtn = e.target.closest('.add-to-cart-btn');
+        if (addBtn) {
+          addToCart(addBtn.dataset.productId, 1, false);
+          openCart();
+        }
+      });
+
+      renderCart();
+
+      /* -------------------------------------------------------------------
+         PRODUCT DETAIL PAGE RENDERER
+         ------------------------------------------------------------------- */
+      function renderPdp(productId) {
+        const p = PRODUCTS.find((item) => item.id === productId) || PRODUCTS[1];
+        currentPdpId = p.id;
+        document.getElementById('pdpCode').textContent = p.code;
+        document.getElementById('pdpTitle').textContent = p.name;
+        document.getElementById('pdpTaste').textContent = p.taste;
+        document.getElementById('pdpIngredients').textContent = p.ingredients;
+        document.getElementById('pdpDisc').style.background = p.color;
+        document.getElementById('pdpBottleSlot').innerHTML = bottleSvg(p);
+        document.getElementById('pdpPairs').innerHTML = p.pairs.map((pair) => `<span class="tag-chip">${pair}</span>`).join('');
+      }
+
+      document.getElementById('pdpAddBtn').addEventListener('click', () => {
+        addToCart(currentPdpId, 1, false);
+        openCart();
+      });
+
+      /* -------------------------------------------------------------------
+         CHEF VIDEO DIALOG (§7.9)
+         ------------------------------------------------------------------- */
+      const chefDialog = document.getElementById('chefVideoDialog');
+      const vcPlayToggle = document.getElementById('vcPlayToggle');
+      const vcMuteBtn = document.getElementById('vcMuteBtn');
+      const vcProgressFill = document.getElementById('vcProgressFill');
+      let videoPlaying = false;
+      let videoProgress = 18;
+      let videoTimer = null;
+
+      function openChefVideo() {
+        chefDialog.classList.add('is-open');
+        videoPlaying = true;
+        vcPlayToggle.textContent = 'Pause';
+        clearInterval(videoTimer);
+        videoTimer = setInterval(() => {
+          if (videoPlaying) {
+            videoProgress = videoProgress >= 100 ? 0 : videoProgress + 2;
+            vcProgressFill.style.width = `${videoProgress}%`;
+          }
+        }, 400);
+      }
+
+      function closeChefVideo() {
+        chefDialog.classList.remove('is-open');
+        videoPlaying = false;
+        clearInterval(videoTimer);
+      }
+
+      document.querySelectorAll('.open-chef-video').forEach((btn) => {
+        btn.addEventListener('click', openChefVideo);
+      });
+      document.getElementById('closeVideoBtn').addEventListener('click', closeChefVideo);
+      vcPlayToggle.addEventListener('click', () => {
+        videoPlaying = !videoPlaying;
+        vcPlayToggle.textContent = videoPlaying ? 'Pause' : 'Play';
+      });
+      vcMuteBtn.addEventListener('click', () => {
+        vcMuteBtn.textContent = vcMuteBtn.textContent === 'Mute' ? 'Unmute' : 'Mute';
+      });
+
+      /* -------------------------------------------------------------------
+         MOBILE DRAWER & FORMS
+         ------------------------------------------------------------------- */
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      document.getElementById('mobileMenuOpenBtn').addEventListener('click', () => {
+        mobileDrawer.classList.add('is-open');
+        mobileDrawer.setAttribute('aria-hidden', 'false');
+      });
+      document.getElementById('mobileMenuCloseBtn').addEventListener('click', () => {
+        mobileDrawer.classList.remove('is-open');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+      });
+
+      document.getElementById('newsletterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('newsletterStatus').style.display = 'block';
+        e.target.reset();
+      });
+
+      document.getElementById('wholesaleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('wholesaleStatus').classList.add('is-visible');
+        e.target.reset();
+      });
+
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('contactStatus').classList.add('is-visible');
+        e.target.reset();
+      });
+
+      /* -------------------------------------------------------------------
+         CLIENT-SIDE ROUTER (ALL 9 ROUTES FROM SITE MAP)
+         ------------------------------------------------------------------- */
+      function triggerOutlineReveals(viewEl) {
+        viewEl.querySelectorAll('.outline-reveal-target').forEach((el) => {
+          el.classList.remove('is-revealed');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => el.classList.add('is-revealed'));
+          });
+        });
+      }
+
+      function navigate(route, scrollId) {
+        let targetView = route || '/';
+        if (targetView.startsWith('/shop/')) {
+          const slug = targetView.replace('/shop/', '');
+          renderPdp(slug);
+          targetView = '/shop/product';
+        }
+
+        document.querySelectorAll('.page-view').forEach((v) => v.classList.remove('is-active'));
+        const activeView = document.querySelector(`.page-view[data-view="${targetView}"]`) || document.querySelector('.page-view[data-view="/stores"]');
+        activeView.classList.add('is-active');
+
+        document.querySelectorAll('.nav-link').forEach((link) => {
+          link.classList.toggle('is-active', link.dataset.route === route);
+        });
+
+        mobileDrawer.classList.remove('is-open');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+
+        triggerOutlineReveals(activeView);
+
+        if (scrollId) {
+          const el = document.getElementById(scrollId);
+          if (el) el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'instant' });
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        const routeEl = e.target.closest('[data-route]');
+        if (!routeEl) return;
+        e.preventDefault();
+        const r = routeEl.dataset.route;
+        const s = routeEl.dataset.scroll || null;
+        if (window.location.hash !== `#${r}`) {
+          window.location.hash = `#${r}`;
+        }
+        navigate(r, s);
+      });
+
+      window.addEventListener('hashchange', () => {
+        const hashRoute = window.location.hash.replace(/^#/, '') || '/';
+        navigate(hashRoute);
+      });
+
+      const initialRoute = window.location.hash.replace(/^#/, '') || '/';
+      navigate(initialRoute);
+    })();
+  </script>
+</body>
+</html>

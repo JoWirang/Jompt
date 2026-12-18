@@ -1,0 +1,86 @@
+import "server-only";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+
+// Postgres over HTTP (Neon). DATABASE_URL is set in the Cloudflare Worker's variables.
+export function dbConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+}
+
+let client: NeonQueryFunction<false, false> | null = null;
+function sql(): NeonQueryFunction<false, false> {
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url) throw new Error("DATABASE_URL is not set.");
+  client ??= neon(url);
+  return client;
+}
+
+// Tables are created on first use, so a fresh database needs no setup step.
+const SCHEMA = [
+  `create table if not exists prd_users (
+    id text primary key,
+    email text,
+    name text,
+    free_tokens integer not null default 0 check (free_tokens >= 0),
+    paid_tokens integer not null default 0 check (paid_tokens >= 0),
+    created_at timestamptz not null default now()
+  )`,
+  `create table if not exists prd_documents (
+    id uuid primary key default gen_random_uuid(),
+    user_id text not null references prd_users (id) on delete cascade,
+    template_slug text not null,
+    title text not null,
+    markdown text not null,
+    tier text not null,
+    engine text not null,
+    input jsonb not null,
+    created_at timestamptz not null default now()
+  )`,
+  `create index if not exists prd_documents_user_idx on prd_documents (user_id, created_at desc)`,
+  // One row per Spec attempt. The token is taken when the row is created and is given back
+  // if the attempt fails or is never settled, so a crash cannot keep a token.
+  `create table if not exists prd_charges (
+    id uuid primary key default gen_random_uuid(),
+    user_id text not null references prd_users (id) on delete cascade,
+    tier text not null,
+    status text not null default 'pending',
+    created_at timestamptz not null default now()
+  )`,
+  // Which template the attempt is for, so the cat helper can say what is being written.
+  `alter table prd_charges add column if not exists template_slug text`,
+  `create index if not exists prd_charges_pending_idx on prd_charges (user_id) where status = 'pending'`,
+  // Public usage totals shown on the home page. One row per counter, no personal data.
+  `create table if not exists site_counters (
+    key text primary key,
+    value bigint not null default 0 check (value >= 0),
+    updated_at timestamptz not null default now()
+  )`,
+  `create table if not exists prd_payments (
+    id uuid primary key default gen_random_uuid(),
+    user_id text not null references prd_users (id) on delete cascade,
+    provider text not null,
+    provider_ref text not null unique,
+    currency text not null,
+    amount numeric not null,
+    tokens integer not null,
+    status text not null default 'pending',
+    created_at timestamptz not null default now(),
+    paid_at timestamptz
+  )`,
+];
+
+let ready: Promise<void> | null = null;
+function ensureSchema(): Promise<void> {
+  ready ??= (async () => {
+    for (const stmt of SCHEMA) await sql().query(stmt);
+  })().catch((e) => {
+    ready = null;
+    throw e;
+  });
+  return ready;
+}
+
+// Run one parameterised statement and return its rows.
+export async function q<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
+  await ensureSchema();
+  return (await sql().query(text, params)) as T[];
+}

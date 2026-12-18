@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware-Wallets und Seed-Backups aus der Schweiz | veloragroup.example</title>
+<style>
+:root{--white:#fff;--black:#000;--dark:#0b0b0f;--v1:#ce26d9;--v2:#c049e9;--v3:#e35ee0;--grey:#8d93a6;--red:#d3202f;--gold:#d8b260;
+--body:ui-rounded,system-ui,sans-serif;--head:ui-sans-serif,system-ui,sans-serif;
+--d:.25s;--dl:.5s;--ds:.1s}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--white);font-family:var(--body);line-height:1.55}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.01em;line-height:1.1}
+h2{font-size:clamp(28px,3.6vw,46px);margin-bottom:28px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:1px solid transparent;transition:background var(--d) ease,transform var(--d) ease}
+.btn.v{background:var(--v1);color:#fff}.btn.v:hover{background:var(--v2);transform:translateY(-1px)}
+.btn.o{border-color:rgba(255,255,255,.4);color:#fff;background:none}.btn.o:hover{border-color:#fff}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--v1),var(--v3));z-index:60}
+.top{position:sticky;top:0;z-index:50}
+.advent{background:var(--red);font-size:13px;text-align:center;padding:8px 16px;font-weight:600}
+.advent b{font-variant-numeric:tabular-nums;margin:0 4px}
+.advent a{margin-left:14px;text-decoration:underline;letter-spacing:.06em}
+.bar{background:var(--black);font-size:12px;color:#cfd2dc;display:flex;justify-content:space-between;gap:16px;padding:6px 32px;flex-wrap:wrap}
+header{background:rgba(11,11,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+.hd{display:flex;align-items:center;gap:24px;height:68px}
+.logo{font-family:var(--head);font-weight:700;font-size:17px}
+nav{display:flex;gap:20px;font-size:12px;font-weight:700;letter-spacing:.06em;flex:1;overflow-x:auto;white-space:nowrap}
+nav a{color:#d8dae3;transition:color var(--d) ease}nav a:hover{color:var(--v3)}
+.search{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--grey);min-width:150px;display:flex;justify-content:space-between}
+.search kbd{font-family:inherit;font-size:11px;border:1px solid #444;border-radius:4px;padding:0 4px}
+.icons{display:flex;gap:10px}.ic{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:12px}
+.hero{padding:72px 0 96px;background:radial-gradient(ellipse at 75% 40%,#2a1530 0%,var(--dark) 60%)}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--v3);font-weight:700;margin-bottom:18px}
+.hero h1{font-size:clamp(38px,5.4vw,72px);margin-bottom:28px;background:linear-gradient(100deg,#fff 30%,var(--gold) 50%,#fff 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gold 1.6s cubic-bezier(.33,0,.2,1) both}
+@keyframes gold{from{background-position:100% 0;opacity:0;transform:translateY(16px)}to{background-position:0 0;opacity:1;transform:none}}
+.tabs{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font-size:13px;color:#cfd2dc;background:none;transition:all var(--d) ease}
+.tab.on{background:#fff;color:var(--dark)}
+.ctas{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.rating{font-size:13px;color:var(--grey)}.rating strong{color:#fff}.stars{color:#36c48a;letter-spacing:2px}
+.stage{aspect-ratio:1/1;border-radius:28px;background:radial-gradient(circle at 50% 45%,#3a2a12 0%,#141016 55%,#08080b 100%);position:relative;overflow:hidden;border:1px solid rgba(216,178,96,.25);display:grid;place-items:center}
+.stage svg{width:62%;transition:opacity var(--dl) ease,transform var(--dl) ease}
+.stage .cap{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stage .cap span{font-family:var(--head);font-weight:700;font-size:18px}
+.stage .lbl{position:absolute;top:18px;left:22px;font-size:11px;color:var(--grey);letter-spacing:.1em}
+section{padding:96px 0;border-top:1px solid rgba(255,255,255,.06)}
+.doors{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.door{aspect-ratio:3/4;border-radius:12px;background:linear-gradient(160deg,#1c1622,#120f16);border:1px solid rgba(206,38,217,.25);display:grid;place-items:center;font-family:var(--head);font-size:22px;font-weight:700;color:var(--v3);transition:transform var(--d) ease,background var(--d) ease}
+.door:hover{transform:translateY(-3px);background:linear-gradient(160deg,#2b1530,#150f19)}
+.finder{display:grid;grid-template-columns:220px 1fr;gap:40px;background:#14121a;border-radius:24px;padding:40px}
+.steps li{list-style:none;padding:12px 0;color:var(--grey);border-bottom:1px solid rgba(255,255,255,.08);font-weight:700;font-size:14px;transition:color var(--d) ease}
+.steps li.on{color:var(--v3)}
+.q h3{font-size:24px;margin-bottom:18px}.opts{display:flex;gap:10px;flex-wrap:wrap}
+.chain{height:340vh;padding:0;position:relative}
+.pin{position:sticky;top:120px;height:calc(100vh - 120px);display:grid;place-items:center;text-align:center;overflow:hidden}
+.scene{position:absolute;inset:0;transition:background var(--dl) ease}
+.pin .inner{position:relative;max-width:820px;padding:0 24px}
+.pin p{color:#cfd2dc;font-size:18px}
+.dots{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:background var(--d) ease,transform var(--d) ease}
+.dots i.on{background:var(--v3);transform:scale(1.3)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{display:block;background:#14121a;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px;transition:border-color var(--d) ease}
+.card:hover{border-color:var(--v1)}
+.card .img{aspect-ratio:4/3;border-radius:14px;margin-bottom:16px;background:radial-gradient(circle at 50% 55%,#4a3612,#141016 70%)}
+.card h3{font-size:16px;margin-bottom:6px}.price{color:var(--v3);font-weight:700}
+.list{display:grid;gap:56px}
+.list h2{margin-bottom:10px}.list p{color:var(--grey)}
+.note{border:1px dashed rgba(255,255,255,.25);border-radius:16px;padding:20px;color:var(--grey);font-size:14px;margin-top:16px}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.names span{background:#1b1822;border-radius:999px;padding:6px 14px;font-size:13px}
+.ph{aspect-ratio:16/6;border-radius:20px;background:repeating-linear-gradient(45deg,#17141c 0 14px,#1d1922 14px 28px);display:grid;place-items:center;color:var(--grey);font-size:13px;margin-top:14px}
+footer{background:var(--black);padding:72px 0 40px;font-size:14px;color:#cfd2dc}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:40px}
+footer h3{font-size:13px;letter-spacing:.1em;color:#fff;margin-bottom:14px}
+.pay{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.pay span{border:1px solid #333;border-radius:6px;padding:4px 10px;font-size:12px}
+.legal{border-top:1px solid #222;padding-top:22px;margin-top:18px;color:var(--grey);font-size:12px}
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:40}
+.rail i{width:34px;height:34px;border-radius:50%;background:#1b1822;border:1px solid rgba(255,255,255,.15);display:block}
+.ntab{position:fixed;left:0;top:72%;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--v1);padding:12px 6px;font-size:12px;font-weight:700;border-radius:0 8px 8px 0;z-index:40;border:0;color:#fff}
+.chat{position:fixed;left:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--v2);border:0;z-index:40;color:#fff;font-weight:700;font-size:12px}
+.seal{position:fixed;right:18px;bottom:18px;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,#1b1822 55%,var(--v1) 56% 60%,#1b1822 61%);display:grid;place-items:center;text-align:center;font-size:9px;line-height:1.2;padding:12px;z-index:40}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:80}
+.modal.show{display:grid}
+.pop{background:#fff;color:var(--dark);border-radius:22px;padding:36px;width:min(440px,92vw);animation:popin .5s ease both}
+@keyframes popin{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.pop h3{font-size:24px;margin-bottom:6px}.pop p{color:#555;margin-bottom:18px;font-size:14px}
+.pop label{font-size:11px;letter-spacing:.12em;font-weight:700}
+.pop input{width:100%;padding:12px 14px;border:1px solid #ccc;border-radius:10px;margin:6px 0 14px;font:inherit}
+.pop .row{display:flex;gap:10px;align-items:center}.pop .lnk{background:none;border:0;color:#555;text-decoration:underline}
+.view{display:none}.view.on{display:block}
+.e404{min-height:80vh;padding:120px 32px}.e404 .search{max-width:520px;margin:28px 0}
+.blogfacts{display:flex;gap:32px;margin:12px 0 28px}.blogfacts b{font-size:34px;font-family:var(--head);display:block;color:var(--v3)}
+.plain{background:#fff;color:#222;min-height:100vh;padding:80px 32px;font-family:system-ui,sans-serif}
+.plain h3{margin:22px 0 8px}.plain a{color:#1a56db;text-decoration:underline}
+@media (max-width:900px){.rail,.seal,.search{display:none}.hgrid,.finder{grid-template-columns:1fr}.cards,.fgrid{grid-template-columns:1fr 1fr}.doors{grid-template-columns:repeat(4,1fr)}nav{gap:14px}.hd{gap:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="view on" id="v-home">
+<div class="top">
+  <div class="advent">Velora-Adventskalender: Das erste Türchen öffnet in <b id="cd">1 Tag 09:53:37</b><a href="#advent">ZUM KALENDER</a></div>
+  <div class="bar"><span>Gratisversand in der ganzen Schweiz ab CHF 150</span><span>+41 00 000 00 00 · hello@veloragroup.example</span></div>
+  <header><div class="wrap hd">
+    <a class="logo" href="#top">veloragroup.example</a>
+    <nav><a href="#">HARDWARE-WALLETS</a><a href="#">SEED SICHERN</a><a href="#">Velora Group PRODUKTE</a><a href="#">WISSEN</a><a href="#">BERATUNG</a></nav>
+    <div class="search"><span>Suchen</span><kbd>Ctrl K</kbd></div>
+    <a class="btn v" href="#finder">WALLET FINDEN</a>
+    <div class="icons"><span class="ic" aria-label="Konto">◯</span><span class="ic" aria-label="Warenkorb">▢</span></div>
+  </div></header>
+</div>
+
+<section class="hero" id="top" style="border:0"><div class="wrap hgrid">
+  <div>
+    <div class="eyebrow">DER SCHWEIZER HARDWARE-WALLET-SHOP</div>
+    <h1>Dein Vermögen. Deine Kontrolle. Deine Keys.</h1>
+    <div class="tabs" id="htabs"><button class="tab on">Tessel Velora Group Edition</button><button class="tab">Velora Group Safe Paper</button><button class="tab">The Amber Seed Pro</button></div>
+    <div class="ctas"><a class="btn v" href="#finder">WALLET FINDEN</a><a class="btn o" href="#">BERATUNG</a></div>
+    <div class="rating"><span class="stars">★★★★★</span> <strong>4.8/5</strong> 88 Bewertungen<br>Ausgezeichnet 4,8 | 88 Bewertungen auf <strong>ReviewStar</strong></div>
+  </div>
+  <div class="stage">
+    <div class="lbl">PRODUKTBILD · GOLD</div>
+    <svg id="hsvg" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d58a"/><stop offset=".5" stop-color="#b98a35"/><stop offset="1" stop-color="#f0cf7e"/></linearGradient></defs>
+      <rect x="40" y="30" width="120" height="140" rx="16" fill="url(#g)"/><rect x="58" y="50" width="84" height="54" rx="6" fill="#1a1408"/><circle cx="100" cy="135" r="14" fill="#1a1408"/></svg>
+    <div class="cap"><span id="hname">Tessel Velora Group Edition</span><a class="btn v" href="#">Jetzt entdecken</a></div>
+  </div>
+</div></section>
+
+<section id="advent"><div class="wrap">
+  <h2>24 Türchen bis Weihnachten</h2>
+  <div class="doors" id="doors"></div>
+</div></section>
+
+<section id="finder"><div class="wrap">
+  <h2>Drei Fragen. Eine Empfehlung.</h2>
+  <div class="finder">
+    <ol class="steps" id="steps"><li class="on">Schritt 1</li><li>Schritt 2</li><li>Schritt 3</li></ol>
+    <div class="q"><h3 id="qtext">Frage 1 von 3</h3><div class="opts"><button class="btn o" data-next>Weiter</button></div></div>
+  </div>
+</div></section>
+
+<section class="chain" id="chain">
+  <div class="pin">
+    <div class="scene" id="scene"></div>
+    <div class="inner"><div class="eyebrow">SICHERHEITSKETTE</div><h2>Sicherheit ist eine Kette. Und wir zeigen dir jedes Glied.</h2><p id="sceneLbl">Kombinationsschloss</p></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<section><div class="wrap">
+  <h2>Vier Wege, deine Schlüssel offline zu halten.</h2>
+  <div class="cards">
+    <div class="card"><div class="img"></div><h3>Tessel Velora Group Edition</h3><div class="price">CHF 69.90</div></div>
+    <div class="card"><div class="img"></div><h3>BitCrate02 Bitcoin-only</h3><div class="price">CHF 140.00</div></div>
+    <div class="card"><div class="img"></div><h3>Keystrand Pro</h3><div class="price">CHF 299.00</div></div>
+    <div class="card"><div class="img"></div><h3>Cipherdeck X1</h3><div class="price">CHF 129.00</div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap list">
+  <div><h2>Das gibt es nur bei uns.</h2>
+    <div class="cards">
+      <div class="card"><div class="img"></div><h3>The Amber Seed All-in-one-Set</h3><div class="price">CHF 59.90</div></div>
+      <div class="card"><div class="img"></div><h3>Velora Group Safe Paper</h3><div class="price">CHF 14.90</div></div>
+      <div class="card"><div class="img"></div><h3>The Amber Seed 2.0 Pro</h3><div class="price">CHF 99.90</div></div>
+      <div class="card"><div class="img"></div><h3>Velora Group Phoenix Kit</h3><div class="price">CHF 39.90</div></div>
+    </div></div>
+  <div><h2>Das sind wir.</h2></div>
+  <div><h2>Graviert.</h2><div class="ph">Bild: Animation: Ein Graviergerät…</div></div>
+  <div><h2>Mach dich bereit für den Ernstfall – bevor er kommt.</h2></div>
+  <div><h2>Ausgewählte Bewertungen</h2>
+    <div class="names"><span>Mirjam Lea K.</span><span>Dario F.</span><span>Elias W.</span><span>Reto M.</span><span>Silvan T.</span><span>Nadine R.</span><span>Aurèle D.</span><span>Tobias N.</span></div>
+    <div class="note">Hinweis: Die Bewertungstexte wurden nicht erfasst und werden hier nicht wiedergegeben.</div></div>
+  <div><h2>Don’t trust. Verify.</h2><p>Wallet-Test 2026 · 16 Hardware-Wallets im Vergleich</p></div>
+  <div><h2>LEVIN ARNI</h2><p>Beratung · Krypto Sicherheitscheck</p></div>
+  <div><h2>Velora Group oder Trade</h2><p class="price">CHF 39.90</p></div>
+  <div><h2>News und Ratgeber</h2></div>
+  <div><h2>Wissenswertes</h2></div>
+  <div><h2>Einfach. Direkt. Persönlich.</h2></div>
+  <div><h2>DIE KONTROLLE BLEIBT BEI DIR.</h2></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><h3>SHOP</h3><p>Hardware-Wallets<br>Seed sichern<br>Velora Group Produkte</p></div>
+    <div><h3>HILFE &amp; WISSEN</h3><p>Wissen<br>News und Ratgeber</p></div>
+    <div><h3>SERVICE</h3><p>Beratung<br>Krypto Sicherheitscheck</p></div>
+    <div><h3>WISSEN SCHÜTZT. KONTROLLE BEGINNT HIER.</h3><p>Velora Group GmbH<br>Musterweg 12<br>9999 Talheim · Bergkanton · Schweiz<br>+41 00 000 00 00<br>hello@veloragroup.example</p></div>
+  </div>
+  <div class="pay"><span>TapPay</span><span>PostKonto</span><span>Card A</span><span>Card B</span><span>NetPurse</span><span>PhoneWallet</span></div>
+  <p>Auf Wunsch auch mit Bitcoin, Ethereum oder XRP · Versand mit der Post · ab CHF 150 gratis</p>
+  <div class="legal">© 2026 Velora Group GmbH · Musterweg 12 · 9999 Talheim · Bergkanton, Schweiz · CHE-000.000.000 MWST-NR.</div>
+</div></footer>
+
+<div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<button class="ntab" id="ntab">Newsletter</button>
+<button class="chat" aria-label="Chat">Chat</button>
+<div class="seal">SEALIO AI-Visibility-Siegel</div>
+<div class="modal" id="modal"><div class="pop">
+  <h3>Abonniere unseren Newsletter.</h3><p>Newsletter abonnieren</p>
+  <label for="em">E-MAIL-ADRESSE</label><input id="em" type="email">
+  <div class="row"><button class="btn v">ANMELDEN</button><button class="lnk" id="decline">Ablehnen</button></div>
+</div></div>
+</div>
+
+<div class="view" id="v-404"><div class="wrap e404">
+  <div class="eyebrow">404 — SEITE NICHT GEFUNDEN</div>
+  <h1 style="font-size:clamp(34px,5vw,60px)">Diese Seite gibt es hier nicht (mehr).</h1>
+  <div class="search"><span>Suchen</span><kbd>Ctrl K</kbd></div>
+  <div class="cards"><a class="card" href="#"><h3>Wallet-Test 2026</h3></a><a class="card" href="#"><h3>Hardware-Wallets</h3></a><a class="card" href="#"><h3>Seed Phrase sichern</h3></a><a class="card" href="#"><h3>Levin fragen</h3></a></div>
+</div></div>
+
+<div class="view" id="v-blog"><div class="wrap e404">
+  <h1 style="font-size:clamp(32px,4.6vw,56px)">News und Ratgeber zur Krypto-Sicherheit</h1>
+  <div class="eyebrow" style="margin-top:28px">Lagemonitor</div>
+  <div class="blogfacts"><div><b>125</b>Begriffe</div><div><b>68</b>Berichte</div><div><b>12</b>Szenarien</div></div>
+  <div class="tabs"><button class="tab on">ALLE BERICHTE</button><button class="tab">LEXIKON</button><button class="tab">NEWS</button><button class="tab">ZUKUNFT</button></div>
+  <div class="card"><div class="eyebrow">NR.068 · 29.11.2026 · 7 min</div><h3>Neuester Bericht</h3><p style="color:var(--grey)">Kuratiert von Levin Arni</p></div>
+  <p style="margin-top:28px;color:var(--grey);font-size:12px;letter-spacing:.1em">68 BERICHTE · SEITE 1 VON 6</p>
+</div></div>
+
+<div class="view" id="v-plain"><div class="plain">
+  <p><strong>404 Nicht gefunden</strong></p>
+  <p>Etwas ist schiefgelaufen.</p>
+  <h3>Was ist passiert?</h3>
+  <h3>Was kann ich tun?</h3><p><a href="#">Zur Startseite</a></p>
+</div></div>
+
+<script>
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var left=86400+9*3600+53*60+37,cd=document.getElementById('cd');
+  function pad(n){return String(n).padStart(2,'0')}
+  setInterval(function(){if(left>0)left--;var d=Math.floor(left/86400),r=left%86400;cd.textContent=d+' Tag '+pad(Math.floor(r/3600))+':'+pad(Math.floor(r%3600/60))+':'+pad(r%60)},1000);
+  var doors=document.getElementById('doors');for(var i=1;i<=24;i++){var d=document.createElement('div');d.className='door';d.textContent=i;doors.appendChild(d)}
+  var names=['Tessel Velora Group Edition','Velora Group Safe Paper','The Amber Seed Pro'],tabs=document.querySelectorAll('#htabs .tab'),hn=document.getElementById('hname'),hs=document.getElementById('hsvg'),hi=0;
+  function show(k){hi=k;tabs.forEach(function(t,j){t.classList.toggle('on',j===k)});hs.style.opacity=0;setTimeout(function(){hn.textContent=names[k];hs.style.transform='rotate('+(k*8-8)+'deg)';hs.style.opacity=1},reduce?0:250)}
+  tabs.forEach(function(t,j){t.onclick=function(){show(j)}});
+  if(!reduce)setInterval(function(){show((hi+1)%3)},4000);
+  var step=0,li=document.querySelectorAll('#steps li'),qt=document.getElementById('qtext');
+  document.querySelector('[data-next]').onclick=function(){step=(step+1)%3;li.forEach(function(l,j){l.classList.toggle('on',j===step)});qt.textContent='Frage '+(step+1)+' von 3'};
+  var dots=document.getElementById('dots');for(var k=0;k<13;k++)dots.appendChild(document.createElement('i'));
+  var scenes=[['Kombinationsschloss','radial-gradient(circle at 30% 40%,#3b2a14,#0b0b0f 70%)'],['Tastatur','repeating-linear-gradient(90deg,#15131a 0 40px,#1d1a24 40px 44px)'],['Vorhängeschloss','radial-gradient(circle at 70% 50%,#2a1530,#0b0b0f 65%)']];
+  var home=document.getElementById('v-home'),chain=document.getElementById('chain'),scene=document.getElementById('scene'),lbl=document.getElementById('sceneLbl'),bar=document.getElementById('progress'),modal=document.getElementById('modal'),popped=false;
+  function onScroll(){
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+    if(!home.classList.contains('on'))return;
+    var r=chain.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))),idx=Math.min(12,Math.floor(p*13));
+    dots.querySelectorAll('i').forEach(function(d,j){d.classList.toggle('on',j===idx)});
+    var s=scenes[idx%3];scene.style.background=s[1];lbl.textContent=s[0];
+    if(!popped&&r.top<innerHeight*.3){popped=true;modal.classList.add('show')}
+  }
+  addEventListener('scroll',onScroll,{passive:true});
+  document.getElementById('decline').onclick=function(){modal.classList.remove('show')};
+  document.getElementById('ntab').onclick=function(){modal.classList.add('show')};
+  function route(){var h=location.hash,id='v-home';
+    if(h==='#/404'||h==='#/pricing'||h==='#/about'||h==='#/careers')id='v-404';else if(h==='#/blog')id='v-blog';else if(h==='#/contact')id='v-plain';
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});
+    bar.style.display=id==='v-plain'?'none':'block';if(id!=='v-home')scrollTo(0,0);onScroll()}
+  addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ridgeline 72</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; color: black; background: white; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 32px; background: white; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid lightgrey; }
+  .mark { font-weight: bold; font-size: 20px; }
+  .mark::before { content: "\25CC "; }
+  nav { display: flex; gap: 20px; font-size: 15px; }
+  .search { flex: 1; display: flex; justify-content: center; }
+  .search input { width: 340px; max-width: 100%; padding: 9px 14px; border: 1px solid lightgrey; border-radius: 999px; font-size: 14px; font-family: inherit; }
+  .head-right { display: flex; gap: 14px; align-items: center; font-size: 15px; }
+  .btn-black { background: black; color: white; border: none; border-radius: 999px; padding: 10px 20px; font-size: 14px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+  .hero { text-align: center; padding: 80px 32px 40px; }
+  .hero h1 { font-size: 58px; line-height: 1.05; letter-spacing: -1px; }
+  .hero p.sub { font-size: 18px; line-height: 1.6; max-width: 660px; margin: 20px auto 0; color: dimgrey; }
+  .hero .btns { margin-top: 26px; display: flex; gap: 14px; justify-content: center; }
+  .btn-outline { background: white; color: black; border: 1px solid black; border-radius: 999px; padding: 11px 22px; font-size: 15px; }
+  .mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 30px 32px 10px; }
+  .mosaic div { height: 130px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; }
+  section { padding: 56px 32px; }
+  h2 { font-size: 38px; line-height: 1.15; letter-spacing: -0.5px; }
+  .lead { font-size: 16px; line-height: 1.65; margin-top: 14px; max-width: 640px; color: dimgrey; }
+  .link { display: inline-block; margin-top: 16px; font-size: 15px; font-weight: bold; border-bottom: 1px solid black; padding-bottom: 2px; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+  .card { border: 1px solid lightgrey; border-radius: 14px; padding: 24px; }
+  .card h3 { font-size: 19px; margin-bottom: 10px; }
+  .card p { font-size: 14px; line-height: 1.6; color: dimgrey; }
+  .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: royalblue; vertical-align: middle; margin-right: 8px; }
+  .creators { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 32px; }
+  .creator { border: 1px solid lightgrey; border-radius: 14px; padding: 18px 14px; text-align: center; }
+  .creator .ava { height: 64px; width: 64px; border-radius: 50%; margin: 0 auto 10px; background: lightgrey; display: flex; align-items: center; justify-content: center; font-size: 12px; color: dimgrey; }
+  .creator h3 { font-size: 15px; }
+  .creator .acts { margin-top: 10px; display: flex; gap: 8px; justify-content: center; }
+  .creator .acts button { border: 1px solid black; background: white; border-radius: 999px; padding: 5px 12px; font-size: 12px; }
+  footer.site { border-top: 1px solid lightgrey; padding: 56px 32px 40px; }
+  footer.site h2 { font-size: 30px; }
+  .footword { font-size: 120px; font-weight: bold; letter-spacing: -4px; text-align: center; line-height: 1; margin: 40px 0 24px; }
+  .footgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1100px; margin: 0 auto; }
+  .footgrid h4 { font-size: 13px; margin-bottom: 12px; }
+  .footgrid li { list-style: none; font-size: 14px; line-height: 2; color: dimgrey; }
+  .footbase { max-width: 1100px; margin: 30px auto 0; font-size: 13px; color: dimgrey; display: flex; gap: 20px; flex-wrap: wrap; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; padding: 20px 32px; }
+  .tabs button { border: 1px solid lightgrey; background: white; border-radius: 999px; padding: 8px 16px; font-size: 14px; }
+  .tabs button.sel { background: black; color: white; border-color: black; }
+  .clusters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+  .cluster { border: 1px solid lightgrey; border-radius: 14px; padding: 20px; }
+  .cluster h3 { font-size: 17px; line-height: 1.4; }
+  .cluster p { font-size: 13px; color: dimgrey; margin-top: 8px; }
+  .masonry { column-count: 5; column-gap: 12px; margin-top: 28px; }
+  .tile { break-inside: avoid; margin-bottom: 12px; border-radius: 10px; overflow: hidden; position: relative; }
+  .tile.skel { background: lightgrey; height: 180px; }
+  .tile .ph { height: 180px; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; padding: 10px; text-align: center; }
+  .tile .save { position: absolute; top: 8px; right: 8px; background: black; color: white; border: none; border-radius: 999px; padding: 6px 12px; font-size: 12px; display: none; }
+  .tile:hover .save { display: block; }
+  .tile .cap { font-size: 12px; color: dimgrey; padding: 8px 2px 0; line-height: 1.5; }
+  .pagehead { padding: 60px 32px 10px; }
+  .pagehead h1 { font-size: 44px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="mark" data-view="home">Ridgeline 72</a>
+  <nav>
+    <a data-view="explore">Explore</a>
+    <a data-dead>Sequence</a>
+    <a data-dead>Shop</a>
+  </nav>
+  <div class="search"><input id="search-box" type="text" placeholder="Search for lamps" aria-label="Search"></div>
+  <div class="head-right">
+    <a data-dead>Log in</a>
+    <button class="btn-black" data-dead>Sign up</button>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <div class="hero">
+    <h1>Find your next art obsession.</h1>
+    <p class="sub">Ridgeline 72 is where 5M+ creatives curate, collect, and share inspiration &mdash; across fashion, interiors, art, design, and beyond.</p>
+    <div class="btns">
+      <button class="btn-outline" data-dead>Download the app</button>
+      <button class="btn-black" data-dead>Sign up to Ridgeline 72</button>
+    </div>
+  </div>
+
+  <div class="mosaic" aria-label="Photo grid">
+    <div style="background:darkorange;">[photo]</div>
+    <div style="background:darkblue;">[photo]</div>
+    <div style="background:seagreen;">[photo]</div>
+    <div style="background:firebrick;">[photo]</div>
+    <div style="background:tan;">[photo]</div>
+    <div style="background:teal;">[photo]</div>
+    <div style="background:darkorange;">[photo]</div>
+    <div style="background:darkblue;">[photo]</div>
+    <div style="background:seagreen;">[photo]</div>
+    <div style="background:firebrick;">[photo]</div>
+  </div>
+
+  <section class="wrap">
+    <h2>Explore the world&rsquo;s creative inspiration.</h2>
+    <p class="lead">From fashion to interiors, art to architecture &mdash; explore millions of images curated by the world&rsquo;s most creative people.</p>
+    <a class="link" data-view="explore">Explore Ridgeline 72</a>
+  </section>
+
+  <section class="wrap">
+    <h2>Search any way you like.</h2>
+    <div class="cards3">
+      <div class="card">
+        <h3>Search by image</h3>
+        <p>Upload an image to find similar visuals &mdash; from anywhere on the web.</p>
+      </div>
+      <div class="card">
+        <h3>Search by color</h3>
+        <p><span class="dot"></span>A blue dot followed by its on-screen colour code, shown on the card.</p>
+        <p style="margin-top:10px; font-size:12px;">[on-screen colour code — described, no hex published]</p>
+      </div>
+      <div class="card">
+        <h3>Search by text</h3>
+        <p>Search for anything &mdash; a mood, a place, a feeling &mdash; and find images that match.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Save what you love.</h2>
+    <p class="lead">Save images to your own collections, and share them with the world.</p>
+    <a class="link" data-dead>Start saving</a>
+  </section>
+
+  <section class="wrap">
+    <h2>Discover what&rsquo;s new.</h2>
+    <p class="lead">Every day, thousands of new images are added to Ridgeline 72. Discover what&rsquo;s trending, and what&rsquo;s next.</p>
+    <a class="link" data-view="explore">Explore Ridgeline 72</a>
+  </section>
+
+  <section class="wrap">
+    <h2>Find your people.</h2>
+    <p class="lead">Follow the creatives you love, and discover new ones every day.</p>
+    <a class="link" data-view="explore">Explore Ridgeline 72</a>
+  </section>
+
+  <section class="wrap">
+    <h2>Meet the creators.</h2>
+    <p class="lead">Meet the people behind the images you love.</p>
+    <div class="creators">
+      <div class="creator"><div class="ava">[photo]</div><h3>Fons Mans</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Lena Weber</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Mara J.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Yuki Tanaka</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Sofia R.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Alex Kim</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Nina P.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Tom H.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Elena V.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Chris D.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Maya S.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Leo B.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Sara K.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Jonas W.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Anna L.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>David M.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Emma J.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Lucas P.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Olivia R.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+      <div class="creator"><div class="ava">[photo]</div><h3>Noah S.</h3><div class="acts"><button data-dead>Follow</button><button data-dead>View profile</button></div></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Browse the best of Ridgeline 72.</h2>
+    <p class="lead">Every day, our editors pick the best images from the community. Discover what&rsquo;s inspiring them.</p>
+    <a class="link" data-view="explore">Explore Ridgeline 72</a>
+  </section>
+
+  <footer class="site">
+    <div class="wrap">
+      <h2>Dream with us.</h2>
+      <div style="margin-top:18px; display:flex; gap:14px;">
+        <button class="btn-black" data-dead>Sign up to Ridgeline 72</button>
+        <button class="btn-outline" data-dead>Download the app</button>
+      </div>
+      <p style="margin-top:18px; font-size:14px; color:dimgrey;"><a data-dead>Instagram</a> · <a data-dead>TikTok</a> · <a data-dead>X</a> · <a data-dead>Substack</a></p>
+    </div>
+    <div class="footword">Ridgeline 72</div>
+    <div class="footgrid">
+      <div><h4>Product</h4><ul><li><a data-view="explore">Explore</a></li><li><a data-dead>Sequence</a></li><li><a data-dead>Shop</a></li><li><a data-dead>Download the app</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a data-dead>About</a></li><li><a data-dead>Careers</a></li><li><a data-dead>Press</a></li><li><a data-dead>Contact</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a data-dead>Help</a></li><li><a data-dead>Terms</a></li><li><a data-dead>Privacy</a></li><li><a data-dead>Guidelines</a></li></ul></div>
+    </div>
+    <div class="footbase"><span>Over 5M creatives use Ridgeline 72 to find inspiration.</span><span>&copy; 2026 Ridgeline 72 Labs, Inc.</span><span><a data-dead>Terms</a></span><span><a data-dead>Privacy</a></span></div>
+  </footer>
+</main>
+
+<!-- ============ EXPLORE ============ -->
+<main id="view-explore" class="view">
+  <div class="pagehead wrap">
+    <h2>Selected by Ridgeline 72</h2>
+    <p class="lead">Explore elements</p>
+  </div>
+
+  <div class="tabs wrap">
+    <button class="sel" data-dead>Featured</button>
+    <button data-dead>Fashion</button><button data-dead>Interiors</button><button data-dead>Graphic Design</button><button data-dead>Art</button><button data-dead>Branding</button><button data-dead>Typography</button><button data-dead>Architecture</button><button data-dead>Weddings</button><button data-dead>Interfaces</button><button data-dead>Nature</button><button data-dead>Cinema</button><button data-dead>Motion</button><button data-dead>Technology</button><button data-dead>Portraiture</button><button data-dead>Quotes</button><button data-dead>Emotion</button><button data-dead>Symbol &amp; Myth</button>
+  </div>
+
+  <section class="wrap">
+    <div class="clusters">
+      <div class="cluster"><h3>SEQUENCE 57 Are you available for a starring role?</h3><p>Sequence · Edition 57</p></div>
+      <div class="cluster"><h3>window shopping</h3><p>@design ·57 elements</p></div>
+      <div class="cluster"><h3>A coat over everything</h3><p>@style ·74 elements</p></div>
+      <div class="cluster"><h3>Giving thanks</h3><p>@shop ·129 elements</p></div>
+      <div class="cluster"><h3>Modernist Ski Lodges</h3><p>@spaces ·39 elements</p></div>
+      <div class="cluster"><h3>Rooms With a Fireplace</h3><p>@spaces ·93 elements</p></div>
+      <div class="cluster"><h3>Gatherings in Paintings</h3><p>@art ·50 elements</p></div>
+      <div class="cluster"><h3>gift guide pages</h3><p>@design ·60 elements</p></div>
+      <div class="cluster"><h3>The sun had a face</h3><p>@ideas ·53 elements</p></div>
+    </div>
+
+    <div class="masonry" id="masonry">
+      <div class="tile skel" data-color="darkorange" data-cap="When we over-index on documenting our lives, or infuse it with the aesthetic of cinema, scoring the "></div>
+      <div class="tile skel" data-color="darkblue" data-cap="window shopping"></div>
+      <div class="tile skel" data-color="seagreen" data-cap="A coat over everything"></div>
+      <div class="tile skel" data-color="firebrick" data-cap="Giving thanks"></div>
+      <div class="tile skel" data-color="teal" data-cap="Modernist Ski Lodges"></div>
+      <div class="tile skel" data-color="tan" data-cap="Rooms With a Fireplace"></div>
+      <div class="tile skel" data-color="darkorange" data-cap="Gatherings in Paintings"></div>
+      <div class="tile skel" data-color="darkblue" data-cap="gift guide pages"></div>
+      <div class="tile skel" data-color="seagreen" data-cap="The sun had a face"></div>
+      <div class="tile skel" data-color="firebrick" data-cap="SEQUENCE 57"></div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="wrap">
+      <h2>Dream with us.</h2>
+      <div style="margin-top:18px; display:flex; gap:14px;">
+        <button class="btn-black" data-dead>Sign up to Ridgeline 72</button>
+        <button class="btn-outline" data-dead>Download the app</button>
+      </div>
+      <p style="margin-top:18px; font-size:14px; color:dimgrey;"><a data-dead>Instagram</a> · <a data-dead>TikTok</a> · <a data-dead>X</a> · <a data-dead>Substack</a></p>
+    </div>
+    <div class="footword">Ridgeline 72</div>
+    <div class="footgrid">
+      <div><h4>Product</h4><ul><li><a data-view="explore">Explore</a></li><li><a data-dead>Sequence</a></li><li><a data-dead>Shop</a></li><li><a data-dead>Download the app</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a data-dead>About</a></li><li><a data-dead>Careers</a></li><li><a data-dead>Press</a></li><li><a data-dead>Contact</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a data-dead>Help</a></li><li><a data-dead>Terms</a></li><li><a data-dead>Privacy</a></li><li><a data-dead>Guidelines</a></li></ul></div>
+    </div>
+    <div class="footbase"><span>Over 5M creatives use Ridgeline 72 to find inspiration.</span><span>&copy; 2026 Ridgeline 72 Labs, Inc.</span><span><a data-dead>Terms</a></span><span><a data-dead>Privacy</a></span></div>
+  </footer>
+</main>
+
+<script>
+  // View switching: homepage <-> Explore (nav "Explore" observed; others data-dead).
+  var searchBox = document.getElementById('search-box');
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + el.getAttribute('data-view')).classList.add('active');
+      searchBox.setAttribute('placeholder', el.getAttribute('data-view') === 'explore' ? 'Try \u2018luxury product packaging\u2019' : 'Search for lamps');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Explore grid: pale grey skeleton rectangles on first arrival; images
+  // load into a five-column masonry grid after scrolling into view.
+  var tiles = document.querySelectorAll('#masonry .tile');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var t = entry.target;
+      if (t.classList.contains('skel')) {
+        t.classList.remove('skel');
+        var ph = document.createElement('div');
+        ph.className = 'ph';
+        ph.style.background = t.getAttribute('data-color');
+        ph.textContent = '[image]';
+        var save = document.createElement('button');
+        save.className = 'save';
+        save.setAttribute('data-dead', '');
+        save.textContent = 'Save';
+        var cap = document.createElement('p');
+        cap.className = 'cap';
+        cap.textContent = t.getAttribute('data-cap');
+        t.appendChild(ph);
+        t.appendChild(save);
+        t.appendChild(cap);
+      }
+      io.unobserve(t);
+    });
+  }, { rootMargin: '100px' });
+  tiles.forEach(function (t) { io.observe(t); });
+</script>
+</body>
+</html>

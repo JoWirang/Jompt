@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type & Grid Craft</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: black; color: white; font-family: sans-serif; }
+  html { scroll-behavior: auto; }
+  a { color: white; text-decoration: none; }
+  [data-dead] { cursor: default; }
+
+  /* Entry screen */
+  .entry { position: relative; height: 100vh; background: black; color: white; }
+  .entry .brand { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 18px; }
+  .entry .dots { display: flex; flex-direction: column; gap: 10px; }
+  .entry .dots span { display: block; width: 8px; height: 8px; border-radius: 50%; background: white; }
+  .entry .brand p { font-size: 15px; letter-spacing: 0.35em; line-height: 2.1; }
+  .entry .explore { position: absolute; right: 48px; bottom: 60px; background: none; border: none; color: grey; font-family: sans-serif; font-size: 13px; letter-spacing: 0.35em; cursor: pointer; }
+
+  /* Golden mountain scene */
+  .scene { position: relative; height: 100vh; overflow: hidden; background: linear-gradient(to bottom, darkkhaki 0%, darkgoldenrod 45%, palegoldenrod 70%, beige 100%); }
+  .scene .sun { position: absolute; left: 50%; bottom: 30%; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: palegoldenrod; opacity: 0.9; }
+  .scene .mount-left { position: absolute; left: 0; bottom: 0; width: 55%; height: 62%; background: black; clip-path: polygon(0 100%, 0 55%, 22% 18%, 45% 48%, 68% 8%, 100% 55%, 100% 100%); }
+  .scene .mount-right { position: absolute; right: 0; bottom: 0; width: 55%; height: 58%; background: black; clip-path: polygon(0 100%, 0 60%, 30% 12%, 55% 50%, 78% 22%, 100% 52%, 100% 100%); }
+  .scene .valley { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: beige; opacity: 0.85; }
+  .scene .trail { position: absolute; left: 18%; bottom: -10%; width: 34%; height: 90%; background: linear-gradient(to top, white, palegoldenrod 60%, transparent); opacity: 0.75; transform: rotate(28deg); transform-origin: bottom center; }
+  .scene .overlay { position: absolute; color: white; font-size: 13px; letter-spacing: 0.3em; }
+  .scene .menu { top: 28px; right: 32px; }
+  .scene .illuminate { top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; opacity: 0.55; font-size: 13px; letter-spacing: 0.35em; }
+  .scene .scrollhint { bottom: 28px; left: 32px; }
+  .scene .sound { bottom: 28px; right: 32px; }
+
+  /* Big paragraph with scroll-linked light beam */
+  .para-wrap { position: relative; height: 400vh; background: black; }
+  .para-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .para-sticky .beam { position: absolute; top: -25%; bottom: -25%; width: 26vw; background: linear-gradient(to right, transparent, white 50%, transparent); opacity: 0.28; transform: rotate(18deg); pointer-events: none; }
+  .para { position: relative; z-index: 2; max-width: 90vw; font-size: 6.2vw; line-height: 1.25; font-weight: bold; }
+  .para span { color: transparent; -webkit-text-stroke: 1px grey; }
+  .para span.lit { color: white; -webkit-text-stroke: 0; }
+</style>
+</head>
+<body>
+
+<!-- Entry screen -->
+<section class="entry" id="entry">
+  <div class="brand">
+    <div class="dots"><span></span><span></span></div>
+    <p>Type & Grid Craft<br>Type & Grid CraftÉES</p>
+  </div>
+  <button class="explore" id="exploreBtn" type="button">EXPLORE</button>
+</section>
+
+<!-- Golden mountain scene -->
+<section class="scene" id="scene">
+  <div class="sun"></div>
+  <div class="mount-left"></div>
+  <div class="mount-right"></div>
+  <div class="valley"></div>
+  <div class="trail"></div>
+  <p class="overlay menu" data-dead>menu |</p>
+  <p class="overlay illuminate" data-dead>CLICK TO ILLUMINATE</p>
+  <p class="overlay scrollhint" data-dead>↓ scroll</p>
+  <p class="overlay sound" data-dead>sound ○</p>
+</section>
+
+<!-- Big paragraph, scroll-linked light beam -->
+<section class="para-wrap" id="paraWrap">
+  <div class="para-sticky">
+    <div class="beam" id="beam"></div>
+    <p class="para" id="para">Collective intelligence is at the heart of its creative process. A collaboration of inventive and passionate emerging talents.</p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    // EXPLORE: instant switch to the scene (no fade, as observed).
+    document.getElementById('exploreBtn').addEventListener('click', function () {
+      document.getElementById('scene').scrollIntoView();
+    });
+
+    // Scroll-linked light beam: letters turn from pale-grey outline to solid
+    // white as the beam passes them. Driven by scroll position only; no duration.
+    var para = document.getElementById('para');
+    var wrap = document.getElementById('paraWrap');
+    var beam = document.getElementById('beam');
+    var text = para.textContent;
+    para.textContent = '';
+    var letters = [];
+    for (var i = 0; i < text.length; i++) {
+      var s = document.createElement('span');
+      s.textContent = text[i] === ' ' ? '\u00a0' : text[i];
+      para.appendChild(s);
+      letters.push(s);
+    }
+
+    function onScroll() {
+      var rect = wrap.getBoundingClientRect();
+      var total = wrap.offsetHeight - window.innerHeight;
+      var progress = 0;
+      if (total > 0) {
+        progress = Math.min(1, Math.max(0, -rect.top / total));
+      }
+      var litCount = Math.floor(progress * letters.length);
+      for (var i = 0; i < letters.length; i++) {
+        if (i < litCount) { letters[i].classList.add('lit'); }
+        else { letters[i].classList.remove('lit'); }
+      }
+      beam.style.left = (progress * 90) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+</body>
+</html>

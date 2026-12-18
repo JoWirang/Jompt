@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klara Holm Lab</title>
+<style>
+:root{--bg:#050505;--ink:#E4E1D9;--mut:#8C8C85;--silver:#C0C0C0;--e:cubic-bezier(.65,0,.25,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Century Gothic","Avenir Next",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+.lab{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+#gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;transition:opacity .8s var(--e)}
+#gate.off{opacity:0;pointer-events:none}
+#cnt{font-size:64px;font-weight:300}
+.pulse{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.3}}
+#choice{display:none;flex-direction:column;gap:14px;align-items:center}
+#choice .row{display:flex;gap:16px}
+#choice button{background:none;border:1px solid #333;color:var(--ink);padding:16px 26px;font:inherit;cursor:pointer;text-align:left;transition:border-color .3s var(--e)}
+#choice button:hover{border-color:var(--ink)}
+#choice button b{display:block;letter-spacing:.15em;font-size:13px}
+#choice button span{font-size:12px;color:var(--mut)}
+header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:22px 28px}
+.brand{display:flex;gap:12px;align-items:center}
+.hr{display:flex;gap:18px;align-items:center}
+.pill{background:#fff;color:#050505;border-radius:30px;padding:9px 18px;font-size:13px}
+.hr button{background:none;border:0;color:var(--ink);font:inherit;font-size:12px;letter-spacing:.15em;cursor:pointer}
+#menu{position:fixed;inset:0;z-index:50;background:#0c0c0c;padding:110px 6vw 40px;display:grid;grid-template-columns:2fr 1fr;gap:40px;opacity:0;pointer-events:none;transition:opacity .4s var(--e)}
+#menu.on{opacity:1;pointer-events:auto}
+#menu ol{list-style:none}
+#menu li a{font-size:clamp(40px,6vw,96px);text-transform:uppercase;line-height:1.05;display:block;transition:color .3s var(--e)}
+#menu li a:hover{color:var(--mut)}
+#menu li small{font-size:13px;color:var(--mut);margin-right:16px;vertical-align:top}
+#menu .side p{margin-bottom:22px}
+#seq{height:1400vh;position:relative}
+#stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.st{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--e);pointer-events:none}
+.st.on{opacity:1}
+.portrait{position:absolute;right:0;top:0;bottom:0;width:62vw;background:radial-gradient(circle at 60% 38%,#bdbdbd 0 2%,transparent 2.4%),radial-gradient(circle at 46% 38%,#cfcfcf 0 2%,transparent 2.4%),radial-gradient(ellipse 22% 30% at 55% 45%,#8a8a8a,#2a2a2a 70%,transparent 72%),radial-gradient(ellipse 30% 16% at 55% 22%,#3a3a3a,transparent 70%),linear-gradient(180deg,#1a1a1a,#050505);filter:grayscale(1);transform-origin:52% 38%}
+.portrait::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(5,5,5,.9) 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,rgba(5,5,5,.9) 0 12px,transparent 12px 24px);animation:mosaic 1.6s steps(6) forwards}
+@keyframes mosaic{to{opacity:0}}
+.lens{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4a4a,#0e0e0e 60%);border:6px solid #2a2a2a;transform:translate(-50%,-50%)}
+.hero-t{position:absolute;right:5vw;bottom:9vh;max-width:520px;text-align:right}
+h1{font-size:calc(clamp(30px,3.65vw,108px)*1.075);font-weight:400;margin-bottom:14px}
+.big{position:absolute;left:5vw;top:50%;transform:translateY(-50%);font-size:clamp(46px,8vw,150px);line-height:.95;text-transform:uppercase;font-weight:400}
+.cap{position:absolute;left:5vw;bottom:9vh;font-size:20px}
+.cap small{color:var(--mut);margin-right:12px}
+.torus{position:absolute;left:50%;top:55%;width:46vh;height:46vh;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,transparent 34%,#777 36%,#eee 46%,#999 54%,#333 63%,transparent 65%)}
+.sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);background-size:300% 100%;animation:sweep 4.8s linear infinite}
+@keyframes sweep{from{background-position:150% 0}to{background-position:-150% 0}}
+.sub{position:absolute;right:5vw;bottom:9vh;text-align:right;line-height:1.6;color:var(--mut)}
+.proj{position:absolute;right:-6vw;top:50%;transform:translateY(-50%);font-size:15vw;color:#2c2c2c;white-space:nowrap}
+.plane{position:absolute;left:6vw;top:30%;width:34vw}
+#bar{position:fixed;left:0;right:0;bottom:0;height:28px;z-index:30;display:flex;align-items:center;gap:14px;padding:0 28px}
+#bar .tr{flex:1;height:1px;background:#222;position:relative}
+#bar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);width:0}
+footer{min-height:100vh;padding:120px 5vw 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+footer .wm{font-size:28vw;line-height:.8;color:#151515;text-align:center;letter-spacing:-.03em}
+footer .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+footer .meta p{margin-top:8px}
+footer .end{display:flex;justify-content:space-between}
+@media(max-width:900px){.portrait{width:100vw;opacity:.5}#menu{grid-template-columns:1fr}footer .meta{grid-template-columns:1fr}.hr .snd,.hr .ar{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.portrait::after{display:none}}
+</style>
+</head>
+<body>
+<div id="gate">
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#E4E1D9" stroke-width="2"><path d="M4 22h36M22 4v36M10 10l24 24"/></svg>
+<div id="load"><p class="lab pulse">INITIALIZING THE EXPERIENCE</p><div id="cnt">0</div></div>
+<div id="choice">
+<p class="lab">3D unavailable. Please use the introduction below.</p>
+<p style="font-size:28px;letter-spacing:.1em">READY WHEN YOU ARE</p>
+<p class="lab">Choose how to enter:</p>
+<div class="row"><button data-go><b>QUIET</b><span>Enter quietly</span></button><button data-go><b>SOUND</b><span>Enter with sound</span></button></div>
+<p class="lab"><a href="#" data-go>Reduce motion</a> · <a href="#" data-go>Skip to introduction</a></p>
+</div></div>
+<header>
+<a class="brand" href="#"><svg width="28" height="28" viewBox="0 0 44 44" fill="none" stroke="#E4E1D9" stroke-width="3"><path d="M4 22h36M22 4v36"/></svg><span class="lab" style="line-height:1.4">ENGINEERING /<br>CREATIVE DEVELOPMENT</span></a>
+<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3" fill="#E4E1D9"/></svg>
+<div class="hr"><button class="ar" aria-label="Switch to Arabic">ع</button><button class="snd" aria-label="Enable sound">SOUND OFF</button><a class="pill" href="#contact">Let's talk</a><button id="mb" aria-label="Open navigation">MENU</button></div>
+</header>
+<nav id="menu" aria-hidden="true">
+<div><ol><li><a href="#"><small>01</small>VISION</a></li><li><a href="#s47"><small>02</small>PROJECTS</a></li><li><a href="#"><small>03</small>SERVICES</a></li><li><a href="#contact"><small>04</small>CONTACT</a></li></ol><p class="lab" style="margin-top:20px">The thinking behind the work</p></div>
+<div class="side"><p class="lab">LANGUAGE<br><span style="color:#E4E1D9">عربي</span></p><p class="lab">SOUND<br><span style="color:#E4E1D9">TURN ON</span></p><p class="lab">DIRECT CONTACT<br><span style="color:#E4E1D9">hello@klaraholmlab.example</span> · COPY</p><p class="lab">ELSEWHERE<br><span style="color:#E4E1D9">Prolink</span></p><p class="lab">LOCAL TIME<br><span style="color:#E4E1D9">VALDORA <span class="clk">00:39</span></span></p><p class="lab">ENGINEERING / CREATIVE DEVELOPMENT · ©2026</p></div>
+</nav>
+<main>
+<div id="seq"><div id="stage">
+<div class="st" data-a="0" data-b="4"><div class="portrait" id="por"></div><div class="cap" style="font-size:13px"><span class="lab">❙❙ &nbsp;A shift in perspective</span></div><div class="hero-t"><h1>Klara Holm Lab</h1><p style="color:var(--mut);line-height:1.6">Building digital products from the systems behind them to the interactions people experience.</p></div></div>
+<div class="st" data-a="4" data-b="8"><div class="big">SHIFT THE FRAME<br>SEE BEYOND<br>LOOK AGAIN.</div><p class="lab" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">Finding perspective...</p></div>
+<div class="st" data-a="8" data-b="10"><div class="portrait" style="transform:scale(1.6)"></div><p class="cap"><small>04/04</small>The details change everything.</p></div>
+<div class="st" data-a="10" data-b="12"><div class="lens" style="width:70vh;height:40vh;border-radius:45%"></div><p class="cap"><small>03/04</small>A whole new perspective.</p></div>
+<div class="st" data-a="12" data-b="22"><div class="lens" style="width:80vh;height:80vh"></div><p style="position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);filter:blur(4px);font-size:28px">The details change everything.</p><p class="cap" style="letter-spacing:.2em">LOOK CLOSER</p></div>
+<div class="st" data-a="22" data-b="40"><div class="torus"></div><div class="sweep"></div><div class="big" style="top:24%;left:50%;transform:translateX(-50%)">CLARITY</div><p class="sub">Reduce the noise.<br>Keep what matters.</p></div>
+<div class="st" data-a="40" data-b="60" id="s47"><svg class="plane" viewBox="0 0 300 120" fill="none" stroke="#E4E1D9" stroke-width="1"><path d="M10 60h200l60-20-20 20 20 20-60-20M120 60l-30-40h20l50 40M120 60l-30 40h20l50-40"/><path d="M0 40h90M0 80h90M0 60h60" stroke="#555"/></svg><p class="lab" style="position:absolute;left:6vw;top:22%">02 &nbsp; DEFI / BLOCKCHAIN</p><div class="proj">Trellis Finance</div></div>
+<div class="st" data-a="60" data-b="74"><div class="big" style="font-size:clamp(40px,6vw,110px)">CLARITY,<br>BY DESIGN.</div><svg style="position:absolute;right:8vw;top:28%;width:30vw;height:40vh" viewBox="0 0 300 200" fill="none" stroke="#8C8C85"><rect x="10" y="10" width="200" height="140"/><rect x="80" y="50" width="200" height="140"/></svg><p class="sub">When everything has its place,<br>the whole becomes easier to understand.</p></div>
+<div class="st" data-a="74" data-b="86"><svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 1000 600" preserveAspectRatio="none" fill="none" stroke="#333"><path d="M0 200q125-60 250 0t250 0 250 0 250 0M0 300q125-60 250 0t250 0 250 0 250 0M0 400q125-60 250 0t250 0 250 0 250 0"/></svg><div class="big" style="font-size:clamp(40px,6vw,110px)">FLEXIBILITY<br>WITHIN STRUCTURE</div><p class="sub"><span style="color:#E4E1D9">BUILT TO HOLD DIFFERENT PERSPECTIVES.</span><br>Without losing what connects them.</p></div>
+<div class="st" data-a="86" data-b="101"><svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 1000 600" preserveAspectRatio="none" fill="none" stroke="#444"><path d="M0 320q125-60 250 0t250 0 250 0 250 0"/></svg><p style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(28px,3.4vw,60px);white-space:nowrap">Space for what comes next.</p></div>
+</div></div>
+<footer id="contact">
+<p style="font-size:clamp(28px,3.4vw,60px)">Space for what comes next.</p>
+<div class="meta">
+<div><p class="lab">DIRECT CONTACT</p><p style="font-size:22px">hello@klaraholmlab.example</p><p style="color:var(--mut)">A conversation can be the next beginning.</p></div>
+<div><p class="lab">CONTINUE EXPLORING</p><p>VISION<br>PROJECTS<br>SERVICES<br>CONTACT</p></div>
+<div><p class="lab">VALDORA / LOCAL TIME</p><p style="font-size:22px" class="clk">00:26</p></div>
+</div>
+<div class="wm">HOLM</div>
+<div class="end lab"><a href="#">Prolink</a><span>© 2026 Klara Holm Lab</span></div>
+</footer>
+</main>
+<div id="bar"><span class="lab" id="pv">00</span><div class="tr"><i id="pb"></i></div><span class="lab">100</span></div>
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var gate=document.getElementById('gate'),cnt=document.getElementById('cnt'),n=0;
+var t=setInterval(function(){n=Math.min(100,n+(rm?100:3));cnt.textContent=n;if(n>=100){clearInterval(t);document.getElementById('load').style.display='none';document.getElementById('choice').style.display='flex'}},30);
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();gate.classList.add('off')})});
+var menu=document.getElementById('menu'),mb=document.getElementById('mb');
+mb.addEventListener('click',function(){var on=menu.classList.toggle('on');mb.textContent=on?'CLOSE':'MENU';menu.setAttribute('aria-hidden',!on)});
+menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('on');mb.textContent='MENU'})});
+function clock(){var d=new Date(),s=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);document.querySelectorAll('.clk').forEach(function(c){c.textContent=s})}
+clock();setInterval(clock,30000);
+var seq=document.getElementById('seq'),sts=document.querySelectorAll('.st'),pb=document.getElementById('pb'),pv=document.getElementById('pv'),por=document.getElementById('por');
+function upd(){var r=seq.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+var v=Math.round(p*100);if(-r.top>r.height-innerHeight)v=100;
+pv.textContent=('0'+v).slice(-2);pb.style.width=v+'%';
+sts.forEach(function(s){s.classList.toggle('on',v>=+s.dataset.a&&v<+s.dataset.b)});
+if(!rm)por.style.transform='scale('+(1+p*8)+')';}
+addEventListener('scroll',upd,{passive:true});upd();
+})();
+</script>
+</body>
+</html>

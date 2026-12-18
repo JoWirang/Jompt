@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anchor Reserve — Banking beyond expectations.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a, span { color: inherit; }
+  [data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .announce { background: lightgreen; text-align: center; padding: 10px 16px; font-size: 15px; line-height: 1.5; }
+  .announce b { font-weight: bold; }
+  .announce a { color: darkblue; font-weight: bold; cursor: pointer; }
+  header { background: aliceblue; display: flex; align-items: center; gap: 24px; padding: 16px 32px; flex-wrap: wrap; position: relative; }
+  .logo { color: darkblue; font-size: 28px; font-weight: bold; cursor: pointer; }
+  header nav { display: flex; gap: 24px; font-size: 15px; flex-wrap: wrap; }
+  header nav a { color: darkblue; text-decoration: none; cursor: pointer; position: relative; padding-bottom: 4px; }
+  header nav a:hover::before { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: blue; }
+  header .spacer { flex: 1; }
+  .signin { color: darkblue; cursor: pointer; font-size: 15px; }
+  .btn-open { background: blue; color: white; border: 2px solid blue; border-radius: 6px; padding: 10px 20px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .mega { display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid lightgray; padding: 28px 32px; z-index: 1000; }
+  header:has(.nav-checking:hover) .mega, .mega:hover { display: block; }
+  .mega .cols { display: flex; gap: 48px; flex-wrap: wrap; }
+  .mega h4 { font-size: 13px; letter-spacing: 1px; color: dimgray; margin-bottom: 12px; }
+  .mega h3 { font-size: 20px; color: darkblue; margin-bottom: 8px; }
+  .mega p { font-size: 15px; line-height: 1.55; margin-bottom: 8px; }
+  .mega ul { list-style: none; font-size: 15px; line-height: 2; }
+  .mega a { color: darkblue; font-weight: bold; cursor: pointer; }
+  .hero { background: aliceblue; display: flex; gap: 32px; padding: 56px 32px; flex-wrap: wrap; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .hero .text { flex: 1; min-width: 280px; }
+  .hero h1 { color: darkblue; font-size: 56px; line-height: 1.1; margin-bottom: 16px; }
+  .hero .subhead { font-size: 22px; font-weight: bold; margin-bottom: 12px; }
+  .hero p { font-size: 17px; line-height: 1.55; margin-bottom: 20px; }
+  .btn-start { background: darkblue; color: white; border: 2px solid darkblue; border-radius: 6px; padding: 12px 28px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .hero .perks { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 20px; font-size: 15px; font-weight: bold; }
+  .hero .rating { margin-top: 16px; font-size: 15px; }
+  .hero .visual { flex: 1; min-width: 280px; background: lavender; border-radius: 200px 200px 8px 8px; min-height: 380px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; line-height: 1.6; color: dimgray; }
+  section { padding: 56px 32px; max-width: 1200px; margin: 0 auto; }
+  section h2 { font-size: 32px; margin-bottom: 12px; }
+  section .lede { font-size: 17px; line-height: 1.6; margin-bottom: 24px; }
+  .features { display: flex; gap: 20px; flex-wrap: wrap; }
+  .feature { flex: 1; min-width: 160px; }
+  .feature h3 { font-size: 18px; margin-bottom: 8px; }
+  .feature p { font-size: 15px; line-height: 1.55; }
+  .link { color: blue; font-weight: bold; cursor: pointer; display: inline-block; margin-top: 20px; }
+  .twocards { display: flex; gap: 20px; flex-wrap: wrap; }
+  .pcard { flex: 1; min-width: 260px; border-radius: 8px; padding: 28px 24px; }
+  .pcard.light { background: lightblue; }
+  .pcard.purple { background: slateblue; color: white; }
+  .pcard h3 { font-size: 22px; margin-bottom: 8px; }
+  .pcard p { font-size: 16px; line-height: 1.55; margin-bottom: 12px; }
+  .pcard a { font-weight: bold; cursor: pointer; }
+  .dash { flex: 1; min-width: 260px; background: lightgray; border-radius: 8px; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; color: dimgray; }
+  .plans { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .plans th, .plans td { border: 1px solid lightgray; padding: 16px; font-size: 17px; text-align: left; }
+  .plans th { background: aliceblue; }
+  .btn-compare { background: blue; color: white; border: 2px solid blue; border-radius: 6px; padding: 12px 24px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+  .financing { display: flex; gap: 20px; flex-wrap: wrap; }
+  .fcard { flex: 1; min-width: 260px; border: 1px solid lightgray; border-radius: 8px; padding: 28px 24px; }
+  .fcard h3 { font-size: 22px; margin-bottom: 10px; }
+  .fcard p { font-size: 16px; line-height: 1.6; }
+  .tools { background: aliceblue; }
+  .tools .wrap { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; max-width: 1200px; margin: 0 auto; padding: 56px 32px; }
+  .tools .img { flex: 1; min-width: 260px; background: lightgray; border-radius: 8px; min-height: 260px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; color: dimgray; }
+  .tools .text { flex: 1; min-width: 260px; }
+  .tools h3 { font-size: 20px; margin: 16px 0 6px; }
+  .tools p { font-size: 16px; line-height: 1.6; }
+  .confidence { display: flex; gap: 20px; flex-wrap: wrap; }
+  .conf { flex: 1; min-width: 220px; }
+  .conf h3 { font-size: 19px; margin-bottom: 8px; }
+  .conf p { font-size: 15px; line-height: 1.55; }
+  .testi { display: flex; gap: 32px; flex-wrap: wrap; align-items: center; }
+  .testi .photo { flex: 1; min-width: 260px; background: lightgray; border-radius: 8px; min-height: 300px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; color: dimgray; }
+  .testi blockquote { flex: 1; min-width: 260px; font-size: 26px; line-height: 1.4; }
+  .testi .who { margin-top: 16px; font-size: 16px; }
+  .reviews { display: flex; gap: 20px; flex-wrap: wrap; }
+  .review { flex: 1; min-width: 220px; border: 1px solid lightgray; border-radius: 8px; padding: 24px; }
+  .review h3 { font-size: 18px; margin-bottom: 8px; }
+  .review p { font-size: 15px; line-height: 1.55; margin-bottom: 12px; }
+  .awards { display: flex; gap: 20px; flex-wrap: wrap; }
+  .award { flex: 1; min-width: 200px; text-align: center; font-size: 17px; font-weight: bold; padding: 20px; border: 1px solid lightgray; border-radius: 8px; }
+  .cta { text-align: center; }
+  .cta h2 { font-size: 34px; margin-bottom: 12px; }
+  .cta p { font-size: 17px; margin-bottom: 20px; }
+  footer { background: midnightblue; color: white; padding: 48px 32px; }
+  footer .cols { display: flex; gap: 32px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto 32px; }
+  footer .col { min-width: 140px; }
+  footer h4 { font-size: 15px; margin-bottom: 12px; color: lightblue; }
+  footer ul { list-style: none; font-size: 14px; line-height: 2; }
+  footer .bigword { font-size: 48px; font-weight: bold; max-width: 1200px; margin: 0 auto 24px; }
+  footer .fine { font-size: 13px; line-height: 1.6; color: lightblue; max-width: 1200px; margin: 0 auto; }
+  .checking-page { padding: 56px 32px; max-width: 1000px; margin: 0 auto; }
+  .checking-page .kicker { font-size: 14px; letter-spacing: 1px; font-weight: bold; color: dimgray; margin-bottom: 12px; }
+  .checking-page h1 { color: darkblue; font-size: 44px; line-height: 1.15; margin-bottom: 16px; }
+  .checking-page p { font-size: 17px; line-height: 1.6; margin-bottom: 14px; }
+  .checking-page .rating { font-size: 15px; margin: 16px 0; }
+  .dashboard { border: 1px solid lightgray; border-radius: 8px; padding: 28px 24px; margin-top: 28px; }
+  .dashboard h2 { font-size: 24px; margin-bottom: 4px; }
+  .dashboard .bal { font-size: 36px; font-weight: bold; color: darkblue; }
+  .dashboard .label { font-size: 14px; color: dimgray; margin-bottom: 20px; }
+  .subaccts { display: flex; gap: 16px; flex-wrap: wrap; }
+  .subacct { flex: 1; min-width: 160px; border: 1px solid lightgray; border-radius: 8px; padding: 16px; }
+  .subacct b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .subacct span { font-size: 18px; font-weight: bold; }
+  .dashboard .row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px; font-size: 15px; }
+  .dashboard .row span { border: 1px solid lightgray; border-radius: 999px; padding: 8px 16px; }
+</style>
+</head>
+<body>
+<div class="announce"><b>New!</b> Anchor Reserve accounting, powered by Xero, is now built right into your business checking dashboard. <a data-dead>Explore now&gt;</a></div>
+<header>
+  <span class="logo" data-view-link="home">Anchor Reserve</span>
+  <nav>
+    <a class="nav-checking" data-view-link="checking">Business Checking</a>
+    <a data-dead>Business Loans</a>
+    <a data-dead>Accept Payments</a>
+    <a data-dead>Solutions</a>
+    <a data-dead>Resources</a>
+    <a data-dead>Company</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="signin" data-dead>Sign in</span>
+  <button class="btn-open" data-dead>Open account</button>
+  <div class="mega">
+    <div class="cols">
+      <div>
+        <h4>OVERVIEW</h4>
+        <h3>Business Checking</h3>
+        <p>A powerful account with built-in tools to help you grow.</p>
+        <a data-view-link="checking">Learn more</a>
+      </div>
+      <div>
+        <h4>FEATURES &amp; BENEFITS</h4>
+        <ul>
+          <li>No monthly fees</li>
+          <li>High APY</li>
+          <li>Sub-accounts</li>
+          <li>Physical and virtual debit cards</li>
+          <li>Accounting</li>
+          <li>Bill pay</li>
+          <li>Accounts payable</li>
+          <li>International payments</li>
+          <li>Accept customer payments</li>
+          <li>New! Anchor Reserve accounting</li>
+        </ul>
+      </div>
+      <div>
+        <a data-dead>Explore all features</a><br><br>
+        <a data-dead>See plans and pricing</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="view active" id="view-home">
+  <div class="hero">
+    <div class="text">
+      <h1>Banking<br> beyond expectations.</h1>
+      <p class="subhead">Business banking built for you.</p>
+      <p>Banking that keeps up with your business — so you can keep moving.</p>
+      <button class="btn-start" data-dead>Get started</button>
+      <div class="perks"><span>No monthly fees</span><span>Earn up to 3.3% APY</span></div>
+      <p class="rating"><b>4.7</b> Excellent — 11,891 reviews on Trustpilot</p>
+    </div>
+    <div class="visual">[GAMBAR lengkung lavender dengan ponsel saldo akun dan kartu debit biru]</div>
+  </div>
+
+  <section>
+    <h2>Everything you need to power your business forward</h2>
+    <div class="features">
+      <div class="feature"><h3>Manage money your way</h3><p>Sub-accounts, debit cards, and tools to stay in control of cash flow.</p></div>
+      <div class="feature"><h3>Get paid faster</h3><p>Invoicing and payment links that help you get paid quickly.</p></div>
+      <div class="feature"><h3>Spend less time on busywork</h3><p>Automated bookkeeping and bill pay that save you time.</p></div>
+      <div class="feature"><h3>Grow with confidence</h3><p>FDIC insurance up to $3M and support when you need it.</p></div>
+    </div>
+    <span class="link" data-dead>Learn more</span>
+  </section>
+
+  <section>
+    <h2>Business checking that powers how you work</h2>
+    <div class="twocards">
+      <div class="pcard light">
+        <h3>Business Checking</h3>
+        <p>The all-in-one account</p>
+        <p>Up to 3.3% APY, no monthly fees, and FDIC insurance up to $3 million.</p>
+        <a data-view-link="checking">Explore business checking</a>
+      </div>
+      <div class="pcard purple">
+        <h3>Anchor Reserve accounting</h3>
+        <p>Invoicing, expense tracking, and more — built right into your dashboard.</p>
+        <a data-dead>Explore Anchor Reserve accounting</a>
+      </div>
+      <div class="dash">[GAMBAR dashboard akun]</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Choose the right plan for your business</h2>
+    <p class="lede">Find the plan that fits how you work.</p>
+    <table class="plans">
+      <tr><th>Standard</th><th>Plus</th><th>Premier</th></tr>
+    </table>
+    <button class="btn-compare" data-dead>Compare plans</button>
+  </section>
+
+  <section>
+    <h2>Financing that fits the way you work</h2>
+    <div class="financing">
+      <div class="fcard"><h3>Line of credit</h3><p>Access up to $300,000 in funding when you need it, and only pay for what you use.</p></div>
+      <div class="fcard"><h3>Term loan</h3><p>Borrow up to $250,000 with predictable monthly payments and a fixed term.</p></div>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="wrap">
+      <div class="img">[GAMBAR alat pembayaran]</div>
+      <div class="text">
+        <h2>Tools for getting paid, faster</h2>
+        <p>Create and send invoices and payment links that get you paid quickly.</p>
+        <h3>Offer flexible payment options</h3>
+        <p>Let your customers pay the way that works best for them.</p>
+        <h3>Get paid directly into your account</h3>
+        <p>Payments land in your Anchor Reserve account, ready to use.</p>
+        <span class="link" data-dead>Learn more</span>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Bank with confidence.</h2>
+    <div class="confidence">
+      <div class="conf"><h3>The expert support you need</h3><p>Get customer support when you need it from real people, ready to help.</p></div>
+      <div class="conf"><h3>Advanced security features</h3><p>Protect your money and information with two-factor authentication, data encryption, and text alerts.</p></div>
+      <div class="conf"><h3>$3 million in FDIC coverage</h3><p>Know your business checking deposits are safe up to $3 million.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>See why our customers love Anchor Reserve.</h2>
+    <p class="lede">And why you will, too.</p>
+    <div class="testi">
+      <div class="photo">[GAMBAR foto pelanggan]</div>
+      <div>
+        <blockquote>“As my business grows, I’m not outgrowing my bank account, and it’s great to know Anchor Reserve can grow with me.”</blockquote>
+        <p class="who"><b>Josh L.</b><br>Anchor Reserve customer</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Excellent</h2>
+    <p class="lede">Based on 11,891 reviews — Read the latest from Trustpilot.</p>
+    <div class="reviews">
+      <div class="review"><h3>“very easy to use”</h3><p>very easy to use, I love the direct payment link feature....</p><p><b>Crystal</b></p></div>
+      <div class="review"><h3>“Simplicity”</h3><p>Very simple to create an acocunt and both the web site and mobile app are very easy to use....</p><p><b>Duncan</b></p></div>
+      <div class="review"><h3>“Easy access”</h3><p>navigation is well designed and serves the purpose...</p><p><b>Mohammed</b></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Awards and recognition</h2>
+    <p class="lede">From industry experts to real customers, Anchor Reserve is consistently recognized for business banking done right.</p>
+    <div class="awards">
+      <div class="award">Best Business Checking Account</div>
+      <div class="award">Best Small Business Checking</div>
+      <div class="award">Best Overall Business Checking</div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Ready to get started?</h2>
+    <p>Open an account in minutes. No monthly fees, no minimum balance.</p>
+    <button class="btn-open" data-dead>Open account</button>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div class="col"><h4>Contact Us</h4><ul><li>About Us</li><li>Careers</li><li>Press</li></ul></div>
+      <div class="col"><h4>Products</h4><ul><li>Business Line of Credit</li><li>Business Term Loan</li><li>Accept Payments</li><li>Accountants &amp; Bookkeepers</li></ul></div>
+      <div class="col"><h4>Resources</h4><ul><li>Help Center</li><li>FAQs</li><li>Business Blog</li><li>Partners</li><li>Customer Reviews</li></ul></div>
+      <div class="col"><h4>Compare</h4><ul><li>Anchor Reserve vs. Mercury</li><li>Anchor Reserve vs. Novo</li><li>Anchor Reserve vs. Relay</li><li>Anchor Reserve vs. Amex Business Checking</li><li>Mercury Alternatives</li><li>Lendio Alternatives</li></ul></div>
+      <div class="col"><h4>Legal</h4><ul><li>Terms of Use</li><li>Anchor Reserve Privacy Policy</li><li>Coastal Community Bank Privacy Policy</li><li>Accessibility</li><li>Anchor Reserve Payment Terms of Service</li><li>European Privacy Notice</li><li>Your Privacy Preferences</li><li>Advisory Agreement</li></ul></div>
+    </div>
+    <div class="bigword">Anchor Reserve</div>
+    <p class="fine">Anchor Reserve is a financial technology company, not a bank.<br>Banking services provided by Coastal Community Bank, Member FDIC.<br>®2026 Anchor Reserve Inc. All Rights Reserved. “Anchor Reserve” and the Anchor Reserve logo are registered trademarks o…</p>
+  </footer>
+</section>
+
+<section class="view" id="view-checking">
+  <div class="checking-page">
+    <p class="kicker">SMALL BUSINESS CHECKING ACCOUNT</p>
+    <h1>Business checking built for you.</h1>
+    <p>Empower your small business with up to 3.3% APY, FDIC protection up to $3 million, and no monthly fees.</p>
+    <button class="btn-open" data-dead>Open account</button>
+    <p class="rating">Better Business Bureau A+ rating<br>Rated <b>4.7</b> out of 5 stars — Excellent<br>Read 11,891 reviews on Trustpilot</p>
+    <div class="dashboard">
+      <h2>Clover Consulting</h2>
+      <p class="label">Checking</p>
+      <p class="bal">$79,535.50</p>
+      <p class="label">Total available balance</p>
+      <div class="subaccts">
+        <div class="subacct"><b>Anchor Reserve Checking</b><span>$64,535.50</span></div>
+        <div class="subacct"><b>Payroll</b><span>$10,000.00</span></div>
+        <div class="subacct"><b>Tax Savings</b><span>$5,000.00</span></div>
+      </div>
+      <div class="row"><span>Bill Pay</span><span>Scheduled</span><span>8 payments in the next 7 days</span><span>$1,023.27</span></div>
+      <div class="row"><span>Sales</span><span>Payouts</span><span>Transactions</span><span>Tap to Pay</span></div>
+    </div>
+    <p style="margin-top:24px;">Anchor Reserve is a financial technology company, not a bank.</p>
+    <p>Anchor Reserve deposits are FDIC-insured through Coastal Community Bank, Member FDIC, and our program banks.</p>
+    <p><a data-view-link="home">← Back to homepage</a></p>
+  </div>
+</section>
+
+<script>
+  // View switching: homepage <-> /business-checking
+  document.querySelectorAll("[data-view-link]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      var target = el.getAttribute("data-view-link") === "checking" ? "view-checking" : "view-home";
+      document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+      document.getElementById(target).classList.add("active");
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

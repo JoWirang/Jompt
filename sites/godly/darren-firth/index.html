@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Press Co</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; font-size: 18px; line-height: 1.5; }
+  a, span.link { color: inherit; text-decoration: none; cursor: pointer; }
+
+  /* ---- Satu viewport penuh ---- */
+  .page { position: relative; min-height: 100vh; }
+
+  /* ---- Sudut-sudut halaman ---- */
+  .corner { position: absolute; z-index: 10; font-size: 18px; line-height: 1.4; }
+  .corner-tl { top: 20px; left: 24px; }
+  .corner-tl sup { font-size: 0.7em; }
+  .corner-tr { top: 20px; right: 24px; text-align: right; }
+  .corner-bl { bottom: 20px; left: 24px; }
+  .corner-br { bottom: 20px; right: 24px; }
+
+  /* ---- Galeri tengah (placeholder berlabel — gambar asli tidak pernah render) ---- */
+  .gallery {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    background: black; color: dimgrey;
+  }
+  .gallery .label {
+    border: 1px solid dimgrey; padding: 24px 32px; text-align: center;
+    font-size: 15px; line-height: 1.6; max-width: 520px; margin: 0 24px;
+  }
+  .gallery .label .glyph { font-size: 28px; display: block; margin-bottom: 10px; }
+
+  /* ---- Hover "Six": area tengah abu-biru redup, "Six" hitam (colour swap instan, §8A r5 BELUM) ---- */
+  body.six-hover .gallery { background: slategrey; color: black; }
+  body.six-hover .gallery .label { border-color: black; }
+  body.six-hover #six-word { color: black; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Galeri tengah: placeholder berlabel -->
+  <div class="gallery">
+    <div class="label">
+      <span class="glyph">&#x1F5BC;</span>
+      [GAMBAR] Galeri tengah — gambar asli tidak pernah render di observasi (broken-image glyph di semua capture)
+    </div>
+  </div>
+
+  <div class="corner corner-tl"><span class="link">Cinder Press Co <sup>[@]</sup></span></div>
+
+  <div class="corner corner-tr">
+    <span id="role-text">CD+D+UI</span><br>
+    <span id="counter">01 75</span>
+  </div>
+
+  <div class="corner corner-bl">
+    <p>CoFounder + CD</p>
+    <p><span class="link" id="six-link">at. <span id="six-word">Six</span></span></p>
+    <p>Founder + Curator</p>
+    <p>at. We Occupy</p>
+  </div>
+
+  <div class="corner corner-br"><p>&copy; 2022</p></div>
+</div>
+
+<script>
+  // §8A r2/r3 (nilai terukur terminal, KOREKSI PEMICU): counter + teks role
+  // digerakkan timer setInterval 700 ms, BUKAN scroll; swap instan.
+  // Counter = index+1 dipad 2 digit, total 75, loop setelah 75.
+  // Teks role = kategori gambar, bersiklus "CD+D+UI" -> "CD+D" -> "CD".
+  var roles = ["CD+D+UI", "CD+D", "CD"];
+  var index = 0; // 0-based; counter tampil index+1
+  var total = 75;
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  setInterval(function () {
+    index = (index === total - 1) ? 0 : index + 1;
+    document.getElementById("counter").textContent = pad(index + 1) + " " + total;
+    document.getElementById("role-text").textContent = roles[index % roles.length];
+  }, 700);
+
+  // Hover "Six" (§8A r5 BELUM — colour swap instan teramati, bukan animasi):
+  // area tengah hitam -> abu-biru redup datar, "Six" putih -> hitam.
+  var sixLink = document.getElementById("six-link");
+  sixLink.addEventListener("mouseenter", function () {
+    document.body.classList.add("six-hover");
+  });
+  sixLink.addEventListener("mouseleave", function () {
+    document.body.classList.remove("six-hover");
+  });
+</script>
+</body>
+</html>

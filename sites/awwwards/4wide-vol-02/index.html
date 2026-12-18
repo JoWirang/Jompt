@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kestrel Studio 36 — Made with. Design &amp; Development, based in Aichi.">
+  <title>Kestrel Studio 36 | Kestrel Studio 36</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #131313;
+      --black: #000000;
+      --ink: #f0f0f0;
+      --white: #ffffff;
+      --muted: #a2a2a2;
+      --muted-dim: #8a8a8a;
+      --grid-line: rgba(162, 162, 162, 0.14);
+      --border: rgba(240, 240, 240, 0.14);
+      --edge: 40px;
+
+      --font-sans: "DM Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --font-serif: "Cormorant Garamond", "Optima", "Georgia", "Times New Roman", serif;
+
+      --menu-duration: 500ms;
+      --menu-easing: cubic-bezier(.22, 1, .36, 1);
+      --hover-text-duration: 600ms;
+      --hover-text-easing: cubic-bezier(.22, 1, .36, 1);
+      --page-transition-duration: 400ms;
+      --page-transition-easing: ease;
+      --intro-slider-duration: 1.2s;
+      --intro-slider-easing: cubic-bezier(.22, 1, .36, 1);
+      --intro-header-duration: 800ms;
+      --intro-dots-duration: 300ms;
+      --text-reveal-duration: 400ms;
+      --image-fade-duration: 1s;
+      --thumbnail-fade-duration: 800ms;
+      --works-dots-duration: 300ms;
+      --works-text-duration: 380ms;
+      --current-dots-duration: 400ms;
+      --current-dots-easing: cubic-bezier(.34, 1.56, .64, 1);
+      --mv-dots-duration: 300ms;
+      --mv-text-duration: 380ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.is-home {
+      height: 320vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+
+    ul, ol {
+      list-style: none;
+    }
+
+    /* Architectural vertical grid lines across full screen */
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-inline: var(--edge);
+    }
+
+    .grid-lines span {
+      border-left: 1px solid var(--grid-line);
+      height: 100%;
+      display: block;
+    }
+
+    .grid-lines span:last-child {
+      border-right: 1px solid var(--grid-line);
+    }
+
+    /* Intro veil — starts unobtrusive and slides cleanly on load */
+    .intro-veil {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 80;
+      pointer-events: none;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform var(--intro-slider-duration) var(--intro-slider-easing),
+                  opacity 500ms ease 500ms;
+    }
+
+    .intro-veil.is-done {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+
+    .intro-veil__grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-inline: var(--edge);
+    }
+
+    .intro-veil__grid span {
+      border-left: 1px solid rgba(138, 138, 138, 0.22);
+    }
+
+    .intro-veil__grid span:last-child {
+      border-right: 1px solid rgba(138, 138, 138, 0.22);
+    }
+
+    /* Page transition curtain */
+    .page-curtain {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 70;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--page-transition-duration) var(--page-transition-easing);
+    }
+
+    .page-curtain.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Hover staggered character roll */
+    .hover-text {
+      display: inline-flex;
+      overflow: hidden;
+      line-height: 1.25;
+      vertical-align: top;
+    }
+
+    .hover-text .ch-box {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+    }
+
+    .hover-text .ch-main,
+    .hover-text .ch-alt {
+      display: block;
+      transition: transform var(--hover-text-duration) var(--hover-text-easing);
+      transition-delay: calc(var(--i, 0) * 15ms);
+    }
+
+    .hover-text .ch-alt {
+      position: absolute;
+      left: 0;
+      top: 100%;
+    }
+
+    a:hover .hover-text .ch-main,
+    a:focus-visible .hover-text .ch-main,
+    button:hover .hover-text .ch-main,
+    button:focus-visible .hover-text .ch-main,
+    .is-active-link .hover-text .ch-main {
+      transform: translateY(-100%);
+    }
+
+    a:hover .hover-text .ch-alt,
+    a:focus-visible .hover-text .ch-alt,
+    button:hover .hover-text .ch-alt,
+    button:focus-visible .hover-text .ch-alt,
+    .is-active-link .hover-text .ch-alt {
+      transform: translateY(-100%);
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 26px var(--edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      opacity: 1;
+      transition: opacity var(--intro-header-duration) ease;
+    }
+
+    .site-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .site-logo svg {
+      display: block;
+      width: 34px;
+      height: 18px;
+    }
+
+    .site-logo__sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(18px, 2.6vw, 40px);
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+
+    .main-nav a {
+      position: relative;
+      padding: 4px 0;
+      color: var(--muted);
+      transition: color 250ms ease;
+    }
+
+    .main-nav a:hover,
+    .main-nav a:focus-visible,
+    .main-nav a.is-active-link {
+      color: var(--white);
+    }
+
+    .main-nav a.is-active-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: var(--white);
+    }
+
+    .menu-btn {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      padding: 6px 0;
+      z-index: 65;
+    }
+
+    .menu-btn__dot {
+      width: 6px;
+      height: 6px;
+      background: var(--white);
+      transition: transform var(--current-dots-duration) var(--current-dots-easing);
+    }
+
+    .menu-btn[aria-expanded="true"] .menu-btn__dot {
+      transform: scale(1.6);
+    }
+
+    /* Mobile drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 45;
+      padding: 104px var(--edge) 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--menu-duration) var(--menu-easing),
+                  opacity var(--menu-duration) var(--menu-easing);
+    }
+
+    .mobile-drawer.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-drawer__nav {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mobile-drawer__nav a {
+      font-size: 26px;
+      font-weight: 400;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .mobile-drawer__meta {
+      font-size: 12px;
+      color: var(--muted-dim);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Views container */
+    .view {
+      display: none;
+      position: relative;
+      z-index: 5;
+    }
+
+    .view.is-active {
+      display: block;
+    }
+
+    /* ============================================================
+       HOMEPAGE — SINGLE FULL-VIEWPORT STAGE (.p-home-mv)
+       ============================================================ */
+    .p-home-mv {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(210px, 24%) 1fr;
+      padding-inline: var(--edge);
+      align-items: center;
+    }
+
+    /* Left narrow column: vertical rotating serif Works list */
+    .works-rail {
+      position: relative;
+      height: 62vh;
+      overflow: hidden;
+      z-index: 10;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
+
+    .works-track {
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .work-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(162, 162, 162, 0.12);
+      transition: opacity var(--works-text-duration) ease, transform var(--works-text-duration) ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .work-item__row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .work-item__dot {
+      width: 4px;
+      height: 4px;
+      background: var(--muted-dim);
+      flex-shrink: 0;
+      transition: background var(--works-dots-duration) cubic-bezier(.22, 1, .36, 1),
+                  transform var(--current-dots-duration) var(--current-dots-easing);
+    }
+
+    .work-item__title {
+      font-family: var(--font-serif);
+      font-size: clamp(19px, 1.55vw, 24px);
+      font-weight: 400;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .work-item__role {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--muted-dim);
+      margin-top: 4px;
+      padding-left: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .work-item:hover .work-item__dot,
+    .work-item.is-highlighted .work-item__dot {
+      background: var(--white);
+      transform: scale(1.65);
+    }
+
+    .work-item:hover .work-item__title,
+    .work-item.is-highlighted .work-item__title {
+      color: var(--white);
+    }
+
+    /* Center stage: horizontal greyscale strip + overlay heading */
+    .mv-stage {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .strip-viewport {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      top: 50%;
+      transform: translateY(-50%);
+      overflow: hidden;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .strip-track {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      will-change: transform;
+      padding-inline: 24px;
+    }
+
+    .strip-panel {
+      position: relative;
+      flex: 0 0 clamp(170px, 17vw, 250px);
+      aspect-ratio: 4 / 3;
+      background: var(--surface);
+      border: 1px solid rgba(240, 240, 240, 0.1);
+      overflow: hidden;
+      opacity: 0.54;
+      filter: grayscale(100%);
+      transition: opacity var(--thumbnail-fade-duration) ease,
+                  border-color var(--thumbnail-fade-duration) ease,
+                  transform 600ms var(--menu-easing);
+      cursor: pointer;
+    }
+
+    .strip-panel:hover,
+    .strip-panel.is-highlighted {
+      opacity: 0.92;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .strip-panel svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Center hero titles overlay */
+    .p-home-mv__titles {
+      position: relative;
+      z-index: 8;
+      text-align: center;
+      pointer-events: none;
+      padding: 20px 28px;
+      background: radial-gradient(ellipse at center, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.42) 55%, rgba(5, 5, 5, 0) 100%);
+    }
+
+    .p-home-mv__titles .title {
+      font-family: var(--font-sans);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .p-home-mv__titles .subtitle {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom right indicator */
+    .scroll-cue {
+      position: fixed;
+      right: var(--edge);
+      bottom: 28px;
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .scroll-cue__dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .scroll-cue__dots i {
+      width: 3px;
+      height: 3px;
+      background: var(--muted-dim);
+      display: block;
+      transition: background var(--mv-dots-duration) cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .scroll-cue__dots i:first-child {
+      background: var(--white);
+    }
+
+    /* ============================================================
+       SUBPAGES (About, Service, Works, Awards & Press, Notes, Contact, 404)
+       ============================================================ */
+    .subpage {
+      min-height: 100vh;
+      padding: 128px var(--edge) 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .subpage__inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .subpage__head {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 32px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .subpage__eyebrow {
+      font-size: 12px;
+      color: var(--muted-dim);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .subpage__title {
+      font-family: var(--font-sans);
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+
+    .subpage__lead {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 58ch;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 32px;
+      margin-bottom: 64px;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    .profile-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .profile-row dt {
+      color: var(--muted-dim);
+    }
+
+    .profile-row dd {
+      color: var(--ink);
+    }
+
+    /* Works archive view */
+    .works-archive {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px 24px;
+      margin-bottom: 64px;
+    }
+
+    .archive-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 300ms ease;
+    }
+
+    .archive-card:hover,
+    .archive-card.is-selected {
+      border-color: var(--white);
+    }
+
+    .archive-card__art {
+      aspect-ratio: 16 / 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .archive-card__art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .archive-card__body {
+      padding: 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .archive-card__title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .archive-card__role {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Service & Awards & Notes rows */
+    .editorial-list {
+      border-top: 1px solid var(--border);
+      margin-bottom: 64px;
+    }
+
+    .editorial-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 0.8fr;
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    .editorial-row__title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--white);
+    }
+
+    .editorial-row__desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .editorial-row__tag {
+      font-size: 12px;
+      color: var(--muted-dim);
+      text-align: right;
+    }
+
+    /* Contact form */
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 48px;
+      margin-bottom: 64px;
+    }
+
+    .contact-info {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .contact-info a {
+      color: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      padding: 12px 0;
+      outline: none;
+      transition: border-color 250ms ease;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      border-bottom-color: var(--white);
+    }
+
+    .field-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .budget-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .budget-chip {
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      transition: background 250ms ease, color 250ms ease, border-color 250ms ease;
+    }
+
+    .budget-chip:hover {
+      border-color: var(--muted);
+      color: var(--white);
+    }
+
+    .budget-chip[aria-pressed="true"] {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .submit-btn {
+      align-self: flex-start;
+      background: var(--white);
+      color: var(--black);
+      padding: 13px 28px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: opacity 250ms ease;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.86;
+    }
+
+    .form-status {
+      font-size: 13px;
+      color: var(--ink);
+      min-height: 20px;
+    }
+
+    /* 404 View */
+    .not-found {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .not-found h1 {
+      font-family: var(--font-sans);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .back-top-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    /* Subpage Footer (only rendered inside subpages like /about, /contact, NOT on homepage) */
+    .sub-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--muted-dim);
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .sub-footer__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      color: var(--muted);
+    }
+
+    .sub-footer__links a:hover {
+      color: var(--white);
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS (1000px & 767px matching CSS audit)
+       ============================================================ */
+    @media (max-width: 1000px) {
+      :root {
+        --edge: 28px;
+      }
+
+      .p-home-mv {
+        grid-template-columns: minmax(185px, 28%) 1fr;
+      }
+
+      .subpage__head,
+      .profile-grid,
+      .contact-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .editorial-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .editorial-row__tag {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --edge: 20px;
+      }
+
+      .grid-lines {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-lines span:nth-child(3),
+      .grid-lines span:nth-child(4) {
+        display: none;
+      }
+
+      .intro-veil__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .intro-veil__grid span:nth-child(3),
+      .intro-veil__grid span:nth-child(4) {
+        display: none;
+      }
+
+      .site-header {
+        padding: 20px var(--edge);
+      }
+
+      .main-nav {
+        display: none;
+      }
+
+      .menu-btn {
+        display: inline-flex;
+      }
+
+      .p-home-mv {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+        padding-top: 76px;
+        padding-bottom: 64px;
+        align-content: space-between;
+      }
+
+      .mv-stage {
+        order: 1;
+        min-height: 38vh;
+      }
+
+      .works-rail {
+        order: 2;
+        height: 30vh;
+        width: 100%;
+      }
+
+      .strip-panel {
+        flex: 0 0 156px;
+      }
+
+      .scroll-cue {
+        bottom: 18px;
+      }
+
+      .works-archive {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+
+      .intro-veil {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="is-home">
+
+  <div class="grid-lines" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="intro-veil" id="introVeil" aria-hidden="true">
+    <div class="intro-veil__grid">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a href="#/" class="site-logo" data-route="home" aria-label="Kestrel Studio 36 ホーム">
+      <svg viewBox="0 0 36 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1 2L7.5 18H10.5L16.5 4.5L22.5 18H25.5L35 2H31.2L24 14.2L18 2H15L9 14.2L4.8 2H1Z" fill="#FFFFFF"/>
+      </svg>
+      <span class="site-logo__sr">Kestrel Studio 36 ホーム</span>
+    </a>
+
+    <nav class="main-nav" aria-label="メインナビゲーション">
+      <a href="#/about" data-route="about"><span class="hover-text" data-hover-text>About</span></a>
+      <a href="#/service" data-route="service"><span class="hover-text" data-hover-text>Service</span></a>
+      <a href="#/works" data-route="works"><span class="hover-text" data-hover-text>Works</span></a>
+      <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awards &amp; Press</span></a>
+      <a href="#/notes" data-route="notes"><span class="hover-text" data-hover-text>Notes</span></a>
+      <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Contact</span></a>
+    </nav>
+
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileDrawer">
+      <span class="menu-btn__dot" aria-hidden="true"></span>
+      <span>Menu</span>
+    </button>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <nav class="mobile-drawer__nav" aria-label="メインナビゲーション">
+      <a href="#/about" data-route="about">About</a>
+      <a href="#/service" data-route="service">Service</a>
+      <a href="#/works" data-route="works">Works</a>
+      <a href="#/awards" data-route="awards">Awards &amp; Press</a>
+      <a href="#/notes" data-route="notes">Notes</a>
+      <a href="#/contact" data-route="contact">Contact</a>
+    </nav>
+    <div class="mobile-drawer__meta">
+      <span>Tomoya Okada — Sole Proprietor</span>
+      <span>Aichi, Japan</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       VIEW: HOMEPAGE (Single Full-Viewport Stage)
+       ============================================================ -->
+  <main id="view-home" class="view is-active">
+    <section class="p-home-mv" aria-label="Kestrel Studio 36 Showcase">
+      <div class="works-rail" id="worksRail" aria-label="Works">
+        <div class="works-track" id="worksTrack"></div>
+      </div>
+
+      <div class="mv-stage">
+        <div class="strip-viewport" aria-hidden="true">
+          <div class="strip-track" id="stripTrack"></div>
+        </div>
+
+        <div class="p-home-mv__titles">
+          <h1 class="title">Made with</h1>
+          <p class="subtitle">Design &amp; Development, based in Aichi.</p>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span class="scroll-cue__dots"><i></i><i></i><i></i></span>
+        <span>Scroll to explore</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       VIEW: ABOUT
+       ============================================================ -->
+  <section id="view-about" class="view subpage" aria-labelledby="about-heading">
+    <div class="subpage__inner">
+      <div class="subpage__head">
+        <span class="subpage__eyebrow">About</span>
+        <div>
+          <h1 id="about-heading" class="subpage__title">Tomoya Okada</h1>
+          <p class="subpage__lead">Independent creative web studio operating as a Sole Proprietor in Aichi, focused on considered digital design and front-end engineering.</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <span class="subpage__eyebrow">Profile</span>
+        <dl class="profile-meta">
+          <div class="profile-row">
+            <dt>Studio</dt>
+            <dd>Kestrel Studio 36</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Principal</dt>
+            <dd>Tomoya Okada</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Role</dt>
+            <dd>Sole Proprietor — Design &amp; Development</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Location</dt>
+            <dd>Aichi, Japan</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Domain</dt>
+            <dd>kestrelstudio36.example</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       VIEW: SERVICE
+       ============================================================ -->
+  <section id="view-service" class="view subpage" aria-labelledby="service-heading">
+    <div class="subpage__inner">
+      <div class="subpage__head">
+        <span class="subpage__eyebrow">Service</span>
+        <div>
+          <h1 id="service-heading" class="subpage__title">Design &amp; Development</h1>
+          <p class="subpage__lead">End-to-end website creation from structural art direction to motion engineering and responsive implementation.</p>
+        </div>
+      </div>
+
+      <div class="editorial-list">
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Art Direction &amp; Web Design</h2>
+          <p class="editorial-row__desc">Typographic hierarchy, grid discipline, and visual systems built specifically around each project's identity.</p>
+          <span class="editorial-row__tag">Design</span>
+        </article>
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Front-End Engineering</h2>
+          <p class="editorial-row__desc">Custom scroll choreography, smooth page transitions, accessible semantics, and tuned rendering performance.</p>
+          <span class="editorial-row__tag">Develop</span>
+        </article>
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Interactive Prototyping</h2>
+          <p class="editorial-row__desc">Motion studies, viewport-driven interactions, and micro-details validated across desktop and mobile screens.</p>
+          <span class="editorial-row__tag">Design, Develop</span>
+        </article>
+      </div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       VIEW: WORKS
+       ============================================================ -->
+  <section id="view-works" class="view subpage" aria-labelledby="works-heading">
+    <div class="subpage__inner">
+      <div class="subpage__head">
+        <span class="subpage__eyebrow">Works</span>
+        <div>
+          <h1 id="works-heading" class="subpage__title">Selected Archive</h1>
+          <p class="subpage__lead">Eight digital works across creative direction, interactive portfolios, and custom front-end development.</p>
+        </div>
+      </div>
+
+      <div class="works-archive" id="worksArchiveGrid"></div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       VIEW: AWARDS & PRESS
+       ============================================================ -->
+  <section id="view-awards" class="view subpage" aria-labelledby="awards-heading">
+    <div class="subpage__inner">
+      <div class="subpage__head">
+        <span class="subpage__eyebrow">Awards &amp; Press</span>
+        <div>
+          <h1 id="awards-heading" class="subpage__title">Recognition</h1>
+          <p class="subpage__lead">Selected international design recognitions and editorial features.</p>
+        </div>
+      </div>
+
+      <div class="editorial-list">
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Awwwards</h2>
+          <p class="editorial-row__desc">Featured recognition for digital design, typography, and front-end craft.</p>
+          <span class="editorial-row__tag">Award</span>
+        </article>
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">The FWA</h2>
+          <p class="editorial-row__desc">Recognition for interactive web experiences and experimental viewport layouts.</p>
+          <span class="editorial-row__tag">Award</span>
+        </article>
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Tech Media</h2>
+          <p class="editorial-row__desc">Independent interviews and engineering notes on Japanese web craftsmanship.</p>
+          <span class="editorial-row__tag">Press</span>
+        </article>
+      </div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       VIEW: NOTES
+       ============================================================ -->
+  <section id="view-notes" class="view subpage" aria-labelledby="notes-heading">
+    <div class="subpage__inner">
+      <div class="subpage__head">
+        <span class="subpage__eyebrow">Notes</span>
+        <div>
+          <h1 id="notes-heading" class="subpage__title">Studio Notes</h1>
+          <p class="subpage__lead">Observations on vertical grid geometry, cubic-bezier timing curves, and restrained monochrome interfaces.</p>
+        </div>
+      </div>
+
+      <div class="editorial-list">
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Continuous Scroll Loops</h2>
+          <p class="editorial-row__desc">Synchronizing a repeating serif index with a horizontal greyscale image strip inside a single fixed viewport.</p>
+          <span class="editorial-row__tag">Motion</span>
+        </article>
+        <article class="editorial-row">
+          <h2 class="editorial-row__title">Staggered Text Transitions</h2>
+          <p class="editorial-row__desc">Character-level 15ms stagger offsets paired with 600ms cubic-bezier(.22, 1, .36, 1) easing for quiet navigation feedback.</p>
+          <span class="editorial-row__tag">Typography</span>
+        </article>
+      </div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       VIEW: CONTACT
+       ============================================================ -->
+  <section id="view-contact" class="view subpage" aria-labelledby="contact-heading">
+    <div class="subpage__inner">
+      <div class="subpage__head">
+        <span class="subpage__eyebrow">Contact</span>
+        <div>
+          <h1 id="contact-heading" class="subpage__title">Get in Touch</h1>
+          <p class="subpage__lead">For new commissions, collaborations, or inquiries, please share your project outline below.</p>
+        </div>
+      </div>
+
+      <div class="contact-layout">
+        <div class="contact-info">
+          <p>Kestrel Studio 36<br>Tomoya Okada — Sole Proprietor<br>Based in Aichi, Japan</p>
+          <p style="margin-top:20px;">
+            <a href="mailto:hello@kestrelstudio36.example">hello@kestrelstudio36.example</a>
+          </p>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="field-group">
+            <label class="field-label" for="contactName">Name</label>
+            <input class="field-input" id="contactName" name="name" type="text" required placeholder="Your name">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="contactEmail">Email</label>
+            <input class="field-input" id="contactEmail" name="email" type="email" required placeholder="you@kestrelstudio36.example">
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="budgetLabel">Budget</span>
+            <div class="budget-options" role="group" aria-labelledby="budgetLabel">
+              <button type="button" class="budget-chip" aria-pressed="false" data-budget="10万円未満">10万円未満</button>
+              <button type="button" class="budget-chip" aria-pressed="false" data-budget="10〜30万円">10〜30万円</button>
+              <button type="button" class="budget-chip" aria-pressed="false" data-budget="30〜50万円">30〜50万円</button>
+              <button type="button" class="budget-chip" aria-pressed="false" data-budget="50〜100万円">50〜100万円</button>
+              <button type="button" class="budget-chip" aria-pressed="false" data-budget="100万円以上">100万円以上</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="contactMessage">Message</label>
+            <textarea class="field-textarea" id="contactMessage" name="message" required placeholder="Project timeline and overview"></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn">Send Inquiry</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================================================
+       VIEW: 404
+       ============================================================ -->
+  <section id="view-404" class="view subpage" aria-labelledby="notfound-heading">
+    <div class="subpage__inner">
+      <div class="not-found">
+        <span class="subpage__eyebrow">404</span>
+        <h1 id="notfound-heading">404 Not Found :(</h1>
+        <a href="#/" class="back-top-link" data-route="home">
+          <span class="hover-text" data-hover-text>Back to Top</span>
+        </a>
+      </div>
+    </div>
+
+    <footer class="sub-footer">
+      <span>&copy; 2026 Kestrel Studio 36</span>
+      <div class="sub-footer__links">
+        <a href="#/contact" data-route="contact"><span class="hover-text" data-hover-text>Get in Touch</span></a>
+        <a href="#/404" data-route="404"><span class="hover-text" data-hover-text>Privacy Policy</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>Awwwards</span></a>
+        <a href="#/awards" data-route="awards"><span class="hover-text" data-hover-text>The FWA</span></a>
+      </div>
+    </footer>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var WORKS = [
+        { id: "ondo-collective", title: "Ondo Collective", role: "Develop, Design", motif: "paper" },
+        { id: "four-elements", title: "Four Elements", role: "Design, Develop", motif: "foliage" },
+        { id: "portfolio-v7", title: "Portfolio v7", role: "Design, Develop", motif: "grid" },
+        { id: "faint-film", title: "Faint Film", role: "Design, Develop", motif: "window" },
+        { id: "layrid", title: "Layrid", role: "Design, Develop", motif: "cards" },
+        { id: "new-year-2025", title: "NEW YEAR 2025", role: "Develop", motif: "bloom" },
+        { id: "curaffy", title: "Curaffy", role: "Design, Develop", motif: "leafmark" },
+        { id: "portfolio-v6", title: "Portfolio v6", role: "Design, Develop", motif: "moire" }
+      ];
+
+      function buildMonochromeArtwork(motif) {
+        var commonDefs = '<defs><linearGradient id="g_' + motif + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1c1c1c"/><stop offset="100%" stop-color="#090909"/></linearGradient></defs>';
+        if (motif === "paper") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="url(#g_paper)"/>' +
+            '<polygon points="48,36 232,54 204,196 34,174" fill="#2a2a2a" stroke="#6a6a6a" stroke-width="0.8"/>' +
+            '<polygon points="98,28 278,48 250,208 82,188" fill="#181818" stroke="#a2a2a2" stroke-width="0.8"/>' +
+            '<line x1="98" y1="28" x2="250" y2="208" stroke="#f0f0f0" stroke-opacity="0.25" stroke-width="0.8"/>' +
+            '</svg>';
+        }
+        if (motif === "foliage") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="url(#g_foliage)"/>' +
+            '<path d="M55 210 C95 140, 140 90, 250 32" stroke="#8a8a8a" stroke-width="1" fill="none"/>' +
+            '<path d="M120 142 C100 106, 128 76, 168 92 C156 126, 138 142, 120 142 Z" fill="#3a3a3a"/>' +
+            '<path d="M168 106 C158 68, 196 48, 224 72 C208 102, 186 112, 168 106 Z" fill="#525252"/>' +
+            '<path d="M148 158 C178 148, 212 164, 206 196 C174 196, 152 178, 148 158 Z" fill="#2d2d2d"/>' +
+            '</svg>';
+        }
+        if (motif === "grid") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="url(#g_grid)"/>' +
+            '<line x1="80" y1="0" x2="80" y2="240" stroke="#3c3c3c" stroke-width="1"/>' +
+            '<line x1="160" y1="0" x2="160" y2="240" stroke="#3c3c3c" stroke-width="1"/>' +
+            '<line x1="240" y1="0" x2="240" y2="240" stroke="#3c3c3c" stroke-width="1"/>' +
+            '<line x1="0" y1="80" x2="320" y2="80" stroke="#3c3c3c" stroke-width="1"/>' +
+            '<line x1="0" y1="160" x2="320" y2="160" stroke="#3c3c3c" stroke-width="1"/>' +
+            '<rect x="80" y="80" width="80" height="80" fill="#d8d8d8" fill-opacity="0.16" stroke="#a2a2a2" stroke-width="0.8"/>' +
+            '<rect x="160" y="160" width="80" height="80" fill="#ffffff" fill-opacity="0.08"/>' +
+            '</svg>';
+        }
+        if (motif === "window") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="#0c0c0c"/>' +
+            '<rect x="76" y="24" width="168" height="192" fill="#242424" stroke="#666666" stroke-width="1"/>' +
+            '<line x1="160" y1="24" x2="160" y2="216" stroke="#0c0c0c" stroke-width="4"/>' +
+            '<line x1="76" y1="118" x2="244" y2="118" stroke="#0c0c0c" stroke-width="4"/>' +
+            '<circle cx="142" cy="128" r="18" fill="#080808"/>' +
+            '<path d="M114 216 C116 168, 130 150, 144 150 C160 150, 174 168, 176 216 Z" fill="#080808"/>' +
+            '</svg>';
+        }
+        if (motif === "cards") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="url(#g_cards)"/>' +
+            '<rect x="44" y="52" width="144" height="96" fill="#202020" stroke="#5a5a5a" stroke-width="1"/>' +
+            '<rect x="92" y="74" width="144" height="96" fill="#2b2b2b" stroke="#8a8a8a" stroke-width="1"/>' +
+            '<rect x="136" y="98" width="144" height="96" fill="#141414" stroke="#d4d4d4" stroke-width="1"/>' +
+            '</svg>';
+        }
+        if (motif === "bloom") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="url(#g_bloom)"/>' +
+            '<circle cx="160" cy="120" r="68" fill="none" stroke="#4a4a4a" stroke-width="1"/>' +
+            '<ellipse cx="160" cy="84" rx="18" ry="38" fill="#3a3a3a" stroke="#999999" stroke-width="0.7"/>' +
+            '<ellipse cx="160" cy="156" rx="18" ry="38" fill="#3a3a3a" stroke="#999999" stroke-width="0.7"/>' +
+            '<ellipse cx="124" cy="120" rx="38" ry="18" fill="#2e2e2e" stroke="#999999" stroke-width="0.7"/>' +
+            '<ellipse cx="196" cy="120" rx="38" ry="18" fill="#2e2e2e" stroke="#999999" stroke-width="0.7"/>' +
+            '<circle cx="160" cy="120" r="10" fill="#e0e0e0"/>' +
+            '</svg>';
+        }
+        if (motif === "leafmark") {
+          return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+            '<rect width="320" height="240" fill="url(#g_leafmark)"/>' +
+            '<circle cx="160" cy="120" r="76" fill="none" stroke="#363636" stroke-width="1"/>' +
+            '<path d="M160 54 C198 84, 198 156, 160 186 C122 156, 122 84, 160 54 Z" fill="#333333" stroke="#b8b8b8" stroke-width="1"/>' +
+            '<line x1="160" y1="54" x2="160" y2="186" stroke="#f0f0f0" stroke-opacity="0.5" stroke-width="1"/>' +
+            '</svg>';
+        }
+        return '<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">' + commonDefs +
+          '<rect width="320" height="240" fill="url(#g_moire)"/>' +
+          '<path d="M0 40 H320 M0 70 H320 M0 100 H320 M0 130 H320 M0 160 H320 M0 190 H320" stroke="#2d2d2d" stroke-width="1"/>' +
+          '<path d="M30 210 L110 42 L188 190 L282 32" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>' +
+          '<rect x="128" y="88" width="64" height="64" fill="none" stroke="#767676" stroke-width="1"/>' +
+          '</svg>';
+      }
+
+      /* Build staggered hover-text characters */
+      document.querySelectorAll("[data-hover-text]").forEach(function (el) {
+        var text = el.textContent;
+        el.textContent = "";
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i] === " " ? "\u00A0" : text[i];
+          var box = document.createElement("span");
+          box.className = "ch-box";
+          box.style.setProperty("--i", String(i));
+          var main = document.createElement("span");
+          main.className = "ch-main";
+          main.textContent = ch;
+          var alt = document.createElement("span");
+          alt.className = "ch-alt";
+          alt.textContent = ch;
+          alt.setAttribute("aria-hidden", "true");
+          box.appendChild(main);
+          box.appendChild(alt);
+          el.appendChild(box);
+        }
+      });
+
+      /* Populate repeating vertical Works rail (3 cycles for seamless rotation) */
+      var worksTrack = document.getElementById("worksTrack");
+      var stripTrack = document.getElementById("stripTrack");
+      var worksArchiveGrid = document.getElementById("worksArchiveGrid");
+
+      var railButtons = [];
+      var stripPanels = [];
+
+      for (var c = 0; c < 3; c++) {
+        WORKS.forEach(function (w, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "work-item";
+          btn.setAttribute("data-work-id", w.id);
+          btn.setAttribute("data-work-index", String(idx));
+          btn.innerHTML =
+            '<span class="work-item__row">' +
+              '<span class="work-item__dot" aria-hidden="true"></span>' +
+              '<span class="work-item__title">' + w.title + '</span>' +
+            '</span>' +
+            '<span class="work-item__role">' + w.role + '</span>';
+
+          btn.addEventListener("mouseenter", function () { highlightWork(idx); });
+          btn.addEventListener("focus", function () { highlightWork(idx); });
+          btn.addEventListener("mouseleave", function () { highlightWork(-1); });
+          btn.addEventListener("click", function () {
+            selectedWorkId = w.id;
+            navigateTo("works");
+          });
+
+          worksTrack.appendChild(btn);
+          railButtons.push(btn);
+
+          var panel = document.createElement("div");
+          panel.className = "strip-panel";
+          panel.setAttribute("data-work-index", String(idx));
+          panel.innerHTML = buildMonochromeArtwork(w.motif);
+          panel.addEventListener("mouseenter", function () { highlightWork(idx); });
+          panel.addEventListener("mouseleave", function () { highlightWork(-1); });
+          panel.addEventListener("click", function () {
+            selectedWorkId = w.id;
+            navigateTo("works");
+          });
+          stripTrack.appendChild(panel);
+          stripPanels.push(panel);
+        });
+      }
+
+      /* Populate Works Archive grid */
+      WORKS.forEach(function (w) {
+        var card = document.createElement("article");
+        card.className = "archive-card";
+        card.setAttribute("data-archive-id", w.id);
+        card.innerHTML =
+          '<div class="archive-card__art">' + buildMonochromeArtwork(w.motif) + '</div>' +
+          '<div class="archive-card__body">' +
+            '<h2 class="archive-card__title">' + w.title + '</h2>' +
+            '<span class="archive-card__role">' + w.role + '</span>' +
+          '</div>';
+        worksArchiveGrid.appendChild(card);
+      });
+
+      function highlightWork(index) {
+        railButtons.forEach(function (b) {
+          b.classList.toggle("is-highlighted", Number(b.getAttribute("data-work-index")) === index);
+        });
+        stripPanels.forEach(function (p) {
+          p.classList.toggle("is-highlighted", Number(p.getAttribute("data-work-index")) === index);
+        });
+      }
+
+      /* Scroll-driven vertical Works rotation & horizontal strip shift */
+      var cycleHeight = 0;
+      var stripCycleWidth = 0;
+      var virtualOffset = 0;
+
+      function measureCycle() {
+        var firstSetCount = WORKS.length;
+        if (railButtons.length >= firstSetCount) {
+          var h = 0;
+          for (var i = 0; i < firstSetCount; i++) {
+            h += railButtons[i].offsetHeight;
+          }
+          cycleHeight = h || 560;
+        }
+        if (stripPanels.length >= firstSetCount) {
+          var w = 0;
+          for (var j = 0; j < firstSetCount; j++) {
+            w += stripPanels[j].offsetWidth + 18;
+          }
+          stripCycleWidth = w || 1600;
+        }
+      }
+
+      function applyScrollTransforms() {
+        if (!document.body.classList.contains("is-home")) return;
+        measureCycle();
+        var sy = window.scrollY || window.pageYOffset || 0;
+        var posY = ((sy + virtualOffset) % cycleHeight + cycleHeight) % cycleHeight;
+        var posX = (((sy * 0.48) + virtualOffset * 0.48) % stripCycleWidth + stripCycleWidth) % stripCycleWidth;
+        worksTrack.style.transform = "translate3d(0, " + (-posY) + "px, 0)";
+        stripTrack.style.transform = "translate3d(" + (-posX) + "px, 0, 0)";
+      }
+
+      window.addEventListener("scroll", applyScrollTransforms, { passive: true });
+      window.addEventListener("resize", applyScrollTransforms);
+
+      /* Also allow gentle wheel rotation when user reaches top/bottom bounds on home */
+      window.addEventListener("wheel", function (e) {
+        if (!document.body.classList.contains("is-home")) return;
+        var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        var sy = window.scrollY || 0;
+        if ((sy <= 0 && e.deltaY < 0) || (sy >= maxScroll - 2 && e.deltaY > 0)) {
+          virtualOffset += e.deltaY * 0.55;
+          applyScrollTransforms();
+        }
+      }, { passive: true });
+
+      /* Page routing with 400ms ease transition */
+      var currentRoute = "home";
+      var selectedWorkId = null;
+      var pageCurtain = document.getElementById("pageCurtain");
+      var menuBtn = document.getElementById("menuBtn");
+      var mobileDrawer = document.getElementById("mobileDrawer");
+
+      function closeMenu() {
+        mobileDrawer.classList.remove("is-open");
+        mobileDrawer.setAttribute("aria-hidden", "true");
+        menuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function setRouteImmediate(route) {
+        var validRoutes = ["home", "about", "service", "works", "awards", "notes", "contact", "404"];
+        var target = validRoutes.indexOf(route) !== -1 ? route : "404";
+        currentRoute = target;
+
+        document.querySelectorAll(".view").forEach(function (v) {
+          v.classList.toggle("is-active", v.id === "view-" + target);
+        });
+
+        document.body.classList.toggle("is-home", target === "home");
+
+        document.querySelectorAll(".main-nav a").forEach(function (a) {
+          a.classList.toggle("is-active-link", a.getAttribute("data-route") === target);
+        });
+
+        var titleMap = {
+          home: "Kestrel Studio 36 | Kestrel Studio 36",
+          about: "About | Kestrel Studio 36 - Kestrel Studio 36",
+          service: "Service | Kestrel Studio 36 - Kestrel Studio 36",
+          works: "Works | Kestrel Studio 36 - Kestrel Studio 36",
+          awards: "Awards & Press | Kestrel Studio 36 - Kestrel Studio 36",
+          notes: "Notes | Kestrel Studio 36 - Kestrel Studio 36",
+          contact: "Contact | Kestrel Studio 36 - Kestrel Studio 36",
+          "404": "404 Not Found | Kestrel Studio 36 - Kestrel Studio 36"
+        };
+        document.title = titleMap[target];
+
+        if (target === "works" && selectedWorkId) {
+          document.querySelectorAll(".archive-card").forEach(function (card) {
+            card.classList.toggle("is-selected", card.getAttribute("data-archive-id") === selectedWorkId);
+          });
+        }
+
+        window.scrollTo(0, 0);
+        if (target === "home") {
+          requestAnimationFrame(applyScrollTransforms);
+        }
+      }
+
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function navigateTo(route) {
+        closeMenu();
+        if (route === currentRoute && route !== "works") return;
+        var hash = route === "home" ? "#/" : "#/" + route;
+        if (window.location.hash !== hash) {
+          history.pushState(null, "", hash);
+        }
+        if (reducedMotion) {
+          setRouteImmediate(route);
+          return;
+        }
+        pageCurtain.classList.add("is-active");
+        setTimeout(function () {
+          setRouteImmediate(route);
+          requestAnimationFrame(function () {
+            pageCurtain.classList.remove("is-active");
+          });
+        }, 220);
+      }
+
+      document.querySelectorAll("[data-route]").forEach(function (link) {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          selectedWorkId = null;
+          navigateTo(link.getAttribute("data-route"));
+        });
+      });
+
+      window.addEventListener("hashchange", function () {
+        var raw = window.location.hash.replace(/^#\/?/, "").trim().toLowerCase();
+        if (!raw) {
+          setRouteImmediate("home");
+        } else if (raw === "pricing" || raw === "blog" || raw === "careers") {
+          setRouteImmediate("404");
+        } else {
+          setRouteImmediate(raw);
+        }
+      });
+
+      menuBtn.addEventListener("click", function () {
+        var isOpen = mobileDrawer.classList.toggle("is-open");
+        mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+        menuBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      /* Contact budget selection & form handling */
+      var selectedBudget = "";
+      document.querySelectorAll(".budget-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          selectedBudget = chip.getAttribute("data-budget");
+          document.querySelectorAll(".budget-chip").forEach(function (c) {
+            c.setAttribute("aria-pressed", String(c === chip));
+          });
+        });
+      });
+
+      var contactForm = document.getElementById("contactForm");
+      var formStatus = document.getElementById("formStatus");
+      if (contactForm) {
+        contactForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var nameVal = document.getElementById("contactName").value.trim();
+          var budgetText = selectedBudget ? " (" + selectedBudget + ")" : "";
+          formStatus.textContent = "Thank you, " + (nameVal || "visitor") + ". Your inquiry" + budgetText + " has been prepared for hello@kestrelstudio36.example.";
+          contactForm.reset();
+          selectedBudget = "";
+          document.querySelectorAll(".budget-chip").forEach(function (c) {
+            c.setAttribute("aria-pressed", "false");
+          });
+        });
+      }
+
+      /* Intro veil release & initial setup */
+      var introVeil = document.getElementById("introVeil");
+      requestAnimationFrame(function () {
+        applyScrollTransforms();
+        setTimeout(function () {
+          if (introVeil) introVeil.classList.add("is-done");
+        }, 120);
+      });
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

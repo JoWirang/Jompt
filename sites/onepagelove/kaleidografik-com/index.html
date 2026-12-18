@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mateo Cruz Collective</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: whitesmoke; color: black; font-family: sans-serif; }
+  body { line-height: 1.5; min-height: 100vh; overflow: hidden; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  /* ---------- Custom cursor dot (16x16 black) ---------- */
+  #dot { position: fixed; width: 16px; height: 16px; background: black; color: white; border-radius: 8px; pointer-events: none; z-index: 50; left: -100px; top: -100px; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; overflow: hidden; opacity: 0; transition: width 350ms, height 350ms, border-radius 350ms, background-color 350ms; }
+  #dot .dot-title { opacity: 0; font-size: 13px; text-align: center; padding: 8px; transition: opacity 320ms; transition-delay: 250ms; white-space: normal; }
+  #dot.project-hovered { width: 30px; height: 30px; border-radius: 50%; }
+  #dot.project-hovered .dot-title { opacity: 1; }
+  #dot.project-expanded { width: 324px; height: 280px; border-radius: 7px; }
+  #dot.project-expanded .dot-title { opacity: 1; font-size: 16px; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+    body, a, button, .panel, .thumb { cursor: none; }
+  }
+  /* ---------- Header ---------- */
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 24px 32px; font-size: 14px; z-index: 20; background: whitesmoke; }
+  header nav { display: flex; gap: 28px; }
+  header nav a { border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  header nav a.active { border-bottom-color: black; }
+  header .contact { display: flex; gap: 28px; }
+  /* ---------- Watermark ---------- */
+  .watermark { position: fixed; left: 0; right: 0; bottom: -30px; font-size: 180px; line-height: 1; color: lightgrey; white-space: nowrap; pointer-events: none; z-index: 1; overflow: hidden; }
+  /* ---------- Horizontal strip ---------- */
+  #page-overflow { display: flex; flex-direction: row; flex-wrap: nowrap; height: 100vh; width: 100vw; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-top: 72px; }
+  #page-overflow::-webkit-scrollbar { display: none; }
+  .blank-panel { flex: 0 0 100vw; height: 100%; }
+  .panel { flex: 0 0 62vw; height: 100%; padding: 24px 16px 120px 16px; position: relative; }
+  .panel .still { width: 100%; height: 68%; background: lightgrey; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 13px; text-align: center; padding: 12px; }
+  .panel h2 { font-size: 20px; font-weight: normal; margin-top: 16px; }
+  .panel .cut { font-size: 15px; margin-top: 12px; color: dimgrey; max-width: 420px; }
+  .panel .arrow { position: absolute; top: 40%; right: 28px; font-size: 28px; opacity: 0; transition: opacity 200ms; transition-delay: 150ms; }
+  .panel:hover .arrow { opacity: 1; }
+  /* ---------- Filmstrip ---------- */
+  .filmstrip { position: fixed; left: 0; right: 0; bottom: 150px; display: flex; gap: 10px; padding: 0 32px; z-index: 15; overflow-x: auto; }
+  .filmstrip .thumb { flex: 0 0 auto; background: lightgrey; color: dimgrey; font-size: 12px; padding: 8px 12px; border: 1px solid grey; }
+  .filmstrip .thumb.active { background: black; color: white; }
+  /* ---------- Views ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+  /* ---------- Studio view ---------- */
+  .studio { background: whitesmoke; min-height: 100vh; padding: 110px 32px 60px 32px; }
+  .studio .row { display: flex; gap: 48px; align-items: flex-start; }
+  .studio .photo { flex: 0 0 46%; min-height: 420px; background: lightgrey; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 13px; text-align: center; padding: 16px; }
+  .studio .photo span { font-size: 20px; color: black; }
+  .studio .text { flex: 1; }
+  .studio .text h1 { font-size: 44px; line-height: 1.15; font-weight: normal; margin-bottom: 24px; }
+  .studio .text p { font-size: 20px; max-width: 560px; }
+  .studio .wm { font-size: 120px; color: lightgrey; white-space: nowrap; overflow: hidden; margin-top: 48px; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="dot"><span class="dot-title"></span></div>
+
+<header>
+  <nav>
+    <a href="#" data-nav="work" class="active">Work</a>
+    <a href="#" data-nav="studio">Studio</a>
+    <a href="#" data-dead>Play</a>
+  </nav>
+  <div class="contact"><span>+44 (0)117 329 0708</span><span>hello@mateocruzcollective.example</span></div>
+</header>
+
+<!-- ================= HOME ================= -->
+<div class="view active" id="view-home">
+  <div id="page-overflow">
+    <div class="blank-panel"></div>
+    <section class="panel" data-title="Richard Luxton">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>Richard Luxton</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="Richard Luxton +">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>Richard Luxton +</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="New Balance x Versus">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>New Balance x Versus</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="The Player's Lounge">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>The Player's Lounge</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="HUSK 9">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>HUSK 9</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="Sound Off">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>Sound Off</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="Work, About, Contact">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <h2>Work, About, Contact</h2>
+      <span class="arrow">&#8594;</span>
+    </section>
+    <section class="panel" data-title="next">
+      <div class="still">[GAMBAR] foto/video still</div>
+      <p class="cut">global community that empowers individua</p>
+      <p class="cut">ding world-class training, culture and conne</p>
+      <p class="cut">rship</p>
+      <span class="arrow">&#8594;</span>
+    </section>
+  </div>
+  <div class="filmstrip" id="filmstrip"></div>
+  <div class="watermark">Mateo Cruz Collective</div>
+</div>
+
+<!-- ================= STUDIO ================= -->
+<div class="view" id="view-studio">
+  <div class="studio">
+    <div class="row">
+      <div class="photo"><span>I LIKE IT. WHAT IS IT?</span></div>
+      <div class="text">
+        <h1>A digital design, brand and technology studio.</h1>
+        <p>We partner with visionary brands and creative studios around the world to build thoughtfully beautiful websites.</p>
+      </div>
+    </div>
+    <div class="wm">Mateo Cruz Collective Graf</div>
+  </div>
+</div>
+
+<script>
+  var dot = document.getElementById('dot');
+  var dotTitle = dot.querySelector('.dot-title');
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 768;
+  document.addEventListener('mousemove', function (e) {
+    if (!fine) return;
+    dot.style.left = e.pageX + 'px';
+    dot.style.top = e.pageY + 'px';
+    dot.style.opacity = '1';
+  });
+  document.addEventListener('mouseleave', function () { dot.style.opacity = '0'; });
+  document.addEventListener('mouseenter', function () { dot.style.opacity = '1'; });
+  // Project hover: dot grows to a 30px pill showing the title; click expands it.
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    panel.addEventListener('mouseenter', function () {
+      dotTitle.textContent = panel.getAttribute('data-title') || '';
+      dot.classList.add('project-hovered');
+    });
+    panel.addEventListener('mouseleave', function () {
+      dot.classList.remove('project-hovered', 'project-expanded');
+      dotTitle.textContent = '';
+    });
+    panel.addEventListener('click', function () {
+      dot.classList.add('project-expanded');
+    });
+  });
+  // Wheel hijack: vertical wheel becomes horizontal scroll (scrollLeft -= delta/1.5).
+  var overflow = document.getElementById('page-overflow');
+  var strip = document.getElementById('view-home');
+  strip.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    overflow.scrollLeft -= e.deltaY / 1.5;
+  }, { passive: false });
+  // Filmstrip thumbnails scroll the strip to each panel.
+  var film = document.getElementById('filmstrip');
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  panels.forEach(function (panel, i) {
+    var t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'thumb';
+    t.textContent = panel.getAttribute('data-title') || '';
+    t.addEventListener('click', function () {
+      overflow.scrollTo({ left: panel.offsetLeft, behavior: 'auto' });
+      film.querySelectorAll('.thumb').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+    });
+    film.appendChild(t);
+  });
+  // Views: Work shows the carousel; Studio shows the Studio view.
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+  }
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.querySelectorAll('[data-nav]').forEach(function (x) { x.classList.remove('active'); });
+      el.classList.add('active');
+      if (el.getAttribute('data-nav') === 'studio') {
+        showView('view-studio');
+      } else {
+        showView('view-home');
+        overflow.scrollLeft = 0;
+      }
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

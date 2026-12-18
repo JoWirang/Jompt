@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module Nine North — design support for major brands</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; color: white; background: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* Loader */
+  #loader { position: fixed; inset: 0; background: black; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity 0.8s ease; }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  .radish-mini { width: 46px; height: 46px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: white; position: relative; }
+  .radish-mini::before { content: ""; position: absolute; top: -16px; left: 50%; width: 6px; height: 18px; background: white; transform: translateX(-50%) rotate(-18deg); border-radius: 3px; }
+  .radish-mini::after { content: ""; position: absolute; top: -16px; left: 50%; width: 6px; height: 18px; background: white; transform: translateX(-50%) rotate(18deg); border-radius: 3px; }
+  #loader span { font-size: 15px; }
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; position: sticky; top: 0; z-index: 100; background: black; }
+  .nav-left, .nav-right { display: flex; gap: 10px; align-items: center; }
+  .pill { background: white; color: black; border: none; border-radius: 999px; padding: 9px 18px; font-size: 14px; }
+  .pill.dark { background: dimgrey; color: white; }
+  .logo-mark { width: 34px; height: 34px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: white; position: relative; flex: none; }
+  .logo-mark::before { content: ""; position: absolute; top: -11px; left: 50%; width: 5px; height: 13px; background: white; transform: translateX(-50%) rotate(-18deg); border-radius: 3px; }
+  .logo-mark::after { content: ""; position: absolute; top: -11px; left: 50%; width: 5px; height: 13px; background: white; transform: translateX(-50%) rotate(18deg); border-radius: 3px; }
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; overflow: hidden; text-align: center; padding-top: 40px; }
+  .hero .word { font-family: serif; font-size: 200px; line-height: 0.95; letter-spacing: -2px; will-change: transform; }
+  .hero .radish-big { width: 120px; height: 130px; margin: 10px auto; border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; background: red; position: relative; will-change: transform; }
+  .radish-big::before { content: ""; position: absolute; top: -34px; left: 50%; width: 12px; height: 38px; background: darkgreen; transform: translateX(-50%) rotate(-22deg); border-radius: 6px; }
+  .radish-big::after { content: ""; position: absolute; top: -34px; left: 50%; width: 12px; height: 38px; background: darkgreen; transform: translateX(-50%) rotate(22deg); border-radius: 6px; }
+  .hero .word2 { font-family: serif; font-size: 200px; line-height: 0.95; letter-spacing: -2px; }
+  .leaf { position: absolute; width: 120px; height: 200px; background: darkgreen; border-radius: 50%; opacity: 0.9; }
+  .leaf.l { left: -30px; top: 30%; transform: rotate(24deg); }
+  .leaf.r { right: -30px; top: 55%; transform: rotate(-24deg); }
+  /* Sections */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  section { padding: 72px 0; }
+  h2 { font-family: serif; font-size: 52px; line-height: 1.05; margin-bottom: 18px; }
+  p.lead { font-size: 19px; line-height: 1.65; max-width: 720px; color: lightgrey; }
+  .btns { margin-top: 26px; display: flex; gap: 12px; }
+  .btn-ghost { background: transparent; color: white; border: 1px solid white; border-radius: 999px; padding: 11px 22px; font-size: 15px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .sec-head .pill { flex: none; }
+  /* Case cards (sticky stacked) */
+  .stack { margin-top: 40px; }
+  .case { position: sticky; top: 110px; border-radius: 24px; padding: 34px; margin-bottom: 24px; min-height: 340px; }
+  .case .ph { height: 190px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 20px; }
+  .case h3 { font-size: 26px; margin-bottom: 10px; }
+  .case p { font-size: 15px; line-height: 1.6; }
+  .case.white { background: white; color: black; }
+  .case.white .ph { background: lightgrey; color: dimgrey; }
+  .case.black { background: dimgrey; color: white; border: 1px solid grey; }
+  .case.black .ph { background: black; color: lightgrey; }
+  .case.grey { background: lightgrey; color: black; }
+  .case.grey .ph { background: white; color: dimgrey; }
+  /* Services */
+  .svc { border-top: 1px solid grey; padding: 26px 0; }
+  .svc h3 { font-size: 24px; margin-bottom: 8px; }
+  .svc p { font-size: 15px; line-height: 1.6; color: lightgrey; }
+  /* Team */
+  .team-row { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+  .ava { width: 84px; height: 84px; border-radius: 50%; background: dimgrey; display: flex; align-items: center; justify-content: center; font-size: 12px; color: lightgrey; }
+  /* Footer */
+  footer.site { padding: 90px 28px 120px; text-align: center; border-top: 1px solid grey; }
+  footer.site .radish-big { margin-bottom: 8px; }
+  footer.site .email { font-family: serif; font-size: 64px; line-height: 1.05; word-break: break-all; }
+  .foot-links { margin-top: 36px; display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; font-size: 15px; }
+  .foot-meta { margin-top: 22px; font-size: 14px; color: lightgrey; line-height: 2; }
+  /* Cookie banner */
+  .cookie { position: fixed; left: 20px; bottom: 20px; z-index: 150; background: white; color: black; border-radius: 16px; padding: 18px 20px; max-width: 340px; font-size: 14px; line-height: 1.55; box-shadow: 0 8px 30px black; }
+  .cookie button { margin-top: 12px; background: black; color: white; border: none; border-radius: 999px; padding: 9px 20px; font-size: 14px; }
+  .page-title { font-family: serif; font-size: 72px; padding: 60px 28px 10px; max-width: 1100px; margin: 0 auto; }
+  .cases-list { max-width: 1100px; margin: 0 auto; padding: 20px 28px 60px; }
+  .cases-list .case { position: static; }
+</style>
+</head>
+<body>
+<div id="loader"><div class="radish-mini"></div><span>®</span></div>
+
+<header>
+  <div class="nav-left">
+    <button class="pill dark" data-view="cases">Cases</button>
+    <button class="pill" data-dead>Services</button>
+  </div>
+  <div class="logo-mark" data-view="home" title="Module Nine North logo — white radish"></div>
+  <div class="nav-right">
+    <button class="pill" data-dead>Get in touch</button>
+    <button class="pill" data-dead>Ru</button>
+  </div>
+</header>
+
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <div class="hero">
+    <div class="leaf l"></div>
+    <div class="leaf r"></div>
+    <div class="word" id="hero-word">Module Nine North</div>
+    <div class="radish-big" id="hero-radish"></div>
+    <div class="word2">Agency</div>
+  </div>
+
+  <section class="wrap">
+    <p class="lead">Module Nine North is a design agency crafting brands and products with the world's biggest companies. Over 8 years, we've helped 100+ businesses, covering the full design cycle — from research and strategy to scalable design systems and design support.</p>
+    <div class="btns">
+      <button class="pill" data-view="cases">Our cases</button>
+      <button class="btn-ghost" data-dead>Our services</button>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="sec-head"><h2>Cases</h2><button class="pill" data-view="cases">All cases</button></div>
+    <div class="stack">
+      <div class="case white">
+        <div class="ph">[photo] White card with green/yellow pixel-art details — "Y&amp;Y"</div>
+        <h3>Young &amp; Yandex</h3>
+        <p>Web and marketing design for Yandex’s internship and youth education ecosystem</p>
+      </div>
+      <div class="case black">
+        <div class="ph">[photo] Black card with a stone mouse and green/blue pixel blocks — "// digital civilization /_"</div>
+        <h3>Yandex Cup</h3>
+        <p>Brand identity for an international programming competition hosted byYandex</p>
+      </div>
+      <div class="case grey">
+        <div class="ph">[photo] Pale-grey card with a red-jacketed hiker and "самокат" in red</div>
+        <h3>Samokat mini-games</h3>
+        <p>Web experience, built around custom mini-games and bold, character-driven illustrations</p>
+      </div>
+      <div class="case white">
+        <div class="ph">[photo]</div>
+        <h3>Yandex Ads</h3>
+        <p>A product website for Yandex’s ad-tech suite, brought to life with high-impact 3D animation.</p>
+      </div>
+      <div class="case black">
+        <div class="ph">[photo]</div>
+        <h3>Amway for future</h3>
+        <p>Umbrella identity and ongoing design support forAmway’s charity foundation</p>
+      </div>
+      <div class="case grey">
+        <div class="ph">[photo]</div>
+        <h3>SberMarket</h3>
+        <p>Two years of end-to-end design support: hundreds of thousands of banners, extensive web production,</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="sec-head"><h2>Services</h2><button class="pill" data-dead>Learn more</button></div>
+    <div style="margin-top:30px">
+      <div class="svc"><h3>Brand identity</h3><p>Identities that set a brand apart and keep it relevant over time.</p></div>
+      <div class="svc"><h3>Digital products</h3><p>Websites, apps, and tools designed with care and built for real users.</p></div>
+      <div class="svc"><h3>Marketing</h3><p>Creative and content for campaigns, launches and events.</p></div>
+      <div class="svc"><h3>Design support</h3><p>A dedicated team that helps you move fast, experiment and ship.</p></div>
+      <div class="svc"><h3>Design systems</h3><p>Scalable design systems that power long-term growth.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Our team</h2>
+    <p class="lead">Module Nine North team members have previously worked with the world's largest companies — and now we bring that expertise to your project.</p>
+    <div class="team-row">
+      <div class="ava">[photo]</div>
+      <div class="ava">[photo]</div>
+      <div class="ava">[photo]</div>
+      <div class="ava">[photo]</div>
+      <div class="ava">[photo]</div>
+      <div class="ava">[photo]</div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="radish-big"></div>
+    <div class="email">hello@moduleninenorth.example</div>
+    <div class="foot-links">
+      <a data-dead>Work</a><a data-dead>Contacts</a><a data-view="cases">Cases</a><a data-dead>Services</a><a data-dead>Privacy Policy</a>
+    </div>
+    <div class="foot-meta">
+      Follow us: Telegram&nbsp;&nbsp;Behance&nbsp;&nbsp;Dribbble<br>
+      Careers: hello@moduleninenorth.example<br>
+      Contacts: hello@moduleninenorth.example<br>
+      © 2026 Module Nine North
+    </div>
+  </footer>
+</main>
+
+<!-- ============ VIEW: CASES ============ -->
+<main id="view-cases" class="view">
+  <h1 class="page-title">Cases</h1>
+  <div class="cases-list">
+    <div class="case white">
+      <div class="ph">[photo] White card with green/yellow pixel-art details — "Y&amp;Y"</div>
+      <h3>Young &amp; Yandex</h3>
+      <p>Web and marketing design for Yandex’s internship and youth education ecosystem</p>
+    </div>
+    <div class="case black">
+      <div class="ph">[photo] Black card with a stone mouse and green/blue pixel blocks — "// digital civilization /_"</div>
+      <h3>Yandex Cup</h3>
+      <p>Brand identity for an international programming competition hosted byYandex</p>
+    </div>
+    <div class="case grey">
+      <div class="ph">[photo] Pale-grey card with a red-jacketed hiker and "самокат" in red</div>
+      <h3>Samokat mini-games</h3>
+      <p>Web experience, built around custom mini-games and bold, character-driven illustrations</p>
+    </div>
+    <div class="case white">
+      <div class="ph">[photo]</div>
+      <h3>Yandex Ads</h3>
+      <p>A product website for Yandex’s ad-tech suite, brought to life with high-impact 3D animation.</p>
+    </div>
+    <div class="case black">
+      <div class="ph">[photo]</div>
+      <h3>Amway for future</h3>
+      <p>Umbrella identity and ongoing design support forAmway’s charity foundation</p>
+    </div>
+    <div class="case grey">
+      <div class="ph">[photo]</div>
+      <h3>SberMarket</h3>
+      <p>Two years of end-to-end design support: hundreds of thousands of banners, extensive web production,</p>
+    </div>
+  </div>
+  <footer class="site">
+    <div class="radish-big"></div>
+    <div class="email">hello@moduleninenorth.example</div>
+    <div class="foot-links">
+      <a data-dead>Work</a><a data-dead>Contacts</a><a data-view="cases">Cases</a><a data-dead>Services</a><a data-dead>Privacy Policy</a>
+    </div>
+    <div class="foot-meta">
+      Follow us: Telegram&nbsp;&nbsp;Behance&nbsp;&nbsp;Dribbble<br>
+      Careers: hello@moduleninenorth.example<br>
+      Contacts: hello@moduleninenorth.example<br>
+      © 2026 Module Nine North
+    </div>
+  </footer>
+</main>
+
+<div class="cookie" id="cookie">
+  By continuing to use this site, you agree to the use of cookies and the processing of data in accordance with the Privacy Policy.
+  <br><button data-dead>Accept</button>
+</div>
+
+<script>
+  // Loader: black screen with white radish + "®", then hero fades in.
+  window.addEventListener('load', function () {
+    setTimeout(function () { document.getElementById('loader').classList.add('hide'); }, 1200);
+  });
+
+  // Hero scale/parallax on scroll: wordmark grows and radish moves.
+  var word = document.getElementById('hero-word');
+  var radish = document.getElementById('hero-radish');
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY || 0;
+    if (y < 900) {
+      var s = 1 + y / 2500;
+      word.style.transform = 'scale(' + s + ')';
+      radish.style.transform = 'translateY(' + (y * 0.25) + 'px) rotate(' + (y * 0.02) + 'deg)';
+    }
+  }, { passive: true });
+
+  // View switching: nav "Cases" / "Our cases" / "All cases" open the Cases view.
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + el.getAttribute('data-view')).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

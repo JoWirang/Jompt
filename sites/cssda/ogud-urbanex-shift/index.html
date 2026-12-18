@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon Learning｜大阪ガス都市開発株式会社</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .mono { font-family: monospace; }
+
+  /* ---------- Nav ---------- */
+  header { position: sticky; top: 0; z-index: 60; background: white; border-bottom: 1px solid lightgray; padding: 14px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  header nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  header nav a, header nav span { font-size: 14px; }
+  header nav a:hover { text-decoration: underline; }
+  header .menu-btn { border: 1px solid black; background: white; padding: 6px 12px; font-size: 14px; }
+  header .social { margin-left: auto; display: flex; gap: 16px; font-size: 13px; }
+  #menuPanel { border-bottom: 1px solid lightgray; padding: 12px 24px; display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
+  #menuPanel[hidden] { display: none; }
+
+  /* ---------- Hero placeholder ---------- */
+  .hero-ph { padding: 48px 24px 64px; border-bottom: 1px solid lightgray; }
+  .hero-ph .zeros { font-family: monospace; font-size: 15px; letter-spacing: .1em; color: dimgray; overflow: hidden; white-space: nowrap; }
+  .hero-lines { margin-top: 32px; height: 300px; border: 1px solid lightgray; background-image: repeating-linear-gradient(0deg, lightgray 0 1px, transparent 1px 14px); position: relative; display: flex; align-items: center; justify-content: center; }
+  .hero-lines span { background: white; padding: 8px 16px; font-size: 13px; color: dimgray; border: 1px dashed gray; }
+  .hero-ph h1 { font-size: 20px; line-height: 1.5; margin-top: 32px; font-weight: bold; }
+
+  /* ---------- History ---------- */
+  .history { background: whitesmoke; padding: 48px 24px; }
+  .history .marquee { font-size: 15px; letter-spacing: .06em; white-space: nowrap; overflow: hidden; margin-bottom: 32px; }
+  .history h2 { font-family: serif; font-size: 96px; line-height: .8; font-weight: bold; letter-spacing: -.04em; margin-bottom: 32px; }
+  .timeline { display: flex; gap: 13px; overflow-x: auto; padding-bottom: 24px; margin-bottom: 32px; }
+  .t-item { flex: 0 0 240px; border-top: 2px solid black; padding-top: 12px; cursor: pointer; }
+  .t-item .year { font-size: 40px; font-weight: bold; line-height: 1; }
+  .t-item p { font-size: 14px; line-height: 1.6; margin-top: 8px; }
+  .v-list { list-style: none; border-top: 1px solid lightgray; }
+  .v-list li { display: flex; gap: 24px; padding: 16px 0; border-bottom: 1px solid lightgray; }
+  .v-list .year { font-size: 40px; font-weight: bold; min-width: 110px; line-height: 1; }
+  .v-list p { font-size: 15px; line-height: 1.7; }
+
+  /* ---------- Manifesto ---------- */
+  .manifesto { padding: 64px 24px; max-width: 860px; }
+  .manifesto p { font-size: 18px; line-height: 1.9; margin-bottom: 24px; }
+
+  /* ---------- Dialog ---------- */
+  .dialog { padding: 64px 24px; border-top: 1px solid lightgray; }
+  .dialog .giant { font-size: 120px; line-height: .9; color: lightgray; letter-spacing: .02em; }
+  .dialog .intro { font-size: 18px; line-height: 1.8; max-width: 860px; margin: 24px 0 32px; }
+  .dialog .intro .q { font-size: 24px; font-weight: bold; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .d-card { border: 1px solid lightgray; padding: 20px; background: white; }
+  .d-card .ph { border: 1px dashed gray; background: darkblue; color: white; padding: 48px 12px; text-align: center; font-size: 13px; margin-bottom: 16px; }
+  .d-card h3 { font-size: 18px; line-height: 1.6; margin-bottom: 12px; }
+  .d-card p { font-size: 14px; line-height: 1.8; margin-bottom: 12px; }
+  .d-card .more { font-size: 13px; border-bottom: 1px solid black; padding-bottom: 2px; cursor: pointer; display: inline-block; }
+  .d-card .more:hover { text-decoration: none; }
+
+  /* ---------- News / Pickup ---------- */
+  .news { padding: 64px 24px; border-top: 1px solid lightgray; }
+  .news h2, .pickup h2 { font-size: 40px; letter-spacing: .04em; }
+  .news .sub, .pickup .sub { font-size: 14px; color: dimgray; margin: 8px 0 24px; }
+  .news ol { list-style: none; }
+  .news li { padding: 14px 0; border-bottom: 1px solid lightgray; font-size: 15px; line-height: 1.7; }
+  .news li b { font-family: monospace; font-weight: normal; margin-right: 12px; }
+  .pickup { padding: 64px 24px; border-top: 1px solid lightgray; }
+  .pickup .card { border: 1px solid lightgray; padding: 24px; max-width: 860px; }
+  .pickup .card h3 { font-size: 20px; line-height: 1.6; margin-bottom: 12px; }
+  .pickup .card p { font-size: 15px; line-height: 1.8; margin-bottom: 8px; }
+
+  /* ---------- Footer ---------- */
+  footer { padding: 64px 24px 32px; border-top: 1px solid lightgray; }
+  footer .cols { display: flex; gap: 64px; flex-wrap: wrap; margin-bottom: 48px; }
+  footer .cols h4 { font-size: 13px; letter-spacing: .1em; margin-bottom: 12px; }
+  footer .cols a, footer .cols span { display: block; font-size: 14px; padding: 4px 0; }
+  footer .wordmark { font-size: 13vw; line-height: .9; color: lightgray; letter-spacing: .02em; }
+  footer .wordmark .tag { font-size: 3vw; display: block; }
+  footer .copy { font-size: 12px; margin-top: 32px; }
+
+  /* ---------- Announcement view ---------- */
+  #view-ann { padding: 48px 24px 64px; }
+  #view-ann .back { font-size: 13px; border-bottom: 1px solid black; padding-bottom: 2px; cursor: pointer; display: inline-block; margin-bottom: 32px; }
+  #view-ann h2 { font-size: 15px; letter-spacing: .14em; }
+  #view-ann h3 { font-size: 32px; line-height: 1.4; margin: 12px 0 24px; }
+  #view-ann .lead { font-size: 16px; line-height: 1.9; max-width: 860px; margin-bottom: 12px; }
+  .stats { display: flex; gap: 32px; flex-wrap: wrap; margin: 32px 0; }
+  .stats div { border-top: 2px solid black; padding-top: 12px; }
+  .stats .n { font-size: 44px; font-weight: bold; }
+  .stats .l { font-size: 13px; letter-spacing: .08em; }
+  .award { margin: 40px 0; }
+  .award .banner { background: navy; color: black; padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .award .banner .t { font-size: 20px; font-weight: bold; }
+  .award .banner .big { font-size: 64px; font-weight: bold; line-height: 1; }
+  .award .judge { font-size: 14px; margin: 12px 0; }
+  .winner { border: 1px solid lightgray; padding: 20px; margin-top: 12px; }
+  .winner h4 { font-size: 22px; margin-bottom: 8px; }
+  .winner p { font-size: 14px; line-height: 1.8; }
+  .winner .ph { border: 1px dashed gray; padding: 36px 12px; text-align: center; font-size: 13px; color: dimgray; margin: 12px 0; }
+  .related { border: 1px solid lightgray; padding: 20px; margin-top: 40px; max-width: 860px; }
+  .related h3 { font-size: 18px; line-height: 1.6; margin-bottom: 12px; }
+  .related .more { font-size: 13px; border-bottom: 1px solid black; padding-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<main id="view-home">
+<header>
+  <button class="menu-btn" id="menuBtn" type="button">[MENU]</button>
+  <nav id="mainNav">
+    <a href="#top" id="navHome">HOME</a>
+    <a href="#dialog" id="navDialog">DIALOG</a>
+    <a href="#news" id="navNews">NEWS(08)</a>
+    <span>CONTACT</span>
+  </nav>
+  <div class="social"><span>(SOCIAL MEDIA)</span><span>X</span><span>IG</span></div>
+</header>
+<div id="menuPanel" hidden>
+  <span>HOME</span><span>DIALOG</span><span>NEWS(08)</span><span>CONTACT</span><span>PRIVACY POLICY</span>
+</div>
+
+<section class="hero-ph" id="top">
+  <p class="zeros">00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%</p>
+  <p class="zeros">00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%</p>
+  <div class="hero-lines"><span>Placeholder hero — gambar hero tidak pernah render</span></div>
+  <h1>Beacon Learning賃貸の可能性をひらく、新たな選択。｜大阪ガス都市開発株式会社</h1>
+</section>
+
+<section class="history" id="history">
+  <p class="marquee">Beacon Learning HISTORY Beacon Learning HISTORY Beacon Learning HISTORY Beacon Learning HISTORY Beacon Learning HISTORY Beacon Learning HISTORY U</p>
+  <h2>HISTORY</h2>
+  <div class="timeline">
+    <div class="t-item"><p class="year">1996</p><p>都市に特化したマンション Beacon Learning登場</p></div>
+    <div class="t-item"><p class="year">2002</p><p></p></div>
+    <div class="t-item"><p class="year">2009</p><p>多様な暮らしに寄り添う マンションin東京</p></div>
+    <div class="t-item"><p class="year">2012</p><p>地元</p></div>
+    <div class="t-item"><p class="year">2020</p><p>自分の部屋みたいな 共用部</p></div>
+    <div class="t-item"><p class="year">2021</p><p>数センチ</p></div>
+    <div class="t-item"><p class="year">2024</p><p>室内窓のあるおこもり ワークスペース</p></div>
+    <div class="t-item"><p class="year">2024</p><p>帰宅即 できる</p></div>
+    <div class="t-item"><p class="year">2024</p><p>新生Beacon Learning ブランド誕生</p></div>
+    <div class="t-item"><p class="year">2025</p><p>ひとつの住まい 暮らし方を試</p></div>
+  </div>
+  <ol class="v-list">
+    <li><span class="year">1996</span><p>都市に特化したマンション Beacon Learning登場</p></li>
+    <li><span class="year">2002</span><p>気密・断熱を高め、</p></li>
+    <li><span class="year">2007</span><p></p></li>
+    <li><span class="year">2009</span><p>多様な暮らしに寄り添う マンションin東京</p></li>
+    <li><span class="year">2012</span><p>地元の植物も一緒に育つ家 でグッドデザイン賞受賞</p></li>
+    <li><span class="year">2014</span><p>デッドスペース撲滅! スペース効率を極める</p></li>
+    <li><span class="year">2020</span><p>自分の部屋みたいな 共用部</p></li>
+    <li><span class="year">2021</span><p>数センチでもよくばる、 キッチンカウンター</p></li>
+    <li><span class="year">2023</span><p>チャリ、ゴルフ、キャンプ おまかせの玄関土間</p></li>
+    <li><span class="year">2024</span><p>室内窓のあるおこもりワーク スペース</p></li>
+    <li><span class="year">2024</span><p>帰宅即、 手洗いできる洗面所</p></li>
+    <li><span class="year">2024</span><p>オンラインゲームつよつよ 10ギガネット部屋</p></li>
+    <li><span class="year">2024</span><p>新生Beacon Learning ブランド誕生</p></li>
+    <li><span class="year">2025</span><p>ひとつの住まいで、いろんな 暮らし方を試せる</p></li>
+  </ol>
+</section>
+
+<section class="manifesto">
+  <p>人生の約半分は、家で過ごす時間。 その過ごし方が、あなたの人生をかたちづくります。</p>
+  <p>大阪ガス都市開発は、 住む人の声に耳を傾けながら、 30年にわたり、都市の暮らしを進化させてきました。</p>
+  <p>いま改めて問いかけます。 「これからの賃貸は、どんな存在になれるだろう？」</p>
+  <p>借りて住む家は、 もっと自分らしく、もっと自由でいい。</p>
+  <p>Beacon Learning 賃貸の可能性をひらく、新たな選択。</p>
+</section>
+
+<section class="dialog" id="dialog">
+  <p class="giant">DIALOG</p>
+  <div class="intro">
+    <p class="q">これからの賃貸は どんな存在になれるだろう？</p>
+    <p>みなさんとつくる、 住まいの未来</p>
+    <p>借りて住む家を、もっと自分らしく、もっと自由にするために。みなさんの想像力と、私たちの企画力をかけ合わせながら、これからの都市の暮らしに、新しい選択肢を提案していきます。</p>
+  </div>
+  <div class="cards">
+    <article class="d-card">
+      <div class="ph">[Gambar] Foto duotone biru gelap/ungu</div>
+      <h3>公開審査結果発表</h3>
+      <p>8組のファイナリストが、プレゼンテーションにのぞみます。すべての発表を終えたのち、グランプリをはじめとする受賞作品を決定。授賞式まで行います。</p>
+      <span class="more" id="openAnn">READ MORE→</span>
+    </article>
+    <article class="d-card">
+      <div class="ph">[Gambar] Foto duotone biru gelap/ungu — SPECIAL TALK SESSION</div>
+      <h3>Beacon Learning Idea Competition 2026<br>SPECIAL TALK SESSION</h3>
+      <p>［Beacon Learningアイデアコンペティション2026］スペシャルトークセッション</p>
+      <p>「ありふれた型」を超えて──Beacon Learningアイデアコンペティション2026の審査員が語る、共用部の可能性を広げるハードとソフト</p>
+      <span class="more">READ MORE→</span>
+    </article>
+    <article class="d-card">
+      <div class="ph">[Gambar] Foto duotone biru gelap/ungu</div>
+      <h3>共用空間にも新たな選択肢を。 ［Beacon Learningアイディアコンペティション2026］開催！</h3>
+      <p>廊下、エントランス、ラウンジ、屋上。 賃貸マンションの共用部は もっと自由でいいのかもしれません。 住む人の“らしさ”を引き出し、 自由なふるまいを受けとめる場所になった ら。 そんな共用空間のあり方を、 あなたなりの視点で描いてください。</p>
+      <p>受賞作品発表</p>
+      <span class="more">READ MORE→</span>
+    </article>
+    <article class="d-card">
+      <div class="ph">[Gambar] Foto duotone biru gelap/ungu</div>
+      <h3>暮らしの妄想をかたちに。 ［100文字妄想ルーム］開催！</h3>
+      <p>つぶやいた妄想が、かたちになる。 みなさんの投稿を起点に、漫画や香り、イ ンテリア、そして実際の住まいづくりへとつ ながっていきます。</p>
+      <span class="more">READ MORE→</span>
+    </article>
+  </div>
+</section>
+
+<section class="news" id="news">
+  <h2>NEWS</h2>
+  <p class="sub">最新情報</p>
+  <ol>
+    <li><b>1.</b>2026.11.13 ［Beacon Learningアイデアコンペティション2026］について、公開審査結果を発表いたしました。</li>
+    <li><b>2.</b>2026.10.13 ［Beacon Learningアイデアコンペティション2026］について、一次審査通過者を発表いたしました。</li>
+    <li><b>3.</b>2026.07.31 ［Beacon Learningアイデアコンペティション2026］について、審査員3名の対談記事と質疑回答を公開いたしました。</li>
+    <li><b>4.</b>2026.07.30 100文字でつぶやかれた妄想をかたちにする［100文字妄想ルーム］の受賞作品を発表しました。</li>
+    <li><b>5.</b>2026.06.05 Beacon Learningの共用空間の新しい選択肢をひらくアイデアを募集する ［Beacon Learning アイデアコンペティション2026］の応募を開始いたしました。</li>
+    <li><b>6.</b>2026.05.25 100文字でつぶやかれた妄想をかたちにする「100文字妄想ルーム」の応募を終了いたしました。</li>
+    <li><b>7.</b>2026.03.24 つぶやいた“妄想”が、かたちになる。100文字でつぶやかれた妄想をかたちにする「100文字妄想ルーム」の応募を開始いたしました。</li>
+    <li><b>8.</b>2026.03.06 Beacon Learningの30周年を記念して特設サイト[Beacon Learning 賃貸の可能性をひらく、新たな選択]を公開いたしました。</li>
+  </ol>
+</section>
+
+<section class="pickup">
+  <h2>PICKUP</h2>
+  <p class="sub">おすすめ</p>
+  <div class="card">
+    <h3>Beacon Learning Idea Competition 2026 公開審査結果発表</h3>
+    <p>住む人の“らしさ”を引き出し、自由なふるまいを受けとめる場所になったら。 そんな共用空間のあり方を、あなたなりの視点で描いてください。</p>
+    <p>11月6日(金)に公開審査を実施いたしました。 公開審査結果を発表いたしました。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="cols">
+    <div>
+      <h4>(CONTENTS)</h4>
+      <a href="#top">HOME</a>
+      <a href="#dialog">DIALOG</a>
+      <a href="#news">NEWS(08)</a>
+      <span>CONTACT</span>
+      <span>PRIVACY POLICY</span>
+    </div>
+    <div>
+      <h4>(SOCIAL MEDIA)</h4>
+      <span>X</span>
+      <span>IG</span>
+    </div>
+  </div>
+  <p class="wordmark">Beacon Learning<br>Beacon Learning Beacon Learning<span class="tag">賃貸の可能性をひらく、新たな選択。</span></p>
+  <p>Beacon Learning</p>
+  <p>Daigus Group</p>
+  <p class="copy">(C)2026OSAKA GAS URBAN DEVELOPMENT Co., Ltd.ALL RIGHTS RESERVED.</p>
+</footer>
+</main>
+
+<main id="view-ann" hidden>
+  <span class="back" id="backHome">← HOME</span>
+  <h2>DETAILS</h2>
+  <h3>公開審査結果発表</h3>
+  <p class="lead">URABANEX アイデアコンペティション2026 公開審査結果発表</p>
+  <p class="lead">このたびは、URABANEXアイデアコンペティション2026にご応募いただき、ありがとうございました。575組のエントリー、159点の作品が集まりました。</p>
+  <p class="lead">2026年11月6日(金)、オービックホールにて公開審査を行い、以下の作品が受賞しました。</p>
+  <div class="stats">
+    <div><p class="l">TOTAL ENTRIES 総エントリー数</p><p class="n">575組</p></div>
+    <div><p class="l">SUBMITTED ENTRIES 応募作品数</p><p class="n">159作品</p></div>
+    <div><p class="l">FINALIST 一次審査通過者</p><p class="n">8名</p></div>
+  </div>
+  <h2>WINNERS</h2>
+
+  <div class="award">
+    <div class="banner"><span class="t">GRAND PRIZE グランプリ</span><span class="big">C</span></div>
+    <div class="winner">
+      <h4>1.5 ROOM</h4>
+      <p>ENTRY ID UX_341</p>
+      <p>NAME 西田 浩二、 家門 生未</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+  </div>
+
+  <div class="award">
+    <div class="banner"><span class="t">2nd GRANDPRIX 準グランプリ</span><span class="big">2GP</span></div>
+    <div class="winner">
+      <h4>大阪ガス 北浜ダシ</h4>
+      <p>ENTRY ID UX_506</p>
+      <p>NAME 一級建築士事務所 PandA 井上 恵一、 堀 真美</p>
+      <div class="ph">[Gambar] 作品パース画像 — 「料理の完成品」ではなく、 「料理のはじまり」を提供する / エントランスホール / 風除室 / おくどはん / EV ホール</div>
+    </div>
+  </div>
+
+  <div class="award">
+    <div class="banner"><span class="t">JUDGES AWARDS 審査委員賞</span><span class="big">JA</span></div>
+    <div class="winner">
+      <p class="judge">山口賞 / 審査委員長 山口 陽登</p>
+      <h4>Mansion in Mansion</h4>
+      <p>ENTRY ID UX_731</p>
+      <p>NAME 谷口 愛翔、 藤本 維子</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+    <div class="winner">
+      <p class="judge">佐竹賞 / 審査委員 佐竹 雄太</p>
+      <h4>BICYCLE LOUNGE</h4>
+      <p>ENTRY ID UX_345</p>
+      <p>NAME 株式会社SaGAS 杉浦 岳、 関沢 伸太郎、 瀬島 蒼、 杉浦 麻理、 下山 順、 林 亜衣</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+    <div class="winner">
+      <p class="judge">宮田賞 / 審査委員 宮田 サラ</p>
+      <h4>Beacon Learning Kitahama Re-cycle Lounge</h4>
+      <p>ENTRY ID UX_423</p>
+      <p>NAME 安田 剛</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+    <div class="winner">
+      <p class="judge">大阪ガス都市開発賞 / 審査委員 大阪ガス都市開発株式会社 Beacon Learning プロジェクトチーム</p>
+      <h4>へんげのもり - 木ルーバーが彩る共用空間 -</h4>
+      <p>ENTRY ID UX_304</p>
+      <p>NAME 廣田 健史</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+  </div>
+
+  <div class="award">
+    <div class="banner"><span class="t">HONORABLE MENTION 佳作</span><span class="big">HM</span></div>
+    <div class="winner">
+      <h4>サ・サ・サウナ 〜ささっと入れる日常サウナ〜</h4>
+      <p>ENTRY ID UX_533</p>
+      <p>NAME 吉原 涼花、 村田 遼亮、 植野 智貴、 松下 裕佳</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+    <div class="winner">
+      <h4>COMMON CONVENIENCE</h4>
+      <p>ENTRY ID UX_721</p>
+      <p>NAME 小野村 一弥</p>
+      <div class="ph">[Gambar] 作品パース画像</div>
+    </div>
+  </div>
+
+  <div class="related">
+    <h3>共用空間にも新たな選択肢を。 ［Beacon Learningアイディアコンペティション2026］開催！</h3>
+    <span class="more">READ MORE→</span>
+  </div>
+
+  <footer>
+    <div class="cols">
+      <div>
+        <h4>(CONTENTS)</h4>
+        <a href="#top" class="footHome">HOME</a>
+        <a href="#dialog" class="footDialog">DIALOG</a>
+        <a href="#news" class="footNews">NEWS(08)</a>
+        <span>CONTACT</span>
+        <span>PRIVACY POLICY</span>
+      </div>
+      <div>
+        <h4>(SOCIAL MEDIA)</h4>
+        <span>X</span>
+        <span>IG</span>
+      </div>
+    </div>
+    <p class="wordmark">Beacon Learning<br>Beacon Learning Beacon Learning<span class="tag">賃貸の可能性をひらく、新たな選択。</span></p>
+    <p>Beacon Learning</p>
+    <p>Daigus Group</p>
+    <p class="copy">(C)2026OSAKA GAS URBAN DEVELOPMENT Co., Ltd.ALL RIGHTS RESERVED.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var ann = document.getElementById('view-ann');
+  document.getElementById('openAnn').addEventListener('click', function () {
+    home.hidden = true;
+    ann.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  function backHome(e) {
+    if (e) { e.preventDefault(); }
+    ann.hidden = true;
+    home.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('backHome').addEventListener('click', backHome);
+  document.querySelectorAll('#view-ann footer a').forEach(function (a) {
+    a.addEventListener('click', backHome);
+  });
+  var panel = document.getElementById('menuPanel');
+  document.getElementById('menuBtn').addEventListener('click', function () {
+    panel.hidden = !panel.hidden;
+  });
+})();
+</script>
+</body>
+</html>

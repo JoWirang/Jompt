@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Pay House — Systems of Intelligence</title>
+<style>
+  :root{
+    --green:#132318;--lime:#E1FF76;--cream:#f8f6ef;--panel:#f2eee5;--line:#E4E1DA;--ink:#132318;--muted:#5d665f;
+    --container:1216px;--ease:cubic-bezier(.65,0,.35,1);
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .c{max-width:var(--container);margin:0 auto;padding:0 24px}
+  .lbl{font:500 12px var(--mono);letter-spacing:.12em;text-transform:none}
+  /* header */
+  header{position:sticky;top:0;z-index:30;background:rgba(248,246,239,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .logo i{width:22px;height:22px;background:var(--green);clip-path:polygon(0 0,100% 0,100% 60%,60% 100%,0 100%)}
+  .nav{display:flex;align-items:center;gap:6px;font-size:15px}
+  .nav > a,.nav > button{padding:8px 12px;border-radius:6px;transition:background-color .25s ease,color .25s ease}
+  .nav > a:hover,.nav > button:hover{background:var(--panel)}
+  .chev{display:inline-block;transition:transform .25s ease}
+  .open .chev{transform:rotate(180deg)}
+  .build{font:500 12px var(--mono);letter-spacing:.1em;border:1px solid var(--green);margin-left:8px}
+  .nav > a.build:hover{background:var(--lime)}
+  .dd{position:relative}
+  .menu{position:absolute;top:46px;left:0;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:none;box-shadow:0 18px 40px rgba(19,35,24,.12)}
+  .dd.open .menu{display:block}
+  .menu a{display:block;padding:12px;border-radius:8px}
+  .menu a:hover{background:var(--panel)}
+  .menu b{display:block;font-size:15px}
+  .menu span{font-size:13px;color:var(--muted)}
+  /* swipe reveal */
+  .swipe{position:relative;display:inline-block}
+  .swipe .t{opacity:0}
+  .swipe::after{content:"";position:absolute;top:0;bottom:0;left:0;width:0;background:var(--lime)}
+  .swipe.is-visible::after{animation:belt .9s cubic-bezier(.76,0,.24,1) forwards}
+  .swipe.is-visible .t{animation:reveal .01s ease .45s forwards}
+  @keyframes belt{0%{left:0;width:0}50%{left:0;width:100%}100%{left:100%;width:0}}
+  @keyframes reveal{to{opacity:1}}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:end;padding:120px 0 64px}
+  .hero h1{font-size:80px;font-weight:700;letter-spacing:-.035em;line-height:1}
+  .hero .r p{font-size:22px;line-height:1.3;margin-bottom:24px;max-width:360px}
+  .btn{display:inline-block;background:var(--green);color:var(--cream);font:500 12px var(--mono);letter-spacing:.12em;padding:14px 20px;border-radius:4px}
+  .btn:hover{background:var(--lime);color:var(--green)}
+  .email{margin-top:16px;display:flex;border-bottom:1px solid var(--green);max-width:360px}
+  .email input{flex:1;background:none;border:0;padding:12px 0;font:inherit;color:var(--ink)}
+  .xdots{height:120px;background-image:radial-gradient(circle,#9fc83a 1.6px,transparent 2px);background-size:14px 14px;
+    -webkit-mask:linear-gradient(45deg,transparent 46%,#000 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,#000 47% 53%,transparent 54%);
+    mask:linear-gradient(45deg,transparent 46%,#000 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,#000 47% 53%,transparent 54%);opacity:.9}
+  /* logos */
+  .logo-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:26px 0}
+  .logo-track{display:flex;gap:64px;width:max-content;animation:logoMarquee 30s linear infinite}
+  .logo-strip:hover .logo-track{animation-play-state:paused}
+  .logo-track span{font-weight:700;font-size:18px;color:#3a4a3f;white-space:nowrap;letter-spacing:-.01em}
+  @keyframes logoMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  /* sections */
+  section.s{padding:110px 0}
+  .head{display:flex;justify-content:space-between;align-items:end;margin-bottom:44px}
+  h2{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:12px}
+  .arrows button{width:44px;height:44px;border:1px solid var(--green);border-radius:50%;margin-left:8px}
+  .cases{display:flex;gap:24px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}
+  .case{flex:0 0 560px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
+  .case h3{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-top:18px}
+  .case .who{font-weight:700;font-size:18px}
+  .dark{background:var(--green);color:var(--cream)}
+  .dark h2{color:var(--cream)}
+  .motif{display:block;width:150px;height:150px;margin:0 auto 48px}
+  .stack{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:var(--cream);color:var(--green);border-radius:14px;padding:26px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between}
+  .card .vis{height:110px;border-radius:10px;background:linear-gradient(135deg,var(--panel),#e7e2d4);position:relative;overflow:hidden}
+  .card .vis::after{content:"";position:absolute;inset:18px;border:1px dashed #9fb39a;border-radius:8px}
+  .card p{font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+  .lime{background:var(--lime)}
+  .slider{position:relative;height:420px;overflow:hidden;margin-top:36px}
+  .slides{transition:transform .65s cubic-bezier(.25,1,.35,1)}
+  .slide{height:420px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+  .slide h3{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05;transition:opacity .28s ease,transform .28s ease}
+  .slide .flow{background:rgba(255,255,255,.55);border:1px solid rgba(19,35,24,.15);border-radius:14px;height:340px;padding:22px;position:relative}
+  .flow .n{position:absolute;font:500 11px var(--mono);letter-spacing:.1em;background:#fff;border:1px solid var(--green);border-radius:20px;padding:6px 10px}
+  .flow svg{position:absolute;inset:0;width:100%;height:100%}
+  .lm{position:absolute;right:22px;bottom:18px;font:500 12px var(--mono);letter-spacing:.1em}
+  .way{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+  .way div{padding:28px 24px 8px 0;border-right:1px solid var(--line);margin-right:24px}
+  .way div:last-child{border-right:0}
+  .way h3{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+  .way p{color:var(--muted);margin-bottom:12px}
+  footer{background:var(--green);color:var(--cream);padding:80px 0 36px}
+  .fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+  .fgrid h4{font:500 12px var(--mono);letter-spacing:.12em;color:var(--lime);margin-bottom:16px}
+  .fgrid li{list-style:none;margin-bottom:8px;opacity:.85}
+  .fgrid li a:hover{opacity:1;text-decoration:underline}
+  .fbrand{font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .touch{margin-top:20px;display:flex;gap:18px;font:500 12px var(--mono);letter-spacing:.1em}
+  .legal{margin-top:64px;padding-top:24px;border-top:1px solid rgba(248,246,239,.18);display:flex;flex-wrap:wrap;gap:24px;font:12px var(--mono);opacity:.8}
+  .view{display:none}.view.on{display:block}
+  .dc{padding:120px 0 160px}
+  .dc p.sub{font-size:24px;max-width:560px;margin:18px 0 56px;line-height:1.3}
+  .blank{height:260px;border-top:1px solid var(--line)}
+  @media (max-width:1024px){.stack,.way{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr 1fr}}
+  @media (max-width:768px){
+    .hero{grid-template-columns:1fr;padding-top:72px}.hero h1{font-size:40px}
+    .nav .hide{display:none}.slide{grid-template-columns:1fr;height:auto}.slider{height:auto}
+    h2{font-size:36px}.case{flex-basis:86vw}
+  }
+  @media (max-width:600px){.stack,.way,.fgrid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){
+    .logo-track{animation:none}.swipe .t{opacity:1}.swipe::after{display:none}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="c bar">
+    <a class="logo" href="#"><i></i>Meridian Pay House</a>
+    <nav class="nav">
+      <div class="dd" id="dd">
+        <button type="button" id="prodBtn" aria-expanded="false" class="hide">Products <span class="chev">∨</span></button>
+        <div class="menu">
+          <a href="#data-collection"><b>Data Collection</b><span>Capture financial signals with consent.</span></a>
+          <a href="#"><b>Data Intelligence</b><span>Turn data into insights that matter.</span></a>
+          <a href="#"><b>Decision Intelligence</b><span>Reliable decisions you can count on.</span></a>
+        </div>
+      </div>
+      <button type="button" class="hide">Solutions <span class="chev">∨</span></button>
+      <a href="#" class="hide">Company</a>
+      <a href="#" class="hide">Resources</a>
+      <a href="#" class="build">▶ BUILD WITH US</a>
+    </nav>
+  </div>
+</header>
+
+<main id="home" class="view on">
+  <div class="c hero">
+    <h1 class="swipe swipe-heading"><span class="t">Systems of Intelligence.</span></h1>
+    <div class="r">
+      <p>Autonomous Learning Systems for BFSI.</p>
+      <a class="btn" href="#">BUILD WITH US</a>
+      <form class="email" onsubmit="return false"><input type="email" placeholder="What's your work email?" aria-label="What's your work email?"></form>
+    </div>
+  </div>
+  <div class="c"><div class="xdots" aria-hidden="true"></div></div>
+
+  <div class="logo-strip" aria-label="Clients">
+    <div class="logo-track" id="track"></div>
+  </div>
+
+  <section class="s">
+    <div class="c">
+      <div class="head">
+        <div><p class="lbl">POWERED BY Meridian Pay House</p><h2>Intelligence at work.</h2></div>
+        <div class="arrows"><button type="button" id="prev" aria-label="Previous">&lt;</button><button type="button" id="next" aria-label="Next">&gt;</button></div>
+      </div>
+      <div class="cases" id="cases">
+        <article class="case"><div><p class="lbl">LENDING</p><h3>Northgate Cards expanded business to NTB and NTC customers.</h3></div><p class="who">Northgate card</p></article>
+        <article class="case"><div><p class="lbl">NEW BUSINESS</p><h3>Summit Fincorp onboards Meridian Pay House's SLM powered decision intelligence suite</h3></div><p class="who">Summit Fincorp</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s dark">
+    <div class="c">
+      <p class="lbl" style="text-align:center;color:var(--lime)">HOW IT WORKS</p>
+      <h2 style="text-align:center;margin-bottom:40px"><span class="swipe stack-heading"><span class="t">The [ Stack ] That Makes It Possible.</span></span></h2>
+      <svg class="motif" viewBox="0 0 150 150" aria-hidden="true">
+        <defs><pattern id="pd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#E1FF76"/></pattern></defs>
+        <path d="M75 6l58 22v42c0 38-26 62-58 74C43 132 17 108 17 70V28z" fill="none" stroke="#E1FF76" stroke-dasharray="2 5"/>
+        <path d="M58 112h40l-4-12c10-10 12-30 2-46-6-10-18-16-28-14l-6-8-4 12c-8 6-14 16-14 24l12 4 10-6c2 8-6 16-10 24z" fill="url(#pd)"/>
+      </svg>
+      <div class="stack">
+        <div class="card"><div class="vis"></div><div><p class="lbl">01 DATA COLLECTION</p><p>Capture every signal with consent.</p></div></div>
+        <div class="card"><div class="vis"></div><div><p class="lbl">02 DATA INTELLIGENCE</p><p>Turn data into insights that matter.</p></div></div>
+        <div class="card"><div class="vis"></div><div><p class="lbl">03 DECISION INTELLIGENCE</p><p>Decisions you can trust.</p></div></div>
+        <div class="card"><div class="vis"></div><div><p class="lbl">04 AUTONOMOUS ACTIONS</p><p>Auto-execute with confidence.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s lime">
+    <div class="c">
+      <p class="lbl">SOLUTIONS THAT DRIVE IMPACT</p>
+      <div class="slider" id="slider" data-wealth-slider>
+        <div class="slides" id="slides">
+          <div class="slide">
+            <div><h3>Better visibility. Sharper insights. Smarter advice.</h3><p class="lbl" style="margin-top:22px">WEALTH ACCESSIBILITY AT SCALE</p></div>
+            <div class="flow">
+              <svg viewBox="0 0 500 340" preserveAspectRatio="none" aria-hidden="true"><g stroke="#132318" stroke-dasharray="4 5" fill="none"><path d="M90 70h160M250 70v100M90 270h160M250 270V170M250 170h170"/></g></svg>
+              <span class="n" style="left:22px;top:22px">Wealth Accessibility</span>
+              <span class="n" style="left:40px;top:56px">USER</span>
+              <span class="n" style="left:200px;top:56px">INSTITUTIONS</span>
+              <span class="n" style="left:40px;top:256px">LENDER</span>
+              <span class="n" style="left:200px;top:156px">RAW DATA</span>
+              <span class="n" style="left:380px;top:156px">ACTION</span>
+              <span style="position:absolute;left:200px;top:200px;font-size:13px;max-width:200px">Raw data is collected and processed</span>
+              <a class="lm" href="#">LEARN MORE →</a>
+            </div>
+          </div>
+          <div class="slide">
+            <div><h3>Smarter underwriting. Faster decisions. Lower risk.</h3><p class="lbl" style="margin-top:22px">END-TO-END INSURANCE INTELLIGENCE</p></div>
+            <div class="flow">
+              <svg viewBox="0 0 500 340" aria-hidden="true"><g fill="none" stroke="#132318"><rect x="60" y="60" width="380" height="220" rx="12" stroke-dasharray="4 5"/><path d="M100 230l70-60 60 30 80-90 90 50"/></g><circle cx="310" cy="110" r="7" fill="#132318"/></svg>
+              <a class="lm" href="#">LEARN MORE →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="c">
+      <p class="lbl">YOUR WAY IN</p>
+      <h2 style="margin-bottom:44px">Built to work with you.</h2>
+      <div class="way">
+        <div><h3>Risk</h3><p>Develop policies to foster growth and minimize risk.</p><p>Manage risks and create mitigation plans early.</p></div>
+        <div><h3>Operations</h3><p>Tailored solutions reduce inefficiencies.</p><p>Cut costs, boost margins, and enhance flexibility.</p></div>
+        <div><h3>Sales</h3><p>Exceed targets with lead intelligence.</p><p>Boost retention and ACLV with timely actions.</p></div>
+        <div><h3>Product</h3><p>Better experience with faster journeys and feature.</p><p>Expanding capabilities that drive business growth.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="data-collection" class="view">
+  <div class="c dc">
+    <p class="lbl">DATA COLLECTION</p>
+    <p class="sub">Streamline collection from trusted sources to boost conversions.</p>
+    <p class="lbl">UNLOCK ACCESS TO</p>
+    <div class="blank" aria-hidden="true"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="c">
+    <div class="fgrid">
+      <div><p class="fbrand">Meridian Pay House</p><p class="lbl" style="margin-top:28px;color:var(--lime)">GET IN TOUCH</p><div class="touch"><a href="#">LINKEDIN</a><a href="#">EMAIL</a></div></div>
+      <div><h4>PRODUCTS</h4><ul><li><a href="#data-collection">Data Collection</a></li><li><a href="#">Data Intelligence</a></li><li><a href="#">Decision Intelligence</a></li></ul></div>
+      <div><h4>SOLUTIONS</h4><ul><li><a href="#">Lending</a></li><li><a href="#">Wealth</a></li><li><a href="#">Insurance</a></li></ul></div>
+      <div><h4>COMPANY</h4><ul><li><a href="#">About Us</a></li><li><a href="#">FAQs</a></li><li><a href="#">Terms &amp; Privacy</a></li><li><a href="#">Sitemap</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Meridian Pay House Analytics Pvt. Ltd.</span><span>CIN: U74000HD2019PTC100001</span><span>ISO 27001 CERTIFIED</span><span>AICPA SOC 2 INDEPENDENTLY AUDITED</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // logos (duplicated for a seamless loop)
+  var L = ["Northgate card","BKR","K&M","Saathi Small Finance Bank","vela","KESTREL GENERAL","LKHFL","RAJAN HOUSING FINANCE","ORBIT","ORBIT MAX LIFE INSURANCE","UVI Mutual Fund","Northgate Life","fyno","RAJAN FINSERV","Bandhu Bank"];
+  var t = L.concat(L).map(function(n){ return '<span>' + n.replace(/&/g, '&amp;') + '</span>'; }).join('');
+  document.getElementById('track').innerHTML = t;
+  // views
+  function route(){
+    var dc = location.hash === '#data-collection';
+    document.getElementById('home').classList.toggle('on', !dc);
+    document.getElementById('data-collection').classList.toggle('on', dc);
+    document.title = dc ? 'Consented Data Collection via Account Aggregator | Meridian Pay House' : 'Meridian Pay House — Systems of Intelligence';
+    dd.classList.remove('open'); if (dc) scrollTo(0, 0);
+  }
+  var dd = document.getElementById('dd');
+  document.getElementById('prodBtn').addEventListener('click', function(e){
+    e.stopPropagation(); var o = dd.classList.toggle('open'); this.setAttribute('aria-expanded', o);
+  });
+  document.addEventListener('click', function(){ dd.classList.remove('open'); });
+  addEventListener('hashchange', route); route();
+  // swipe reveal
+  var sw = document.querySelectorAll('.swipe');
+  if (reduce || !('IntersectionObserver' in window)) sw.forEach(function(s){ s.querySelector('.t').style.opacity = 1; });
+  else {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); }, {threshold:.4});
+    sw.forEach(function(s){ io.observe(s); });
+  }
+  // case arrows
+  var cases = document.getElementById('cases');
+  document.getElementById('prev').addEventListener('click', function(){ cases.scrollLeft -= 584; });
+  document.getElementById('next').addEventListener('click', function(){ cases.scrollLeft += 584; });
+  // solutions slider: every 4s, paused on hover
+  var slider = document.getElementById('slider'), slides = document.getElementById('slides'), n = slides.children.length, i = 0, timer = null;
+  function go(){
+    i = (i + 1) % n;
+    var h = slider.clientHeight;
+    slides.style.transform = 'translateY(' + (-i * h) + 'px)';
+    var hd = slides.children[i].querySelector('h3'); hd.style.opacity = 0; hd.style.transform = 'translateY(16px)';
+    setTimeout(function(){ hd.style.opacity = 1; hd.style.transform = 'none'; }, 280);
+  }
+  function start(){ if (!reduce && innerWidth > 768) timer = setInterval(go, 4000); }
+  slider.addEventListener('mouseenter', function(){ clearInterval(timer); });
+  slider.addEventListener('mouseleave', start);
+  start();
+})();
+</script>
+</body>
+</html>

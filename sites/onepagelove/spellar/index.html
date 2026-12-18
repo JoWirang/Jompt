@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Metrik 57 — AI meeting notes without any bots!</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: black; color: white; }
+  .view { display: none; }
+  .view.active { display: block; }
+  a { color: white; text-decoration: none; cursor: pointer; }
+  .banner { background: linear-gradient(90deg, mediumpurple, violet, hotpink); color: white; text-align: center; padding: 10px 16px; font-size: 14px; }
+  .banner .pill { display: inline-block; background: black; color: white; border-radius: 999px; padding: 3px 12px; font-size: 12px; letter-spacing: 1px; margin-right: 10px; }
+  .banner .deal { font-weight: bold; margin-left: 10px; }
+  nav.top { max-width: 860px; margin: 18px auto 0 auto; background: darkslategrey; border: 1px solid dimgrey; border-radius: 999px; padding: 12px 24px; display: flex; align-items: center; gap: 22px; font-size: 14px; }
+  nav.top .logo { font-size: 20px; font-weight: bold; margin-right: auto; }
+  nav.top .logo .swirl { color: hotpink; }
+  nav.top .signin { color: lightgrey; }
+  nav.top .sun { color: lightgrey; }
+  .hero { text-align: center; padding: 80px 24px 40px 24px; }
+  .hero .verpill { display: inline-block; border: 1px solid dimgrey; border-radius: 999px; padding: 6px 16px; font-size: 13px; color: lightgrey; }
+  .hero h1 { font-size: 64px; line-height: 1.05; margin: 28px auto 20px auto; max-width: 900px; }
+  .hero .sub { color: darkgrey; font-size: 18px; line-height: 1.6; max-width: 700px; margin: 0 auto 28px auto; }
+  .hero .cta { display: flex; gap: 14px; justify-content: center; }
+  .btn-grad { background: linear-gradient(90deg, mediumpurple, violet, hotpink); color: white; border-radius: 999px; padding: 13px 26px; font-size: 15px; cursor: pointer; }
+  .btn-dark { background: midnightblue; color: white; border: 1px solid dimgrey; border-radius: 999px; padding: 13px 26px; font-size: 15px; cursor: pointer; }
+  .hero .fine { color: darkgrey; font-size: 13px; margin-top: 22px; }
+  .section { max-width: 1024px; margin: 0 auto; padding: 64px 24px; }
+  .label { color: mediumpurple; font-size: 13px; letter-spacing: 2px; }
+  h2 { font-size: 40px; line-height: 1.15; margin: 14px 0 16px 0; }
+  .section p { color: darkgrey; font-size: 17px; line-height: 1.6; }
+  .toggle { display: inline-flex; background: darkslategrey; border: 1px solid dimgrey; border-radius: 999px; padding: 4px; font-size: 14px; margin: 18px 0; }
+  .toggle span { padding: 8px 20px; border-radius: 999px; color: lightgrey; }
+  .toggle span.on { background: mediumpurple; color: white; }
+  .appwin { background: midnightblue; border: 1px solid dimgrey; border-radius: 12px; overflow: hidden; display: flex; text-align: left; }
+  .appwin .side { width: 220px; background: black; padding: 18px; font-size: 14px; color: lightgrey; flex-shrink: 0; }
+  .appwin .side div { padding: 7px 0; }
+  .appwin .side .rec { background: mediumpurple; color: white; border-radius: 8px; text-align: center; padding: 10px; margin: 12px 0; font-weight: bold; }
+  .appwin .side .search { border: 1px solid dimgrey; border-radius: 8px; padding: 8px 10px; color: darkgrey; margin-top: 8px; }
+  .appwin .main { padding: 22px 26px; flex: 1; }
+  .appwin .main .date { color: darkgrey; font-size: 12px; letter-spacing: 2px; }
+  .appwin .main h3 { font-size: 26px; margin: 8px 0 18px 0; }
+  .appwin .main .meet { border: 1px solid dimgrey; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .appwin .main .meet .when { color: mediumpurple; font-size: 12px; letter-spacing: 1px; }
+  .appwin .main .meet .title { font-size: 17px; margin: 6px 0; }
+  .appwin .main .meet .meta { color: darkgrey; font-size: 13px; }
+  .appwin .main .meet .join { margin-top: 10px; }
+  .appwin .main .meet .join span { display: inline-block; background: mediumpurple; color: white; border-radius: 999px; padding: 7px 14px; font-size: 13px; margin-right: 8px; }
+  .appwin .main .meet .join span.ghost { background: darkslategrey; border: 1px solid dimgrey; }
+  .appwin h4 { font-size: 13px; letter-spacing: 2px; color: darkgrey; margin: 22px 0 10px 0; }
+  .appwin ul { margin: 0; padding-left: 18px; color: lightgrey; font-size: 14px; line-height: 1.9; }
+  .appwin .tip { background: darkslategrey; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: lightgrey; margin: 16px 0; }
+  .appwin .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .appwin .notes .card { border: 1px solid dimgrey; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: lightgrey; line-height: 1.5; }
+  .appwin .ask { border: 1px solid dimgrey; border-radius: 999px; padding: 12px 18px; color: darkgrey; font-size: 14px; margin-top: 18px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+  .steps .step { border: 1px solid dimgrey; border-radius: 12px; padding: 22px; }
+  .steps .step .num { color: mediumpurple; font-size: 14px; letter-spacing: 1px; }
+  .steps .step h3 { font-size: 20px; margin: 10px 0; }
+  .steps .step p { font-size: 15px; }
+  .diagram { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .diagram span { border: 1px solid dimgrey; border-radius: 999px; padding: 8px 16px; font-size: 14px; color: lightgrey; }
+  .models { margin-top: 20px; }
+  .models .model { border: 1px solid dimgrey; border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; }
+  .models .model .name { font-size: 17px; font-weight: bold; }
+  .models .model .desc { color: darkgrey; font-size: 15px; margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .chips span { border: 1px solid dimgrey; border-radius: 999px; padding: 8px 18px; font-size: 14px; color: lightgrey; }
+  .chatbox { border: 1px solid dimgrey; border-radius: 12px; padding: 18px 20px; margin-top: 20px; font-size: 16px; color: lightgrey; }
+  .recap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  .recap .stat { border: 1px solid dimgrey; border-radius: 12px; padding: 18px; }
+  .recap .stat .big { font-size: 26px; }
+  .recap .stat .small { color: darkgrey; font-size: 13px; margin-top: 6px; }
+  .stats { border-top: 1px solid dimgrey; border-bottom: 1px solid dimgrey; text-align: center; padding: 48px 24px; }
+  .stats .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px; margin-top: 18px; font-size: 17px; }
+  .stats .row span { color: lightgrey; }
+  .teaser { text-align: center; padding: 64px 24px; }
+  .teaser h2 { font-size: 40px; }
+  .teaser p { color: darkgrey; font-size: 16px; }
+  .teaser .links { margin-top: 18px; font-size: 15px; }
+  .teaser .links a { color: mediumpurple; margin: 0 12px; text-decoration: underline; }
+  footer { border-top: 1px solid dimgrey; max-width: 1024px; margin: 0 auto; padding: 48px 24px; }
+  footer .tag { color: darkgrey; font-size: 15px; margin: 10px 0 28px 0; max-width: 420px; line-height: 1.6; }
+  footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  footer .cols h5 { font-size: 13px; letter-spacing: 2px; color: lightgrey; margin: 0 0 12px 0; }
+  footer .cols div { color: darkgrey; font-size: 14px; line-height: 2; }
+  footer .base { color: darkgrey; font-size: 13px; margin-top: 32px; line-height: 1.8; }
+  .pricehead { text-align: center; padding: 72px 24px 32px 24px; }
+  .pricehead h1 { font-size: 56px; line-height: 1.1; margin: 14px auto; max-width: 800px; }
+  .pricehead h1 .grad { color: mediumpurple; }
+  .pricehead p { color: darkgrey; font-size: 17px; max-width: 640px; margin: 0 auto; line-height: 1.6; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 900px; margin: 0 auto; padding: 24px; }
+  .card { border: 1px solid dimgrey; border-radius: 14px; padding: 28px; }
+  .card .flag { color: hotpink; font-size: 12px; letter-spacing: 2px; }
+  .card h3 { font-size: 24px; margin: 10px 0 6px 0; }
+  .card .desc { color: darkgrey; font-size: 15px; line-height: 1.5; }
+  .card .price { font-size: 34px; margin: 20px 0 4px 0; }
+  .card .bill { color: darkgrey; font-size: 14px; }
+  .card .cta { display: block; text-align: center; background: linear-gradient(90deg, mediumpurple, violet, hotpink); color: white; border-radius: 999px; padding: 13px; margin: 20px 0 12px 0; font-size: 15px; cursor: pointer; }
+  .card .cta.dark { background: midnightblue; border: 1px solid dimgrey; }
+  .card .skip { color: darkgrey; font-size: 14px; text-align: center; }
+  .card .incl { font-size: 13px; letter-spacing: 2px; color: lightgrey; margin-top: 22px; }
+  .card ul { margin: 10px 0 0 0; padding-left: 18px; color: lightgrey; font-size: 15px; line-height: 1.9; }
+  .priceclose { text-align: center; padding: 40px 24px 72px 24px; font-size: 26px; }
+</style>
+</head>
+<body>
+<div id="home" class="view active">
+  <div class="banner"><span class="pill">BLACK FRIDAY</span>50% off Metrik 57 Pro until Monday<span class="deal">Get the deal →</span></div>
+  <nav class="top">
+    <span class="logo"><span class="swirl">◉</span> Metrik 57</span>
+    <a>Features</a>
+    <a data-view="pricing">Pricing</a>
+    <a>Updates</a>
+    <a>Blog</a>
+    <a>Help</a>
+    <a>Download</a>
+    <a class="signin">Sign in</a>
+    <span class="sun">☀</span>
+  </nav>
+  <div class="hero">
+    <span class="verpill">v4.2.0 Mac · iPhone &amp; iPad · Chrome · Web</span>
+    <h1>AI meeting notes without any bots!</h1>
+    <p class="sub">Record locally. No bot joins your call. AI summaries, action items, and chat powered by GPT and Claude — or your own key.</p>
+    <div class="cta"><span class="btn-grad">Try Metrik 57 →</span><span class="btn-dark">▶ See it in action</span></div>
+    <p class="fine">✓ All AI models included • 14-day money-back guarantee • Cancel anytime</p>
+  </div>
+
+  <div class="section">
+    <div class="label">SEE IT IN ACTION</div>
+    <h2>A workspace built around you, not bots</h2>
+    <p>Tap around — the real Metrik 57 app on Mac and iPhone, live in your browser.</p>
+    <div class="toggle"><span class="on">Mac</span><span>iPhone</span></div>
+    <div class="appwin">
+      <div class="side">
+        <div>Home</div>
+        <div>Notes</div>
+        <div>Folders</div>
+        <div>Templates</div>
+        <div>Calendar</div>
+        <div>Recaps</div>
+        <div>AI Chat ⌘J</div>
+        <div>AR Alex Rivera PRO</div>
+        <div>Settings</div>
+        <div class="rec">Start Recording</div>
+        <div class="search">⌘K</div>
+      </div>
+      <div class="main">
+        <div class="date">TUESDAY, OCTOBER 13</div>
+        <h3>Good afternoon, Alex</h3>
+        <div class="meet">
+          <div class="when">STARTS IN 12 MIN</div>
+          <div class="title">Beacon Corp — Security Review</div>
+          <div class="meta">15:30 – 16:15 · Teams · 4 attendees</div>
+          <div class="join"><span>Join &amp; record</span><span class="ghost">Join only</span></div>
+        </div>
+        <div class="meet">
+          <div class="when">LATER TODAY</div>
+          <div class="title">1:1 with Andy</div>
+          <div class="meta">17:00 · 30m · 2 attendees · Zoom</div>
+        </div>
+        <h4>YOUR ACTION ITEMS</h4>
+        <ul>
+          <li>All 12</li>
+          <li>Circulate the Q4 roadmap deck to leadership</li>
+          <li>Write down promotion criteria for Sarah</li>
+          <li>Follow up with Ascent on the term sheet</li>
+        </ul>
+        <div class="tip">TIP<br>Record from the menu bar</div>
+        <h4>RECENT NOTES</h4>
+        <div class="notes">
+          <div class="card">Q4 Roadmap Review Oct 13 · 47 min</div>
+          <div class="card">1:1 with Sarah Oct 13 · 32 min</div>
+          <div class="card">Sprint 41 Retrospective Oct 12 · 28 min</div>
+          <div class="card">Beacon Corp — Discovery Call Oct 9 · 41 min</div>
+          <div class="card">Investor Update — Series A Oct 8 · 55 min</div>
+          <div class="card">Design Critique — Onboarding v3 Oct 7 · 36 min</div>
+        </div>
+        <div class="ask">Ask anything about your meetings… ⌘J</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">EVERY MEETING, EFFORTLESSLY</div>
+    <h2>The meeting companion that does the work for you</h2>
+    <div class="label">HOW IT WORKS</div>
+    <h2>From hit-record to shared notes in 3 steps</h2>
+    <div class="steps">
+      <div class="step"><div class="num">01 Recording · On-device</div><h3>Hit record, keep talking</h3><p>Record locally. No bot joins your call.</p></div>
+      <div class="step"><div class="num">02 — Your AI, your way</div><h3>Pick the best brain for the job</h3><p>Claude, OpenAI, Gemini and Perplexity.</p></div>
+      <div class="step"><div class="num">03 — Lands where work happens</div><h3>Send notes anywhere</h3><p>Notion, Slack, Linear, Jira, Google Docs, Todoist.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Privacy first · No bots, ever</div>
+    <h2>You control where every byte goes</h2>
+    <div class="diagram"><span>Cloud bot</span><span>Recording bot</span><span>3rd-party API</span><span>Local</span><span>YOUR DEVICE</span><span>0 Bots in your call</span><span>Opt-in Cloud AI transcription</span><span>BYOK Bring your own AI keys</span></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Premium AI · Bring any model</div>
+    <h2>Pick the best brain for the job</h2>
+    <div class="models">
+      <div class="model"><div class="name">GPT</div><div class="desc">GPT Reasoning &amp; structured output · OpenAI Default</div></div>
+      <div class="model"><div class="name">Claude</div><div class="desc">Claude Nuanced writing &amp; summaries · Anthropic Pro</div></div>
+      <div class="model"><div class="name">Gemini</div><div class="desc">Gemini Long context · fast multimodal · Google Your key</div></div>
+      <div class="model"><div class="name">Perplexity</div><div class="desc">Perplexity Live web research while you talk Your key</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Smart templates · 30+ built-in</div>
+    <h2>Notes structured the way you work</h2>
+    <div class="chips"><span>Sales call</span><span>1:1</span><span>Retro</span><span>Standup</span><span>+ Custom</span></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Ask your meetings · Chat with everything</div>
+    <h2>A chat that actually remembers</h2>
+    <div class="chatbox">What did we decide about the Q2 launch?</div>
+  </div>
+
+  <div class="section">
+    <div class="label">15 connectors · Send notes anywhere</div>
+    <h2>Plays nice with everything you use</h2>
+  </div>
+
+  <div class="section">
+    <div class="label">Automated recaps · Weekly &amp; monthly</div>
+    <h2>The week, summarized for you</h2>
+    <div class="recap">
+      <div class="stat"><div class="big">Weekly Recap</div></div>
+      <div class="stat"><div class="big">Apr 14 — Apr 20</div></div>
+      <div class="stat"><div class="big">12 MEETINGS</div></div>
+      <div class="stat"><div class="big">38 DECISIONS</div></div>
+      <div class="stat"><div class="big">9 OPEN ACTIONS</div></div>
+      <div class="stat"><div class="big">Q1 Launch 88%</div></div>
+      <div class="stat"><div class="big">Onboarding 62%</div></div>
+      <div class="stat"><div class="big">Pricing v2 40%</div></div>
+      <div class="stat"><div class="big">Hiring 75%</div></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="label">TRUSTED BY TEAMS IN 150+ COUNTRIES</div>
+    <div class="row"><span>1M+ Notes generated privately</span><span>150+ Countries · 45+ U.S. states</span><span>4 Premium AI models included</span><span>0 Bots in your call. Ever.</span></div>
+    <div class="label" style="margin-top:32px;">RECOGNIZED &amp; FEATURED</div>
+    <div class="row"><span>#1 Product of the Day</span><span>Featured on Setapp</span><span>App Store</span></div>
+  </div>
+
+  <div class="teaser">
+    <div class="label">SIMPLE, HONEST PRICING</div>
+    <h2>From $15/mo. Every device. Every AI model.</h2>
+    <p>All AI models included · cancel anytime · 14-day money-back guarantee</p>
+    <div class="links"><a data-view="pricing">See full pricing</a><a>Try Metrik 57</a></div>
+  </div>
+
+  <footer>
+    <div style="font-size:22px;font-weight:bold;">Metrik 57</div>
+    <p class="tag">Your private meeting companion. Built for people who live in meetings and still want to think for th</p>
+    <div class="cols">
+      <div><h5>PRODUCT</h5>Features<br>Pricing<br>Teams<br>Mac app<br>iPhone &amp; iPad<br>Chrome extension<br>What's new<br>Open web app</div>
+      <div><h5>RESOURCES</h5>Blog<br>Community<br>AI assistants (MCP)<br>Metrik 57 vs Granola<br>Record Google Meet without a bot<br>Support<br>Feature request<br>Feedback</div>
+      <div><h5>SOCIAL</h5>Slack<br>Twitter<br>LinkedIn<br>Telegram</div>
+      <div><h5>LEGAL</h5>Privacy<br>Terms<br>Subscription<br>AI Usage</div>
+    </div>
+    <p class="base">© 2026 Metrik 57 LTD. Built for meetings.<br>hello@metrik57.example</p>
+  </footer>
+</div>
+
+<div id="pricing" class="view">
+  <div class="banner"><span class="pill">BLACK FRIDAY</span>50% off Metrik 57 Pro until Monday<span class="deal">Get the deal →</span></div>
+  <nav class="top">
+    <span class="logo"><span class="swirl">◉</span> Metrik 57</span>
+    <a data-view="home">Features</a>
+    <a>Pricing</a>
+    <a>Updates</a>
+    <a>Blog</a>
+    <a>Help</a>
+    <a>Download</a>
+    <a class="signin">Sign in</a>
+    <span class="sun">☀</span>
+  </nav>
+  <div class="pricehead">
+    <div class="label">PRICING</div>
+    <h1>One subscription. Every device. <span class="grad">Every AI.</span></h1>
+    <p>Try Metrik 57 free — 300 minutes of transcription and AI summaries, no card needed. Then a 14-day money-back guarantee. Cancel anytime.</p>
+    <div class="toggle"><span class="on">Yearly Save 25%</span><span>Monthly</span></div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="flag">MOST POPULAR</div>
+      <h3>Metrik 57 Pro</h3>
+      <div class="desc">Unlimited meeting notes with premium AI models.</div>
+      <div class="price">$ 15.00 /month</div>
+      <div class="bill">$240.00 Billed annually · $180.00/year on the web</div>
+      <span class="cta">Start free — 300 free minutes, no card needed</span>
+      <div class="skip">Skip the trial? Subscribe now</div>
+      <div class="incl">EVERYTHING YOU NEED</div>
+      <ul><li>Unlimited AI transcription &amp; summaries</li></ul>
+    </div>
+    <div class="card">
+      <h3>Metrik 57 Teams</h3>
+      <div class="desc">Shared notes, chats and connectors for your team.</div>
+      <div class="price">$ 20.00 /seat/month</div>
+      <div class="bill">From 5 seats · add or remove seats anytime</div>
+      <span class="cta dark">Set up Metrik 57 Teams →</span>
+      <div class="skip">Over 100 seats or custom terms? Contact us</div>
+      <div class="incl">EVERYTHING IN PRO, PLUS</div>
+      <ul><li>Shared templates, folders &amp; notes</li></ul>
+    </div>
+  </div>
+  <div class="priceclose">Get Metrik 57 Pro — risk-free</div>
+  <footer>
+    <div style="font-size:22px;font-weight:bold;">Metrik 57</div>
+    <p class="tag">Your private meeting companion. Built for people who live in meetings and still want to think for th</p>
+    <div class="cols">
+      <div><h5>PRODUCT</h5>Features<br>Pricing<br>Teams<br>Mac app<br>iPhone &amp; iPad<br>Chrome extension<br>What's new<br>Open web app</div>
+      <div><h5>RESOURCES</h5>Blog<br>Community<br>AI assistants (MCP)<br>Metrik 57 vs Granola<br>Record Google Meet without a bot<br>Support<br>Feature request<br>Feedback</div>
+      <div><h5>SOCIAL</h5>Slack<br>Twitter<br>LinkedIn<br>Telegram</div>
+      <div><h5>LEGAL</h5>Privacy<br>Terms<br>Subscription<br>AI Usage</div>
+    </div>
+    <p class="base">© 2026 Metrik 57 LTD. Built for meetings.<br>hello@metrik57.example</p>
+  </footer>
+</div>
+<script>
+var links = document.querySelectorAll("[data-view]");
+for (var k = 0; k < links.length; k++) {
+  links[k].addEventListener("click", function () {
+    document.getElementById("home").classList.remove("active");
+    document.getElementById("pricing").classList.remove("active");
+    document.getElementById(this.getAttribute("data-view")).classList.add("active");
+    window.scrollTo(0, 0);
+  });
+}
+</script>
+</body>
+</html>

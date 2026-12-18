@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Vesper Group</title>
+
+<style>
+  :root{
+    --bg:#ffffff; 
+    --text:#111111; 
+    --muted:#666666; 
+    --pink:#f2a0b8; 
+    --pink-red:#e5484d; 
+    --frame:#e5e5e5; 
+    --grid-line:#eeeeee; 
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:620px;margin:0 auto;padding:48px 24px 96px}
+
+  
+  .view-toggle{margin-bottom:40px}
+  .view-toggle button{
+    font:inherit;font-size:14px;color:var(--text);background:none;
+    border:1px solid var(--text);border-radius:999px;padding:6px 16px;cursor:pointer}
+  .view-toggle button:hover{background:var(--text);color:var(--bg)}
+
+  
+  
+  .photo-stack{position:relative;height:96px;margin-bottom:20px}
+  .stack-photo{position:absolute;bottom:0;width:64px;height:80px;background:var(--frame);
+    border:1px solid #d4d4d4;border-radius:4px}
+  .stack-photo.p1{left:0;transform:rotate(-9deg)}
+  .stack-photo.p2{left:44px;transform:rotate(2deg)}
+  .stack-photo.p3{left:88px;transform:rotate(10deg)}
+  .stack-avatar{position:absolute;left:150px;bottom:0;width:64px;height:64px;border-radius:50%;
+    background:#ffd93d;border:1px solid #d4d4d4;overflow:hidden}
+  .stack-avatar svg{display:block;width:100%;height:100%}
+  
+  .photo-stack .stack-photo,.photo-stack .stack-avatar{
+    opacity:0;animation:stack-in .6s ease .5s forwards}
+  .photo-stack .stack-photo.p2{animation-delay:.65s}
+  .photo-stack .stack-photo.p3{animation-delay:.8s}
+  .photo-stack .stack-avatar{animation-delay:.95s}
+  @keyframes stack-in{
+    from{opacity:0;transform:translateY(10px) rotate(0deg)}
+    to{opacity:1;transform:translateY(0) rotate(var(--tilt,0deg))}
+  }
+  .photo-stack .stack-photo.p1{--tilt:-9deg}
+  .photo-stack .stack-photo.p2{--tilt:2deg}
+  .photo-stack .stack-photo.p3{--tilt:10deg}
+  .photo-stack .stack-avatar{--tilt:0deg}
+
+  
+  .name{font-size:30px;line-height:1.2;font-weight:600}
+  .role{font-size:17px;color:var(--muted);margin-top:4px}
+  .bio{margin-top:32px}
+  .principle{margin-top:24px}
+  .principle em{font-style:italic}
+
+  
+  
+  .ribbon-wrap{height:90px;margin:24px 0 0;overflow:visible;pointer-events:none}
+  .ribbon-wrap svg{display:block;width:100%;height:100%;filter:blur(14px);opacity:.85}
+
+  
+  .experience{margin-top:40px}
+  .job{margin-top:48px}
+  .job:first-child{margin-top:0}
+  .job h2{font-size:19px;line-height:1.35;font-weight:600}
+  .job .meta{font-size:14px;color:var(--muted);margin-top:2px}
+  .job .meta a{text-decoration:underline;text-underline-offset:2px}
+  .job p{margin-top:12px}
+  
+  .job .meta a.resello:hover{color:var(--pink-red)}
+
+  
+  .contact{margin-top:64px}
+  .contact p{margin-top:8px}
+  .contact p:first-child{margin-top:0}
+  .contact a{text-decoration:underline;text-underline-offset:2px}
+
+  
+  #collage-view{display:none}
+  body.collage #resume-view{display:none}
+  body.collage #collage-view{display:block}
+  .collage-stage{position:relative;height:680px;margin-top:8px;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:32px 32px}
+  .collage-stage svg.wires{position:absolute;inset:0;width:100%;height:100%}
+  .collage-stage svg.wires path{fill:none;stroke:var(--pink);stroke-width:1}
+  
+  .memory{position:absolute;width:132px;cursor:grab;touch-action:none;
+    transition:transform .25s ease;user-select:none;-webkit-user-select:none}
+  .memory .photo{height:150px;background:var(--frame);border:1px solid #d4d4d4;border-radius:4px}
+  .memory .caption{font-size:13px;color:var(--text);margin-top:6px;line-height:1.35}
+  .memory.m1{left:70%;top:2%;transform:rotate(6deg)}   
+  .memory.m2{left:2%;top:16%;transform:rotate(-5deg)}  
+  .memory.m3{left:30%;top:0%;transform:rotate(3deg)}   
+  .memory.m4{left:6%;top:50%;transform:rotate(4deg)}   
+  .memory.m5{left:28%;top:66%;transform:rotate(-6deg)} 
+  .memory.m6{left:58%;top:38%;transform:rotate(-3deg)} 
+  .memory.m7{left:62%;top:70%;transform:rotate(5deg)}  
+  .memory.dragging{position:fixed;z-index:60;cursor:grabbing;transition:none;
+    pointer-events:none;margin:0}
+  .memory.in-player{visibility:hidden}
+  
+  .drop-zone{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+    width:220px;padding:28px 20px;text-align:center;
+    border:1px dashed var(--pink);border-radius:12px;
+    color:var(--muted);font-size:14px;line-height:1.5;background:rgba(255,255,255,.7)}
+  body.player-open .drop-zone .dz-text{visibility:hidden}
+  body.player-open .drop-zone{border-style:solid}
+
+  
+  #player{display:none;position:fixed;inset:0;z-index:50;
+    background:rgba(255,255,255,.94);
+    align-items:center;justify-content:center;flex-direction:column}
+  body.player-open #player{display:flex}
+  #player .player-title{font-size:14px;color:var(--muted);margin-bottom:16px}
+  #player .player-frame{position:relative;width:min(78vw,380px)}
+  #player .player-photo{height:min(62vh,440px);background:var(--frame);
+    border:1px solid #d4d4d4;border-radius:4px}
+  #player .player-badge{position:absolute;top:10px;right:10px;
+    background:var(--text);color:var(--bg);font-size:13px;
+    border-radius:999px;padding:2px 10px}
+  #player .player-caption{font-size:15px;margin-top:12px;text-align:center}
+  #player .player-return{margin-top:20px;font:inherit;font-size:14px;color:var(--text);
+    background:none;border:1px solid var(--text);border-radius:999px;
+    padding:6px 16px;cursor:pointer}
+  #player .player-return:hover{background:var(--text);color:var(--bg)}
+
+  @media (max-width:640px){
+    .wrap{padding:32px 20px 64px}
+    .name{font-size:26px}
+    .collage-stage{height:560px}
+    .memory{width:104px}
+    .memory .photo{height:118px}
+    .drop-zone{width:180px;padding:20px 14px}
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="view-toggle">
+    <button type="button" id="view-toggle-btn">See the personal side</button>
+  </div>
+
+  
+  <main id="resume-view">
+    <section class="intro">
+      <div class="photo-stack" aria-hidden="true">
+        <div class="stack-photo p1"></div>
+        <div class="stack-photo p2"></div>
+        <div class="stack-photo p3"></div>
+        <div class="stack-avatar">
+          
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="32" fill="#ffd93d"/>
+            <circle cx="22" cy="28" r="3.5" fill="#111111"/>
+            <circle cx="42" cy="28" r="3.5" fill="#111111"/>
+            <path d="M20 40 Q32 50 44 40" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <p class="name">Studio Vesper Group</p>
+      <p class="role">Product Engineer</p>
+      <p class="bio">Desi boy at heart. My first brush with scale was growing sugarcane; then somehow I ended up building software for millions of businesses at <a href="#" data-link-target="Payrail — URL not recorded">Payrail</a>. Turns out scale transfers. These days, I lead <a href="#" data-link-target="Bastionbank — URL not recorded">Bastionbank</a>&rsquo;s frontend team in India, building AI-native banking systems for the world. I also build <a href="#" data-link-target="Resello — URL not recorded">Resello</a> on the side, where fake tickets can&rsquo;t be listed.</p>
+      <p class="principle">I care about how a thing feels more than how it&rsquo;s supposed to be built. <em>Whatever feels right to the eye</em> is what ships.</p>
+    </section>
+
+    
+    <div class="ribbon-wrap" aria-hidden="true">
+      <svg id="ribbon-svg" viewBox="0 0 620 90" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ribbon-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3b82f6"/>
+            <stop offset="0.5" stop-color="#f472b6"/>
+            <stop offset="1" stop-color="#fb923c"/>
+          </linearGradient>
+        </defs>
+        <path id="ribbon-path" fill="url(#ribbon-grad)" d=""/>
+      </svg>
+    </div>
+
+    <section class="experience">
+      <article class="job">
+        <h2>Founder</h2>
+        <p class="meta"><a class="resello" href="#" data-link-target="Resello — URL not recorded">Resello</a> &middot; 2025&ndash;now</p>
+        <p>Resello started after I saw how difficult it was to trust someone selling a ticket online. We&rsquo;re building a safer way to resell tickets. Sellers prove ownership using a ZK proof, buyers pay through the platform, and payouts are released after the event. It&rsquo;s live on web, iOS, and Android, with 5K+ signups, a 2K-member chat-app community, and $20K+ worth of tickets sold.</p>
+      </article>
+
+      <article class="job">
+        <h2>Senior Software Engineer</h2>
+        <p class="meta"><a href="#" data-link-target="Bastionbank — URL not recorded">Bastionbank</a> &middot; 2025&ndash;now</p>
+        <p>I lead the frontend payments team at an AI-native banking platform, building account and payment experiences for banks across global markets. My work spans shared systems, web, and mobile products.</p>
+      </article>
+
+      <article class="job">
+        <h2>Senior Frontend Engineer</h2>
+        <p class="meta"><a href="#" data-link-target="Payrail — URL not recorded">Payrail</a> &middot; 2021&ndash;2025</p>
+        <p>Joined straight out of college as the youngest full-time engineer and stayed four years, across Capital, Payments and Platform. Built most of Capital&rsquo;s product surface and redesigned onboarding; signup and login conversion rose 33% and 81%. Led frontend for the Merchant Dashboard, including bringing Tapwise&rsquo;s offline payments into a product that had only ever been built for online. In my final role there, I was part of the Dashboard Platform team, improving CI, developer experience, and the shared foundations behind a better merchant experience.</p>
+      </article>
+
+      <article class="job">
+        <h2>Founding Frontend Engineer</h2>
+        <p class="meta"><a href="#" data-link-target="Caring Company — URL not recorded">Caring Company</a> &middot; 2020&ndash;2021</p>
+        <p>As the founding frontend engineer, I built the first product surfaces for a healthcare platform serving Australian hospitals: onboarding, authentication, scheduling, and claims. Working from zero meant shaping the frontend foundations as closely as the features themselves.</p>
+      </article>
+    </section>
+
+    <section class="contact">
+      <p>if you like writing emails: <a href="mailto:hello@studiovespergroup.example">hello@studiovespergroup.example</a></p>
+      <p>Follow me on <a href="#" data-link-target="X profile — URL not recorded">X</a></p>
+    </section>
+  </main>
+
+  
+  <div id="collage-view" aria-label="Personal side — memory board">
+    <div class="collage-stage" id="collage-stage">
+      <svg class="wires" viewBox="0 0 620 680" preserveAspectRatio="none" aria-hidden="true">
+        
+        <path d="M 500 60 C 450 120, 400 180, 330 260" />
+        <path d="M 80 170 C 150 200, 220 230, 300 270" />
+        <path d="M 250 40 C 270 110, 290 180, 305 260" />
+        <path d="M 100 400 C 160 380, 230 330, 295 295" />
+        <path d="M 240 520 C 260 450, 285 370, 300 300" />
+        <path d="M 430 330 C 400 320, 360 300, 325 290" />
+        <path d="M 460 540 C 420 470, 370 370, 320 295" />
+      </svg>
+      <div class="memory m1" data-index="1" data-label="cubbon park">
+        <div class="photo"></div><p class="caption">cubbon park</p>
+      </div>
+      <div class="memory m2" data-index="2" data-label="a place called home">
+        <div class="photo"></div><p class="caption">a place called home</p>
+      </div>
+      <div class="memory m3" data-index="3" data-label="namma metro">
+        <div class="photo"></div><p class="caption">namma metro</p>
+      </div>
+      <div class="memory m4" data-index="4" data-label="my first apartment">
+        <div class="photo"></div><p class="caption">my first apartment</p>
+      </div>
+      <div class="memory m5" data-index="5" data-label="the art of doing nothing">
+        <div class="photo"></div><p class="caption">the art of doing nothing</p>
+      </div>
+      <div class="memory m6" data-index="6" data-label="bengaluru to dubai">
+        <div class="photo"></div><p class="caption">bengaluru to dubai</p>
+      </div>
+      <div class="memory m7" data-index="7" data-label="the 3am maggi">
+        <div class="photo"></div><p class="caption">the 3am maggi</p>
+      </div>
+      <div class="drop-zone" id="drop-zone">
+        <span class="dz-text">drop a memory here &mdash; see what it sounds like</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="player" role="dialog" aria-label="Memory photo player">
+    <p class="player-title">Memory photo player</p>
+    <div class="player-frame">
+      <div class="player-photo"></div>
+      <span class="player-badge" id="player-badge">1/7</span>
+    </div>
+    <p class="player-caption" id="player-caption"></p>
+    <button type="button" class="player-return" id="player-return">Return this photo to the board</button>
+  </div>
+
+</div>
+
+<script>
+  var toggleBtn = document.getElementById('view-toggle-btn');
+  toggleBtn.addEventListener('click', function () {
+    closePlayer();
+    var toCollage = !document.body.classList.contains('collage');
+    document.body.classList.toggle('collage', toCollage);
+    toggleBtn.textContent = toCollage ? 'Back to work' : 'See the personal side';
+  });
+
+  (function () {
+    var path = document.getElementById('ribbon-path');
+    var svg = document.getElementById('ribbon-svg');
+    var wrap = svg.parentElement;
+    var px = 310, py = 45;
+    var tx = 310, ty = 45;
+    var activity = 0;
+    var tact = 0;
+
+    document.addEventListener('pointermove', function (e) {
+      var r = wrap.getBoundingClientRect();
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+      tact = 1;
+    }, { passive: true });
+
+    function wavePath(cx, amp, thick) {
+      var mid = 45, phase = cx * 0.012, d = '';
+      var top = [], bot = [];
+      for (var x = 0; x <= 620; x += 20) {
+        top.push([x, mid - thick / 2 + Math.sin(x * 0.02 + phase) * amp]);
+        bot.push([x, mid + thick / 2 + Math.sin(x * 0.02 + phase + 1.1) * amp]);
+      }
+      d = 'M ' + top[0][0] + ' ' + top[0][1].toFixed(1);
+      for (var i = 1; i < top.length; i++) d += ' L ' + top[i][0] + ' ' + top[i][1].toFixed(1);
+      for (var j = bot.length - 1; j >= 0; j--) d += ' L ' + bot[j][0] + ' ' + bot[j][1].toFixed(1);
+      return d + ' Z';
+    }
+
+    function tick() {
+      px += (tx - px) * 0.08;
+      py += (ty - py) * 0.08;
+      activity += (tact - activity) * 0.03;
+      var amp = 2 + activity * 12;
+      var thick = 6 + activity * 12;
+      path.setAttribute('d', wavePath(px, amp, thick));
+      svg.style.transform =
+        'translate(' + ((px - 310) * 0.08).toFixed(1) + 'px,' +
+        ((py - 45) * 0.3).toFixed(1) + 'px)';
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  var dropZone = document.getElementById('drop-zone');
+  var player = document.getElementById('player');
+  var playerBadge = document.getElementById('player-badge');
+  var playerCaption = document.getElementById('player-caption');
+  var currentMemory = null;
+
+  function openPlayer(memory) {
+    currentMemory = memory;
+    memory.classList.add('in-player');
+    playerBadge.textContent = memory.dataset.index + '/7';
+    playerCaption.textContent = memory.dataset.label;
+    document.body.classList.add('player-open');
+  }
+
+  function closePlayer() {
+    if (currentMemory) currentMemory.classList.remove('in-player');
+    currentMemory = null;
+    document.body.classList.remove('player-open');
+  }
+
+  document.getElementById('player-return').addEventListener('click', closePlayer);
+
+  document.querySelectorAll('.memory').forEach(function (memory) {
+    memory.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var rect = memory.getBoundingClientRect();
+      var dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+      memory.classList.add('dragging');
+      memory.style.left = (e.clientX - dx) + 'px';
+      memory.style.top = (e.clientY - dy) + 'px';
+      memory.style.width = rect.width + 'px';
+      memory.setPointerCapture(e.pointerId);
+
+      function onMove(ev) {
+        memory.style.left = (ev.clientX - dx) + 'px';
+        memory.style.top = (ev.clientY - dy) + 'px';
+      }
+      function onUp(ev) {
+        memory.removeEventListener('pointermove', onMove);
+        memory.removeEventListener('pointerup', onUp);
+        memory.removeEventListener('pointercancel', onUp);
+        memory.classList.remove('dragging');
+        memory.style.left = '';
+        memory.style.top = '';
+        memory.style.width = '';
+        var dz = dropZone.getBoundingClientRect();
+        if (ev.clientX >= dz.left && ev.clientX <= dz.right &&
+            ev.clientY >= dz.top && ev.clientY <= dz.bottom) {
+          openPlayer(memory);
+        }
+      }
+      memory.addEventListener('pointermove', onMove);
+      memory.addEventListener('pointerup', onUp);
+      memory.addEventListener('pointercancel', onUp);
+    });
+  });
+</script>
+</body>
+</html>

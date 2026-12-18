@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseGrid Nine — The video understanding platform</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Floating white pill header */
+  header.site { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: white; border: 1px solid gainsboro; border-radius: 999px; z-index: 50; width: calc(100% - 48px); max-width: 1100px; box-shadow: 0 8px 30px lightgrey; }
+  .header-inner { padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -1px; }
+  .header-right { display: flex; gap: 14px; align-items: center; font-size: 14px; }
+  .pill-dark { background: black; color: white; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+
+  /* Staggered reveal */
+  .reveal span { display: inline-block; opacity: 0; transform: translateY(14px); animation: rise 0.5s ease forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* Hero */
+  .hero { position: relative; margin: 96px 24px 0; border-radius: 24px; background: linear-gradient(180deg, darkslategrey, sandybrown); color: white; min-height: 560px; padding: 48px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .hero h1 { font-size: 72px; line-height: 1.02; font-weight: 800; letter-spacing: -2px; max-width: 700px; }
+  .hero .sub { font-size: 19px; margin-top: 18px; max-width: 640px; opacity: 0.92; }
+  .hero-cta { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+  .pill-white { background: white; color: black; border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 700; }
+  .chat-card { position: absolute; right: 32px; bottom: 32px; background: white; color: black; border-radius: 16px; padding: 20px 22px; width: 340px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+  .chat-card h4 { font-size: 15px; }
+  .chat-card .prompt { margin-top: 12px; border: 1px solid gainsboro; border-radius: 10px; padding: 12px 14px; font-size: 15px; min-height: 48px; }
+  .chat-card .prompt .cursor { display: inline-block; width: 2px; height: 18px; background: black; vertical-align: middle; animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .chat-card .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chat-card .chips span { border: 1px solid gainsboro; border-radius: 999px; padding: 7px 12px; font-size: 13px; }
+  .trusted { margin-top: 56px; text-align: center; font-size: 13px; letter-spacing: 2px; color: dimgrey; }
+  .trusted .names { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-top: 12px; font-size: 18px; font-weight: 800; color: black; letter-spacing: 0; }
+
+  /* Sections */
+  section.block { max-width: 1200px; margin: 0 auto; padding: 80px 24px; }
+  h2.sec { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+  .sec-body { font-size: 18px; color: dimgrey; margin-top: 14px; max-width: 680px; }
+  .grad { background: linear-gradient(90deg, pink, mediumpurple, peachpuff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .cap-card { border: 1px solid gainsboro; border-radius: 14px; padding: 24px; background: whitesmoke; }
+  .cap-card h3 { font-size: 19px; }
+  .cap-card p { color: dimgrey; margin-top: 8px; font-size: 15px; }
+  .cap-card .chip { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 700; border: 1px solid silver; border-radius: 999px; padding: 6px 12px; }
+  .demo { margin-top: 32px; border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .demo h3 { font-size: 22px; }
+  .demo p { color: dimgrey; margin-top: 8px; font-size: 16px; max-width: 680px; }
+  .demo .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .demo .chips span { border: 1px solid gainsboro; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  .demo .photo { margin-top: 20px; background: linear-gradient(135deg, lightpink, lavender); border-radius: 12px; min-height: 220px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 15px; }
+  .tabs { display: flex; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid silver; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 600; }
+  .tabs button.on { background: black; color: white; border-color: black; }
+  .model-panel { display: none; margin-top: 28px; border: 1px solid gainsboro; border-radius: 16px; padding: 32px; }
+  .model-panel.on { display: block; }
+  .model-panel h3 { font-size: 26px; }
+  .model-panel p { color: dimgrey; margin-top: 10px; font-size: 16px; max-width: 680px; }
+  .subtabs { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .subtabs span { border: 1px solid silver; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  .subtabs span.on { background: black; color: white; border-color: black; }
+  .model-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .model-list span { border: 1px solid gainsboro; border-radius: 999px; padding: 7px 12px; font-size: 13px; }
+  .model-demo { margin-top: 20px; background: whitesmoke; border: 1px solid gainsboro; border-radius: 12px; padding: 20px; font-size: 15px; }
+  .model-demo .query { font-weight: 700; margin-top: 8px; }
+  .plat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .plat-card { border: 1px solid gainsboro; border-radius: 14px; padding: 24px; }
+  .plat-card h3 { font-size: 19px; }
+  .plat-card p { color: dimgrey; margin-top: 8px; font-size: 15px; }
+  .ind-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+  .ind-list span { border: 1px solid silver; border-radius: 999px; padding: 10px 18px; font-size: 15px; font-weight: 600; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+  .testi { border: 1px solid gainsboro; border-radius: 14px; padding: 24px; }
+  .testi p { font-size: 16px; }
+  .testi footer { margin-top: 14px; font-size: 14px; color: dimgrey; }
+
+  /* Closing + footer */
+  .closing { text-align: center; padding: 96px 24px; }
+  .closing h2 { font-size: 52px; font-weight: 800; letter-spacing: -1px; }
+  .closing p { color: dimgrey; font-size: 18px; margin-top: 12px; }
+  footer.site { border-top: 1px solid gainsboro; padding: 56px 24px 32px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  footer.site h4 { font-size: 14px; letter-spacing: 1px; margin-bottom: 14px; }
+  footer.site ul { list-style: none; }
+  footer.site li { margin-bottom: 8px; font-size: 15px; color: dimgrey; }
+  .footer-quote { max-width: 1200px; margin: 40px auto 0; font-size: 18px; font-weight: 700; }
+  .footer-clocks { max-width: 1200px; margin: 16px auto 0; font-size: 15px; color: dimgrey; }
+  .footer-bottom { max-width: 1200px; margin: 24px auto 0; font-size: 14px; color: grey; }
+
+  /* Pricing */
+  .price-hero { text-align: center; padding: 150px 24px 40px; }
+  .price-hero h1 { font-size: 56px; font-weight: 800; letter-spacing: -1px; }
+  .price-hero p { font-size: 18px; color: dimgrey; margin-top: 14px; }
+  .price-grid { max-width: 1100px; margin: 0 auto; padding: 0 24px 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .price-card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .price-card.rec { background: linear-gradient(180deg, lavenderblush, white); }
+  .price-card h3 { font-size: 20px; }
+  .price-card .amount { font-size: 30px; font-weight: 800; margin-top: 10px; }
+  .price-card .desc { color: dimgrey; margin-top: 6px; font-size: 15px; }
+  .price-card ul { list-style: none; margin-top: 18px; }
+  .price-card li { padding: 5px 0; font-size: 14px; }
+  .calc { max-width: 900px; margin: 0 auto 64px; padding: 32px; border: 1px solid gainsboro; border-radius: 16px; }
+  .calc h3 { font-size: 24px; }
+  .calc p { color: dimgrey; margin-top: 10px; }
+  .includes { max-width: 900px; margin: 0 auto 64px; padding: 0 24px; }
+  .includes h3 { font-size: 24px; }
+  .includes p { color: dimgrey; margin-top: 10px; }
+  .includes ul { list-style: none; margin-top: 14px; }
+  .includes li { padding: 5px 0; font-size: 15px; }
+  .faq { max-width: 900px; margin: 0 auto 64px; padding: 0 24px; border-top: 1px solid gainsboro; }
+  .faq-item { border-bottom: 1px solid gainsboro; }
+  .faq-item button { width: 100%; text-align: left; padding: 20px 0; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; }
+  .faq-item .answer { display: none; padding: 0 0 20px; color: dimgrey; font-size: 16px; }
+  .faq-item.open .answer { display: block; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="header-inner">
+    <div class="logo">☰ PulseGrid Nine</div>
+    <div class="header-right"><button class="pill-dark">Try for free</button></div>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <h1 class="reveal" data-reveal>Understand any video</h1>
+    <p class="sub">Turn every frame into searchable, structured, and actionable data with AI models that understand video like you do.</p>
+    <div class="hero-cta">
+      <button class="pill-dark">Start building</button>
+      <button class="pill-white">▶ Watch the film</button>
+    </div>
+    <div class="chat-card">
+      <h4>Ask me anything about your video</h4>
+      <div class="prompt"><span id="typewriter"></span><span class="cursor"></span></div>
+      <div class="chips"><span>Find the most viral moment</span><span>Summarize this video</span><span>Generate a highlight reel</span></div>
+    </div>
+  </section>
+
+  <div class="trusted">TRUSTED BY TEAMS AT
+    <div class="names"><span>LG</span><span>SK hynix</span><span>DAZN</span><span>databricks</span><span>Snowflake</span><span>NVIDIA</span><span>ORACLE</span><span>GLOBO</span><span>PGA TOUR</span><span>NETFLIX</span><span>SAMSUNG</span><span>TIKTOK</span></div>
+  </div>
+
+  <section class="block">
+    <h2 class="sec">From pixels to understanding</h2>
+    <p class="sec-body">Turn raw footage into structured, searchable intelligence — in seconds.</p>
+    <div class="cap-grid">
+      <div class="cap-card"><h3>Search</h3><p>Find any moment in any video</p><span class="chip">The world's fastest video search</span></div>
+      <div class="cap-card"><h3>Analyze</h3><p>Ask questions and get answers</p><span class="chip">Multimodal reasoning</span></div>
+      <div class="cap-card"><h3>Generate</h3><p>Turn video into content</p><span class="chip">Automated editing</span></div>
+      <div class="cap-card"><h3>Embed</h3><p>Turn video into vectors</p><span class="chip">Vector search</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Marengo</h2>
+    <p class="sec-body">The world's most accurate video search</p>
+    <p class="sec-body">Search any video with natural language. Marengo understands objects, actions, speech, and context — and finds the exact moment you're looking for.</p>
+    <div class="demo">
+      <h3>The fastest woman in the world</h3>
+      <div class="chips"><span>Find a moment</span><span>Summarize this video</span><span>Generate a highlight reel</span><span>Search the library</span></div>
+      <div class="photo">Photograph — woman in pink on a race track (demo video could not play in the observation browser)</div>
+      <div style="margin-top:16px"><button class="pill-dark">Open Marengo</button></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="tabs" id="model-tabs">
+      <button class="on" data-model="marengo">Marengo</button>
+      <button data-model="pegasus">Pegasus</button>
+      <button data-model="jockey">Jockey</button>
+      <button data-model="image">Image</button>
+      <button data-model="embed">Embed</button>
+    </div>
+    <div class="model-panel on" data-model="marengo">
+      <h3>Marengo</h3>
+      <p>The world's most accurate video search. Search any video with natural language.</p>
+    </div>
+    <div class="model-panel" data-model="pegasus">
+      <h3>Segment video into what matters.</h3>
+      <p>Pegasus turns long videos into structured, searchable segments — chapters, highlights, and key moments, automatically.</p>
+      <div class="subtabs"><span class="on">Segment</span><span>Analyze</span><span>Label</span><span>Images</span></div>
+      <div class="model-list"><span>Shots</span><span>Chapters</span><span>Tasks</span><span>Events</span><span>Highlights</span><span>Custom</span></div>
+      <div class="model-demo">
+        <b>Pegasus</b> · Robot evals · Brand shoot
+        <p class="query">Search in video: "Find the segments where the robot is holding a white cup."</p>
+        <p>1 SEGMENT · 4% — timeline 00:00–18:24</p>
+      </div>
+    </div>
+    <div class="model-panel" data-model="jockey">
+      <h3>Jockey</h3>
+      <p>Panel content not observed — BELUM TERAMATI.</p>
+    </div>
+    <div class="model-panel" data-model="image">
+      <h3>Image</h3>
+      <p>Panel content not observed — BELUM TERAMATI.</p>
+    </div>
+    <div class="model-panel" data-model="embed">
+      <h3>Embed</h3>
+      <p>Panel content not observed — BELUM TERAMATI.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">One platform. Every video workflow.</h2>
+    <p class="sec-body">The <span class="grad">platform</span> that turns video into a <span class="grad">layer of</span> understanding</p>
+    <p class="sec-body">From search to generation, PulseGrid Nine gives you the tools to understand, analyze, and create with video — all in one place.</p>
+    <div class="plat-grid">
+      <div class="plat-card"><h3>Jockey</h3><p>Ask anything about your videos — Your AI video agent…</p></div>
+      <div class="plat-card"><h3>Pegasus</h3><p>Segment video into what matters</p></div>
+      <div class="plat-card"><h3>Marengo</h3><p>Search any moment in any video</p></div>
+      <div class="plat-card"><h3>Embed</h3><p>Turn video into vectors</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Built for every industry</h2>
+    <div class="ind-list"><span>Media &amp; Entertainment</span><span>Sports</span><span>News &amp; Broadcasting</span><span>Marketing &amp; Social</span><span>Security &amp; Surveillance</span><span>Physical AI</span></div>
+    <div style="margin-top:24px"><button class="pill-dark">Explore industries</button></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">What our customers say</h2>
+    <div class="testi-grid">
+      <div class="testi"><p>"PulseGrid Nine has transformed how we work with video. We've cut our search time by 90% and found moments we never knew existed."</p><footer>— Sarah K., Head of Content at a major media company</footer></div>
+      <div class="testi"><p>"The accuracy is incredible. Marengo finds moments that would take hours to locate manually."</p><footer>— James L., Video Producer</footer></div>
+      <div class="testi"><p>"We've integrated PulseGrid Nine into our entire video pipeline. The ROI has been massive."</p><footer>— Maria G., CTO</footer></div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <h2>Ready to understand your videos?</h2>
+    <p>Start building with PulseGrid Nine today. No credit card required.</p>
+    <div class="hero-cta">
+      <button class="pill-dark">Start for free</button>
+      <button class="pill-white">Talk to sales</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="view" id="view-pricing">
+  <section class="price-hero">
+    <h1 class="reveal" data-reveal>Start free. Choose a plan as you grow.</h1>
+    <p>Every plan includes storage, media processing, and access to PulseGrid Nine APIs. Choose based on your media volume and monthly usage.</p>
+  </section>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3>Free</h3>
+      <div class="amount">$0 /month</div>
+      <p class="desc">Explore and test our APIs</p>
+      <ul><li>3 GB cumulative storage</li><li>Basic workload (renews monthly)</li><li>Basic rate limit</li><li>Shared environment</li><li>Usage capped at plan limits</li></ul>
+    </div>
+    <div class="price-card rec">
+      <h3>Plus — RECOMMENDED</h3>
+      <div class="amount">$29 /month</div>
+      <p class="desc">Build with more storage and usage</p>
+      <ul><li>50 GB cumulative storage</li><li>Medium workload</li><li>High rate limit</li><li>Shared environment</li><li>Usage capped at plan limits</li></ul>
+    </div>
+    <div class="price-card">
+      <h3>Pro</h3>
+      <div class="amount">$99 /month</div>
+      <p class="desc">Scale with growing usage</p>
+      <ul><li>200 GB cumulative storage</li><li>High workload</li><li>High rate limit</li><li>Shared environment</li><li>Optional overage</li></ul>
+    </div>
+    <div class="price-card">
+      <h3>Enterprise</h3>
+      <div class="amount">Custom</div>
+      <p class="desc">Organizations with custom needs</p>
+      <ul><li>Custom storage, workload and rate limit</li><li>Shared environment</li><li>Overage per contract</li><li>SSO/SAML included</li></ul>
+    </div>
+  </div>
+  <div class="calc">
+    <h3>Estimate your monthly cost with the Pricing Calculator</h3>
+    <p>Enter your library size and expected workloads to see an itemized estimate in seconds.</p>
+    <p style="margin-top:12px;font-weight:700">Pricing Calculator</p>
+  </div>
+  <div class="includes">
+    <h3>Every plan includes</h3>
+    <p><b>Managed Intelligence</b> — Keep your media searchable and ready to use, with storage, processing, and model updates included.</p>
+    <ul><li>Asset storage</li><li>HLS streaming</li><li>Technical metadata</li><li>Model updates</li><li>Thumbnails</li><li>Transcription</li><li>Jockey search</li></ul>
+    <p style="margin-top:16px"><b>Workload</b> — Turn your media into answers, insights, and embeddings with a monthly usage allowance.</p>
+    <ul><li>Jockey responses</li><li>Analyze</li><li>Segment</li><li>Embed</li></ul>
+    <p style="margin-top:16px"><b>Go beyond your plan limits</b> — Keep working when you reach your limits. Enable overages in the Pro Plan and pay for additional usag…</p>
+    <p><a href="#" style="font-weight:700">See List Pricing</a></p>
+  </div>
+  <div class="faq">
+    <div class="faq-item"><button>How does PulseGrid Nine pricing work? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>What does Managed Intelligence include? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>How is storage usage for my Assets calculated? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>What counts toward my Workload allowance? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>Is search included in my plan? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>What happens to my existing Assets when I switch to the new pricing? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>Do I pay again when a new model is released? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>What happens when I reach my plan's limits? <span>+</span></button><div class="answer"></div></div>
+    <div class="faq-item"><button>I'm an existing customer. When will my pricing change? <span>+</span></button><div class="answer"></div></div>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div><h4>CREATIVE</h4><ul><li>Overview</li><li>Jockey</li></ul></div>
+    <div><h4>DEVELOPERS</h4><ul><li>API Docs</li><li>SDKs</li><li>Sample Apps</li><li>Developer Hub</li><li>Discord</li></ul></div>
+    <div><h4>RESOURCES</h4><ul><li>Pricing</li><li>Blogs</li><li>Research</li><li>Case Studies</li></ul></div>
+    <div><h4>COMPANY</h4><ul><li>About</li><li>Careers</li><li>Press</li><li>Contact Support</li></ul></div>
+    <div><h4>LEGAL</h4><ul><li>Website Terms</li><li>Terms of Use</li><li>Enterprise Terms of Service</li><li>Privacy Policy</li><li>Trust Center</li><li>Additional Legal Resources</li></ul></div>
+  </div>
+  <p class="footer-quote">We see more than ever. But what do we truly understand?</p>
+  <p class="footer-clocks">San Francisco 5:41 PM · Seoul 10:41 AM (KR) — values as observed, not live</p>
+  <p class="footer-bottom">© 2026 PulseGrid Nine — AICPA SOC · GDPR · TPN · Trusted Partner Network</p>
+</footer>
+
+<script>
+  // Staggered letter reveal for headlines
+  document.querySelectorAll('[data-reveal]').forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = '';
+    var i = 0;
+    words.forEach(function (w, wi) {
+      w.split('').forEach(function (ch) {
+        var s = document.createElement('span');
+        s.textContent = ch;
+        s.style.animationDelay = (i * 0.04) + 's';
+        el.appendChild(s);
+        i++;
+      });
+      if (wi < words.length - 1) { el.appendChild(document.createTextNode(' ')); }
+    });
+  });
+
+  // Typewriter: hero chat prompt cycles through observed prompts
+  (function () {
+    var el = document.getElementById('typewriter');
+    var phrases = ['Log every', 'Find the most viral moment', 'Summarize this video', 'Generate a highlight reel'];
+    var pi = 0, ci = 0, deleting = false;
+    function tick() {
+      var current = phrases[pi];
+      if (!deleting) {
+        ci++;
+        el.textContent = current.slice(0, ci);
+        if (ci === current.length) { deleting = true; setTimeout(tick, 1400); return; }
+        setTimeout(tick, 70);
+      } else {
+        ci--;
+        el.textContent = current.slice(0, ci);
+        if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(tick, 400); return; }
+        setTimeout(tick, 30);
+      }
+    }
+    tick();
+  })();
+
+  // View switching (homepage <-> Pricing)
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav="pricing"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); showView('view-pricing'); });
+  });
+  document.querySelector('.logo').addEventListener('click', function () { showView('view-home'); });
+  // Footer Pricing link
+  document.querySelectorAll('footer.site li').forEach(function (li) {
+    if (li.textContent.trim() === 'Pricing') {
+      li.style.cursor = 'pointer';
+      li.addEventListener('click', function () { showView('view-pricing'); });
+    }
+  });
+
+  // Model tabs
+  document.querySelectorAll('#model-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#model-tabs button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      document.querySelectorAll('.model-panel').forEach(function (p) {
+        p.classList.toggle('on', p.getAttribute('data-model') === btn.getAttribute('data-model'));
+      });
+    });
+  });
+
+  // FAQ accordion (Pricing)
+  document.querySelectorAll('.faq-item button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function (i) {
+        i.classList.remove('open');
+        i.querySelector('button span').textContent = '+';
+      });
+      if (!wasOpen) {
+        item.classList.add('open');
+        btn.querySelector('span').textContent = '×';
+      }
+    });
+  });
+</script>
+</body>
+</html>

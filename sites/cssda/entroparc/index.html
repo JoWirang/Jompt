@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Lab Craft — Where ideas collide into possibility.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: dimgray; color: ivory; }
+  a, span { color: inherit; }
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; z-index: 20; background: dimgray; }
+  header .logo { font-size: 18px; font-weight: bold; }
+  header nav { display: flex; gap: 28px; font-size: 14px; }
+  header nav span { cursor: pointer; }
+  .controls { position: fixed; left: 28px; bottom: 24px; display: flex; gap: 18px; font-size: 13px; z-index: 20; }
+  .controls span { cursor: pointer; }
+  main { padding-top: 76px; }
+  .hero { min-height: 88vh; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 28px; }
+  .hero .moon { width: 120px; height: 120px; border-radius: 50%; background: ivory; opacity: .85; margin-bottom: 36px; }
+  .hero h1 { font-size: 64px; line-height: 1; font-weight: bold; max-width: 900px; }
+  .hero h1 .word { display: inline-block; transition: opacity 2.8s ease, letter-spacing 2.8s ease; }
+  .hero h1 .word.morphing { opacity: 0; letter-spacing: .35em; }
+  .hero .sub { margin-top: 24px; font-size: 16px; color: lightgray; max-width: 560px; line-height: 1.6; }
+  .hero .cta { margin-top: 32px; display: flex; gap: 16px; align-items: center; font-size: 15px; }
+  .hero .cta .explore { cursor: pointer; text-decoration: underline; }
+  .hero .race { background: saddlebrown; color: white; border: none; border-radius: 5px; min-height: 44px; padding: 0 22px; font-size: 16px; cursor: pointer; }
+  .hero .art-note { margin-top: 40px; font-size: 13px; color: lightgray; }
+  section { padding: 80px 28px; max-width: 900px; margin: 0 auto; }
+  section h2 { font-size: 40px; line-height: 1.1; margin-bottom: 16px; }
+  section p { font-size: 16px; line-height: 1.6; color: lightgray; margin-bottom: 12px; }
+  section .link { cursor: pointer; text-decoration: underline; font-size: 15px; }
+  .project { margin-top: 48px; }
+  .project .art { background: darkslategray; padding: 48px 24px; text-align: center; font-size: 14px; line-height: 1.6; color: ivory; margin-bottom: 16px; }
+  .newsletter input { background: transparent; border: 1px solid gray; color: ivory; padding: 12px 14px; font-size: 15px; width: 280px; max-width: 100%; }
+  .newsletter button { background: saddlebrown; color: white; border: none; border-radius: 5px; min-height: 44px; padding: 0 20px; font-size: 15px; cursor: pointer; margin-left: 8px; }
+  footer { padding: 60px 28px 100px; max-width: 900px; margin: 0 auto; font-size: 14px; line-height: 1.8; color: lightgray; }
+  footer .cols { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 24px; }
+  footer .cols div { min-width: 140px; }
+  footer .cols span { display: block; cursor: pointer; }
+  /* Warp view (after Work click) */
+  #warp { position: fixed; inset: 0; z-index: 100; display: none; overflow: hidden; background: black; }
+  #warp.on { display: block; }
+  #warp .streaks { position: absolute; inset: -20%; background: repeating-linear-gradient(105deg, transparent 0 40px, white 40px 42px, transparent 42px 90px, gold 90px 92px, transparent 92px 160px, red 160px 162px, transparent 162px 240px); opacity: .55; animation: warpzoom 1.2s linear infinite; }
+  @keyframes warpzoom { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.6) rotate(6deg); } }
+  #warp .core { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 220px; height: 220px; border-radius: 50%; background: ivory; opacity: .8; }
+  #warp .label { position: absolute; left: 0; right: 0; top: 58%; text-align: center; font-size: 14px; color: white; }
+  /* Persistent warp frame after settle */
+  .warp-frame { display: none; position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+  body.warped .warp-frame { display: block; }
+  .warp-frame .edge-l, .warp-frame .edge-r { position: absolute; top: 0; bottom: 0; width: 90px; background: repeating-linear-gradient(0deg, transparent 0 26px, white 26px 28px, transparent 28px 70px, gold 70px 72px, transparent 72px 120px); opacity: .5; }
+  .warp-frame .edge-l { left: 0; }
+  .warp-frame .edge-r { right: 0; }
+  .warp-frame .disc-l, .warp-frame .disc-r { position: absolute; top: 50%; width: 140px; height: 140px; border-radius: 50%; background: ivory; opacity: .55; transform: translateY(-50%); }
+  .warp-frame .disc-l { left: -40px; }
+  .warp-frame .disc-r { right: -40px; }
+  .pause-objects { display: none; margin-top: 24px; font-size: 13px; color: lightgray; }
+  body.warped .pause-objects { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">[GAMBAR] Forma Lab Craft</span>
+  <nav>
+    <span id="navWork">Work</span>
+    <span>Portfolio</span>
+    <span>Notes</span>
+    <span>About</span>
+  </nav>
+</header>
+
+<div class="controls"><span>Dark</span><span>Colour on</span><span>Pause motion</span></div>
+
+<div class="warp-frame" aria-hidden="true">
+  <div class="edge-l"></div><div class="edge-r"></div>
+  <div class="disc-l"></div><div class="disc-r"></div>
+</div>
+
+<div id="warp" aria-hidden="true">
+  <div class="streaks"></div>
+  <div class="core"></div>
+  <div class="label">Video placeholder — starburst / warp-streak tunnel</div>
+</div>
+
+<main>
+  <div class="hero">
+    <div class="moon" aria-hidden="true"></div>
+    <h1>Where ideas collide into <span class="word" id="rotWord">possibility.</span></h1>
+    <p class="sub">A small product studio by Meyr. Useful products, tools, and ideas made real.</p>
+    <div class="cta">
+      <span class="explore">Explore the work</span>
+      <span>or</span>
+      <button class="race" type="button">Race &uarr;</button>
+    </div>
+    <p class="art-note">[GAMBAR] Bulan melingkar pucat, piramida dan jembatan bergaris pucat di starfield arang gelap</p>
+  </div>
+
+  <section id="workSection">
+    <h2>Ideas, given form.</h2>
+    <p>A few pieces, chosen with care.</p>
+    <p class="pause-objects">Pause objects</p>
+    <div class="project">
+      <h2>LVL</h2>
+      <p>Your documents. A clearer view.</p>
+      <div class="art">[GAMBAR] A living mineral sphere and its orbit, suspended in a charcoal starfield.</div>
+      <span class="link">Explore LVL &nearr;</span>
+    </div>
+    <div class="project">
+      <h2>Find your voice. Then go further.</h2>
+      <span class="link">Explore Threom &nearr;</span>
+    </div>
+    <div class="project">
+      <h2>Work, in detail.</h2>
+      <span class="link">Explore the portfolio &rarr;</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Forma Lab Craft is the name I make things under.</h2>
+    <p>I&rsquo;m Meyr. I build software, follow ideas, and share what I learn along the way.</p>
+    <span class="link">A little about me &rarr;</span>
+  </section>
+
+  <section>
+    <h2>Forma Lab Craft Notes</h2>
+    <p>Hope any curious mind will find something useful.</p>
+    <span class="link">Read the latest note &rarr;</span>
+    <div class="newsletter" style="margin-top: 32px;">
+      <p>Notes by email</p>
+      <input type="email" placeholder="Enter your email" aria-label="Enter your email">
+      <button type="button">Subscribe</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Forma Lab Craft</strong></p>
+  <p>A small, founder-led software lab building useful products, fun tools, and practical operating systems.</p>
+  <p>hello@formalabcraft.example</p>
+  <div class="cols">
+    <div><span>X</span><span>Instagram</span><span>YouTube</span></div>
+    <div><span>Company</span><span>About</span><span>Meyr&rsquo;s portfolio</span><span>Notes</span><span>How it works</span></div>
+    <div><span>Legal</span><span>Privacy Policy</span><span>Terms of Service</span></div>
+  </div>
+  <p style="margin-top: 24px;">CSS Design Awards &middot; 2026<br>UI Design &middot; UX Design &middot; Innovation</p>
+  <p>&copy; 2026 Forma Lab Craft. All rights reserved.</p>
+  <p>Products, tools, research, and experiments under one roof.</p>
+</footer>
+
+<script>
+(function () {
+  // Rotasi kata H1 — terukur dari JS situs: tahan 5200 ms, morph debu kapur 2800 ms (siklus 8 detik/kata)
+  var words = ['possibility.', 'probability.', 'reality.', 'existence.'];
+  var idx = 0;
+  var el = document.getElementById('rotWord');
+  function nextWord() {
+    el.classList.add('morphing');
+    setTimeout(function () {
+      idx = (idx + 1) % words.length;
+      el.textContent = words[idx];
+      el.classList.remove('morphing');
+      setTimeout(nextWord, 5200);
+    }, 2800);
+  }
+  setTimeout(nextWord, 5200);
+
+  // Klik "Work" — efek starburst/warp, settle setelah sekitar 10 detik (stand-in perkiraan pengamatan)
+  var warp = document.getElementById('warp');
+  document.getElementById('navWork').addEventListener('click', function () {
+    warp.classList.add('on');
+    setTimeout(function () {
+      warp.classList.remove('on');
+      document.body.classList.add('warped');
+      document.getElementById('workSection').scrollIntoView();
+    }, 10000);
+  });
+})();
+</script>
+</body>
+</html>

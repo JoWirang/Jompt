@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velora — The New Standard in Staffing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: lightsteelblue; color: midnightblue; }
+  #loader { position: fixed; inset: 0; background: lightsteelblue; z-index: 100; display: flex; align-items: center; justify-content: center; }
+  #loader .oval { width: 120px; height: 80px; border: 2px dotted royalblue; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  #loader .diamond { width: 18px; height: 18px; background: royalblue; transform: rotate(45deg); }
+  header { position: fixed; top: 0; left: 0; width: 100%; height: 64px; background: lightsteelblue; display: flex; align-items: center; gap: 28px; padding: 0 32px; z-index: 50; }
+  header nav { display: flex; gap: 24px; font-size: 13px; letter-spacing: 1px; }
+  header nav span { cursor: pointer; }
+  header nav span:hover { color: royalblue; }
+  .wordmark { margin: 0 auto; font-size: 22px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
+  .pill { border-radius: 24px; padding: 10px 20px; font-size: 13px; font-weight: bold; cursor: pointer; border: none; }
+  .pill.light { background: lightgray; color: midnightblue; }
+  .pill.dark { background: midnightblue; color: white; }
+  main { padding-top: 64px; }
+  .hero { padding: 90px 32px 60px; max-width: 1200px; margin: 0 auto; }
+  .hero h1 { font-size: 64px; line-height: 1.05; font-weight: 900; color: midnightblue; }
+  .hero .sub { font-size: 22px; margin-top: 20px; font-weight: bold; }
+  .hero p { font-size: 18px; margin-top: 14px; line-height: 1.6; color: dimgray; max-width: 640px; }
+  .scroll-hint { margin-top: 48px; font-size: 13px; letter-spacing: 2px; color: dimgray; }
+  .process { max-width: 1200px; margin: 0 auto; padding: 40px 32px; display: flex; flex-direction: column; gap: 8px; }
+  .step { border-top: 1px solid silver; padding: 24px 0; cursor: pointer; }
+  .step .step-title { font-size: 28px; font-weight: 900; transform: scale(0.85); transform-origin: left center; transition: transform 0.5s ease; color: gray; }
+  .step.active .step-title { transform: scale(1); color: midnightblue; }
+  .step .step-body { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows 0.6s ease; }
+  .step.active .step-body { grid-template-rows: 1fr; }
+  .step .step-body p { overflow: hidden; font-size: 17px; line-height: 1.6; color: dimgray; max-width: 720px; padding-top: 12px; }
+  .features { max-width: 1200px; margin: 0 auto; padding: 56px 32px; }
+  .features h2 { font-size: 30px; font-weight: 900; max-width: 560px; line-height: 1.3; }
+  .feature-grid { display: flex; flex-wrap: wrap; margin-top: 32px; }
+  .feature { flex: 1 1 220px; background: white; padding: 28px 24px; border-left: 1px solid lightgray; opacity: 0; transition: opacity 0.6s ease; }
+  .feature.visible { opacity: 1; }
+  .feature h3 { font-size: 20px; font-weight: 900; margin-bottom: 12px; }
+  .feature p { font-size: 15px; line-height: 1.6; color: dimgray; }
+  .photo-section { max-width: 1200px; margin: 0 auto; padding: 40px 32px 56px; }
+  .photo { min-height: 320px; background: dimgray; color: white; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 15px; line-height: 1.7; border-radius: 12px; }
+  .photo-section h2 { font-size: 32px; font-weight: 900; margin-top: 32px; }
+  .photo-section p { font-size: 17px; line-height: 1.6; color: dimgray; margin-top: 12px; max-width: 720px; }
+  .photo-section .explore { display: inline-block; margin-top: 20px; font-size: 14px; font-weight: bold; letter-spacing: 1px; cursor: pointer; color: royalblue; }
+  .faq { background: white; padding: 56px 32px; }
+  .faq-inner { max-width: 1200px; margin: 0 auto; }
+  .faq h2 { font-size: 30px; font-weight: 900; max-width: 640px; line-height: 1.3; }
+  .faq ul { list-style: none; margin-top: 28px; }
+  .faq li { font-size: 18px; font-weight: bold; padding: 20px 0; border-top: 1px solid lightgray; }
+  .closing { background: midnightblue; color: white; padding: 64px 32px; text-align: center; }
+  .closing h2 { font-size: 36px; font-weight: 900; max-width: 720px; margin: 0 auto; line-height: 1.25; }
+  .closing .pill { margin-top: 28px; background: white; color: midnightblue; }
+  footer { background: midnightblue; color: white; padding: 48px 32px 32px; }
+  footer .foot-nav { display: flex; gap: 24px; flex-wrap: wrap; font-size: 15px; }
+  footer .foot-nav span { cursor: pointer; padding: 8px 12px; }
+  footer .foot-nav span:hover { background: white; color: midnightblue; }
+  footer .big-word { font-size: 120px; font-weight: 900; line-height: 1; margin-top: 40px; text-align: center; }
+  footer .legal { margin-top: 32px; font-size: 13px; color: lightgray; display: flex; gap: 20px; flex-wrap: wrap; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .back { display: inline-block; margin-bottom: 24px; cursor: pointer; color: royalblue; font-size: 15px; }
+  .ind-list { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .ind-list span { background: white; border-radius: 24px; padding: 10px 18px; font-size: 15px; font-weight: bold; }
+  .roles { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .roles span { border: 1px solid silver; border-radius: 24px; padding: 8px 16px; font-size: 14px; background: white; }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="oval"><div class="diamond"></div></div></div>
+
+<div id="view-home" class="view active">
+  <header>
+    <nav>
+      <span id="linkIndustries">OUR INDUSTRIES</span>
+      <span>OUR MISSION</span>
+    </nav>
+    <span class="wordmark">Velora</span>
+    <button class="pill light" type="button">APPLY</button>
+    <button class="pill dark" type="button">REQUEST CREWS</button>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>The New Standard in Staffing</h1>
+      <p class="sub">AI driven speed. Expert curation.</p>
+      <p>We mobilize verified crews to protect your schedule and your bottom line in high-consequence environments.</p>
+      <p class="scroll-hint">SCROLL TO DISCOVER OUR PROCESS</p>
+    </div>
+
+    <div class="process" id="process">
+      <div class="step active" data-step="0">
+        <div class="step-title">01 — Activation, simplified</div>
+        <div class="step-body"><p>One call triggers mobilization. Your requirements: craft, count, and start date route directly to our verified crews. No hand-offs. No escalations. Just boots on the ground in minutes.</p></div>
+      </div>
+      <div class="step" data-step="1">
+        <div class="step-title">02 — Cleared to count</div>
+        <div class="step-body"><p>Our team handles all screening and verification before dispatch. Compliance, background, certifications, and fitness-for-duty — we enforce a zero-fail model to guarantee every worker clears the gate on Day 1.</p></div>
+      </div>
+      <div class="step" data-step="2">
+        <div class="step-title">03 — Proven field match</div>
+        <div class="step-body"><p>We don't just provide available workers. We deploy proven crews. By filtering for past performance, role fit, and reliability, we deliver teams engineered for endurance — ensuring your project stays fully manned from first break to completion.</p></div>
+      </div>
+      <div class="step" data-step="3">
+        <div class="step-title">04 — Seamless arrival</div>
+        <div class="step-body"><p>We manage the "last mile" of mobilization. Every crew arrives site-ready with finalized reporting details. With real-time arrival monitoring and active coordination, we ensure your shift starts on time, even when field conditions shift.</p></div>
+      </div>
+    </div>
+
+    <div class="features">
+      <h2>Designed for today's operations, beyond legacy staffing workflows.</h2>
+      <div class="feature-grid">
+        <div class="feature"><h3>Rapid Activation</h3><p>We believe speed is a skill. Our platform uses machine learning to turn staffing into instant logistics, deploying a precisely matched workforce the moment demand strikes.</p></div>
+        <div class="feature"><h3>Rigorous Selection</h3><p>Geography is a core metric. Our engine uses AI to find and contact qualified talent within defined radii, securing top local contractors first, filtered for cost and skill.</p></div>
+        <div class="feature"><h3>100% Verified Before Arrival</h3><p>We use a Zero-Trust verification model with secure API integrations to run automated background checks and drug testing, blocking dispatch access until fully cleared.</p></div>
+        <div class="feature"><h3>Controlled Outcomes</h3><p>We guarantee controlled outcomes by managing staffing's biggest variables—cost and compliance—prioritizing local mobilization and automating safety for every dispatch.</p></div>
+      </div>
+    </div>
+
+    <div class="photo-section">
+      <div class="photo">[GAMBAR] Foto pekerja di lokasi industri — pekerja dengan rompi oranye dan helm putih</div>
+      <h2>Nuclear-grade standards across every site.</h2>
+      <p>Modeled on nuclear-grade environments, our process enforces badge compliance, protected timelines and zero-error tolerance.</p>
+      <span class="explore" id="linkExplore">EXPLORE OUR INDUSTRIES →</span>
+    </div>
+
+    <div class="faq">
+      <div class="faq-inner">
+        <h2>How we work and how we deliver industrial-grade staffing.</h2>
+        <ul>
+          <li>How fast can crews be mobilized?</li>
+          <li>How do you handle compliance &amp; background checks?</li>
+          <li>What is the coverage during outages?</li>
+          <li>How does Velora differ from traditional staffing vendors?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="closing">
+      <h2>Staff your outage with fast response, and crews you can rely on.</h2>
+      <button class="pill" type="button">REQUEST CREWS</button>
+    </div>
+
+    <footer>
+      <div class="foot-nav">
+        <span id="linkIndustriesFoot">Our Industries</span>
+        <span>Our Mission</span>
+        <span>Apply</span>
+        <span>Request Crews</span>
+      </div>
+      <div class="big-word">Velora</div>
+      <div class="legal"><span>© 2026 Velora, Inc.</span><span>Privacy Policy</span><span>ToS</span><span>Made by Utsubo</span></div>
+    </footer>
+  </main>
+</div>
+
+<div id="view-industries" class="view">
+  <header>
+    <nav>
+      <span>OUR INDUSTRIES</span>
+      <span>OUR MISSION</span>
+    </nav>
+    <span class="wordmark">Velora</span>
+    <button class="pill light" type="button">APPLY</button>
+    <button class="pill dark" type="button">REQUEST CREWS</button>
+  </header>
+  <main>
+    <div class="hero">
+      <span class="back" id="backHome">← Back to homepage</span>
+      <h1>Staffing the World's Critical Systems</h1>
+      <p>We specialize in high-stakes environments: Nuclear Power, Gas Turbines, Data Centers, and Semiconductors.</p>
+      <h2 style="margin-top:40px; font-size:26px;">Our Industries</h2>
+      <div class="ind-list">
+        <span>Nuclear Power</span>
+        <span>Gas</span>
+        <span>Data Centers</span>
+        <span>Semiconductors</span>
+      </div>
+      <p style="margin-top:32px;">Precision staffing for nuclear facilities and outages</p>
+      <div class="roles">
+        <span>Schedulers</span>
+        <span>Welders</span>
+        <span>Radiation Protection</span>
+        <span>Scaffolders</span>
+        <span>Administrative</span>
+        <span>Boilermakers</span>
+        <span>Electricians</span>
+      </div>
+    </div>
+    <footer>
+      <div class="foot-nav">
+        <span>Our Industries</span>
+        <span>Our Mission</span>
+        <span>Apply</span>
+        <span>Request Crews</span>
+      </div>
+      <div class="big-word">Velora</div>
+      <div class="legal"><span>© 2026 Velora, Inc.</span><span>Privacy Policy</span><span>ToS</span><span>Made by Utsubo</span></div>
+    </footer>
+  </main>
+</div>
+
+<script>
+  window.addEventListener('load', function () {
+    var loader = document.getElementById('loader');
+    if (loader) loader.remove();
+  });
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('linkIndustries').addEventListener('click', function () { showView('view-industries'); });
+  document.getElementById('linkIndustriesFoot').addEventListener('click', function () { showView('view-industries'); });
+  document.getElementById('linkExplore').addEventListener('click', function () { showView('view-industries'); });
+  document.getElementById('backHome').addEventListener('click', function () { showView('view-home'); });
+
+  // Scroll-spy process steps 01-04 (r2): judul scale 0,5 detik + badan expand 0,6 detik (terminal).
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  function setStep(i) {
+    steps.forEach(function (s, idx) { s.classList.toggle('active', idx === i); });
+  }
+  steps.forEach(function (s, i) {
+    s.addEventListener('click', function () { setStep(i); });
+  });
+  window.addEventListener('scroll', function () {
+    var mid = window.scrollY + window.innerHeight / 2;
+    var current = 0;
+    steps.forEach(function (s, i) {
+      if (s.getBoundingClientRect().top + window.scrollY < mid) current = i;
+    });
+    setStep(current);
+  }, { passive: true });
+
+  // Reveal kartu fitur (r3): stand-in 0,6 detik.
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.feature').forEach(function (f) { io.observe(f); });
+</script>
+</body>
+</html>

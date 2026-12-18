@@ -1,0 +1,25 @@
+# Laporan Beda — Threadline 15
+
+- **URL:** https://threadline15.example (tidak ada redirect)
+- **JENIS SITUS:** Landing SaaS AI notetaker (banyak halaman: homepage + Pricing)
+- **Tanggal observasi:** Kamis 26 Nov 2026 (live browser, load 2×, scroll penuh, browser cloud Environment 1)
+- **Hasil:** Build meniru homepage + halaman Pricing dalam satu file (dua view). Semua teks yang terlihat di laporan diambil verbatim Inggris.
+
+## Perbedaan yang diketahui (disengaja / keterbatasan build)
+
+1. **Panel hero berputar otomatis** — di situs asli panel hero berputar sendiri, tanpa klik, antar tampilan "Threadline 15" / "Ask AI" / "Transcript" di screenshot berurutan. Di build ketiga tampilan dirender dan bergiliran otomatis lewat JavaScript (interval 4 detik — nilai interval ini pilihan implementasi, bukan data observasi; durasi asli "tidak tercatat"). Tab "Threadline 15" / "Ask AI" / "Transcript" di build dibuat data-dead: pergantian manual lewat klik TIDAK terverifikasi, hanya rotasi otomatis yang teramati.
+2. **Isi tampilan panel hero tidak dikutip verbatim** — isi bullet tampilan "Threadline 15", isi ringkasan tampilan "Ask AI", dan isi transkrip tampilan "Transcript" TIDAK dikutip verbatim di laporan. Di build masing-masing tampilan hanya menampilkan judul tab, judul meeting "Product Launch Review", peserta, dan timer "00:24:36" yang tercatat, plus panel placeholder berlabel ("[bullet points — content not recorded verbatim]" / "[summary of the product launch — text not recorded verbatim]" / "[transcript text — not recorded verbatim]"). Tidak ada isi yang dikarang.
+3. **Kontradiksi Business: kartu vs tabel** — kartu paket Business menulis "Unlimited transcription"; tabel perbandingan menulis transkripsi Business "10 hours/day". Keduanya dirender apa adanya di build (kartu "Unlimited transcription", sel tabel "10 hours/day"), tidak direkonsiliasi. Catatan ambiguitas: baris verbatim tabel seperti dikutip di laporan menulis Business: Unlimited, sementara catatan kontradiksi di laporan yang sama menyatakan tabel menulis "10 hours/day" — di build sel tabel mengikuti pernyataan kontradiksi ("10 hours/day").
+4. **Langkah "01 Invite Threadline 15" terpotong** — "Add Threadline 15 to your meeting, or just hit record when the meeting begins. Works…" ditulis sampai titik potong persis seperti laporan (sebagian tertutup banner cookie di screenshot); tidak dilengkapi.
+5. **Testimoni terpotong** — hanya tiga kutipan yang terlihat yang dirender verbatim; teks testimoni lebih lanjut di bawahnya terpotong di ekstraksi dan tidak dilengkapi.
+6. **FAQ homepage hanya pertanyaan** — jawaban tertutup di tampilan dan tidak dibuka saat observasi; di build hanya 5 pertanyaan yang dirender, jawabannya TIDAK ADA.
+7. **FAQ Pricing hanya pertanyaan** — jawaban terpotong di ekstraksi; di build hanya 4 pertanyaan yang dirender, jawabannya TIDAK ADA.
+8. **Toggle Pricing data-dead** — toggle "Monthly" / "Annual (Save 20%)" dirender dengan tampilan bulanan yang teramati (Monthly aktif); pergantian ke tampilan tahunan TIDAK teramati, jadi toggle dibuat data-dead. Harga yang dirender adalah harga tampilan bulanan: Free $0/mo, Pro $10/mo (Billed annually), Business $20/mo (Billed annually), Enterprise $40/mo (Billed annually).
+9. **Banner cookie / privasi** — banner "We value your privacy" kiri bawah dirender apa adanya (teks + link "Do Not Sell or Share My Personal Information" + "Powered by CookieYes" + kontrol "Close"); tombol "Close" dibuat data-dead (tidak diklik saat observasi). Tidak ada tombol Accept/Allow di banner ini, sesuai laporan.
+10. **Link nav / footer data-dead** — "Features", "Download", "FAQ", "Sign in", tombol "Get started free", "See how it works", "Contact sales", dan semua link footer (About, Blog, Careers, Contact, Help Center, API Docs, Community, Status, Privacy Policy, Terms of Service, Security, GDPR, Changelog) tidak dibuka saat observasi; di build dibuat data-dead. Hanya link "Pricing" (header + footer) yang membuka view Pricing, karena halaman Pricing teramati.
+11. **Bentuk ekstraksi** — "From conversationto clarity." dan "Just Ask.AI Remembers." adalah artefak ekstraksi (spasi hilang); di build dipakai bentuk normal yang tampil di layar ("From conversation to clarity.", "Just Ask. AI Remembers."), dicatat di spesifikasi §12.
+12. **Ikon bintang rating** — "4.5/5 based on 100+ reviews" dengan lima ikon bintang terisi; di build bintang dirender sebagai karakter ★ (teks, bukan gambar).
+13. **Ikon sosial footer** — ikon X, LinkedIn dan YouTube tampil tanpa label di teks; di build tidak dirender sebagai ikon (tidak ada label teks yang tercatat).
+14. **Tidak ada warna hex / nama font** — warna dideskripsikan dengan kata-kata saja ("described, no hex published"); tidak ada kode hex yang diinventarisasi. Teks huruf kapital ditulis langsung kapital, bukan lewat CSS text-transform.
+15. **Perilaku tablet/mobile** — tidak teramati; tidak diklaim di build.
+16. **Tidak ada login yang dipakai, tidak ada harga di homepage selain "Free for 14 days"** — sesuai laporan.

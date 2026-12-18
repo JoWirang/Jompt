@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klara Holm Works Kulbachnyi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: serif;
+    background: black;
+    color: white;
+    transition: background-color .25s ease, color .25s ease;
+    overflow-x: hidden;
+  }
+  body[data-theme="light"] { background: white; color: black; }
+  body[data-theme="light"] .sub-text,
+  body[data-theme="light"] .small-line { color: dimgray; }
+  a { color: inherit; text-decoration: none; font-style: italic; }
+  a:hover { text-decoration: underline; }
+  .drum-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100vh;
+    perspective: 1400px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
+  }
+  .drum-wheel {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0; height: 0;
+    transform-style: preserve-3d;
+    transition: transform .4s cubic-bezier(.25,.46,.45,.94);
+  }
+  .drum-item {
+    position: absolute;
+    left: 0; top: 0;
+    width: 500px;
+    height: 0;
+    backface-visibility: hidden;
+    transition: opacity .4s cubic-bezier(.25,.46,.45,.94);
+  }
+  @media (max-width: 768px) {
+    .drum-item { width: 280px; }
+  }
+  .drum-item-inner {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .main-text { font-size: 1.6rem; line-height: 1.4; }
+  @media (max-width: 768px) { .main-text { font-size: 1.1rem; } }
+  .sub-text { font-size: 0.8rem; font-style: italic; color: silver; margin-top: 10px; }
+  @media (max-width: 768px) { .sub-text { font-size: 0.65rem; } }
+  h1.main-text { font-weight: normal; }
+  .service-name { font-size: 1.6rem; line-height: 1.4; }
+  @media (max-width: 768px) { .service-name { font-size: 1.1rem; } }
+  .small-line { font-size: 0.8rem; font-style: italic; color: silver; line-height: 1.6; }
+  @media (max-width: 768px) { .small-line { font-size: 0.65rem; } }
+  .social-line { font-size: 0.8rem; line-height: 1.8; }
+  .social-line span { display: block; }
+</style>
+</head>
+<body data-theme="dark">
+<div class="drum-container">
+  <div class="drum-wheel" id="wheel">
+    <div class="drum-item"><div class="drum-item-inner">
+      <h1 class="main-text">Hey, I'm Klara Holm Works Kulbachnyi. I run<br><a href="#">Klara Holm Works Studio</a> — a Digital<br>Design Agency.</h1>
+    </div></div>
+    <div class="drum-item"><div class="drum-item-inner"><p class="main-text">***</p></div></div>
+    <div class="drum-item"><div class="drum-item-inner">
+      <p class="main-text">We do Product Design (UX/UI).</p>
+      <p class="sub-text">We design logic, from CTA to Pixel-Perfect interfaces.</p>
+    </div></div>
+    <div class="drum-item"><div class="drum-item-inner"><p class="service-name">AI Sound &amp; Audio Branding</p></div></div>
+    <div class="drum-item"><div class="drum-item-inner"><p class="service-name">Brand Identity Design</p></div></div>
+    <div class="drum-item"><div class="drum-item-inner"><p class="service-name">AI Video Generation &amp; Direction</p></div></div>
+    <div class="drum-item"><div class="drum-item-inner"><p class="service-name">Web Development</p></div></div>
+    <div class="drum-item"><div class="drum-item-inner"><p class="service-name">Pitch Deck Design</p></div></div>
+    <div class="drum-item"><div class="drum-item-inner">
+      <p class="main-text">Also building</p>
+      <p class="sub-text">AIM Fitness</p>
+    </div></div>
+    <div class="drum-item"><div class="drum-item-inner">
+      <p class="main-text">Currently based in Bali.</p>
+      <p class="sub-text">Local time: <span id="baliTime">--:-- --</span></p>
+    </div></div>
+    <div class="drum-item"><div class="drum-item-inner">
+      <p class="small-line">I study electronic music, do sound design, and try to release something worth listening to.</p>
+    </div></div>
+    <div class="drum-item"><div class="drum-item-inner">
+      <p class="small-line">I listen to music on Spotify — check out my playlist.</p>
+    </div></div>
+    <div class="drum-item"><div class="drum-item-inner">
+      <p class="social-line"><span>Instagram</span><span>LinkedIn</span><span>TikTok</span></p>
+    </div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var wheel = document.getElementById('wheel');
+  var items = Array.prototype.slice.call(wheel.children);
+  var N = items.length;
+  var angleStep = 360 / N;
+  var fadeZone = angleStep * 3;
+  var radius = 340;
+
+  function layout() {
+    radius = window.innerWidth <= 768 ? 220 : 340;
+    items.forEach(function (item, i) {
+      var angle = i * angleStep;
+      item.style.transform = 'rotateX(' + (-angle) + 'deg) translateZ(' + radius + 'px)';
+    });
+    document.body.style.height = (window.innerHeight + (N - 1) * angleStep / 0.25) + 'px';
+  }
+
+  function norm(a) {
+    while (a > 180) { a -= 360; }
+    while (a < -180) { a += 360; }
+    return a;
+  }
+
+  function updateVisibility(rotation) {
+    items.forEach(function (item, i) {
+      var diff = Math.abs(norm(rotation - i * angleStep));
+      var opacity = diff >= fadeZone ? 0 : Math.pow(1 - diff / fadeZone, 1.5);
+      item.style.opacity = opacity.toFixed(3);
+    });
+  }
+
+  function onScroll() {
+    var rotation = window.scrollY * 0.25;
+    wheel.style.transform = 'rotateX(' + rotation + 'deg)';
+    updateVisibility(rotation);
+  }
+
+  function getThemeByLocalTime() {
+    var h = new Date().getHours();
+    return (h >= 7 && h < 19) ? 'light' : 'dark';
+  }
+  function applyAutoTheme() {
+    document.body.setAttribute('data-theme', getThemeByLocalTime());
+  }
+
+  function updateTime() {
+    var fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Makassar', hour: 'numeric', minute: '2-digit', hour12: true
+    });
+    document.getElementById('baliTime').textContent = fmt.format(new Date());
+  }
+
+  layout();
+  applyAutoTheme();
+  updateTime();
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () { layout(); onScroll(); });
+  setInterval(updateTime, 1000);
+  setInterval(applyAutoTheme, 60 * 1000);
+})();
+</script>
+</body>
+</html>

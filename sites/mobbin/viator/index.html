@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridRunner One — iOS Checkout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: lightgrey; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; }
+  .phone { width: min(390px, 94vw); aspect-ratio: 390 / 844; background: white; border: 3px solid dimgrey; border-radius: 44px; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 6px; font-size: 14px; font-weight: 600; color: black; }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .sig-bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .sig-bars span { width: 3px; background: black; border-radius: 1px; }
+  .sig-bars span:nth-child(1) { height: 4px; }
+  .sig-bars span:nth-child(2) { height: 6px; }
+  .sig-bars span:nth-child(3) { height: 8px; }
+  .sig-bars span:nth-child(4) { height: 11px; }
+  .battery { width: 22px; height: 11px; border: 1.5px solid black; border-radius: 2px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 5px; background: black; border-radius: 1px; }
+  .battery-fill { width: 65%; height: 100%; background: black; }
+  .header { display: flex; align-items: center; padding: 12px 20px 10px; position: relative; }
+  .back { background: none; border: none; font-size: 22px; color: black; cursor: pointer; line-height: 1; }
+  .header h1 { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 700; color: black; pointer-events: none; }
+  .price-band { display: flex; justify-content: space-between; align-items: center; background: honeydew; padding: 13px 20px; cursor: pointer; }
+  .price-band .left { display: flex; align-items: center; gap: 8px; font-size: 15px; color: black; }
+  .price-band .receipt { font-size: 17px; }
+  .price-band .chev { font-size: 13px; color: dimgrey; }
+  .price-band .amount { font-size: 15px; font-weight: 700; color: black; }
+  .steps { display: flex; align-items: center; gap: 6px; padding: 16px 20px 0; }
+  .step { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .step .num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .step.done .num { background: black; color: white; }
+  .step.done .lbl { color: black; font-weight: 700; }
+  .step.todo .num { background: white; color: grey; border: 1.5px solid lightgrey; }
+  .step.todo .lbl { color: grey; }
+  .step-sep { color: grey; font-size: 12px; }
+  .content { padding: 18px 20px 0; }
+  .content h2 { font-size: 24px; font-weight: 700; color: black; }
+  .content .sub { margin-top: 8px; font-size: 14px; line-height: 1.45; color: black; }
+  .field { margin-top: 14px; }
+  .field label { display: flex; align-items: center; gap: 5px; font-size: 13px; color: black; margin-bottom: 6px; }
+  .field label .info { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid dimgrey; color: dimgrey; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; cursor: pointer; }
+  .field .box { background: white; border: 1.5px solid lightgrey; border-radius: 10px; padding: 12px 14px; font-size: 15px; color: black; }
+  .field .box.locked { background: whitesmoke; }
+  .info-box { margin-top: 10px; background: honeydew; border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.45; color: black; }
+  .phone-row { display: flex; gap: 10px; margin-top: 14px; }
+  .phone-row .country { flex: 1; }
+  .phone-row .number { flex: 2; }
+  .spacer { flex: 1; }
+  .sms-row { display: flex; align-items: flex-start; gap: 10px; margin: 12px 20px -11px; }
+  .sms-row .checkbox { width: 18px; height: 18px; min-width: 18px; border: 1.5px solid dimgrey; border-radius: 4px; background: white; margin-top: 1px; }
+  .sms-row span { font-size: 14px; line-height: 1.4; color: black; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="status-icons">
+        <span class="sig-bars"><span></span><span></span><span></span><span></span></span>
+        <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4 A10 10 0 0 1 15 4" stroke="black" fill="none" stroke-width="1.5"/><path d="M3.5 7 A6 6 0 0 1 12.5 7" stroke="black" fill="none" stroke-width="1.5"/><circle cx="8" cy="10" r="1.2" fill="black"/></svg>
+        <span class="battery"><span class="battery-fill"></span></span>
+      </span>
+    </div>
+    <div class="header">
+      <button class="back" type="button" data-dead aria-label="Back">&lt;</button>
+      <h1>Checkout | GridRunner One</h1>
+    </div>
+    <div class="price-band" data-dead role="button" aria-label="Price breakdown (USD), collapsed">
+      <span class="left"><span class="receipt" aria-hidden="true">▤</span> Price breakdown (USD) <span class="chev">⌄</span></span>
+      <span class="amount">$25.66</span>
+    </div>
+    <div class="steps">
+      <span class="step done"><span class="num">1</span><span class="lbl">Contact</span></span>
+      <span class="step-sep">›</span>
+      <span class="step todo"><span class="num">2</span><span class="lbl">Activity</span></span>
+      <span class="step-sep">›</span>
+      <span class="step todo"><span class="num">3</span><span class="lbl">Payment</span></span>
+    </div>
+    <div class="content">
+      <h2>Contact details</h2>
+      <p class="sub">We&rsquo;ll use this information to send you confirmation and updates about your booking</p>
+      <div class="field">
+        <label>First name</label>
+        <div class="box">Alex</div>
+      </div>
+      <div class="field">
+        <label>Last name</label>
+        <div class="box">Smith</div>
+      </div>
+      <div class="field">
+        <label>Email <i class="info" data-dead>i</i></label>
+        <div class="box locked">hello@gridrunnerone.example</div>
+      </div>
+      <div class="info-box">Your booking confirmation will be sent to<br>hello@gridrunnerone.example</div>
+      <div class="phone-row">
+        <div class="field country" style="margin-top:0;">
+          <label>Phone number <i class="info" data-dead>i</i></label>
+          <div class="box" data-dead>(+1) United ⌄</div>
+        </div>
+        <div class="field number" style="margin-top:0;">
+          <label>&nbsp;</label>
+          <div class="box">(650) 213-7390</div>
+        </div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="sms-row" data-dead>
+      <span class="checkbox" aria-hidden="true"></span>
+      <span>Get SMS/RCS messages from GridRunner One with special offers</span>
+    </div>
+  </div>
+<script>
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

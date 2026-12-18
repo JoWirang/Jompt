@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChronoBox Lab — a temple-seal journal</title>
+<style>
+:root{--paper:#f9f7f2;--p2:#faf7ee;--ink:#2d3435;--acc:#914d40;--deep:#793e34;--navy:#2c414b;--forest:#2f493e;--mut:#626761;--gold:#c9a227;--ease:cubic-bezier(.22,.68,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#e9e3d3;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+.serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+.frame{position:fixed;inset:10px;border:2px solid var(--gold);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid #e4dfd2;font-size:14px}
+header .lg{display:flex;align-items:center;gap:12px;font-weight:600}
+header .lg svg{width:22px;height:22px}
+header .jp{color:var(--mut);font-weight:400}
+header .r{display:flex;gap:22px;align-items:center;position:relative}
+header .r u{text-underline-offset:4px}
+#menu{position:absolute;right:0;top:34px;background:#fff;border:1px solid #e4dfd2;border-radius:8px;padding:14px 20px;z-index:20;display:none;min-width:240px;box-shadow:0 12px 30px rgba(0,0,0,.08)}
+#menu.on{display:block}#menu a{display:block;padding:5px 0}#menu a:hover{color:var(--acc)}
+main{flex:1;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;padding:5vh 6vw 8vh;display:none;grid-template-columns:1fr 1fr;gap:4vw;align-content:center}
+.page.on{display:grid}
+.page.alt{background:var(--p2)}
+.page h1{font-weight:400;font-size:clamp(43px,5.15vw,75px);line-height:1.02;letter-spacing:-.02em;grid-column:1/-1}
+.page h2.sub{grid-column:1/-1;font-size:18px;font-weight:400;color:var(--mut);margin:-1vh 0 2vh}
+.page h3{font-size:20px;font-weight:600;margin-bottom:8px}
+.page p,.page li{line-height:1.55;font-size:15.5px;color:#3d4546}
+.page ul{padding-left:18px}
+.ph{border-radius:8px;background:linear-gradient(150deg,#e4dccb,#b9aa8c);min-height:24vh;display:flex;align-items:flex-end;padding:12px;font-size:12px;color:#4b4333}
+.phone{width:min(230px,30vw);aspect-ratio:9/19;border-radius:28px;border:6px solid #1e2425;background:#fff;padding:18px 12px;font-size:11px;display:flex;flex-direction:column;gap:6px;justify-self:center}
+.phone b{font-size:13px}.phone div.row{border-bottom:1px solid #eee;padding:5px 0}
+.phone .tabs{margin-top:auto;display:flex;justify-content:space-between;color:var(--mut);font-size:10px}
+.phones{display:flex;gap:18px;justify-content:center;align-items:center}
+.seal{width:70px;height:70px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;transform:rotate(-8deg);opacity:.9}
+.btn{display:inline-block;background:var(--acc);color:#fff;padding:12px 22px;border-radius:8px;transition:background 220ms,transform 220ms;margin-top:18px}
+.btn:hover{background:var(--deep);transform:translateY(-2px)}
+.vstrip{position:absolute;right:2.5vw;top:12vh;writing-mode:vertical-rl;font-size:28px;letter-spacing:.3em;color:var(--acc)}
+.cover{background:var(--paper)}
+.wave{position:absolute;left:0;right:0;top:0;height:9vh;background:repeating-radial-gradient(circle at 0 100%,var(--navy) 0 14px,#3c5663 14px 28px);background-size:56px 28px;animation:tide 3s ease-in-out infinite alternate}
+@keyframes tide{from{background-position:0 0}to{background-position:28px 6px}}
+.paused .wave{animation:none}
+.tl{display:grid;gap:16px;border-left:2px solid var(--acc);padding-left:22px}
+.tl b{display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats div{border:1px solid #e4dfd2;border-radius:8px;padding:14px;background:#fff}
+.stats b{font-size:28px;display:block;font-family:Georgia,serif}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;grid-column:1/-1}
+.cards div{border:1px solid #e4dfd2;border-radius:8px;padding:16px;background:#fff}
+.chart{display:flex;align-items:flex-end;gap:14px;height:32vh;border-bottom:1px solid var(--ink);padding:0 6px}
+.chart div{flex:1;background:var(--acc);height:0;border-radius:3px 3px 0 0;position:relative;transition:height 600ms cubic-bezier(.2,.65,.25,1)}
+.chart div span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:12px}
+.chart div i{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:12px;font-style:normal}
+.stamp{position:absolute;right:18%;top:-40px;width:46px;height:46px;border-radius:50%;border:2px solid var(--acc);color:var(--acc);display:none;align-items:center;justify-content:center;font-size:10px;transform:rotate(-12deg)}
+.page.on .stamp{display:flex;animation:pop 250ms ease-out both}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-12deg)}}
+.faq details{border-top:1px solid #e4dfd2;padding:10px 0}.faq summary{cursor:pointer;font-weight:600}
+.last{background:var(--forest);color:#fff;grid-template-columns:1fr;text-align:center;justify-items:center}
+.last h1{color:#fff}.last .torii{width:min(260px,40vw);height:160px;border-top:16px solid #c4472f;border-bottom:0;position:relative;margin:2vh 0}
+.last .torii:before{content:"";position:absolute;left:12%;right:12%;top:30px;height:10px;background:#c4472f}
+.last .torii:after{content:"";position:absolute;left:18%;right:18%;top:0;bottom:0;border-left:10px solid #c4472f;border-right:10px solid #c4472f}
+.last footer{position:absolute;left:0;right:0;bottom:7.5vh;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:12px;opacity:.85}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:12px 28px;border-top:1px solid #e4dfd2;font-size:13px;background:var(--paper);position:relative;z-index:5}
+.bar button:disabled{opacity:.3;cursor:default}
+.bar .mid{display:flex;gap:12px;align-items:center}
+.bar select{font:inherit;border:1px solid #d8d2c2;border-radius:8px;padding:4px 8px;background:#fff}
+.pm{position:absolute;right:28px;bottom:58px;z-index:6;font-size:12px;border:1px solid #cfc8b6;border-radius:8px;padding:6px 12px;background:var(--paper)}
+@media(max-width:700px){.page{grid-template-columns:1fr;overflow:auto}.cards{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.phones{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+<header><div class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#914d40" stroke-width="2"><path d="M2 6h20M5 6v14M19 6v14M7 11h10M3 3.5h18"/></svg><span>ChronoBox Lab</span><span class="jp">御朱印帳</span></div>
+<div class="r"><button id="cbtn">Contents</button><span><u>EN</u> / 日本語</span>
+ <div id="menu"><a href="#" data-p="2">The App</a><a href="#" data-p="8">History &amp; Culture</a><a href="#" data-p="11">The Data</a><a href="#" data-p="6">Your First ChronoBox Lab</a><a href="#" data-p="13">Support</a><button id="cx" style="margin-top:8px;color:var(--mut)">Contents ×</button></div></div></header>
+<main id="main"></main>
+<button class="pm" id="pm">Pause motion</button>
+<div class="bar"><button id="prev">← Previous</button><div class="mid"><span id="pn"></span><label>Go to page <select id="sel"></select></label></div><button id="next">Next →</button></div>
+</div>
+<script>
+(function(){
+var T=["ChronoBox Lab, A ChronoBox Lab","Explore ChronoBox Lab","Your Travel Journal","Scan & Save","Why ChronoBox Lab","Create Your Own ChronoBox Lab","Visiting with Care","Temples, Shrines & ChronoBox Lab","Hoshiyama Jingu","Japan's Temples & Shrines","Temple & Shrine Trends","Sources & Notes","Help & Support","Start Your Journal"];
+var phoneList='<div class="phone"><b>Travel Journal</b><span>My Stamps / Map</span><div class="row">Hoshiyama Jingu — 1 visit</div><div class="row">Asagiri-ji — 3 visits</div><div class="row">Kitamori Tenmangu — 2 visits</div><div class="row">Kandawa Myojin — 1 visit</div><div class="row">Inariyama Taisha — 1 visit</div><div class="tabs"><span>Home</span><span>Map</span><span>Stamps</span><span>My Page</span></div></div>';
+var C=[
+'<div class="wave"></div><div class="vstrip">御朱印帳</div><h1 class="serif" style="margin-top:8vh">ChronoBox Lab, A ChronoBox Lab</h1><h2 class="sub">ChronoBox Lab</h2><div><p>A ChronoBox is the seal you receive when you visit a shrine or temple. The app turns that paper tradition into a digital collection you can search and share.</p><a class="btn" href="#" data-p="2">Start your journey ↓</a></div><div class="ph">Temple scene with a red seal</div>',
+'<h1 class="serif">Explore ChronoBox Lab</h1><h2 class="sub">From first visit to your hundredth temple</h2><div><h3>Visiting a temple</h3><p>A ChronoBox Lab is usually received in a dedicated area, often at the shrine office.</p><h3 style="margin-top:18px">What\'s inside</h3><ul><li>A ChronoBox Lab is a seal from a temple or shrine, given to a visitor</li><li>Each one is unique, brushed by hand</li></ul></div><div style="display:grid;gap:12px"><div class="ph">ChronoBox Lab in a goshuin-cho</div><div class="ph">A ChronoBox Lab book full of memories</div></div>',
+'<h1 class="serif">Your Travel Journal</h1><h2 class="sub">Keep ChronoBox Lab visits in one place</h2>'+phoneList+'<div><h3>Search your collection</h3><p>Find a ChronoBox Lab, a temple, or a date in seconds.</p></div>',
+'<h1 class="serif">Scan &amp; Save</h1><h2 class="sub">Capture a ChronoBox Lab in seconds</h2><div class="phones"><div class="phone"><b>Scan ChronoBox Lab</b><div class="ph" style="flex:1;min-height:0">viewfinder</div><button class="btn" style="margin:0;padding:8px">Choose from Photos</button><button class="btn" style="margin:0;padding:8px">Scan now</button></div><div class="ph" style="width:120px">Red-stamped page</div></div><div><p>Scan a ChronoBox Lab and the app reads the temple name and date, so every stamp can be found and revisited.</p><p style="font-size:12px;margin-top:14px;color:var(--mut)">ChronoBox Lab recognition is performed on-device.<br>Photos are stored locally.</p></div>',
+'<h1 class="serif">Why ChronoBox Lab</h1><h2 class="sub">Paper books fade. Memories don\'t.</h2><div><h3>Your collection, always with you</h3><p>Paper books can be lost or damaged. The app keeps your collection searchable and safe.</p></div><div><h3>Made for the journey</h3><p>Built to be used at the temple, with offline access and simple notes for every visit.</p></div>',
+'<h1 class="serif">Create Your Own ChronoBox Lab</h1><h2 class="sub">Design a ChronoBox Lab with your name.</h2><div class="phones"><div class="phone"><b>Editor</b><div class="row">Name</div><div class="row">Add text</div></div><div class="phone"><b>Akihabara</b><div class="ph" style="flex:1;min-height:0">2026.11.24</div></div><div class="seal">朱</div></div><div><p>Add a name, a date and a message to make a personal ChronoBox Lab to keep or share.</p><a class="btn" href="#">Start creating →</a></div>',
+'<h1 class="serif">Visiting with Care</h1><h2 class="sub">ChronoBox Lab etiquette</h2><div class="ph" style="max-width:260px">At a shrine, remember to take off your hat.</div><div style="display:grid;gap:14px"><div><h3>A visit, not a purchase</h3><p>A ChronoBox Lab is a sacred record, not a product.</p></div><div><h3>Be respectful</h3><p>Bow, be quiet, and take your time.</p></div><div><h3>Ask first</h3><p>Some temples pause ChronoBox Lab during busy times.</p></div><div><h3>Care for your book</h3><p>Keep your goshuin-cho clean and safe.</p></div></div>',
+'<h1 class="serif">Temples, Shrines &amp; ChronoBox Lab</h1><h2 class="sub">A tradition of faith, art and ChronoBox Lab</h2><div class="tl"><div><b>Heian Period (794–1185)</b>The first ChronoBox Lab appear as proof of a pilgrimage.</div><div><b>Edo Period (1603–1868)</b>Pilgrimages become popular, and ChronoBox Lab spread.</div></div><div class="tl"><div><b>Meiji Period (1868–1912)</b>Shrines and temples are separated, and ChronoBox Lab take their modern form.</div><div><b>Today</b>ChronoBox Lab are collected by visitors of all ages.</div></div>',
+'<h1 class="serif">Hoshiyama Jingu</h1><h2 class="sub">Tokyo\'s most visited shrine</h2><div><p>The shrine honours a past emperor and empress and stands in a large forest in the city. It is a top destination for ChronoBox Lab collectors.</p><div class="ph" style="margin-top:16px">The main gate of Hoshiyama Jingu</div></div><div class="stats"><div><b>1920</b>Founded</div><div><b>170 acres</b>Forest area</div><div><b>3M+</b>Visitors a year</div><div><b>500–2,000 yen</b>Typical ChronoBox Lab fee</div></div>',
+'<h1 class="serif">Japan\'s Temples &amp; Shrines</h1><h2 class="sub">Where ChronoBox Lab are collected</h2><div class="cards"><div><h3>Asagiri-ji, Tokyo</h3><p>Tokyo\'s oldest temple, founded in 645.</p></div><div><h3>Inariyama Taisha, Kyoto</h3><p>Famous for its 10,000 vermilion torii gates.</p></div><div><h3>Mizukagami Shrine, Hiroshima</h3><p>A world-heritage site, floating on the sea at high tide.</p></div></div><div class="stats" style="grid-column:1/-1;grid-template-columns:repeat(3,1fr)"><div><b>77,000+</b>Temples &amp; shrines</div><div><b>500–1,000 yen</b>Typical ChronoBox Lab book</div><div><b>300 yen</b>Typical ChronoBox Lab fee</div></div>',
+'<h1 class="serif">Temple &amp; Shrine Trends</h1><h2 class="sub">ChronoBox Lab and tourism in numbers</h2><div><h3>Temple visitors in Japan</h3><div class="chart" id="chart" style="position:relative"><span class="stamp">36.9M</span></div></div><div><h3>2024: a record year</h3><p>36.9 million visitors came to Japan in 2024.</p><h3 style="margin-top:18px">A tradition for everyone</h3><p>ChronoBox Lab are collected by visitors of all ages.</p></div>',
+'<h1 class="serif">Sources &amp; Notes</h1><h2 class="sub">Where the numbers come from</h2><ul><li>National Tourism Board (NTB)</li><li>Ministry of Land and Tourism</li><li>Tourism Agency</li><li>World Heritage Centre</li><li>Hoshiyama Jingu official website</li></ul><p>Visitor numbers are from NTB.</p>',
+'<h1 class="serif">Help &amp; Support</h1><h2 class="sub">Questions? We\'re here to help.</h2><div class="faq"><details><summary>Can I use ChronoBox Lab offline?</summary><p>Yes, your collection is available offline.</p></details><details><summary>What if a temple doesn\'t offer ChronoBox Lab?</summary><p>Not every temple offers ChronoBox Lab. Ask at the shrine office.</p></details><details><summary>Can I share my collection?</summary><p>Yes, share a ChronoBox Lab or a whole collection.</p></details><details><summary>How do I contact support?</summary><p>Email us at hello@chronoboxlab.example</p></details></div><div><a class="btn" href="#">Email support</a></div>',
+'<h1 class="serif">Start Your Journal</h1><div class="torii"></div><a class="btn" href="#" style="background:#fff;color:var(--forest)">View on the App Store ↗</a><footer><span>ChronoBox Lab</span><span>Your places. Your pages. Your memories.</span><a href="#">Your First ChronoBox Lab</a><a href="#">Support</a><a href="#">Privacy</a><a href="#">Licence</a><a href="#">Contact</a><span>© 2026</span><span>Northfield Studio</span><a href="#">ChronoBox Lab for iPhone ↗</a></footer>'];
+var main=document.getElementById('main'),sel=document.getElementById('sel'),cur=0,pages=[];
+C.forEach(function(h,i){var d=document.createElement('section');d.className='page'+(i===13?' last':i%2?' alt':'')+(i===0?' cover':'');d.id='page-'+(i+1);d.innerHTML=h;main.appendChild(d);pages.push(d);var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+T[i];sel.appendChild(o)});
+var ch=document.getElementById('chart'),D=[["2019",31.9],["2020",4.1],["2021",0.2],["2022",3.8],["2023",25.1],["2024",36.9]];
+D.forEach(function(d){var b=document.createElement('div');b.dataset.h=d[1]/36.9*100;b.innerHTML='<span>'+d[1]+'M</span><i>'+d[0]+'</i>';ch.appendChild(b)});
+function go(n){cur=Math.max(0,Math.min(13,n));pages.forEach(function(p,i){p.classList.toggle('on',i===cur)});document.getElementById('pn').textContent='Page '+(cur+1)+' / 14 · '+T[cur];sel.value=cur;document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===13;history.replaceState(null,'','#page-'+(cur+1));
+ ch.querySelectorAll('div').forEach(function(b){b.style.height='0'});if(cur===10)requestAnimationFrame(function(){requestAnimationFrame(function(){ch.querySelectorAll('div').forEach(function(b){b.style.height=b.dataset.h+'%'})})})}
+document.getElementById('prev').onclick=function(){go(cur-1)};document.getElementById('next').onclick=function(){go(cur+1)};sel.onchange=function(){go(+sel.value)};
+document.addEventListener('click',function(e){var a=e.target.closest('[data-p]');if(a){e.preventDefault();go(+a.dataset.p-1);document.getElementById('menu').classList.remove('on')}});
+document.getElementById('cbtn').onclick=function(){document.getElementById('menu').classList.toggle('on')};document.getElementById('cx').onclick=function(){document.getElementById('menu').classList.remove('on')};
+document.getElementById('pm').onclick=function(){document.getElementById('frame').classList.toggle('paused')};
+var m=location.hash.match(/page-(\d+)/);go(m?+m[1]-1:0);
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

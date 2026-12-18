@@ -1,0 +1,632 @@
+// The parallel Spec writer. A whole Spec is a long answer, and a model writes about 55 tokens a
+// second, so one request takes close to three minutes. Here the Spec is cut into parts that are
+// written at the same moment, each by its own request:
+//
+//   front   sections 1 to 4   overview, goals, users, sitemap
+//   pages   section 5         the pages, in one or two or three groups
+//   design  sections 6 to 8   features, design direction, content checklist
+//   back    sections 9 to 11  technical notes, launch plan, suggestions
+//
+// What keeps the parts consistent is a shared plan computed in code before any request is sent
+// (pages, sections, palette, button wording, and the one page where each of the owner's facts is
+// quoted). The Build prompt is not written by the model at all: it is assembled from the page copy the
+// model wrote, so it always matches section 5. A part that fails falls back to the instant writer's
+// text for the same sections, so one bad part never costs the whole Spec.
+import { aiModels, aiTimeouts } from "./config";
+import { redact } from "./redact";
+import { AiTimeoutError, chat, secs, watchdog } from "./ai-transport";
+import { ownerBrief, referenceText, RULES_COMMON, SYSTEM } from "./ai-prompt";
+import { briefForAi } from "./brief";
+import { pick } from "./suggest";
+import { prepareSpec, type BodyKey, type PagePlan, type Sec, type SpecKit } from "./template-writer";
+import type { PrdInput, PrdResult, PrdTemplateInfo } from "./types";
+
+export const parallelEnabled = () => process.env.PRD_AI_PARALLEL !== "0" && process.env.PRD_AI_PARALLEL !== "false";
+
+// ---------- the prompts ----------
+
+const PART_SYSTEM = `You are a senior product strategist, copywriter and web designer. A "Spec" is a product requirements document for a small business website, detailed enough that a designer, a developer or an AI website builder can build it without asking questions.
+
+The Spec is written in parts, by several writers at the same moment, and the parts are joined afterwards. You write ONE part. So:
+- Write only the part named in YOUR TASK, in exactly the format given. No preamble, no closing remarks, no outer code fence, and nothing that belongs to another part.
+- The SHARED PLAN fixes the pages, the sections, the palette, the button wording and the one place where each fact of the owner is quoted. Follow it exactly: the other writers follow it too, and that is what keeps the parts consistent.
+
+You receive the owner's answers, an analysis computed from them (strong defaults: improve on them when the owner's answers justify it), the shared plan, and your task last. Where a design reference is given, use it for structure only (layout rhythm, grid, type scale, motion character) and never copy its brand name, copy, people, addresses or logos.
+
+QUALITY RULES (these matter most)
+${RULES_COMMON}
+7. Be concrete and compact. Acceptance criteria are testable. No filler, no lorem ipsum, no "[TBD]". The reader waits while you write, so keep to the length your task gives.
+8. Before you finish, check your part against the shared plan: nothing missing, nothing from another part, copy in the right language.`;
+
+// What each numbered section holds: one line each, taken from the one-call prompt so the two never drift apart.
+const HELP: Record<number, string> = (() => {
+  const block = SYSTEM.match(/What each section holds:\n([\s\S]*?)\nBuild prompt:/)?.[1] ?? "";
+  const out: Record<number, string> = {};
+  for (const line of block.split("\n")) {
+    const m = line.match(/^(\d+)\. (.*)$/);
+    if (m) out[Number(m[1])] = m[2];
+  }
+  return out;
+})();
+export const sectionHelp = (n: number): string => HELP[n] ?? "";
+
+const HEADING: Record<BodyKey, [number, string]> = {
+  overview: [1, "Overview"],
+  goals: [2, "Goals and success metrics"],
+  users: [3, "Users and key journeys"],
+  sitemap: [4, "Sitemap"],
+  features: [6, "Features and functional requirements"],
+  design: [7, "Design direction"],
+  content: [8, "Content checklist"],
+  tech: [9, "Technical notes"],
+  launch: [10, "Launch plan"],
+  suggestions: [11, "Suggestions and open questions"],
+};
+const KEY_OF = Object.fromEntries(Object.entries(HEADING).map(([k, [n]]) => [n, k as BodyKey])) as Record<number, BodyKey>;
+
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const L = (l: Parameters<typeof pick>[0]) => pick(l, "en");
+
+// ---------- the facts and where they are quoted ----------
+
+// Facts that are settings of the site (the main link, the contact details): they appear wherever the
+// Spec names them, so they have no single page.
+const SETTINGS = new Set(["link", "contact", "assets"]);
+
+export interface Placement {
+  key: string;
+  label: string;
+  value: string;
+  anchor: string; // a short normalised piece of the fact, used to check it reached the page
+  page?: string;
+  section?: string;
+}
+
+const secText = (s: Sec) => [s.title, s.purpose, s.headline, s.copy, s.cta, ...(s.extra ?? [])].filter(Boolean).join(" ");
+
+export function placements(kit: SpecKit): Placement[] {
+  const b = kit.brief;
+  const out: Placement[] = [];
+  for (const st of [...b.states, ...b.cross]) {
+    if (!st.have || !st.value) continue;
+    const first = (st.items[0] ?? st.value.split(/\r?\n/)[0] ?? "").trim();
+    const anchor = norm(first).slice(0, 28);
+    if (anchor.length < 4) continue;
+    const p: Placement = { key: st.need.key, label: L(st.need.ask), value: st.value.replace(/\s*\n\s*/g, " / "), anchor };
+    // The instant writer often shows a fact twice: a short teaser on Home and the full list on its own page.
+    // The fact belongs on the page that carries most of it; when two carry the same, the later one (the
+    // dedicated page comes after Home) wins.
+    const parts = (st.items.length ? st.items : [first]).map((x) => norm(x).slice(0, 28)).filter((x) => x.length >= 4);
+    let top = 0;
+    for (const pg of kit.plans) {
+      const text = pg.sections.map((s) => ({ s, t: norm(secText(s)) }));
+      const hit = text.find((x) => x.t.includes(anchor));
+      if (!hit) continue;
+      const covered = parts.filter((x) => text.some((y) => y.t.includes(x))).length;
+      if (covered >= top) {
+        top = covered;
+        p.page = pg.page;
+        p.section = hit.s.title;
+      }
+    }
+    out.push(p);
+  }
+  return out;
+}
+
+// ---------- the shared plan ----------
+
+export function planBlock(kit: SpecKit, input: PrdInput): string {
+  const b = kit.brief;
+  const tk = b.palette.tokens;
+  const pages = kit.plans
+    .map((p) => `### ${p.page} (\`${p.path}\`) — menu label “${p.label}”, SEO title “${p.seoTitle}”\n${p.sections.map((s, i) => `  ${i + 1}. ${s.title} — ${s.purpose}`).join("\n")}`)
+    .join("\n");
+  const facts = placements(kit)
+    .map((f) => {
+      const v = `“${f.value.slice(0, 160)}${f.value.length > 160 ? "…" : ""}”`;
+      if (SETTINGS.has(f.key)) return `- ${f.label} → ${v} — a setting of the site: use it exactly wherever the Spec names it (the main button, the contact page, the footer), as often as that is.`;
+      return `- ${f.label} → ${v} — quote it word for word on the ${f.page ? `${f.page} page, in the section “${f.section}”` : "page where it fits best"}, and nowhere else.`;
+    })
+    .join("\n");
+  return [
+    "SHARED PLAN (the same for every writer; follow it exactly)",
+    `Site: “${input.businessName}”, a ${kit.plans.length}-page ${L(b.archetype.label).toLowerCase()} website. Visitor-facing copy is in ${input.language}${b.bilingual ? " (bilingual: both versions of headlines, buttons and navigation)" : ""}; everything else is in English.`,
+    `Main action: “${b.cta}” in the header and in the hero. The closing block of a page says “${kit.ctaClose}”. A button in the middle of a page words the same action differently again.`,
+    `Header navigation, in order: ${kit.plans.map((p) => `“${p.label}”`).join(" · ")}. The footer repeats it.`,
+    `Colour tokens (final; use exactly these values wherever a colour is named and add no others): ink ${tk.ink}; background ${tk.bg}; surface ${tk.surface}; muted text ${tk.muted}; border ${tk.border}; accent ${tk.accent} (button label ${b.palette.onAccent}); accent for links ${b.palette.accentText}; secondary accent ${tk.accent2}. Mood: ${b.palette.moodName}. Fonts: ${b.palette.heading} for headings, ${b.palette.body} for body.`,
+    `Pages and their sections (fixed: these pages, in this order, with these sections; a section title may be sharpened but never dropped or added):\n${pages}`,
+    facts ? `The owner's own facts:\n${facts}\nA fact that has a page is mentioned elsewhere only in a fresh, shorter sentence, never in the same words again.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// ---------- cutting the Spec into parts ----------
+
+export interface PartPlan {
+  id: string;
+  keys: BodyKey[]; // numbered sections other than 5 that this part writes
+  pages: string[]; // pages of section 5 that this part writes
+  weight: number; // rough size in characters, so the biggest start first
+  withReference: boolean; // whether it needs the design reference prompt
+  task: string;
+}
+
+const PAGE_FORMAT = `### <Page name> (\`<path>\`)
+
+1. **<Section title>**
+   - **Purpose:** one sentence on what this section does for the visitor.
+   - **Headline:** “the real headline”
+   - **Copy:** “the real draft text, one or two sentences”
+   - **Button:** “label” (only when the section has a button)
+   - **<Label>:** an optional extra line for a list the section needs (questions, plan names, steps, form fields); start it with a bold label like the others.`;
+
+function headingsFor(keys: BodyKey[]): string {
+  return keys.map((k) => `## ${HEADING[k][0]}. ${HEADING[k][1]}`).join("\n");
+}
+
+function sectionsTask(id: string, keys: BodyKey[], note: Partial<Record<BodyKey, string>>, chars: number): string {
+  return `YOUR TASK — part “${id}”: write ${keys.length > 1 ? `sections ${keys.map((k) => HEADING[k][0]).join(", ")}` : `section ${HEADING[keys[0]][0]}`} of the Spec and nothing else.
+Start with the first heading and use exactly these headings, in this order, with no extra text in them:
+${headingsFor(keys)}
+
+What each section holds:
+${keys.map((k) => `${HEADING[k][0]}. ${sectionHelp(HEADING[k][0])}${note[k] ? ` ${note[k]}` : ""}`).join("\n")}
+
+Length: about ${chars.toLocaleString("en-US")} characters in all.`;
+}
+
+function pagesTask(id: string, pages: PagePlan[], lang: string): string {
+  const n = pages.reduce((a, p) => a + p.sections.length, 0);
+  return `YOUR TASK — part “${id}”: write section 5 (“Pages and sections”) for these pages only, in this order: ${pages.map((p) => p.page).join(", ")}. Other writers are writing the other pages at the same time; do not write them. The header, the footer and the heading “## 5” are added by the system.
+Start with the first page heading and use this format for every page:
+
+${PAGE_FORMAT}
+
+Rules for this part:
+- Give every section of the shared plan for the page, in the plan's order, numbered from 1 on each page. Keep the plan's section titles (you may sharpen the wording).
+- Write the real draft text, in ${lang}, between quotation marks “ ”. A section has a headline, one or two lines of copy and a button where it needs one: no paragraphs.
+- The template layout is added by the system; do not write a layout line.
+- Headlines are unique across the whole site, and the other pages are being written right now: make every headline specific to its own page and section.
+- Facts of the owner: quote each one only where the shared plan places it. Elsewhere use fresh, shorter wording.
+- “Example — replace” marks only text you made up, as a sample the visitor could read; never put it on a fact the owner gave. What follows it is the sample itself, never an instruction to the owner.
+
+Length: about ${Math.round(n * 470).toLocaleString("en-US")} characters in all.`;
+}
+
+export function planParts(kit: SpecKit, input: PrdInput): PartPlan[] {
+  const total = kit.plans.reduce((a, p) => a + p.sections.length, 0);
+  // One group up to 18 sections, two up to 56, three beyond (then the opening and closing sections share one request).
+  const groups = Math.min(kit.plans.length, total > 56 ? 3 : total > 18 ? 2 : 1);
+  const lang = input.language;
+  // The pages are cut into consecutive groups (so the Spec keeps its page order) with the smallest
+  // possible biggest group, because the Spec is only as fast as its slowest part.
+  const weights = kit.plans.map((p) => p.sections.length);
+  const sum = (a: number, b: number) => weights.slice(a, b).reduce((x, y) => x + y, 0);
+  let cuts: number[] = [];
+  let best = Infinity;
+  const search = (from: number, left: number, acc: number[]) => {
+    if (left === 0) {
+      const edges = [0, ...acc, weights.length];
+      const worst = Math.max(...edges.slice(1).map((e, k) => sum(edges[k], e)));
+      if (worst < best) (best = worst), (cuts = acc);
+      return;
+    }
+    for (let c = from + 1; c <= weights.length - left; c++) search(c, left - 1, [...acc, c]);
+  };
+  search(0, groups - 1, []);
+  const edges = [0, ...cuts, weights.length];
+  const groupPages: PagePlan[][] = edges.slice(1).map((e, k) => kit.plans.slice(edges[k], e));
+
+  const frontKeys: BodyKey[] = ["overview", "goals", "users", "sitemap"];
+  const backKeys: BodyKey[] = ["tech", "launch", "suggestions"];
+  const parts: PartPlan[] = [];
+  const fnote: Partial<Record<BodyKey, string>> = {
+    sitemap: `List every page of the shared plan with its path; do not add or drop a page.${kit.brief.plan.adjustments.length ? " Also say in one short line, after the list, which pages were added or left out and why (the analysis block says)." : ""}`,
+    tech: "Use the SEO titles of the shared plan exactly, and write a fresh description of at most 155 characters for each page.",
+  };
+  const mk = (id: string, keys: BodyKey[], chars: number): PartPlan => ({
+    id,
+    keys,
+    pages: [],
+    weight: chars,
+    withReference: false,
+    task: sectionsTask(id, keys, fnote, chars),
+  });
+
+  groupPages.forEach((g, i) => {
+    const id = groupPages.length === 1 ? "pages" : `pages-${i + 1}`;
+    const n = g.reduce((a, p) => a + p.sections.length, 0);
+    parts.push({ id, keys: [], pages: g.map((p) => p.page), weight: n * 470, withReference: false, task: pagesTask(id, g, lang) });
+  });
+  const design = mk("design", ["features", "design", "content"], 7000);
+  design.withReference = true;
+  design.task = sectionsTask(
+    "design",
+    design.keys,
+    { design: "The colour tokens of the shared plan are final: list exactly those hex values (with their roles) in the token table and add no others." },
+    7000,
+  );
+  parts.push(design);
+  if (groupPages.length >= 3) {
+    // Many pages: the three page groups take the capacity, so the opening and closing sections share one request.
+    parts.push(mk("frame", [...frontKeys, ...backKeys], 10500));
+  } else {
+    parts.push(mk("front", frontKeys, 4500), mk("back", backKeys, 6000));
+  }
+  return parts.sort((a, b) => b.weight - a.weight);
+}
+
+// The words sent for one part: a block that is the same for every part (so a provider that caches
+// a shared prefix can reuse it), then what is specific to the part.
+export const commonBlock = (kit: SpecKit, input: PrdInput) =>
+  `Owner's answers:\n${ownerBrief(kit.brief.input)}\n\nAnalysis (computed from the answers; strong defaults):\n${briefForAi(kit.brief, kit.brief.input)}\n\n${planBlock(kit, input)}`;
+
+export function promptFor(kit: SpecKit, t: PrdTemplateInfo, part: PartPlan, common: string): { system: string; user: string[] } {
+  const own = `${part.withReference ? `${referenceText(t)}\n\n` : ""}${part.task}`;
+  return { system: PART_SYSTEM, user: [common, own] };
+}
+
+// For scripts/check-spec.ts: every request of a Spec, as it would be sent.
+export function partsPrompts(input: PrdInput, t: PrdTemplateInfo) {
+  const kit = prepareSpec(input, t);
+  const common = commonBlock(kit, input);
+  return planParts(kit, input).map((p) => ({ part: p, ...promptFor(kit, t, p, common) }));
+}
+
+// ---------- reading the answers ----------
+
+const unfence = (raw: string) => {
+  const m = raw.trim().match(/^```(?:markdown|md)?\n([\s\S]*?)\n```$/);
+  return (m ? m[1] : raw).trim();
+};
+// Removes one pair of quotation marks around a value, when it has both.
+const unq = (s: string) => {
+  const v = s.trim();
+  return /^[“"„‘«]/.test(v) && /[”"‘»]\.?$/.test(v) ? v.replace(/^[“"„‘«]\s*/, "").replace(/\s*[”"‘»]\.?$/, "").trim() : v;
+};
+
+// Whether the body of a section looks like what was asked for; if not, the instant text is used for it.
+const LOOKS_RIGHT: Record<BodyKey, (s: string) => boolean> = {
+  overview: (s) => s.length > 150,
+  goals: (s) => (s.match(/^\s*\|.*\|\s*$/gm) ?? []).length >= 4,
+  users: (s) => s.length > 250,
+  sitemap: (s) => s.length > 120,
+  features: (s) => s.length > 400,
+  design: (s) => (s.match(/#[0-9a-f]{6}\b/gi) ?? []).length >= 5 && s.length > 500,
+  content: (s) => s.length > 200,
+  tech: (s) => s.length > 400,
+  launch: (s) => s.length > 250,
+  suggestions: (s) => (s.match(/suggested/gi) ?? []).length >= 2 && s.length > 400,
+};
+
+const FIELD: Record<string, "purpose" | "headline" | "copy" | "cta" | "layout"> = {
+  purpose: "purpose", headline: "headline", title: "headline", copy: "copy", text: "copy", body: "copy",
+  button: "cta", buttons: "cta", "button label": "cta", cta: "cta", "template layout": "layout", layout: "layout",
+};
+
+interface ParsedSec {
+  title: string;
+  f: Partial<Record<"purpose" | "headline" | "copy" | "cta", string>>;
+  extras: string[];
+}
+interface ParsedPage {
+  head: string;
+  items: ParsedSec[];
+}
+
+export function parsePageBlocks(raw: string): ParsedPage[] {
+  const out: ParsedPage[] = [];
+  for (const blk of unfence(raw).split(/^###\s+/m).slice(1)) {
+    const nl = blk.indexOf("\n");
+    const head = (nl < 0 ? blk : blk.slice(0, nl)).trim();
+    const items: ParsedSec[] = [];
+    let cur: ParsedSec | null = null;
+    let last: string | null = null; // a field name, or "x<index>" for an extra line
+    let base: number | null = null; // how far the field lines of a section are indented
+    for (const line of (nl < 0 ? "" : blk.slice(nl + 1)).split("\n")) {
+      const sec = line.match(/^\s*\d+\.\s+\*\*(.+?)\*\*\s*(.*)$/);
+      if (sec) {
+        cur = { title: sec[1].replace(/[:：]\s*$/, "").trim(), f: {}, extras: [] };
+        items.push(cur);
+        last = null;
+        continue;
+      }
+      if (!cur) continue;
+      const fld = line.match(/^(\s*)[-*•]\s+\*\*(.+?)\*\*\s*:?\s*(.*)$/);
+      if (fld && (base === null || fld[1].length <= base + 1)) {
+        base ??= fld[1].length;
+        const label = fld[2].replace(/[:：]\s*$/, "").trim();
+        const val = fld[3].trim();
+        const key = FIELD[label.replace(/\s*\(.*?\)\s*/g, " ").trim().toLowerCase()];
+        if (key === "layout") {
+          last = null;
+        } else if (key) {
+          cur.f[key] = val;
+          last = key;
+        } else {
+          cur.extras.push(line.replace(/^\s*[-*•]\s+/, "").trim());
+          last = `x${cur.extras.length - 1}`;
+        }
+        continue;
+      }
+      const bullet = line.match(/^(\s*)[-*•]\s+(.*)$/);
+      if (bullet && (base === null || bullet[1].length <= base + 1)) {
+        // A line of its own at the level of the fields, without a bold label: an extra line as it is.
+        cur.extras.push(bullet[2].trim());
+        last = `x${cur.extras.length - 1}`;
+        continue;
+      }
+      const more = line.trim().replace(/^[-*•]\s+/, "");
+      if (!more || !last) continue;
+      const nested = Boolean(bullet);
+      if (last.startsWith("x")) {
+        const i = Number(last.slice(1));
+        cur.extras[i] += `${/\*\*\s*$/.test(cur.extras[i]) ? " " : nested ? " / " : " "}${more}`;
+      } else {
+        const k = last as "purpose" | "headline" | "copy" | "cta";
+        cur.f[k] = `${cur.f[k] ?? ""} ${more}`.trim();
+      }
+    }
+    out.push({ head, items });
+  }
+  return out;
+}
+
+// An answer that wrote an instruction where the sample belongs ("Example — replace: Add a line...").
+const BAD_SAMPLE = /Example\s*—\s*replace\s*:?\s*(?:add|confirm|supply|replace|write|insert|include|upload|provide|enter|describe|list|put|type)\b/i;
+
+// Puts the model's page text onto the planned sections. Structure, layout and any field it left out
+// come from the plan, so the page always has every planned section.
+export function mergePage(plan: PagePlan, parsed: ParsedSec[] | null, notes: string[]): PagePlan {
+  if (!parsed || !parsed.length) return plan;
+  const planned = plan.sections;
+  const used = new Set<number>();
+  const taken: (ParsedSec | null)[] = planned.map((s) => {
+    const i = parsed.findIndex((x, k) => !used.has(k) && norm(x.title) === norm(s.title));
+    if (i < 0) return null;
+    used.add(i);
+    return parsed[i];
+  });
+  // When nothing was renamed beyond a few sections, pair what is left in order.
+  const rest = parsed.filter((_, k) => !used.has(k));
+  if (rest.length && rest.length <= taken.filter((x) => !x).length) {
+    for (let j = 0; j < taken.length && rest.length; j++) if (!taken[j]) taken[j] = rest.shift() ?? null;
+  }
+  const sections = planned.map((s, j): Sec => {
+    const x = taken[j];
+    if (!x || !(x.f.headline || x.f.copy)) {
+      if (!x) notes.push(`${plan.page}: “${s.title}” not written, instant text used`);
+      return s;
+    }
+    let headline = x.f.headline ? unq(x.f.headline) : s.headline;
+    let copy = x.f.copy ? unq(x.f.copy) : s.copy;
+    if (headline && BAD_SAMPLE.test(headline)) {
+      headline = s.headline;
+      notes.push(`${plan.page}: “${s.title}” headline was an instruction`);
+    }
+    if (copy && BAD_SAMPLE.test(copy)) {
+      copy = s.copy;
+      notes.push(`${plan.page}: “${s.title}” copy was an instruction`);
+    }
+    const extra = x.extras.filter((e) => !BAD_SAMPLE.test(e));
+    if (extra.length < x.extras.length) notes.push(`${plan.page}: “${s.title}” dropped an instruction-style sample`);
+    return {
+      title: x.title && x.title.length <= 80 ? x.title : s.title,
+      purpose: x.f.purpose || s.purpose,
+      headline,
+      copy,
+      cta: x.f.cta ? unq(x.f.cta) : s.cta,
+      extra: extra.length ? extra : undefined,
+      layout: s.layout,
+    };
+  });
+  return { ...plan, sections };
+}
+
+export interface ParsedPart {
+  bodies: Partial<Record<BodyKey, string>>;
+  pages: Map<string, ParsedSec[]>;
+  notes: string[]; // anything that fell back to the instant text
+}
+
+// Reads one answer. Throws when it is mostly unusable, so the next model can have a go;
+// otherwise returns what was usable and lists what was not.
+export function parsePart(kit: SpecKit, part: PartPlan, raw: string): ParsedPart {
+  const text = unfence(raw);
+  const res: ParsedPart = { bodies: {}, pages: new Map(), notes: [] };
+  if (part.keys.length) {
+    const marks = [...text.matchAll(/^##\s+(\d+)\.[^\n]*$/gm)];
+    for (const key of part.keys) {
+      const n = HEADING[key][0];
+      const at = marks.findIndex((m) => Number(m[1]) === n);
+      if (at < 0) {
+        res.notes.push(`section ${n} missing`);
+        continue;
+      }
+      const from = (marks[at].index ?? 0) + marks[at][0].length;
+      const to = marks[at + 1]?.index ?? text.length;
+      const body = text.slice(from, to).trim();
+      if (LOOKS_RIGHT[key](body)) res.bodies[key] = body;
+      else res.notes.push(`section ${n} did not look right`);
+    }
+    if (Object.keys(res.bodies).length * 2 < part.keys.length) throw new Error(`part ${part.id} unusable: ${res.notes.join("; ") || "no sections"}`);
+  }
+  if (part.pages.length) {
+    for (const blk of parsePageBlocks(text)) {
+      const name = blk.head.replace(/\s*\(.*$/, "").trim();
+      const plan = kit.plans.find((p) => part.pages.includes(p.page) && (norm(p.page) === norm(name) || norm(p.label) === norm(name) || blk.head.includes(`\`${p.path}\``)));
+      if (!plan || res.pages.has(plan.page)) continue;
+      const need = Math.ceil(plan.sections.length * 0.6);
+      const good = blk.items.filter((i) => i.f.headline || i.f.copy).length;
+      if (good < need || blk.items.length > plan.sections.length + 3) {
+        res.notes.push(`${plan.page}: ${good} of ${plan.sections.length} sections usable, instant page used`);
+        continue;
+      }
+      res.pages.set(plan.page, blk.items);
+    }
+    if (res.pages.size * 2 < part.pages.length) throw new Error(`part ${part.id} unusable: ${res.pages.size} of ${part.pages.length} pages readable`);
+    for (const p of part.pages) if (!res.pages.has(p)) res.notes.push(`${p}: page missing, instant page used`);
+  }
+  return res;
+}
+
+// The instant writer's text for one part, laid out the way the model is asked to answer. Used by the
+// offline checks (a fake model that answers with it, and a round trip through the reader).
+export function instantAnswer(kit: SpecKit, part: PartPlan): string {
+  const out: string[] = [];
+  for (const k of part.keys) out.push(`## ${HEADING[k][0]}. ${HEADING[k][1]}\n\n${kit.body[k]}`);
+  for (const pl of kit.plans.filter((p) => part.pages.includes(p.page))) {
+    const secs = pl.sections.map((s, i) =>
+      [
+        `${i + 1}. **${s.title}**`,
+        `   - **Purpose:** ${s.purpose}`,
+        s.headline ? `   - **Headline:** “${s.headline}”` : "",
+        s.copy ? `   - **Copy:** “${s.copy}”` : "",
+        s.cta ? `   - **Button:** “${s.cta}”` : "",
+        ...(s.extra ?? []).map((e) => `   - ${e}`),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+    out.push(`### ${pl.page} (\`${pl.path}\`)\n\n${secs.join("\n\n")}`);
+  }
+  return out.join("\n\n");
+}
+
+// ---------- putting the parts together ----------
+
+export function assembleParts(kit: SpecKit, parsed: Record<string, ParsedPart | undefined>): { result: PrdResult; notes: string[] } {
+  const notes: string[] = [];
+  const body: Partial<Record<BodyKey, string>> = {};
+  const answers = new Map<string, ParsedSec[]>();
+  for (const [id, p] of Object.entries(parsed)) {
+    if (!p) continue;
+    Object.assign(body, p.bodies);
+    p.pages.forEach((v, k) => answers.set(k, v));
+    notes.push(...p.notes.map((n) => `${id}: ${n}`));
+  }
+  let plans = kit.plans.map((pl) => mergePage(pl, answers.get(pl.page) ?? null, notes));
+
+  // Headlines are unique across the site; a repeat gets the instant writer's headline back.
+  const seen = new Set<string>();
+  plans = plans.map((pl, pi) => ({
+    ...pl,
+    sections: pl.sections.map((s, si) => {
+      const k = s.headline ? norm(s.headline) : "";
+      if (k && seen.has(k)) {
+        const alt = kit.plans[pi].sections[si]?.headline;
+        if (alt && !seen.has(norm(alt))) {
+          notes.push(`${pl.page}: repeated headline “${s.headline}” replaced`);
+          seen.add(norm(alt));
+          return { ...s, headline: alt };
+        }
+      }
+      if (k) seen.add(k);
+      return s;
+    }),
+  }));
+
+  // Every fact the owner gave must be on the page the plan placed it on. If a writer lost one, that
+  // section goes back to the instant writer's text, which quotes it word for word.
+  const pageText = (pl: PagePlan) => norm(pl.sections.map(secText).join(" "));
+  for (const f of placements(kit)) {
+    if (!f.page) continue;
+    const i = plans.findIndex((p) => p.page === f.page);
+    if (i < 0) continue;
+    // A setting only has to be on some page; any other fact has to be on its own.
+    const there = SETTINGS.has(f.key) ? norm(plans.map((p) => pageText(p)).join(" ")) : pageText(plans[i]);
+    if (there.includes(f.anchor)) continue;
+    const si = kit.plans[i].sections.findIndex((s) => s.title === f.section);
+    if (si < 0) continue;
+    notes.push(`${f.page}: “${f.section}” lost the owner's fact “${f.label}”, instant text used`);
+    plans[i] = { ...plans[i], sections: plans[i].sections.map((s, k) => (k === si ? kit.plans[i].sections[si] : s)) };
+  }
+  return { result: kit.render({ plans, body }), notes };
+}
+
+// ---------- running it ----------
+
+interface Outcome {
+  part: PartPlan;
+  parsed?: ParsedPart;
+  model?: string;
+  took: number;
+  errors: string[];
+  slow: boolean;
+}
+
+export async function writeAiPrdParallel(input: PrdInput, t: PrdTemplateInfo, opts: { signal?: AbortSignal } = {}): Promise<PrdResult> {
+  const kit = prepareSpec(input, t);
+  const parts = planParts(kit, input);
+  const common = commonBlock(kit, input);
+  const to = aiTimeouts();
+  const started = Date.now();
+  const models = aiModels();
+  const minTry = Math.min(25_000, to.totalMs / 6); // the least time worth giving another model a part
+  const firstMs = Math.min(to.firstByteMs, 40_000); // a part is short: its first words come within seconds
+  const maxTokens = Number(process.env.PRD_AI_PART_MAX_TOKENS) || 8000;
+
+  async function runPart(part: PartPlan): Promise<Outcome> {
+    const p = promptFor(kit, t, part, common);
+    const out: Outcome = { part, took: 0, errors: [], slow: false };
+    const t0 = Date.now();
+    for (const model of models) {
+      const left = to.totalMs - (Date.now() - started);
+      if (opts.signal?.aborted) break;
+      if (left < minTry && out.errors.length > 0) {
+        out.errors.push(`${model}: skipped, only ${secs(left)}s left`);
+        break;
+      }
+      const wd = watchdog({ totalMs: left, firstMs, idleMs: to.idleMs, outer: opts.signal });
+      const m0 = Date.now();
+      try {
+        const raw = await chat({ model, system: p.system, user: p.user, wd, maxTokens, label: part.id });
+        if (!raw) throw new Error("empty answer");
+        out.parsed = parsePart(kit, part, raw);
+        out.model = model;
+        out.took = Date.now() - t0;
+        console.log(`AI part: ${part.id} written by ${model} in ${secs(Date.now() - m0)}s, ${raw.length} chars${out.parsed.notes.length ? `, fell back on: ${out.parsed.notes.join("; ")}` : ""}`);
+        return out;
+      } catch (err) {
+        const why = wd.explain(err);
+        const msg = redact(why);
+        if (why instanceof AiTimeoutError) out.slow = true;
+        out.errors.push(`${model}: ${msg}`);
+        console.error(`AI part failed: ${part.id} ${model} after ${secs(Date.now() - m0)}s: ${msg}`);
+        if (opts.signal?.aborted) break;
+      } finally {
+        wd.done();
+      }
+    }
+    out.took = Date.now() - t0;
+    return out;
+  }
+
+  // All parts at once (a Worker keeps about six connections open, and a Spec has at most five parts).
+  const limit = Math.max(1, Math.min(parts.length, Number(process.env.PRD_AI_PARALLEL_MAX) || 5));
+  const queue = [...parts];
+  const outcomes: Outcome[] = [];
+  await Promise.all(
+    Array.from({ length: limit }, async () => {
+      for (let part = queue.shift(); part; part = queue.shift()) outcomes.push(await runPart(part));
+    }),
+  );
+  if (opts.signal?.aborted) throw new Error("cancelled: the visitor left");
+
+  const ok = outcomes.filter((o) => o.parsed);
+  const need = Math.max(3, Math.ceil(parts.length * 0.6));
+  if (ok.length < need) {
+    const errors = outcomes.filter((o) => !o.parsed).flatMap((o) => o.errors.map((e) => `${o.part.id}: ${e}`));
+    const text = `All AI models failed. Only ${ok.length} of ${parts.length} parts could be written. ${errors.join(" | ")}`;
+    throw outcomes.some((o) => !o.parsed && o.slow) ? new AiTimeoutError(text) : new Error(text);
+  }
+
+  const { result, notes } = assembleParts(kit, Object.fromEntries(outcomes.map((o) => [o.part.id, o.parsed])));
+  const failed = outcomes.filter((o) => !o.parsed).map((o) => o.part.id);
+  console.log(
+    `AI Spec written in ${ok.length}/${parts.length} parts in ${secs(Date.now() - started)}s, ${result.markdown.length} chars${failed.length ? `; instant text for: ${failed.join(", ")}` : ""}${notes.length ? `; ${notes.length} repair(s): ${notes.slice(0, 6).join(" | ")}` : ""}`,
+  );
+  return { title: result.title, markdown: result.markdown };
+}

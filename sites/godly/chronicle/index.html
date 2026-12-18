@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefcaseOps Works — Credible decks at the speed of AI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  [hidden] { display: none !important; }
+  a, button { color: inherit; text-decoration: none; cursor: pointer; }
+  [data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; border-bottom: 1px solid lightgray; }
+  header .logo { font-size: 26px; font-weight: bold; }
+  header nav { display: flex; gap: 24px; font-size: 15px; align-items: center; }
+  header nav button { background: transparent; border: none; font-size: 15px; font-family: sans-serif; }
+  header .actions { display: flex; gap: 16px; align-items: center; font-size: 15px; }
+  .pill { background: black; color: white; border: none; border-radius: 999px; padding: 12px 24px; font-size: 15px; font-weight: bold; }
+  .ghost { background: transparent; border: 1px solid black; border-radius: 999px; padding: 12px 24px; font-size: 15px; font-weight: bold; }
+  .hero { display: flex; gap: 32px; padding: 64px 32px; align-items: flex-start; }
+  .hero .copy { flex: 1; max-width: 560px; }
+  .hero h1 { font-size: 56px; line-height: 1.1; }
+  .hero p.lede { font-size: 18px; line-height: 1.6; margin: 20px 0 28px; }
+  .hero .cta { display: flex; gap: 16px; }
+  .deck-card { flex: 1; background: black; color: white; border-radius: 12px; padding: 28px; }
+  .deck-card h2 { font-size: 22px; }
+  .deck-card .sub { font-size: 14px; color: lightgray; margin: 6px 0 20px; }
+  .deck-card .stats { display: flex; gap: 24px; flex-wrap: wrap; }
+  .deck-card .stats div { min-width: 120px; }
+  .deck-card .stats strong { font-size: 28px; display: block; }
+  .deck-card .stats p { font-size: 13px; line-height: 1.5; color: lightgray; }
+  section { padding: 48px 32px; }
+  section h2 { font-size: 32px; margin-bottom: 16px; }
+  section h3 { font-size: 20px; margin-bottom: 8px; }
+  section p { font-size: 16px; line-height: 1.6; }
+  .tabs { display: flex; gap: 12px; flex-wrap: wrap; padding: 0 32px 8px; }
+  .tabs button { background: whitesmoke; border: 1px solid lightgray; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-family: sans-serif; }
+  .logos { text-align: center; }
+  .logos p { font-size: 15px; line-height: 2; }
+  .pale { background: whitesmoke; }
+  .blue { background: lightsteelblue; }
+  .steps { display: flex; gap: 32px; }
+  .steps article { flex: 1; }
+  .ai-panel { background: black; color: white; border-radius: 12px; padding: 28px; max-width: 720px; }
+  .ai-panel p { font-size: 15px; line-height: 1.8; }
+  .ai-panel .generating { font-weight: bold; }
+  .grid4 { display: flex; gap: 32px; flex-wrap: wrap; }
+  .grid4 article { flex: 1 1 40%; }
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; }
+  .chips span { background: whitesmoke; border: 1px solid lightgray; border-radius: 999px; padding: 10px 18px; font-size: 14px; }
+  .compare { background: dimgray; color: white; border-radius: 12px; padding: 48px 32px; text-align: center; }
+  .compare .before { background: black; color: white; padding: 24px; border-radius: 12px; margin: 16px 0; }
+  .compare .after { background: white; color: black; padding: 24px; border-radius: 12px; margin: 16px 0; }
+  .quotes { display: flex; gap: 24px; flex-wrap: wrap; }
+  .quotes article { flex: 1 1 28%; border: 1px solid lightgray; border-radius: 12px; padding: 20px; }
+  .quotes blockquote { font-size: 15px; line-height: 1.6; margin-bottom: 12px; }
+  .quotes p { font-size: 13px; line-height: 1.5; color: dimgray; }
+  .closing { text-align: center; }
+  footer { padding: 48px 32px; display: flex; flex-wrap: wrap; gap: 32px; border-top: 1px solid lightgray; }
+  footer .col { min-width: 160px; }
+  footer p, footer a { display: block; font-size: 14px; line-height: 2; }
+  /* Pricing view */
+  .pricing { padding: 64px 32px; text-align: center; }
+  .pricing h1 { font-size: 48px; margin-bottom: 16px; }
+  .pricing .plans { display: flex; gap: 24px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+  .pricing .plan { border: 1px solid lightgray; border-radius: 12px; padding: 28px; min-width: 180px; text-align: left; }
+  .pricing .plan h3 { font-size: 20px; }
+  .pricing .plan .price { font-size: 32px; font-weight: bold; margin: 8px 0; }
+  .pricing .plan .tag { font-size: 13px; font-weight: bold; }
+  .back { display: inline-block; margin: 32px; font-weight: bold; border-bottom: 2px solid black; padding-bottom: 2px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<section class="view active" id="view-home">
+  <header>
+    <p class="logo">BriefcaseOps Works</p>
+    <nav>
+      <button data-dead>Product</button>
+      <button data-dead>Resources</button>
+      <button data-dead>Solutions</button>
+      <button data-dead>Templates</button>
+      <button data-dead>Enterprise</button>
+      <button onclick="showView('view-pricing')">Pricing</button>
+    </nav>
+    <div class="actions">
+      <a data-dead>Login</a>
+      <button class="pill" data-dead>Try for free</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="copy">
+      <h1>Credible decks at the speed of AI</h1>
+      <p class="lede">BriefcaseOps Works turns docs, notes, data, and business context into beautiful, fully editable, on-brand presentations.</p>
+      <div class="cta">
+        <button class="ghost" data-dead>Talk to sales</button>
+        <button class="ghost" data-dead>Watch video</button>
+      </div>
+    </div>
+    <div class="deck-card">
+      <h2>Portfolio</h2>
+      <p class="sub">Q3 Performance Outcomes</p>
+      <p>Top outcomes from the previous quarter.</p>
+      <div class="stats">
+        <div><strong>$1.2M</strong><p>Series B</p><p>Funding secured for European expansion</p></div>
+        <div><strong>12%</strong><p>Spike</p><p>We saw revenue jump 12% from last quarter</p></div>
+        <div><strong>28 days</strong><p>Average onboarding time was reduced from 45 days</p></div>
+        <div><strong>98.1%</strong><p>We saw platform uptime during peak traffic hours</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button data-dead>Sales proposal</button>
+    <button data-dead>Pitch deck</button>
+    <button data-dead>Business update</button>
+    <button data-dead>Product showcase</button>
+    <button data-dead>Project plan</button>
+    <button data-dead>R...</button>
+  </div>
+
+  <section class="logos">
+    <h2>Trusted by 5000+ teams for high-stakes presentations</h2>
+    <p>accenture · SEPHORA · Adobe · descript · Meta · ATLASSIAN</p>
+    <p>Ask AI about BriefcaseOps Works:</p>
+  </section>
+
+  <section class="pale">
+    <div class="steps">
+      <article><h3>Start from anywhere</h3></article>
+      <article><h3>Generate impressive slides</h3></article>
+      <article><h3>Edit with AI</h3></article>
+      <article><h3>Share in any format</h3></article>
+    </div>
+    <div class="ai-panel" style="margin-top: 32px;">
+      <p class="generating">Generating 1 of 12 slides...</p>
+      <p>Walmart sales pitch · v2</p>
+      <p>Musings</p>
+      <p>Reviewed 19 templates</p>
+      <p>Searched for "Competitor"</p>
+      <p>Reviewed design guidelin...</p>
+      <p>Support demand is growing faster than teams can scale.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why teams choose Fluxa</h2>
+    <div class="grid4">
+      <article>
+        <h3>Go from raw ideas to polished presentations in a click.</h3>
+        <p>BriefcaseOps Works generates stellar, on-brand slides with professional diagrams and visuals.</p>
+      </article>
+      <article>
+        <h3>Built for serious business.</h3>
+        <p>BriefcaseOps Works is designed for professional teams. Our team brings decades of experience from McKinsey, BCG, and Apple.</p>
+      </article>
+      <article>
+        <h3>Visualize with charts</h3>
+        <p>Visualize data, charts, graphs, metrics and tables easily in BriefcaseOps Works. Embed 100s of tools you use</p>
+      </article>
+      <article>
+        <h3>Bring your brand guidelines in a click</h3>
+        <p>Easily set up your brand fonts, colors and visual rules so every slide is always consistent across teams</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="blue">
+    <div class="chips">
+      <span>Expense Report</span><span>Venn Diagrams</span><span>Progress Bars</span><span>Bar Graphs</span><span>2x2s</span><span>Tables</span><span>Timelines</span><span>Sliders</span><span>More colors</span><span>Drop file here</span><span>Export to PPT</span><span>Customizability</span><span>Real-time collaboration</span><span>Enterprise security</span><span>Hundreds of templates by the world's top designers</span>
+    </div>
+  </section>
+
+  <section>
+    <p>Marketing</p>
+    <h2>Why choose BriefcaseOps Works?</h2>
+    <h3>Your reputation is on the slide.</h3>
+    <p>BriefcaseOps Works pairs AI with visual taste and design quality to produce decks you can use in business contexts.</p>
+    <div class="compare">
+      <p>[Gambar] Perbandingan before/after</p>
+      <div class="before">Before — sisi gelap</div>
+      <div class="after">After — sisi terang</div>
+    </div>
+  </section>
+
+  <section class="pale">
+    <h3>ROI within first 6 months</h3>
+    <p>+12 NPS uplift across customer experience</p>
+    <p>Keep your language simple and direct, avoiding unnecessary detail or technical jargon unless it adds clarity.</p>
+    <p>Add a description for the image</p>
+    <h3>Powering the world's best teams</h3>
+    <p>Vercel · Meta · Figma · ramp · descript · OpenAI</p>
+  </section>
+
+  <section>
+    <h2>Hear it from our users</h2>
+    <div class="quotes">
+      <article>
+        <blockquote>“It’s almost the lack of cluttered UI and UX features that makes me use it — over something li</blockquote>
+        <p>Flora</p>
+      </article>
+      <article>
+        <blockquote>“Right after I stepped off stage, people kept asking what tool I’d used. BriefcaseOps Works was the first thi</blockquote>
+        <p>Weber Wong</p><p>CEO and Founder</p><p>Browserbase</p>
+      </article>
+      <article>
+        <blockquote>“BriefcaseOps Works turned our fragmented sales workflow into a single, reliable system that creates tailored</blockquote>
+        <p>Paul Klein</p><p>CEO</p><p>Origami</p>
+      </article>
+      <article>
+        <blockquote>“I wanted the audience to actually see how my workflow moves, not a static slide deck. BriefcaseOps Works fel</blockquote>
+        <p>Eric</p><p>Origami Team</p>
+      </article>
+      <article>
+        <blockquote>Gave my first presentation with BriefcaseOps Works yesterday and the team (including myself) were absolutely</blockquote>
+        <p>Sean Wildenfree</p><p>Lyricist &amp; Music Artist</p>
+      </article>
+      <article>
+        <blockquote>Now multiple pods are already using BriefcaseOps Works (within 24 hrs!!)</blockquote>
+        <p>Sean Wildenfree</p>
+      </article>
+      <article>
+        <blockquote>Just used @Chronicle_HQ and have to say, it’s way better than one-shotting a presentation than Gamma</blockquote>
+        <p>Karim Saleh</p><p>via X</p>
+      </article>
+      <article>
+        <blockquote>I've tried many AI presentation tools, but BriefcaseOps Works really stands out for me. It's fast and easy to</blockquote>
+        <p>Anne T. Griffin</p><p>via X</p>
+      </article>
+      <article>
+        <blockquote>This feels like the future of presentation creation.</blockquote>
+        <p>Anne T. Griffin</p>
+      </article>
+      <article>
+        <blockquote>Just built a pitch deck using @Chronicle_HQ — and wow, the quality of layouts and designs it produce</blockquote>
+        <p>Ravi Mehta</p><p>Ex-CPO at Tinder</p>
+      </article>
+      <article>
+        <blockquote>beautifully crafted, effortless creation, and instantly professional.</blockquote>
+        <p>Ravi Mehta</p>
+      </article>
+      <article>
+        <blockquote>Hey Claire, just started BriefcaseOps Works - speechless! 🤯</blockquote>
+        <p>Raymond</p><p>via LinkedIn</p>
+      </article>
+      <article>
+        <blockquote>Searched ages for an AI that makes such clean slides. Heavily impressed by how intuitive it is. Abso</blockquote>
+        <p>Raymond</p>
+      </article>
+      <article>
+        <blockquote>You know a product is great when your gut reaction is I won’t tell anyone about this it will be my u</blockquote>
+        <p>Laura Thoben</p><p>UX Designer</p>
+      </article>
+      <article>
+        <blockquote>I am absolutely loving BriefcaseOps Works.</blockquote>
+        <p>Yadin Soffer</p><p>via X</p>
+      </article>
+      <article>
+        <blockquote>I was a pro subscriber on Gamma, there’s absolutely no comparison in design, you guys are miles ahea</blockquote>
+        <p>Yadin Soffer</p>
+      </article>
+      <article>
+        <blockquote>Luca</blockquote>
+        <p>via LinkedIn</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="closing">
+    <h2>Create a presentation you’re proud of</h2>
+    <p><button class="pill" data-dead>Try * BriefcaseOps Works</button></p>
+    <p>BriefcaseOps Works Inc.</p>
+  </section>
+
+  <footer>
+    <div class="col">
+      <p>Getting Started</p>
+      <a data-dead>BriefcaseOps Works API + MCP</a>
+      <a data-dead>Templates</a>
+      <a data-dead>Integrations</a>
+      <a data-dead>Solutions</a>
+      <a data-dead>Pricing</a>
+    </div>
+    <div class="col">
+      <p>PowerPoint Alternatives</p>
+      <a data-dead>BriefcaseOps Works vs. Gamma</a>
+      <a data-dead>BriefcaseOps Works vs. Prezi</a>
+      <a data-dead>Enterprise</a>
+      <a data-dead>Academy</a>
+      <a data-dead>BriefcaseOps Works 101</a>
+    </div>
+    <div class="col">
+      <p>Trust Center</p>
+      <a data-dead>Docs</a>
+      <a data-dead>Privacy Policy</a>
+      <a data-dead>Terms of Service</a>
+    </div>
+    <div class="col">
+      <a data-dead>Instagram</a>
+      <a data-dead>Twitter</a>
+      <a data-dead>LinkedIn</a>
+      <a data-dead>YouTube</a>
+    </div>
+  </footer>
+</section>
+
+<section class="view" id="view-pricing">
+  <div class="pricing">
+    <h1>Pricing</h1>
+    <p>Looking for enterprise pricing? Email hello@briefcaseopsworks.example</p>
+    <p><button class="ghost" data-dead>Contact Sales</button></p>
+    <p>Pay annually (save 20%)</p>
+    <div class="plans">
+      <div class="plan"><h3>Free</h3><p class="price">$0</p></div>
+      <div class="plan"><h3>Pro</h3><p class="price">$15</p></div>
+      <div class="plan"><h3>Plus</h3><p class="price">$30</p><p class="tag">Popular</p></div>
+      <div class="plan"><h3>Max</h3><p class="price">$59</p></div>
+    </div>
+  </div>
+  <span class="back" onclick="showView('view-home')">Back to home</span>
+</section>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (el) {
+      el.classList.toggle('active', el.id === id);
+    });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

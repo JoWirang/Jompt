@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tidewater Goods Studio</title>
+<style>
+/* REPLIKA Tidewater Goods Studio — built ONLY from replika-tidewatergoodsstudio-example-spesifikasi.md (Fase 2).
+   Photos are stand-ins (CSS gradients/silhouettes), noted as differences in
+   replika-tidewatergoodsstudio-example-laporan-beda.md. Hex values are visual estimates.
+   Sections whose body copy was NOT recorded verbatim carry a [non registrato] marker — no invented text. */
+:root{
+  --bg:#ffffff; --bg-soft:#f7f5f2; --text:#111111; --muted:#8a8a8a;
+  --red:#c8102e; --line:#e5e1dc;
+  --sans:system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--red);color:#fff}
+
+/* ---------- pill header (centred, white, over hero) ---------- */
+header{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:100;
+  background:#fff;border-radius:999px;box-shadow:0 2px 18px rgba(0,0,0,.14);
+  display:flex;align-items:center;gap:28px;padding:10px 22px}
+header .burger{background:none;border:0;cursor:pointer;width:22px;height:14px;position:relative}
+header .burger span{position:absolute;left:0;width:100%;height:2px;background:#111}
+header .burger span:nth-child(1){top:0}
+header .burger span:nth-child(2){top:6px}
+header .burger span:nth-child(3){top:12px}
+header .logo{color:var(--red);font-weight:700;letter-spacing:.28em;font-size:15px}
+header .search-btn{background:none;border:0;cursor:pointer;font-family:var(--sans);font-size:14px;font-weight:300;letter-spacing:.05em;color:#111}
+header .search-btn::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid #111;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* ---------- full-screen menu overlay (from hamburger) ---------- */
+#menu{position:fixed;inset:0;background:#fff;z-index:150;display:none;overflow:auto;padding:110px 8vw 60px}
+#menu.open{display:block}
+#menu .close{position:absolute;top:26px;right:8vw;background:none;border:0;font-size:15px;cursor:pointer;letter-spacing:.1em}
+#menu h2{font-weight:300;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px}
+#menu h2:first-child{margin-top:0}
+#menu ul{list-style:none}
+#menu li{margin:6px 0}
+#menu a{font-size:clamp(24px,3.4vw,40px);font-weight:300}
+#menu a:hover{color:var(--red)}
+#menu .sub a{font-size:18px;color:#555}
+#menu .sub a:hover{color:var(--red)}
+
+/* ---------- search overlay ---------- */
+#search{position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:160;display:none;
+  flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#search.open{display:flex}
+#search .close{position:absolute;top:26px;right:8vw;background:none;border:0;font-size:15px;cursor:pointer;letter-spacing:.1em}
+#search h2{font-weight:300;font-size:15px;letter-spacing:.3em;text-transform:uppercase;margin-bottom:22px}
+#search input{border:0;border-bottom:1px solid #111;outline:none;font-family:var(--sans);
+  font-size:clamp(24px,4vw,44px);font-weight:300;text-align:center;padding:8px;width:min(680px,86vw);background:transparent}
+#search p{margin-top:18px;color:var(--muted);font-size:14px}
+
+/* ---------- hero: black screen -> narrow vertical photo -> full-bleed (verified live, §8A #1) ----------
+   Photo expands from a narrow centre strip to full width in ~6 s after load; the giant
+   heading appears over the finished full-bleed photo. Exact easing was not measured. */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:#000}
+.hero-photo{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;width:min(300px,72vw);
+  overflow:hidden;
+  /* STAND-IN for the bright desaturated kitchen/marble photograph */
+  background:linear-gradient(180deg,#e9e6e0 0%,#d8d2c8 45%,#c9c0b2 100%);
+  animation:heroExpand 6s ease forwards}
+@keyframes heroExpand{from{width:min(300px,72vw)}to{width:100%}}
+.hero-photo .arch{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(46vw,560px);height:72vh;
+  border:2px solid rgba(255,255,255,.55);border-bottom:0;border-radius:50% 50% 0 0 / 32% 32% 0 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08))}
+.hero-photo .arch::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:34%;height:26%;border:1.5px solid rgba(255,255,255,.5);border-bottom:0;border-radius:50% 50% 0 0}
+.hero .hero-text{position:relative;text-align:center;color:#fff;z-index:2;padding:0 20px;
+  animation:heroTitle 6s ease both}
+@keyframes heroTitle{0%,60%{opacity:0}100%{opacity:1}}
+.hero .hero-text{position:relative;text-align:center;color:#fff;z-index:2;padding:0 20px}
+.hero .hero-text .name{font-size:clamp(44px,9vw,124px);font-weight:300;letter-spacing:.08em;line-height:1.02;
+  text-shadow:0 1px 24px rgba(0,0,0,.18)}
+.hero .hero-text .marker{margin-top:26px;font-size:14px;letter-spacing:.06em;color:#fff;
+  background:rgba(0,0,0,.35);display:inline-block;padding:8px 14px;border-radius:999px}
+
+/* ---------- custom cursor (verified live, §8A #4) ----------
+   Small dark-grey dot following the mouse everywhere; over a Reparti card it
+   expands into a solid red disc reading "EXPLORE" and the card label turns red. */
+#cursor{position:fixed;top:0;left:0;z-index:999;pointer-events:none;
+  width:10px;height:10px;border-radius:50%;background:#3a3a3a;
+  display:flex;align-items:center;justify-content:center;
+  transform:translate(-50%,-50%);
+  transition:width .25s ease,height .25s ease,background-color .25s ease}
+#cursor .cursor-label{display:none;color:#fff;font-size:12px;font-weight:400;letter-spacing:.18em}
+#cursor.explore{width:96px;height:96px;background:var(--red)}
+#cursor.explore .cursor-label{display:block}
+@media (pointer:fine){
+  body,a,button,input{cursor:none}
+}
+@media (pointer:coarse),(hover:none){
+  #cursor{display:none}
+}
+
+/* ---------- intro heading (verified live, §8A #3: word spans only) ----------
+   Heading is split into word spans as in the live page; it sits in place on load —
+   NO rise/fade timing is invented (the per-word reveal was never captured). */
+.intro-heading{max-width:1100px;margin-left:auto;margin-right:auto}
+.intro-heading .w{display:inline-block}
+
+/* ---------- Reparti carousel (verified live, §8A #5) ----------
+   Strip of 9 cards (triplicated in the page, as live), progress bar + counter.
+   Trigger (timer vs scroll) was not isolated live; the build auto-advances one
+   card per step while the section is in view and pauses on hover. */
+.reparti{padding-left:0;padding-right:0}
+.reparti h2{padding:0 8vw}
+.reparti-viewport{overflow:hidden;margin-top:44px}
+.reparti-track{display:flex;gap:16px;width:max-content;will-change:transform;
+  transition:transform .6s ease}
+.reparti-card{flex:0 0 auto;width:clamp(280px,32vw,380px);display:block}
+.reparti-photo{height:300px;
+  /* stand-in gradients — originals are copyrighted product/interior photographs */
+  background:linear-gradient(115deg,#ece8e1,#d5cfc4 55%,#bfb6a6)}
+.reparti-card:nth-child(3n+2) .reparti-photo{background:linear-gradient(115deg,#e5ddd2,#cbbfae 60%,#a99a83)}
+.reparti-card:nth-child(3n) .reparti-photo{background:linear-gradient(115deg,#e3e1dc,#cfcbc2 55%,#b3aa9c)}
+.reparti-label{display:block;margin-top:14px;font-size:19px;font-weight:300;letter-spacing:.01em}
+.reparti-card:hover .reparti-label{color:var(--red)}
+.reparti-meta{display:flex;align-items:center;gap:24px;margin-top:36px;padding:0 8vw}
+.reparti-progress{flex:1;height:2px;background:var(--line)}
+.reparti-progress-fill{height:100%;width:11.11%;background:#111;transition:width .6s ease}
+.reparti-counter{font-size:15px;letter-spacing:.08em;white-space:nowrap}
+
+/* ---------- Brand marquee (verified live, §8A #6) ----------
+   Giant red "/Brand" names moving left continuously, ~1 name per 4 s
+   (9 names per set x 4 s = 36 s per loop over the two duplicated sets).
+   Only the brand names actually recorded live are listed; the live list
+   continues beyond them ("…") but the further names were not recorded. */
+.brand{padding-left:0;padding-right:0;overflow:hidden}
+.brand h2{padding:0 8vw}
+.marquee{overflow:hidden;margin-top:44px}
+.marquee-track{display:flex;width:max-content;animation:marqueeMove 36s linear infinite}
+.marquee-group{display:flex;white-space:nowrap}
+.marquee-group span{font-size:clamp(48px,8vw,120px);font-weight:300;line-height:1;
+  color:var(--red);padding-right:.35em}
+@keyframes marqueeMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- generic sections ---------- */
+section{padding:110px 8vw}
+section.center{text-align:center}
+section h2{font-size:clamp(30px,4.4vw,58px);font-weight:300;letter-spacing:.01em;line-height:1.1}
+section .lede{margin-top:18px;font-size:clamp(16px,1.6vw,20px);color:#444;max-width:720px}
+section.center .lede{margin-left:auto;margin-right:auto}
+.marker{margin-top:22px;display:inline-block;font-size:13px;letter-spacing:.05em;color:var(--muted);
+  border:1px dashed #c9c4bd;border-radius:6px;padding:10px 14px}
+.photo{height:min(68vh,560px);margin:0 0 0;width:100%;
+  display:flex;align-items:flex-end;justify-content:center}
+.photo span{font-size:12px;letter-spacing:.08em;color:rgba(0,0,0,.45);padding:0 0 14px}
+/* stand-in photo gradients (originals are copyrighted interior/product photographs) */
+.ph-interior{background:linear-gradient(115deg,#ece8e1,#d5cfc4 55%,#bfb6a6)}
+.ph-warm{background:linear-gradient(115deg,#e5ddd2,#cbbfae 60%,#a99a83)}
+.ph-cool{background:linear-gradient(115deg,#e3e1dc,#cfcbc2 55%,#b3aa9c)}
+.ph-dark{background:linear-gradient(115deg,#d8d2c9,#b7ac9c 60%,#8f8271)}
+
+/* designer + material grids (names/categories verified; no invented copy) */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:44px}
+.grid .cell{background:#fff;padding:34px 26px;text-align:left}
+.grid .cell h3{font-size:22px;font-weight:300}
+.grid .cell p{margin-top:8px;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:44px;justify-content:center}
+.chips span{border:1px solid #111;border-radius:999px;padding:12px 22px;font-size:16px}
+
+/* ---------- newsletter ---------- */
+.newsletter{background:var(--bg-soft);text-align:center}
+.newsletter h2{font-size:clamp(26px,3.6vw,46px)}
+.newsletter p{margin-top:14px;font-size:17px;color:#444}
+
+/* ---------- footer ---------- */
+footer{padding:56px 8vw 40px;border-top:1px solid var(--line)}
+footer .cols{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
+footer h3{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-weight:400}
+footer ul{list-style:none}
+footer li{margin:8px 0}
+footer a{font-size:15px}
+footer a:hover{color:var(--red)}
+footer .bottom{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+@media (max-width:640px){
+  header{gap:18px;padding:8px 16px}
+  section{padding:72px 6vw}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor" aria-hidden="true"><span class="cursor-label">EXPLORE</span></div>
+
+<header>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  <a class="logo" href="index.html">Tidewater Goods Studio</a>
+  <button class="search-btn" id="searchBtn">Cerca</button>
+</header>
+
+<nav id="menu" aria-label="Menu">
+  <button class="close" id="menuClose">Chiudi ✕</button>
+  <h2>Menu</h2>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="azienda.html">Azienda</a></li>
+    <li><a href="reparti.html">Reparti</a></li>
+    <li><a href="marchi.html">Marchi</a></li>
+    <li><a href="#">Realizzazioni</a></li>
+    <li><a href="#">Servizi</a></li>
+    <li><a href="#">Formazione</a></li>
+    <li><a href="#">Journal</a></li>
+    <li><a href="#">Contatti</a></li>
+  </ul>
+  <h2>Reparti</h2>
+  <ul class="sub">
+    <li><a href="reparti.html">Cucine</a></li>
+    <li><a href="reparti.html">Living</a></li>
+    <li><a href="reparti.html">Camere da letto</a></li>
+    <li><a href="reparti.html">Bagni</a></li>
+    <li><a href="reparti.html">Outdoor</a></li>
+    <li><a href="reparti.html">Ufficio</a></li>
+  </ul>
+  <h2>Marchi</h2>
+  <ul class="sub">
+    <li><a href="marchi.html">Arcwell</a></li>
+    <li><a href="marchi.html">Polyframe</a></li>
+    <li><a href="marchi.html">Lumo</a></li>
+    <li><a href="marchi.html">B&amp;C Casa</a></li>
+    <li><a href="marchi.html">Flexline</a></li>
+    <li><a href="marchi.html">Rimara</a></li>
+    <li><a href="marchi.html">Salvino</a></li>
+    <li><a href="marchi.html">Ceo Forma</a></li>
+    <li><a href="marchi.html">Floro</a></li>
+    <li><a href="marchi.html">Gesso Co</a></li>
+  </ul>
+  <h2>Realizzazioni</h2>
+  <ul class="sub">
+    <li><a href="#">Cucine</a></li>
+    <li><a href="#">Living</a></li>
+    <li><a href="#">Camere</a></li>
+    <li><a href="#">Bagni</a></li>
+    <li><a href="#">Esterni</a></li>
+    <li><a href="#">Uffici</a></li>
+  </ul>
+</nav>
+
+<div id="search" role="dialog" aria-label="Cerca">
+  <button class="close" id="searchClose">Chiudi ✕</button>
+  <h2>Cerca</h2>
+  <input type="search" id="searchInput" placeholder="Cerca" aria-label="Cerca">
+  <p>[Contenuto dell'overlay di ricerca non registrato verbatim — da verificare sul sito originale]</p>
+</div>
+
+<main>
+  <!-- HERO (§8A #1, verified live 23 Nov 2026): black screen -> narrow vertical
+       kitchen/marble photo at centre -> widens to full-bleed in ~6 s, giant
+       "Tidewater Goods Studio" heading over it. Photo is a stand-in gradient; the
+       live session rendered the hero as a black frame (photo did not paint) — see spec §12.
+       NO Prev/Next slide change is built (§8A #2 BELUM TERAMATI). -->
+  <div class="hero">
+    <div class="hero-photo" aria-hidden="true"><div class="arch"></div></div>
+    <div class="hero-text">
+      <div class="name">Tidewater Goods Studio</div>
+      <div class="marker">[Testo hero in italiano non registrato verbatim — da verificare sul sito originale]</div>
+    </div>
+  </div>
+
+  <!-- INTRO (§8A #3): heading verbatim, split into word spans as in the live page.
+       No rise/fade timing — the per-word reveal was never captured frame-by-frame. -->
+  <section class="center intro" id="intro">
+    <h2 class="intro-heading"><span class="w">Da</span> <span class="w">40</span> <span class="w">anni</span> <span class="w">costruiamo</span> <span class="w">e</span> <span class="w">arrediamo</span> <span class="w">gli</span> <span class="w">spazi</span> <span class="w">della</span> <span class="w">tua</span> <span class="w">vita</span></h2>
+  </section>
+
+  <!-- REPARTI (§8A #5, verified live): 9 cards, progress bar + counter "01-09".
+       Card set is triplicated in the track, as in the live page. -->
+  <section class="reparti" id="reparti">
+    <h2>Reparti</h2>
+    <div class="reparti-viewport">
+      <div class="reparti-track" id="repartiTrack">
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Finiture Pavimenti e Rivestimenti"></div><span class="reparti-label">Finiture Pavimenti e Rivestimenti</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Materiali Edili"></div><span class="reparti-label">Materiali Edili</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Outdoor"></div><span class="reparti-label">Outdoor</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Piscine e Wellness"></div><span class="reparti-label">Piscine e Wellness</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Porte e Infissi"></div><span class="reparti-label">Porte e Infissi</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Arredamento"></div><span class="reparti-label">Arredamento</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Arredo Bagno"></div><span class="reparti-label">Arredo Bagno</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Complementi d'Arredo"></div><span class="reparti-label">Complementi d'Arredo</span></a>
+        <a class="reparti-card" href="reparti.html"><div class="reparti-photo" role="img" aria-label="Stand-in: Divisione Legno"></div><span class="reparti-label">Divisione Legno</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Finiture Pavimenti e Rivestimenti</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Materiali Edili</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Outdoor</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Piscine e Wellness</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Porte e Infissi</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Arredamento</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Arredo Bagno</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Complementi d'Arredo</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Divisione Legno</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Finiture Pavimenti e Rivestimenti</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Materiali Edili</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Outdoor</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Piscine e Wellness</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Porte e Infissi</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Arredamento</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Arredo Bagno</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Complementi d'Arredo</span></a>
+        <a class="reparti-card" href="reparti.html" aria-hidden="true" tabindex="-1"><div class="reparti-photo"></div><span class="reparti-label">Divisione Legno</span></a>
+      </div>
+    </div>
+    <div class="reparti-meta">
+      <div class="reparti-progress"><div class="reparti-progress-fill" id="repartiProgress"></div></div>
+      <div class="reparti-counter" id="repartiCounter">01-09</div>
+    </div>
+  </section>
+
+  <!-- MARCHI / BRAND (§8A #6, verified live): giant red "/Brand" names moving left
+       continuously, ~1 name per 4 s. Only the names recorded live are listed. -->
+  <section class="brand" id="marchi">
+    <h2>Marchi</h2>
+    <div class="marquee">
+      <div class="marquee-track">
+        <div class="marquee-group"><span>/Acro</span><span>/Agava</span><span>/Alvero</span><span>/Disena</span><span>/Effa</span><span>/Esincal</span><span>/Fiandro</span><span>/Knolle</span><span>/Moltara</span></div>
+        <div class="marquee-group" aria-hidden="true"><span>/Acro</span><span>/Agava</span><span>/Alvero</span><span>/Disena</span><span>/Effa</span><span>/Esincal</span><span>/Fiandro</span><span>/Knolle</span><span>/Moltara</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="center" id="chi-siamo">
+    <h2>Chi Siamo</h2>
+    <span class="marker">[Testo della sezione non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <div class="photo ph-interior" role="img" aria-label="Stand-in: bright interior photograph (dining room, wire chairs, arched doorway)"><span>Foto: stand-in (vedi laporan verifikasi)</span></div>
+
+  <section class="center" id="progetti">
+    <h2>Progetti</h2>
+    <span class="marker">[Testo della sezione non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <section class="center" id="designer">
+    <h2>Designer</h2>
+    <div class="grid">
+      <div class="cell"><h3>Wren Plattner</h3><p>[Testo non registrato]</p></div>
+      <div class="cell"><h3>Tobio Scarlo</h3><p>[Testo non registrato]</p></div>
+      <div class="cell"><h3>Marco Bellano</h3><p>[Testo non registrato]</p></div>
+      <div class="cell"><h3>Gian Sarvo</h3><p>[Testo non registrato]</p></div>
+    </div>
+    <span class="marker">[Elenco completo dei designer non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <div class="photo ph-warm" role="img" aria-label="Stand-in: interior photograph"><span>Foto: stand-in (vedi laporan verifikasi)</span></div>
+
+  <section class="center" id="materiali">
+    <h2>Materiali</h2>
+    <div class="chips">
+      <span>Marble</span><span>Wood</span><span>Metals</span><span>Glass</span><span>Leather</span><span>Fabric</span>
+    </div>
+    <span class="marker">[Testo della sezione non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <section class="center" id="materiali-library">
+    <h2>Materiali Library</h2>
+    <span class="marker">[Testo e funzionamento della sezione non registrati verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <div class="photo ph-cool" role="img" aria-label="Stand-in: interior photograph"><span>Foto: stand-in (vedi laporan verifikasi)</span></div>
+
+  <section class="center" id="news">
+    <h2>News</h2>
+    <span class="marker">[Articoli, titoli e date non registrati verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <section class="center" id="furniture-tailored">
+    <h2>Furniture, tailored for you</h2>
+    <span class="marker">[Testo della sezione non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <div class="photo ph-dark" role="img" aria-label="Stand-in: interior photograph"><span>Foto: stand-in (vedi laporan verifikasi)</span></div>
+
+  <section class="center" id="explore-design">
+    <h2>Explore the world of design</h2>
+    <span class="marker">[Testo della sezione non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <section class="center" id="showroom">
+    <h2>Let us show you around</h2>
+    <span class="marker">[Testo dell'invito allo showroom non registrato verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <section class="center" id="contatti">
+    <h2>Contatti</h2>
+    <span class="marker">[Indirizzo, telefono, email e modulo non registrati verbatim — da verificare sul sito originale]</span>
+  </section>
+
+  <section class="newsletter" id="newsletter">
+    <p>Let&rsquo;s stay in touch &mdash; design inspiration, news and stories</p>
+    <span class="marker">[Campi e pulsante della newsletter non registrati verbatim — da verificare sul sito originale]</span>
+  </section>
+</main>
+
+<footer>
+  <div class="cols">
+    <div>
+      <h3>Menu</h3>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="azienda.html">Azienda</a></li>
+        <li><a href="reparti.html">Reparti</a></li>
+        <li><a href="marchi.html">Marchi</a></li>
+        <li><a href="#">Realizzazioni</a></li>
+        <li><a href="#">Servizi</a></li>
+        <li><a href="#">Formazione</a></li>
+        <li><a href="#">Journal</a></li>
+        <li><a href="#">Contatti</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Legal</h3>
+      <ul>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Cookie</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">press</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Social</h3>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Credits</h3>
+      <ul>
+        <li><a href="#">Credits</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="bottom">[Riga di copyright, indirizzo e crediti non registrati verbatim — da verificare sul sito originale]</div>
+</footer>
+
+<script>
+/* Menu + search overlays only. No other behaviour was recorded; nothing else added. */
+var menu=document.getElementById('menu'), search=document.getElementById('search');
+document.getElementById('burger').addEventListener('click',function(){menu.classList.add('open');});
+document.getElementById('menuClose').addEventListener('click',function(){menu.classList.remove('open');});
+document.getElementById('searchBtn').addEventListener('click',function(){
+  search.classList.add('open');
+  document.getElementById('searchInput').focus();
+});
+document.getElementById('searchClose').addEventListener('click',function(){search.classList.remove('open');});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){menu.classList.remove('open');search.classList.remove('open');}
+});
+
+/* ---------- Custom cursor (§8A #4, verified live) ----------
+   Small dark-grey dot following the mouse everywhere; over a Reparti card it
+   expands into a solid red disc reading "EXPLORE" (label turns red via CSS
+   :hover) and reverses on leaving the card. */
+(function(){
+  var cursor=document.getElementById('cursor');
+  if(!cursor||!window.matchMedia('(pointer:fine)').matches){return;}
+  var tx=window.innerWidth/2, ty=window.innerHeight/2, cx=tx, cy=ty, shown=false;
+  document.addEventListener('mousemove',function(e){
+    tx=e.clientX; ty=e.clientY;
+    if(!shown){shown=true; cx=tx; cy=ty;}
+  });
+  (function follow(){
+    cx+=(tx-cx)*0.2; cy+=(ty-cy)*0.2;
+    cursor.style.left=cx+'px'; cursor.style.top=cy+'px';
+    requestAnimationFrame(follow);
+  })();
+  var cards=document.querySelectorAll('.reparti-card');
+  for(var i=0;i<cards.length;i++){
+    cards[i].addEventListener('mouseenter',function(){cursor.classList.add('explore');});
+    cards[i].addEventListener('mouseleave',function(){cursor.classList.remove('explore');});
+  }
+})();
+
+/* ---------- Reparti carousel (§8A #5, verified live) ----------
+   9 cards (track holds 3 identical sets, as in the live page), progress bar
+   and counter "01-09" … "09-09". Auto-advances one card per step while the
+   section is in view; pauses on hover. Trigger (timer vs scroll) was not
+   isolated live — a timer is used, so the live trigger still needs checking. */
+(function(){
+  var track=document.getElementById('repartiTrack');
+  var counter=document.getElementById('repartiCounter');
+  var fill=document.getElementById('repartiProgress');
+  if(!track||!counter||!fill){return;}
+  var TOTAL=9, SET_START=9, pos=SET_START, inView=false, hovering=false, timer=null;
+  function stepWidth(){
+    var card=track.querySelector('.reparti-card');
+    return card?card.offsetWidth+16:0;
+  }
+  function render(animate){
+    if(!animate){track.style.transition='none';}
+    track.style.transform='translateX('+(-pos*stepWidth())+'px)';
+    if(!animate){void track.offsetWidth; track.style.transition='';}
+    var n=((pos-SET_START)%TOTAL)+1;
+    counter.textContent=(n<10?'0'+n:n)+'-09';
+    fill.style.width=(n/TOTAL*100)+'%';
+  }
+  function advance(){
+    if(!inView||hovering){return;}
+    pos++;
+    render(true);
+    if(pos>=SET_START+TOTAL){
+      /* pos 18 shows the same cards as pos 9 (identical set) — snap back
+         invisibly once the slide finishes, so the loop never runs out of cards. */
+      setTimeout(function(){pos=SET_START; render(false);},650);
+    }
+  }
+  function start(){if(!timer){timer=setInterval(advance,6000);}}
+  function stop(){if(timer){clearInterval(timer); timer=null;}}
+  render(false);
+  window.addEventListener('resize',function(){render(false);});
+  track.addEventListener('mouseenter',function(){hovering=true;});
+  track.addEventListener('mouseleave',function(){hovering=false;});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      inView=entries[0].isIntersecting;
+      if(inView){start();}else{stop();}
+    },{threshold:0.2}).observe(track);
+  }else{inView=true; start();}
+})();
+</script>
+</body>
+</html>

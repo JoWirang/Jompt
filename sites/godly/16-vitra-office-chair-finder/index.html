@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vespera Group Vespera Group Vespera Group — Vespera Group</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Helvetica, Arial, sans-serif;
+    background: #f4f4f4;
+    color: #111;
+    overflow: hidden; /* Vespera Group is a full-screen app — no scroll (observed) */
+  }
+  /* Loading state (as observed: blank white screen ~5 s, faint dots in the centre,
+     possibly a loading indicator) */
+  #loader {
+    position: fixed; inset: 0; z-index: 50;
+    background: #ffffff;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: opacity .6s ease; /* duration approx — not recorded */
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader span {
+    width: 5px; height: 5px; border-radius: 50%; background: #999;
+    animation: dot 1.2s ease-in-out infinite; /* duration approx — not recorded */
+  }
+  #loader span:nth-child(2) { animation-delay: .2s; }
+  #loader span:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+  .stage { position: fixed; inset: 0; overflow: hidden; }
+
+  /* "Vespera Group." logo, top centre (observed 23 Nov 2026) */
+  header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; justify-content: center;
+    padding: 22px 32px;
+    font-size: 15px;
+  }
+  header .brand { font-weight: 400; letter-spacing: .01em; }
+
+  /* Floating-chair canvas: ~20 chairs scattered and tilted around the edges */
+  .canvas { position: absolute; inset: 0; z-index: 1; }
+  .chair {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center;
+    text-decoration: none; color: inherit;
+    /* Drift + slow rotation on the welcome screen (observed);
+       durations are approximations — not recorded in the observation. */
+    animation: drift-rotate 10s ease-in-out infinite alternate;
+  }
+  .chair .name {
+    margin-top: 4px;
+    font-size: 10px; color: #8f8f8f; white-space: nowrap;
+    letter-spacing: .01em;
+  }
+  .chair svg { display: block; }
+  @keyframes drift-rotate {
+    from { transform: rotate(var(--tilt, 0deg)) translateY(-4px) rotate(2deg); }
+    to   { transform: rotate(var(--tilt, 0deg)) translateY(5px) rotate(-2deg); }
+  }
+
+  /* Welcome block, bottom centre */
+  .welcome {
+    position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%);
+    z-index: 10; text-align: center;
+  }
+  .welcome h1 {
+    font-size: 20px; font-weight: 400; margin-bottom: 18px; color: #111;
+  }
+  /* Hover on "Start" produced no visible change (observed) — no :hover rule. */
+  .btn-start {
+    display: inline-block;
+    padding: 13px 30px;
+    background: #111; color: #fff;
+    border: 1px solid #111; border-radius: 999px;
+    font-family: inherit; font-size: 14px; cursor: pointer;
+    text-decoration: none;
+  }
+  /* Language switch, bottom right (observed 23 Nov 2026) */
+  .lang-switch {
+    position: absolute; right: 32px; bottom: 24px; z-index: 10;
+    font-size: 13px; color: #666;
+  }
+  .lang-switch a { color: #111; text-decoration: none; margin: 0 6px; }
+  .lang-switch a[aria-current="true"] { text-decoration: underline; }
+
+  .corner-links {
+    position: absolute; left: 32px; bottom: 24px; z-index: 10;
+    font-size: 13px;
+  }
+  .corner-links a { color: #666; text-decoration: none; margin-right: 18px; }
+
+  /* Cookie dialog, centre (as observed) */
+  .cookie {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 20;
+    width: min(420px, 90vw);
+    background: #fff; border: 1px solid #ddd;
+    padding: 28px 28px 22px; text-align: center;
+  }
+  .cookie p { font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+  .cookie .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .cookie button {
+    font-family: inherit; font-size: 13px; cursor: pointer;
+    padding: 9px 16px; border: 1px solid #111; background: #fff; color: #111;
+  }
+  .cookie button.primary { background: #111; color: #fff; }
+  .cookie[hidden] { display: none; }
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="stage">
+  <header>
+    <span class="brand">Vespera Group.</span>
+  </header>
+
+  <div class="canvas" id="canvas" aria-label="Vespera Group chairs"></div>
+
+  <div class="welcome">
+    <h1>Welcome to the Vespera Group Vespera Group Vespera Group</h1>
+    <a class="btn-start" href="questions/sitting-time.html">Start</a>
+  </div>
+
+  <div class="lang-switch">
+    <a href="#" aria-current="true">EN</a>
+    <a href="#">DE</a>
+    <a href="#">JP</a>
+  </div>
+
+  <div class="corner-links">
+    <a href="#" id="back-link">Back</a>
+    <a href="index.html">Home</a>
+  </div>
+
+  <div class="cookie" id="cookie" role="dialog" aria-label="Cookies">
+    <p>We use cookies to improve your experience</p>
+    <div class="row">
+      <button type="button" id="deny">Deny all</button>
+      <button type="button" id="accept" class="primary">Accept all</button>
+      <button type="button" id="customize">Customize</button>
+      <button type="button" id="details">Show details</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="chair-shape" viewBox="0 0 100 120">
+      <!-- backrest -->
+      <rect x="26" y="6" width="30" height="52" rx="7" />
+      <!-- seat -->
+      <rect x="16" y="60" width="66" height="12" rx="5" />
+      <!-- stem -->
+      <rect x="48" y="72" width="4" height="24" />
+      <!-- base -->
+      <rect x="14" y="98" width="72" height="4" rx="2" />
+      <circle cx="18" cy="106" r="4" />
+      <circle cx="82" cy="106" r="4" />
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+  // Chair names — verbatim from the observation notes (godly-research-2-2026-11-22.md §5).
+  // Only ~20 chairs are shown on the welcome screen, as observed.
+  var CHAIRS = [
+    "Soft Pad Vespera Group EA 219", ".04", "ACX Softknit High", "Grand Executive",
+    "ID Cloud", "HAL Ply Studio", "Soft Pad", "ID Mesh", "Lobby Vespera Group ES 104",
+    "Mynt upholstery four-star", "ACX Mesh", "Mikado Armchair five-star",
+    "ACX Pad", "ID Trim", "Allstar", "HAL Armchair Studio", "Eames PSCC",
+    "Soft Pad Vespera Group EA 231", "Aluminium Vespera Group EA 118", "ACX Light"
+  ];
+
+  // Muted chair colours as observed (black / grey / brown), with single
+  // red, orange and green chairs as accents.
+  var COLOURS = ["#1a1a1a", "#2e2e2e", "#4a4a4a", "#6b6b6b", "#3d322b", "#5a4a3a", "#222222"];
+  var ACCENTS = { 12: "#c8102e", 17: "#e8641b", 19: "#3d7a3a" };
+
+  // Deterministic pseudo-random layout (seeded) so the canvas is stable.
+  function seeded(seed) {
+    return function () {
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280;
+    };
+  }
+
+  // Chairs scattered and tilted in a ring around the edges of the screen,
+  // drifting and rotating slowly (observed). Tilt angles and drift durations
+  // are approximations — the observation recorded neither.
+  function buildCanvas(seed) {
+    var rand = seeded(seed);
+    var canvas = document.getElementById("canvas");
+    canvas.innerHTML = "";
+    CHAIRS.forEach(function (name, i) {
+      var depth = rand(); // 0 = far (small), 1 = near (large)
+      var h = Math.round(42 + depth * 190);
+      var angle = (i / CHAIRS.length) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+      var left = 50 + Math.cos(angle) * (36 + rand() * 8);
+      var top = 50 + Math.sin(angle) * (30 + rand() * 8);
+      left = Math.max(3, Math.min(93, left));
+      top = Math.max(6, Math.min(86, top));
+      var a = document.createElement("a");
+      a.className = "chair";
+      a.href = "#";
+      a.style.left = left.toFixed(1) + "%";
+      a.style.top = top.toFixed(1) + "%";
+      a.style.zIndex = String(1 + Math.round(depth * 4));
+      a.style.setProperty("--tilt", (Math.round(rand() * 50 - 25)) + "deg");
+      a.style.animationDelay = (rand() * 6).toFixed(1) + "s";
+      a.style.animationDuration = (8 + rand() * 6).toFixed(1) + "s";
+      var colour = ACCENTS[i] || COLOURS[Math.floor(rand() * COLOURS.length)];
+      var flip = rand() > 0.5 ? " scaleX(-1)" : "";
+      a.innerHTML =
+        '<svg width="' + Math.round(h * 0.83) + '" height="' + h + '" viewBox="0 0 100 120" style="color:' + colour + ';transform:' + flip + '" aria-hidden="true">' +
+        '<use href="#chair-shape" fill="currentColor"></use></svg>' +
+        '<span class="name">' + name + "</span>";
+      a.setAttribute("aria-label", name);
+      canvas.appendChild(a);
+    });
+  }
+
+  buildCanvas(11);
+
+  // Loading state: blank white screen with a few faint dots for ~5 s
+  // (observed), then the welcome screen.
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      document.getElementById("loader").classList.add("done");
+    }, 5000);
+  });
+
+  // Cookie dialog: "Deny all" was clicked in the observation and closed it.
+  // "Accept all" also dismisses it; "Customize" / "Show details" were not
+  // tested in the observation, so they do nothing here (see verification report).
+  var cookie = document.getElementById("cookie");
+  document.getElementById("deny").addEventListener("click", function () { cookie.hidden = true; });
+  document.getElementById("accept").addEventListener("click", function () { cookie.hidden = true; });
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julian Weber North</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: white;
+    color: black;
+    font-family: serif;
+    overflow: hidden;
+    transition: background-color 0.5s ease;
+  }
+  body.hovering { background: saddlebrown; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .home {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  .artists {
+    position: absolute;
+    top: 24px;
+    left: 32px;
+    font-size: 46px;
+    line-height: 1.08;
+  }
+  .artist-name {
+    display: block;
+    color: black;
+    transition: opacity 0.5s ease, color 0.5s ease;
+  }
+  .artist-name.it { font-style: italic; }
+  body.hovering .artist-name { color: grey; }
+  body.hovering .artist-name.hovered { color: white; font-style: italic; }
+  .preview {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 300px;
+    height: 380px;
+    background: darkgrey;
+    transform: translate(-50%, -50%) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s cubic-bezier(0.77, 0, 0.18, 1), transform 0.3s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+  .preview.on {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .wordmark {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4.5vw;
+    font-family: sans-serif;
+    font-weight: bold;
+    font-size: 19vw;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    text-align: center;
+    white-space: nowrap;
+    color: black;
+  }
+  .info-link {
+    position: absolute;
+    right: 32px;
+    bottom: 24px;
+    font-style: italic;
+    font-size: 16px;
+    color: black;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: white;
+    display: none;
+    overflow-y: auto;
+    z-index: 20;
+    padding: 48px 40px 80px 40px;
+  }
+  .overlay.open { display: block; }
+  .overlay .intro {
+    font-size: 34px;
+    line-height: 1.25;
+    font-style: italic;
+    max-width: 1000px;
+  }
+  .overlay .intro b {
+    font-family: sans-serif;
+    font-style: normal;
+  }
+  .overlay .insta {
+    margin-top: 28px;
+    font-size: 20px;
+  }
+  .offices {
+    display: flex;
+    gap: 80px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+  .office h3 {
+    font-family: sans-serif;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .office p { font-size: 18px; line-height: 1.5; }
+  .team { margin-top: 48px; }
+  .team h3 {
+    font-family: sans-serif;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .team p { font-size: 18px; line-height: 1.6; }
+  .team a { font-style: italic; }
+  .close-link {
+    position: fixed;
+    right: 32px;
+    bottom: 24px;
+    font-style: italic;
+    font-size: 16px;
+    color: white;
+    cursor: pointer;
+    z-index: 21;
+  }
+  .artist-page {
+    position: fixed;
+    inset: 0;
+    background: white;
+    color: black;
+    display: none;
+    overflow-y: auto;
+    z-index: 10;
+    padding: 32px 40px 120px 40px;
+  }
+  .artist-page.open { display: block; }
+  .artist-page .back {
+    font-style: italic;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .artist-page h1 {
+    font-size: 44px;
+    margin-top: 28px;
+    font-weight: normal;
+  }
+  .artist-page h2 {
+    font-family: sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    margin-top: 8px;
+    font-weight: normal;
+  }
+  .artist-page .bio {
+    max-width: 640px;
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .artist-page .bio p { margin-bottom: 14px; }
+  .artist-page .contact { margin-top: 32px; font-size: 18px; line-height: 1.7; }
+  .artist-page .contact a { text-decoration: underline; }
+  .artist-page .portrait {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    width: 300px;
+    height: 380px;
+    background: darkgrey;
+  }
+  .artist-page .galleries { margin-top: 40px; font-size: 18px; line-height: 1.8; }
+  .artist-page .info-link {
+    position: fixed;
+    color: black;
+  }
+</style>
+</head>
+<body>
+  <div class="home" id="homeView">
+    <div class="artists" id="artists">
+      <a class="artist-name" href="#" data-dead>Marc Hibbert</a>
+      <a class="artist-name it" href="#" data-dead>The Masons</a>
+      <a class="artist-name" href="#" data-dead>Gergana Dineva</a>
+      <a class="artist-name it" href="#" data-dead>Yannis Davy Guibinga</a>
+      <a class="artist-name" href="#" data-dead>Zed Nelson</a>
+      <a class="artist-name it" href="#" data-dead>Sam Airey</a>
+      <a class="artist-name" href="#" data-dead>Sarah Hopp</a>
+      <a class="artist-name it" href="#" data-dead>Cihan Kucukler</a>
+      <a class="artist-name" href="#" data-dead>Lasse Gilling</a>
+      <a class="artist-name it" href="#" data-dead>Saba Latifi</a>
+      <a class="artist-name" href="#" data-dead>Ben Toms</a>
+      <a class="artist-name it" href="#" data-dead>Thomas Rousset</a>
+      <a class="artist-name" href="#" data-dead>Michael Cullen</a>
+      <a class="artist-name it" href="#" data-dead>Daniel Regan</a>
+      <a class="artist-name" href="#" data-dead>Mattia Parodi</a>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="wordmark">Julian Weber North</div>
+    <div class="info-link" id="infoLink">Info</div>
+  </div>
+
+  <div class="overlay" id="infoOverlay">
+    <p class="intro"><b>Julian Weber North</b> is an Artist Management Agency, launched in 2017 we develop, promote and counsel creators of exceptional ability to partner with the world's leading creative clients.</p>
+    <p class="insta">Instagram</p>
+    <div class="offices">
+      <div class="office">
+        <h3>NYC</h3>
+        <p>98 4th Street, Ste 214<br>Brooklyn, NY 11231<br>+1 212 520 7864<br>hello@julianwebernorth.example</p>
+      </div>
+      <div class="office">
+        <h3>LDN</h3>
+        <p>Unit 10 Suna House, 65<br>Rivington Street, EC2A 3QQ<br>+44 020 7916 7326<br>hello@julianwebernorth.example</p>
+      </div>
+      <div class="office">
+        <h3>PARIS</h3>
+        <p>14 rue Notre-Dame de Nazareth<br>75003 Paris, France<br>+33 6 44 13 69 41<br>hello@julianwebernorth.example</p>
+      </div>
+    </div>
+    <div class="team">
+      <h3>NYC</h3>
+      <p>Meghan Fitzgerald-Brown, Founder – <a href="#" data-dead>Email</a><br>
+      Kelly Penford, Founder – <a href="#" data-dead>Email</a><br>
+      Alejandro Cabezut, Casting Director – <a href="#" data-dead>Email</a><br>
+      Shawni Ingersoll, Senior Agent, New York – <a href="#" data-dead>Email</a><br>
+      Andiyah Patrick, Senior Producer, New York – <a href="#" data-dead>Email</a></p>
+      <h3>LDN</h3>
+      <p>Rose Clayton, Director, London – <a href="#" data-dead>Email</a><br>
+      Kit Pak-Poy, Director of Production – <a href="#" data-dead>Email</a><br>
+      Joseph Bernard, Art Director – <a href="#" data-dead>Email</a><br>
+      Ollie Skinner, Junior Agent, London – <a href="#" data-dead>Email</a></p>
+      <h3>PARIS</h3>
+      <p>Anna Strause, Head of Strategy &amp; Operations – <a href="#" data-dead>Email</a><br>
+      Ruby Kiwinda, Agent – <a href="#" data-dead>Email</a></p>
+    </div>
+  </div>
+  <div class="close-link" id="closeLink" style="display:none">Close</div>
+
+  <div class="artist-page" id="artistPage">
+    <div class="portrait"></div>
+    <span class="back" id="backLink">Back</span>
+    <h1>Marc Hibbert</h1>
+    <h2>PHOTOGRAPHER / DIRECTOR</h2>
+    <div class="bio">
+      <p>Photographer Marc Hibbert has finely honed his craft for over a decade, capturing the essence of hum[an]…</p>
+      <p>With a contemporary perspective deeply rooted in authentic photography, Marc directs his lens toward[s]…</p>
+      <p>Adept in both film and digital mediums, he seamlessly integrates these genres, adding a distinctive…</p>
+      <p>At the heart of Marc's visual language lies his meticulous process and thorough preparation, integra[ting]…</p>
+      <p>Marc's contributions extend to prestigious publications such as Italian and British Vogue, Re-Editio[n]…</p>
+    </div>
+    <div class="contact">
+      <p>CONTACT<br>
+      <a href="#" data-dead>Instagram</a><br>
+      <a href="#" data-dead>Website</a><br>
+      <a href="#" data-dead>Contact Agents</a><br>
+      <a href="#" data-dead>Download Selects</a></p>
+    </div>
+    <div class="galleries">
+      <p>1 / 7 … 7 / 7</p>
+      <p>PRESENT SPACE | FEAR OF GOD<br>1 / 9 … 9 / 9</p>
+      <p>T-MAGAZINE<br>1 / 5 … 5 / 5</p>
+      <p>PRESENT SPACE<br>1 / 6 … 6 / 6</p>
+      <p>MARINA RAPHAEL<br>1 / 10 … 10 / 10</p>
+    </div>
+    <div class="info-link" id="infoLink2">Info</div>
+  </div>
+
+<script>
+  (function () {
+    var body = document.body;
+    var preview = document.getElementById('preview');
+    var names = document.querySelectorAll('.artist-name');
+    names.forEach(function (el) {
+      el.addEventListener('mouseenter', function () {
+        body.classList.add('hovering');
+        el.classList.add('hovered');
+        preview.classList.add('on');
+      });
+      el.addEventListener('mouseleave', function () {
+        body.classList.remove('hovering');
+        el.classList.remove('hovered');
+        preview.classList.remove('on');
+      });
+    });
+    var overlay = document.getElementById('infoOverlay');
+    var closeLink = document.getElementById('closeLink');
+    function openInfo() {
+      overlay.classList.add('open');
+      closeLink.style.display = 'block';
+    }
+    function closeInfo() {
+      overlay.classList.remove('open');
+      closeLink.style.display = 'none';
+    }
+    document.getElementById('infoLink').addEventListener('click', openInfo);
+    document.getElementById('infoLink2').addEventListener('click', openInfo);
+    closeLink.addEventListener('click', closeInfo);
+    var artistPage = document.getElementById('artistPage');
+    names[0].addEventListener('click', function (e) {
+      e.preventDefault();
+      artistPage.classList.add('open');
+    });
+    document.getElementById('backLink').addEventListener('click', function () {
+      artistPage.classList.remove('open');
+    });
+    document.querySelectorAll('[data-dead]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); });
+    });
+  })();
+</script>
+</body>
+</html>

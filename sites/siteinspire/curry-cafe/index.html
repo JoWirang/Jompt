@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fennel & Rye — Indian Restaurant in Northcote, Melbourne</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: yellow; color: orangered; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; background: transparent; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Ticker atas dan bawah: 25s linear infinite, pause saat hover */
+  .ticker { background: orangered; color: yellow; overflow: hidden; white-space: nowrap; padding: 10px 0; font-size: 20px; font-weight: bold; }
+  .ticker-track { display: inline-block; padding-left: 0; animation: tickerRight 25s linear infinite; will-change: transform; }
+  .ticker-bottom .ticker-track { animation-name: tickerLeft; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  @keyframes tickerRight { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes tickerLeft { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+  /* Layout: rel kiri oranye, rel kanan hijau */
+  .layout { display: flex; align-items: stretch; }
+  .rail { width: 64px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 24px 0; font-size: 14px; font-weight: bold; letter-spacing: 2px; }
+  .rail-left { background: orangered; color: yellow; }
+  .rail-right { background: green; color: white; }
+  .rail span { writing-mode: vertical-rl; white-space: nowrap; }
+  .rail .social { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+  .rail .social i { width: 26px; height: 26px; border: 2px solid currentColor; display: block; }
+  main { flex: 1; min-width: 0; }
+
+  /* Hero: foto split sebagai placeholder kuning (foto sempat blank kuning saat load) */
+  .hero { position: relative; height: 92vh; min-height: 560px; display: flex; overflow: hidden; }
+  .hero-photo { flex: 1; background: gold; }
+  .hero-photo.right { background: khaki; }
+  .hero h1 { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 110px; line-height: 1; font-weight: bold; letter-spacing: 2px; color: transparent; -webkit-text-stroke: 3px white; }
+
+  /* Intro */
+  .intro { padding: 72px 32px; text-align: center; max-width: 960px; margin: 0 auto; }
+  .intro p { font-size: 20px; line-height: 1.6; font-weight: bold; }
+  .sponsor { padding: 0 32px 72px; text-align: center; font-size: 15px; font-weight: bold; letter-spacing: 2px; }
+  .sponsor p { margin-bottom: 8px; }
+
+  /* Blok lokasi */
+  .locations { padding: 64px 32px; text-align: center; border-top: 2px solid orangered; }
+  .locations h2, .menus h2, .order h2 { font-size: 36px; margin-bottom: 24px; }
+  .locations .photo { height: 320px; background: gold; margin: 0 auto 32px; max-width: 900px; }
+  .locations address { font-style: normal; font-size: 20px; font-weight: bold; margin-bottom: 16px; }
+  .locations .hours-label { font-size: 15px; letter-spacing: 2px; font-weight: bold; margin: 24px 0 8px; }
+  .locations .hours { font-size: 20px; font-weight: bold; }
+  .locations .phone { font-size: 20px; font-weight: bold; margin-top: 16px; }
+  .btn { display: inline-block; border: 2px solid orangered; color: orangered; background: transparent; font-size: 16px; font-weight: bold; padding: 12px 28px; margin: 8px 6px 0; }
+  .btn.solid { background: orangered; color: yellow; }
+
+  /* Blok menu / booking */
+  .menus { padding: 64px 32px; text-align: center; border-top: 2px solid orangered; }
+  .menus p { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+  .menus .happy { font-size: 28px; font-weight: bold; margin: 16px 0 8px; }
+
+  /* Blok order */
+  .order { padding: 64px 32px; text-align: center; border-top: 2px solid orangered; }
+  .order p { font-size: 20px; font-weight: bold; line-height: 1.6; max-width: 780px; margin: 0 auto 16px; }
+  .order .takeaway-hours { font-size: 15px; letter-spacing: 2px; }
+  .food-photos { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+  .food-photos .ph { width: 260px; height: 190px; background: gold; }
+
+  /* FAQ accordion (details/summary native, item pertama terbuka) */
+  .faq { padding: 64px 32px; border-top: 2px solid orangered; max-width: 960px; margin: 0 auto; }
+  .faq h2 { font-size: 20px; letter-spacing: 3px; text-align: center; margin-bottom: 32px; }
+  .faq details { border-top: 1px solid orangered; padding: 16px 0; }
+  .faq details:last-of-type { border-bottom: 1px solid orangered; }
+  .faq summary { cursor: pointer; font-size: 20px; font-weight: bold; letter-spacing: 3px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq .answer { font-size: 19px; line-height: 1.6; padding-top: 16px; color: black; }
+
+  /* Band STAY SPICY */
+  .spicy-band { padding: 72px 32px; text-align: center; border-top: 2px solid orangered; }
+  .spicy-band h2 { font-size: 72px; font-weight: bold; margin-bottom: 32px; }
+  .spicy-band .extra { font-size: 16px; font-style: italic; font-family: serif; margin-bottom: 32px; color: black; }
+  .starbursts { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .starburst { width: 110px; height: 110px; background: orangered; clip-path: polygon(50% 0%, 61% 12%, 76% 6%, 80% 20%, 95% 22%, 93% 37%, 100% 50%, 93% 63%, 95% 78%, 80% 80%, 76% 94%, 61% 88%, 50% 100%, 39% 88%, 24% 94%, 20% 80%, 5% 78%, 7% 63%, 0% 50%, 7% 37%, 5% 22%, 20% 20%, 24% 6%, 39% 12%); }
+
+  /* Footer */
+  footer { border-top: 2px solid orangered; padding: 56px 32px 0; text-align: center; overflow: hidden; }
+  footer .sponsored { font-size: 15px; letter-spacing: 2px; font-weight: bold; margin-bottom: 24px; }
+  footer .sponsors { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; font-size: 16px; font-weight: bold; margin-bottom: 24px; }
+  footer .credits { font-size: 14px; color: black; margin-bottom: 40px; }
+  footer .graphic { height: 120px; background: orangered; opacity: 0.35; }
+
+  /* Halaman kedua: Takeaway Menu */
+  .takeaway { background: yellow; color: orangered; min-height: 100vh; }
+  .takeaway-top { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; font-size: 16px; font-weight: bold; border-bottom: 2px solid orangered; }
+  .takeaway-body { padding: 64px 24px; text-align: center; max-width: 960px; margin: 0 auto; }
+  .takeaway-body .kicker { font-size: 15px; letter-spacing: 2px; margin-bottom: 24px; }
+  .takeaway-body h1 { font-size: 36px; line-height: 1.1; margin-bottom: 8px; }
+  .takeaway-body .addr { font-size: 20px; font-weight: bold; }
+  .takeaway-body .since { font-size: 15px; letter-spacing: 2px; font-weight: bold; margin: 12px 0 32px; }
+  .takeaway-body h2 { font-size: 28px; margin-bottom: 8px; }
+  .takeaway-body .tagline { font-size: 16px; font-style: italic; font-family: serif; color: black; margin-bottom: 8px; }
+  .takeaway-body .sub { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+  .takeaway-body .meta { font-size: 15px; letter-spacing: 2px; font-weight: bold; margin-bottom: 32px; }
+  .tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+  .tabs button { border: 2px solid orangered; padding: 8px 16px; font-size: 15px; font-weight: bold; }
+  .tabs button.active { background: orangered; color: yellow; }
+  .takeaway-body .note { font-size: 15px; font-weight: bold; line-height: 1.6; margin-bottom: 16px; }
+  .menu-item { border-top: 1px solid orangered; padding: 20px 0; display: flex; justify-content: space-between; gap: 24px; text-align: left; }
+  .menu-item .name { font-size: 20px; font-weight: bold; }
+  .menu-item .desc { font-size: 19px; line-height: 1.6; color: black; margin-top: 8px; }
+  .menu-item .price { font-size: 20px; font-weight: bold; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- VIEW: HOMEPAGE -->
+<div class="view active" id="view-home">
+  <div class="ticker ticker-top" aria-hidden="false">
+    <div class="ticker-track"><span>NORTHCOTE, MELBOURNE! SERVING Fennel & Rye SINCE 1995! VEGETARIAN, VEGAN &amp; MEAT OPTIONS! STAY SPICY! Fennel & Rye! INDIAN RESTAURANT IN NORTHCOTE, MELBOUR&nbsp;</span><span>NORTHCOTE, MELBOURNE! SERVING Fennel & Rye SINCE 1995! VEGETARIAN, VEGAN &amp; MEAT OPTIONS! STAY SPICY! Fennel & Rye! INDIAN RESTAURANT IN NORTHCOTE, MELBOUR&nbsp;</span></div>
+  </div>
+
+  <div class="layout">
+    <aside class="rail rail-left">
+      <span>LOCATIONS</span>
+      <span>MENU</span>
+      <span>SHOP</span>
+      <span>SPICY NEWSLETTER</span>
+      <button type="button" data-dead><span>View menu</span></button>
+      <div class="social"><i></i><i></i></div>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <div class="hero-photo"></div>
+        <div class="hero-photo right"></div>
+        <h1>Fennel & Rye</h1>
+      </section>
+
+      <section class="intro">
+        <p>Fennel & Rye IS AN INDIAN RESTAURANT IN NORTHCOTE, MELBOURNE, SERVING Fennel & Rye SINCE 1995. LOCATED AT 73 HIGH STREET, NORTHCOTE, WE ROAST &amp; GRIND OUR OWN SPICES &amp; USE LOCAL &amp; FRESH PRODUCE WHERE POSSIBLE. ALL OF OUR MEAT IS FREE RANGE. WE TAKE PRIDE IN OUR [VEGETARIAN, VEGAN &amp; MEAT] OPTIONS. MILD, MEDIUM OR HOT, SO YOU CAN BE FOREVER BLESSED. DINE IN, ORDER INDIAN TAKEAWAY &amp; DELIVERY.</p>
+      </section>
+
+      <div class="sponsor">
+        <p>BROUGHT TO YOU BY THE KIND FOLK AT</p>
+        <p>SNAKECHARMER PRODUCTIONS</p>
+        <p>STAY SPICY, MELBOURNE, MCMXX ©</p>
+      </div>
+
+      <section class="locations">
+        <h2>— Locations —</h2>
+        <div class="photo"></div>
+        <address>73 HIGH STREET, NORTHCOTE VIC 3070</address>
+        <p class="hours-label">OPENING HOURS</p>
+        <p class="hours">MONDAY → SUNDAY</p>
+        <p class="hours">5.30PM TO 9.30PM</p>
+        <p class="phone">03 9489 9066</p>
+        <p>
+          <a class="btn solid" href="tel:0394899066">Call 03 9489 9066</a>
+          <button class="btn" type="button" data-dead>Get directions</button>
+        </p>
+      </section>
+
+      <section class="menus">
+        <h2>— Menus —</h2>
+        <p class="happy">$10 HAPPY HOUR Fennel & Rye MENU</p>
+        <p>SUNDAY 6.00–7.00PM</p>
+        <p><button class="btn solid" type="button" data-view="takeaway">VIEW MENU</button></p>
+        <h2>— BOOKINGS —</h2>
+        <p><button class="btn" type="button" data-dead>MAKE A BOOKING</button></p>
+        <p><button class="btn" type="button" data-dead>Fennel & Rye CAFE-NORTHCOTE</button></p>
+      </section>
+
+      <section class="order">
+        <h2>— ORDER TAKEAWAY —</h2>
+        <p><button class="btn solid" type="button" data-view="takeaway">ORDER ONLINE</button></p>
+        <p class="takeaway-hours">OUR TAKEAWAY HOURS ARE:</p>
+        <p>5.30PM—9.30PM</p>
+        <p>MON–SUN</p>
+        <p>ORDER DIRECT FOR TAKEAWAY OR DELIVERY FROM Fennel & Rye NORTHCOTE. CHOOSE YOUR Fennel & Rye MILD, MEDIUM OR HOT, SO YOU CAN BE FOREVER BLESSED. PICK UP FROM OUR RESTAURANT, OR WE'LL DELIVER HOT AND FRESH TO YOU.</p>
+        <div class="food-photos">
+          <div class="ph"></div>
+          <div class="ph"></div>
+          <div class="ph"></div>
+        </div>
+      </section>
+
+      <section class="faq">
+        <h2>— FREQUENTLY ASKED QUESTIONS —</h2>
+        <details open>
+          <summary>WHERE CAN I PARK? <span class="faq-sign">−</span></summary>
+          <p class="answer">You'll find street parking along High Street and off-street parking on</p>
+        </details>
+        <details>
+          <summary>WHAT ARE YOUR OPENING HOURS? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>WHERE IS Fennel & Rye? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>HOW DO I BOOK A TABLE? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>CAN I ORDER TAKEAWAY OR DELIVERY? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>DO YOU HAVE GLUTEN-FREE OPTIONS? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>DO YOU HAVE VEGAN OPTIONS? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>DO YOU HAVE A PLANT-BASED MEAT ALTERNATIVE? <span class="faq-sign">+</span></summary>
+        </details>
+        <details>
+          <summary>CAN I CHOOSE HOW SPICY MY Fennel & Rye IS? <span class="faq-sign">+</span></summary>
+        </details>
+      </section>
+
+      <section class="spicy-band">
+        <h2>STAY SPICY</h2>
+        <p class="extra">It's extra spicy</p>
+        <div class="starbursts">
+          <div class="starburst"></div>
+          <div class="starburst"></div>
+          <div class="starburst"></div>
+        </div>
+      </section>
+
+      <footer>
+        <p class="sponsored">— SPONSORED BY —</p>
+        <div class="sponsors">
+          <span>@fennelrye</span>
+          <span>CALL US</span>
+          <span>GOOD TIMES</span>
+          <span>DRINK THUMBS UP</span>
+          <span>MORE</span>
+          <span>MISTER KYLE MAC</span>
+          <span>SNAKECHARMER PRODUCTIONS</span>
+        </div>
+        <p class="credits">Follow Fennel & Rye on Instagram · Website design by MORE Studio · Artwork by Kyle Mac</p>
+        <div class="graphic"></div>
+      </footer>
+    </main>
+
+    <aside class="rail rail-right">
+      <span>ORDER TAKEAWAY</span>
+      <span>RESERVATIONS</span>
+    </aside>
+  </div>
+
+  <div class="ticker ticker-bottom">
+    <div class="ticker-track"><span>.30PM–9.30PM! DINE IN, INDIAN TAKEAWAY &amp; DELIVERY! ORDER ONLINE! STAY SPICY! NORTHCOTE! OPEN 7 DAYS 5.30PM–9.30PM! DINE IN, INDIAN TAKEAWAY &amp; D&nbsp;</span><span>.30PM–9.30PM! DINE IN, INDIAN TAKEAWAY &amp; DELIVERY! ORDER ONLINE! STAY SPICY! NORTHCOTE! OPEN 7 DAYS 5.30PM–9.30PM! DINE IN, INDIAN TAKEAWAY &amp; D&nbsp;</span></div>
+  </div>
+</div>
+
+<!-- VIEW: TAKEAWAY MENU -->
+<div class="view takeaway" id="view-takeaway">
+  <div class="takeaway-top">
+    <span>STAY SPICY</span>
+    <button type="button" data-view="home">← BACK TO WEBSITE</button>
+    <span>ORDER T/A ↗</span>
+    <span>CALL US</span>
+  </div>
+  <div class="takeaway-body">
+    <p class="kicker">— NORTHCOTE · TAKEAWAY MENU —</p>
+    <h1>Fennel & Rye</h1>
+    <p class="addr">73 HIGH STREET, NORTHCOTE</p>
+    <p class="since">SERVING Fennel & Rye SINCE 1995</p>
+    <h2>TAKEAWAY MENU</h2>
+    <p class="tagline">SNAKE CHARMINGLY GOOD.</p>
+    <p class="sub">CLASSIC CURRIES, CHARCOAL BBQ &amp; VEGGIE FAVOURITES.</p>
+    <p class="meta">OPEN 7 DAYS · 5.30PM–9.30PM · DINE IN, TAKEAWAY &amp; DELIVERY</p>
+    <div class="tabs">
+      <button type="button" class="active">SMALL</button>
+      <button type="button">INDIAN BBQ</button>
+      <button type="button">CLASSIC CURRIES</button>
+      <button type="button">CLASSIC VEGGIE CURRIES</button>
+      <button type="button">CUSTOM CURRIES</button>
+      <button type="button">BREAD</button>
+      <button type="button">RICE</button>
+      <button type="button">FOR THE SIDE</button>
+      <button type="button">DRINKS</button>
+    </div>
+    <p class="note">PICKUP PRICES IN AUSTRALIAN DOLLARS. ORDER ONLINE FOR CURRENT AVAILABILITY, OPTIONS &amp; FINAL PRICES.</p>
+    <p class="note">CHAAP IS OUR SOY-BASED MEAT ALTERNATIVE — ASK ABOUT A VEGETARIAN SWAP IN MOST DISHES.</p>
+    <div class="menu-item">
+      <div>
+        <p class="name">VEGETARIAN SAMOSA</p>
+        <p class="desc">TRADITIONAL PASTRY STUFFED WITH SPICED POTATOES &amp; GREEN</p>
+      </div>
+      <p class="price">$12.00</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Ganti view homepage <-> takeaway menu (halaman kedua, view terpisah dalam file yang sama).
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = el.getAttribute('data-view');
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + target).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+  // FAQ accordion: perbarui tanda + / − saat item dibuka/ditutup (details/summary native).
+  document.querySelectorAll('.faq details').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      var sign = d.querySelector('.faq-sign');
+      if (sign) { sign.textContent = d.open ? '−' : '+'; }
+    });
+  });
+</script>
+</body>
+</html>

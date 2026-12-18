@@ -1,0 +1,37 @@
+# Laporan Beda — VantageGrid Systems (gabungan No. 406)
+
+Perbandingan antara situs asli (laporan observasi ulang batch 42 + inspeksi terminal) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Pita pengumuman | Kuning, "ANALYTICS AGENTS, 4 WAYS, BUILT LIVE. DEC 8" + "REGISTER FREE" | Sama, verbatim | Tidak |
+| 2 | Homepage | Header & navigasi | Logo "VantageGrid Systems"; "PRODUCT", "COMMUNITY", "COMPANY", "DOCS", "PRICING", "CONTACT US", "LOG IN", "START FREE"; PRODUCT/COMMUNITY/COMPANY berupa dropdown (isi tidak dibuka) | Sama, verbatim; "PRICING" membuka tampilan Pricing; dropdown tidak dibangun (isi tidak teramati) | Tidak |
+| 3 | Homepage | Hero | "YOUR AI DATA TEAM", "Analytics agents, done right, from the DuckDB experts.", "Get the DuckDB-native data warehouse and analytics agents that work with your favorite tools, in minutes.", tombol "TRY 7 DAYS FREE" + "START FREE" | Sama, verbatim | Tidak |
+| 4 | Homepage | Video hero | Video memutar (gambar berubah antar tangkapan: adegan orang di meja → bingkai hitam berjudul saat reload); judul "DATA TEAMS IN 2026: HOW DO AGENTS ACTUALLY CHANGE HOW WE WORK?", tombol "TAP FOR SOUND", tautan "Watch The DuckDB Podcast: Data Teams In 2026" | Blok banner statis (frame diam) dengan judul, tombol "TAP FOR SOUND", dan tautan yang sama | Tidak — lihat "Yang tidak bisa direplika" |
+| 5 | Homepage | Awan dekoratif + bebek | Awan dekoratif dan ilustrasi bebek putih di sekitar hero; perubahan posisi awan tidak terverifikasi | Bentuk awan dan bebek sebagai placeholder statis | Tidak |
+| 6 | Homepage | TRUSTED BY DATA TEAMS AT | Judul terlihat; nama-nama logo perusahaan tidak terbaca di screenshot | Judul saja, tanpa nama perusahaan yang dikarang | Tidak |
+| 7 | Homepage | Diagram arsitektur | "THE DATA WAREHOUSE BUILT FOR AI AGENTS" + teks diagram (DIVES, FLIGHTS, GUIDES, TOOLS & LANGUAGES, AGENT INTERFACES, AGENT CONTEXT, COMPUTE, DUCKLINGS, SHARED STORAGE, STORAGE, APACHE PARQUET, APACHE ICEBERG, DUCKLAKE, DIFFERENTIAL STORAGE, CLOUD OBJECT STORAGE, SCALE UP OR OUT, Per-user isolated DuckDB, GIGA, MEGA, JUMBO, STANDARD, PULSE, PULSE PULS[terpotong]) | Sama, verbatim, termasuk "PULSE PULS[terpotong]" | Tidak |
+| 8 | Homepage | Tiga kartu fitur | "FLIGHTS", "GUIDES", "DIVES" + deskripsi verbatim; deskripsi GUIDES dan DIVES sebagian terpotong di tepi bawah screenshot | Sama, verbatim | Tidak |
+| 9 | Homepage | ANALYZE YOUR DATA IN SECONDS | "ANALYZE YOUR DATA IN SECONDS", "WITH A WAREHOUSE THAT FEELS LIKE DUCKDB", teks SQL Assistant, tombol "TRY 7 DAYS FREE"; sebagian kalimat tubuh terpotong | Sama, verbatim; kalimat terpotong ditandai [terpotong] | Tidak |
+| 10 | Homepage | Integrasi | "FLOCK YEAH!", "INTEGRATIONS & TOOLS", "CHOOSE YOUR STACK", "40+ INTEGRATIONS", "+ ODBC · HTTP · CLI", "CUSTOMERS BUILDING ON VantageGrid Systems", "Production apps built on VantageGrid Systems", "EXPLORE ECOSYSTEM" | Sama, verbatim | Tidak |
+| 11 | Homepage | AGENT-NATIVE ANALYTICS | "AGENT-NATIVE ANALYTICS", "BUILT FOR AGENTS, WITH AGENTS", "START FREE", "FLOCK TOGETHER WITH 40+ INTEGRATION PARTNERS" [terpotong] | Sama, verbatim | Tidak |
+| 12 | Homepage | Blog / podcast / berita | Semua judul verbatim (GET THE NEW PRODUCT..., THE DUCKDB PODCAST, VantageGrid Systems BLOG, LATEST FROM THE DUCK POND, FROM THE BLOG, NEWS & ANNOUNCEMENTS, dll.); "Data and AI teams are moving past dashboards..." [terpotong] | Sama, verbatim | Tidak |
+| 13 | Homepage | Pita kuning testimoni | Kosong di screenshot, hanya panah < dan >; isi carousel tidak terlihat | Sama: pita kuning kosong + panah < dan > (data-dead), tanpa isi testimoni | Tidak |
+| 14 | Homepage | Footer | "TRY VantageGrid Systems NOW", "Get started for free, share data with the whole flock as you grow.", "TRY 7 DAYS FREE"; judul kolom "VantageGrid Systems", "Product", "Community", "Company", "Free Books & Guides" (isi kolom tidak teramati); "VantageGrid Systems is powered by", "DuckDB", "Terms of Use", "Privacy Policy", "Support Policy", "SOC 2 TYPE II", "GDPR" | Sama, verbatim; judul kolom saja, tanpa isi kolom yang dikarang | Tidak |
+| 15 | Homepage | Hover TRY 7 DAYS FREE | Putih → biru muda + bayangan bergeser, perubahan instan, tanpa gerakan bertahap | Sama, instan (tanpa transisi berdurasi); §8A #3 tetap "tidak tercatat" | Tidak |
+| 16 | Homepage | Hover START FREE | Tidak ada perubahan terlihat | Sama, tanpa perubahan | Tidak |
+| 17 | Pricing | Tiga paket | "LITE" $0, "BUSINESS" $250 "PER ORG / MONTH + USAGE", "ENTERPRISE" "CUSTOM" + semua fitur verbatim; tab "CLOUD DUCKDB" / "DUCKDB SUPPORT"; "LOOKING FOR AN ANNUAL PLAN?", "GET IN TOUCH", kutipan performa | Sama, verbatim; tampilan kedua | Tidak |
+| 18 | Pricing | Tabel COMPARE PLANS | Semua teks verbatim dalam urutan baca (Region, Internal Users, Storage $0.04 per GB / month, Compute Instances Pulse $0.60 per CU hour, Standard $2.40 per hour, Jumbo $4.80 per hour, Mega $12.00 per hour, Giga $24.00 per hour, Flights F4 $0.15 per hour, F32 $1.20 per hour, AI Functions $1.00 per AI Unit, Snapshot Retention, dst.) | Sama, verbatim, dalam urutan baca yang sama | Tidak |
+| 19 | Homepage | Cookie banner | TIDAK ADA banner cookie yang terlihat di screenshot mana pun | TIDAK dibangun | Tidak |
+| 20 | Homepage | Judul laporan pertama | "THE ANALYTICS AGENT YOUR AI TEAM ACTUALLY TRUSTS" dan "VantageGrid Systems has your back" — terverifikasi 0× di homepage HTML | TIDAK dibangun (hanya §12) | Tidak — pengecualian terverifikasi |
+| 21 | Homepage | Sub-headline hero | DUA ARAH: observasi ulang "Get the DuckDB-native data warehouse and analytics agents that work with your favorite tools, in minutes." vs homepage HTML "Getting answers has never been this easy. VantageGrid Systems ingests the data, writes the queries, and builds data apps and visualizations mid-meeting." | Build memakai teks observasi ulang; versi HTML hanya §12 | Tidak — kontradiksi dicatat dua arah |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Video hero: video asli memutar dan gambarnya berubah antar tangkapan, tetapi tidak ada aset video yang bisa disematkan di file mandiri. Build memakai blok banner statis (frame diam); §8A #1 tetap "tidak tercatat".
+- Foto/ilustrasi asli (bebek, awan, diagram, gambar blog) tidak bisa dipakai di file mandiri — build memakai blok placeholder netral; semua teks memakai verbatim laporan.
+- Hover "TRY 7 DAYS FREE": perubahan keadaan tanpa gerakan terukur. Build memakai perubahan instan (tanpa transisi berdurasi); §8A #3 tetap "tidak tercatat". Nilai terminal transisi 120/150/200 ms hanya tercatat di section INSPEKSI TERMINAL sebagai nilai terminal-only, TIDAK dipetakan ke §8A (tidak dapat diatribusikan ke tombol ini).
+- Carousel testimoni: isinya tidak terlihat di screenshot, jadi build menampilkan pita kuning kosong dengan panah < dan > saja; §8A #6 tetap "tidak tercatat".
+- Nama logo "TRUSTED BY DATA TEAMS AT", isi dropdown PRODUCT/COMMUNITY/COMPANY, isi kolom footer, dan teks FAQ Pricing tidak dikarang (hanya §12).
+- Sub-headline hero dicatat dua arah (observasi ulang vs HTML terminal) dan tidak direkonsiliasi; build memakai teks observasi ulang.
+- Banner cookie tidak pernah direplika di build (tidak ada yang terlihat di situs).
+- Judul hero dan judul section dari laporan pertama tidak dibangun: terverifikasi ABSEN dari homepage HTML — dicatat §12 sebagai "reported but not found in the live homepage — not built".

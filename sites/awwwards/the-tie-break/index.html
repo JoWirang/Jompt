@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kestrel Works Prime!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: navy; color: white; font-family: sans-serif; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .screen.active { display: flex; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  .small { font-size: 13px; letter-spacing: 2px; }
+
+  /* Loader */
+  #loader { background: navy; z-index: 50; }
+  #loader .nb { font-size: 26px; font-weight: bold; letter-spacing: 4px; }
+  #loader .miu { font-size: 22px; margin-top: 6px; }
+  #loader .ball { width: 34px; height: 34px; border-radius: 50%; background: white; margin: 26px auto 0; position: relative; overflow: hidden; }
+  #loader .ball::after { content: ""; position: absolute; left: -6px; top: 4px; width: 46px; height: 26px; border: 2px solid navy; border-radius: 50%; }
+
+  /* Start screen background: two blurred photo tones crossfading */
+  #start { overflow: hidden; }
+  .bg-layer { position: absolute; inset: -6%; opacity: 0; transition: opacity 6s ease; }
+  .bg-layer.show { opacity: 1; }
+  .bg-a { background: crimson; }
+  .bg-a::after { content: ""; position: absolute; inset: 0; background: tomato; opacity: 0.45; }
+  .bg-b { background: wheat; }
+  .bg-b::after { content: ""; position: absolute; inset: 0; background: beige; opacity: 0.5; }
+  .court-lines { position: absolute; inset: 0; opacity: 0.55; }
+  .court-lines::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: white; }
+  .court-lines::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 3px; background: white; }
+  .blur-veil { position: absolute; inset: 0; background: navy; opacity: 0.35; }
+  #start .content { position: relative; z-index: 2; }
+  .top-logos { position: absolute; top: 34px; left: 0; right: 0; z-index: 2; }
+  .top-logos .nb { font-size: 24px; font-weight: bold; letter-spacing: 4px; }
+  .top-logos .miu { font-size: 20px; margin-top: 4px; }
+  h1.title { font-family: serif; font-style: italic; font-weight: bold; font-size: 84px; line-height: 1.05; text-shadow: 0 2px 18px black; }
+  .tagline { margin-top: 18px; font-size: 17px; text-shadow: 0 1px 8px black; }
+  .start-btn { margin-top: 42px; background: white; color: navy; font-size: 18px; font-weight: bold; letter-spacing: 2px; padding: 16px 44px; display: inline-flex; align-items: center; gap: 12px; }
+  .mini-ball { width: 20px; height: 20px; border-radius: 50%; background: white; border: 2px solid navy; display: inline-block; position: relative; overflow: hidden; }
+  .mini-ball::after { content: ""; position: absolute; left: -4px; top: 2px; width: 28px; height: 16px; border: 2px solid navy; border-radius: 50%; }
+
+  /* Flow screens */
+  .flow { background: navy; z-index: 10; }
+  .flow h2 { font-family: serif; font-style: italic; font-size: 52px; }
+  .flow p { margin-top: 14px; font-size: 17px; color: lightgrey; }
+  .vs-row { display: flex; align-items: center; gap: 34px; font-size: 30px; font-weight: bold; }
+  .vs-row .vs { font-size: 20px; color: lightgrey; }
+  .next-btn { margin-top: 38px; border: 2px solid white; padding: 12px 30px; font-size: 16px; letter-spacing: 2px; }
+  .photo-break { background: wheat; color: navy; }
+  .photo-break .frame { width: 70%; height: 55%; border: 3px solid white; background: tomato; opacity: 0.85; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; }
+
+  /* Game */
+  #game { background: navy; z-index: 10; }
+  #scoreboard { display: flex; gap: 60px; font-size: 20px; letter-spacing: 2px; margin-bottom: 10px; }
+  #scoreboard .you { color: lightblue; }
+  #court { position: relative; width: 860px; max-width: 92vw; height: 420px; border: 3px solid white; background: darkblue; overflow: hidden; }
+  #court::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: white; opacity: 0.6; }
+  .paddle { position: absolute; width: 12px; height: 84px; background: white; top: 168px; }
+  #paddle-opp { left: 14px; }
+  #paddle-you { right: 14px; background: lightblue; }
+  #ball { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: white; left: 419px; top: 199px; font-size: 7px; color: navy; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  #game-hint { margin-top: 12px; font-size: 14px; color: lightgrey; }
+
+  /* Pause overlay */
+  #pause { background: navy; opacity: 0.96; z-index: 20; }
+  #pause h2 { font-family: serif; font-style: italic; font-size: 56px; }
+  #pause .actions { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; font-size: 17px; }
+  #pause .actions button { border: 1px solid white; padding: 10px 26px; }
+  #resume-btn { width: 74px; height: 74px; border-radius: 50%; border: 2px solid white; font-size: 15px; margin-bottom: 8px; }
+  #pause .mute { margin-top: 22px; font-size: 14px; color: lightgrey; }
+  .note { position: absolute; bottom: 18px; left: 0; right: 0; font-size: 12px; color: lightgrey; }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="screen active" id="loader">
+  <div>
+    <div class="nb">New Balance</div>
+    <div class="miu">miu miu</div>
+    <div class="ball"></div>
+  </div>
+</div>
+
+<!-- Start screen -->
+<div class="screen" id="start">
+  <div class="bg-layer bg-a show" id="bg-a"></div>
+  <div class="bg-layer bg-b" id="bg-b"></div>
+  <div class="court-lines"></div>
+  <div class="blur-veil"></div>
+  <div class="top-logos">
+    <div class="nb">New Balance</div>
+    <div class="miu">miu miu</div>
+  </div>
+  <div class="content">
+    <h1 class="title">Kestrel Works Prime!</h1>
+    <p class="tagline">Play the game and discover the latest New Balance X Miu Miu collection with Coco Gauff.</p>
+    <button class="start-btn" id="start-btn"><span class="mini-ball"></span>Start</button>
+  </div>
+</div>
+
+<!-- Transition screen -->
+<div class="screen flow" id="screen-vs">
+  <div class="vs-row"><span>You</span><span class="vs">vs</span><span>Opponent</span></div>
+  <button class="next-btn" data-next="screen-intro">Continue</button>
+</div>
+
+<!-- Intro screen -->
+<div class="screen flow" id="screen-intro">
+  <p class="small">OPPONENT</p>
+  <h2>You are about to play Kestrel Works Prime</h2>
+  <p class="small">YOU</p>
+  <button class="next-btn" data-next="screen-instructions">Next &rarr;</button>
+</div>
+
+<!-- Instruction screen -->
+<div class="screen flow" id="screen-instructions">
+  <h2>Press &uarr; or &darr; on your keyboard</h2>
+  <p>Use the arrow keys to move your paddle.</p>
+  <button class="next-btn" data-next="screen-break">Continue</button>
+</div>
+
+<!-- Photo Kestrel Works Prime -->
+<div class="screen photo-break" id="screen-break">
+  <div class="frame">Coco Gauff — on court</div>
+  <button class="next-btn" id="break-btn">Click to continue &rarr;</button>
+</div>
+
+<!-- Live game -->
+<div class="screen" id="game">
+  <div id="scoreboard"><span>OPPONENT <span id="score-opp">00</span></span><span class="you">YOU <span id="score-you">00</span></span></div>
+  <div id="court">
+    <div class="paddle" id="paddle-opp"></div>
+    <div class="paddle" id="paddle-you"></div>
+    <div id="ball">miu miu</div>
+  </div>
+  <p id="game-hint">Press &uarr; or &darr; on your keyboard to move your paddle.</p>
+</div>
+
+<!-- Pause overlay -->
+<div class="screen" id="pause">
+  <button id="resume-btn">Resume</button>
+  <h2>Set Kestrel Works Prime!</h2>
+  <div class="actions">
+    <button id="discover-btn">Discover the collection</button>
+    <button id="share-btn">Share the game</button>
+    <button id="rematch-btn">Want a rematch?</button>
+  </div>
+  <button class="mute" id="mute-btn">Mute</button>
+  <p class="note">Discover the collection opens the Miu Miu store in the original site — not part of this replica.</p>
+</div>
+
+<script>
+var screens = ["loader", "start", "screen-vs", "screen-intro", "screen-instructions", "screen-break", "game", "pause"];
+function show(id) {
+  screens.forEach(function (s) {
+    document.getElementById(s).classList.toggle("active", s === id);
+  });
+}
+
+/* Loader: accelerated (original needed 30-45 seconds in Env 2) */
+setTimeout(function () { show("start"); }, 3000);
+
+/* Background pan/crossfade on the start screen */
+var bgA = document.getElementById("bg-a");
+var bgB = document.getElementById("bg-b");
+var bgFlip = false;
+setInterval(function () {
+  bgFlip = !bgFlip;
+  bgA.classList.toggle("show", !bgFlip);
+  bgB.classList.toggle("show", bgFlip);
+}, 6000);
+
+/* Flow navigation */
+document.getElementById("start-btn").addEventListener("click", function () { show("screen-vs"); });
+document.querySelectorAll("[data-next]").forEach(function (btn) {
+  btn.addEventListener("click", function () { show(btn.getAttribute("data-next")); });
+});
+document.getElementById("break-btn").addEventListener("click", function () {
+  show("game");
+  startGame();
+});
+
+/* Pong game */
+var court = document.getElementById("court");
+var ballEl = document.getElementById("ball");
+var youEl = document.getElementById("paddle-you");
+var oppEl = document.getElementById("paddle-opp");
+var scoreYouEl = document.getElementById("score-you");
+var scoreOppEl = document.getElementById("score-opp");
+var scoreYou = 0, scoreOpp = 0, gameTimer = null, gameOn = false;
+var ball = { x: 419, y: 199, dx: 4, dy: 3 };
+var youY = 168, oppY = 168;
+var keys = {};
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function renderScores() {
+  scoreYouEl.textContent = pad(scoreYou);
+  scoreOppEl.textContent = pad(scoreOpp);
+}
+function resetBall(dir) {
+  ball.x = 419; ball.y = 199;
+  ball.dx = 4 * dir; ball.dy = (Math.random() > 0.5 ? 3 : -3);
+}
+function step() {
+  if (!gameOn) return;
+  if (keys["ArrowUp"]) youY = Math.max(0, youY - 7);
+  if (keys["ArrowDown"]) youY = Math.min(336, youY + 7);
+  youEl.style.top = youY + "px";
+  /* Opponent paddle tracks the ball imperfectly */
+  var target = ball.y - 42;
+  oppY += Math.max(-4, Math.min(4, target - oppY));
+  oppEl.style.top = oppY + "px";
+  ball.x += ball.dx; ball.y += ball.dy;
+  if (ball.y <= 0 || ball.y >= 398) ball.dy = -ball.dy;
+  if (ball.x <= 26 && ball.y >= oppY && ball.y <= oppY + 84) ball.dx = Math.abs(ball.dx);
+  if (ball.x >= 822 && ball.y >= youY && ball.y <= youY + 84) ball.dx = -Math.abs(ball.dx);
+  if (ball.x < 0) { scoreYou++; renderScores(); resetBall(1); }
+  if (ball.x > 838) {
+    scoreOpp++; renderScores();
+    if (scoreOpp >= 2) { pauseGame(); return; }
+    resetBall(-1);
+  }
+  ballEl.style.left = ball.x + "px";
+  ballEl.style.top = ball.y + "px";
+}
+function startGame() {
+  scoreYou = 0; scoreOpp = 0; renderScores();
+  youY = 168; oppY = 168;
+  resetBall(1);
+  gameOn = true;
+  if (!gameTimer) gameTimer = setInterval(step, 16);
+}
+function pauseGame() {
+  gameOn = false;
+  show("pause");
+}
+document.addEventListener("keydown", function (e) {
+  keys[e.key] = true;
+  if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
+});
+document.addEventListener("keyup", function (e) { keys[e.key] = false; });
+document.getElementById("resume-btn").addEventListener("click", function () {
+  show("game");
+  gameOn = true;
+});
+document.getElementById("rematch-btn").addEventListener("click", function () {
+  show("game");
+  startGame();
+});
+document.getElementById("discover-btn").addEventListener("click", function () {
+  alert("Discover the collection opens the Miu Miu store in the original site — not part of this replica.");
+});
+document.getElementById("share-btn").addEventListener("click", function () {
+  alert("Share the game — presentational in this replica.");
+});
+document.getElementById("mute-btn").addEventListener("click", function () {
+  alert("Mute — presentational in this replica. Sound was never turned on in the observation.");
+});
+</script>
+</body>
+</html>

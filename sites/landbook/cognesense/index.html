@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LatticeCore Craft — Measure. Monitor. Protect.</title>
+<style>
+/* REPLIKA LatticeCore Craft — built ONLY from replika-cognesense-com-spesifikasi.md (Fase 2, Moy v2).
+   Palette copied verbatim from Land-book. Hex values are visual estimates.
+   Hero line-diagram and dotted world map are stand-in SVGs (originals are copyrighted);
+   noted as differences in replika-cognesense-com-laporan-beda.md.
+   Counters animate from 0 to VERIFIED values only; unverified counters stay at 0
+   exactly as captured (see spec section 8 and 12). */
+:root{
+  --white:#FDFDFD; --black:#181411; --brown-dark:#403219; --taupe:#97938E;
+  --grey-brown:#5C5653; --taupe2:#817973; --brown:#5C4D37; --taupe3:#89786A;
+  --grey-light:#C3C4C4; --taupe4:#9D8F81;
+  --serif:Georgia,"Times New Roman",Times,serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--black);font-family:var(--sans);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--brown-dark);color:var(--white)}
+
+/* ---------- header: white pill bar ---------- */
+.topbar{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1240px;
+  background:var(--white);border:1px solid var(--grey-light);border-radius:999px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px 10px 22px;box-shadow:0 2px 18px rgba(24,20,17,.08)}
+.logo{font-family:var(--sans);font-weight:700;letter-spacing:.14em;font-size:17px;color:var(--black)}
+.topbar nav{display:flex;align-items:center;gap:26px}
+.topbar nav a{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--black)}
+.drop{position:relative}
+.drop>button{background:none;border:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--black);display:flex;align-items:center;gap:5px}
+.drop .plus{display:inline-block;transition:transform .25s;font-size:14px;line-height:1}
+.drop.open .plus{transform:rotate(45deg)}
+.btn{display:inline-block;background:var(--black);color:var(--white);border:1px solid var(--black);
+  border-radius:999px;padding:11px 22px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.btn.light{background:transparent;color:var(--white);border-color:var(--white)}
+.btn.dark-outline{background:transparent;color:var(--black);border-color:var(--black)}
+
+/* ---------- second nav bar ---------- */
+.nav2{max-width:1240px;margin:14px auto 0;display:flex;align-items:center;justify-content:space-between;
+  padding:6px 22px;gap:20px}
+.nav2 .links{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.nav2 .links a,.nav2 .links .drop>button{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--black)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--grey-light);
+  border-radius:999px;padding:8px 14px;min-width:180px}
+.search input{border:0;outline:0;background:none;font-size:13px;font-family:var(--sans);width:100%;color:var(--black)}
+.search input::placeholder{color:var(--taupe)}
+.search span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--black);color:var(--white);overflow:hidden;
+  margin-top:16px;padding:96px 0 0}
+.hero .diagram{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.hero-inner{position:relative;max-width:1240px;margin:0 auto;padding:0 22px}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6.4vw,84px);
+  line-height:1.05;letter-spacing:.01em}
+.hero .sub{font-family:var(--serif);font-size:clamp(20px,2.4vw,30px);line-height:1.3;
+  color:var(--taupe4);margin-top:22px;max-width:760px}
+.hero .copy{font-size:15px;line-height:1.7;color:var(--taupe);margin-top:18px;max-width:640px}
+.hero .labels{display:flex;gap:34px;margin-top:44px}
+.hero .labels span{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--taupe3);
+  border-top:1px solid var(--grey-brown);padding-top:10px}
+.hero .cta-row{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+.hero-bottom{position:relative;max-width:1240px;margin:64px auto 0;padding:0 22px 40px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:44px}
+.hero-stats .stat .num{font-family:var(--serif);font-size:44px;color:var(--white)}
+.hero-stats .stat .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe);margin-top:6px}
+.hero-card{border:1px solid var(--grey-brown);padding:18px 22px;max-width:340px}
+.hero-card .num{font-family:var(--serif);font-size:30px;color:var(--white)}
+.hero-card .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe);margin-top:6px;line-height:1.6}
+.hero-quote{display:flex;gap:14px;flex-wrap:wrap}
+
+/* ---------- generic sections ---------- */
+section{padding:84px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--taupe2)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.6vw,46px);line-height:1.15;margin-top:14px}
+.lede{font-size:15px;line-height:1.7;color:var(--grey-brown);margin-top:16px;max-width:720px}
+.light-sec{background:var(--white)}
+.alt-sec{background:#f4f2ef}
+.dark-sec{background:var(--black);color:var(--white)}
+.dark-sec .lede{color:var(--taupe)}
+.grid{display:grid;gap:18px;margin-top:40px}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c4{grid-template-columns:repeat(4,1fr)}
+.grid.c6{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--grey-light);background:var(--white);padding:28px 24px;min-height:150px}
+.card h3{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.3}
+.card p{font-size:13px;line-height:1.6;color:var(--grey-brown);margin-top:10px}
+.dark-sec .card{background:transparent;border-color:var(--grey-brown)}
+.dark-sec .card h3{color:var(--white)}
+.dark-sec .card p{color:var(--taupe)}
+.tile{position:relative;border:1px solid var(--grey-light);background:var(--white);min-height:220px;
+  display:flex;align-items:flex-end;padding:22px;overflow:hidden}
+.tile h3{font-family:var(--serif);font-weight:400;font-size:24px;position:relative}
+.tile .art{position:absolute;inset:0;opacity:.5}
+
+/* ---------- impact / stats ---------- */
+.impact{background:var(--white)}
+.impact .map{margin-top:36px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+.stat-box{border-top:1px solid var(--grey-light);padding-top:20px}
+.stat-box .num{font-family:var(--serif);font-size:clamp(34px,4vw,52px);color:var(--black)}
+.stat-box .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-brown);margin-top:8px;line-height:1.5}
+
+/* ---------- news ---------- */
+.article{border:1px solid var(--grey-light);background:var(--white);padding:24px;min-height:170px}
+.article .tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe2)}
+.article h3{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.35;margin-top:12px;color:var(--grey-brown)}
+.article .note{font-size:12px;color:var(--taupe);margin-top:10px;line-height:1.6}
+
+/* ---------- CTA ---------- */
+.cta{background:var(--black);color:var(--white);text-align:left}
+.cta h2{color:var(--white)}
+.cta .cta-row{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+
+/* ---------- footer ---------- */
+footer{background:var(--black);color:var(--white);padding:70px 0 34px;border-top:1px solid var(--grey-brown)}
+.foot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+.foot-grid h4{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe);margin-bottom:18px}
+.foot-grid ul{list-style:none}
+.foot-grid li{margin-bottom:10px}
+.foot-grid li a{font-size:13px;color:var(--grey-light);line-height:1.5}
+.foot-grid li a:hover{color:var(--white)}
+.foot-bottom{max-width:1240px;margin:56px auto 0;padding:26px 22px 0;border-top:1px solid var(--grey-brown);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot-bottom p{font-size:12px;color:var(--taupe);letter-spacing:.04em}
+
+/* ---------- scroll fade/blur-in (observed §8A row 4: sections fade/blur in on scroll;
+   list items visibly blurred mid-reveal, sharpening as they enter view) ---------- */
+/* APPROXIMATION: blur amount / durations not recorded; simple transitions used. */
+.fade{opacity:0;transform:translateY(18px);filter:blur(6px);
+  transition:opacity .7s ease,transform .7s ease,filter .7s ease}
+.fade.in{opacity:1;transform:none;filter:blur(0)}
+/* Products-page list items: same blur-reveal, sharper mid-state */
+.blur-item{filter:blur(6px);opacity:.35;transition:filter .7s ease,opacity .7s ease}
+.blur-item.in{filter:blur(0);opacity:1}
+
+/* ---------- hero slideshow (§8A row 11: continuously crossfading full-screen slideshow;
+   scenes are CSS/SVG stand-ins only — no video, no real footage) ---------- */
+/* APPROXIMATION: exact crossfade duration and cycle length not recorded;
+   a new scene appears within each 5-second rest, so slides change every 5s;
+   crossfade duration below is an approximation. */
+.hero-slideshow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease}
+.hero-slide.active{opacity:1}
+.hero-slide.s1{background:linear-gradient(180deg,#0d0b09 0%,#181411 55%,#241d16 100%)}
+.hero-slide.s1::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;
+  background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(92,77,55,.55) 26px 28px),
+  linear-gradient(180deg,transparent,#0d0b09)}
+.hero-slide.s2{background:linear-gradient(180deg,#3a3a40 0%,#97938E 58%,#403219 100%)}
+.hero-slide.s2::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;
+  background:linear-gradient(180deg,transparent,#181411 70%)}
+.hero-slide.s3{background:linear-gradient(180deg,#C3C4C4 0%,#97938E 55%,#5C4D37 100%)}
+.hero-slide.s3 .cloud{position:absolute;top:18%;left:10%;width:180px;height:44px;border-radius:999px;
+  background:rgba(253,253,253,.75);filter:blur(6px);animation:drift 9s linear infinite alternate}
+.hero-slide.s3 .cloud.c2{top:34%;left:55%;width:240px;animation-duration:12s}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(90px)}}
+.hero-slide.s4{background:linear-gradient(180deg,#C3C4C4 0%,#9D8F81 45%,#5C4D37 100%)}
+.hero-slide.s4::after{content:"";position:absolute;left:50%;bottom:0;width:120px;height:100%;
+  transform:translateX(-50%);background:linear-gradient(180deg,transparent,#FDFDFD);
+  clip-path:polygon(46% 0,54% 0,78% 100%,22% 100%)}
+.hero-inner,.hero-bottom{position:relative;z-index:2}
+/* Framed box observed on live homepage (§8A row 15) */
+.hero-frame{border:1px solid var(--grey-light);padding:16px 20px;max-width:340px}
+.hero-frame .box-title{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--white);line-height:1.7}
+.hero-frame .graph{font-family:var(--serif);font-size:26px;color:var(--white);margin-top:10px}
+.hero-frame .graph span+span{margin-left:22px}
+
+/* ---------- mega-menu (§8A rows 12-13: hover opens instantly, full-width white;
+   no fade captured; keyboard dismissal does NOT close it; it stays open while scrolling) ---------- */
+.mega-menu{display:none;position:absolute;left:0;right:0;top:100%;z-index:60;
+  background:var(--white);border-top:1px solid var(--grey-light);
+  box-shadow:0 18px 30px rgba(24,20,17,.12);padding:28px 22px}
+.nav2{position:relative}
+.drop.products:hover .mega-menu,.drop.products:focus-within .mega-menu{display:block}
+.mega-menu .mega-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:1240px;margin:0 auto}
+.mega-menu h4{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe2);margin-bottom:16px}
+.mega-menu ul{list-style:none}
+.mega-menu li{margin-bottom:10px}
+.mega-menu li a{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--black)}
+.mega-menu li a:hover{color:var(--taupe)}
+.mega-menu .mega-products-link{font-weight:700}
+
+/* ---------- cookie banner (§8A row 16: appears only after ~10 s) ---------- */
+.cookie-banner{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:80;
+  background:var(--white);border:1px solid var(--grey-light);border-radius:12px;
+  padding:18px 20px;box-shadow:0 8px 30px rgba(24,20,17,.18);
+  align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cookie-banner.show{display:flex}
+.cookie-banner p{font-size:13px;line-height:1.6;color:var(--grey-brown)}
+.cookie-banner .btn{flex-shrink:0}
+
+@media (max-width:900px){
+  .topbar nav{display:none}
+  .nav2 .links{gap:16px}
+  .search{min-width:120px}
+  .grid.c3,.grid.c4,.grid.c6{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .hero{padding-top:64px}
+}
+@media (max-width:560px){
+  .grid.c3,.grid.c4,.grid.c6{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr}
+  .hero-stats{gap:26px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ white pill header ============ -->
+<header class="topbar">
+  <a class="logo" href="#">LatticeCore Craft</a>
+  <nav>
+    <span class="drop"><button type="button" aria-expanded="false">CORPORATE <span class="plus">+</span></button></span>
+    <a href="#">NEWS</a>
+    <a href="#">INSIGHTS</a>
+    <a href="#">CONTACT</a>
+  </nav>
+  <a class="btn" href="#cta">GET A QUOTE</a>
+</header>
+
+<!-- ============ second nav bar ============ -->
+<div class="nav2">
+  <div class="links">
+    <span class="drop products"><a href="products.html" aria-expanded="false">PRODUCTS <span class="plus">+</span></a>
+      <div class="mega-menu" aria-label="Products mega-menu">
+        <div class="mega-grid">
+          <div><h4>Products</h4><ul>
+            <li><a class="mega-products-link" href="products.html">PRODUCTS</a></li>
+            <li><a href="products.html">RADAR LEVEL GAUGES</a></li>
+            <li><a href="products.html">SOFTWARE</a></li>
+            <li><a href="products.html">INDUSTRIAL IOT</a></li>
+          </ul></div>
+          <div><h4>Industries</h4></div>
+          <div><h4>Services</h4></div>
+        </div>
+      </div>
+    </span>
+    <span class="drop"><button type="button" aria-expanded="false">MARKETS <span class="plus">+</span></button></span>
+    <span class="drop"><button type="button" aria-expanded="false">SERVICES <span class="plus">+</span></button></span>
+    <span class="drop"><button type="button" aria-expanded="false">ABOUT <span class="plus">+</span></button></span>
+    <a href="#case-studies">CASE STUDIES</a>
+    <a href="#footer">CONTACT</a>
+  </div>
+  <label class="search"><span>Search</span><input type="search" aria-label="Search"></label>
+</div>
+
+<!-- ============ hero ============ -->
+<section class="hero">
+  <!-- (§8A row 15): homepage renders immediately; no loading text/counter.
+       Hero is a continuously crossfading full-screen slideshow (§8A row 11), NOT the
+       static black hero with line-diagram claimed earlier — that claim was NOT verified.
+       Scenes (stand-in gradients, no video/real footage): 1 dark forest/black frame;
+       2 people on a rock against a city skyline; 3 mountain landscape with drifting
+       clouds; 4 grassland with a winding road. -->
+  <div class="hero-slideshow" aria-hidden="true">
+    <div class="hero-slide s1 active" data-scene="dark forest / black frame"></div>
+    <div class="hero-slide s2" data-scene="people on a rock against a city skyline"></div>
+    <div class="hero-slide s3" data-scene="mountain landscape with drifting clouds"><span class="cloud"></span><span class="cloud c2"></span></div>
+    <div class="hero-slide s4" data-scene="grassland with a winding road"></div>
+  </div>
+  <div class="hero-inner">
+    <h1>Measure. Monitor. Protect.</h1>
+    <p class="sub">Leading the Charge in Measurement Monitoring &amp; Protection for a Safer, Smarter Future.</p>
+    <p class="copy">LatticeCore Craft delivers innovative and trusted solutions that enable regulated industries to achieve the highest standards in safety, environmental compliance, and operational excellence.</p>
+    <div class="labels"><span>MEASURE</span><span>MONITOR</span><span>PROTECT</span></div>
+    <div class="cta-row"><a class="btn light" href="#products">EXPLORE PRODUCTS</a></div>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-stats">
+      <div class="stat"><div class="num">0KM</div></div>
+      <div class="stat"><div class="num">0M</div></div>
+    </div>
+    <div class="hero-frame">
+      <div class="box-title">25 KM&sup2; OF NATURE<br>PRESERVED</div>
+      <div class="graph"><span>2754M</span><span>8754M</span></div>
+    </div>
+    <div class="hero-card">
+      <div class="num"><span data-count="180" data-suffix="K">0K</span></div>
+      <div class="lbl">VIBRATION SENSOR READINGS / CREATED</div>
+    </div>
+    <div class="hero-quote">
+      <a class="btn light" href="#cta">GET A QUOTE</a>
+      <a class="btn light" href="#cta">LET'S TALK</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Our impact ============ -->
+<section class="impact fade">
+  <div class="wrap">
+    <p class="eyebrow">Our impact</p>
+    <h2>Our impact</h2>
+    <div class="map">
+      <svg viewBox="0 0 1000 420" width="100%" role="img" aria-label="Dotted world map (stand-in graphic)">
+        <defs>
+          <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.6" fill="#817973"/>
+          </pattern>
+        </defs>
+        <g fill="url(#dots)">
+          <path d="M60,90 Q120,40 210,60 Q280,70 300,120 Q310,170 260,190 Q200,210 150,180 Q90,160 60,120 Z"/>
+          <path d="M300,210 Q340,190 380,210 Q410,240 390,290 Q360,340 320,320 Q290,280 300,210 Z"/>
+          <path d="M330,150 Q380,120 450,140 Q520,110 600,130 Q660,150 640,200 Q600,230 540,220 Q470,240 410,210 Q350,190 330,150 Z"/>
+          <path d="M480,240 Q540,220 600,250 Q640,290 600,330 Q540,360 490,330 Q460,290 480,240 Z"/>
+          <path d="M660,110 Q720,80 800,100 Q880,90 940,130 Q960,170 900,190 Q820,210 740,190 Q670,170 660,110 Z"/>
+          <path d="M760,300 Q820,280 880,300 Q910,330 860,350 Q800,360 760,330 Z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="num"><span data-count="20" data-suffix="+">0+</span></div><div class="lbl">Years of Expertise</div></div>
+      <div class="stat-box"><div class="num">0</div><div class="lbl">Countries Operated In</div></div>
+      <div class="stat-box"><div class="num"><span data-count="120" data-suffix="K+">0K+</span></div><div class="lbl">Sensor Readings Recorded</div></div>
+      <div class="stat-box"><div class="num"><span data-count="100" data-suffix="+">0+</span></div><div class="lbl">Patents and Innovations</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ What we do ============ -->
+<section class="light-sec fade">
+  <div class="wrap">
+    <p class="eyebrow">Features</p>
+    <h2>What we do</h2>
+    <p class="lede">LatticeCore Craft delivers innovative and trusted solutions that enable regulated industries to achieve the highest standards in safety, environmental compliance, and operational excellence.</p>
+    <div class="grid c3">
+      <div class="card"><h3>Precision Measurement</h3></div>
+      <div class="card"><h3>Smart Monitoring</h3></div>
+      <div class="card"><h3>Protective Solutions</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Markets ============ -->
+<section class="alt-sec fade">
+  <div class="wrap">
+    <h2>Leading the Charge in Measurement Monitoring &amp; Protection for a Safer, Smarter Future.</h2>
+    <div class="grid c6">
+      <div class="card"><h3>Construction</h3></div>
+      <div class="card"><h3>Mining</h3></div>
+      <div class="card"><h3>Infrastructure</h3></div>
+      <div class="card"><h3>Energy</h3></div>
+      <div class="card"><h3>Transport</h3></div>
+      <div class="card"><h3>Environment</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Our Services ============ -->
+<section class="light-sec fade">
+  <div class="wrap">
+    <p class="eyebrow">Services</p>
+    <h2>Our Services</h2>
+    <div class="grid c4">
+      <div class="card"><h3>Consulting</h3></div>
+      <div class="card"><h3>Installation</h3></div>
+      <div class="card"><h3>Support</h3></div>
+      <div class="card"><h3>Training</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Our Products ============ -->
+<section class="alt-sec fade" id="products">
+  <div class="wrap">
+    <p class="eyebrow">Products</p>
+    <h2>Our Products</h2>
+    <div class="grid c4">
+      <div class="card"><h3>Vibration Monitoring</h3></div>
+      <div class="card"><h3>Noise Monitoring</h3></div>
+      <div class="card"><h3>Dust Monitoring</h3></div>
+      <div class="card"><h3>Environmental Monitoring</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Case studies ============ -->
+<section class="light-sec fade" id="case-studies">
+  <div class="wrap">
+    <p class="eyebrow">Case studies</p>
+    <h2>Case studies</h2>
+    <div class="grid c3">
+      <div class="tile"><h3>Construction</h3></div>
+      <div class="tile"><h3>Mining</h3></div>
+      <div class="tile"><h3>Infrastructure</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ News & Insights ============ -->
+<section class="alt-sec fade">
+  <div class="wrap">
+    <p class="eyebrow">News &amp; Insights</p>
+    <h2>News &amp; Insights</h2>
+    <div class="grid c3">
+      <article class="article"><h3>[Article not captured verbatim — title and content not recorded in observation]</h3></article>
+      <article class="article"><h3>[Article not captured verbatim — title and content not recorded in observation]</h3></article>
+      <article class="article"><h3>[Article not captured verbatim — title and content not recorded in observation]</h3></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta fade" id="cta">
+  <div class="wrap">
+    <h2>Ready to protect your project?</h2>
+    <div class="cta-row">
+      <a class="btn light" href="#">Get a quote</a>
+      <a class="btn light" href="#">Let's talk</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ footer ============ -->
+<footer id="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Products</h4>
+        <ul>
+          <li><a href="#">Measurement &amp; Instrumentation</a></li>
+          <li><a href="#">Vents, Valves &amp; Safety</a></li>
+          <li><a href="#">Data Transmitters/Displays/Controls</a></li>
+          <li><a href="#">Environmental &amp; Emissions Sensors</a></li>
+          <li><a href="#">Accessories/Spare Parts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Markets</h4>
+        <ul>
+          <li><a href="#">Construction</a></li>
+          <li><a href="#">Mining</a></li>
+          <li><a href="#">Infrastructure</a></li>
+          <li><a href="#">Energy</a></li>
+          <li><a href="#">Transport</a></li>
+          <li><a href="#">Environment</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Onsite/Field</a></li>
+          <li><a href="#">Waste Water</a></li>
+          <li><a href="#">Repair &amp; Maintenance</a></li>
+          <li><a href="#">Calibration</a></li>
+          <li><a href="#">Support</a></li>
+          <li><a href="#">Rental</a></li>
+          <li><a href="#">Configuration Management</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">News</a></li>
+          <li><a href="#">Case Studies</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#cta">Get a quote</a></li>
+          <li><a href="#cta">Let's talk</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2025 LatticeCore Craft. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Cookie banner (§8A row 16): "We value your privacy" — appears only after ~10 s on the page. -->
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie consent">
+  <p>We value your privacy</p>
+  <button class="btn dark-outline" type="button" id="cookie-reject">Reject All</button>
+</div>
+
+<script>
+// Counters: animate from 0 ONLY to values verified in the observation record
+// (20+, 120K+, 100+, 180K). Unverified counters ("0 Countries Operated In",
+// hero "0KM" / "0M") have no data-count attribute and stay at 0, exactly as captured.
+(function(){
+  var els=document.querySelectorAll('[data-count]');
+  if(!('IntersectionObserver' in window)){els.forEach(function(el){el.textContent=el.getAttribute('data-count')+el.getAttribute('data-suffix');});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var el=e.target;io.unobserve(el);
+      var end=parseInt(el.getAttribute('data-count'),10),suf=el.getAttribute('data-suffix')||'';
+      var t0=null,dur=1400;
+      function tick(t){
+        if(!t0)t0=t;var p=Math.min((t-t0)/dur,1);
+        el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;
+        if(p<1)requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  },{threshold:.4});
+  els.forEach(function(el){io.observe(el);});
+})();
+
+// Mega-menu (§8A rows 12-13): opens INSTANTLY on hover via CSS (.drop.products:hover);
+// no fade captured. Deliberately NO keyboard-dismissal handler and NO scroll-close:
+// keyboard dismissal does NOT close the mega-menu and it stays open while scrolling.
+// (Old click-toggle for "+" dropdowns removed — click-open was NOT verified;
+// hover opens "PRODUCTS +", and clicking "PRODUCTS" navigates to products.html.)
+
+// Hero slideshow (§8A row 11): a new scene appears within each 5-second rest.
+// APPROXIMATION: exact crossfade duration / cycle length not recorded;
+// 5 s interval and 1.5 s CSS crossfade (see .hero-slide) are approximations.
+(function(){
+  var slides=document.querySelectorAll('.hero-slide');
+  if(!slides.length)return;
+  var i=0;
+  setInterval(function(){
+    slides[i].classList.remove('active');
+    i=(i+1)%slides.length;
+    slides[i].classList.add('active');
+  },5000);
+})();
+
+// Cookie banner (§8A row 16): appears only after ~10 s on the page.
+(function(){
+  var banner=document.getElementById('cookie-banner');
+  if(!banner)return;
+  setTimeout(function(){banner.classList.add('show');},10000);
+  var btn=document.getElementById('cookie-reject');
+  if(btn)btn.addEventListener('click',function(){banner.classList.remove('show');});
+})();
+
+// Scroll-triggered fade-in (observed: mid-page sections fade in on scroll).
+(function(){
+  var els=document.querySelectorAll('.fade');
+  if(!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.08});
+  els.forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>

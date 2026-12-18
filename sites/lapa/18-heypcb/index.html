@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetricFlow Two — Build something real.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #111111;
+    background-color: #ffffff;
+    background-image: radial-gradient(#e5e5e5 1px, transparent 1px);
+    background-size: 22px 22px;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; cursor: pointer; }
+  input { font-family: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.site {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px; max-width: 1200px; margin: 0 auto;
+  }
+  header.site nav { display: flex; gap: 28px; align-items: center; font-size: 15px; }
+  header.site nav a { color: #111111; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .logo .mark { width: 26px; height: 26px; background: #111111; border-radius: 6px; display: inline-block; }
+  .lang { position: relative; }
+  .lang summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    font-size: 15px; background: none; border: none;
+  }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang .menu {
+    position: absolute; right: 0; top: 30px; background: #ffffff; border: 1px solid #e5e5e5;
+    border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.10); padding: 6px; min-width: 170px; z-index: 10;
+  }
+  .lang .menu a { display: block; padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+  .lang .menu a:hover { background: #f5f5f5; text-decoration: none; }
+
+  .hero { text-align: center; padding: 72px 24px 0; position: relative; max-width: 1080px; margin: 0 auto; }
+  .badge {
+    position: absolute; top: 18px; right: 24px;
+    background: #e5484d; color: #ffffff; text-align: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.35;
+    padding: 8px 12px; transform: rotate(6deg); border-radius: 2px;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 76px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+    /* Load warp: headline arrives warped/distorted, then settles clean and sharp.
+       Warp duration/easing NOT recorded — approximation. */
+    animation: hero-warp 1.2s ease-out both;
+  }
+  @keyframes hero-warp {
+    0% { transform: perspective(700px) rotateX(16deg) skewX(-10deg) scaleY(1.12); filter: blur(2px); opacity: .55; }
+    55% { transform: perspective(700px) rotateX(4deg) skewX(-2deg) scaleY(1.03); filter: blur(0.5px); opacity: .9; }
+    100% { transform: none; filter: none; opacity: 1; }
+  }
+  .hero h1 em { font-style: italic; }
+  .hero .sub { margin-top: 20px; font-size: 19px; color: #666666; }
+  .hero .hero-stat { margin-top: 16px; font-size: 15px; color: #666666; }
+
+  .figure {
+    margin: 48px auto 0; max-width: 760px; height: 340px;
+    border: 1px solid #e5e5e5; border-radius: 12px; background: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .figure svg { width: 100%; height: 100%; }
+  .figcap {
+    margin-top: 22px; font-size: 12px; letter-spacing: 0.14em; color: #666666;
+    text-transform: uppercase; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .dots { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #111111; display: inline-block; }
+  .dots span.on { background: #111111; }
+
+  .prompt-card {
+    max-width: 760px; margin: 56px auto 0; background: #ffffff;
+    border: 1px solid #e5e5e5; border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.10); padding: 20px 20px 16px; text-align: left;
+  }
+  .prompt-card input[type="text"] {
+    width: 100%; border: none; outline: none; font-size: 17px; padding: 6px 2px 14px;
+    background: transparent; color: #111111;
+  }
+  .prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-blank { background: none; border: none; font-size: 15px; color: #111111; padding: 8px 4px; }
+  .btn-start {
+    background: #111111; color: #ffffff; border: none; border-radius: 999px;
+    font-size: 15px; font-weight: 600; padding: 11px 20px; white-space: nowrap;
+  }
+  .import { margin-top: 14px; padding-top: 14px; border-top: 1px solid #eeeeee;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: #666666; }
+  .import .btn {
+    background: #ffffff; border: 1px solid #e5e5e5; border-radius: 8px;
+    font-size: 14px; padding: 7px 12px; color: #111111;
+  }
+  .get-started {
+    margin-top: 22px; text-align: center; font-size: 12px; letter-spacing: 0.14em;
+    color: #666666; text-transform: uppercase;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .challenge {
+    display: block; max-width: 760px; margin: 40px auto 0; text-align: center;
+    font-size: 15px; color: #111111; border: 1px solid #e5e5e5; border-radius: 12px;
+    background: #ffffff; padding: 14px 20px;
+  }
+  .challenge:hover { text-decoration: underline; }
+
+  .pricing { max-width: 1080px; margin: 96px auto 0; padding: 0 24px; text-align: center; }
+  .pricing h2 { font-family: Georgia, "Times New Roman", serif; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
+  .pricing .sub { margin-top: 12px; font-size: 17px; color: #666666; }
+  .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; text-align: left; }
+  .plan {
+    border: 1px solid #e5e5e5; border-radius: 16px; background: #ffffff;
+    padding: 22px 20px; display: flex; flex-direction: column; position: relative;
+  }
+  .plan .rec {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    background: #111111; color: #ffffff; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.10em; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .plan h3 { font-size: 18px; font-weight: 600; }
+  .plan .tagline { margin-top: 6px; font-size: 14px; color: #666666; }
+  .plan .price { margin-top: 16px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .plan .billed { font-size: 13px; color: #666666; margin-top: 2px; }
+  .plan ul { list-style: none; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+  .plan ul li::before { content: "\2014  "; color: #999999; }
+  .plan .offer { margin-top: 14px; font-size: 14px; border-top: 1px solid #eeeeee; padding-top: 14px; }
+  .plan .cta { margin-top: auto; padding-top: 20px; }
+  .plan .cta button {
+    width: 100%; background: #111111; color: #ffffff; border: none; border-radius: 999px;
+    font-size: 15px; font-weight: 600; padding: 11px 16px;
+  }
+  .enterprise { margin-top: 28px; font-size: 15px; color: #666666; }
+  .enterprise a { color: #111111; font-weight: 600; text-decoration: underline; }
+
+  .future { max-width: 1080px; margin: 110px auto 0; padding: 0 24px; text-align: center; }
+  .future h2 { font-family: Georgia, "Times New Roman", serif; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
+  .future p { margin-top: 14px; font-size: 18px; color: #666666; }
+
+  .claim { max-width: 760px; margin: 110px auto 0; padding: 0 24px; text-align: center; }
+  .claim h2 { font-family: Georgia, "Times New Roman", serif; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+  .claim-row {
+    margin-top: 24px; display: flex; align-items: stretch;
+    border: 1px solid #e5e5e5; border-radius: 12px; background: #ffffff; overflow: hidden;
+  }
+  .claim-row .prefix {
+    display: flex; align-items: center; padding: 0 4px 0 16px; font-size: 15px; color: #666666; white-space: nowrap;
+  }
+  .claim-row input {
+    flex: 1; min-width: 0; border: none; outline: none; font-size: 15px; padding: 13px 8px;
+    background: transparent; color: #111111;
+  }
+  .claim-row button {
+    background: #111111; color: #ffffff; border: none; font-size: 15px; font-weight: 600;
+    padding: 0 22px; margin: 6px; border-radius: 8px;
+  }
+  .claim-row button:disabled { background: #cccccc; color: #ffffff; cursor: not-allowed; }
+
+  footer.site { max-width: 1080px; margin: 120px auto 0; padding: 48px 24px 40px;
+    border-top: 1px solid #e5e5e5; display: flex; gap: 48px; flex-wrap: wrap; }
+  footer.site .brand { flex: 1 1 280px; }
+  footer.site .brand .tagline { margin-top: 12px; font-size: 14px; color: #666666; max-width: 260px; }
+  footer.site .col { min-width: 140px; }
+  footer.site .col h4 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+  footer.site .col a { display: block; font-size: 14px; color: #666666; padding: 4px 0; }
+
+  /* ---- Pipeline "How one sentence becomes hardware" (pinned, scroll-driven) ---- */
+  .pipeline { max-width: 1080px; margin: 110px auto 0; padding: 0 24px; }
+  .pipeline h2 { font-family: Georgia, "Times New Roman", serif; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+  .pipeline-track { height: 500vh; position: relative; } /* 5 stages x ~100vh of scroll; scroll length unrecorded — approximation */
+  .pipeline-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 20px; overflow: hidden; }
+  .pipeline-bar {
+    background: #111111; color: #ffffff; border-radius: 999px; padding: 12px 22px;
+    font-size: 15px; text-align: center; max-width: 760px; margin: 0 auto; width: 100%;
+  }
+  .stage-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .stage-tabs .tab {
+    background: none; border: none; font-size: 14px; font-weight: 600; color: #666666;
+    padding: 8px 10px 0; position: relative; display: flex; align-items: center; gap: 6px;
+  }
+  .stage-tabs .tab.active { color: #111111; }
+  .stage-tabs .tab .tick { display: none; color: #111111; font-weight: 700; }
+  .stage-tabs .tab.done .tick { display: inline; }
+  .stage-tabs .tab .bar { position: absolute; left: 10px; right: 10px; bottom: -6px; height: 3px; background: #e5e5e5; border-radius: 2px; overflow: hidden; }
+  .stage-tabs .tab .bar i { display: block; height: 100%; width: 0; background: #111111; transition: width .3s ease; }
+  .stage-tabs .tab.active .bar i, .stage-tabs .tab.done .bar i { width: 100%; }
+  .stage-panels { max-width: 760px; margin: 0 auto; width: 100%; }
+  .stage-panel { display: none; border: 1px solid #e5e5e5; border-radius: 16px; background: #ffffff; padding: 24px; }
+  .stage-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .stage-panel h3 { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+  .stage-visual {
+    border: 1px solid #e5e5e5; border-radius: 12px; background: #fafafa; min-height: 220px;
+    display: flex; align-items: center; justify-content: center; color: #999999; font-size: 13px;
+    text-align: center; padding: 16px;
+  }
+  .sheet-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .sheet-tabs span { border: 1px solid #e5e5e5; border-radius: 999px; padding: 5px 12px; font-size: 13px; color: #666666; }
+  .sheet-tabs span.on { background: #111111; color: #ffffff; border-color: #111111; }
+  .parts-label { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #666666; margin-bottom: 8px; }
+  .parts-ph i { display: block; height: 10px; border-radius: 5px; background: #eeeeee; margin-bottom: 8px; }
+  .parts-ph i:nth-child(1) { width: 82%; } .parts-ph i:nth-child(2) { width: 64%; } .parts-ph i:nth-child(3) { width: 74%; }
+  .stage-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .stage-actions .btn {
+    background: #111111; color: #ffffff; border: none; border-radius: 999px;
+    font-size: 14px; font-weight: 600; padding: 9px 16px;
+  }
+  .stage-actions .btn.ghost { background: #ffffff; color: #111111; border: 1px solid #e5e5e5; }
+  .stage-stats { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eeeeee; font-size: 14px; color: #666666; display: flex; gap: 20px; flex-wrap: wrap; }
+  .stage-stats b { color: #111111; }
+  .layer-toggles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; font-size: 14px; }
+  .layer-toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .board-model {
+    width: 200px; height: 130px; border: 2px solid #111111; border-radius: 8px; background: #ffffff;
+    position: relative; transform-style: preserve-3d; cursor: grab; touch-action: none;
+  }
+  .board-model::before { content: ""; position: absolute; left: 18px; top: 18px; width: 56px; height: 56px; border: 2px solid #111111; border-radius: 4px; }
+  .board-model::after { content: ""; position: absolute; right: 18px; bottom: 18px; width: 84px; height: 12px; background: #111111; border-radius: 2px; }
+  .drag-cue { margin-top: 14px; font-size: 12px; letter-spacing: 0.14em; color: #666666; text-transform: uppercase;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .terminal {
+    background: #111111; color: #33ff66; border-radius: 12px; padding: 18px; min-height: 220px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; line-height: 1.7;
+    white-space: pre-wrap; word-break: break-all; text-align: left;
+  }
+  .terminal .cursor { display: inline-block; width: 8px; height: 16px; background: #33ff66; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .apart-slider { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 12px; letter-spacing: 0.1em; color: #666666;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .apart-slider input[type="range"] { flex: 1; accent-color: #111111; }
+  .apart-slider output { color: #111111; font-weight: 700; }
+
+  /* ---- Circuit World fan stack ---- */
+  .circuit { max-width: 1080px; margin: 110px auto 0; padding: 0 24px; text-align: center; }
+  .circuit h2 { font-family: Georgia, "Times New Roman", serif; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
+  .fan { position: relative; height: 340px; margin-top: 48px; }
+  .fan .card {
+    position: absolute; left: 50%; top: 20px; width: 220px; height: 280px; margin-left: -110px;
+    background: #ffffff; border: 1px solid #e5e5e5; border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.10); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #666666; will-change: transform;
+  }
+
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 48px; }
+    .plans { grid-template-columns: 1fr 1fr; }
+    .badge { position: static; transform: rotate(6deg); display: inline-block; margin-bottom: 24px; }
+  }
+  @media (max-width: 560px) {
+    .hero h1 { font-size: 38px; }
+    .plans { grid-template-columns: 1fr; }
+    header.site nav { gap: 16px; font-size: 14px; }
+    .figure { height: 220px; }
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <nav aria-label="Primary left">
+    <a href="#">Dashboard</a>
+    <a href="circuit-world.html">Circuit World</a>
+  </nav>
+  <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span>MetricFlow Two</a>
+  <nav aria-label="Primary right">
+    <a href="#">Store</a>
+    <a href="pricing.html">Pricing</a>
+    <details class="lang">
+      <summary><span aria-hidden="true">&#127760;</span> English</summary>
+      <div class="menu">
+        <a href="#">English</a>
+        <a href="#">&#26085;&#26412;&#35486;</a>
+        <a href="#">&#31616;&#20307;&#20013;&#25991; &middot; Beta</a>
+        <a href="#">&#3652;&#3607;&#3618; &middot; Beta</a>
+        <a href="#">Espa&ntilde;ol &middot; Beta</a>
+        <a href="#">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &middot; Beta</a>
+      </div>
+    </details>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="badge">This is a $2,000 value.<br>Free.</div>
+    <h1>Build something <em>real.</em></h1>
+    <p class="sub">From idea to hardware. Schematic, board, case and firmware, all in one place.</p>
+    <div class="figure" id="hero-figure" role="img" aria-label="Placeholder figure: desktop arm (original figure image did not render in the observation capture)">
+      <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="40" y="200" width="680" height="90" rx="8" fill="none" stroke="#111111" stroke-width="2"/>
+        <path d="M70 245 H690 M120 220 V270 M200 220 V270 M300 220 V270 M420 220 V270 M540 220 V270 M640 220 V270" stroke="#cccccc" stroke-width="1.5"/>
+        <circle cx="160" cy="245" r="10" fill="none" stroke="#111111" stroke-width="2"/>
+        <circle cx="360" cy="245" r="10" fill="none" stroke="#111111" stroke-width="2"/>
+        <circle cx="580" cy="245" r="10" fill="none" stroke="#111111" stroke-width="2"/>
+        <path d="M120 150 L380 60 L640 150 L600 170 L380 120 L160 170 Z" fill="none" stroke="#111111" stroke-width="2"/>
+        <path d="M380 60 L380 30 M380 120 L380 185" stroke="#111111" stroke-width="2"/>
+        <circle cx="380" cy="105" r="14" fill="none" stroke="#111111" stroke-width="2"/>
+        <path d="M160 170 L120 200 M600 170 L640 200" stroke="#111111" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="figcap" id="hero-figcap">FIG. 01 &middot; DESKTOP ARM</p>
+    <div class="dots" id="hero-dots" aria-label="Figure carousel">
+      <span class="on"></span><span></span><span></span><span></span>
+    </div>
+    <p class="hero-stat">20,700+</p>
+    <!-- Counter "20,700+" live 23 Nov 2026 (batch 17 §8A row 8): present, does NOT tick (static). Label not recorded live — no label invented. -->
+  </section>
+
+  <section class="prompt-card" aria-label="Describe your board">
+    <input type="text" id="prompt-input" placeholder="Describe your board" aria-label="Describe your board" value="An autopilot for a twin-engine jet">
+    <div class="prompt-row">
+      <button type="button" class="btn-blank">+ Blank board</button>
+      <button type="button" class="btn-start">Start building &rarr;</button>
+    </div>
+    <div class="import">
+      <span>Import a project &mdash; BoardCAD &middot; Layora &middot; Hawk &middot; QuickEDA</span>
+      <button type="button" class="btn">Folder</button>
+      <button type="button" class="btn">.zip or single file</button>
+    </div>
+  </section>
+  <p class="get-started">GET STARTED FOR FREE</p>
+
+  <a class="challenge" href="#">Join the MetricFlow Two Hardware Challenge: $2,000 in prizes, entries close November 30, 2026 &middot; 11:59 PM PT.</a>
+
+  <!-- Pipeline section: order relative to other homepage sections was not recorded
+       verbatim in the spec — placement here is an approximation. -->
+  <section class="pipeline" id="pipeline" aria-label="How one sentence becomes hardware">
+    <h2>How one sentence becomes hardware</h2>
+    <div class="pipeline-track" id="pipeline-track">
+      <div class="pipeline-sticky">
+        <!-- Pinned prompt bar: exact pinned-bar text was not recorded verbatim;
+             shows the current example prompt (stand-in). -->
+        <div class="pipeline-bar"><span id="pipeline-prompt">An autopilot for a twin-engine jet</span></div>
+        <div class="stage-tabs" role="tablist" aria-label="Build stages">
+          <button type="button" class="tab active" data-stage="0" role="tab"><span>01 Schematic</span><span class="tick" aria-hidden="true">&#10003;</span><span class="bar"><i></i></span></button>
+          <button type="button" class="tab" data-stage="1" role="tab"><span>02 PCB</span><span class="tick" aria-hidden="true">&#10003;</span><span class="bar"><i></i></span></button>
+          <button type="button" class="tab" data-stage="2" role="tab"><span>03 CAD</span><span class="tick" aria-hidden="true">&#10003;</span><span class="bar"><i></i></span></button>
+          <button type="button" class="tab" data-stage="3" role="tab"><span>Firmware</span><span class="tick" aria-hidden="true">&#10003;</span><span class="bar"><i></i></span></button>
+          <button type="button" class="tab" data-stage="4" role="tab"><span>Result Hardware</span><span class="tick" aria-hidden="true">&#10003;</span><span class="bar"><i></i></span></button>
+        </div>
+        <div class="stage-panels">
+          <div class="stage-panel active" data-stage="0">
+            <div class="stage-visual">Schematic placeholder<br>(original schematic image not recorded)</div>
+            <div>
+              <h3>01 Schematic</h3>
+              <div class="sheet-tabs"><span class="on">MCU</span><span>Baseband</span><span>RF</span></div>
+              <p class="parts-label">Parts list</p>
+              <!-- Parts list rows were not recorded verbatim — visual placeholders only. -->
+              <div class="parts-ph" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="stage-actions"><button type="button" class="btn">Export Gerbers</button></div>
+              <!-- Stat values were not recorded verbatim — placeholders. -->
+              <div class="stage-stats"><span>Parts <b>&mdash;</b></span><span>Sheets <b>3</b></span></div>
+            </div>
+          </div>
+          <div class="stage-panel" data-stage="1">
+            <div class="stage-visual">PCB layout placeholder<br>(original board image not recorded)</div>
+            <div>
+              <h3>02 PCB</h3>
+              <!-- Layer names were not recorded verbatim — generic labels. -->
+              <div class="layer-toggles">
+                <label><input type="checkbox" checked> Layer 1</label>
+                <label><input type="checkbox" checked> Layer 2</label>
+                <label><input type="checkbox"> Layer 3</label>
+                <label><input type="checkbox"> Layer 4</label>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn">Export PCB files</button>
+                <button type="button" class="btn ghost">Run DRC</button>
+              </div>
+              <!-- Stat values were not recorded verbatim — placeholders. -->
+              <div class="stage-stats"><span>Layers <b>&mdash;</b></span><span>DRC <b>&mdash;</b></span></div>
+            </div>
+          </div>
+          <div class="stage-panel" data-stage="2">
+            <div class="stage-visual" style="flex-direction:column;gap:0;">
+              <div class="board-model" id="board-model" aria-label="Board model placeholder — drag to turn"></div>
+              <p class="drag-cue">DRAG TO TURN</p>
+            </div>
+            <div>
+              <h3>03 CAD</h3>
+              <p style="font-size:15px;color:#666666;">A board model you can turn. Drag the model to rotate it.</p>
+              <!-- Stat values were not recorded verbatim — placeholders. -->
+              <div class="stage-stats"><span>Model <b>&mdash;</b></span></div>
+            </div>
+          </div>
+          <div class="stage-panel" data-stage="3">
+            <div class="terminal" aria-label="Firmware terminal"><code id="terminal-text"></code><span class="cursor" aria-hidden="true"></span></div>
+            <div>
+              <h3>Firmware</h3>
+              <p style="font-size:15px;color:#666666;">Shell commands are typed in the terminal as this stage becomes active.</p>
+              <!-- Stat values were not recorded verbatim — placeholders. -->
+              <div class="stage-stats"><span>Build <b>&mdash;</b></span></div>
+            </div>
+          </div>
+          <div class="stage-panel" data-stage="4">
+            <div class="stage-visual">Handheld console render placeholder<br>(original render not recorded)</div>
+            <div>
+              <h3>Result Hardware</h3>
+              <p style="font-size:15px;color:#666666;">The finished handheld console.</p>
+              <!-- Slider drag behaviour was not tested live; render change on drag is unverified. -->
+              <div class="apart-slider">
+                <span>CLOSED</span>
+                <input type="range" id="apart-slider" min="0" max="100" value="100" aria-label="Closed to apart slider">
+                <span>APART</span>
+                <output id="apart-value" for="apart-slider">100</output>
+              </div>
+              <!-- Stat values were not recorded verbatim — placeholders. -->
+              <div class="stage-stats"><span>Slider <b>100</b></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <h2>Build your hardware today.</h2>
+    <p class="sub">Pick a plan, switch anytime, cancel whenever.</p>
+    <div class="plans">
+      <article class="plan">
+        <h3>Starter</h3>
+        <p class="tagline">Build an MVP or a demo.</p>
+        <p class="price">$20 /mo</p>
+        <p class="billed">Billed monthly</p>
+        <ul>
+          <li>$20 of AI work a month, refilled weekly</li>
+          <li>Unlimited projects and downloads</li>
+          <li>Multiplayer: invite up to 5 people to each board</li>
+          <li>Low and High effort</li>
+          <li>Enclosures and 3D product design</li>
+          <li>Firmware and scripts in the Code tab</li>
+        </ul>
+        <div class="cta"><button type="button">Get Starter</button></div>
+      </article>
+      <article class="plan">
+        <span class="rec">RECOMMENDED</span>
+        <h3>Pro</h3>
+        <p class="tagline">For a steady stream of boards.</p>
+        <p class="price">$60 /mo</p>
+        <p class="billed">Billed monthly</p>
+        <ul>
+          <li>Everything in Starter, plus:</li>
+          <li>$60 of AI work a month, refilled weekly</li>
+          <li>Multiplayer: invite up to 10 people to each board</li>
+          <li>Adds Max effort</li>
+          <li>Adds a Python sandbox: Inky runs exact calculations</li>
+        </ul>
+        <p class="offer">A free Ember dev board, shipped to you &mdash; Until Nov 30, 2026.</p>
+        <div class="cta"><button type="button">Get Pro</button></div>
+      </article>
+      <article class="plan">
+        <h3>Max</h3>
+        <p class="tagline">For teams shipping multiple products.</p>
+        <p class="price">$200 /mo</p>
+        <p class="billed">Billed monthly</p>
+        <ul>
+          <li>Everything in Pro, plus:</li>
+          <li>$200 of AI work a month, refilled weekly</li>
+          <li>Multiplayer: invite up to 20 people to each board</li>
+          <li>Adds Ultra effort</li>
+          <li>More work in one message before it pauses</li>
+        </ul>
+        <p class="offer">Choose a free Ember, Obelisk, or Cinder dev board, shipped to you &mdash; Until Nov 30, 2026.</p>
+        <div class="cta"><button type="button">Get Max</button></div>
+      </article>
+      <article class="plan">
+        <h3>Ultra</h3>
+        <p class="tagline">For all-day building, every day.</p>
+        <p class="price">$500 /mo</p>
+        <p class="billed">Billed monthly</p>
+        <ul>
+          <li>Everything in Max, plus:</li>
+          <li>$500 of AI work a month, refilled weekly</li>
+          <li>More work in one message before it pauses</li>
+        </ul>
+        <div class="cta"><button type="button">Get Ultra</button></div>
+      </article>
+    </div>
+    <p class="enterprise">Need more for your team? <a href="#">Enterprise</a></p>
+  </section>
+
+  <section class="future">
+    <h2>Build the future.</h2>
+    <p>The boards you design here leave the screen. They fly, drive, and launch.</p>
+  </section>
+
+  <!-- Circuit World cards: card contents were not recorded verbatim —
+       placeholder cards only; order relative to other sections is an approximation. -->
+  <section class="circuit" id="circuit-world" aria-label="Circuit World">
+    <h2>Circuit World</h2>
+    <div class="fan" id="fan">
+      <article class="card">Circuit World &middot; 01</article>
+      <article class="card">Circuit World &middot; 02</article>
+      <article class="card">Circuit World &middot; 03</article>
+      <article class="card">Circuit World &middot; 04</article>
+      <article class="card">Circuit World &middot; 05</article>
+    </div>
+  </section>
+
+  <section class="claim">
+    <h2>Your name on MetricFlow Two</h2>
+    <div class="claim-row">
+      <span class="prefix">metricflowtwo.example/world/</span>
+      <input type="text" id="claim-name" placeholder="Lowercase letters, numbers and hyphens." aria-label="Your name on MetricFlow Two">
+      <button type="button" id="claim-btn" disabled>Claim</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="brand">
+    <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span>MetricFlow Two</a>
+    <p class="tagline">Schematic to fab files, in a workspace you keep.</p>
+  </div>
+  <div class="col">
+    <h4>Site</h4>
+    <a href="#">Editor</a>
+    <a href="circuit-world.html">Circuit World</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="#">Multiplayer</a>
+    <a href="#">Comment</a>
+    <a href="#">Blog</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="col">
+    <h4>Legal</h4>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </div>
+</footer>
+
+<script>
+  // Claim button: disabled while the name field is empty (observed state).
+  (function () {
+    var input = document.getElementById('claim-name');
+    var btn = document.getElementById('claim-btn');
+    input.addEventListener('input', function () {
+      btn.disabled = input.value.trim() === '';
+    });
+  })();
+
+  // Hero carousel: auto-advancing example builds (verified 23 Nov 2026, batch 17).
+  // One advance was seen inside a 7.5 s window; the exact interval was NOT recorded
+  // — 6000 ms below is a stand-in approximation.
+  (function () {
+    var slides = [
+      { cap: 'FIG. 01 \u00B7 DESKTOP ARM', prompt: 'An autopilot for a twin-engine jet', label: 'Placeholder figure: desktop arm (original figure image did not render in the observation capture)' },
+      { cap: 'FIG. 02 \u00B7 HANDHELD CONSOLE', prompt: 'A handheld console for my own games', label: 'Placeholder figure: handheld console (original figure image did not render in the observation capture)' },
+      { cap: 'FIG. 03 \u00B7 DESKTOP ARM / MOTOR DRIVER', prompt: 'A motor driver for my desktop robot arm', label: 'Placeholder figure: desktop arm / motor driver (original figure image did not render in the observation capture)' },
+      { cap: 'FIG. 04 \u00B7 WIDEBAND SOFTWARE RADIO', prompt: 'A wideband software radio...', label: 'Placeholder figure: wideband software radio (original figure image did not render in the observation capture)' }
+    ];
+    var idx = 0;
+    var figcap = document.getElementById('hero-figcap');
+    var figure = document.getElementById('hero-figure');
+    var dots = document.getElementById('hero-dots').children;
+    var promptInput = document.getElementById('prompt-input');
+    function show(i) {
+      idx = i;
+      figcap.textContent = slides[i].cap;
+      figure.setAttribute('aria-label', slides[i].label);
+      for (var d = 0; d < dots.length; d++) dots[d].classList.toggle('on', d === i);
+      // Prompt text in the box changes per slide; do not clobber text the user is typing.
+      if (document.activeElement !== promptInput) promptInput.value = slides[i].prompt;
+    }
+    setInterval(function () { show((idx + 1) % slides.length); }, 6000); // stand-in interval — see comment above
+  })();
+
+  // Pinned pipeline: prompt bar sticks to the top while stages advance with scroll.
+  (function () {
+    var track = document.getElementById('pipeline-track');
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.stage-tabs .tab'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.stage-panel'));
+    var current = -1;
+    var scrollQueued = false;
+
+    function setStage(i) {
+      if (i === current) return;
+      current = i;
+      tabs.forEach(function (t, n) {
+        t.classList.toggle('active', n === i);
+        t.classList.toggle('done', n < i);
+      });
+      panels.forEach(function (p, n) { p.classList.toggle('active', n === i); });
+      if (i === 3) typeTerminal();
+    }
+    function stageFromScroll() {
+      var r = track.getBoundingClientRect();
+      var total = r.height - window.innerHeight;
+      var p = Math.min(1, Math.max(0, -r.top / total));
+      return Math.min(panels.length - 1, Math.floor(p * panels.length));
+    }
+    function onScroll() {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(function () { setStage(stageFromScroll()); scrollQueued = false; });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    // Clicking a stage jumps to it: stage swaps, image/stats swap, progress
+    // underline fills to that stage and earlier stages gain a tick.
+    tabs.forEach(function (t, n) {
+      t.addEventListener('click', function () {
+        var top = track.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + n * window.innerHeight, behavior: 'smooth' });
+        setStage(n);
+      });
+    });
+    setStage(stageFromScroll());
+
+    // Firmware terminal: types shell commands when the Firmware stage is active.
+    // The exact commands were NOT recorded verbatim — stand-in command below.
+    var termEl = document.getElementById('terminal-text');
+    var termTimer = null;
+    function typeTerminal() {
+      if (termTimer) clearInterval(termTimer);
+      var text = '$ MetricFlow Two firmware build\n'; // stand-in command — not verbatim
+      var n = 0;
+      termEl.textContent = '';
+      termTimer = setInterval(function () {
+        n++;
+        termEl.textContent = text.slice(0, n);
+        if (n >= text.length) clearInterval(termTimer);
+      }, 45); // typing speed unrecorded — approximation
+    }
+
+    // CAD board model: drag to turn (drag itself was not tested live;
+    // rotation amount is an approximation).
+    var model = document.getElementById('board-model');
+    var rotY = -18, dragging = false, lastX = 0;
+    model.style.transform = 'perspective(600px) rotateX(12deg) rotateY(' + rotY + 'deg)';
+    model.addEventListener('pointerdown', function (e) { dragging = true; lastX = e.clientX; model.setPointerCapture(e.pointerId); });
+    model.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.6;
+      lastX = e.clientX;
+      model.style.transform = 'perspective(600px) rotateX(12deg) rotateY(' + rotY + 'deg)';
+    });
+    function endDrag() { dragging = false; }
+    model.addEventListener('pointerup', endDrag);
+    model.addEventListener('pointercancel', endDrag);
+
+    // Result Hardware CLOSED–APART slider (starts at 100, as observed).
+    // Drag behaviour was not tested live; the render change on drag is unverified,
+    // so dragging only moves the thumb/value here.
+    var slider = document.getElementById('apart-slider');
+    var out = document.getElementById('apart-value');
+    slider.addEventListener('input', function () { out.textContent = slider.value; });
+  })();
+
+  // Circuit World cards: arrive as an overlapping, fanning stack that spreads
+  // as you scroll. Fan angles/spread were not recorded — approximations.
+  (function () {
+    var fan = document.getElementById('fan');
+    var cards = Array.prototype.slice.call(fan.children);
+    function spread() {
+      var r = fan.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.9)));
+      cards.forEach(function (c, i) {
+        var off = i - (cards.length - 1) / 2;
+        var x = off * 200 * p;                 // spread sideways as you scroll
+        var rot = off * 7 * (1 - p) + off * 2 * p; // fanned when stacked, near-flat when spread
+        var y = Math.abs(off) * 10 * (1 - p);  // stacked cards sit slightly lower
+        c.style.transform = 'translateX(' + x + 'px) translateY(' + y + 'px) rotate(' + rot + 'deg)';
+      });
+    }
+    window.addEventListener('scroll', function () { requestAnimationFrame(spread); }, { passive: true });
+    window.addEventListener('resize', spread);
+    spread();
+  })();
+</script>
+</body>
+</html>

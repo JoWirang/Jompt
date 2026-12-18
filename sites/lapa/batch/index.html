@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js');</script>
+<title>SignalOps 50 — The rotocscope is dead</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#111111;line-height:1.6}
+  a{color:#111111}
+  /* §8A row 3 (live 23 Nov 2026): nav stays pinned on scroll */
+  header{position:sticky;top:0;background:#ffffff;z-index:10;border-bottom:1px solid #e5e5e5;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .wordmark{font-weight:700;font-size:22px;letter-spacing:.02em;text-decoration:none}
+  nav ul{list-style:none;display:flex;gap:20px;flex-wrap:wrap}
+  nav a{text-decoration:none;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+  .header-cta{display:flex;gap:16px;align-items:center}
+  .header-cta a{font-size:14px;text-decoration:none}
+  .btn{display:inline-block;border:1px solid #111111;padding:10px 20px;text-decoration:none;font-size:14px;background:#111111;color:#ffffff}
+  main{max-width:1100px;margin:0 auto;padding:0 24px}
+  section{padding:64px 0;border-bottom:1px solid #eeeeee}
+  h1{font-family:"Arial Narrow",Arial,sans-serif;font-size:64px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}
+  h2{font-family:"Arial Narrow",Arial,sans-serif;font-size:44px;line-height:1.1;text-transform:uppercase}
+  h3{font-size:20px;margin-bottom:8px}
+  p{margin:12px 0;max-width:720px}
+  .subhead{font-size:20px;color:#333333;max-width:760px}
+  .eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#555555;margin-bottom:12px}
+  .display{font-family:"Arial Narrow",Arial,sans-serif;font-size:56px;line-height:1.05;text-transform:uppercase}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  .media{width:100%;height:280px;border:1px solid #dddddd;display:flex;align-items:center;justify-content:center;color:#555555;font-size:14px;text-align:center;padding:16px}
+  .media-before{background:linear-gradient(135deg,#3a3a3a,#111111);color:#ffffff}
+  .media-after{background:linear-gradient(135deg,#f2f2f2,#d9d9d9);color:#111111}
+  .media-matte{background:linear-gradient(135deg,#222222,#555555 45%,#f2f2f2 46%,#cccccc);color:#ffffff}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+  .pair figure{margin:0}
+  .pair figcaption{font-size:13px;color:#555555;margin-top:8px}
+  .badge{display:inline-block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border:1px solid #111111;padding:2px 8px;margin-right:8px}
+  .roadmap{list-style:none}
+  .roadmap li{padding:20px 0;border-bottom:1px solid #eeeeee}
+  .roadmap li p{margin:6px 0 0}
+  blockquote{border-left:3px solid #111111;padding:8px 0 8px 20px;margin:24px 0}
+  blockquote p{font-size:18px;margin:0 0 8px}
+  blockquote cite{font-size:14px;color:#555555;font-style:normal}
+  .marker{color:#555555;font-size:14px;font-style:italic}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#f2f2f2;padding:2px 6px}
+  pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#f2f2f2;padding:16px;overflow-x:auto;white-space:pre-wrap}
+  footer{max-width:1100px;margin:0 auto;padding:48px 24px}
+  footer nav ul{list-style:none;display:flex;gap:20px;flex-wrap:wrap}
+  footer nav a{text-decoration:none;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+  .newsletter{margin-top:32px}
+  .newsletter h2{font-size:20px}
+  /* §8A row 4 (live 23 Nov 2026): sections reveal on scroll. Simple opacity
+     fade only — duration is an approximation, not recorded live. No pinned
+     sections, parallax or scroll-jacking. */
+  .js main section{opacity:0;transition:opacity .4s ease}
+  .js main section.is-visible{opacity:1}
+  /* §8A row 9 (live 23 Nov 2026): dead Vimeo embeds mirrored as broken-image
+     stand-ins. No video element, no embed frame - the embed renders as a broken image. */
+  .broken-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+  .broken-embed{width:100%;height:280px;border:1px solid #dddddd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#555555;font-size:14px;text-align:center;padding:16px;background:#ffffff}
+  .broken-embed .broken-icon{flex:none}
+  .broken-embed .broken-msg{max-width:260px}
+  /* §8A rows 6-8 (live 23 Nov 2026): "SignalOps 50 FOR COMFYUI" tab switches instantly
+     to the node diagram; the panel is a slow pan across the ComfyUI canvas;
+     PAUSE toggles to "▶ PLAY". Pan timing is an approximation: live, the pan
+     had reached the result nodes after ~5 s; exact duration / loop not recorded. */
+  .comfyui-tabs{margin:16px 0}
+  .comfyui-tabs button{border:1px solid #111111;background:#ffffff;color:#111111;padding:10px 20px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+  .comfyui-tabs button[aria-selected="true"]{background:#111111;color:#ffffff}
+  .comfyui-viewport{overflow:hidden;border:1px solid #dddddd;margin:16px 0}
+  .comfyui-canvas{display:flex;align-items:center;justify-content:space-between;width:200%;padding:24px;animation:comfyui-pan 10s linear infinite alternate}
+  .comfyui-canvas.paused{animation-play-state:paused}
+  @keyframes comfyui-pan{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .comfyui-node{flex:none;border:1px solid #111111;background:#ffffff;padding:16px 20px;font-size:14px;min-width:200px;text-align:center}
+  .comfyui-node .node-shot{display:block;margin-top:8px;height:90px;background:linear-gradient(180deg,#e8a04c,#c96f2e 55%,#3a3a3a);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .comfyui-arrow{flex:none;font-size:20px}
+  .comfyui-matte{flex:none;width:140px;height:180px;background:#111111;display:flex;align-items:center;justify-content:center}
+  @media (prefers-reduced-motion:reduce){
+    .js main section{opacity:1;transition:none}
+    .comfyui-canvas{animation:none}
+  }
+  @media (max-width:700px){
+    h1{font-size:40px}
+    .display{font-size:34px}
+    h2{font-size:30px}
+    .cols,.pair{grid-template-columns:1fr}
+    .broken-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="index.html">SignalOps 50</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#comfyui">ComfyUI</a></li>
+      <li><a href="#manager">Manager</a></li>
+      <li><a href="#api">API</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+    </ul>
+  </nav>
+  <div class="header-cta">
+    <a href="#contact">Talk to us</a>
+    <a class="btn" href="#">Start for free</a>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section>
+    <h1>The rotocscope is dead</h1>
+    <p class="subhead">Download SignalOps 50 Portal and rotoscope an entire film or TV series. One prompt returns mattes for every person in a whole project. Or send a single shot, commercial or music video. Work that took weeks takes hours.</p>
+    <!-- §8A row 9 (live 23 Nov 2026): hero showed three broken-image icons for
+         Vimeo video 1057289997, each with the message below. Broken-image
+         stand-in - no video element, no embed frame. -->
+    <div class="broken-row">
+      <figure>
+        <div class="broken-embed" role="img" aria-label="Broken image: Vimeo video 1057289997">
+          <svg class="broken-icon" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" fill="none" stroke="#555555" stroke-width="2"/><circle cx="17" cy="19" r="3" fill="none" stroke="#555555" stroke-width="2"/><path d="M8 34 L20 22 L28 30 L33 25 L40 32" fill="none" stroke="#555555" stroke-width="2"/><line x1="6" y1="6" x2="42" y2="42" stroke="#555555" stroke-width="2"/></svg>
+          <span class="broken-msg">might be temporarily down or it may have moved permanently to a new web address.</span>
+          <span>Video 1057289997</span>
+        </div>
+      </figure>
+      <figure>
+        <div class="broken-embed" role="img" aria-label="Broken image: Vimeo video 1057289997">
+          <svg class="broken-icon" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" fill="none" stroke="#555555" stroke-width="2"/><circle cx="17" cy="19" r="3" fill="none" stroke="#555555" stroke-width="2"/><path d="M8 34 L20 22 L28 30 L33 25 L40 32" fill="none" stroke="#555555" stroke-width="2"/><line x1="6" y1="6" x2="42" y2="42" stroke="#555555" stroke-width="2"/></svg>
+          <span class="broken-msg">might be temporarily down or it may have moved permanently to a new web address.</span>
+          <span>Video 1057289997</span>
+        </div>
+      </figure>
+      <figure>
+        <div class="broken-embed" role="img" aria-label="Broken image: Vimeo video 1057289997">
+          <svg class="broken-icon" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" fill="none" stroke="#555555" stroke-width="2"/><circle cx="17" cy="19" r="3" fill="none" stroke="#555555" stroke-width="2"/><path d="M8 34 L20 22 L28 30 L33 25 L40 32" fill="none" stroke="#555555" stroke-width="2"/><line x1="6" y1="6" x2="42" y2="42" stroke="#555555" stroke-width="2"/></svg>
+          <span class="broken-msg">might be temporarily down or it may have moved permanently to a new web address.</span>
+          <span>Video 1057289997</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Announcement -->
+  <section>
+    <h2>Introducing SignalOps 50 Roto V3.2</h2>
+    <p>SignalOps 50 Roto V3.2 is our newest model and a massive leap forward in automated rotoscoping. Better edges. Better occlusion handling where subjects overlap. Less flicker. And natural language prompts: describe what you need a matte for and SignalOps 50 Roto builds it. People. Skies. Animals. Cars. Hair. Eyes. Faces. Anything in your footage.</p>
+    <p>Run an entire feature, series, or your dailies through it. Production grade mattes ready to drop into Resolve, Baselight, Nuke or any pipeline. Hours, not weeks.</p>
+  </section>
+
+  <!-- Manifesto -->
+  <section>
+    <p class="display">SignalOps 50 DOES THE ROTO<br>ARTISTS DO THE ART</p>
+    <div class="pair">
+      <figure>
+        <div class="media media-before" role="img" aria-label="Before: film still labelled Old Process">[Old Process — before, stand-in]</div>
+        <figcaption>Old Process</figcaption>
+      </figure>
+      <figure>
+        <div class="media media-after" role="img" aria-label="After: film still with mattes, labelled Old Process">[Old Process — after, stand-in]</div>
+        <figcaption>Old Process</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Two ways to work -->
+  <section>
+    <div class="cols">
+      <div>
+        <p>SignalOps 50 Portal is the SignalOps 50 desktop app. Upload your footage, write a prompt, and download production grade mattes for a single shot or an entire project.</p>
+      </div>
+      <div>
+        <p>Prefer to hand it off? Send us your entire feature, series, or dailies and our team runs it end to end, delivering finished mattes to your pipeline spec under NDA. Studio projects also get new SignalOps 50 models first, before they reach the Portal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scale statement -->
+  <section>
+    <p class="display">LESS WAITING<br>MORE CREATING</p>
+    <p>SignalOps 50 Roto processes entire films and series. Every person, every shot, delivered as production ready mattes built for color and VFX pipelines. Send a whole conform through and get it back in hours, not weeks.</p>
+  </section>
+
+  <!-- Multi-channel mattes -->
+  <section>
+    <p class="eyebrow">Multi-channel</p>
+    <!-- §8A row 9 (live 23 Nov 2026): the same failure for "SignalOps 50 Roto V3.2 matte
+         demo" (1179962126) and "DanielZ_&Walsh_Batch_DemoVideo_02" (1057290055).
+         Broken-image stand-ins - no video element, no embed frame. The same failure was
+         also observed for videos 1057599663, 1057602884, 1057603948, 1057603494,
+         1057603388, 1057289969, 1057609988 and 1057339950; no slots for those
+         existed in the build, so none were added. -->
+    <div class="pair">
+      <figure>
+        <div class="broken-embed" role="img" aria-label="Broken image: SignalOps 50 Roto V3.2 matte demo, Vimeo video 1179962126">
+          <svg class="broken-icon" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" fill="none" stroke="#555555" stroke-width="2"/><circle cx="17" cy="19" r="3" fill="none" stroke="#555555" stroke-width="2"/><path d="M8 34 L20 22 L28 30 L33 25 L40 32" fill="none" stroke="#555555" stroke-width="2"/><line x1="6" y1="6" x2="42" y2="42" stroke="#555555" stroke-width="2"/></svg>
+          <span class="broken-msg">might be temporarily down or it may have moved permanently to a new web address.</span>
+          <span>Video 1179962126</span>
+        </div>
+        <figcaption>SignalOps 50 Roto V3.2 matte demo</figcaption>
+      </figure>
+      <figure>
+        <div class="broken-embed" role="img" aria-label="Broken image: DanielZ and Walsh SignalOps 50 demo video 02, Vimeo video 1057290055">
+          <svg class="broken-icon" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" fill="none" stroke="#555555" stroke-width="2"/><circle cx="17" cy="19" r="3" fill="none" stroke="#555555" stroke-width="2"/><path d="M8 34 L20 22 L28 30 L33 25 L40 32" fill="none" stroke="#555555" stroke-width="2"/><line x1="6" y1="6" x2="42" y2="42" stroke="#555555" stroke-width="2"/></svg>
+          <span class="broken-msg">might be temporarily down or it may have moved permanently to a new web address.</span>
+          <span>Video 1057290055</span>
+        </div>
+        <figcaption>DanielZ_&amp;Walsh_Batch_DemoVideo_02</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Trust line -->
+  <section>
+    <h2>Works Anywhere, Secured Everywhere</h2>
+    <p>SignalOps 50 mattes are platform agnostic and drop into any workflow. Our security program is designed to align with the MPA Content Security Best Practices and the Trusted Partner Network, and we always put ethics and creators first.</p>
+  </section>
+
+  <!-- Enterprise -->
+  <section id="contact">
+    <h2>Your Facility. Your Footage. Your Models.</h2>
+    <p>On prem deployments, VFX pull systems built around SignalOps 50 Roto and custom models trained on your production's footage. Under NDA. To your spec.</p>
+    <p><a href="#contact">Contact us</a></p>
+  </section>
+
+  <!-- Quality -->
+  <section>
+    <h2>Unparalleled quality</h2>
+    <p>SignalOps 50 Roto V3.2 holds up where roto gets hard: overlapping subjects, fine hair, fast action. Edges stay clean and temporally stable, with dramatically less flicker frame to frame. And SignalOps 50 Depth V3, available today in the Portal, delivers production grade depth maps to the same standard. Both drop into your color and VFX pipeline with the precision your projects demand.</p>
+  </section>
+
+  <!-- Roadmap -->
+  <section>
+    <p class="display">MATTES ARE JUST THE START</p>
+    <ul class="roadmap">
+      <li><span class="badge">Live</span><strong>SignalOps 50 Depth V3</strong><p>Production grade depth maps for entire reels. Available in the Portal today.</p></li>
+      <li><span class="badge">Live</span><strong>SignalOps 50 Upres</strong><p>2x and 4x AI upscaling for entire projects. Available in the Portal today.</p></li>
+      <li><span class="badge">Coming soon</span><strong>SignalOps 50 Color Convert</strong><p>Generative AI color space conversion from 8-bit to cinema LOG/ACES.</p></li>
+      <li><span class="badge">Coming soon</span><strong>SignalOps 50 Key</strong><p>Automated chroma key extraction at scale. Clean keys for entire projects.</p></li>
+      <li><span class="badge">Coming soon</span><strong>SignalOps 50 Splines</strong><p>Turn any SignalOps 50 matte into editable splines your artists can art direct by hand.</p></li>
+      <li><strong>AND MORE</strong></li>
+    </ul>
+  </section>
+
+  <!-- Testimonials -->
+  <section>
+    <blockquote>
+      <p>"SignalOps 50 has consistently produced the best results of anything I have tried"</p>
+      <cite>Tom H., Roto Artist</cite>
+    </blockquote>
+    <blockquote>
+      <p>"We were able to deliver an additional 70% of shots in the same time frame"</p>
+      <cite>Matt H., VFX Supervisor</cite>
+    </blockquote>
+    <blockquote>
+      <p>"SignalOps 50 is so much better than anything else"</p>
+      <cite>Chris A., Head of VFX</cite>
+    </blockquote>
+    <blockquote>
+      <p>"It's basically cheating"</p>
+      <cite>Chris C., Compositor</cite>
+    </blockquote>
+    <blockquote>
+      <p>"This is the new standard"</p>
+      <cite>Steve W., Head of CG</cite>
+    </blockquote>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <h2>Pricing</h2>
+    <p class="marker">[Pricing details not recorded in the observation notes — no prices appeared in the fetched live text. Do not invent prices.]</p>
+  </section>
+
+  <!-- ComfyUI -->
+  <section id="comfyui">
+    <h2>ComfyUI</h2>
+    <p class="marker">[Section content not recorded in the observation notes.]</p>
+    <!-- §8A rows 6-8 (live 23 Nov 2026): clicking the "SignalOps 50 FOR COMFYUI" tab
+         switches instantly to the ComfyUI node diagram ("Load Video" feeding
+         "SignalOps 50 Process Video", sunset shot) with a "PAUSE" button; clicking
+         "PAUSE" changes it to "▶ PLAY" / "Play the animation"; the panel is a
+         slow pan across the canvas — after 5 seconds it shows "SignalOps 50 Result
+         Video" / "Save Video" and a white matte silhouette. -->
+    <div class="comfyui-tabs" role="tablist" aria-label="ComfyUI">
+      <button id="comfyui-tab" type="button" role="tab" aria-selected="false" aria-controls="comfyui-panel">SignalOps 50 FOR COMFYUI</button>
+    </div>
+    <div id="comfyui-panel" role="tabpanel" hidden>
+      <div class="comfyui-viewport">
+        <div class="comfyui-canvas" id="comfyui-canvas">
+          <div class="comfyui-node">Load Video</div>
+          <span class="comfyui-arrow" aria-hidden="true">&#8594;</span>
+          <div class="comfyui-node">SignalOps 50 Process Video<span class="node-shot">sunset shot</span></div>
+          <span class="comfyui-arrow" aria-hidden="true">&#8594;</span>
+          <div class="comfyui-node">SignalOps 50 Result Video</div>
+          <span class="comfyui-arrow" aria-hidden="true">&#8594;</span>
+          <div class="comfyui-node">Save Video</div>
+          <div class="comfyui-matte" role="img" aria-label="White matte silhouette">
+            <svg width="72" height="140" viewBox="0 0 72 140" aria-hidden="true"><circle cx="36" cy="24" r="14" fill="#ffffff"/><path d="M36 40 C20 40 12 56 11 78 L10 140 L62 140 L61 78 C60 56 52 40 36 40 Z" fill="#ffffff"/></svg>
+          </div>
+        </div>
+      </div>
+      <p><button id="comfyui-pause" type="button" aria-label="Pause the animation">PAUSE</button></p>
+    </div>
+    <p><a href="blog.html">SignalOps 50 FOR COMFYUI: AUTOMATED ROTOSCOPING IN YOUR OWN WORKFLOW</a></p>
+  </section>
+
+  <!-- Manager -->
+  <section id="manager">
+    <h2>Manager</h2>
+    <p class="marker">[Section content not recorded in the observation notes.]</p>
+  </section>
+
+  <!-- API -->
+  <section id="api">
+    <h2>API</h2>
+    <p>An API job on a sunset shot of two people. <code>POST /jobs</code> asks for people, one matte per person, with <code>max_credits</code> at 12. The job runs from awaiting upload to completed, and the download has a people matte plus one matte for each person.</p>
+    <p class="marker">[Further API endpoints and code examples not recorded in the observation notes.]</p>
+  </section>
+
+  <!-- Blog -->
+  <section id="blog">
+    <h2>Blog</h2>
+    <p><a href="blog.html">SignalOps 50 FOR COMFYUI: AUTOMATED ROTOSCOPING IN YOUR OWN WORKFLOW</a></p>
+    <p><a href="blog.html">All Articles</a></p>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2>FAQ</h2>
+    <p><strong>WHAT MAKES SignalOps 50 DIFFERENT?</strong></p>
+    <p>SignalOps 50 works on whole projects, not single frames or clips. … You get consistent IDs across every shot.</p>
+    <p><a href="faq.html">FAQ</a></p>
+  </section>
+
+  <!-- Closing CTA -->
+  <section>
+    <h2>Be Part of the Future of Post</h2>
+    <p>SignalOps 50 is building the future of automated post-production. Rotoscoping, depth maps, and upscaling are live in SignalOps 50 Portal now, with color tools and more on the way. Download it and run your first project.</p>
+    <p><a class="btn" href="#download">Download SignalOps 50 Portal</a></p>
+  </section>
+</main>
+
+<footer>
+  <nav aria-label="Footer">
+    <ul>
+      <li><a href="#api">API</a></li>
+      <li><a href="#comfyui">COMFYUI</a></li>
+      <li><a href="#manager">MANAGER</a></li>
+      <li><a href="blog.html">BLOG</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+      <li><a href="mailto:hello@signalops50.example">hello@signalops50.example</a></li>
+      <li>@signalops50.FILM</li>
+      <li><a href="#terms">Terms of Service</a></li>
+      <li><a href="#privacy">Privacy Policy</a></li>
+      <li><a href="#eula">EULA</a></li>
+    </ul>
+  </nav>
+  <div class="newsletter">
+    <h2>SignalOps 50 NEWS AND PRODUCT UPDATES</h2>
+    <p>Join the list</p>
+  </div>
+</footer>
+<script>
+(function () {
+  /* §8A row 4 (live 23 Nov 2026): sections reveal on scroll. */
+  var sections = document.querySelectorAll('main section');
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    });
+    sections.forEach(function (sec) { observer.observe(sec); });
+  } else {
+    sections.forEach(function (sec) { sec.classList.add('is-visible'); });
+  }
+
+  /* §8A row 6 (live 23 Nov 2026): "SignalOps 50 FOR COMFYUI" tab switches instantly
+     to the node diagram — no transition. */
+  var tab = document.getElementById('comfyui-tab');
+  var panel = document.getElementById('comfyui-panel');
+  tab.addEventListener('click', function () {
+    panel.hidden = false;
+    tab.setAttribute('aria-selected', 'true');
+  });
+
+  /* §8A rows 7-8 (live 23 Nov 2026): PAUSE toggles the slow canvas pan;
+     the button becomes "▶ PLAY" / "Play the animation". */
+  var pauseBtn = document.getElementById('comfyui-pause');
+  var canvas = document.getElementById('comfyui-canvas');
+  pauseBtn.addEventListener('click', function () {
+    var paused = canvas.classList.toggle('paused');
+    pauseBtn.textContent = paused ? '\u25B6 PLAY' : 'PAUSE';
+    pauseBtn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
+  });
+})();
+</script>
+</body>
+</html>

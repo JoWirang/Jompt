@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camille Laurent Nine — UI/UX Design for Clothing Brands</title>
+<style>
+  :root{
+    --ink:#111111;
+    --black:#000000;
+    --white:#ffffff;
+    --grey:#6f6f6f;
+    --line:#e3e3e3;
+    --plus:#e8e8e8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* faint light-grey plus/cross marks scattered in the background (as observed live) */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cpath d='M20 60 h14 M27 53 v14' stroke='%23e9e9e9' stroke-width='1.5'/%3E%3Cpath d='M140 30 h14 M147 23 v14' stroke='%23e9e9e9' stroke-width='1.5'/%3E%3Cpath d='M90 140 h14 M97 133 v14' stroke='%23e9e9e9' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+    /* §8A #1: faint plus/cross pattern drifts continuously (intermittent motion).
+       Approx: 2.5 s sampling interval is recorded; exact offsets/duration are not. */
+    animation:pixelDrift 7.5s steps(1,end) infinite;
+  }
+  @keyframes pixelDrift{
+    0%{background-position:0 0;}
+    33%{background-position:14px -9px;}
+    66%{background-position:-11px 15px;}
+    100%{background-position:0 0;}
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  header,main,footer{position:relative;z-index:1;}
+  .wrap{max-width:1440px;margin:0 auto;padding-left:48px;padding-right:48px;}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:22px 48px;
+    border-bottom:1px solid var(--line);
+    background:var(--white);
+  }
+  .wordmark{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:22px;letter-spacing:.14em;font-weight:400;white-space:nowrap;
+  }
+  .avail{
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  }
+  nav.mainnav{display:flex;align-items:center;gap:34px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;}
+  nav.mainnav a:hover{text-decoration:underline;}
+  .pill{
+    display:inline-block;background:var(--black);color:var(--white);
+    border:1px solid var(--black);border-radius:999px;
+    padding:12px 24px;font-size:14px;line-height:1;white-space:nowrap;
+  }
+  .pill:hover{background:#222;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 64px;}
+  .hero-label{
+    text-align:right;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    margin-bottom:28px;
+  }
+  .hero h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(48px,7.2vw,110px);
+    line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;font-weight:400;
+    max-width:1150px;
+    /* §8A #2: headline pixelated/dissolving on load. Approx: exact duration/easing unrecorded. */
+    animation:pixDissolve 1.4s steps(9) both;
+  }
+  @keyframes pixDissolve{
+    0%{opacity:0;filter:blur(8px) contrast(1.4);}
+    40%{opacity:.7;filter:blur(3px);}
+    100%{opacity:1;filter:blur(0);}
+  }
+  /* §8A #2: pixelation persists on the lower headline line (approx strength). */
+  .pix-persist{filter:blur(.6px);opacity:.94;}
+  .hero-sub{
+    margin-top:36px;max-width:620px;font-size:18px;line-height:1.55;color:#222;
+  }
+  .hero-cta{margin-top:28px;}
+  .hero-bottom{
+    margin-top:64px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+  }
+  .scroll-hint{font-size:13px;letter-spacing:.14em;text-transform:uppercase;}
+  .badge{
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-align:center;
+  }
+  .showreel{
+    width:340px;height:190px;max-width:38vw;
+    border:1px solid var(--ink);background:var(--white);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);
+    flex-shrink:0;
+  }
+
+  /* ---------- sections ---------- */
+  section.block{padding:88px 0;border-top:1px solid var(--line);}
+  .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:40px;}
+  .eyebrow .num{color:var(--grey);}
+  h2.big{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(36px,4.4vw,64px);line-height:1.05;font-weight:400;text-transform:uppercase;
+  }
+
+  /* clients */
+  .clients-row{display:flex;align-items:center;gap:48px;flex-wrap:wrap;}
+  .client-logo{font-size:15px;letter-spacing:.1em;text-transform:uppercase;}
+  .portrait{
+    width:220px;height:280px;border:1px solid var(--line);background:#fafafa;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);padding:16px;
+  }
+  .showreel-note{font-size:13px;color:var(--grey);letter-spacing:.08em;text-transform:uppercase;}
+
+  /* work */
+  .work-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+  .send-email{font-size:14px;}
+  .send-email:hover{text-decoration:underline;}
+  .case-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px;}
+  .case-card .case-img{
+    width:100%;aspect-ratio:16/10;border:1px solid var(--line);background:#f4f4f4;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);padding:16px;
+  }
+  .case-card h3{margin-top:20px;font-size:20px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+  .case-card p{margin-top:10px;font-size:16px;line-height:1.55;color:#222;}
+
+  /* process */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px;}
+  .step{
+    display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);
+    padding:24px;font-size:15px;line-height:1.55;color:var(--ink);
+  }
+  .step .step-num{display:block;font-size:13px;letter-spacing:.14em;margin-bottom:14px;color:var(--grey);}
+  .step:hover{border-color:var(--ink);}
+  .sound-good{margin-top:56px;font-size:22px;}
+  .sound-good a{margin-left:16px;}
+
+  /* services */
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:48px;}
+  .service h3{font-size:19px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;line-height:1.3;}
+  .service p{margin-top:14px;font-size:16px;line-height:1.55;color:#222;}
+  .service-media{
+    margin-top:48px;width:100%;aspect-ratio:16/8;border:1px solid var(--line);background:#f4f4f4;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);padding:16px;
+  }
+
+  /* testimonials */
+  .testimonial{display:flex;align-items:flex-start;gap:48px;flex-wrap:wrap;margin-top:48px;}
+  .testimonial .who{margin-top:20px;}
+  .testimonial .who .name{font-size:18px;font-weight:600;}
+  .testimonial .who .company{font-size:14px;color:var(--grey);letter-spacing:.06em;text-transform:uppercase;margin-top:4px;}
+  .testi-nav{margin-top:48px;display:flex;gap:16px;}
+  .testi-nav button{
+    background:none;border:1px solid var(--ink);border-radius:999px;
+    padding:12px 22px;font-size:14px;
+  }
+  .testi-nav button:hover{background:var(--black);color:var(--white);}
+
+  /* about */
+  .about-grid{display:grid;grid-template-columns:1fr 2fr;gap:48px;margin-top:8px;}
+  .about-grid .est{font-size:13px;letter-spacing:.14em;text-transform:uppercase;}
+  .about-lede{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,3vw,40px);line-height:1.25;font-weight:400;}
+  .about-name{margin-top:32px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;}
+  .about-copy{margin-top:20px;font-size:17px;line-height:1.6;color:#222;max-width:640px;}
+  .about-copy + .about-copy{margin-top:16px;}
+
+  /* faq */
+  .faq-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+  .faq-list{margin-top:48px;border-top:1px solid var(--ink);}
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-q{
+    width:100%;display:flex;justify-content:space-between;align-items:center;gap:24px;
+    background:none;border:0;padding:24px 0;text-align:left;
+    font-size:19px;font-weight:600;
+  }
+  .faq-q .mark{font-size:22px;font-weight:400;flex-shrink:0;}
+  .faq-a{display:none;padding:0 0 28px;font-size:16px;line-height:1.6;color:#222;max-width:720px;}
+  .faq-item.open .faq-a{display:block;}
+  .faq-item.open .faq-q .mark{transform:rotate(45deg);}
+
+  /* contact / footer */
+  .contact h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(44px,6.4vw,96px);line-height:1.02;font-weight:400;text-transform:uppercase;}
+  .contact h2 .paren{font-size:.55em;letter-spacing:.1em;}
+  footer.site{padding:72px 0 40px;border-top:1px solid var(--line);}
+  .foot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;}
+  .foot-col h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px;font-weight:600;}
+  .foot-col ul{list-style:none;}
+  .foot-col li{margin-bottom:10px;font-size:15px;}
+  .foot-col a:hover{text-decoration:underline;}
+  .foot-bottom{
+    margin-top:64px;padding-top:24px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;
+    font-size:14px;
+  }
+  .foot-bottom a:hover{text-decoration:underline;}
+
+  /* cookie dialog */
+  .cookie{
+    position:fixed;right:24px;bottom:24px;z-index:50;
+    background:var(--black);color:var(--white);
+    padding:20px 22px;max-width:320px;
+    display:flex;flex-direction:column;gap:14px;
+    font-size:14px;line-height:1.5;
+  }
+  .cookie button{
+    align-self:flex-start;background:var(--white);color:var(--black);
+    border:0;border-radius:999px;padding:10px 22px;font-size:14px;
+  }
+  .cookie.hidden{display:none;}
+
+  /* §8A #2: pixelation persists on images — faint pixel overlay (approx strength). */
+  .case-img,.portrait,.service-media,.showreel{position:relative;overflow:hidden;}
+  .case-img::after,.portrait::after,.service-media::after,.showreel::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='4' height='4' fill='%23000' fill-opacity='0.05'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%23000' fill-opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- §8A fixes ---------- */
+  /* #3 scroll interstitial: blank white screen, giant centred Camille Laurent Nine */
+  .interstitial{
+    position:fixed;inset:0;z-index:80;background:var(--white);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transition:opacity .35s ease, visibility .35s;
+    pointer-events:none;
+  }
+  .interstitial.show{opacity:1;visibility:visible;}
+  .interstitial span{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(56px,11vw,170px);letter-spacing:.12em;white-space:nowrap;
+  }
+  /* #4 intro: very large text, DESIGN / BUILD / SHIP as oversized outlined glyphs */
+  .intro-lede{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(40px,6vw,96px);line-height:1.08;font-weight:400;
+    max-width:1200px;
+  }
+  .intro-glyphs{margin-top:48px;}
+  .intro-glyphs span{
+    display:block;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(88px,17vw,260px);line-height:.95;font-weight:400;
+    color:transparent;-webkit-text-stroke:2px var(--ink);
+  }
+  /* #5 Night Shift hover preview: large pixelated preview over left half of screen */
+  .dd-preview{
+    position:fixed;left:0;top:0;width:50vw;height:100vh;z-index:70;
+    display:none;align-items:center;justify-content:center;text-align:center;
+    background-color:#111;color:#fff;padding:32px;
+    /* pixel-block stand-in for the Night Shift app interface (approx pattern) */
+    background-image:
+      linear-gradient(45deg,#222 25%,transparent 25%,transparent 75%,#222 75%),
+      linear-gradient(45deg,#222 25%,#1a1a1a 25%,#1a1a1a 75%,#222 75%);
+    background-size:32px 32px;background-position:0 0,16px 16px;
+    image-rendering:pixelated;
+    font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .case-card.drop-dead:hover .dd-preview,
+  .case-card.drop-dead:focus-within .dd-preview{display:flex;}
+  .case-card h3 a:hover{text-decoration:underline;}
+  /* #6 testimonial quote */
+  .testi-quote{
+    margin-top:28px;max-width:640px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(20px,2.2vw,28px);line-height:1.4;font-weight:400;
+  }
+  /* #7 floating Collaboration image */
+  .collab-float{
+    position:fixed;right:24px;bottom:24px;z-index:60;width:280px;
+    background:var(--white);border:1px solid var(--ink);
+    display:none;flex-direction:column;
+  }
+  .collab-float.show{display:flex;}
+  .collab-img{
+    aspect-ratio:4/3;background:#f4f4f4;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);
+  }
+  .collab-float button{
+    align-self:flex-end;background:var(--black);color:var(--white);
+    border:0;padding:10px 20px;font-size:14px;margin:12px;
+  }
+  /* #8 Work videos: failed-play state (no playable video element) */
+  .video-failed{
+    display:block;margin-top:10px;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--grey);
+  }
+
+  @media (max-width:900px){
+    .wrap{padding-left:20px;padding-right:20px;}
+    header.top{padding:18px 20px;flex-wrap:wrap;}
+    nav.mainnav{gap:20px;}
+    .case-grid,.steps,.services-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    .hero-bottom{flex-wrap:wrap;}
+    .showreel{width:100%;max-width:none;}
+    .foot-grid{grid-template-columns:1fr;}
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+  <a class="wordmark" href="#top">Camille Laurent Nine</a>
+  <span class="avail">◆ (AVAILABLE FOR NEW PROJECTS)</span>
+  <nav class="mainnav" aria-label="Main">
+    <a href="#top">Home</a>
+    <a href="#work">Work</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+  </nav>
+  <a class="pill" href="#">Start a project →</a>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap">
+    <p class="hero-label">UI/UX DESIGN FOR CLOTHING BRANDS</p>
+    <h1 class="pix-load">Websites and apps that just feel right.</h1>
+    <!-- Headline hero live 23 Nov 2026 (batch 17). Headline lama "WEBSITES AND APPS FOR CLOTHING BRANDS THAT HAVE OUTGROWN THEIR SETUP" diganti; "THEIR SETUP" muncul sebagai elemen hero terpisah live (penempatan tidak tercatat). -->
+    <p class="hero-sub">I design and build custom shops, and the tools behind them, for clothing brands. One person from first call to launch, so what you sign off is what goes live.</p>
+    <p class="hero-cta"><a class="pill" href="#">Book a call with Cam →</a></p>
+    <div class="hero-bottom">
+      <span class="scroll-hint">(SCROLL)</span>
+      <span class="badge">DESIGNER & DEVELOPER — 9+ YEARS EXPERIENCE</span>
+      <div class="showreel" role="img" aria-label="Camille Laurent Nine showreel — video area, empty bordered rectangle as captured">Camille Laurent Nine showreel</div>
+    </div>
+  </section>
+
+  <!-- INTRO (§8A #10): very large intro text with DESIGN / BUILD / SHIP as oversized outlined glyphs -->
+  <section class="block wrap intro" id="intro">
+    <p class="intro-lede">We're a design studio helping brands win...</p>
+    <p class="intro-glyphs" aria-label="Design Build Ship">
+      <span>DESIGN</span><span>BUILD</span><span>SHIP</span>
+    </p>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="block wrap" id="clients">
+    <p class="eyebrow">CLIENTS <span class="num">— 1 — 2</span></p>
+    <div class="clients-row">
+      <span class="client-logo">Night Shift Clothing</span>
+      <span class="client-logo">+ NIGHT SHIFT CLOTHING +</span>
+      <div class="portrait" role="img" aria-label="Portrait of Camille Laurent Nine">Portrait of Camille Laurent Nine</div>
+      <span class="showreel-note">Camille Laurent Nine showreel</span>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="block wrap" id="work">
+    <div class="work-head">
+      <p class="eyebrow">(WORK)</p>
+      <a class="send-email" href="#">Send email →</a>
+    </div>
+    <div class="case-grid">
+      <article class="case-card drop-dead">
+        <div class="case-img" role="img" aria-label="Product-management app interface image">Product-management app interface</div>
+        <p class="video-failed">Unable to play media.</p>
+        <h3><a class="work-link" href="#">NIGHT SHIFT CLOTHING</a></h3>
+        <p>Every product used to go from concept to release inside one spreadsheet. That was fine for product m…</p>
+        <div class="dd-preview" role="img" aria-label="Pixelated preview of the Night Shift app interface">Night Shift app interface</div>
+      </article>
+      <article class="case-card">
+        <div class="case-img" role="img" aria-label="Wellspring website image">Wellspring website</div>
+        <h3>WELLSPRING</h3>
+        <p>Website design for a charity selling merch and art to fund clean water, energy and food for indigeno…</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="block wrap" id="process">
+    <p class="eyebrow">(PROCESS)</p>
+    <div class="steps">
+      <button class="step" type="button"><span class="step-num">1</span>We'll talk through your brand, your customers and what's not working. Then I'll send a quote and boo…</button>
+      <button class="step" type="button"><span class="step-num">2</span>Design is the core of what I do. I'll research, map out the user flows and design the screens, then…</button>
+      <button class="step" type="button"><span class="step-num">3</span>If you want me to build it, I will, so nothing gets lost in translation. If you've already got a dev…</button>
+      <button class="step" type="button"><span class="step-num">4</span>Whoever builds it, I'll check it against the design before launch and stick around afterwards so y…</button>
+    </div>
+    <p class="sound-good">Sound good? <a class="pill" href="#">Book a call →</a></p>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="block wrap" id="services">
+    <p class="eyebrow">(SERVICES)</p>
+    <div class="services-grid">
+      <div class="service">
+        <h3>WEBSITES AND STOREFRONTS</h3>
+        <p>Shop and site design built around your brand rather than a theme you've had to bend to fit, with you…</p>
+      </div>
+      <div class="service">
+        <h3>APPS AND PRODUCT DESIGN</h3>
+        <p>User flows, screens and design systems for apps that people actually find easy to use.</p>
+      </div>
+      <div class="service">
+        <h3>THE TOOLS BEHIND THE SCENES</h3>
+        <p>Sampling, approvals, release calendars and internal tools your team uses every day, redesigned so th…</p>
+      </div>
+    </div>
+    <div class="service-media" role="img" aria-label="Night Shift Product Management app image/video">Night Shift Product Management app</div>
+    <p class="video-failed">Unable to play media.</p>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="block wrap" id="testimonials">
+    <p class="eyebrow">(TESTIMONIALS)</p>
+    <div class="testimonial">
+      <div class="portrait" id="testiPortrait" role="img" aria-label="Portrait of Rory Vale">Portrait of Rory Vale</div>
+      <div class="who">
+        <p class="name" id="testiName">Rory Vale</p>
+        <p class="company" id="testiCompany">Night Shift Clothing</p>
+      </div>
+      <blockquote class="testi-quote" id="testiQuote" hidden></blockquote>
+    </div>
+    <div class="testi-nav">
+      <button type="button" id="prevTesti">Previous testimonial</button>
+      <button type="button" id="nextTesti">Next testimonial</button>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="block wrap" id="about">
+    <p class="eyebrow">(ABOUT)</p>
+    <div class="about-grid">
+      <p class="est">(EST. 2017)</p>
+      <div>
+        <p class="about-lede">Hey, I'm Camille Laurent Nine, a designer with 9+ years of experience.</p>
+        <p class="about-name">Mr. Camille Laurent Nine (Cam)</p>
+        <p class="about-copy">I got into alternative fashion around 2010 through a metalcore band, then found Night Shift, and I…</p>
+        <p class="about-copy">In my spare time I go to gigs and festivals, watch films, play video games, get tattooed (I'm still…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block wrap" id="faq">
+    <div class="faq-head">
+      <p class="eyebrow">(FAQ)</p>
+      <p class="faq-sub">Got more questions? <a class="pill" href="#">Book a call with Cam →</a></p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item open">
+        <button class="faq-q" type="button" aria-expanded="true">How long does a project take? <span class="mark">−</span></button>
+        <p class="faq-a">Design projects usually take around 3+ weeks, and design and build is 6+ weeks. The exact timeline d…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">Do you build it too, or just design? <span class="mark">+</span></button>
+        <p class="faq-a">Both. I can design and build it, or design it and work alongside your developer…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">Do you use Shopfront? <span class="mark">+</span></button>
+        <p class="faq-a">Most clothing brands I work with are on Shopfront, so yes…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">How involved will I be in the process? <span class="mark">+</span></button>
+        <p class="faq-a">Very. You'll review and sign off the design before anything gets built…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">What do I need to provide? <span class="mark">+</span></button>
+        <p class="faq-a">Your brand assets (logo, fonts, colours) and a few references…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">How does payment work? <span class="mark">+</span></button>
+        <p class="faq-a">A 50% deposit is required upfront before any work begins. For design and build, 25% is due when the…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">Do you provide ongoing support? <span class="mark">+</span></button>
+        <p class="faq-a">Yes. Every project includes one week of free support after launch or handover…</p>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">Do you work with clients outside the UK? <span class="mark">+</span></button>
+        <p class="faq-a">Yes, I'm happy to work with clients from anywhere…</p>
+      </div>
+      <div class="faq-item" data-collab>
+        <button class="faq-q" type="button" aria-expanded="false">How long does it typically take to build a website? <span class="mark">+</span></button>
+        <p class="faq-a">Typically, we can ship a website in just 2 weeks...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT + FOOTER -->
+  <section class="block wrap contact" id="contact">
+    <p class="eyebrow">(CONTACT)</p>
+    <h2><span class="paren">(CONTACT)</span><br>Outgrown your setup? Let's talk <span class="paren">(CONTACT)</span></h2>
+  </section>
+</main>
+
+<footer class="site wrap">
+  <div class="foot-grid">
+    <div class="foot-col">
+      <h4>(NAVIGATION)</h4>
+      <ul>
+        <li><a href="#top">Home</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>(SOCIALS)</h4>
+      <ul>
+        <li><a href="#">YouTube</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">X/Twitter</a></li>
+        <li><a href="#">TikTok</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>(LET'S CHAT)</h4>
+      <ul>
+        <li><a href="#">Book a call</a></li>
+        <li><a href="#">Send email</a></li>
+        <li><a href="#">WhatsApp</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>©2026 Camille Laurent Nine</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<div class="cookie" id="cookieDialog" role="dialog" aria-label="Cookie notice">
+  <p>This website uses Cookies</p>
+  <button type="button" id="acceptCookies">Accept</button>
+</div>
+
+<!-- §8A #3: scroll interstitial — blank white screen, giant centred Camille Laurent Nine logo -->
+<div class="interstitial" id="interstitial" aria-hidden="true"><span>Camille Laurent Nine</span></div>
+
+<!-- §8A #6/#7: floating Collaboration image, shown when the "How long does it typically take..." FAQ opens -->
+<div class="collab-float" id="collabFloat" role="dialog" aria-label="Collaboration image">
+  <div class="collab-img" role="img" aria-label="Collaboration image">Collaboration</div>
+  <button type="button" id="closeCollab">Close</button>
+</div>
+
+<script>
+  // FAQ accordion: first item expanded on load; click toggles (only one open at a time,
+  // matching the observed state of first-expanded / rest-collapsed).
+  // §8A #6: the mark swaps + to − on open; opening the "How long does it typically
+  // take to build a website?" item also shows the floating Collaboration image.
+  var collabFloat = document.getElementById('collabFloat');
+  var collabItem = document.querySelector('.faq-item[data-collab]');
+  function syncFaqMarks(){
+    document.querySelectorAll('.faq-item').forEach(function(el){
+      el.querySelector('.faq-q .mark').textContent = el.classList.contains('open') ? '−' : '+';
+    });
+  }
+  document.querySelectorAll('.faq-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.closest('.faq-item');
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function(el){
+        el.classList.remove('open');
+        el.querySelector('.faq-q').setAttribute('aria-expanded','false');
+      });
+      if(!wasOpen){
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded','true');
+      }
+      syncFaqMarks();
+      collabFloat.classList.toggle('show', collabItem.classList.contains('open'));
+    });
+  });
+  syncFaqMarks();
+  document.getElementById('closeCollab').addEventListener('click', function(){
+    collabFloat.classList.remove('show');
+  });
+
+  // Cookie dialog: Accept dismisses it.
+  document.getElementById('acceptCookies').addEventListener('click', function(){
+    document.getElementById('cookieDialog').classList.add('hidden');
+  });
+
+  // Testimonial carousel (§8A #5): "Next" advances to Tess Marlow, Founder of
+  // Brightfield Minds. Only these two testimonials are recorded; no further content invented.
+  var testimonials = [
+    {name:'Rory Vale', company:'Night Shift Clothing', portrait:'Portrait of Rory Vale', quote:''},
+    {name:'Tess Marlow', company:'Founder of Brightfield Minds', portrait:'Portrait of Tess Marlow', quote:"It's hard to articulate how fantastic my experience was working with Cam..."}
+  ];
+  var testiIndex = 0;
+  var testiName = document.getElementById('testiName');
+  var testiCompany = document.getElementById('testiCompany');
+  var testiPortrait = document.getElementById('testiPortrait');
+  var testiQuote = document.getElementById('testiQuote');
+  function showTesti(i){
+    testiIndex = (i + testimonials.length) % testimonials.length;
+    var t = testimonials[testiIndex];
+    testiName.textContent = t.name;
+    testiCompany.textContent = t.company;
+    testiPortrait.textContent = t.portrait;
+    testiPortrait.setAttribute('aria-label', t.portrait);
+    if(t.quote){ testiQuote.textContent = t.quote; testiQuote.hidden = false; }
+    else { testiQuote.textContent = ''; testiQuote.hidden = true; }
+  }
+  document.getElementById('nextTesti').addEventListener('click', function(){ showTesti(testiIndex + 1); });
+  document.getElementById('prevTesti').addEventListener('click', function(){ showTesti(testiIndex - 1); });
+
+  // §8A #3: scroll interstitial — mostly blank white screen, giant centred
+  // "Camille Laurent Nine" logo between hero and Work. Approx: 700 ms dwell, threshold
+  // ~75% of hero height; exact timing unrecorded.
+  var interstitial = document.getElementById('interstitial');
+  var heroEl = document.querySelector('.hero');
+  var interArmed = true, interTimer = null;
+  window.addEventListener('scroll', function(){
+    var pastHero = window.scrollY > heroEl.offsetHeight * 0.75;
+    if(pastHero && interArmed){
+      interArmed = false;
+      interstitial.classList.add('show');
+      clearTimeout(interTimer);
+      interTimer = setTimeout(function(){ interstitial.classList.remove('show'); }, 700);
+    } else if(!pastHero){
+      interArmed = true;
+    }
+  }, {passive:true});
+</script>
+</body>
+</html>

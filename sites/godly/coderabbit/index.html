@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RelayFlow Press — Replica</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; line-height: 1.5; }
+  a { color: white; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  [data-dead] { cursor: default; }
+  header { position: sticky; top: 0; background: black; border-bottom: 1px solid dimgrey; display: flex; align-items: center; gap: 28px; padding: 14px 32px; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; }
+  .rabbit { width: 30px; height: 30px; position: relative; flex: none; }
+  .rabbit .ear { position: absolute; width: 7px; height: 16px; background: orange; border-radius: 4px; top: 0; }
+  .rabbit .ear.left { left: 5px; transform: rotate(-12deg); }
+  .rabbit .ear.right { right: 5px; transform: rotate(12deg); }
+  .rabbit .head { position: absolute; left: 4px; right: 4px; top: 13px; height: 15px; background: orange; border-radius: 50%; }
+  nav { display: flex; gap: 24px; }
+  nav a { color: lightgrey; }
+  .header-right { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .btn-white { background: white; color: black; border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; }
+  .btn-outline { background: transparent; color: white; border: 1px solid lightgrey; border-radius: 999px; padding: 10px 20px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .hero { padding: 96px 0 48px; background: black; background-image: linear-gradient(dimgrey 1px, transparent 1px), linear-gradient(90deg, dimgrey 1px, transparent 1px); background-size: 64px 64px; }
+  .hero h1 { font-size: 56px; line-height: 1.1; font-weight: 700; max-width: 900px; }
+  .hero h1 .rot { color: orange; }
+  .hero .sub { color: lightgrey; font-size: 19px; max-width: 640px; margin: 24px 0 32px; }
+  .hero .cta { display: flex; gap: 14px; }
+  .carousel { overflow: hidden; margin: 56px 0 8px; }
+  .carousel-track { display: flex; gap: 20px; transition: transform 0.6s ease; }
+  .panel { flex: 0 0 420px; border: 1px solid dimgrey; border-radius: 12px; padding: 20px; background: black; }
+  .panel .shot { border: 1px solid dimgrey; border-radius: 8px; padding: 56px 16px; color: dimgrey; text-align: center; margin-bottom: 16px; }
+  .panel h3 { font-size: 19px; margin-bottom: 10px; }
+  .panel a { color: orange; }
+  section { padding: 72px 0; }
+  .fade { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade.in { opacity: 1; transform: none; }
+  h2 { font-size: 40px; font-weight: 700; margin-bottom: 16px; }
+  .lede { color: lightgrey; font-size: 18px; max-width: 720px; }
+  .logos { text-align: center; color: lightgrey; border-top: 1px solid dimgrey; border-bottom: 1px solid dimgrey; padding: 36px 0; }
+  .logos .mark { border: 1px dashed dimgrey; color: dimgrey; padding: 24px; margin-top: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 40px; }
+  .stat b { font-size: 44px; display: block; }
+  .stat span { color: lightgrey; }
+  .bullets { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .bullets li { list-style: none; border: 1px solid dimgrey; border-radius: 999px; padding: 8px 16px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+  .card { border: 1px solid dimgrey; border-radius: 12px; padding: 24px; }
+  .card h3 { font-size: 21px; margin-bottom: 8px; }
+  .card p { color: lightgrey; }
+  .card .num { font-size: 30px; font-weight: 700; color: orange; }
+  .card .role { color: dimgrey; font-size: 14px; margin-top: 14px; }
+  .cta-final { text-align: center; }
+  .cta-final .btn-white { margin-top: 24px; }
+  footer { border-top: 1px solid dimgrey; padding: 56px 0 32px; }
+  .foot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-bottom: 40px; }
+  .foot-grid h4 { margin-bottom: 12px; font-size: 15px; }
+  .foot-grid a, .foot-grid span { display: block; color: lightgrey; margin-bottom: 8px; font-size: 14px; }
+  .newsletter { border: 1px solid dimgrey; border-radius: 12px; padding: 24px; margin-bottom: 40px; }
+  .newsletter input { background: black; color: white; border: 1px solid dimgrey; border-radius: 999px; padding: 10px 16px; width: 320px; max-width: 100%; font-family: inherit; }
+  .newsletter .consent { color: dimgrey; font-size: 13px; margin-top: 12px; }
+  .foot-bottom { display: flex; justify-content: space-between; color: dimgrey; font-size: 14px; flex-wrap: wrap; gap: 12px; }
+  .foot-bottom a { color: dimgrey; margin-right: 14px; }
+  .toggle { display: inline-flex; border: 1px solid dimgrey; border-radius: 999px; overflow: hidden; }
+  .toggle button { background: transparent; color: lightgrey; border: none; padding: 10px 18px; }
+  .toggle button.on { background: white; color: black; font-weight: 700; }
+  .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
+  .plan { border: 1px solid dimgrey; border-radius: 12px; padding: 24px; }
+  .plan h3 { font-size: 22px; }
+  .plan .price { font-size: 30px; font-weight: 700; margin: 14px 0; }
+  .plan ul { margin: 16px 0; padding-left: 18px; color: lightgrey; }
+  .plan ul li { margin-bottom: 6px; }
+  .plan .btn-white, .plan .btn-outline { width: 100%; margin-top: 12px; }
+  .capbar { display: flex; gap: 4px; margin: 12px 0; }
+  .capbar i { flex: 1; height: 6px; background: dimgrey; border-radius: 3px; }
+  .capbar i.filled { background: orange; }
+  table { width: 100%; border-collapse: collapse; margin-top: 28px; }
+  th, td { border: 1px solid dimgrey; padding: 10px 12px; text-align: left; font-size: 14px; }
+  th { background: black; }
+  .faq { margin-top: 28px; }
+  .faq li { list-style: none; border: 1px solid dimgrey; border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+  .ondemand { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+  .note { color: dimgrey; font-size: 13px; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#" data-view="home"><span class="rabbit" aria-label="mark kelinci"><span class="ear left"></span><span class="ear right"></span><span class="head"></span></span>RelayFlow Press</a>
+  <nav>
+    <a href="#" data-dead>Product</a>
+    <a href="#" data-dead>Customers</a>
+    <a href="#" data-view="pricing">Pricing</a>
+    <a href="#" data-dead>Resources</a>
+    <a href="#" data-dead>Contact Us</a>
+  </nav>
+  <div class="header-right">
+    <a href="#" data-dead>Log In</a>
+    <button class="btn-white" data-dead>Get a free trial →</button>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Ship code you trust with AI reviews built for <span class="rot" id="rot-word">quality</span></h1>
+      <p class="sub">RelayFlow Press helps you ship better code, faster. With AI code reviews, real-time security checks, and deep codebase understanding.</p>
+      <div class="cta">
+        <button class="btn-white" data-dead>Get a free trial</button>
+        <button class="btn-outline" data-dead>See it in action</button>
+      </div>
+      <div class="carousel">
+        <div class="carousel-track" id="carousel-track">
+          <div class="panel"><div class="shot">[screenshot produk: The RelayFlow Press Review]</div><h3>The RelayFlow Press Review</h3><a href="#" data-dead>Learn more</a></div>
+          <div class="panel"><div class="shot">[screenshot produk: The RelayFlow Press Triage]</div><h3>The RelayFlow Press Triage</h3><a href="#" data-dead>Learn more</a></div>
+          <div class="panel"><div class="shot">[screenshot produk: The RelayFlow Press Explain]</div><h3>The RelayFlow Press Explain</h3><a href="#" data-dead>Learn more</a></div>
+          <div class="panel"><div class="shot">[screenshot produk: The RelayFlow Press Secure]</div><h3>The RelayFlow Press Secure</h3><a href="#" data-dead>Learn more</a></div>
+          <div class="panel"><div class="shot">[screenshot produk: The RelayFlow Press Agent]</div><h3>The RelayFlow Press Agent</h3><a href="#" data-dead>Learn more</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="logos fade">
+      <p>Trusted by over 3M developers at top engineering teams</p>
+      <div class="mark">[logo perusahaan — gambar]</div>
+    </div>
+
+    <section class="fade">
+      <h2>RelayFlow Press in numbers</h2>
+      <div class="stats">
+        <div class="stat"><b><span class="count" data-count="3" data-decimals="0" data-suffix="M+">3M+</span></b><span>developers use RelayFlow Press</span></div>
+        <div class="stat"><b><span class="count" data-count="1.5" data-decimals="1" data-suffix="M+">1.5M+</span></b><span>repositories reviewed</span></div>
+        <div class="stat"><b><span class="count" data-count="10" data-decimals="0" data-suffix="M+">10M+</span></b><span>PRs reviewed every month</span></div>
+        <div class="stat"><b><span class="count" data-count="4.8" data-decimals="1" data-suffix="/5">4.8/5</span></b><span>average rating on G2</span></div>
+      </div>
+    </section>
+
+    <section class="fade">
+      <h2>Reviews that move at the speed of AI</h2>
+      <p class="lede">RelayFlow Press reviews every pull request in seconds, with context from your entire codebase. It catches bugs, security issues and style problems before they reach production.</p>
+      <ul class="bullets">
+        <li>Instant reviews</li>
+        <li>Context-aware</li>
+        <li>Security-first</li>
+        <li>Continuous learning</li>
+      </ul>
+    </section>
+
+    <section class="fade">
+      <h2>Built for modern engineering teams</h2>
+      <p class="lede">From startups to enterprises, RelayFlow Press scales with your team.</p>
+      <div class="cards">
+        <div class="card"><h3>For Startups</h3><p>Ship fast without breaking things.</p></div>
+        <div class="card"><h3>For Growing Teams</h3><p>Keep quality high as you scale.</p></div>
+        <div class="card"><h3>For Enterprises</h3><p>Governance, security and control at scale.</p></div>
+      </div>
+    </section>
+
+    <section class="fade">
+      <h2>Customer outcomes</h2>
+      <p class="lede">Real results from real teams</p>
+      <div class="cards">
+        <div class="card"><p class="num">40% faster reviews</p><p>Teams ship 40% faster with RelayFlow Press.</p><p class="role">Head of Engineering, Fintech</p></div>
+        <div class="card"><p class="num">60% fewer bugs in production</p><p>RelayFlow Press catches bugs before they reach production.</p><p class="role">CTO, SaaS</p></div>
+        <div class="card"><p class="num">2x faster onboarding</p><p>New developers ramp up twice as fast with RelayFlow Press’s explanations.</p><p class="role">VP Engineering, E-commerce</p></div>
+      </div>
+    </section>
+
+    <section class="fade">
+      <h2>Shared Intelligence</h2>
+      <p class="lede">Every review makes the next one smarter</p>
+      <p class="lede" style="margin-top:12px;">RelayFlow Press learns from your team’s feedback, coding standards and past reviews — so every review gets better over time.</p>
+    </section>
+
+    <section class="fade cta-final">
+      <h2>Get started in minutes</h2>
+      <p class="lede" style="margin:0 auto;">Try RelayFlow Press free for 14 days. No credit card required.</p>
+      <button class="btn-white" data-dead>Get a free trial</button>
+    </section>
+  </div>
+</main>
+
+<!-- ============ PRICING ============ -->
+<main id="view-pricing" class="view">
+  <div class="wrap">
+    <section class="fade in">
+      <h2>RelayFlow Press Pricing</h2>
+      <p class="lede">RelayFlow Press offers the most comprehensive set of tools to help you ship code you trust, with plans to suit any engineering team.</p>
+      <div style="margin-top:28px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <div class="toggle">
+          <button class="on" data-dead>Annual Plans saves 20%</button>
+          <button data-dead>Monthly Plans</button>
+        </div>
+        <button class="btn-outline" data-dead>Collapse all</button>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <h3>Essentials</h3>
+          <p style="color:lightgrey;">Complete, self-learning code reviews for every developer.</p>
+          <p class="price">$24 /user/mo.</p>
+          <div class="capbar"><i class="filled"></i><i class="filled"></i><i></i><i></i></div>
+          <ul>
+            <li>Agentic code reviews in PR, CLI, IDE, and in agent loops</li>
+            <li>Agent learns from your feedback</li>
+            <li>Chat with RelayFlow Press agent</li>
+            <li>Pre-merge checks</li>
+            <li>Slop detection</li>
+            <li>1-click fixes</li>
+          </ul>
+          <button class="btn-white" data-dead>Start Your 14-Day Trial</button>
+        </div>
+        <div class="plan">
+          <h3>Team</h3>
+          <p style="color:lightgrey;">The core features a team needs to merge fast while ensuring code quality and standards.</p>
+          <p class="price">$48 /user/mo.</p>
+          <div class="capbar"><i class="filled"></i><i class="filled"></i><i class="filled"></i><i></i></div>
+          <ul>
+            <li>Agentic code reviews in PR, CLI, IDE, and in agent loops</li>
+            <li>Agent learns from your feedback</li>
+            <li>Chat with RelayFlow Press agent</li>
+            <li>Pre-merge checks</li>
+            <li>Slop detection</li>
+            <li>1-click fixes</li>
+            <li>Automated test generation</li>
+            <li>Finishing touches</li>
+            <li>Post-merge actions</li>
+          </ul>
+          <button class="btn-white" data-dead>Start Your 14-Day Trial</button>
+        </div>
+        <div class="plan">
+          <h3>Advanced</h3>
+          <p style="color:lightgrey;">For professional engineering teams looking for the most advanced code analysis and continuous monitoring.</p>
+          <p class="price">$72 /user/mo.</p>
+          <div class="capbar"><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i></div>
+          <ul>
+            <li>Agentic code reviews in PR, CLI, IDE, and in agent loops</li>
+            <li>Agent learns from your feedback</li>
+            <li>Chat with RelayFlow Press agent</li>
+            <li>Pre-merge checks</li>
+            <li>Slop detection</li>
+            <li>1-click fixes</li>
+            <li>Automated test generation</li>
+            <li>Finishing touches</li>
+            <li>Post-merge actions</li>
+          </ul>
+          <button class="btn-white" data-dead>Start Your 14-Day Trial</button>
+        </div>
+        <div class="plan">
+          <h3>Enterprise</h3>
+          <p style="color:lightgrey;">Our most comprehensive offering — with advanced controls, team management, and dedicated support at scale.</p>
+          <p class="price">Contact Us</p>
+          <div class="capbar"><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i></div>
+          <ul>
+            <li>Agentic code reviews in PR, CLI, IDE, and in agent loops</li>
+            <li>Agent learns from your feedback</li>
+            <li>Chat with RelayFlow Press agent</li>
+            <li>Pre-merge checks</li>
+            <li>Slop detection</li>
+            <li>1-click fixes</li>
+            <li>Automated test generation</li>
+            <li>Finishing touches</li>
+            <li>Post-merge actions</li>
+          </ul>
+          <button class="btn-white" data-dead>Get in Touch</button>
+        </div>
+      </div>
+
+      <h2 style="margin-top:72px;">On-Demand Products</h2>
+      <div class="ondemand">
+        <div class="card">
+          <h3>RelayFlow Press Deep Scan</h3>
+          <p>An agentic scan that reconnoiters your entire codebase and hunts for vulnerabilities the way a security researcher would</p>
+          <ul style="margin:14px 0 14px 18px; color:lightgrey;">
+            <li>Line-by-line review of entire repos</li>
+            <li>On-demand or scheduled</li>
+            <li>Verifies elimination of issues</li>
+          </ul>
+          <button class="btn-white" data-dead>Try it Free</button>
+        </div>
+        <div class="card">
+          <h3>RelayFlow Press Agent</h3>
+          <p>Assign RelayFlow Press to common engineering tasks via Slack. Ask questions about your code base or system</p>
+          <ul style="margin:14px 0 14px 18px; color:lightgrey;">
+            <li>Diagnose issues &amp; outages</li>
+            <li>Turn findings into coding tasks</li>
+            <li>System-aware research &amp; analysis</li>
+          </ul>
+          <button class="btn-white" data-dead>Try it Free</button>
+        </div>
+      </div>
+
+      <h2 style="margin-top:72px;">Detailed Plan Comparison</h2>
+      <table>
+        <tr><th>Feature</th><th>Essentials</th><th>Team</th><th>Advanced</th><th>Enterprise</th></tr>
+        <tr><td>Review Velocity</td><td>5*</td><td>8*</td><td>10*</td><td>12*</td></tr>
+        <tr><td>Linked Repositories</td><td>1</td><td>5</td><td>10</td><td>20</td></tr>
+        <tr><td>MCP connections to external tools and context</td><td>5</td><td>10</td><td>15</td><td>20</td></tr>
+        <tr><td>Unit Tests</td><td>Not included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Finishing Touches</td><td>Not included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Post-Merge Actions</td><td>Not included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Triage</td><td>Not included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Change Stack Chat</td><td>Not included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Blast Radius</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Architecture Impact</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Continuous Security Review</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>PR Security Review</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Security Merge Blocking</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Security Architecture Review</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Security Blast Radius</td><td>Not included</td><td>Not included</td><td>Included</td><td>Included</td></tr>
+        <tr><td>Multi-org administration</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Included</td></tr>
+        <tr><td>Custom roles and permissions</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Included</td></tr>
+        <tr><td>SSO, and audit logs</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Included</td></tr>
+        <tr><td>Admin APIs dan MCP connection usage metrics</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Included</td></tr>
+        <tr><td>Support SLA, dedicated customer success, &amp; technical enablement</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Included</td></tr>
+        <tr><td>Custom deployment options</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Available</td></tr>
+      </table>
+      <p class="note">* Subject to Fair Usage Policy</p>
+      <p class="note">Review Velocity: Included PR reviews per developer each hour (additional reviews available on consumption)</p>
+
+      <h2 style="margin-top:72px;">Frequently Asked Questions</h2>
+      <ul class="faq">
+        <li data-dead>Are Essentials and Team new plans?</li>
+        <li data-dead>Will the plan renaming change my price?</li>
+        <li data-dead>What’s the difference between Essentials and Team?</li>
+        <li data-dead>If reviews are unlimited, why are there hourly review limits?</li>
+        <li data-dead>How do usage-based reviews work?</li>
+        <li data-dead>How are on-demand products priced?</li>
+        <li data-dead>Which plans include RelayFlow Press Security?</li>
+        <li data-dead>Which plans include the RelayFlow Press API and MCP server?</li>
+        <li data-dead>Will I be charged for all the developers in my organization?</li>
+        <li data-dead>Is it possible to reassign seats to other developers?</li>
+        <li data-dead>Can I switch between Essentials and Team?</li>
+        <li data-dead>How do I sign up for the free open-source plan?</li>
+      </ul>
+      <p style="margin-top:16px;"><a href="#" data-dead>View all questions</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="newsletter">
+      <h3>Sign up for our newsletter</h3>
+      <div style="display:flex; gap:12px; margin-top:14px; flex-wrap:wrap;">
+        <input type="email" placeholder="Email" data-dead>
+        <button class="btn-white" data-dead>Subscribe</button>
+      </div>
+      <p class="consent">By signing up you agree to our Terms of Use and authorize RelayFlow Press to provide occasional updates about products and solutions. You understand</p>
+    </div>
+    <div class="foot-grid">
+      <div>
+        <h4>Product</h4>
+        <a href="#" data-dead>RelayFlow Press Review</a>
+        <a href="#" data-dead>RelayFlow Press Triage</a>
+        <a href="#" data-dead>RelayFlow Press Explain</a>
+        <a href="#" data-dead>RelayFlow Press Secure</a>
+        <a href="#" data-dead>RelayFlow Press Verify</a>
+        <a href="#" data-dead>RelayFlow Press Agent</a>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#" data-view="pricing">Pricing</a>
+        <a href="#" data-dead>Enterprise</a>
+        <a href="#" data-dead>Customers</a>
+        <a href="#" data-dead>Contact Sales</a>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <a href="#" data-dead>Blog</a>
+        <a href="#" data-dead>Docs</a>
+        <a href="#" data-dead>Changelog</a>
+        <a href="#" data-dead>Case Studies</a>
+        <a href="#" data-dead>Events &amp; Webinars</a>
+        <a href="#" data-dead>Reports &amp; Guides</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#" data-dead>About Us</a>
+        <a href="#" data-dead>Careers</a>
+        <a href="#" data-dead>Newsroom</a>
+        <a href="#" data-dead>Brand Guidelines</a>
+        <a href="#" data-dead>Press Kit</a>
+        <a href="#" data-dead>Partnerships</a>
+        <a href="#" data-dead>Startup Program</a>
+        <a href="#" data-dead>Open Source</a>
+      </div>
+      <div>
+        <h4>Trust &amp; support</h4>
+        <a href="#" data-dead>Trust Center</a>
+        <a href="#" data-dead>Vulnerability Disclosure</a>
+        <a href="#" data-dead>System Status</a>
+        <a href="#" data-dead>Support</a>
+        <a href="#" data-dead>FAQ</a>
+        <span>Discord · X · LinkedIn · Bluesky · RSS</span>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>RelayFlow Press Inc. © 2026</span>
+      <span><a href="#" data-dead>Select language, current: English</a></span>
+      <span><a href="#" data-dead>Legal</a><a href="#" data-dead>Privacy Policy</a><a href="#" data-dead>DPA</a><a href="#" data-dead>Accessibility</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Rotating hero word: quality / security / control (all three observed, never settle on one)
+  var words = ['quality', 'security', 'control'];
+  var wi = 0;
+  var rotEl = document.getElementById('rot-word');
+  setInterval(function () {
+    wi = (wi + 1) % words.length;
+    rotEl.textContent = words[wi];
+  }, 2000);
+
+  // Carousel: 5 panels, advances on its own, next panel peeks from the right
+  var track = document.getElementById('carousel-track');
+  var ci = 0;
+  var maxShift = 2; // panels 3-5 peek in as it advances
+  setInterval(function () {
+    ci = (ci + 1) % (maxShift + 1);
+    track.style.transform = 'translateX(' + (-ci * 440) + 'px)';
+  }, 3500);
+
+  // Fade in on scroll
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade').forEach(function (el) { io.observe(el); });
+
+  // Stats count up when scrolled into view
+  function animateCount(el) {
+    var target = parseFloat(el.getAttribute('data-count'));
+    var decimals = parseInt(el.getAttribute('data-decimals'), 10);
+    var suffix = el.getAttribute('data-suffix');
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 1200, 1);
+      var val = (target * p).toFixed(decimals);
+      el.textContent = val + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var cio = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { animateCount(e.target); cio.unobserve(e.target); }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.count').forEach(function (el) { cio.observe(el); });
+
+  // View switching: home <-> pricing (only "Pricing" was observed opening the second page)
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + el.getAttribute('data-view')).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // data-dead links/buttons do nothing (their click effects were BELUM TERAMATI)
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+</script>
+</body>
+</html>

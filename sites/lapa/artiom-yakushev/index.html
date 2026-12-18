@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio Vesper Plus – Creative Digital Designer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; line-height: 1.5; }
+  a { color: white; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .intro { position: fixed; inset: 0; background: black; z-index: 50; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 1s; }
+  .intro.gone { opacity: 0; pointer-events: none; }
+  .intro .big-a { font-size: 220px; line-height: 1; color: beige; font-weight: bold; }
+  .intro .rev-r { width: 64px; height: 64px; border: 2px solid beige; border-radius: 50%; color: beige; display: flex; align-items: center; justify-content: center; font-size: 34px; margin-top: 24px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; padding: 24px 32px; }
+  header .mark { display: flex; align-items: center; gap: 12px; }
+  header .mark .a { font-size: 40px; font-weight: bold; line-height: 1; }
+  header .mark .rev-r { width: 34px; height: 34px; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  header nav { display: flex; gap: 28px; font-size: 14px; letter-spacing: 2px; }
+  header nav a, header nav button { background: transparent; border: none; color: white; font-size: 14px; letter-spacing: 2px; }
+  main { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+  .hero-meta { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 3px; color: lightgrey; margin-top: 8px; }
+  .hero { margin-top: 40px; position: relative; }
+  .hero h1 { font-size: 130px; line-height: 0.95; font-weight: bold; letter-spacing: 2px; }
+  .hero h1 .photo-y { display: inline-block; width: 64px; height: 96px; background: darkgrey; color: black; font-size: 11px; line-height: 1.3; text-align: center; padding: 8px 4px; transform: rotate(-6deg); vertical-align: middle; letter-spacing: 0; font-weight: normal; }
+  .hero .subline { font-size: 16px; letter-spacing: 4px; margin-top: 24px; }
+  .hero .based { font-size: 15px; letter-spacing: 2px; margin-top: 8px; color: lightgrey; }
+  .hero .phone { position: absolute; right: 0; top: 40px; width: 150px; height: 280px; background: darkred; border: 2px solid white; border-radius: 12px; transform: rotate(8deg); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; padding: 12px; color: white; }
+  .intro-line { margin: 120px 0; font-size: 30px; line-height: 1.4; max-width: 900px; transition: filter 0.8s, opacity 0.8s; filter: blur(8px); opacity: 0.4; }
+  .intro-line.sharp { filter: blur(0); opacity: 1; }
+  h2 { font-size: 64px; font-weight: bold; letter-spacing: 2px; margin: 80px 0 8px; }
+  .works-sub { font-size: 14px; letter-spacing: 3px; color: lightgrey; margin-bottom: 32px; }
+  .work-row { display: flex; gap: 16px; align-items: baseline; padding: 28px 0; border-top: 1px solid dimgrey; font-size: 18px; }
+  .work-row .num { color: lightgrey; font-size: 15px; letter-spacing: 2px; min-width: 52px; }
+  .work-row .name { font-weight: bold; letter-spacing: 1px; }
+  .work-row .tags { color: lightgrey; font-size: 15px; letter-spacing: 1px; }
+  .work-row .year { margin-left: auto; color: lightgrey; font-size: 15px; }
+  .work-row .still { font-size: 13px; color: dimgrey; margin-left: 12px; }
+  .what { font-size: 22px; max-width: 800px; margin: 24px 0 48px; line-height: 1.5; }
+  .caps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 80px; }
+  .cap { border: 1px solid dimgrey; border-radius: 8px; padding: 28px; font-size: 20px; }
+  .cap .n { color: orangered; font-size: 15px; letter-spacing: 2px; display: block; margin-bottom: 8px; }
+  .band { margin: 80px -32px 0; padding: 48px 32px; border-top: 1px solid dimgrey; border-bottom: 1px solid dimgrey; font-size: 90px; font-weight: bold; letter-spacing: 4px; text-align: center; }
+  .portrait-full { margin: 48px -32px 0; min-height: 480px; background: darkred; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px; transform: rotate(-2deg); }
+  .portrait-full .inner { background: black; padding: 32px; font-size: 16px; line-height: 1.6; max-width: 560px; }
+  .portrait-full .stroke { color: orangered; font-size: 15px; letter-spacing: 2px; display: block; margin-bottom: 12px; }
+  footer { padding: 64px 0 40px; border-top: 1px solid dimgrey; margin-top: 80px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; font-size: 14px; letter-spacing: 2px; color: lightgrey; }
+  footer button { background: transparent; border: 1px solid white; color: white; padding: 8px 16px; font-size: 13px; letter-spacing: 2px; }
+  .info-hero { display: flex; gap: 40px; align-items: flex-start; margin-top: 40px; }
+  .info-hero h1 { font-size: 130px; line-height: 0.95; font-weight: bold; }
+  .info-hero .portrait { flex: 1; min-height: 420px; background: darkred; display: flex; align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 15px; line-height: 1.6; }
+  .info-hero .meta { margin-top: 24px; font-size: 14px; letter-spacing: 2px; color: lightgrey; line-height: 2; }
+  .info-body { max-width: 900px; margin: 80px 0; }
+  .info-body h3 { font-size: 28px; line-height: 1.4; margin: 48px 0 16px; }
+  .info-body p { font-size: 17px; line-height: 1.7; color: lightgrey; }
+  .info-body .label { font-size: 13px; letter-spacing: 3px; color: orangered; margin-top: 16px; }
+  .info-body .cut { color: white; }
+  .info-body a { text-decoration: underline; }
+  .awards-head { display: flex; justify-content: space-between; align-items: baseline; margin: 80px 0 24px; }
+  .awards-head h2 { margin: 0; }
+  .awards-head button { background: transparent; border: 1px solid white; color: white; padding: 10px 20px; font-size: 14px; letter-spacing: 1px; }
+  .award-row { display: flex; gap: 16px; align-items: baseline; padding: 20px 0; border-top: 1px solid dimgrey; font-size: 16px; }
+  .award-row .a { color: lightgrey; font-size: 14px; letter-spacing: 1px; min-width: 48px; }
+  .award-row .t { font-weight: bold; letter-spacing: 1px; }
+  .award-row .w { margin-left: auto; color: lightgrey; font-size: 14px; letter-spacing: 1px; white-space: nowrap; }
+  .award-row .novideo { font-size: 12px; color: dimgrey; margin-left: 12px; }
+  .contact { margin: 80px 0; font-size: 17px; line-height: 2.2; }
+  .contact a { text-decoration: underline; }
+  .note { font-size: 13px; color: dimgrey; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="intro" id="intro">
+  <div class="big-a">A</div>
+  <div class="rev-r">Я</div>
+</div>
+
+<header>
+  <div class="mark"><span class="a">A</span><span class="rev-r">Я</span></div>
+  <nav>
+    <button type="button" data-view="home">HOME</button>
+    <button type="button" data-dead>WORK</button>
+    <button type="button" data-view="info">INFO</button>
+    <button type="button" data-dead>CONTACT</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ HOMEPAGE ============ -->
+<section class="view active" id="view-home">
+  <div class="hero-meta"><span>YEREVAN</span><span><span class="clock">12:12 PM</span></span></div>
+  <div class="hero">
+    <h1>Studio Vesper Plus<br><span class="photo-y">[foto portrait kecil miring]</span>AKUSHEV</h1>
+    <p class="subline">CREATIVE DIGITAL DESIGNER</p>
+    <p class="based">AR TIOM IS A DIGITAL DESIGNER BASED IN YEREVAN, ARMENIA.</p>
+    <div class="phone">[foto phone kecil miring — wallpaper garis bergelombang merah]</div>
+  </div>
+
+  <p class="intro-line" id="intro-line">I craft intuitive, visually compelling digital experiences, blending design, emotion, and function to turn bold ideas into reality.</p>
+
+  <h2>MY WORKS</h2>
+  <p class="works-sub">Featured works 08</p>
+  <div class="work-row"><span class="num">00-1</span> <span class="name">AVADIGITAL</span> — <span class="tags">WEB DESIGN · BRANDING · DEVELOPMENT</span> <span class="year">2024</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-2</span> <span class="name">ELKRUFF</span> — <span class="tags">BRANDING · WEB DESIGN · DEVELOPMENT</span> <span class="year">2024</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-3</span> <span class="name">MAXIMALEGAL</span> — <span class="tags">BRANDING · WEB DESIGN · DEVELOPMENT</span> <span class="year">2023</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-4</span> <span class="name">ORTO-M</span> — <span class="tags">BRANDING · WEB DESIGN · DEVELOPMENT</span> <span class="year">2023</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-5</span> <span class="name">WHITESTONE</span> — <span class="tags">BRANDING · WEB DESIGN · DEVELOPMENT</span> <span class="year">2023</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-6</span> <span class="name">DENDERTY</span> — <span class="tags">BRANDING · WEB DESIGN · DEVELOPMENT</span> <span class="year">2023</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-7</span> <span class="name">Studio Vesper Plus V1.0</span> — <span class="tags">WEB DESIGN · DEVELOPMENT</span> <span class="year">2025</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+  <div class="work-row"><span class="num">00-8</span> <span class="name">AVADIGITAL WEB DESIGN</span> — <span class="tags">BRANDING · WEB DESIGN · DEVELOPMENT</span> <span class="year">2024</span> <span class="still">[gambar proyek berganti saat scroll]</span></div>
+
+  <h2>WHAT I DO</h2>
+  <p class="what">I blend creativity, strategy, and attention to detail to craft standout brands and memorable web experiences.</p>
+  <p class="works-sub">Capabilities — 04</p>
+  <div class="caps">
+    <div class="cap"><span class="n">01 /</span> Website Design</div>
+    <div class="cap"><span class="n">02 /</span> Brand Identity</div>
+    <div class="cap"><span class="n">03 /</span> Motion &amp; Interaction</div>
+    <div class="cap"><span class="n">04 /</span> Development</div>
+  </div>
+
+  <div class="band">19-26 ©</div>
+  <div class="portrait-full"><div class="inner"><span class="stroke">[coretan cat merah-oranye terang di wajah]</span>Foto portrait layar penuh miring — portrait dengan coretan cat merah-oranye terang di wajah.</div></div>
+
+  <footer>
+    <span>©2026 All Rights Reserved</span>
+    <span>Studio Vesper Plus</span>
+    <span>YEREVAN <span class="clock">12:14 PM</span></span>
+    <span>CREATIVE DIGITAL DESIGNER / WORKING WORLDWIDE</span>
+    <button type="button" data-dead>BACK TO TOP</button>
+  </footer>
+</section>
+
+<!-- ============ HALAMAN INFO ============ -->
+<section class="view" id="view-info">
+  <div class="info-hero">
+    <div>
+      <h1>Info</h1>
+      <div class="meta">Studio Vesper Plus IS A PASSIONATE DIGITAL DESIGNER BASED IN YEREVAN, ARMENIA.<br>FOR INQUIRIES: hello@studiovesperplus.example<br>©2026 ALL RIGHTS RESERVED<br>YEREVAN <span class="clock">12:14 PM</span></div>
+    </div>
+    <div class="portrait">[portrait profil besar berlampu merah — pria botak berkacamata]</div>
+  </div>
+
+  <div class="info-body">
+    <h3>Today, design plays one of the most important roles in a company's growth. It's a powerful tool that will help highlight strengths, enhance connections with its audience, increase brand loyalty, and set it apart from competitors.</h3>
+    <p class="label">(Value)</p>
+    <p class="label">(Approach)</p>
+
+    <h3>I believe that quality is always valued more than quantity. Every detail counts. I work closely with my clients, diving deep into each task to focus on what really matters and turn the best ideas into real solutions will bring maximum benefit.</h3>
+    <p class="cut">My goal is to help companies and brands reach their full potential and leave their mark in a fast-mo</p>
+
+    <h3>I believe that the path to a genuinely successful project lies in open communication and a properly organized design process.</h3>
+    <p class="label">(Process)</p>
+    <p>I work closely with my clients, focusing on their vision, the specifics of the company, and the goals we aim to achieve. Together, we'll shape the journey to those goals into clear, transparent stages.</p>
+    <p><a data-dead>About process</a></p>
+  </div>
+
+  <div class="awards-head"><h2>AWARDS &amp; HONORS</h2><button type="button" data-dead>All (44)</button></div>
+  <div class="award-row"><span class="a">A_01</span> <span class="t">Studio Vesper Plus V1.0</span> — <span>SITE OF THE DAY 2025</span> <span class="w">WWW</span></div>
+  <div class="award-row"><span class="a">A_02</span> <span class="t">Studio Vesper Plus V1.0</span> — <span>HONORABLE MENTION 2025</span> <span class="w">WWWD</span></div>
+  <div class="award-row"><span class="a">A_03</span> <span class="t">Studio Vesper Plus V1.0</span> — <span>WEBSITE OF THE DAY 2025</span> <span class="w">CGN</span></div>
+  <div class="award-row"><span class="a">A_04</span> <span class="t">Studio Vesper Plus V1.0</span> — <span>MUZLI HONOR 2025</span> <span class="w">MUZ</span></div>
+  <div class="award-row"><span class="a">A_05</span> <span class="t">AVADIGITAL</span> — <span>2024 SPECIAL KUDOS</span> <span class="w">CSS DESIGN</span> <span class="novideo">Unable to play media.</span></div>
+  <div class="award-row"><span class="a">A_06</span> <span class="t">ELKRUFF</span> — <span>WEBSITE OF THE DAY 2024</span> <span class="w">CSS DESIGN</span> <span class="novideo">Unable to play media.</span></div>
+  <div class="award-row"><span class="a">A_07</span> <span class="t">ELKRUFF</span> — <span>HONORABLE MENTION 2024</span> <span class="w">AWWWARDS</span> <span class="novideo">Unable to play media.</span></div>
+  <div class="award-row"><span class="a">A_08</span> <span class="t">MAXIMALEGAL</span> — <span>WEBSITE OF THE DAY 2023</span> <span class="w">CSS D...</span></div>
+  <div class="award-row"><span class="a">A_09</span> <span class="t">MAXIMALEGAL</span> — <span>HONORABLE MENTION 2023</span> <span class="w">AWWWARDS</span> <span class="novideo">Unable to play media.</span></div>
+  <div class="award-row"><span class="a">A_10</span> <span class="t">ORTO-M</span> — <span>HONORABLE MENTION 2023</span> <span class="w">AWWWARDS</span></div>
+  <div class="award-row"><span class="a">A_11</span> <span class="t">ORTO-M</span> — <span>WEBSITE OF THE DAY 2023</span> <span class="w">CSS DESIGN</span></div>
+  <div class="award-row"><span class="a">A_12</span> <span class="t">WHITESTONE</span> — <span>HONORABLE MENTION 2023</span> <span class="w">AWWWARDS</span></div>
+  <div class="award-row"><span class="a">A_13</span> <span class="t">DENDERTY</span> — <span>SITE OF THE DAY 2023</span> <span class="w">AWWWARDS</span></div>
+  <div class="award-row"><span class="a">A_14</span> <span class="t">DENDERTY</span> — <span>HONORABLE MENTION 2023</span> <span class="w">AWWWARDS</span></div>
+  <div class="award-row"><span class="a">A_15</span> <span class="t">DENDERTY</span> — <span>WEBSITE OF THE DAY 2023</span> <span class="w">CSS DESI...</span></div>
+
+  <div class="contact">
+    Email <a data-dead>hello@studiovesperplus.example</a><br>
+    Tg <a data-dead>@artiomyakushev</a><br>
+    Social: <a data-dead>Awwwards</a>, <a data-dead>Behance</a>, <a data-dead>Instagram</a>, <a data-dead>Linkedin</a>, <a data-dead>Dprofile</a><br>
+    <a data-dead>Workflow</a><br>
+    <a data-dead>FAQ</a>
+  </div>
+
+  <footer>
+    <span>©2026 All Rights Reserved</span>
+    <span>Studio Vesper Plus</span>
+    <span>YEREVAN <span class="clock">12:14 PM</span></span>
+    <span>CREATIVE DIGITAL DESIGNER / WORKING WORLDWIDE</span>
+    <button type="button" data-dead>BACK TO TOP</button>
+  </footer>
+</section>
+</main>
+
+<script>
+(function () {
+  var intro = document.getElementById('intro');
+  setTimeout(function () { intro.classList.add('gone'); }, 1200);
+  function tickClock() {
+    try {
+      var s = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Yerevan', hour: 'numeric', minute: '2-digit' }).format(new Date());
+      var els = document.querySelectorAll('.clock');
+      for (var i = 0; i < els.length; i++) { els[i].textContent = s; }
+    } catch (e) { /* jam tetap pada nilai snapshot observasi */ }
+  }
+  tickClock();
+  setInterval(tickClock, 20000);
+  var line = document.getElementById('intro-line');
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { line.classList.add('sharp'); } });
+    }, { threshold: 0.3 });
+    obs.observe(line);
+  } else {
+    line.classList.add('sharp');
+  }
+  var btns = document.querySelectorAll('[data-view]');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = b.getAttribute('data-view');
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + target).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
+</body>
+</html>

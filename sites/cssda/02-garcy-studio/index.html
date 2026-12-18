@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halftone Studio House*studio</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #000; color: #fff; font-family: system-ui,sans-serif; overflow-x: hidden; }
+  body { cursor: default; }
+  .paused * { animation-play-state: paused !important; }
+
+  /* ---------- Photo stand-ins (copyrighted photos replaced) ---------- */
+  .photo-party {
+    background:
+      radial-gradient(circle at 22% 30%, rgba(255, 190, 90, .55) 0 8%, transparent 22%),
+      radial-gradient(circle at 70% 22%, rgba(255, 120, 120, .45) 0 7%, transparent 20%),
+      radial-gradient(circle at 82% 68%, rgba(120, 180, 255, .4) 0 9%, transparent 24%),
+      radial-gradient(circle at 40% 78%, rgba(255, 220, 120, .35) 0 8%, transparent 22%),
+      linear-gradient(160deg, #241a12 0%, #120d0a 45%, #050505 100%);
+  }
+  .photo-opening {
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 200, 110, .5) 0 10%, transparent 26%),
+      radial-gradient(circle at 68% 40%, rgba(255, 140, 90, .4) 0 8%, transparent 22%),
+      radial-gradient(circle at 55% 80%, rgba(140, 160, 255, .35) 0 9%, transparent 24%),
+      linear-gradient(200deg, #1c150f 0%, #0c0908 50%, #000 100%);
+  }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+
+  /* ---------- Preloader ---------- */
+  #preloader { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #preloader .photo-party { position: absolute; inset: 0; }
+  #preloader .frame { position: relative; z-index: 2; background: #000; border-radius: 28px; padding: 64px 72px; text-align: center; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+  #preloader .frame p { font-size: 15px; letter-spacing: .35em; font-weight: 700; text-transform: uppercase; color: #fff; }
+  #cursor-dot { position: fixed; z-index: 101; width: 14px; height: 14px; border-radius: 50%; background: #fff; pointer-events: none; transform: translate(-50%, -50%); mix-blend-mode: difference; }
+
+  /* ---------- Entry gate ---------- */
+  #gate { position: fixed; inset: 0; z-index: 90; display: none; overflow: hidden; }
+  #gate .photo-party { position: absolute; inset: 0; animation: slowzoom 24s ease-in-out infinite alternate; }
+  @keyframes slowzoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  #gate .gate-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; padding: 28px 36px; font-size: 13px; letter-spacing: .12em; }
+  /* Top-left small sans text: content NOT recorded in observation — left empty on purpose. */
+  #gate .gate-top .gate-left { font-size: 13px; }
+  #gate .gate-top .gate-right { font-size: 13px; letter-spacing: .18em; font-weight: 600; }
+  #gate h1 { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(56px, 11vw, 168px); font-weight: 800; letter-spacing: -.04em; text-transform: lowercase; white-space: nowrap; }
+  #gate h1 .ast { color: #fff; }
+  #gate .enter-wrap { position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, 50%); margin-top: 110px; text-align: center; }
+  #gate .enter-btn { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #000; border: none; border-radius: 999px; padding: 16px 30px; font-size: 15px; font-weight: 700; letter-spacing: .02em; cursor: pointer; font-family: inherit; }
+  #gate .enter-btn svg { width: 18px; height: 18px; flex: none; }
+  #gate .enter-btn:hover { background: #f2f2f2; }
+  #gate .tooltip { display: none; margin-top: 12px; font-size: 13px; color: #fff; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  #gate .enter-wrap:hover .tooltip, #gate .enter-wrap:focus-within .tooltip { display: inline-block; }
+  #gate .pause-motion { position: absolute; z-index: 4; right: 36px; bottom: 28px; background: none; border: none; color: #fff; font-size: 13px; letter-spacing: .12em; cursor: pointer; font-family: inherit; }
+
+  /* ---------- Opening / Intro ---------- */
+  #opening { position: relative; min-height: 100vh; overflow: hidden; display: none; }
+  #opening .photo-opening { position: absolute; inset: 0; }
+  #opening .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; }
+  #opening .logo-g { width: 44px; height: 44px; border-radius: 12px; background: #FFD400; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #000; line-height: 1; }
+  #opening .logo-g span { transform: translateY(-2px); }
+  #opening .topbar-right { display: flex; gap: 10px; align-items: center; }
+  #opening .pill-black { background: #000; color: #fff; border: none; border-radius: 999px; padding: 10px 18px; font-size: 13px; font-weight: 600; letter-spacing: .04em; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
+  #opening .pill-black svg { width: 15px; height: 15px; }
+  #opening .bigline { position: absolute; z-index: 2; left: 28px; right: 28px; bottom: 18vh; font-size: clamp(40px, 7.2vw, 110px); font-weight: 800; font-style: italic; letter-spacing: -.03em; line-height: 1.02; text-transform: lowercase; }
+  #opening .audio-pill { position: absolute; z-index: 3; right: 28px; bottom: 28px; background: #8a8a8a; color: #fff; border: none; border-radius: 999px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #opening .audio-pill svg { width: 20px; height: 20px; }
+  #opening .audio-pill.off { opacity: .55; }
+  #opening .audio-pill.off .waves { display: none; }
+
+  /* ---------- Cmd+K search window ---------- */
+  #search { position: fixed; inset: 0; z-index: 80; display: none; align-items: flex-start; justify-content: center; padding-top: 14vh; background: rgba(0,0,0,.55); }
+  #search .window { width: min(560px, 90vw); background: #111; border: 1px solid rgba(255,255,255,.15); border-radius: 16px; overflow: hidden; }
+  #search .window input { width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 16px; padding: 18px 20px; font-family: inherit; border-bottom: 1px solid rgba(255,255,255,.12); }
+  #search .window ul { list-style: none; padding: 8px; }
+  #search .window li { padding: 12px 14px; border-radius: 10px; font-size: 15px; cursor: pointer; }
+  #search .window li:hover, #search .window li.active { background: rgba(255,255,255,.1); }
+
+  /* ---------- Staged views: only the active stage is shown ---------- */
+  /* Live behaviour (23 Nov 2026): opening -> #/moment -> /projects/ -> /approach/.
+     Scroll does NOT advance the opening; scroll from #/moment advances to /projects/. */
+  #opening, #moment, #projects, #approach, #the-studio { display: none; }
+  body[data-stage="opening"] #opening { display: block; }
+  body[data-stage="moment"] #moment { display: block; }
+  body[data-stage="projects"] #projects { display: block; }
+  body[data-stage="approach"] #approach, body[data-stage="approach"] #the-studio { display: block; }
+  body[data-stage="opening"], body[data-stage="moment"], body[data-stage="projects"] { overflow: hidden; }
+
+  /* ---------- Black page transition ---------- */
+  #page-transition { position: fixed; inset: 0; z-index: 95; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s ease; /* approx. duration — not recorded */ }
+  #page-transition.on { opacity: 1; pointer-events: auto; }
+
+  /* ---------- Notification cards (#/opening) ---------- */
+  /* §8A #3: cards arrive one by one over ~6 s, then collapse into a layered
+     stack showing only the top card. Stagger below is an approximation. */
+  #opening .notif-stack { position: absolute; z-index: 3; left: 50%; bottom: 34vh; transform: translateX(-50%); width: min(420px, 90vw); }
+  #opening .notif-card { background: #fff; color: #000; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; /* approx. */ box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  #opening .notif-card.in { opacity: 1; transform: translateY(0); }
+  #opening .notif-card .notif-from { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  #opening .notif-card .notif-text { font-size: 15px; margin-top: 6px; }
+  #opening .notif-stack.collapsed { height: 76px; }
+  #opening .notif-stack.collapsed .notif-card { position: absolute; inset: 0 auto auto 0; width: 100%; margin: 0; opacity: 0; transform: translateY(0) scale(.96); }
+  #opening .notif-stack.collapsed .notif-card:nth-child(1) { transform: translateY(0) scale(.94) rotate(-1deg); }
+  #opening .notif-stack.collapsed .notif-card:nth-child(2) { transform: translateY(3px) scale(.96) rotate(.5deg); }
+  #opening .notif-stack.collapsed .notif-card:nth-child(3) { transform: translateY(6px) scale(.98) rotate(-.5deg); }
+  /* Only the top (last-arrived) card stays visible in the collapsed stack. */
+  #opening .notif-stack.collapsed .notif-card:last-child { opacity: 1; transform: translateY(9px) scale(1); }
+  #continue-work { position: absolute; z-index: 3; left: 50%; bottom: 9vh; transform: translateX(-50%); background: #fff; color: #000; border: none; border-radius: 999px; padding: 14px 26px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; opacity: 0; pointer-events: none; transition: opacity .5s ease; /* approx. */ }
+  #continue-work.show { opacity: 1; pointer-events: auto; }
+
+  /* ---------- #/moment : slowly auto-rotating 3D photo ring ---------- */
+  /* §8A #5/#6: black transition in; ring auto-rotates/drifts slowly, new photos
+     enter from the edge while at rest. Rotation duration is an approximation. */
+  #moment { position: relative; min-height: 100vh; background: #000; overflow: hidden; padding: 110px 0 120px; }
+  #moment h2 { position: relative; z-index: 5; text-align: center; font-size: clamp(34px, 5vw, 72px); font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; margin-bottom: 24px; padding: 0 24px; }
+  #moment .moment-instructions { position: relative; z-index: 5; text-align: center; font-size: 14px; letter-spacing: .06em; color: rgba(255,255,255,.8); padding: 0 24px; }
+  #moment .moment-hint { position: relative; z-index: 5; text-align: center; font-size: 13px; letter-spacing: .18em; color: rgba(255,255,255,.65); margin-top: 14px; }
+  #moment .ring-stage { position: relative; height: 62vh; perspective: 1200px; overflow: hidden; margin-top: 30px; }
+  #moment .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; animation: ring-spin 60s linear infinite; /* approx. duration — not recorded */ }
+  @keyframes ring-spin { from { transform: translate(-50%, -50%) rotateY(0deg); } to { transform: translate(-50%, -50%) rotateY(360deg); } }
+  #moment .ring .ring-photo { position: absolute; width: 260px; height: 180px; left: -130px; top: -90px; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.8); }
+  #moment .ring .ring-photo:nth-child(1) { transform: rotateY(0deg) translateZ(480px); background: linear-gradient(140deg, #d96a3b, #7a2d16); }
+  #moment .ring .ring-photo:nth-child(2) { transform: rotateY(45deg) translateZ(480px); background: linear-gradient(160deg, #3b6fd9, #16294f); }
+  #moment .ring .ring-photo:nth-child(3) { transform: rotateY(90deg) translateZ(480px); background: linear-gradient(140deg, #e8c33b, #8a6d12); }
+  #moment .ring .ring-photo:nth-child(4) { transform: rotateY(135deg) translateZ(480px); background: linear-gradient(160deg, #4bd9a0, #14523a); }
+  #moment .ring .ring-photo:nth-child(5) { transform: rotateY(180deg) translateZ(480px); background: linear-gradient(140deg, #d93b8a, #571233); }
+  #moment .ring .ring-photo:nth-child(6) { transform: rotateY(225deg) translateZ(480px); background: linear-gradient(140deg, #8a8a8a, #2b2b2b); }
+  #moment .ring .ring-photo:nth-child(7) { transform: rotateY(270deg) translateZ(480px); background: linear-gradient(140deg, #c96a2b, #3a1a0a); }
+  #moment .ring .ring-photo:nth-child(8) { transform: rotateY(315deg) translateZ(480px); background: linear-gradient(160deg, #2b8ad9, #0f2a4a); }
+  /* Drag rotation is NOT built: drag attempts failed live (gallery was moving),
+     so the instruction text is shown but no drag handler is wired (§8A #13). */
+  #moment .pause-motion, #projects .pause-motion { position: absolute; z-index: 5; right: 28px; bottom: 28px; background: none; border: none; color: #fff; font-size: 13px; letter-spacing: .12em; cursor: pointer; font-family: inherit; }
+
+  /* ---------- /projects/ : endless tilted 3D gallery of duplicated tiles ---------- */
+  /* §8A #7: scroll from #/moment leads here; tiles duplicated for the endless
+     effect; auto-drift duration is an approximation. */
+  #projects { position: relative; min-height: 100vh; background: #000; overflow: hidden; padding: 100px 0 130px; }
+  #projects .proj-viewport { transform: rotateX(16deg) rotate(-3deg); /* approx. tilt — not measured */ margin: 40px -10vw 0; overflow: hidden; }
+  #projects .proj-track { display: flex; gap: 24px; width: max-content; animation: proj-drift 40s linear infinite; /* approx. */ }
+  @keyframes proj-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  #projects .proj-tile { flex: none; width: 280px; height: 190px; border-radius: 8px; display: flex; align-items: flex-end; padding: 18px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: #fff; background: linear-gradient(140deg, #3a3a3a, #141414); box-shadow: 0 30px 80px rgba(0,0,0,.8); transition: transform .4s ease, filter .4s ease, opacity .4s ease; /* approx. */ cursor: pointer; }
+  /* §8A #8: hovered tile brighter + forward, neighbours dim. */
+  #projects .proj-track:hover .proj-tile { opacity: .45; filter: brightness(.7); }
+  #projects .proj-track .proj-tile:hover { opacity: 1; filter: brightness(1.35); transform: translateZ(60px) scale(1.08); }
+  #projects .proj-nav { position: absolute; z-index: 5; left: 28px; bottom: 28px; display: flex; gap: 12px; }
+  #projects .proj-nav button { background: #fff; color: #000; border: none; border-radius: 999px; padding: 12px 22px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+  /* ---------- /approach/ : scroll-linked word-by-word brightening ---------- */
+  /* §8A #9: words go grey -> white one by one as scrolled; lower paragraph
+     stayed grey. The following-paragraph text was NOT recorded live, so no
+     paragraph text is invented here — only the recorded headline is built. */
+  #approach { position: relative; background: #000; min-height: 220vh; padding: 20vh 28px 40vh; }
+  #approach .approach-sticky { position: sticky; top: 22vh; }
+  #approach .approach-label { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 24px; }
+  #approach .approach-line { font-size: clamp(32px, 4.6vw, 64px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; max-width: 1100px; }
+  #approach .approach-line .w { color: #8a8a8a; transition: color .3s ease; /* approx. */ }
+  #approach .approach-line .w.lit { color: #fff; }
+
+  /* ---------- The studio ---------- */
+  #the-studio { position: relative; min-height: 60vh; background: #000; padding: 120px 28px; border-top: 1px solid rgba(255,255,255,.12); }
+  #the-studio h2 { font-size: clamp(34px, 5vw, 72px); font-weight: 800; letter-spacing: -.02em; text-transform: lowercase; }
+  /* Body content of The studio was NOT recorded in observation — no body text invented here. */
+
+  @media (max-width: 700px) {
+    #gate h1 { font-size: 15vw; }
+    #moment .ring .ring-photo { width: 200px; height: 140px; left: -100px; top: -70px; }
+    #preloader .frame { padding: 40px 28px; }
+  }
+</style>
+</head>
+<body data-stage="">
+
+<!-- Black page transition overlay (§8A #5) -->
+<div id="page-transition" aria-hidden="true"></div>
+
+<!-- ============ PRELOADER ============ -->
+<div id="preloader" role="status">
+  <div class="photo-party"></div>
+  <div class="dim"></div>
+  <div class="frame"><p>GETTING THINGS READY</p></div>
+  <div id="cursor-dot"></div>
+</div>
+
+<!-- ============ ENTRY GATE ============ -->
+<div id="gate">
+  <div class="photo-party"></div>
+  <div class="dim"></div>
+  <div class="gate-top">
+    <div class="gate-left"><!-- Small sans text top-left: content not recorded in observation --></div>
+    <div class="gate-right">JOY THROUGH DESIGN SINCE 2008</div>
+  </div>
+  <h1>Halftone Studio House<span class="ast">*</span>studio</h1>
+  <div class="enter-wrap">
+    <button class="enter-btn" id="enter-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+      Enter studio — COOKIES ON / SOUND ON
+    </button>
+    <br>
+    <span class="tooltip" id="enter-no-cookies" role="button" tabindex="0">Enter without cookies</span>
+  </div>
+  <button class="pause-motion" id="pause-motion" type="button">Pause motion</button>
+</div>
+
+<!-- ============ OPENING / INTRO ============ -->
+<main id="opening">
+  <div class="photo-opening"></div>
+  <div class="dim"></div>
+  <div class="topbar">
+    <div class="logo-g" aria-label="Halftone Studio House logo"><span>g</span></div>
+    <div class="topbar-right">
+      <button class="pill-black" id="ctrl-k-btn" type="button">ctrl K</button>
+      <button class="pill-black" id="mail-btn" type="button" aria-label="mail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+      </button>
+    </div>
+  </div>
+  <p class="bigline">Brands that get that text.</p>
+  <!-- §8A #3: notification cards arrive one by one (~6 s total) then collapse
+       into a layered stack showing only the top card. -->
+  <div class="notif-stack" id="notif-stack" aria-live="polite">
+    <div class="notif-card"><div class="notif-from">FAMILIAR STRANGER</div><div class="notif-text">Hey, who made your brand?</div></div>
+    <div class="notif-card"><div class="notif-from">SOMEONE WHO KNOWS</div></div>
+    <div class="notif-card"><div class="notif-from">THE ONE WHO SAID NO</div><div class="notif-text">Someone just sent me your brand.</div></div>
+    <div class="notif-card"><div class="notif-from">A FRIEND OF A FRIEND</div></div>
+  </div>
+  <!-- §8A #5: shown once the cards have collapsed; click triggers the black transition to #/moment. -->
+  <button id="continue-work" type="button">Continue to our work ↓</button>
+  <!-- No audio element: music "Nightfall by Rowan Tabor" was playing on live entry
+       but was NOT started by the browser — no autoplay music with sound is built (§8A #4). -->
+  <button class="audio-pill" id="audio-pill" type="button" aria-label="sound on/off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></g></svg>
+  </button>
+</main>
+
+<!-- ============ #/moment : 3D photo ring (live, not a capture) ============ -->
+<section id="moment">
+  <h2>WE DESIGN for THAT MOMENT.</h2>
+  <p class="moment-instructions">Drag to rotate and move gallery, use arrow keys to navigate and Home to reset</p>
+  <p class="moment-hint">DRAG TO EXPLORE · SCROLL TO CONTINUE</p>
+  <div class="ring-stage" aria-label="Slowly auto-rotating 3D photo gallery (stand-in photos)">
+    <div class="ring">
+      <div class="ring-photo"></div><div class="ring-photo"></div><div class="ring-photo"></div><div class="ring-photo"></div>
+      <div class="ring-photo"></div><div class="ring-photo"></div><div class="ring-photo"></div><div class="ring-photo"></div>
+    </div>
+  </div>
+  <button class="pause-motion" type="button">Pause motion</button>
+</section>
+
+<!-- ============ /projects/ : endless tilted 3D gallery ============ -->
+<section id="projects">
+  <div class="proj-viewport" aria-label="Endless tilted 3D gallery of duplicated project tiles">
+    <div class="proj-track" id="proj-track">
+      <div class="proj-tile">OMRA</div>
+      <div class="proj-tile">Arcadia Row</div>
+      <div class="proj-tile">Grand Voyage Digest</div>
+      <div class="proj-tile">Egon</div>
+      <div class="proj-tile">Inspiration</div>
+      <div class="proj-tile">Noelle</div>
+      <div class="proj-tile">Sabine</div>
+      <div class="proj-tile">Greta</div>
+      <div class="proj-tile">Aurora</div>
+      <div class="proj-tile">Mila</div>
+      <!-- Duplicated set for the endless effect -->
+      <div class="proj-tile">OMRA</div>
+      <div class="proj-tile">Arcadia Row</div>
+      <div class="proj-tile">Grand Voyage Digest</div>
+      <div class="proj-tile">Egon</div>
+      <div class="proj-tile">Inspiration</div>
+      <div class="proj-tile">Noelle</div>
+      <div class="proj-tile">Sabine</div>
+      <div class="proj-tile">Greta</div>
+      <div class="proj-tile">Aurora</div>
+      <div class="proj-tile">Mila</div>
+    </div>
+  </div>
+  <div class="proj-nav">
+    <button id="proj-back" type="button">Back</button>
+    <button id="proj-continue" type="button">Continue</button>
+  </div>
+  <button class="pause-motion" type="button">Pause motion</button>
+</section>
+
+<!-- ============ /approach/ : scroll-linked word brightening ============ -->
+<section id="approach">
+  <div class="approach-sticky">
+    <p class="approach-label">The difference</p>
+    <p class="approach-line" id="approach-line">You already know the difference. Between a brand that fits and one that defines.</p>
+  </div>
+</section>
+
+<!-- ============ THE STUDIO ============ -->
+<section id="the-studio">
+  <h2>The studio</h2>
+  <!-- Section body content was NOT recorded in observation — no body text invented here. -->
+</section>
+
+<!-- ============ Cmd+K SEARCH WINDOW ============ -->
+<div id="search" role="dialog" aria-label="Search">
+  <div class="window">
+    <input type="text" placeholder="Search" aria-label="Search" id="search-input">
+    <ul id="search-list">
+      <li data-target="opening">Intro</li>
+      <li data-target="">Moments</li>
+      <li data-target="moment">Our work</li>
+      <li data-target="approach">The difference</li>
+      <li data-target="the-studio">The studio</li>
+      <li data-target="">Let's talk (window)</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function () {
+  var preloader = document.getElementById('preloader');
+  var gate = document.getElementById('gate');
+  var dot = document.getElementById('cursor-dot');
+  var search = document.getElementById('search');
+  var searchInput = document.getElementById('search-input');
+  var transition = document.getElementById('page-transition');
+  var stage = '';
+  var transitioning = false;
+
+  /* White circular cursor dot (observed on the preloader) */
+  document.addEventListener('mousemove', function (e) {
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+  });
+
+  /* Preloader is long; after it finishes, show the entry gate. */
+  setTimeout(function () {
+    preloader.style.display = 'none';
+    dot.style.display = 'none';
+    gate.style.display = 'block';
+  }, 2600);
+
+  /* ---------- Staged navigation with a black page transition (§8A #5/#7) ---------- */
+  function setStage(name) {
+    stage = name;
+    document.body.setAttribute('data-stage', name);
+    window.scrollTo(0, 0);
+    if (name === 'opening') { location.hash = '/opening'; }
+    else if (name === 'moment') { location.hash = '/moment'; }
+    else if (name === 'projects') { location.hash = '/projects'; }
+    else if (name === 'approach') { location.hash = '/approach'; }
+  }
+  function goToStage(name) {
+    if (transitioning || stage === name) { return; }
+    transitioning = true;
+    transition.classList.add('on');
+    /* Transition timing is an approximation — not recorded live. */
+    setTimeout(function () {
+      setStage(name);
+      transition.classList.remove('on');
+      setTimeout(function () { transitioning = false; }, 500);
+    }, 500);
+  }
+
+  /* ---------- Notification cards: arrive one by one (~6 s), then collapse (§8A #3) ---------- */
+  /* Stagger is an approximation of the observed ~6 s total arrival. */
+  var stack = document.getElementById('notif-stack');
+  var cards = stack.querySelectorAll('.notif-card');
+  var continueBtn = document.getElementById('continue-work');
+  function startNotifSequence() {
+    cards.forEach(function (card, i) {
+      setTimeout(function () { card.classList.add('in'); }, i * 1500);
+    });
+    setTimeout(function () {
+      stack.classList.add('collapsed');
+      continueBtn.classList.add('show');
+    }, 6000);
+  }
+
+  function enterStudio() {
+    gate.style.display = 'none';
+    setStage('opening');
+    startNotifSequence();
+  }
+  document.getElementById('enter-btn').addEventListener('click', enterStudio);
+  document.getElementById('enter-no-cookies').addEventListener('click', enterStudio);
+  document.getElementById('enter-no-cookies').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterStudio(); }
+  });
+
+  /* §8A #5: "Continue to our work ↓" -> black transition -> #/moment. */
+  continueBtn.addEventListener('click', function () { goToStage('moment'); });
+
+  /* §8A #7: scroll from #/moment advances to /projects/.
+     Scroll on the opening does NOT advance it (live: only the click does). */
+  var wheelLock = false;
+  window.addEventListener('wheel', function (e) {
+    if (stage !== 'moment' || e.deltaY <= 0 || wheelLock || transitioning) { return; }
+    wheelLock = true;
+    goToStage('projects');
+    setTimeout(function () { wheelLock = false; }, 1200);
+  }, { passive: true });
+
+  /* /projects/ Back / Continue (§8A #7). */
+  document.getElementById('proj-back').addEventListener('click', function () { goToStage('moment'); });
+  document.getElementById('proj-continue').addEventListener('click', function () { goToStage('approach'); });
+
+  /* ---------- /approach/: scroll-linked word-by-word brightening (§8A #9) ---------- */
+  var approachLine = document.getElementById('approach-line');
+  var words = approachLine.textContent.trim().split(/\s+/);
+  approachLine.innerHTML = words.map(function (w) {
+    return '<span class="w">' + w + '</span>';
+  }).join(' ');
+  var wordSpans = approachLine.querySelectorAll('.w');
+  function brightenApproach() {
+    if (stage !== 'approach') { return; }
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    var lit = Math.round(progress * wordSpans.length);
+    wordSpans.forEach(function (span, i) {
+      span.classList.toggle('lit', i < lit);
+    });
+  }
+  window.addEventListener('scroll', brightenApproach, { passive: true });
+
+  /* Pause motion buttons (entry gate, #/moment, /projects/).
+     NOTE (§8A #15): the button was seen but never clicked live, so whether it
+     stops the gallery is UNVERIFIED — pausing CSS animations here is an
+     approximation, not an observed behaviour. */
+  var paused = false;
+  document.querySelectorAll('.pause-motion').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      paused = !paused;
+      document.body.classList.toggle('paused', paused);
+      document.querySelectorAll('.pause-motion').forEach(function (b) {
+        b.textContent = paused ? 'Resume motion' : 'Pause motion';
+      });
+    });
+  });
+
+  /* Audio pill: visual toggle only. NO audio element, NO autoplay music with
+     sound is wired anywhere (§8A #4 — the live music was not started by the browser). */
+  document.getElementById('audio-pill').addEventListener('click', function () {
+    this.classList.toggle('off');
+  });
+
+  /* Cmd+K search window (§8A #11) */
+  function openSearch() {
+    search.style.display = 'flex';
+    searchInput.value = '';
+    searchInput.focus();
+  }
+  function closeSearch() { search.style.display = 'none'; }
+  document.getElementById('ctrl-k-btn').addEventListener('click', openSearch);
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (search.style.display === 'flex') { closeSearch(); } else { openSearch(); }
+    }
+    if (e.key === 'Escape') { closeSearch(); }
+    /* Arrow keys / Home at #/moment are NOT wired: the instruction is shown
+       live but the keys were never tested (§8A #14, BELUM TERAMATI). */
+  });
+  search.addEventListener('click', function (e) { if (e.target === search) { closeSearch(); } });
+  document.getElementById('search-list').addEventListener('click', function (e) {
+    var li = e.target.closest('li');
+    if (!li) { return; }
+    closeSearch();
+    var target = li.getAttribute('data-target');
+    if (!target) { return; } /* Moments / Let's talk: no section built — nothing invented. */
+    if (target === 'the-studio') {
+      goToStage('approach');
+      setTimeout(function () {
+        var el = document.getElementById('the-studio');
+        if (el) { el.scrollIntoView(); }
+      }, 600);
+      return;
+    }
+    goToStage(target);
+  });
+
+  /* Mail pill: email address was not recorded in observation — no destination invented. */
+  document.getElementById('mail-btn').addEventListener('click', function () {
+    /* No-op by design; see specification §12. */
+  });
+})();
+</script>
+</body>
+</html>

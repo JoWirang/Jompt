@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KinetixOps North | Revenue infrastructure for reps and agents</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; }
+  a { color: black; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { position: sticky; top: 14px; z-index: 60; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 14px auto 0; padding: 14px 26px; background: black; color: white; border-radius: 999px; }
+  header .logo { font-size: 22px; letter-spacing: 1px; }
+  header .logo b { font-weight: bold; }
+  header nav { display: flex; gap: 26px; font-size: 14px; }
+  header nav a { color: white; }
+  header .head-right { display: flex; gap: 12px; align-items: center; }
+  .btn-white { background: white; color: black; border-radius: 999px; padding: 10px 20px; font-size: 13px; letter-spacing: 1px; border: none; cursor: pointer; }
+  .btn-pink { background: hotpink; color: white; border-radius: 999px; padding: 10px 20px; font-size: 13px; letter-spacing: 1px; border: none; cursor: pointer; }
+  .hero { display: flex; gap: 40px; padding: 70px 40px 40px; max-width: 1200px; margin: 0 auto; align-items: flex-start; flex-wrap: wrap; }
+  .hero-left { flex: 1 1 420px; }
+  .badge { display: inline-block; font-size: 13px; letter-spacing: 1px; border: 1px solid lightgrey; border-radius: 999px; padding: 8px 14px; }
+  .badge b { font-weight: bold; }
+  .hero h1 { font-size: 64px; line-height: 1.05; letter-spacing: -1px; margin-top: 26px; }
+  .hero .sub { font-size: 17px; line-height: 1.7; color: dimgrey; margin-top: 22px; max-width: 480px; }
+  .hero .cta-row { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .hero .cta-row .btn-white { border: 1px solid lightgrey; }
+  .hero-photo { flex: 1 1 380px; min-height: 420px; border-radius: 24px; background: tan; display: flex; align-items: flex-end; justify-content: center; padding: 24px; text-align: center; font-size: 14px; line-height: 1.7; color: white; }
+  .ticker-wrap { overflow: hidden; border-top: 1px solid lightgrey; border-bottom: 1px solid lightgrey; padding: 14px 0; margin: 10px 40px 0; }
+  .ticker { display: inline-block; white-space: nowrap; font-size: 15px; letter-spacing: 1px; animation: tick 40s linear infinite; }
+  @keyframes tick { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+  section { padding: 80px 40px; max-width: 1200px; margin: 0 auto; }
+  .eyebrow { font-size: 13px; letter-spacing: 3px; color: dimgrey; }
+  h2 { font-size: 46px; line-height: 1.12; letter-spacing: -1px; margin-top: 14px; max-width: 720px; }
+  h2 .pink { color: deeppink; }
+  .body { font-size: 15px; line-height: 1.8; color: dimgrey; margin-top: 18px; max-width: 640px; }
+  .logos { display: grid; grid-template-columns: repeat(8, 1fr); gap: 18px; margin-top: 40px; }
+  .logos div { border: 1px solid lightgrey; border-radius: 12px; padding: 22px 6px; text-align: center; font-size: 13px; color: dimgrey; }
+  .wf { display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+  .wf-card { flex: 1 1 180px; border: 1px solid lightgrey; border-radius: 20px; padding: 24px; background: whitesmoke; cursor: pointer; min-height: 260px; transition: background 0.3s ease, color 0.3s ease; }
+  .wf-card.active { background: black; color: white; }
+  .wf-card .num { font-size: 13px; letter-spacing: 2px; color: grey; }
+  .wf-card.active .num { color: lightgrey; }
+  .wf-card h3 { font-size: 17px; letter-spacing: 1px; margin-top: 14px; line-height: 1.4; }
+  .wf-card p { font-size: 14px; line-height: 1.7; margin-top: 12px; color: dimgrey; }
+  .wf-card.active p { color: lightgrey; }
+  .wf-card .stat { font-size: 20px; font-weight: bold; margin-top: 16px; }
+  .wf-card .more { display: block; font-size: 12px; letter-spacing: 2px; margin-top: 16px; color: grey; }
+  .wf-card.active .more { color: lightgrey; }
+  .out-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .out-card { border: 1px solid lightgrey; border-radius: 20px; padding: 28px; background: whitesmoke; font-size: 15px; line-height: 1.7; min-height: 150px; }
+  .out-card.photo { background: tan; color: white; display: flex; align-items: flex-end; font-size: 13px; }
+  .out-stat { border: 1px solid lightgrey; border-radius: 20px; padding: 28px; }
+  .out-stat .big { font-size: 34px; font-weight: bold; }
+  .out-stat .lab { font-size: 14px; color: dimgrey; margin-top: 8px; line-height: 1.6; }
+  .testi { display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+  .testi-card { flex: 1 1 280px; border: 1px solid lightgrey; border-radius: 20px; padding: 26px; }
+  .testi-card p { font-size: 15px; line-height: 1.8; margin-top: 12px; }
+  .testi-card .who { font-size: 12px; letter-spacing: 1px; color: dimgrey; margin-top: 16px; line-height: 1.7; }
+  .testi-card .tstat { font-size: 20px; font-weight: bold; margin-top: 14px; color: deeppink; }
+  .research-card { background: black; color: white; border-radius: 28px; padding: 60px 50px; position: relative; overflow: hidden; }
+  .research-card::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, deeppink 1px, transparent 1px); background-size: 26px 26px; opacity: 0.35; pointer-events: none; }
+  .research-card h2, .research-card p, .research-card a { position: relative; z-index: 2; }
+  .research-card h2 { color: white; }
+  .research-card .body { color: lightgrey; }
+  .research-card .count { font-size: 14px; letter-spacing: 2px; margin-top: 30px; }
+  .faces { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .faces div { width: 90px; height: 110px; border-radius: 14px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; font-size: 12px; color: white; text-align: center; }
+  .faces .f1 { background: hotpink; } .faces .f2 { background: darkgreen; } .faces .f3 { background: steelblue; } .faces .f4 { background: whitesmoke; color: black; }
+  .research-card .discover { display: inline-block; margin-top: 30px; color: white; border: 1px solid grey; border-radius: 999px; padding: 12px 22px; font-size: 13px; letter-spacing: 1px; }
+  .tech { display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+  .tech-card { flex: 1 1 260px; border: 1px solid lightgrey; border-radius: 20px; padding: 26px; background: whitesmoke; }
+  .tech-card h3 { font-size: 20px; margin-bottom: 12px; }
+  .tech-card p { font-size: 14px; line-height: 1.8; color: dimgrey; }
+  .cta { text-align: center; padding: 100px 40px; }
+  .cta h2 { margin: 0 auto; }
+  .cta .row { display: flex; gap: 12px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .cta .row .btn-white { border: 1px solid lightgrey; }
+  footer { background: black; color: white; padding: 70px 40px 30px; }
+  footer .wordmark { font-size: 120px; line-height: 1; color: deeppink; letter-spacing: -2px; }
+  footer .tagline { font-size: 18px; margin-top: 18px; }
+  .foot-cols { display: flex; gap: 60px; margin-top: 50px; flex-wrap: wrap; }
+  .foot-cols h4 { font-size: 12px; letter-spacing: 2px; color: grey; margin-bottom: 16px; }
+  .foot-cols a { display: block; color: white; font-size: 14px; margin-top: 10px; }
+  footer .bottom { display: flex; justify-content: space-between; margin-top: 60px; font-size: 13px; color: grey; flex-wrap: wrap; gap: 10px; }
+  /* Research page */
+  .r-hero { background: black; color: white; padding: 90px 40px; position: relative; overflow: hidden; }
+  .r-hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, deeppink 1px, transparent 1px); background-size: 30px 30px; opacity: 0.4; pointer-events: none; }
+  .r-hero h1 { font-size: 60px; line-height: 1.1; position: relative; z-index: 2; }
+  .r-hero h1 .pink { color: deeppink; }
+  .r-hero .r-sub { font-size: 16px; line-height: 1.8; color: lightgrey; max-width: 520px; margin-top: 22px; position: relative; z-index: 2; }
+  .r-dark { background: black; color: white; padding: 80px 40px; }
+  .r-dark h2 { color: white; }
+  .r-dark .body { color: lightgrey; }
+  .lab { display: flex; gap: 20px; margin-top: 40px; flex-wrap: wrap; }
+  .lab-card { flex: 1 1 300px; border: 1px solid dimgrey; border-radius: 20px; padding: 26px; }
+  .lab-card h3 { font-size: 22px; line-height: 1.4; }
+  .lab-card .meta { font-size: 12px; letter-spacing: 2px; color: grey; margin-top: 14px; }
+  .lab-card .lnk { display: block; font-size: 13px; color: grey; margin-top: 14px; }
+  .topic { border: 1px solid lightgrey; border-radius: 20px; padding: 30px; margin-top: 30px; background: whitesmoke; }
+  .topic h3 { font-size: 24px; }
+  .topic p { font-size: 15px; line-height: 1.8; color: dimgrey; margin-top: 12px; }
+  .car-ctl { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+  .car-ctl button { background: black; color: white; border: none; border-radius: 999px; padding: 10px 18px; font-size: 13px; cursor: pointer; }
+  .car-ctl span { font-size: 13px; color: dimgrey; }
+  .articles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 40px; }
+  .art { border: 1px solid lightgrey; border-radius: 20px; padding: 26px; }
+  .art h3 { font-size: 20px; line-height: 1.4; }
+  .art .meta { font-size: 12px; letter-spacing: 2px; color: grey; margin-top: 12px; }
+  .art .lnk { display: block; font-size: 13px; color: grey; margin-top: 14px; }
+  /* Cookie banner + chat */
+  .cookie { position: fixed; left: 20px; bottom: 20px; z-index: 80; max-width: 380px; background: white; border: 1px solid lightgrey; border-radius: 16px; padding: 20px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 24px grey; }
+  .cookie .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .cookie .row button { border-radius: 999px; padding: 8px 16px; font-size: 12px; cursor: pointer; border: 1px solid lightgrey; background: white; }
+  .cookie .row button.pink { background: hotpink; color: white; border: none; }
+  .chat { position: fixed; right: 20px; bottom: 20px; z-index: 80; width: 320px; background: white; border: 1px solid lightgrey; border-radius: 16px; box-shadow: 0 4px 24px grey; overflow: hidden; }
+  .chat-head { background: black; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .chat-head button { background: none; border: none; color: white; font-size: 16px; cursor: pointer; }
+  .chat-body { padding: 18px; font-size: 14px; line-height: 1.7; }
+  .chat-body .opt { display: block; width: 100%; text-align: left; margin-top: 10px; border: 1px solid lightgrey; background: whitesmoke; border-radius: 999px; padding: 10px 14px; font-size: 13px; cursor: pointer; }
+  .chat-body input { width: 100%; margin-top: 14px; border: 1px solid lightgrey; border-radius: 999px; padding: 10px 14px; font-size: 13px; }
+  .chat-body .fine { font-size: 11px; color: grey; margin-top: 12px; }
+  .chat-pill { position: fixed; right: 20px; bottom: 20px; z-index: 80; background: black; color: white; border-radius: 999px; padding: 12px 20px; font-size: 13px; display: none; cursor: pointer; }
+  .fade { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .fade.in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><b>KinetixOps North</b></div>
+  <nav>
+    <a data-dead>Platform</a>
+    <a data-dead>Resources</a>
+    <a data-view="research">Research</a>
+    <a data-dead>Careers</a>
+    <a data-dead>Pricing</a>
+  </nav>
+  <div class="head-right">
+    <button class="btn-white" data-dead>SIGN IN</button>
+    <button class="btn-pink" data-dead>BOOK A DEMO</button>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <div class="hero">
+    <div class="hero-left">
+      <span class="badge"><b>G2 4.8</b> ★★★★★ 1,700+ REVIEWS</span>
+      <h1>Revenue infrastructure for reps and agents</h1>
+      <p class="sub">Put revenue agents to work across every motion. Every lead worked, every deal moved, every account c…</p>
+      <div class="cta-row">
+        <button class="btn-white" data-dead>START A DEMO</button>
+        <button class="btn-pink" data-dead>BOOK A DEMO</button>
+      </div>
+    </div>
+    <div class="hero-photo">Foto: wanita tersenyum berambut hitam pendek memakai jaket hoodie beige, latar cokelat hangat</div>
+  </div>
+  <div class="ticker-wrap"><span class="ticker">KinetixOps North secures $500M and introduces Node&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;KinetixOps North secures $500M and introduces Node&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;KinetixOps North secures $500M and introduces Node</span></div>
+
+  <section class="fade">
+    <p class="eyebrow">TRUSTED BY THE BEST GTM TEAMS</p>
+    <div class="logos">
+      <div>Cognition</div><div>Notion</div><div>Vercel</div><div>HubSpot</div><div>Intercom</div><div>Deel</div><div>Greenhouse</div><div>Cursor</div>
+      <div>Seismic</div><div>Demandbase</div><div>Drata</div><div>Spring Health</div><div>Replit</div><div>Rippling</div><div>CyberArk</div><div>Akamai</div>
+      <div>Mimecast</div><div>Vanta</div><div>ClickUp</div><div>Airtable</div><div>Clay</div><div>GitLab</div><div>Pendo</div><div>Toast</div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>Revenue agents that work every workflow</h2>
+    <p class="body">From first touch to closed won, agents own the busywork so your team can focus on selling. Every workflow is built on the same foundation: execution, context, and learning. Explore how each motion works</p>
+    <p class="body">1/5</p>
+    <div class="wf">
+      <div class="wf-card active">
+        <span class="num">01</span>
+        <h3>AGENTS THAT PROSPECT</h3>
+        <p>Find and engage your next best customers</p>
+        <p>Agents score every account, enrich every lead, and personalize outreach at scale — so reps start with warm, qualified conversations.</p>
+        <div class="stat">20% faster speed to lead</div>
+        <a class="more" data-dead>READ MORE</a>
+      </div>
+      <div class="wf-card">
+        <span class="num">02</span>
+        <h3>AGENTS THAT CALL</h3>
+        <p>Turn cold calls into real conversations</p>
+        <p>Agents dial in parallel, navigate gatekeepers, and open with real-time context — so reps connect with more buyers, faster.</p>
+        <div class="stat">3x more meetings</div>
+        <a class="more" data-dead>READ MORE</a>
+      </div>
+      <div class="wf-card">
+        <span class="num">03</span>
+        <h3>AGENTS THAT SEQUENCE</h3>
+        <p>Orchestrate the perfect follow-up</p>
+        <p>Agents build and adapt multichannel cadences in real time, using signals from every touchpoint to reach buyers when they're ready.</p>
+        <div class="stat">10hrs saved per rep per week</div>
+        <a class="more" data-dead>READ MORE</a>
+      </div>
+      <div class="wf-card">
+        <span class="num">04</span>
+        <h3>AGENTS THAT COACH</h3>
+        <p>Make every rep your best rep</p>
+        <p>Agents analyze every call and score every interaction, delivering personalized coaching that lifts the whole team.</p>
+        <div class="stat">50% faster ramp</div>
+        <a class="more" data-dead>READ MORE</a>
+      </div>
+      <div class="wf-card">
+        <span class="num">05</span>
+        <h3>AGENTS THAT DELIVER</h3>
+        <p>AI that proves its value in revenue</p>
+        <p>Agents turn every conversation into pipeline insight, showing exactly what's working and where to focus next.</p>
+        <a class="more" data-dead>READ MORE</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>Agents that deliver. Numbers that <span class="pink">prove it.</span></h2>
+    <div class="out-grid">
+      <div class="out-card">Customers rate KinetixOps North the leader in AI-powered selling<br><br><b>G2 4.8</b><br>Rated 4.8 out of 5 from more than 1,500 reviews</div>
+      <div class="out-card photo">Foto: wanita pirang tersenyum, latar cokelat</div>
+      <div class="out-card">Seismic</div>
+      <div class="out-stat"><div class="big">up 22%</div><div class="lab">Team quotas — Our customers see up to 22% higher team quota attainment, turning more reps into consistent performers.</div></div>
+      <div class="out-stat"><div class="big">up 50%</div><div class="lab">Book sizes</div></div>
+      <div class="out-stat"><div class="big">up 25%</div><div class="lab">Average ACV increase</div></div>
+      <div class="out-stat"><div class="big">30%</div><div class="lab">Label tidak sepenuhnya terbaca</div></div>
+      <div class="out-stat"><div class="big">120%</div><div class="lab">Low-performer attainment</div></div>
+      <div class="out-stat"><div class="big">40%</div><div class="lab">Faster ramp time</div></div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <p class="eyebrow">KIND WORDS</p>
+    <div class="testi">
+      <div class="testi-card">
+        <p>“KinetixOps North is our team's operating system. It's where reps start their day, and where we see the whole pipeline come together…”</p>
+        <div class="who">Victoria Loewenstern<br>SENIOR DIRECTOR OF SALES DEVELOPMENT AT CLICKUP</div>
+        <div class="tstat">+31% MEETINGS</div>
+      </div>
+      <div class="testi-card">
+        <p>“The ability to set up lists, dial through those lists, and have AI do the heavy lifting — KinetixOps North just works. It's become…”</p>
+        <div class="who">Jacob Fernow<br>DIRECTOR OF SALES DEVELOPMENT AT VERCEL</div>
+        <div class="tstat">100% REPS AT QUOTA</div>
+      </div>
+      <div class="testi-card">
+        <p>“KinetixOps North gave us the ability to take on more reps and still keep quality high — every rep ramps fast, and every call is coach…”</p>
+        <div class="who">Emma Culver<br>DIRECTOR OF SALES DEVELOPMENT AT DRATA</div>
+        <div class="tstat">30% FASTER RAMP</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <div class="research-card">
+      <h2>KinetixOps North Research</h2>
+      <p class="body">We train agents to reason under uncertainty, learn what works, and ship improvements in days, not quarters. These aren't incremental tweaks — they're the capabilities that will separate the teams that win from the teams that fall behind.</p>
+      <div class="count">1/4</div>
+      <div class="faces">
+        <div class="f1">Peneliti berbaju pink</div>
+        <div class="f2">Peneliti berbaju hijau gelap</div>
+        <div class="f3">Peneliti berjaket biru</div>
+        <div class="f4">Peneliti berbaju putih</div>
+      </div>
+      <a class="discover" data-view="research">Discover KinetixOps North Research</a>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>Technology that powers the agents</h2>
+    <p class="body">KinetixOps North turns your CRM, calls, emails, and web data into one connected system that agents can act on. Every signal becomes context. Every action becomes learning.</p>
+    <div class="tech">
+      <div class="tech-card"><h3>Execution</h3><p>Agents act in the moment, across every channel, with the full context of your business.</p></div>
+      <div class="tech-card"><h3>Context</h3><p>Signals from every interaction flow back into the system, sharpening the next action.</p></div>
+      <div class="tech-card"><h3>Learning</h3><p>Every action becomes training data, so your agents get smarter with every conversation.</p></div>
+    </div>
+  </section>
+
+  <section class="cta fade">
+    <h2>Ready to put revenue agents to work?</h2>
+    <div class="row">
+      <button class="btn-pink" data-dead>BOOK A DEMO</button>
+      <button class="btn-white" data-dead>START A DEMO</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wordmark">KinetixOps North</div>
+    <p class="tagline">Revenue agents that actually work.</p>
+    <div class="foot-cols">
+      <div><h4>PRODUCTS</h4><a data-dead>AI Sequencing</a><a data-dead>AI Dialer</a><a data-dead>Signals and Intelligence</a><a data-dead>AI Coaching</a></div>
+      <div><h4>RESOURCES</h4><a data-dead>Blog</a><a data-dead>Customer Stories</a><a data-dead>Guides and Resources</a><a data-dead>Events</a><a data-dead>Partner Program</a></div>
+      <div><h4>COMPANY</h4><a data-dead>Wall of Love</a><a data-dead>Pricing</a><a data-dead>Careers</a><a data-dead>About</a><a data-dead>Sign in</a></div>
+      <div><h4>Legal</h4><a data-dead>TERMS OF SERVICE</a><a data-dead>PRIVACY POLICY</a><a data-dead>COOKIE POLICY</a><a data-dead>TRUST CENTER</a><a data-dead>RESPONSIBLE DISCLOSURE</a></div>
+    </div>
+    <div class="bottom"><span>© KinetixOps North AI 2026</span><span>SITE BY OFF+BRAND</span></div>
+  </footer>
+</main>
+
+<!-- ============ RESEARCH PAGE ============ -->
+<main id="view-research" class="view">
+  <div class="r-hero">
+    <h1><span class="pink">KinetixOps North Research</span><br>On the frontier of what revenue agents can do.</h1>
+    <p class="r-sub">Engineering and research that pushes revenue infrastructure further, faster, with competitive results.</p>
+  </div>
+  <section class="fade">
+    <h2>The companies redefining software are redefining revenue with KinetixOps North.</h2>
+    <div class="logos">
+      <div>Cognition</div><div>Notion</div><div>Vercel</div><div>HubSpot</div><div>Intercom</div><div>Deel</div><div>Greenhouse</div><div>Cursor</div>
+      <div>Seismic</div><div>Demandbase</div><div>Drata</div><div>Spring Health</div><div>Replit</div><div>Rippling</div><div>CyberArk</div><div>Akamai</div>
+      <div>Mimecast</div><div>Vanta</div><div>ClickUp</div><div>Airtable</div><div>Clay</div><div>GitLab</div><div>Pendo</div><div>Toast</div>
+    </div>
+  </section>
+  <section class="fade">
+    <p class="eyebrow">THE LATEST FROM THE LAB</p>
+    <div class="lab">
+      <div class="lab-card">
+        <h3>Teaching AI to understand the way people think</h3>
+        <div class="meta">SEP 14, 2026</div>
+      </div>
+      <div class="lab-card">
+        <h3>Building an agent swarm for engineering</h3>
+        <div class="meta">Narahari Bharadwaj</div>
+        <a class="lnk" data-dead>Read Sales agents that actually work</a>
+      </div>
+    </div>
+  </section>
+  <section class="fade">
+    <h2>The hard problems behind agents that actually work</h2>
+  </section>
+  <section class="fade">
+    <p class="eyebrow">WHAT WE'RE EXPLORING</p>
+    <p class="body">What someone believes or intends is invisible. All we ever see are signals: replies, silence, object…</p>
+    <div class="topic" id="topic-box">
+      <h3 id="topic-title">Reasoning under uncertainty</h3>
+      <p id="topic-text">How should agents reason when information is hidden, conflicting, or constantly changing? How do age…</p>
+    </div>
+    <div class="car-ctl">
+      <button id="topic-prev">Previous research topic</button>
+      <button id="topic-next">Next research topic</button>
+      <span id="topic-count">Go to slide 1 of 4</span>
+    </div>
+  </section>
+  <section class="fade">
+    <p class="eyebrow">UPDATES AND INSIGHTS</p>
+    <h2>How we're challenging what's possible with revenue agents</h2>
+    <div class="articles">
+      <div class="art">
+        <h3>Building an agent swarm for engineering</h3>
+        <div class="meta">NARAHARI BHARADWAJ — SEP 14, 2026</div>
+        <a class="lnk" data-dead>Read Introducing KinetixOps North AI Assistant: Frontier AI for GTM Teams</a>
+      </div>
+      <div class="art">
+        <h3>How we ship at the pace of the frontier</h3>
+        <div class="meta">NIKHIL CHEERLA — SEP 14, 2026</div>
+        <a class="lnk" data-dead>Read Introducing KinetixOps North AI Assistant: Frontier AI for GTM Teams</a>
+      </div>
+      <div class="art">
+        <h3>Solving for cost: cheaper agent context, better results</h3>
+        <div class="meta">ETIENNE DENIS — SEP 14, 2026</div>
+        <a class="lnk" data-dead>Read Introducing KinetixOps North AI Assistant: Frontier AI for GTM Teams</a>
+      </div>
+      <div class="art">
+        <h3>Cracking the hard problem: sales agents that actually work</h3>
+        <div class="meta">NIKHIL CHEERLA — SEP 24, 2026</div>
+        <a class="lnk" data-dead>Read Introducing KinetixOps North AI Assistant: Frontier AI for GTM Teams</a>
+      </div>
+    </div>
+  </section>
+  <section class="fade">
+    <h2>The Persuasion Frontier</h2>
+    <p class="body">Reasoning made AI useful. The next generation of agents will need to do more: understand people, nav…</p>
+  </section>
+  <section class="cta fade">
+    <h2>Build AI that works in the real world</h2>
+    <p class="body" style="margin-left:auto;margin-right:auto;">Join the engineers, researchers, product managers, and designers solving the hard problems behind ag…</p>
+    <div class="row"><a class="btn-pink" data-dead>EXPLORE OPEN ROLES</a></div>
+  </section>
+  <footer>
+    <div class="wordmark">KinetixOps North</div>
+    <p class="tagline">Revenue agents that actually work.</p>
+    <div class="foot-cols">
+      <div><h4>PRODUCTS</h4><a data-dead>AI Sequencing</a><a data-dead>AI Dialer</a><a data-dead>Signals and Intelligence</a><a data-dead>AI Coaching</a></div>
+      <div><h4>RESOURCES</h4><a data-dead>Blog</a><a data-dead>Customer Stories</a><a data-dead>Guides and Resources</a><a data-dead>Events</a><a data-dead>Partner Program</a></div>
+      <div><h4>COMPANY</h4><a data-dead>Wall of Love</a><a data-dead>Pricing</a><a data-dead>Careers</a><a data-dead>About</a><a data-dead>Sign in</a></div>
+      <div><h4>Legal</h4><a data-dead>TERMS OF SERVICE</a><a data-dead>PRIVACY POLICY</a><a data-dead>COOKIE POLICY</a><a data-dead>TRUST CENTER</a><a data-dead>RESPONSIBLE DISCLOSURE</a></div>
+    </div>
+    <div class="bottom"><span>© KinetixOps North AI 2026</span><span>SITE BY OFF+BRAND</span></div>
+  </footer>
+</main>
+
+<!-- Cookie banner -->
+<div class="cookie" id="cookie">
+  We use essential cookies to make our site work. With your consent, we may also use non-essential cookies to improve user experience and analyze website traffic. By clicking "Accept", you agree to our website's cookie use as described in our Cookie Policy and Privacy Policy. You can change your cookie settings at any time by clicking "Preferences".
+  <div class="row">
+    <button class="pink" data-dead>Accept</button>
+    <button data-dead>Cookie Policy</button>
+    <button data-dead>Preferences</button>
+  </div>
+</div>
+
+<!-- Chat widget -->
+<div class="chat" id="chat">
+  <div class="chat-head"><span>KinetixOps North AI Agent</span><button id="chat-close" title="Close chat">✕</button></div>
+  <div class="chat-body">
+    KinetixOps North helps teams book 3x more meetings by finding the right accounts, writing emails, and dialing likely buyers. Want to see it in a live demo?
+    <button class="opt" data-dead>Show me the demo</button>
+    <button class="opt" data-dead>SCHEDULE A MEETING</button>
+    <button class="opt" data-dead>START DEMO</button>
+    <input type="text" placeholder="Type a message…" aria-label="Message">
+    <div class="fine">PRIVACY STATEMENT</div>
+    <div class="fine">Can I see an agent writing an email?</div>
+  </div>
+</div>
+<div class="chat-pill" id="chat-pill">Ask me how KinetixOps North drives results</div>
+
+<script>
+  // View switching (homepage <-> Research)
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = el.getAttribute('data-view');
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + target).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+  // Dead links: do nothing (destinations unobserved)
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  // Workflow cards: click to activate (dark card)
+  var cards = document.querySelectorAll('.wf-card');
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      cards.forEach(function (c) { c.classList.remove('active'); });
+      card.classList.add('active');
+    });
+  });
+  // Fade-in on scroll
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) en.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade').forEach(function (el) { io.observe(el); });
+  // Research topics carousel
+  var topics = [
+    { t: 'Reasoning under uncertainty', x: 'How should agents reason when information is hidden, conflicting, or constantly changing? How do age…' },
+    { t: 'Learning what works', x: 'How do agents learn when outcomes are delayed and traditional evaluation breaks down?' },
+    { t: 'Strategy + action', x: 'How do agents choose what to do across an enormous, open-ended action space?' },
+    { t: 'Persuasion + taste', x: 'How do agents move beyond technically correct outputs to communication that actually changes minds?' }
+  ];
+  var ti = 0;
+  function showTopic(i) {
+    ti = (i + topics.length) % topics.length;
+    document.getElementById('topic-title').textContent = topics[ti].t;
+    document.getElementById('topic-text').textContent = topics[ti].x;
+    document.getElementById('topic-count').textContent = 'Go to slide ' + (ti + 1) + ' of 4';
+  }
+  document.getElementById('topic-prev').addEventListener('click', function () { showTopic(ti - 1); });
+  document.getElementById('topic-next').addEventListener('click', function () { showTopic(ti + 1); });
+  // Cookie banner: hides after scrolling (as observed; not shown again after reload)
+  var cookie = document.getElementById('cookie');
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 300) cookie.style.display = 'none';
+  });
+  // Chat widget: closed with its own X; pill remains
+  document.getElementById('chat-close').addEventListener('click', function () {
+    document.getElementById('chat').style.display = 'none';
+    document.getElementById('chat-pill').style.display = 'block';
+  });
+</script>
+</body>
+</html>

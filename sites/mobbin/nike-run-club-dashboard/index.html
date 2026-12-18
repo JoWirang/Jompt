@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitConsole Run Club — Run Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #FFFFFF; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; font-family: system-ui, sans-serif; color: #111111; }
+  .phone { width: min(390px, 94vw); aspect-ratio: 390 / 844; border-radius: 48px; overflow: hidden; position: relative; background: #F2F1EC; box-shadow: 0 14px 36px rgba(0,0,0,.22); display: flex; flex-direction: column; }
+  .map { position: relative; flex: 1; overflow: hidden; background-color: #F2F1EC; background-image: linear-gradient(#FFFFFF 2px, transparent 2px), linear-gradient(90deg, #FFFFFF 2px, transparent 2px); background-size: 34px 34px; }
+  .map svg.route { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .park { position: absolute; background: #D5ECC8; border-radius: 10px; }
+  .status { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; font-size: 15px; font-weight: 700; z-index: 3; }
+  .icons { display: flex; align-items: center; gap: 6px; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .bars i { width: 3px; background: #111111; border-radius: 1px; }
+  .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8px}.bars i:nth-child(4){height:11px}
+  .batt { width: 24px; height: 12px; border: 1.5px solid #111111; border-radius: 3px; padding: 1.5px; position: relative; }
+  .batt::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: #111111; }
+  .batt b { display: block; width: 90%; height: 100%; background: #111111; }
+  .lbl { position: absolute; font-size: 9px; color: #7A7A7A; letter-spacing: .5px; white-space: nowrap; z-index: 2; }
+  .lbl.blue { color: #2F7BD9; }
+  .pin { position: absolute; background: #FFFFFF; border-radius: 10px; padding: 3px 7px; font-size: 11px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.2); z-index: 3; }
+  .dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #FFFFFF; z-index: 3; }
+  .close { position: absolute; right: 18px; top: 58px; width: 34px; height: 34px; border-radius: 50%; background: #000000; color: #FFFFFF; border: 0; font-size: 15px; font-weight: 700; cursor: pointer; z-index: 3; }
+  .sheet { background: #FFFFFF; border-radius: 18px 18px 0 0; padding: 8px 16px 28px; position: relative; margin-top: -16px; z-index: 4; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: #D0D0D0; margin: 0 auto 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { border: 1px solid #E3E3E3; border-radius: 10px; padding: 10px 8px; text-align: left; background: #FFFFFF; font: inherit; cursor: pointer; }
+  .stat b { display: block; font-size: 18px; }
+  .stat span { font-size: 12px; color: #8A8A8A; }
+  .stat.on { background: #1F6FEB; border-color: #1F6FEB; color: #FFFFFF; }
+  .stat.on span { color: #FFFFFF; }
+  .chart { position: relative; height: 120px; margin-top: 12px; }
+  .chart svg { width: 100%; height: 100%; }
+  .mx { position: absolute; right: 0; top: 0; color: #1F6FEB; font-size: 11px; text-align: right; line-height: 1.2; }
+  .mn { position: absolute; left: 0; bottom: 18px; color: #1F6FEB; font-size: 11px; line-height: 1.2; }
+  .ax { position: absolute; bottom: 0; font-size: 11px; color: #8A8A8A; }
+  .home { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 36%; height: 5px; border-radius: 3px; background: #111111; z-index: 5; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="map">
+      <div class="status">
+        <span>9:41 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M9 1 1 4.5l3.5 1 1 3.5z" fill="#111111"/></svg></span>
+        <span class="icons" aria-hidden="true">
+          <span class="bars"><i></i><i></i><i></i><i></i></span>
+          <svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 4 A10 10 0 0 1 15 4" stroke="#111111" fill="none" stroke-width="1.6"/><path d="M3.5 7 A6 6 0 0 1 12.5 7" stroke="#111111" fill="none" stroke-width="1.6"/><circle cx="8" cy="10" r="1.3" fill="#111111"/></svg>
+          <span class="batt"><b></b></span>
+        </span>
+      </div>
+      <span class="park" style="left:8%;top:52%;width:28%;height:12%"></span>
+      <span class="park" style="left:44%;top:78%;width:30%;height:10%"></span>
+      <svg class="route" viewBox="0 0 390 560" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7BC043"/><stop offset=".3" stop-color="#F2C12E"/><stop offset=".65" stop-color="#F28C28"/><stop offset="1" stop-color="#E53935"/></linearGradient></defs>
+        <path d="M60 470 L110 430 L150 420 L180 360 L230 320 L250 250 L300 190 L325 120" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="dot" style="left:55px;top:79%;background:#4CAF50"></span>
+      <span class="dot" style="right:60px;top:19%;background:#E53935"></span>
+      <span class="pin" style="right:60px;top:13%">2 mi</span>
+      <span class="pin" style="left:46%;top:58%">1 mi</span>
+      <button class="close" type="button" data-dead aria-label="Close">X</button>
+      <span class="lbl" style="left:16%;top:15%;transform:rotate(-28deg)">SANTA MONICA BLVD</span>
+      <span class="lbl" style="left:38%;top:24%;transform:rotate(-28deg)">SAWTELLE</span>
+      <span class="lbl" style="left:0;top:30%">ORTHEAST</span>
+      <span class="lbl" style="left:0;top:36%">Joe's</span>
+      <span class="lbl" style="left:0;top:44%">K</span>
+      <span class="lbl" style="left:30%;top:40%;transform:rotate(-28deg)">OLYMPIC BLVD</span>
+      <span class="lbl" style="left:20%;top:50%">PICO</span>
+      <span class="lbl" style="left:12%;top:58%">SUNSET PARK</span>
+      <span class="lbl blue" style="left:56%;top:52%">✈ Santa Monica Airport (SMO)</span>
+      <span class="lbl" style="left:40%;top:74%;color:#3C8D3C">⛳ Penmar Golf Course</span>
+      <span class="lbl" style="left:62%;top:84%;color:#C77A1A">● Crate &amp; Co Wholesale</span>
+      <span class="lbl" style="right:0;top:92%">VENICE B…</span>
+      <span class="lbl" style="right:6%;top:66%">MAR VISTA</span>
+    </div>
+    <div class="sheet">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="stats">
+        <button class="stat" type="button" data-dead><b>15'11"</b><span>Avg. Pace</span></button>
+        <button class="stat on" type="button" data-dead><b>36 ft</b><span>Elevation</span></button>
+        <button class="stat" type="button" data-dead><b>0</b><span>BPM</span></button>
+      </div>
+      <div class="chart">
+        <svg viewBox="0 0 360 110" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 70 L40 60 L70 66 L110 40 L150 52 L190 30 L230 44 L270 22 L310 34 L360 26" fill="none" stroke="#D2D2D2" stroke-width="1.5"/>
+          <path d="M0 92 L60 88 L120 80 L180 66 L240 54 L300 36 L360 18 L360 96 L0 96 Z" fill="#DCE9FB"/>
+          <path d="M0 92 L60 88 L120 80 L180 66 L240 54 L300 36 L360 18" fill="none" stroke="#1F6FEB" stroke-width="2.5"/>
+        </svg>
+        <span class="mx">192 ft<br>Max</span>
+        <span class="mn">14 ft<br>Min</span>
+        <span class="ax" style="left:48%">1</span>
+        <span class="ax" style="right:2%">2</span>
+      </div>
+    </div>
+    <div class="home" aria-hidden="true"></div>
+  </div>
+<script>
+  document.querySelectorAll('[data-dead]').forEach(function (el) { el.addEventListener('click', function (e) { e.preventDefault(); }); });
+</script>
+</body>
+</html>

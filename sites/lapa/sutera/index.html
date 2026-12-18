@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klara Holm Plus - Reality By Design</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; }
+  .mono { font-family: monospace; }
+  a, button { font-family: inherit; }
+  [data-dead] { cursor: default; text-decoration: none; color: inherit; background: none; border: none; font-size: inherit; }
+
+  /* Layar loading */
+  #loader { position: fixed; inset: 0; background: white; z-index: 100; display: flex; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
+  #loader.hidden { opacity: 0; pointer-events: none; }
+  #loader .word { font-size: 15vw; font-weight: bold; letter-spacing: 0.02em; animation: glitch 0.9s steps(2) infinite; }
+  @keyframes glitch {
+    0% { text-shadow: 4px 0 red, -4px 0 cyan; transform: translate(0, 0); }
+    25% { text-shadow: -4px 0 red, 4px 0 cyan; transform: translate(2px, -1px); }
+    50% { text-shadow: 3px 0 red, -3px 0 cyan; transform: translate(-2px, 1px); }
+    75% { text-shadow: -3px 0 red, 3px 0 cyan; transform: translate(1px, 0); }
+    100% { text-shadow: 4px 0 red, -4px 0 cyan; transform: translate(0, 0); }
+  }
+  #loader .counter { position: absolute; left: 24px; bottom: 20px; font-size: 20px; }
+
+  /* Header */
+  header { position: sticky; top: 0; background: white; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; z-index: 50; border-bottom: 1px solid lightgrey; }
+  header .brand { font-size: 22px; font-weight: bold; letter-spacing: 0.05em; }
+  header .change { border: 1px solid black; background: white; padding: 10px 18px; font-size: 14px; letter-spacing: 0.08em; cursor: default; }
+  header .clock { text-align: right; font-size: 13px; line-height: 1.5; }
+
+  main { padding: 0 24px; }
+  section { padding: 80px 0; border-bottom: 1px solid lightgrey; }
+  h1.hero { font-size: 11vw; line-height: 0.95; font-weight: bold; letter-spacing: -0.02em; }
+  .wordmark { font-size: 13vw; font-weight: bold; line-height: 1; letter-spacing: 0.01em; }
+  .slash25 { text-align: right; font-size: 28px; }
+  .hero-lines { margin-top: 40px; font-size: 15px; line-height: 2.1; }
+  .threads { margin-top: 48px; font-size: 15px; line-height: 2; }
+  .threads .tno { font-weight: bold; }
+  .hero-img { margin-top: 48px; height: 420px; background: linear-gradient(120deg, green, yellow 45%, pink 80%); display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .hero-img p { background: white; padding: 16px 20px; font-size: 15px; line-height: 1.6; max-width: 640px; }
+
+  h2 { font-size: 48px; line-height: 1.05; font-weight: bold; margin-bottom: 24px; }
+  .bigline { font-size: 22px; line-height: 1.6; }
+  .smallnote { font-size: 12px; color: dimgrey; margin-top: 12px; }
+  .imgpanel { background: lightgrey; color: dimgrey; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; min-height: 180px; font-size: 14px; line-height: 1.6; }
+  .imgrow { display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+  .imgrow .imgpanel { flex: 1 1 200px; }
+  .links { margin-top: 20px; display: flex; gap: 24px; flex-wrap: wrap; font-size: 15px; text-decoration: underline; }
+
+  .marquee { overflow: hidden; white-space: nowrap; border-top: 1px solid black; border-bottom: 1px solid black; padding: 12px 0; margin-top: 32px; font-size: 20px; }
+  .marquee span { display: inline-block; animation: scrollx 18s linear infinite; }
+  @keyframes scrollx { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Proyek */
+  .projects { display: flex; flex-wrap: wrap; gap: 24px; }
+  .project { flex: 1 1 300px; cursor: pointer; border: 1px solid lightgrey; padding: 0 0 16px 0; background: white; text-align: left; }
+  .project .pimg { height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; line-height: 1.6; color: white; }
+  .project .pnum { font-size: 15px; margin: 14px 16px 4px 16px; }
+  .project .ptitle { font-size: 17px; margin: 0 16px; line-height: 1.4; }
+  .project-list { margin-top: 40px; font-size: 15px; line-height: 2.2; }
+
+  /* Overlay proyek 01 */
+  #overlay { position: fixed; inset: 0; z-index: 90; display: none; background: white; overflow-y: auto; }
+  #overlay.open { display: flex; }
+  #overlay .left { flex: 1 1 55%; background: dodgerblue; color: white; padding: 48px 40px; }
+  #overlay .left .num { font-size: 20px; }
+  #overlay .left h2 { font-size: 44px; margin: 16px 0 28px 0; }
+  #overlay .left p { font-size: 17px; line-height: 1.7; margin-bottom: 20px; }
+  #overlay .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  #overlay .pill { border: 1px solid white; color: white; border-radius: 999px; padding: 8px 16px; font-size: 13px; }
+  #overlay .right { flex: 1 1 45%; padding: 48px 32px; background: white; }
+  #overlay .video { background: black; color: white; height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px; margin-bottom: 24px; }
+  #overlay .video .vlabel { font-size: 15px; }
+  #overlay .video .vctrl { font-size: 13px; color: lightgrey; }
+  #overlay .close { position: absolute; top: 16px; right: 20px; font-size: 28px; background: none; border: none; color: white; cursor: pointer; z-index: 5; }
+
+  footer { padding: 60px 24px 40px 24px; }
+  footer .fbig { font-size: 20px; line-height: 2; }
+  footer .links { font-size: 15px; }
+  .topbtn { margin-top: 32px; border: 1px solid black; background: white; padding: 10px 18px; font-size: 14px; cursor: pointer; }
+  @media (max-width: 700px) {
+    #overlay.open { flex-direction: column; }
+    h2 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div class="word">Klara Holm Plus</div>
+  <div class="counter mono" id="loadCounter">9%</div>
+</div>
+
+<header>
+  <div class="brand">Klara Holm Plus</div>
+  <button class="change mono" data-dead>CHANGE REALITY</button>
+  <div class="clock mono"><div>LOCAL TIME</div><div>ZUR 08 03 AM</div></div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section>
+    <h1 class="hero">Reality,<br>By Design</h1>
+    <div class="wordmark">Klara Holm Plus</div>
+    <div class="slash25 mono">/25</div>
+    <div class="hero-lines mono">
+      <div>SU (UNDERNEATH)</div>
+      <div>SU (UNDERNEATH)</div>
+      <div>+ TERA (EARTH)</div>
+      <div>+ TERA (EARTH)</div>
+      <div>→ UNDERNEATH THE EARTH</div>
+      <div>→ UNDERNEATH THE EARTH</div>
+      <div>WHERE IMAGINATION BRANCHES INTO A LANDSCAPE OF ENDLESS DIVERSITY</div>
+      <div>WHERE IMAGINATION BRANCHES INTO A LANDSCAPE OF ENDLESS DIVERSITY</div>
+      <div>FOUNDATION DESIGNED FOR GROWTH</div>
+      <div>FOUNDATION DESIGNED FOR GROWTH</div>
+      <div>FROM DEEP ROOTS, CREATIVITY DRAWS ITS STRENGTH</div>
+      <div>FROM DEEP ROOTS, CREATIVITY DRAWS ITS STRENGTH</div>
+    </div>
+    <div class="threads mono">
+      <div>[ CORE THREADS OF MY WORK ]</div>
+      <div><span class="tno">01.(XR/MR/VR)</span> PERCEPTUAL INTERFACES</div>
+      <div><span class="tno">02.</span> EMBODIMENT</div>
+      <div><span class="tno">03.</span> IA &amp; AI</div>
+      <div><span class="tno">04.</span> SYSTEM AND TOOLS</div>
+    </div>
+    <div class="hero-img">
+    </div>
+  </section>
+
+  <!-- NOT A STUDIO -->
+  <section>
+    <h2>NOT A STUDIO — JUST ME</h2>
+    <p class="bigline mono">I’m Stella Mühlhaus and I currently work at Meta. On the side I give talks, workshops, and mentor, and I’ve also</p>
+    <div class="links mono"><a href="#" data-dead>LINKEDIN</a><a href="#" data-dead>MEDIUM</a><a href="#" data-dead>INSTAGRAM</a></div>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+
+  <!-- DESIGNING CONNECTIONS -->
+  <section>
+    <h2>DESIGNING CONNECTIONS BETWEEN HUMANS AND MACHINES</h2>
+    <p class="bigline mono">— A LIVING <a href="#" data-dead style="text-decoration: underline;">CYBERNETIC</a> SYMBIOSIS.🤝</p>
+    <p class="bigline mono" style="margin-top: 24px;">I design systems that shape how humans and machines connect.</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+    </div>
+    <p class="bigline mono" style="margin-top: 24px;">From robotic extensions to perceptual interfaces, my work lives at the intersection of biology and t</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+
+  <!-- ESSENTIALLY -->
+  <section>
+    <h2>ESSENTIALLY</h2>
+    <p class="bigline mono">MY PASSION IS TO SUPPORT LIVING BEINGS IN DEVELOPING NEW ABILITIES OR REGAINING LOST ABILITIES, WHIL</p>
+    <p class="bigline mono" style="margin-top: 24px;">THAT IS THE MEANING OF “REALITY BY DESIGN”: EACH OF US CAN ACTIVELY SHAPE THEIR OWN REALITY.</p>
+    <div class="marquee mono"><span>LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LA&nbsp;&nbsp;LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LAB REALITY - LA&nbsp;&nbsp;</span></div>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+
+  <!-- BUILDING FOUNDATIONS -->
+  <section>
+    <p class="bigline mono">Building foundations for a reality where technology feels natural.</p>
+  </section>
+
+  <!-- TATTOO -->
+  <section>
+    <p class="bigline mono">I’VE GOT A TATTOO ON MY FINGER THAT DOUBLES AS A MEASURING TOOL. IT HELPS ME KEEP A SENSE OF SCALE W</p>
+  </section>
+
+  <!-- RESET BUTTON -->
+  <section>
+    <p class="bigline mono">MY RESET BUTTON: AT LEAST ONCE A YEAR, I GO TO THE ATLANTIC COAST OF FRANCE. SURFING, FRENCH RESTAUR</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+
+  <!-- CURRENTLY IN SWITZERLAND -->
+  <section>
+    <p class="bigline mono">CURRENTLY IN SWITZERLAND</p>
+    <p class="bigline mono">HUMAN-MACHINE INTERACTION DESIGN LEAD</p>
+    <p class="bigline mono">↳ SUPERVISED BY</p>
+    <p class="bigline mono"><a href="#" data-dead style="text-decoration: underline;">YUKI</a></p>
+    <p class="bigline mono">— MAINTAINING HEALTHY HUMAN-DOG SYMBIOSIS.</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+
+  <!-- /02 -->
+  <section>
+    <p class="bigline mono">/02</p>
+    <p class="bigline mono">IN 2016, I TAUGHT MYSELF FROM THE FEW RESOURCES I COULD FIND — EVER SINCE, SHARING KNOWLEDGE AND TOO</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+    </div>
+    <p class="bigline mono" style="margin-top: 24px;">The future isn’t something we simply let happen — it’s something we must design with care.</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+      <div class="imgpanel"></div>
+    </div>
+    <p class="bigline mono" style="margin-top: 24px;">And to me, tech is only as powerful as the people️ it includes.</p>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section>
+    <h2>Some Project Examples</h2>
+    <p class="mono" style="font-size: 15px;">(HAVE FUN EXPLORING)</p>
+    <div class="projects" style="margin-top: 32px;">
+      <button class="project" id="proj01">
+        <span class="pimg" style="background: blueviolet;"></span>
+        <span class="pnum mono">01.</span>
+        <span class="ptitle">Meta Interaction SDK - Software For XR Devs</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: saddlebrown;"></span>
+        <span class="pnum mono">02.</span>
+        <span class="ptitle">Meta Horizon OS - Human Interface Guideline</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: lightgrey; color: black;"></span>
+        <span class="pnum mono">03.</span>
+        <span class="ptitle">Meta Reality Labs - Input &amp; Interaction Team</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: sandybrown;"></span>
+        <span class="pnum mono">04.</span>
+        <span class="ptitle">Hands - Research, Explorations and Design</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: hotpink;"></span>
+        <span class="pnum mono">05.</span>
+        <span class="ptitle">afca.ag — MR &amp; Cloud Computing Custom Solutions</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: black;"></span>
+        <span class="pnum mono">06.</span>
+        <span class="ptitle">Extending Abilities</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: darkgreen;"></span>
+        <span class="pnum mono">07.</span>
+        <span class="ptitle">Restoring Abilities</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: dimgrey;"></span>
+        <span class="pnum mono">08.</span>
+        <span class="ptitle">MR Dali - MR Multimodal interaction design</span>
+      </button>
+      <button class="project" data-dead>
+        <span class="pimg" style="background: peru;"></span>
+        <span class="pnum mono">09.</span>
+        <span class="ptitle">Stolus - Hardware tool for XR</span>
+      </button>
+    </div>
+    <div class="project-list mono">
+      <div>01.META INTERACTION SDK - SOFTWARE FOR XR DEVS</div>
+      <div>02.META HORIZON OS - HUMAN INTERFACE GUIDELINE</div>
+      <div>03.META REALITY LABS - INPUT &amp; INTERACTION TEAM</div>
+      <div>04.HANDS - RESEARCH, EXPLORATIONS AND DESIGN</div>
+      <div>05.AFCA.AG — MR &amp; CLOUD COMPUTING CUSTOM SOLUTIONS</div>
+      <div>06.EXTENDING ABILITIES</div>
+      <div>07.RESTORING ABILITIES</div>
+      <div>08.MR DALI - MR MULTIMODAL INTERACTION DESIGN</div>
+      <div>09.STOLUS - HARDWARE TOOL FOR XR</div>
+    </div>
+  </section>
+
+  <!-- LECTURES -->
+  <section>
+    <h2>Lectures, Talks &amp; Writing</h2>
+    <p class="bigline mono" style="margin-top: 24px;">GUEST TEACHING AND PUBLIC SPEAKING ON HCI DESIGN AND ETHICS AT:</p>
+    <div class="bigline mono" style="margin-top: 16px;">
+      <div>ETH Zürich</div>
+      <div class="smallnote">SWISS FEDERAL INSTITUTE OF TECHNOLOGY</div>
+      <div style="margin-top: 12px;">ZHdK</div>
+      <div class="smallnote">ZURICH UNIVERSITY OF THE ARTS</div>
+      <div style="margin-top: 12px;">RCA</div>
+      <div class="smallnote">ROYAL COLLEGE OF ART, LONDON</div>
+    </div>
+    <p class="bigline mono" style="margin-top: 32px;">WRITING ABOUT INTERACTION DESIGN, ETHICS, AND THE HUMAN-MACHINE CONNECTION. PUBLISHING:</p>
+    <div class="bigline mono" style="margin-top: 16px;">
+      <div>Meta Horizon Human Interface Guidelines</div>
+      <div>Medium</div>
+    </div>
+    <div class="imgrow">
+      <div class="imgpanel"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fbig mono">CURRENTLY IN ZURICH, SWITZERLAND</div>
+  <div class="fbig mono">Klara Holm Plus WEBSITE 2025 — MADE BY <a href="#" data-dead style="text-decoration: underline;">OKEY STUDIO</a></div>
+  <div class="imgrow">
+    <div class="imgpanel"></div>
+  </div>
+  <div class="fbig mono" style="margin-top: 24px;">REACH OUT TO ME</div>
+  <div class="fbig mono">OVER HERE AT:</div>
+  <div class="links mono"><a href="#" data-dead>LINKEDIN</a><a href="#" data-dead>INSTAGRAM</a></div>
+  <button class="topbtn mono" id="topBtn">TOP</button>
+</footer>
+
+<!-- OVERLAY PROYEK 01 -->
+<div id="overlay" role="dialog" aria-label="Meta Interaction SDK">
+  <button class="close" id="overlayClose" aria-label="Close">×</button>
+  <div class="left">
+    <div class="num mono">01.</div>
+    <h2>Meta Interaction SDK — Software For XR Devs</h2>
+    <p class="mono">INTERACTION SDK IS A LIBRARY OF MODULAR, COMPOSABLE INTERACTION COMPONENTS THAT MAKES IT SIMPLER, FASTER AND EASIER FOR DEVELOPERS TO BUILD HIGH-QUALITY INTERACTIONS IN EXTENDED REALITY.</p>
+    <p class="mono">AT META I AM THE DESIGN LEAD FOR INTERACTION SDK. I WILL NEVER FORGET THE MOMENT BOZ AND MARK INTRODUCED THE INTERACTION SDK TO THE PUBLIC AT CONNECT 2021. I COULDN’T HELP BUT JUMP UP FROM THE SOFA, SHOUTING WITH EXCITEMENT!</p>
+    <div class="pills mono">
+      <a href="#" class="pill" data-dead>INTERACTION SDK</a>
+      <a href="#" class="pill" data-dead>ISDK SAMPLES QUEST APP</a>
+      <a href="#" class="pill" data-dead>CONNECT 21, ISDK VIDEO</a>
+      <a href="#" class="pill" data-dead>META HORIZON OS UI SET</a>
+      <a href="#" class="pill" data-dead>FIGMA</a>
+      <a href="#" class="pill" data-dead>UPLOADVR HORIZON OS UI SET</a>
+      <a href="#" class="pill" data-dead>UNREAL FEST ORLANDO 2025</a>
+      <a href="#" class="pill" data-dead>DESIGN@META POST</a>
+    </div>
+  </div>
+  <div class="right">
+    <div class="video">
+      <div class="vlabel"></div>
+      <div class="vlabel mono">Palm Grab</div>
+      <div class="vlabel mono">Combination Mug</div>
+    </div>
+    <div class="video">
+      <div class="vlabel"></div>
+      <div class="vctrl mono">pause / mute / fullscreen</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Layar loading: counter 9% -> 34% -> 100%, lalu layar menghilang.
+  // (Jeda di build adalah pilihan representasi; durasi asli tidak tercatat.)
+  (function () {
+    var counter = document.getElementById('loadCounter');
+    var loader = document.getElementById('loader');
+    var steps = ['9%', '34%', '100%'];
+    var i = 0;
+    function next() {
+      if (i < steps.length) {
+        counter.textContent = steps[i];
+        i++;
+        setTimeout(next, 450);
+      } else {
+        loader.classList.add('hidden');
+        setTimeout(function () { loader.style.display = 'none'; }, 700);
+      }
+    }
+    setTimeout(next, 450);
+  })();
+
+  // Overlay proyek 01
+  (function () {
+    var overlay = document.getElementById('overlay');
+    document.getElementById('proj01').addEventListener('click', function () {
+      overlay.classList.add('open');
+    });
+    document.getElementById('overlayClose').addEventListener('click', function () {
+      overlay.classList.remove('open');
+    });
+    // Link data-dead: tidak mengarah ke mana-mana
+    var dead = document.querySelectorAll('[data-dead]');
+    for (var k = 0; k < dead.length; k++) {
+      dead[k].addEventListener('click', function (e) { e.preventDefault(); });
+    }
+    // TOP: kembali ke atas halaman
+    document.getElementById('topBtn').addEventListener('click', function () {
+      window.scrollTo(0, 0);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Mix — PulsePlay</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: midnightblue; color: white; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .mono { font-family: monospace; font-size: 12px; letter-spacing: .08em; }
+  /* Top bar */
+  header { display: flex; gap: 24px; align-items: center; padding: 16px 24px; flex-wrap: wrap; }
+  .logo { font-size: 22px; font-weight: bold; }
+  .logo .two { color: greenyellow; }
+  .logo .puzzle { color: greenyellow; }
+  header nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  header nav a { font-size: 14px; color: lightgray; }
+  header nav a:hover { color: white; }
+  .order-top { margin-left: auto; border: 1px solid white; border-radius: 999px; padding: 10px 18px; font-size: 14px; background: transparent; color: white; cursor: pointer; }
+  .hamburger { font-size: 20px; background: transparent; border: none; color: white; cursor: pointer; }
+  /* Title row */
+  .title-row { display: flex; gap: 24px; align-items: flex-start; padding: 8px 24px 16px; flex-wrap: wrap; }
+  .back-pill { border: 1px solid gray; border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; background: transparent; color: white; }
+  .title-row .right { margin-left: auto; text-align: right; }
+  h1 { font-size: 48px; font-weight: bold; }
+  .subtitle { color: gray; font-size: 16px; margin-top: 8px; }
+  .pills { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .pill { border: 1px solid gray; border-radius: 999px; padding: 6px 14px; font-size: 13px; color: lightgray; }
+  .order-game { margin-left: auto; border: 1px solid white; border-radius: 999px; padding: 10px 18px; font-size: 14px; background: transparent; color: white; cursor: pointer; }
+  .order-game:hover { color: lavender; }
+  .order-game:hover .arrow { color: lavender; }
+  /* Game card */
+  .game-wrap { padding: 0 24px 16px; }
+  .game-card { background: darkslateblue; border: 1px solid dimgray; border-radius: 16px; padding: 24px; display: flex; gap: 24px; flex-wrap: wrap; }
+  .game-info { flex: 1 1 280px; }
+  .game-info .demo { display: inline-block; border: 1px solid gray; border-radius: 999px; padding: 6px 12px; font-family: monospace; font-size: 11px; letter-spacing: .08em; color: lightgray; margin-bottom: 16px; }
+  .game-info h2 { font-size: 36px; margin-bottom: 12px; }
+  .game-info p { color: lightgray; font-size: 15px; line-height: 1.6; margin-bottom: 16px; }
+  .game-info .level { font-family: monospace; font-size: 12px; color: lightgray; margin-bottom: 20px; }
+  .play-btn { background: lavender; color: midnightblue; border: none; border-radius: 999px; padding: 14px 28px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .board { flex: 1 1 320px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tile { aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; padding: 6px; color: white; }
+  .tile.green { background: green; }
+  .tile.purple { background: mediumpurple; }
+  .tile.blue { background: royalblue; }
+  .tile.orange { background: orange; }
+  .tile.yellow { background: goldenrod; }
+  /* Footer */
+  footer { display: flex; gap: 24px; align-items: center; padding: 16px 24px 24px; flex-wrap: wrap; border-top: 1px solid dimgray; }
+  .social { display: flex; gap: 10px; }
+  .social span { border: 1px solid gray; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .lang { border: 1px solid gray; border-radius: 999px; padding: 8px 14px; font-size: 13px; }
+  footer p { color: lightgray; font-size: 13px; }
+  footer .legal { margin-left: auto; display: flex; gap: 16px; }
+  footer .legal a { color: lightgray; font-size: 13px; }
+  /* All games view */
+  #view-all { background: midnightblue; min-height: 100vh; padding: 0 24px 32px; }
+  .lime-bar { height: 6px; background: greenyellow; transform: skewY(-1deg); margin: 0 -24px 24px; }
+  #view-all h1 { font-size: 44px; margin: 12px 0; }
+  #view-all h1 .dot { color: greenyellow; }
+  #view-all .aud { font-size: 18px; color: lightgray; line-height: 1.7; margin-bottom: 28px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .gcard { background: darkslateblue; border: 1px solid dimgray; border-radius: 16px; padding: 20px; }
+  .gcard .art { border: 1px dashed gray; border-radius: 10px; padding: 48px 12px; text-align: center; font-size: 13px; color: lightgray; margin-bottom: 16px; }
+  .gcard h3 { font-size: 20px; margin-bottom: 8px; }
+  .gcard p { color: lightgray; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
+  .gcard .tags { font-family: monospace; font-size: 12px; color: lightgray; margin-bottom: 16px; }
+  .gcard .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .gcard .demo-btn { background: lavender; color: midnightblue; border: none; border-radius: 999px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  .gcard .order-btn { border: 1px solid white; border-radius: 999px; padding: 10px 16px; font-size: 14px; background: transparent; color: white; cursor: pointer; }
+  .gcard .order-btn:hover { color: lavender; }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<main id="view-game">
+<header>
+  <span class="logo"><span class="puzzle">▣</span> brand<span class="two">2</span>game</span>
+  <nav>
+    <a>Branded games</a>
+    <a>Expo Games</a>
+    <a>QR Promo</a>
+    <a>Stickers &amp; Emoji</a>
+    <a>AI Studio</a>
+    <a>For Agencies</a>
+  </nav>
+  <button class="order-top">Order a game →</button>
+  <button class="hamburger" aria-label="Menu">☰</button>
+</header>
+
+<div class="title-row">
+  <button class="back-pill" id="toAll">← All games</button>
+  <div>
+    <h1>Product Mix</h1>
+    <p class="subtitle">Your products in a colourful match-3 game.</p>
+    <div class="pills">
+      <span class="pill">• Puzzle</span>
+      <span class="pill">• For customers</span>
+      <button class="order-game">Order this game <span class="arrow">→</span></button>
+    </div>
+  </div>
+  <div class="right">
+    <p class="mono">PRODUCT MIX</p>
+  </div>
+</div>
+
+<div class="game-wrap">
+  <div class="game-card">
+    <div class="game-info">
+      <span class="demo">• CORPORATE GAME DEMO</span>
+      <h2>Product Mix</h2>
+      <p>Line up three matching products.</p>
+      <p class="level">Level 1 of 8</p>
+      <button class="play-btn">Play ▶</button>
+    </div>
+    <div class="board" aria-label="Papan match-3 isometrik — board statis, game tidak dimainkan">
+      <div class="tile green">Botol hijau</div>
+      <div class="tile purple">Tas ungu</div>
+      <div class="tile blue">Trainer biru</div>
+      <div class="tile orange">Headphone oranye</div>
+      <div class="tile yellow">Wajah tersenyum</div>
+      <div class="tile purple">Tas ungu</div>
+      <div class="tile orange">Headphone oranye</div>
+      <div class="tile green">Botol hijau</div>
+      <div class="tile yellow">Wajah tersenyum</div>
+      <div class="tile blue">Trainer biru</div>
+      <div class="tile blue">Trainer biru</div>
+      <div class="tile green">Botol hijau</div>
+      <div class="tile yellow">Wajah tersenyum</div>
+      <div class="tile purple">Tas ungu</div>
+      <div class="tile orange">Headphone oranye</div>
+      <div class="tile orange">Headphone oranye</div>
+      <div class="tile yellow">Wajah tersenyum</div>
+      <div class="tile blue">Trainer biru</div>
+      <div class="tile green">Botol hijau</div>
+      <div class="tile purple">Tas ungu</div>
+      <div class="tile yellow">Wajah tersenyum</div>
+      <div class="tile purple">Tas ungu</div>
+      <div class="tile orange">Headphone oranye</div>
+      <div class="tile blue">Trainer biru</div>
+      <div class="tile green">Botol hijau</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="social"><span>YouTube</span><span>TikTok</span><span>LinkedIn</span></div>
+  <span class="lang">🌐 EN</span>
+  <p>PulsePlay is operated by Harbour Lane Limited</p>
+  <p>©2026 Harbour Lane Limited. All rights reserved</p>
+  <div class="legal"><a>Privacy Policy</a><a>Terms of Use</a><a>Cookie settings</a></div>
+</footer>
+</main>
+
+<main id="view-all" hidden>
+  <div class="lime-bar"></div>
+  <button class="back-pill" id="toGame">← All games</button>
+  <p class="mono" style="margin-top:20px">FIND YOUR GAME</p>
+  <h1>Branded games<span class="dot">.</span></h1>
+  <p class="aud">For customers.<br>For colleagues.<br>For your team.</p>
+  <div class="cards">
+    <article class="gcard">
+      <div class="art">[Gambar] Product Mix — match-3</div>
+      <h3>Product Mix</h3>
+      <p>Match products from your brand's collection.</p>
+      <p class="tags">8 levels · Puzzle</p>
+      <div class="actions"><button class="demo-btn">▶ Play demo</button><button class="order-btn">Order this game →</button></div>
+    </article>
+    <article class="gcard">
+      <div class="art">[Gambar] Brand Blocks — falling blocks</div>
+      <h3>Brand Blocks</h3>
+      <p>Complete rows of blocks and score points.</p>
+      <p class="tags">6 levels · Falling blocks</p>
+      <div class="actions"><button class="demo-btn">▶ Play demo</button><button class="order-btn">Order this game →</button></div>
+    </article>
+    <article class="gcard">
+      <div class="art">[Gambar] Connect the Team — route</div>
+      <h3>Connect the Team</h3>
+      <p>Connect the team's stations into one route.</p>
+      <p class="tags">8 levels · Puzzle</p>
+      <div class="actions"><button class="demo-btn">▶ Play demo</button><button class="order-btn">Order this game →</button></div>
+    </article>
+    <article class="gcard">
+      <div class="art">[Gambar] Catch the Mood — arcade</div>
+      <h3>Catch the Mood</h3>
+      <p>Catch fruit and put your products in play.</p>
+      <p class="tags">5 levels · Arcade</p>
+      <div class="actions"><button class="demo-btn">▶ Play demo</button><button class="order-btn">Order this game →</button></div>
+    </article>
+    <article class="gcard">
+      <div class="art">[Gambar] Secret Surprise — memory game</div>
+      <h3>Secret Surprise</h3>
+      <p>Match the pairs to reveal a birthday message from the team.</p>
+      <p class="tags">5 levels · Memory game</p>
+      <div class="actions"><button class="demo-btn">▶ Play demo</button><button class="order-btn">Order this game →</button></div>
+    </article>
+    <article class="gcard">
+      <div class="art">[Gambar] Team in Orbit — quiz</div>
+      <h3>Team in Orbit</h3>
+      <p>Assign tasks to departments and play as a team.</p>
+      <p class="tags">5 levels · Quiz</p>
+      <div class="actions"><button class="demo-btn">▶ Play demo</button><button class="order-btn">Order this game →</button></div>
+    </article>
+  </div>
+</main>
+
+<script>
+(function () {
+  var game = document.getElementById('view-game');
+  var all = document.getElementById('view-all');
+  document.getElementById('toAll').addEventListener('click', function () {
+    game.hidden = true;
+    all.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('toGame').addEventListener('click', function () {
+    all.hidden = true;
+    game.hidden = false;
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

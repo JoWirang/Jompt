@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driftless Prime: Brand intelligence for the AI era</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  #blank { position: fixed; inset: 0; background: white; z-index: 200; }
+
+  /* Cookie banner */
+  .cookie { background: white; border-bottom: 1px solid gainsboro; padding: 18px 24px; font-size: 14px; color: dimgrey; }
+  .cookie .inner { max-width: 1200px; margin: 0 auto; }
+  .cookie p { max-width: 900px; }
+  .cookie .btns { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .cookie button { border: 1px solid silver; border-radius: 6px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+  .cookie button.primary { background: black; color: white; border-color: black; }
+
+  /* Header */
+  header.site { background: navy; color: white; position: sticky; top: 0; z-index: 50; }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+  .logo .ify { background: darkblue; padding: 2px 8px; border-radius: 6px; }
+  nav.main { display: flex; gap: 24px; font-size: 15px; align-items: center; flex-wrap: wrap; }
+  nav.main a { color: white; }
+  .header-right { display: flex; gap: 12px; align-items: center; }
+  .btn-outline { border: 1px solid white; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 600; color: white; }
+  .btn-blue { background: deepskyblue; color: white; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+
+  /* Hero */
+  .hero { background: navy; color: white; text-align: center; padding: 110px 24px 80px; }
+  .hero h1 { font-family: serif; font-size: 64px; line-height: 1.05; font-weight: 700; letter-spacing: -1px; }
+  .hero h1 em { font-style: italic; }
+  .hero .sub { font-size: 19px; color: lightgrey; margin-top: 20px; max-width: 720px; margin-left: auto; margin-right: auto; }
+  .hero .cta { margin-top: 32px; }
+  .trust { margin-top: 56px; font-size: 13px; letter-spacing: 2px; color: lightgrey; }
+  .trust-logos { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; margin-top: 18px; font-size: 18px; font-weight: 800; color: white; }
+  .fade { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade.in { opacity: 1; transform: none; }
+
+  /* Sections */
+  section.block { max-width: 1200px; margin: 0 auto; padding: 88px 24px; }
+  section.block.tint { background: whitesmoke; max-width: none; }
+  section.block.tint .wrap { max-width: 1200px; margin: 0 auto; }
+  h2.sec { font-family: serif; font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; }
+  .sec-body { font-size: 18px; color: dimgrey; margin-top: 14px; max-width: 640px; }
+  .learn { display: inline-block; margin-top: 18px; font-weight: 700; font-size: 16px; }
+  .placeholder { margin-top: 36px; border-radius: 16px; min-height: 300px; padding: 32px; background: lavender; color: dimgrey; }
+  .placeholder.dark { background: lightsteelblue; }
+  .placeholder .tilt { display: inline-block; transform: rotate(-4deg); background: white; border: 1px solid gainsboro; border-radius: 10px; padding: 18px 22px; margin: 8px; font-weight: 700; color: black; }
+  .placeholder .tilt.r { transform: rotate(3deg); }
+  .bullets { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .bullets h3 { font-size: 18px; margin-bottom: 8px; }
+  .bullets p { color: dimgrey; font-size: 16px; }
+
+  /* Accordion section 4 */
+  .ask { display: grid; grid-template-columns: 320px 1fr; gap: 32px; margin-top: 36px; }
+  .acc-tabs button { display: block; width: 100%; text-align: left; border: 1px solid gainsboro; border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; font-size: 16px; font-weight: 700; background: white; }
+  .acc-tabs button.on { background: black; color: white; border-color: black; }
+  .acc-panel { border: 1px solid gainsboro; border-radius: 16px; padding: 32px; min-height: 260px; }
+  .acc-panel h3 { font-size: 26px; }
+  .acc-panel.photo h3 { color: orangered; }
+  .acc-panel .chat { margin-top: 20px; }
+  .acc-panel .bubble { background: whitesmoke; border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; max-width: 420px; font-size: 15px; opacity: 0; }
+  .acc-panel .bubble.show { opacity: 1; transition: opacity 0.6s ease; }
+  .acc-panel .photo-box { margin-top: 20px; background: lightsteelblue; border-radius: 12px; min-height: 140px; padding: 20px; color: dimgrey; }
+
+  /* Integrations */
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+  .chips span { border: 1px solid gainsboro; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; background: white; }
+  .formats { margin-top: 24px; color: dimgrey; font-size: 15px; }
+
+  /* Testimonials */
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .testi { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .testi p { font-size: 17px; }
+  .testi .who { margin-top: 16px; font-size: 14px; color: dimgrey; }
+
+  /* Footer */
+  .footer-cta { background: navy; color: white; text-align: center; padding: 80px 24px; }
+  .footer-cta h2 { font-family: serif; font-size: 44px; }
+  .footer-cta .email-row { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+  .footer-cta input { border: 1px solid white; border-radius: 999px; padding: 12px 20px; font-size: 15px; width: 320px; background: transparent; color: white; font-family: sans-serif; }
+  .footer-cta input::placeholder { color: lightgrey; }
+  footer.site { background: navy; color: white; padding: 0 24px 32px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 32px; border-top: 1px solid darkblue; padding-top: 48px; }
+  footer.site h4 { font-size: 15px; margin-bottom: 14px; }
+  footer.site ul { list-style: none; }
+  footer.site li { margin-bottom: 8px; font-size: 14px; color: lightgrey; }
+  .footer-bottom { max-width: 1200px; margin: 40px auto 0; font-size: 14px; color: lightgrey; display: flex; gap: 20px; flex-wrap: wrap; }
+
+  /* Pricing */
+  .price-hero { text-align: center; padding: 88px 24px 48px; }
+  .price-hero h1 { font-family: serif; font-size: 56px; font-weight: 700; letter-spacing: -1px; }
+  .price-hero p { font-size: 18px; color: dimgrey; margin-top: 16px; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .modules { max-width: 900px; margin: 0 auto; padding: 0 24px 60px; }
+  .modules .chips span { font-size: 16px; padding: 12px 20px; }
+  .faq { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; }
+  .faq h2 { font-family: serif; font-size: 32px; margin-bottom: 20px; }
+  .faq details { border-top: 1px solid gainsboro; padding: 16px 0; }
+  .faq summary { font-size: 17px; font-weight: 700; cursor: pointer; }
+  .faq p { color: dimgrey; margin-top: 8px; }
+  .price-testi { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; color: dimgrey; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="blank"></div>
+
+<div class="cookie" id="cookie">
+  <div class="inner">
+    <p>This website uses cookies. We use cookies to personalise content and ads, to provide social media features and to analyse our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you&#8217;ve provided to them or that they&#8217;ve collected from your use of their services.</p>
+    <div class="btns">
+      <button id="denyBtn">Deny</button>
+      <button>Allow selection</button>
+      <button class="primary">Allow all</button>
+    </div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="header-inner">
+    <div class="logo">front<span class="ify">ify</span></div>
+    <nav class="main">
+      <a href="#" data-dead="Platform">Platform</a><a href="#" data-dead="Solutions">Solutions</a><a href="#" data-dead="Resources">Resources</a><a href="#" data-nav="pricing">Pricing</a>
+    </nav>
+    <div class="header-right">
+      <button class="btn-outline" data-dead="Contact Sales">Contact Sales</button>
+      <button class="btn-blue" data-dead="Book a demo">Book a demo</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+
+  <section class="hero fade">
+    <h1>Brand intelligence for the <em>AI era</em></h1>
+    <p class="sub">Your brand&#8217;s single source of truth — where every asset, guideline, and template lives, and every team works from it.</p>
+    <div class="cta"><button class="btn-blue" data-dead="Book a demo">Book a demo</button></div>
+    <div class="trust">TRUSTED BY THE WORLD&#8217;S LEADING BRANDS</div>
+    <div class="trust-logos"><span>Lufthansa</span><span>Nestlé</span><span>Porsche</span><span>Kraft Heinz</span><span>Vodafone</span><span>Bayer</span><span>Bosch</span><span>The Home Depot</span><span>Emirates</span><span>KPMG</span><span>The Estée Lauder Companies</span><span>SAP</span></div>
+  </section>
+
+  <section class="block fade">
+    <h2 class="sec">Upload assets once, and everyone can find them.</h2>
+    <p class="sec-body">Turn scattered assets into an organized library that every team — and every AI — can search.</p>
+    <a class="learn" href="#" data-dead="Learn more about asset management">Learn more about asset management</a>
+    <div class="placeholder">
+      <strong>Nobrand — media library (placeholder)</strong>
+      <div style="margin-top:16px">
+        <span class="tilt">Portrait photo</span><span class="tilt r">Landscape photo</span><span class="tilt">Product shot</span><span class="tilt r">Blue folder</span><span class="tilt">Blue folder</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block tint fade"><div class="wrap">
+    <h2 class="sec">Ask for it. Then put it straight to work.</h2>
+    <p class="sec-body">The right image finds you, not the other way around.</p>
+    <a class="learn" href="#" data-dead="Learn more about AI search">Learn more about AI search</a>
+    <div class="placeholder dark">
+      <strong>AI search mock (placeholder)</strong>
+      <p style="margin-top:14px">“A dog with blue eyes” · “A woman with glasses” · “A dog in a car”</p>
+      <p style="margin-top:8px">Photo results appear here.</p>
+    </div>
+  </div></section>
+
+  <section class="block fade">
+    <h2 class="sec">Living, machine-readable guidelines.</h2>
+    <p class="sec-body">Turn guidelines into intelligence that anyone — and any AI — can use.</p>
+    <div class="bullets">
+      <div><h3>For people</h3><p>Beautiful, always up-to-date guidelines that are easy to follow — no more searching through PDFs or pinging the brand team.</p></div>
+      <div><h3>For AI</h3><p>Your guidelines become a structured, machine-readable source your AI tools can actually use — so every output is on-brand.</p></div>
+    </div>
+  </section>
+
+  <section class="block tint fade"><div class="wrap">
+    <h2 class="sec">Ask your brand anything.</h2>
+    <p class="sec-body">Go from finding an asset to getting an answer, building a deck, or creating a campaign in minutes — all inside Driftless Prime.</p>
+    <div class="ask">
+      <div class="acc-tabs">
+        <button class="on" data-tab="guidelines">Guidelines</button>
+        <button data-tab="assets">Assets</button>
+        <button data-tab="templates">Templates</button>
+        <button data-tab="photography">Photography</button>
+      </div>
+      <div class="acc-panel photo" id="accPanel">
+        <h3>Photography</h3>
+        <div class="chat">
+          <div class="bubble">Hey! Can you help me prepare a presentation for next week?</div>
+          <div class="bubble">Of course! …</div>
+        </div>
+        <div class="photo-box">Photo: a woman against a blue sky and rock (placeholder)</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block fade">
+    <h2 class="sec">Adapt, localize, and publish.</h2>
+    <p class="sec-body">Your most on-brand version, in minutes.</p>
+    <div class="placeholder"><strong>Template editor (placeholder)</strong><p style="margin-top:14px">Nobrand flyer / poster</p></div>
+  </section>
+
+  <section class="block tint fade"><div class="wrap">
+    <h2 class="sec">Everywhere work happens.</h2>
+    <p class="sec-body">Wherever teams create, Driftless Prime follows.</p>
+    <div class="chips"><span>Google Drive</span><span>Box</span><span>Dropbox</span><span>SharePoint</span><span>Salesforce</span><span>Figma</span><span>Canva</span><span>Adobe Creative Cloud</span><span>ChatGPT</span><span>Perplexity</span><span>DALL·E 3</span><span>Midjourney</span><span>Slack</span><span>Microsoft Teams</span><span>Google Workspace</span><span>Bynder</span><span>Brandfolder</span><span>Canto</span><span>Webdam</span></div>
+    <p class="formats">File formats: PNG, SVG, JPEG, TIFF, PDF, TXT, PPTX, DOCX, XLSX, PSD, AI, MP4, MP3, JSON, AVIF</p>
+  </div></section>
+
+  <section class="block fade">
+    <h2 class="sec">Built for the world&#8217;s leading brands.</h2>
+    <div class="testi-grid">
+      <div class="testi"><p>“The ability to give people access to an entire universe of assets, while still keeping control of the brand, is huge.”</p><div class="who">Michele Giunta, Global digital brand transformation — Nestlé</div></div>
+      <div class="testi"><p>“Brand consistency is the difference between being recognised and being forgotten.”</p><div class="who">Marta Toth — Emirates</div></div>
+      <div class="testi"><p>“A brand is not a brand without brand governance.”</p><div class="who">Alexandra Duggan — Kraft Heinz</div></div>
+    </div>
+    <p style="margin-top:20px; color:dimgrey">KPMG</p>
+  </section>
+
+  <section class="footer-cta fade">
+    <h2>See your brand in its best light.</h2>
+    <div class="email-row"><input type="email" placeholder="Enter your business email"><button class="btn-blue" data-dead="Book a demo">Book a demo</button></div>
+  </section>
+
+  <footer class="site">
+    <div class="footer-inner">
+      <div><h4>Platform</h4><ul><li>Brand assistant</li><li>AI search</li><li>Guidelines</li><li>Assets</li><li>Templates</li><li>Integrations</li></ul></div>
+      <div><h4>Solutions</h4><ul><li>Brand governance</li><li>Brand transformation</li><li>Brand operations</li><li>Marketing</li><li>Design</li><li>IT</li></ul></div>
+      <div><h4>Company</h4><ul><li>About</li><li>Careers</li><li>Partners</li><li>Press</li><li>News</li><li>Events</li></ul></div>
+      <div><h4>Resources</h4><ul><li>Blog</li><li>Customer stories</li><li>Webinars</li><li>Guides</li><li>Support</li><li>API documentation</li></ul></div>
+      <div><h4>Trust</h4><ul><li>Security</li><li>Trust center</li><li>SOC 2 Type II</li><li>GDPR</li><li>ISO 27001</li><li>Accessibility</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Driftless Prime</span><span>Privacy</span><span>Terms of use</span><span>Cookies</span><span>Imprint</span><span>English</span></div>
+  </footer>
+</main>
+
+<!-- ============ PRICING ============ -->
+<main id="view-pricing" class="view">
+  <section class="price-hero">
+    <h1>Everything you need to build your brand.</h1>
+    <p>Driftless Prime pricing is based on monthly active users (MAU) — so you only pay for the people who actually use Driftless Prime.</p>
+  </section>
+  <div class="modules">
+    <div class="chips"><span>Brand assistant</span><span>AI search</span><span>Guidelines</span><span>Assets</span><span>Templates</span></div>
+    <p style="margin-top:24px; color:dimgrey">No fixed prices are published. Every plan / module CTA is “Book a demo”.</p>
+    <div style="margin-top:16px"><button class="btn-blue" data-dead="Book a demo">Book a demo</button></div>
+  </div>
+  <div class="faq">
+    <h2>Pricing FAQ</h2>
+    <details><summary>What is a monthly active user?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>Do you charge by seats?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>Can I try Driftless Prime?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>Can I pay monthly or annually?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>What happens when I exceed my MAU band?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>Which features are included in my plan?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>Does the price vary by product or region?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>Which payment methods do you accept?</summary><p>Answer not recorded in the observation report.</p></details>
+  </div>
+  <div class="price-testi">Testimonials: Nestlé, Emperor, Lufthansa, Spring Health (quotes not recorded in the observation report).</div>
+  <footer class="site">
+    <div class="footer-bottom" style="border-top:1px solid darkblue; padding-top:24px"><span>© 2026 Driftless Prime</span><span>Privacy</span><span>Terms of use</span><span>Cookies</span><span>Imprint</span><span>English</span></div>
+  </footer>
+</main>
+
+<script>
+  // Blank white phase (~10 seconds, as observed) then content renders.
+  var blank = document.getElementById('blank');
+  setTimeout(function () { blank.style.display = 'none'; reveal(); }, 10000);
+
+  // Cookie banner: Deny closes it.
+  document.getElementById('denyBtn').addEventListener('click', function () {
+    document.getElementById('cookie').style.display = 'none';
+  });
+
+  // Dead links (destination not observed): do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // View switching: homepage <-> pricing.
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    reveal();
+  }
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); showView(el.getAttribute('data-nav')); });
+  });
+
+  // Accordion section 4: tabs swap the right panel.
+  var panels = {
+    guidelines: { title: 'Photography', cls: 'photo', photo: 'Photo: a woman against a blue sky and rock (placeholder)' },
+    assets: { title: 'Assets', cls: '', photo: 'Visual for the Assets tab was not observed.' },
+    templates: { title: 'Templates', cls: '', photo: 'Visual for the Templates tab was not observed.' },
+    photography: { title: 'Photography', cls: 'photo', photo: 'Photo: a woman against a blue sky and rock (placeholder)' }
+  };
+  var accPanel = document.getElementById('accPanel');
+  document.querySelectorAll('.acc-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.acc-tabs button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      var p = panels[btn.getAttribute('data-tab')];
+      accPanel.className = 'acc-panel ' + p.cls;
+      accPanel.querySelector('h3').textContent = p.title;
+      accPanel.querySelector('.photo-box').textContent = p.photo;
+      showBubbles();
+    });
+  });
+
+  // Chat bubbles appear in sequence.
+  function showBubbles() {
+    var bubbles = accPanel.querySelectorAll('.bubble');
+    bubbles.forEach(function (b) { b.classList.remove('show'); });
+    bubbles.forEach(function (b, i) {
+      setTimeout(function () { b.classList.add('show'); }, 400 * (i + 1));
+    });
+  }
+  showBubbles();
+
+  // Fade in on scroll (placeholder duration; exact duration not recorded).
+  function reveal() {
+    document.querySelectorAll('.fade').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9) { el.classList.add('in'); }
+    });
+  }
+  window.addEventListener('scroll', reveal);
+  reveal();
+</script>
+</body>
+</html>

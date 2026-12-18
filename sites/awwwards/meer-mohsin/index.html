@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henrik Solberg | Front-End Developer, UI/UX Designer &amp; 3D Web Developer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; }
+  a { color: white; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+
+  /* ---------- Activation overlay ---------- */
+  #overlay { position: fixed; inset: 0; z-index: 200; background: crimson; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s; }
+  #overlay::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, crimson 0 8px, darkred 8px 16px); opacity: 0.35; }
+  #overlay.done { opacity: 0; pointer-events: none; }
+  #counter { position: relative; font-family: serif; font-style: italic; font-weight: bold; font-size: 180px; line-height: 1; color: black; }
+  #overlay .activate { position: relative; margin-top: 60px; font-size: 13px; letter-spacing: 0.12em; color: black; text-align: center; line-height: 1.8; }
+  #overlay .activate span { display: block; }
+
+  /* ---------- Header ---------- */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: flex-start; padding: 18px 28px; background: transparent; }
+  .thorn { width: 34px; height: 34px; background: white; clip-path: polygon(50% 0, 61% 22%, 85% 8%, 74% 34%, 100% 42%, 76% 52%, 92% 74%, 66% 66%, 62% 100%, 50% 76%, 38% 100%, 34% 66%, 8% 74%, 24% 52%, 0 42%, 26% 34%, 15% 8%, 39% 22%); }
+  header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 22px; font-size: 12px; letter-spacing: 0.18em; }
+  header nav a { color: white; padding: 4px 2px; }
+  header nav a.dead { opacity: 0.75; }
+  .w-badge { position: fixed; right: 0; top: 50%; z-index: 90; background: crimson; color: white; writing-mode: vertical-rl; font-size: 12px; letter-spacing: 0.1em; padding: 14px 6px; }
+
+  main { padding-top: 0; }
+
+  /* ---------- Hero ---------- */
+  #hero { position: relative; min-height: 100vh; padding: 110px 40px 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 50% 42%, crimson 0, darkred 34%, black 72%); }
+  #hero .face { width: 300px; height: 380px; background: dimgrey; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: white; padding: 16px; position: relative; overflow: hidden; }
+  #hero .face::after { content: ""; position: absolute; left: 12%; right: 12%; top: 34%; height: 34px; background: white; clip-path: polygon(0 55%, 12% 20%, 25% 65%, 38% 10%, 50% 60%, 62% 15%, 75% 65%, 88% 25%, 100% 55%, 100% 75%, 88% 45%, 75% 85%, 62% 35%, 50% 80%, 38% 30%, 25% 85%, 12% 40%, 0 75%); }
+  #hero .giant { font-size: 64px; font-weight: bold; letter-spacing: 0.02em; line-height: 1.05; text-align: center; margin-top: 28px; opacity: 0; filter: blur(8px); transition: opacity 1s, filter 1s; }
+  #hero.in .giant { opacity: 1; filter: blur(0); }
+  #hero .hero-cols { display: flex; justify-content: space-between; gap: 40px; width: 100%; max-width: 1100px; margin-top: 34px; }
+  #hero .hero-left { max-width: 460px; font-size: 17px; line-height: 1.7; color: white; opacity: 0; filter: blur(6px); transition: opacity 1s 0.3s, filter 1s 0.3s; }
+  #hero .hero-right { text-align: right; font-size: 20px; font-weight: bold; line-height: 1.9; letter-spacing: 0.06em; opacity: 0; filter: blur(6px); transition: opacity 1s 0.5s, filter 1s 0.5s; }
+  #hero.in .hero-left, #hero.in .hero-right { opacity: 1; filter: blur(0); }
+
+  .strip { background: black; color: crimson; font-weight: bold; font-size: 18px; letter-spacing: 0.08em; text-align: center; padding: 18px 12px; border-top: 1px solid crimson; border-bottom: 1px solid crimson; white-space: nowrap; overflow: hidden; }
+
+  /* ---------- Marquee ---------- */
+  .marquee { overflow: hidden; background: black; padding: 30px 0; border-bottom: 1px solid dimgrey; }
+  .marquee .track { display: flex; width: max-content; animation: slide 22s linear infinite; }
+  .marquee .track span { font-size: 56px; font-weight: bold; white-space: nowrap; padding-right: 60px; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ---------- Sections ---------- */
+  section { max-width: 1100px; margin: 0 auto; padding: 90px 24px; }
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.seen { opacity: 1; transform: none; }
+
+  #feel { text-align: center; }
+  #feel h2 { font-size: 52px; font-weight: bold; color: crimson; line-height: 1.15; }
+  #feel h2 .script { font-family: serif; font-style: italic; font-weight: bold; font-size: 76px; color: crimson; }
+  #feel .flame { width: 90px; height: 130px; margin: 30px auto 0; background: crimson; clip-path: polygon(50% 0, 68% 22%, 88% 48%, 78% 68%, 92% 88%, 68% 100%, 50% 88%, 32% 100%, 8% 88%, 22% 68%, 12% 48%, 32% 22%); }
+  #feel p { max-width: 820px; margin: 34px auto 0; font-size: 17px; line-height: 1.75; color: crimson; font-weight: bold; }
+
+  #stats { background: crimson; max-width: none; }
+  #stats .inner { max-width: 1100px; margin: 0 auto; display: flex; gap: 40px; flex-wrap: wrap; justify-content: space-between; }
+  #stats .stat { flex: 1 1 260px; }
+  #stats .num { font-family: serif; font-style: italic; font-weight: bold; font-size: 84px; color: black; line-height: 1; }
+  #stats .cap { font-weight: bold; font-size: 16px; color: black; line-height: 1.6; margin-top: 12px; }
+
+  .transition-line { max-width: 820px; margin: 0 auto; padding: 70px 24px; text-align: center; font-size: 20px; line-height: 1.7; color: crimson; }
+
+  /* ---------- Services (sticky cycle) ---------- */
+  #services-wrap { height: 320vh; position: relative; background: black; }
+  #services { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #services .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.6s; padding: 24px; }
+  #services .panel.active { opacity: 1; }
+  #services .panel .word { font-family: serif; font-style: italic; font-weight: bold; font-size: 92px; color: crimson; line-height: 1; }
+  #services .panel .collage { width: 520px; max-width: 88vw; height: 220px; margin-top: 30px; background: darkred; display: flex; align-items: center; justify-content: center; font-size: 13px; color: white; padding: 14px; text-align: center; border: 1px solid crimson; }
+  #services .panel .gridlines { width: 520px; max-width: 88vw; height: 10px; margin-top: 18px; background: repeating-linear-gradient(90deg, crimson 0 4px, transparent 4px 26px); }
+  #services .skills { position: absolute; bottom: 26px; left: 0; right: 0; font-size: 13px; letter-spacing: 0.08em; color: lightgrey; padding: 0 24px; line-height: 2; }
+
+  /* ---------- Story ---------- */
+  #story { display: flex; gap: 40px; flex-wrap: wrap; align-items: center; }
+  #story .text { flex: 1 1 420px; font-size: 20px; line-height: 1.7; }
+  #story .visuals { flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px; }
+  #story .falling { height: 260px; background: darkred; display: flex; align-items: center; justify-content: center; font-size: 13px; text-align: center; padding: 14px; color: white; }
+  #story .tv { background: black; border: 2px solid dimgrey; padding: 10px; text-align: center; font-size: 12px; color: lightgrey; }
+  #story canvas { display: block; width: 100%; height: 110px; background: black; margin-bottom: 8px; }
+
+  .lorem { max-width: 820px; margin: 0 auto; padding: 60px 24px; font-size: 18px; line-height: 1.7; color: lightgrey; text-align: center; }
+
+  /* ---------- Work ---------- */
+  #work .head { display: flex; gap: 34px; flex-wrap: wrap; font-size: 15px; letter-spacing: 0.12em; color: lightgrey; margin-bottom: 40px; }
+  #work .head b { color: white; font-size: 22px; letter-spacing: 0.04em; }
+  .work-item { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; }
+  .work-item .num { font-size: 60px; font-weight: bold; color: crimson; line-height: 1; }
+  .work-item .phone { width: 300px; height: 420px; background: limegreen; color: black; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; font-size: 14px; gap: 12px; flex: none; }
+  .work-item .phone .screen { background: black; color: limegreen; width: 100%; height: 120px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  .work-item .desc { flex: 1 1 320px; }
+  .work-item .desc h3 { font-size: 34px; letter-spacing: 0.05em; margin-bottom: 14px; }
+  .work-item .desc p { font-size: 16px; line-height: 1.7; color: lightgrey; }
+
+  /* ---------- Process ---------- */
+  #process { position: relative; }
+  #process h2 { font-size: 34px; line-height: 1.35; text-align: center; max-width: 760px; margin: 0 auto 16px; }
+  #process .intro { text-align: center; max-width: 760px; margin: 0 auto 60px; font-size: 16px; line-height: 1.7; color: lightgrey; }
+  #beam-wrap { position: relative; max-width: 900px; margin: 0 auto; padding: 20px 0 40px; }
+  #beam { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: dimgrey; transform: translateX(-50%); }
+  #beam-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: crimson; }
+  .step { position: relative; width: 44%; margin-bottom: 70px; opacity: 0; transform: translateY(30px); transition: opacity 0.7s, transform 0.7s; }
+  .step.seen { opacity: 1; transform: none; }
+  .step.left { margin-right: auto; text-align: right; }
+  .step.right { margin-left: auto; }
+  .step h3 { font-size: 22px; margin-bottom: 10px; color: crimson; }
+  .step p { font-size: 15px; line-height: 1.7; color: lightgrey; }
+
+  /* ---------- Journal ---------- */
+  #journal h2 { font-size: 44px; letter-spacing: 0.05em; margin-bottom: 12px; }
+  #journal .sub { font-size: 16px; line-height: 1.7; color: lightgrey; max-width: 720px; margin-bottom: 44px; }
+  .cards { display: flex; gap: 26px; flex-wrap: wrap; }
+  .card { flex: 1 1 260px; border: 1px solid dimgrey; padding: 26px; cursor: pointer; background: black; }
+  .card:hover { border-color: crimson; }
+  .card h3 { font-size: 22px; line-height: 1.35; margin-bottom: 14px; }
+  .card .date { font-size: 14px; color: lightgrey; }
+  .card .open { display: block; margin-top: 20px; font-size: 13px; letter-spacing: 0.1em; color: crimson; }
+
+  /* ---------- Awards (sticky cycle) ---------- */
+  #awards-wrap { height: 320vh; position: relative; background: black; }
+  #awards { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #awards h2 { font-size: 44px; letter-spacing: 0.04em; margin-bottom: 14px; }
+  #awards .tag { font-size: 16px; line-height: 1.7; color: lightgrey; max-width: 680px; margin-bottom: 40px; }
+  #awards .terrain { position: relative; width: 620px; max-width: 92vw; height: 300px; }
+  #awards .acard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 26px; opacity: 0; transform: translateX(60px) rotate(4deg); transition: opacity 0.6s, transform 0.6s; }
+  #awards .acard.active { opacity: 1; transform: none; }
+  #awards .acard.red { background: crimson; color: white; }
+  #awards .acard.blue { background: lightblue; color: black; }
+  #awards .acard.purple { background: mediumpurple; color: white; }
+  #awards .acard .title { font-size: 20px; font-weight: bold; line-height: 1.5; }
+  #awards .acard .mark { font-size: 13px; letter-spacing: 0.1em; }
+  #awards .acard .cert { font-size: 13px; line-height: 1.6; max-width: 480px; }
+
+  /* ---------- Ending ---------- */
+  #ending { text-align: center; }
+  #ending h2 { font-size: 46px; line-height: 1.25; }
+  #ending h2 .script { font-family: serif; font-style: italic; font-weight: bold; font-size: 60px; color: crimson; }
+  .wreath { width: 300px; height: 300px; margin: 44px auto 0; border: 10px solid crimson; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; letter-spacing: 0.06em; text-align: center; padding: 30px; position: relative; }
+  .wreath::before { content: ""; position: absolute; inset: -26px; border: 3px dashed crimson; border-radius: 50%; }
+
+  /* ---------- Article overlay ---------- */
+  #article { position: fixed; inset: 0; z-index: 150; background: black; overflow-y: auto; padding: 90px 24px 80px; display: none; }
+  #article.open { display: block; }
+  #article .close { position: fixed; top: 18px; left: 24px; z-index: 151; background: none; border: 1px solid white; color: white; font-size: 20px; width: 44px; height: 44px; line-height: 1; }
+  #article .inner { max-width: 720px; margin: 0 auto; }
+  #article .date { font-size: 14px; color: lightgrey; letter-spacing: 0.1em; margin-bottom: 16px; }
+  #article h2 { font-size: 40px; margin-bottom: 26px; }
+  #article p { font-size: 17px; line-height: 1.85; color: lightgrey; margin-bottom: 20px; }
+  #article .sign { font-family: serif; font-style: italic; font-size: 30px; color: white; margin-top: 34px; }
+  #article .stone { height: 180px; background: dimgrey; display: flex; align-items: center; justify-content: center; font-size: 13px; color: white; text-align: center; padding: 14px; margin-top: 34px; border: 1px solid crimson; }
+
+  @media (max-width: 720px) {
+    #counter { font-size: 110px; }
+    #hero .giant { font-size: 40px; }
+    .marquee .track span { font-size: 34px; }
+    #feel h2 { font-size: 34px; }
+    #services .panel .word { font-size: 56px; }
+    .step { width: 88%; text-align: left; }
+    #beam { left: 12px; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="overlay" role="status">
+  <div id="counter">000</div>
+  <div class="activate"><span>CLICK ANYWHERE TO ACTIVATE</span><span>THE EXPERIENCE</span></div>
+</div>
+
+<header>
+  <div class="thorn" aria-label="Logo Henrik Solberg"></div>
+  <nav>
+    <a href="#top" class="dead">H O M E</a>
+    <a href="#story" class="dead">A B O U T</a>
+    <a href="#services" class="dead">S E R V I C E S</a>
+    <a href="#work">W O R K</a>
+    <a href="#journal" class="dead">B L O G</a>
+    <a href="#ending" class="dead">C O N T A C T U S</a>
+    <a href="#" class="dead">C L I P S T R E A M</a>
+    <a href="#" class="dead">S N A P G R A M</a>
+    <a href="#" class="dead">S H O W R E E L</a>
+  </nav>
+</header>
+<div class="w-badge">W. Site of the Day</div>
+
+<main id="top">
+
+  <section id="hero">
+    <div class="face">[Foto: wajah pria di tengah di atas cahaya radial merah, grafik putih berduri menutupi mata]</div>
+    <div class="giant">IT WAS ALWAYS GOING TO BE THIS WAY.</div>
+    <div class="hero-cols">
+      <p class="hero-left">I create digital experiences that aren't just seen they're felt. From the first impression to the smallest interaction, I focus on making every experience clear, immersive, and memorable.</p>
+      <div class="hero-right">VISUAL STORYTELLER<br>UI/UX DESIGNER<br>3D WEB DEVELOPER</div>
+    </div>
+  </section>
+
+  <div class="strip">TENSION x IMMERSION x IMPACT x&nbsp;&nbsp;TENSION x IMMERSION x IMPACT x&nbsp;&nbsp;TENSION x IMMERSION x IMPACT x</div>
+
+  <div class="marquee" aria-label="IT WAS ALWAYS GOING TO BE THIS WAY.">
+    <div class="track">
+      <span>IT WAS ALWAYS GOING TO BE THIS WAY.</span><span>IT WAS ALWAYS GOING TO BE THIS WAY.</span><span>IT WAS ALWAYS GOING TO BE THIS WAY.</span><span>IT WAS ALWAYS GOING TO BE THIS WAY.</span>
+    </div>
+  </div>
+
+  <section id="feel" class="reveal">
+    <h2>THIS WILL <span class="script">FEEL</span> DIFFERENT</h2>
+    <div class="flame" aria-label="Grafik seperti api merah"></div>
+    <p>I DON'T JUST BUILD WEBSITES I CREATE EXPERIENCES THAT PEOPLE ENJOY EXPLORING. FROM THE FIRST IMPRESSION TO THE SMALLEST INTERACTION, I CARE ABOUT THE DETAILS THAT MAKE A WEBSITE FEEL SMOOTH, MEMORABLE, AND WORTH COMING BACK TO.</p>
+  </section>
+
+  <section id="stats" class="reveal">
+    <div class="inner">
+      <div class="stat"><div class="num">10+</div><div class="cap">EACH ONE DIFFERENT. EACH ONE DEMANDING SOMETHING SHARPER.</div></div>
+      <div class="stat"><div class="num">25+</div><div class="cap">EACH ONE PUSHED BEYOND THE OBVIOUS.</div></div>
+      <div class="stat"><div class="num">6+</div><div class="cap">LEARNING FAST. MOVING FASTER.</div></div>
+    </div>
+  </section>
+
+  <p class="transition-line reveal">Design attracts attention. Development brings it to life. I combine both to create websites that not only look exceptional but also feel fast, intuitive, and memorable.</p>
+
+  <div id="services-wrap">
+    <section id="services">
+      <div class="panel active" data-panel="0">
+        <div class="word">UI-UX</div>
+        <div class="collage">[Foto kolase bernuansa merah — panel UI-UX]</div>
+        <div class="gridlines" aria-hidden="true"></div>
+      </div>
+      <div class="panel" data-panel="1">
+        <div class="word">3D WEB</div>
+        <div class="collage">[Foto kolase bernuansa merah — panel 3D WEB]</div>
+        <div class="gridlines" aria-hidden="true"></div>
+      </div>
+      <div class="panel" data-panel="2">
+        <div class="word">LEGACY</div>
+        <div class="collage">[Foto kolase bernuansa merah — panel LEGACY]</div>
+        <div class="gridlines" aria-hidden="true"></div>
+      </div>
+      <div class="skills">UIUX&nbsp;&nbsp;·&nbsp;&nbsp;3D Web development&nbsp;&nbsp;·&nbsp;&nbsp;Problem Solver&nbsp;&nbsp;·&nbsp;&nbsp;User Research&nbsp;&nbsp;·&nbsp;&nbsp;Frontend Engineering&nbsp;&nbsp;·&nbsp;&nbsp;Three.js/WebGL&nbsp;&nbsp;·&nbsp;&nbsp;GSAP Animation&nbsp;&nbsp;·&nbsp;&nbsp;Performance Optimization</div>
+    </section>
+  </div>
+
+  <section id="story" class="reveal">
+    <p class="text">The fall was always part of the path. And from that point, everything began to rebuild with intention.</p>
+    <div class="visuals">
+      <div class="falling">[Gambar falling-men bernuansa merah]</div>
+      <div class="tv"><canvas id="static" width="320" height="110"></canvas>Televisi kecil tua dengan static</div>
+    </div>
+  </section>
+
+  <p class="lorem reveal">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eius corrupti non ipsa molestiae voluptate</p>
+
+  <section id="work" class="reveal">
+    <div class="head"><span><b>Gallery</b></span><span>CONTRIBUTION</span><span>VIEW</span><span>01</span></div>
+    <div class="work-item">
+      <div class="num">05</div>
+      <div class="phone">
+        <div class="screen">FINANCE</div>
+        [Tangan memegang ponsel yang menampilkan aplikasi keuangan hijau limau]
+      </div>
+      <div class="desc">
+        <h3>FINANCE</h3>
+        <p>A futuristic finance platform combining glowing green visuals, intuitive dashboards, and seamless banking for modern users.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <h2 class="reveal">From the First Idea to the Final Frame Every Step Is Crafted to Create an Unforgettable Digital Experience.</h2>
+    <p class="intro reveal">Every project is approached with intention, not assumptions. Through strategy, design, and development, each stage is carefully crafted to create digital experiences that are visually striking, technically refined, and built to leave a lasting impression.</p>
+    <div id="beam-wrap">
+      <div id="beam"><div id="beam-fill"></div></div>
+      <div class="step left">
+        <h3>Discovery</h3>
+        <p>Every great story begins with understanding. i explore your vision, audience, and goals to uncover the foundation for an experience that feels authentic and unforgettable.</p>
+      </div>
+      <div class="step right">
+        <h3>Creative Direction</h3>
+        <p>Ideas take shape through thoughtful research, wireframes, viual exploration, motion concepts, and design systems. Every decision is intentional, ensuring the experience is both visually compelling and purpose-driven.</p>
+      </div>
+      <div class="step left">
+        <h3>Digital Craftsmanship</h3>
+        <p>With strategy and design in place, i transform concepts into immersive digital experiences. Every interaction, animation, and line of code is crafted for performance, accessibility, and lasting impact.</p>
+      </div>
+      <div class="step right">
+        <h3>Launch &amp; Evolution</h3>
+        <p>A successful launch is only the beginning. i monitor performance, refine the experience, and continuously evolve the product to keep it relevant, engaging, and aligned with your business goals.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="journal" class="reveal">
+    <h2>VISUAL JOURNAL</h2>
+    <p class="sub">A collection of design experiments, creative processes, front-end discoveries, and visual stories. Every project begins with an idea, evolves through exploration, and becomes an experience worth sharing.</p>
+    <div class="cards">
+      <article class="card" id="card-motion" tabindex="0">
+        <h3>Motion Beyond Animation</h3>
+        <div class="date">July 1, 2026</div>
+        <span class="open">READ ARTICLE</span>
+      </article>
+      <article class="card" tabindex="0">
+        <h3>The Psychology of Dark Interfaces</h3>
+        <div class="date">June 14, 2026</div>
+        <span class="open">READ ARTICLE</span>
+      </article>
+      <article class="card" tabindex="0">
+        <h3>Designing Experiences, Not Websites</h3>
+        <div class="date">May 22, 2026</div>
+        <span class="open">READ ARTICLE</span>
+      </article>
+    </div>
+  </section>
+
+  <div id="awards-wrap">
+    <section id="awards">
+      <h2>AWARDS &amp; RECOGNIZATIONS</h2>
+      <p class="tag">Forged in obsession, shaped in darkness, and recognized beyond the screen. These awards mark the moments when the work became impossible to ignore.</p>
+      <div class="terrain">
+        <div class="acard red active" data-card="0">
+          <div class="title">Site of the Day. Sep 26, 2026 Henrik Solberg. By Henrik Solberg</div>
+          <div class="mark">Pinnacle. winners</div>
+          <div class="cert">2026 Official Certificate. The Pinnacle jury is proud to declare this website … in recognition of the great talent and effort invested in its creation.</div>
+        </div>
+        <div class="acard blue" data-card="1">
+          <div class="title">Honors. Aug 19, 2026 Henrik Solberg. By Henrik Solberg</div>
+          <div class="mark">Pinnacle. winners</div>
+          <div class="cert">2026 Official Certificate. The Pinnacle jury is proud to declare this website … in recognition of the great talent and effort invested in its creation.</div>
+        </div>
+        <div class="acard purple" data-card="2">
+          <div class="title">Developer Award. Sep 26, 2026 Henrik Solberg. By Henrik Solberg</div>
+          <div class="mark">Pinnacle. winners</div>
+          <div class="cert">2026 Official Certificate. The Pinnacle jury is proud to declare this website … in recognition of the great talent and effort invested in its creation.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="ending" class="reveal">
+    <h2>EVERY GREAT STORY NEEDS A POWERFUL <span class="script">ENDING.</span></h2>
+    <div class="wreath">LET'S BE CREATIVE</div>
+  </section>
+
+</main>
+
+<div id="article" role="dialog" aria-label="Motion Beyond Animation">
+  <button class="close" id="article-close" aria-label="Tutup artikel">X</button>
+  <div class="inner">
+    <div class="date">June 12, 2026</div>
+    <h2>Designing Through Motion</h2>
+    <p>Motion is more than animation—it is a storytelling tool that transforms ordinary interfaces into memorable digital experiences. Every transition, hover effect, and scroll interaction guides the user's attention while creating rhythm, emotion, and clarity. By carefully balancing timing, easing, and visual hierarchy, designers can make products feel intuitive, immersive, and alive. Thoughtful motion not only enhances usability but also builds stronger emotional connections between users and digital products, turning simple interactions into engaging journeys that leave a lasting impression.</p>
+    <div class="sign">Henrik Solberg</div>
+    <div class="stone">[Gambar batu gelap dengan tepi merah bercahaya]</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---------- Activation overlay: counter 000 -> 100, then reveal hero ----------
+  var overlay = document.getElementById('overlay');
+  var counter = document.getElementById('counter');
+  var hero = document.getElementById('hero');
+  var n = 0;
+  var tick = setInterval(function () {
+    n += 2;
+    if (n >= 100) {
+      n = 100;
+      clearInterval(tick);
+      counter.textContent = '100';
+      setTimeout(function () {
+        overlay.classList.add('done');
+        hero.classList.add('in');
+      }, 350);
+    } else {
+      counter.textContent = ('00' + n).slice(-3);
+    }
+  }, 80);
+
+  // ---------- Scroll reveals ----------
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) e.target.classList.add('seen');
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal, .step').forEach(function (el) { io.observe(el); });
+
+  // ---------- Services: scroll-driven panel cycle ----------
+  var svcWrap = document.getElementById('services-wrap');
+  var svcPanels = Array.prototype.slice.call(document.querySelectorAll('#services .panel'));
+  // ---------- Awards: scroll-driven card cycle ----------
+  var awdWrap = document.getElementById('awards-wrap');
+  var awdCards = Array.prototype.slice.call(document.querySelectorAll('#awards .acard'));
+  // ---------- Process beam ----------
+  var beamWrap = document.getElementById('beam-wrap');
+  var beamFill = document.getElementById('beam-fill');
+  function onScroll() {
+    var vh = window.innerHeight;
+    var r = svcWrap.getBoundingClientRect();
+    if (r.top <= 0 && r.bottom >= vh) {
+      var p = Math.min(2, Math.max(0, Math.floor((-r.top / (r.height - vh)) * 3)));
+      svcPanels.forEach(function (el, i) { el.classList.toggle('active', i === p); });
+    }
+    var a = awdWrap.getBoundingClientRect();
+    if (a.top <= 0 && a.bottom >= vh) {
+      var q = Math.min(2, Math.max(0, Math.floor((-a.top / (a.height - vh)) * 3)));
+      awdCards.forEach(function (el, i) { el.classList.toggle('active', i === q); });
+    }
+    var b = beamWrap.getBoundingClientRect();
+    if (b.top < vh && b.bottom > 0) {
+      var prog = Math.min(1, Math.max(0, (vh - b.top) / (b.height + vh * 0.4)));
+      beamFill.style.height = (prog * 100) + '%';
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Article overlay ----------
+  var article = document.getElementById('article');
+  var openCard = document.getElementById('card-motion');
+  function openArticle() { article.classList.add('open'); article.scrollTop = 0; }
+  function closeArticle() { article.classList.remove('open'); }
+  openCard.addEventListener('click', openArticle);
+  openCard.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') openArticle(); });
+  document.getElementById('article-close').addEventListener('click', closeArticle);
+
+  // ---------- TV static (small canvas noise) ----------
+  var canvas = document.getElementById('static');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    setInterval(function () {
+      var img = ctx.createImageData(canvas.width, canvas.height);
+      for (var i = 0; i < img.data.length; i += 4) {
+        var v = Math.floor(Math.random() * 255);
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }, 120);
+  }
+
+  // ---------- Dead nav links: present but non-functional (destinations unobserved) ----------
+  document.querySelectorAll('header nav a.dead').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+})();
+</script>
+</body>
+</html>

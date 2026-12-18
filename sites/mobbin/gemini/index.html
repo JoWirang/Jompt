@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade — Anchor Reserve Craft</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #ffffff; color: #111111; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { min-width: 1440px; }
+
+  /* ---------- Top bar (black) ---------- */
+  .topbar { height: 56px; background: #000000; color: #ffffff; display: flex; align-items: center; padding: 0 24px; gap: 28px; font-size: 14px; }
+  .topbar a { color: #d4d4d4; text-decoration: none; white-space: nowrap; }
+  .topbar a.active { color: #ffffff; font-weight: 600; border-bottom: 2px solid #ffffff; padding-bottom: 18px; padding-top: 20px; }
+  .topbar .spacer { flex: 1; }
+  .topbar .currency { color: #ffffff; font-weight: 600; white-space: nowrap; }
+  .topbar .transfer { color: #ffffff; font-weight: 600; white-space: nowrap; }
+  .topbar .bell { width: 20px; height: 20px; flex: none; }
+  .topbar .avatar { width: 28px; height: 28px; border-radius: 50%; background: #3f3f46; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none; }
+
+  /* ---------- Page layout ---------- */
+  .page { display: flex; gap: 48px; padding: 32px 32px 48px; max-width: 1440px; margin: 0 auto; }
+  .main { flex: 1; min-width: 0; }
+  .panel-wrap { width: 360px; flex: none; }
+
+  /* ---------- Trade heading + search ---------- */
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 16px; }
+  .search { display: flex; align-items: center; gap: 10px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; max-width: 480px; }
+  .search svg { flex: none; }
+  .search input { border: 0; outline: 0; font-size: 14px; width: 100%; color: #111111; background: transparent; }
+  .search input::placeholder { color: #9ca3af; }
+
+  /* ---------- Filter chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .chip { border: 1px solid #e5e7eb; background: #ffffff; color: #111111; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .chip.active { background: #000000; color: #ffffff; border-color: #000000; }
+
+  /* ---------- Asset table ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th { text-align: left; font-size: 13px; font-weight: 500; color: #6b7280; padding: 8px 12px 8px 0; border-bottom: 1px solid #e5e7eb; }
+  thead th.num { text-align: right; }
+  tbody td { padding: 16px 12px 16px 0; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .asset { display: flex; align-items: center; gap: 12px; }
+  .coin { width: 32px; height: 32px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
+  .coin.btc { background: #f7931a; }
+  .coin.eth { background: #627eea; }
+  .coin.sol { background: #9945ff; }
+  .coin.xrp { background: #23292f; }
+  .coin.usdt { background: #26a17b; }
+  .coin.doge { background: #c2a633; }
+  .coin.link { background: #2a5ada; }
+  .asset-name { font-weight: 600; }
+  .asset-sym { color: #6b7280; font-size: 13px; margin-top: 1px; }
+  .star { width: 18px; height: 18px; margin-left: 4px; flex: none; }
+  .up { color: #16a34a; }
+  .down { color: #dc2626; }
+  .unverified { color: #9ca3af; font-size: 12px; }
+
+  /* ---------- Make a trade panel ---------- */
+  .panel { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; }
+  .panel h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid #e5e7eb; margin-bottom: 20px; }
+  .tabs span { font-size: 14px; font-weight: 500; color: #6b7280; padding-bottom: 10px; cursor: pointer; }
+  .tabs span.active { color: #111111; font-weight: 600; border-bottom: 2px solid #111111; }
+  .field-label { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+  .field-value { font-size: 14px; font-weight: 500; padding: 10px 0; border-bottom: 1px solid #f0f0f0; margin-bottom: 16px; }
+  .amount-row { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; margin-bottom: 16px; }
+  .amount-row .amount { font-size: 20px; font-weight: 600; }
+  .amount-row .ccy { font-size: 13px; color: #6b7280; }
+  .quick { display: flex; gap: 8px; margin-bottom: 20px; }
+  .quick button { flex: 1; border: 1px solid #e5e7eb; background: #ffffff; border-radius: 8px; padding: 9px 0; font-size: 13px; font-weight: 500; color: #111111; cursor: pointer; }
+  .asset-select { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; margin-bottom: 16px; }
+  .asset-select .sym { font-weight: 600; font-size: 14px; }
+  .asset-select .name { color: #6b7280; font-size: 13px; }
+  .balance { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0 16px; border-bottom: 1px solid #f0f0f0; margin-bottom: 16px; }
+  .balance .lbl { color: #6b7280; }
+  .balance .val { font-weight: 500; }
+  .instant { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 500; padding: 4px 0 20px; }
+  .instant .chev { color: #6b7280; }
+  .review { width: 100%; border: 0; border-radius: 8px; background: #e5e7eb; color: #9ca3af; font-size: 14px; font-weight: 600; padding: 13px 0; cursor: not-allowed; }
+
+  @media (max-width: 1000px) {
+    body { min-width: 0; }
+    .page { flex-direction: column; }
+    .panel-wrap { width: 100%; }
+    .topbar { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="#">Exchange</a>
+  <a href="#">Primary</a>
+  <a href="#">Home</a>
+  <a href="#" class="active">Trade</a>
+  <a href="#">Stake</a>
+  <a href="#">Portfolio</a>
+  <a href="#">Join Derivatives Leaderboard</a>
+  <span class="spacer"></span>
+  <span class="currency">$ SGD</span>
+  <a href="#" class="transfer">Transfer</a>
+  <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" aria-label="Notifications"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+  <span class="avatar" aria-label="Account">&#9679;</span>
+</header>
+
+<div class="page">
+  <main class="main">
+    <h1>Trade</h1>
+
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search for assets" aria-label="Search for assets">
+    </div>
+
+    <div class="chips">
+      <button class="chip active">All</button>
+      <button class="chip">Watchlist</button>
+      <button class="chip">Top movers</button>
+      <button class="chip">Top traded</button>
+      <button class="chip">Recently launched</button>
+      <button class="chip">Meme</button>
+      <button class="chip">Metaverse</button>
+      <button class="chip">DeFi</button>
+      <button class="chip">Stablecoins</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th class="num">Price</th>
+          <th class="num">24hr Change</th>
+          <th class="num">% Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin btc">&#8383;</span>
+              <span><span class="asset-name">Bitcoin</span><br><span class="asset-sym">BTC</span></span>
+            </div>
+          </td>
+          <td class="num">$141,772.32</td>
+          <td class="num up">+$3,141.04</td>
+          <td class="num up">+2.27%</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin eth">&#926;</span>
+              <span><span class="asset-name">Ether</span><br><span class="asset-sym">ETH</span></span>
+            </div>
+          </td>
+          <td class="num">$4,302.95</td>
+          <td class="num up">+$43.97</td>
+          <td class="num up">+1.03%</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin sol">&#9678;</span>
+              <span><span class="asset-name">Solana</span><br><span class="asset-sym">SOL</span></span>
+            </div>
+          </td>
+          <td class="num">$322.740</td>
+          <td class="num up">+$6.460</td>
+          <td class="num up">+2.04%</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin xrp">X</span>
+              <span><span class="asset-name">XRP</span><br><span class="asset-sym">XRP</span></span>
+              <svg class="star" viewBox="0 0 24 24" fill="#111111" aria-label="In watchlist"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+          </td>
+          <td class="num">$4.18877</td>
+          <td class="num down">-$0.01773</td>
+          <td class="num down">-0.42%</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin usdt">T</span>
+              <span><span class="asset-name">Tether</span><br><span class="asset-sym">USDT</span></span>
+            </div>
+          </td>
+          <td class="num">$1.349</td>
+          <td class="num up">+$0.000</td>
+          <td class="num up">+0.03%</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin doge">Ð</span>
+              <span><span class="asset-name">Dogecoin</span><br><span class="asset-sym">DOGE</span></span>
+            </div>
+          </td>
+          <td class="num">$0.44567</td>
+          <td class="num down">-$0.00173</td>
+          <td class="num down">-0.39%</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="asset">
+              <span class="coin link">&#9670;</span>
+              <span><span class="asset-name">Chainlink</span><br><span class="asset-sym">LINK</span></span>
+            </div>
+          </td>
+          <td class="num">$32.81888</td>
+          <td class="num up">+$1.13480</td>
+          <td class="num"><span class="unverified" title="Not verified — hidden behind Mobbin's 'See similar' button in the capture">—</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <aside class="panel-wrap">
+    <section class="panel" aria-label="Make a trade">
+      <h2>Make a trade</h2>
+      <div class="tabs">
+        <span class="active">Buy</span>
+        <span>Sell</span>
+        <span>Convert</span>
+      </div>
+      <div class="field-label">Frequency</div>
+      <div class="field-value">Once</div>
+      <div class="field-label">Amount</div>
+      <div class="amount-row"><span class="amount">$ 0</span><span class="ccy">SGD</span></div>
+      <div class="quick">
+        <button>$50</button>
+        <button>$100</button>
+        <button>$500</button>
+        <button>$1000</button>
+      </div>
+      <div class="asset-select">
+        <span class="coin btc">&#8383;</span>
+        <span><span class="sym">BTC</span> <span class="name">Bitcoin</span></span>
+      </div>
+      <div class="balance"><span class="lbl">SGD balance</span><span class="val">$10.00 SGD</span></div>
+      <div class="instant"><span>Instant</span><span class="chev">&rsaquo;</span></div>
+      <button class="review" disabled>Review order</button>
+    </section>
+  </aside>
+</div>
+
+</body>
+</html>

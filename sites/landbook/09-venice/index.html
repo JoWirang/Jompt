@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Henrik Solberg Plus Inc. — The Design Company of California</title>
+<style>
+  :root{
+    --bg:#ffffff; --ink:#111111; --ink-soft:#555555; --grey:#C1C1C2;
+    --pale:#EEF2F1; --navy:#121628; --sky:#3680B2; --sky2:#3286B4;
+    --sky-light:#9DC1DE; --sky-pale:#9ECCE5; --mauve:#6E4C51; --plum:#342A43; --rose:#AD5A5D;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  /* NOTE (23 Nov 2026, live batch 14): no working "Toggle lights" / theme switch —
+     clicking the sun icon only reloaded the page with no theme change. All
+     dark-theme rules were removed; the page stays plain white. */
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+  /* header */
+  header{padding:28px 0 8px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.01em}
+  .brand svg{width:22px;height:22px;flex:none}
+  /* weather */
+  .weather{padding:10px 0 0;font-size:14px;color:var(--ink-soft)}
+  /* hero */
+  .hero{padding:72px 0 40px}
+  /* NOTE (23 Nov 2026, live batch 14): blur-to-sharp hero was REFUTED — the hero
+     was already sharp on first paint. No blur animation is built here. */
+  .hero-names{font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,6.2vw,84px);
+    line-height:1.18;letter-spacing:-.01em}
+  .hero-name{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:left;
+    /* APPROXIMATION: transition timing not recorded live */
+    transition:color .3s ease,opacity .3s ease,filter .3s ease}
+  .hero-name:hover{text-decoration:underline}
+  .hero-name.active{text-decoration:underline}
+  /* Hover a client name (verified live, batch 14, Cognitio): all other names fade
+     to light grey; the hovered name stays sharp black. Same dimming applies to
+     every client name; the preview card + caption below exist ONLY for Cognitio,
+     whose preview content was recorded — no preview invented for other clients. */
+  .hero-names.hovering .hero-name{color:var(--grey);filter:blur(1px);opacity:.55}
+  .hero-names.hovering .hero-name.hovered{color:#111;filter:none;opacity:1}
+  .hero-names.hovering .comma{color:var(--grey);opacity:.55}
+  .hex-logo{display:none;width:.62em;height:.62em;vertical-align:-.02em;margin-right:.12em}
+  .hero-name.hovered .hex-logo{display:inline-block}
+  /* Cognitio preview card (bottom-right, tilted) + caption (bottom-left) —
+     shown only while hovering "Cognitio". Tilt angle is an APPROXIMATION. */
+  .client-preview{position:fixed;right:32px;bottom:88px;width:300px;max-width:38vw;z-index:60;
+    background:#fff;border:1px solid #e3e3e3;box-shadow:0 12px 32px rgba(0,0,0,.18);
+    transform:rotate(3deg);padding:10px}
+  .client-preview-shot{aspect-ratio:16/10;background:linear-gradient(135deg,#EEF2F1,#9DC1DE 55%,#3680B2);
+    display:flex;align-items:center;justify-content:center;color:#121628;font-size:12px;
+    letter-spacing:.04em;text-align:center;padding:8px}
+  .client-preview p{font-family:Georgia,"Times New Roman",serif;font-size:17px;margin-top:10px}
+  .client-caption{position:fixed;left:32px;bottom:88px;max-width:420px;z-index:60;font-size:14px;
+    color:var(--ink-soft);background:rgba(255,255,255,.92);padding:6px 8px}
+  /* Left sidebar nav (verified live, batch 14): Home, About us, Companies, Book a call */
+  .sidenav{position:fixed;left:24px;top:50%;transform:translateY(-50%);z-index:40;
+    display:flex;flex-direction:column;gap:14px;font-size:15px}
+  .comma{color:var(--grey)}
+  /* featured case study */
+  .featured{padding:8px 0 56px}
+  .media{aspect-ratio:16/9;background:linear-gradient(135deg,#EEF2F1,#9DC1DE 55%,#3680B2);
+    display:flex;align-items:center;justify-content:center;color:#121628;
+    font-size:14px;letter-spacing:.04em}
+  /* Failed-play state of the Northlight hero video (verified live, batch 14):
+     the video element exists on the live page but shows "Unable to play media."
+     — no playing video element is built here. */
+  .media.failed{background:#000;color:#fff}
+  .featured-meta{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;padding-top:18px;font-size:15px}
+  .featured-meta .client{font-family:Georgia,"Times New Roman",serif;font-size:26px}
+  .featured-meta .cat{color:var(--ink-soft)}
+  .featured-meta .year{color:var(--ink-soft)}
+  .featured-links{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-top:20px}
+  .next{font-size:15px;background:none;border:0;cursor:pointer;color:inherit;padding:0;font:inherit}
+  .next:hover{text-decoration:underline}
+  .pill{display:inline-block;background:#111;color:#fff;border-radius:999px;padding:10px 22px;font-size:15px;border:0;cursor:pointer}
+  .pill:hover{text-decoration:none;opacity:.85}
+  /* Sections fade in as they enter the viewport (verified live, batch 14).
+     APPROXIMATION: fade duration not recorded live. */
+  .fade-in{opacity:0;transition:opacity .6s ease}
+  .fade-in.in-view{opacity:1}
+  /* "Brand" heading letter-by-letter reveal (verified live, batch 14).
+     APPROXIMATION: stagger timing not recorded live. */
+  .brand-letter{display:inline-block;opacity:0;transform:translateY(.35em);
+    transition:opacity .5s ease,transform .5s ease}
+  .brand-letter.on{opacity:1;transform:none}
+  .rule{border:0;border-top:1px solid #e3e3e3}
+  h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.2;margin-bottom:32px}
+  .note{font-size:13px;color:#888;margin-top:12px}
+  /* services */
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .service .letter{font-family:Georgia,"Times New Roman",serif;font-size:clamp(90px,10vw,150px);
+    line-height:.9;color:#e8e8e8;display:block;margin-bottom:8px}
+  .service h3{font-size:20px;font-weight:400;margin-bottom:4px}
+  /* testimonials */
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .quote .who{font-family:Georgia,"Times New Roman",serif;font-size:20px}
+  /* working */
+  /* contact */
+  .contact-lines p{font-size:17px;margin-bottom:6px}
+  .studio-photo{aspect-ratio:16/7;background:linear-gradient(120deg,#EEF2F1,#C1C1C2 50%,#9DC1DE);
+    display:flex;align-items:center;justify-content:center;color:#121628;font-size:14px;letter-spacing:.04em;margin:28px 0}
+  .signed{font-family:Georgia,"Times New Roman",serif;font-size:18px;margin-bottom:14px}
+  .signatures{display:flex;flex-wrap:wrap;gap:6px 26px;font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;
+    font-size:26px;color:#333}
+  /* selected work */
+  .work-list{display:grid;grid-template-columns:repeat(2,1fr);gap:40px 32px}
+  .work-item h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;margin-bottom:4px}
+  .work-item .year{color:var(--ink-soft);font-size:15px}
+  .work-item .tag{font-size:14px;color:var(--ink-soft);margin-top:10px}
+  /* bottom site bar */
+  .sitebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e3e3;z-index:50}
+  .sitebar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding-top:12px;padding-bottom:12px}
+  .sitebar .label{font-size:13px;color:#888;margin-right:4px}
+  .sitebar a,.sitebar .lights-static{background:none;border:0;font:inherit;font-size:15px;color:inherit;padding:0}
+  .sitebar a:hover{text-decoration:underline}
+  /* "Toggle lights" is a static label only (see note at body rule): it does not
+     switch themes — no click handler, no theme-switch code. */
+  .spacer{height:64px}
+  @media (max-width:1100px){
+    .sidenav{display:none}
+    .client-preview{right:16px;bottom:76px;width:240px}
+    .client-caption{left:16px;bottom:76px;max-width:60vw}
+  }
+  @media (max-width:760px){
+    .services,.quotes{grid-template-columns:1fr}
+    .work-list{grid-template-columns:1fr}
+    .wrap{padding:0 20px}
+    section{padding:44px 0}
+    .hero{padding:48px 0 28px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>
+      </svg>
+      Henrik Solberg Plus Inc.
+    </a>
+    <p class="weather">Henrik Solberg Plus is currently 64&deg;</p>
+  </div>
+</header>
+
+<!-- Left sidebar nav (verified live, batch 14) -->
+<nav class="sidenav" aria-label="Main">
+  <a href="./">Home</a>
+  <a href="about/">About us</a>
+  <a href="work/">Companies</a>
+  <a href="#">Book a call</a>
+</nav>
+
+<main>
+  <!-- Hero -->
+  <div class="hero wrap">
+    <h1 class="hero-names" id="heroNames" aria-label="Northlight, Cognitio, Hebbrook, Appliedline, Pokey, Babel, Fulcra, Runlane, Playfield, Unova, Futura"></h1>
+  </div>
+
+  <!-- Featured case study -->
+  <div class="featured wrap">
+    <div class="media failed" id="featuredMedia">Unable to play media.</div>
+    <div class="featured-meta">
+      <span class="client" id="featuredClient">Northlight</span>
+      <span class="cat" id="featuredCat">Product</span>
+      <span class="year" id="featuredYear">2026</span>
+      <a id="featuredLink" href="#">northlight.example</a>
+    </div>
+    <p class="note" id="featuredNote" hidden>[Featured case-study details for this client were not recorded verbatim — see specification &sect;12]</p>
+    <div class="featured-links">
+      <button class="next" id="nextCase" type="button">Next case study</button>
+      <a class="pill" href="#">Work with Henrik Solberg Plus</a>
+    </div>
+  </div>
+
+  <!-- Client hover preview (verified live, batch 14 — Cognitio ONLY; shown by JS
+       while hovering "Cognitio". No preview content invented for other clients.) -->
+  <div class="client-preview" id="clientPreview" hidden>
+    <div class="client-preview-shot">[Cognitio website screenshot stand-in — see specification &sect;12]</div>
+    <p>Acceleration without chaos</p>
+  </div>
+  <p class="client-caption" id="clientCaption" hidden>Cognitio [GTM] [Website] &ndash; Cognitio builds Devin, the AI software engineer&hellip;</p>
+
+  <hr class="rule">
+  <!-- Our services -->
+  <section class="wrap fade-in">
+    <h2>Our services</h2>
+    <div class="services">
+      <div class="service"><span class="letter">B/b</span><h3>Product</h3><p class="note">[Service description not recorded verbatim — see specification &sect;12]</p></div>
+      <div class="service"><span class="letter">R/r</span><h3 id="brandHeading">Brand</h3><p class="note">[Service description not recorded verbatim — see specification &sect;12]</p></div>
+      <div class="service"><span class="letter">A/a</span><h3>GTM</h3><p class="note">[Service description not recorded verbatim — see specification &sect;12]</p></div>
+    </div>
+    <p class="note">Letter-to-service pairing (B/b, R/r, A/a) is unverified — see specification &sect;12.</p>
+  </section>
+
+  <hr class="rule">
+  <!-- Testimonials -->
+  <section class="wrap fade-in">
+    <h2>Testimonials</h2>
+    <div class="quotes">
+      <div class="quote"><p class="who">Northlight</p><p class="note">[Testimonial text not recorded verbatim — see specification &sect;12]</p></div>
+      <div class="quote"><p class="who">Cognitio</p><p class="note">[Testimonial text not recorded verbatim — see specification &sect;12]</p></div>
+      <div class="quote"><p class="who">Hebbrook</p><p class="note">[Testimonial text not recorded verbatim — see specification &sect;12]</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+  <!-- Working with Henrik Solberg Plus -->
+  <section class="wrap fade-in">
+    <h2>Working with Henrik Solberg Plus</h2>
+    <p class="note">[Recorded: a small number of companies at a time. Further details of this section were not recorded verbatim — see specification &sect;12]</p>
+  </section>
+
+  <hr class="rule">
+  <!-- Contact -->
+  <section class="wrap fade-in">
+    <h2>Contact</h2>
+    <div class="contact-lines">
+      <p>In person &mdash; 100 Shoreline Avenue, Seaside, California 90000</p>
+      <p>Online &mdash; @henriksolbergplus, ProNet</p>
+    </div>
+    <div class="studio-photo">[Studio photo stand-in — see specification &sect;12]</div>
+    <p class="signed">Signed by the Henrik Solberg Plus team</p>
+    <p class="signatures"><span>Felix</span><span>Jon</span><span>Arlo</span><span>Mika</span><span>Jules</span><span>Kaia</span><span>Pia</span><span>Yuri</span><span>Milo</span><span>Rhea</span><span>Ari</span></p>
+  </section>
+
+  <hr class="rule">
+  <!-- Selected work -->
+  <section class="wrap fade-in">
+    <h2>Selected work</h2>
+    <div class="work-list">
+      <article class="work-item"><h3><a href="projects/cognitio/">Cognitio</a></h3><p class="year">2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Appliedline</h3><p class="year">2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Pokey</h3><p class="year">2025</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Babel</h3><p class="year">2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Fulcra</h3><p class="year">2024&ndash;2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Runlane</h3><p class="year">2025</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Playfield</h3><p class="year">2024</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Unova</h3><p class="year">2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Futura</h3><p class="year">2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Northlight</h3><p class="year">2026</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+      <article class="work-item"><h3>Hebbrook</h3><p class="year">2025</p><p class="tag">Work by Henrik Solberg Plus: Brand / Website / GTM / Product</p><p class="note">[Client quote not recorded verbatim — see specification &sect;12]</p></article>
+    </div>
+    <p class="note">Whether each article shows all four tags or only a subset is unverified — see specification &sect;12.</p>
+  </section>
+  <div class="spacer"></div>
+</main>
+
+<nav class="sitebar" aria-label="Site">
+  <div class="wrap">
+    <span class="label">Site</span>
+    <span class="lights-static">Toggle lights</span>
+    <a href="./">Home</a>
+    <a href="about/">About us</a>
+    <a href="work/">Companies</a>
+    <a href="#">Book a call</a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var clients = ["Northlight","Cognitio","Hebbrook","Appliedline","Pokey","Babel","Fulcra","Runlane","Playfield","Unova","Futura"];
+  var hero = document.getElementById("heroNames");
+  var preview = document.getElementById("clientPreview"),
+      caption = document.getElementById("clientCaption");
+  /* Hexagonal logo mark shown beside "Cognitio" while hovered (verified live,
+     batch 14). No logo invented for other clients. */
+  var HEX = '<svg class="hex-logo" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  clients.forEach(function(name, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "hero-name" + (i === 0 ? " active" : "");
+    b.innerHTML = (name === "Cognitio" ? HEX : "") + name;
+    b.setAttribute("data-client", name);
+    b.addEventListener("click", function(){ showFeatured(i); });
+    /* Hover a client name (verified live, batch 14): other names blur/fade to
+       light grey, hovered name stays sharp black. Preview card + caption appear
+       ONLY for Cognitio — its preview content was recorded; nothing is
+       invented for the other clients. */
+    b.addEventListener("mouseenter", function(){
+      hero.classList.add("hovering");
+      b.classList.add("hovered");
+      if (name === "Cognitio"){ preview.hidden = false; caption.hidden = false; }
+    });
+    b.addEventListener("mouseleave", function(){
+      hero.classList.remove("hovering");
+      b.classList.remove("hovered");
+      preview.hidden = true; caption.hidden = true;
+    });
+    hero.appendChild(b);
+    if (i < clients.length - 1){
+      var c = document.createElement("span");
+      c.className = "comma";
+      c.textContent = ", ";
+      hero.appendChild(c);
+    }
+  });
+  var current = 0;
+  var featuredClient = document.getElementById("featuredClient"),
+      featuredCat = document.getElementById("featuredCat"),
+      featuredYear = document.getElementById("featuredYear"),
+      featuredLink = document.getElementById("featuredLink"),
+      featuredNote = document.getElementById("featuredNote"),
+      featuredMedia = document.getElementById("featuredMedia");
+  function showFeatured(i){
+    current = i;
+    var name = clients[i];
+    featuredClient.textContent = name;
+    document.querySelectorAll(".hero-name").forEach(function(el){
+      el.classList.toggle("active", el.getAttribute("data-client") === name);
+    });
+    if (name === "Northlight"){
+      featuredCat.textContent = "Product";
+      featuredYear.textContent = "2026";
+      featuredLink.textContent = "northlight.example";
+      featuredLink.href = "#";
+      featuredLink.style.display = "";
+      featuredNote.hidden = true;
+      /* Northlight hero video stays in failed-play state (verified live, batch 14):
+         "Unable to play media." — no playing video element. */
+      featuredMedia.textContent = "Unable to play media.";
+      featuredMedia.classList.add("failed");
+    } else {
+      featuredCat.textContent = "";
+      featuredYear.textContent = "";
+      featuredLink.style.display = "none";
+      featuredNote.hidden = false;
+      featuredMedia.textContent = "[Featured case-study media stand-in — see specification \u00A712]";
+      featuredMedia.classList.remove("failed");
+    }
+  }
+  document.getElementById("nextCase").addEventListener("click", function(){
+    showFeatured((current + 1) % clients.length);
+  });
+  /* NOTE (23 Nov 2026, live batch 14): NO "Toggle lights" behaviour — the
+     theme switch was not confirmed live, so no click handler and no
+     theme-switch code exists anywhere on this page. The sun icon in the
+     header and the "Toggle lights" label in the bottom bar are static. */
+
+  /* Sections fade in as they enter the viewport (verified live, batch 14). */
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("in-view"); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.15});
+    document.querySelectorAll(".fade-in").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".fade-in").forEach(function(el){ el.classList.add("in-view"); });
+  }
+
+  /* "Brand" services heading, letter-by-letter reveal (verified live, batch 14).
+     APPROXIMATION: stagger timing not recorded live. */
+  var brand = document.getElementById("brandHeading");
+  if (brand){
+    var letters = brand.textContent.split("");
+    brand.textContent = "";
+    letters.forEach(function(ch, i){
+      var s = document.createElement("span");
+      s.className = "brand-letter";
+      s.textContent = ch;
+      s.style.transitionDelay = (i * 60) + "ms"; /* APPROXIMATION */
+      brand.appendChild(s);
+    });
+    var brandLetters = brand.querySelectorAll(".brand-letter");
+    if ("IntersectionObserver" in window){
+      var bio = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){
+            brandLetters.forEach(function(l){ l.classList.add("on"); });
+            bio.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      bio.observe(brand);
+    } else {
+      brandLetters.forEach(function(l){ l.classList.add("on"); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

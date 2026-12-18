@@ -1,0 +1,3200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traceline North — Next.js &amp; Sanity Agency for SaaS Teams</title>
+  <style>
+    :root {
+      --color-primary: #f43c00;
+      --color-primary-deep: #e8490f;
+      --color-cream: #F2EDE3;
+      --color-ink: #191919;
+      --color-black: #111111;
+      --color-muted: #7a7a7a;
+      --color-white: #ffffff;
+      --color-line: rgba(25, 25, 25, 0.14);
+      --color-line-dark: rgba(255, 255, 255, 0.16);
+      --color-pill-dark: rgba(0, 0, 0, 0.32);
+      --color-pill-orange: rgba(94, 24, 5, 0.56);
+      --color-pill-light: rgba(242, 237, 227, 0.58);
+      --gutter: clamp(20px, 4vw, 56px);
+      --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-pill: cubic-bezier(.65, 0, .35, 1);
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      background: var(--color-cream);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      color: var(--color-ink);
+      background: var(--color-cream);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* ============================
+       FLOATING PILL HEADER
+    ============================ */
+    #site-header {
+      position: fixed;
+      top: 20px;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      padding-inline: var(--gutter);
+      pointer-events: none;
+      transition: transform 0.4s ease, opacity 0.5s ease;
+    }
+
+    #header-pill {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 1144px;
+      height: 72px;
+      padding: 0 28px;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: transparent;
+      color: var(--color-ink);
+      border: 1px solid rgba(25, 25, 25, 0.08);
+      transition:
+        max-width 0.6s var(--ease-pill),
+        width 0.6s var(--ease-pill),
+        height 0.6s var(--ease-pill),
+        padding 0.6s var(--ease-pill),
+        background-color 0.3s ease,
+        backdrop-filter 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+    }
+
+    #header-pill.is-scrolled {
+      max-width: 682px;
+      height: 56px;
+      padding: 0 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    #header-pill.theme-cream {
+      background: rgba(242, 237, 227, 0.25);
+      color: var(--color-ink);
+      border-color: rgba(25, 25, 25, 0.1);
+    }
+
+    #header-pill.theme-cream.is-scrolled {
+      background: rgba(25, 25, 25, 0.32);
+      color: var(--color-white);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    #header-pill.theme-orange {
+      background: var(--color-pill-orange);
+      color: var(--color-white);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    #header-pill.theme-dark,
+    #header-pill.theme-light {
+      background: var(--color-pill-dark);
+      color: var(--color-white);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-group.right {
+      justify-content: flex-end;
+    }
+
+    .header-link {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: color 0.3s ease, opacity 0.2s ease;
+      position: relative;
+    }
+
+    .header-link:hover,
+    .header-link.is-active {
+      opacity: 0.72;
+    }
+
+    .header-logo {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      text-align: center;
+      padding-inline: 16px;
+      transition: filter 0.3s ease, opacity 0.2s ease;
+    }
+
+    .hamburger-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hamburger-btn:hover {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    .hamburger-btn span {
+      display: block;
+      width: 15px;
+      height: 1.5px;
+      background: currentColor;
+    }
+
+    /* ============================
+       FULL-SCREEN MENU DRAWER
+    ============================ */
+    #menu-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--color-black);
+      color: var(--color-white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px var(--gutter) 36px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-12px);
+      transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
+    }
+
+    #menu-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-line-dark);
+      padding-bottom: 20px;
+    }
+
+    .drawer-close {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--color-white);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .drawer-close:hover {
+      background: var(--color-white);
+      color: var(--color-black);
+    }
+
+    .drawer-body {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+      margin-block: auto;
+      padding-block: 32px;
+    }
+
+    .drawer-primary-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-primary-link {
+      font-size: clamp(34px, 5vw, 68px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      color: rgba(255, 255, 255, 0.46);
+      text-align: left;
+      transition: color 0.5s ease, transform 0.35s var(--ease-out);
+    }
+
+    .menu-primary-link:hover,
+    .menu-primary-link.is-current {
+      color: var(--color-white);
+      transform: translateX(8px);
+    }
+
+    .menu-image {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1b1b1b;
+      border: 1px solid var(--color-line-dark);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-image svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    .menu-image:hover svg {
+      transform: scale(1.04);
+    }
+
+    .drawer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-top: 1px solid var(--color-line-dark);
+      padding-top: 20px;
+    }
+
+    .drawer-secondary-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .menu-secondary-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+      transition: color 0.5s ease;
+    }
+
+    .menu-secondary-link:hover {
+      color: var(--color-primary);
+    }
+
+    /* ============================
+       BUTTONS
+    ============================ */
+    .btn-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 26px;
+      border-radius: 6px;
+      background: var(--color-primary);
+      color: var(--color-white);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn-orange:hover {
+      background: #d93500;
+      transform: translateY(-1px);
+    }
+
+    .btn-white {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 26px;
+      border-radius: 6px;
+      background: var(--color-white);
+      color: var(--color-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .btn-white:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    /* ============================
+       COOKIE DIALOG (ALL PAGES)
+    ============================ */
+    #cookie-dialog {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 70;
+      width: min(360px, calc(100vw - 40px));
+      background: #111111;
+      color: var(--color-white);
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #cookie-dialog.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    #cookie-dialog p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .cookie-learn {
+      display: inline-block;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.68);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .cookie-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .cookie-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .cookie-btn:hover {
+      opacity: 0.9;
+    }
+
+    .cookie-decline {
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: var(--color-white);
+      background: transparent;
+    }
+
+    .cookie-accept {
+      background: var(--color-white);
+      color: var(--color-primary);
+    }
+
+    /* ============================
+       VIEWS ROUTER
+    ============================ */
+    .page-view {
+      display: none;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    /* ============================
+       HOMEPAGE — HERO SCRUB TRACK
+    ============================ */
+    .hero-track {
+      position: relative;
+      background: var(--color-cream);
+      min-height: 148vh;
+      padding-top: 96px;
+    }
+
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding-bottom: 36px;
+    }
+
+    .hero-visual-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #scrub-visual {
+      width: min(880px, 92vw);
+      height: min(88vh, 780px);
+      transform-origin: center 42%;
+      will-change: transform;
+      transition: transform 0.08s linear;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      padding-top: 44vh;
+    }
+
+    #hero-headline {
+      margin: 0 0 28px;
+      font-family: var(--font-sans);
+      font-size: clamp(40px, 6.4vw, 94px);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      color: var(--color-ink);
+      max-width: 1220px;
+      will-change: transform, opacity;
+    }
+
+    .hero-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      border-top: 1px solid var(--color-line);
+      padding-top: 24px;
+    }
+
+    .hero-meta-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .hero-right-cta {
+      margin-left: auto;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .hero-right-cta p {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-ink);
+    }
+
+    /* ============================
+       HOMEPAGE — H2 INTERLUDE
+    ============================ */
+    .h2-band {
+      background: var(--color-cream);
+      padding: clamp(72px, 10vw, 132px) 0;
+      border-top: 1px solid var(--color-line);
+    }
+
+    .h2-band h2 {
+      margin: 0;
+      font-size: clamp(30px, 4.2vw, 60px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      max-width: 1080px;
+      color: var(--color-ink);
+    }
+
+    /* ============================
+       HOMEPAGE — ORANGE TRUSTED BY
+    ============================ */
+    .trusted-band {
+      background: var(--color-primary);
+      color: var(--color-white);
+      padding: clamp(52px, 7vw, 88px) 0;
+    }
+
+    .trusted-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .trusted-logos {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .client-wordmark {
+      font-size: clamp(18px, 2vw, 26px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--color-white);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .client-wordmark.is-serif {
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .client-wordmark.is-mono {
+      font-family: var(--font-mono);
+      font-size: clamp(15px, 1.5vw, 20px);
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================
+       HOMEPAGE — BLACK STATEMENT REVEAL
+    ============================ */
+    .statement-black {
+      background: var(--color-black);
+      color: var(--color-white);
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: clamp(96px, 14vw, 170px) 0;
+    }
+
+    .statement-reveal {
+      max-width: 1060px;
+      margin-inline: auto;
+      text-align: center;
+      font-size: clamp(28px, 3.8vw, 56px);
+      font-weight: 500;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    .statement-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================
+       HOMEPAGE — TESTIMONIAL CAROUSEL
+    ============================ */
+    .testimonials-section {
+      background: var(--color-white);
+      color: var(--color-ink);
+      padding: clamp(84px, 10vw, 136px) 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .testimonials-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .carousel-index {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--color-muted);
+      margin-right: 8px;
+    }
+
+    .carousel-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--color-line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .carousel-btn:hover {
+      background: var(--color-black);
+      color: var(--color-white);
+      border-color: var(--color-black);
+    }
+
+    .testimonial-stage {
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .testimonial-slide {
+      display: none;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .testimonial-slide.is-active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .testimonial-quote {
+      margin: 0 0 28px;
+      font-size: clamp(26px, 3.2vw, 46px);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      max-width: 1020px;
+    }
+
+    .testimonial-author {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .testimonial-brands {
+      margin-top: 64px;
+      padding-top: 28px;
+      border-top: 1px solid var(--color-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .testimonial-brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .testimonial-brand-row span {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      opacity: 0.78;
+    }
+
+    /* ============================
+       HOMEPAGE — FOCUS AREAS
+    ============================ */
+    .focus-section {
+      background: var(--color-white);
+      color: var(--color-ink);
+      padding: clamp(80px, 10vw, 130px) 0;
+      position: relative;
+    }
+
+    .focus-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+
+    .focus-wrapper {
+      position: relative;
+    }
+
+    .focus-list {
+      border-top: 1px solid var(--color-line);
+    }
+
+    .focus-row {
+      width: 100%;
+      text-align: left;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--color-line);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      align-items: center;
+      gap: 24px;
+      color: #bdbdbd;
+      transition: color 0.3s ease;
+    }
+
+    .focus-row .focus-title {
+      font-size: clamp(28px, 3.8vw, 54px);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .focus-row .focus-tags {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: opacity 0.3s ease;
+    }
+
+    .focus-row.is-active,
+    .focus-row:hover {
+      color: var(--color-black);
+    }
+
+    .focus-preview-card {
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(360px, 34vw);
+      background: #FAD7C4;
+      border: 1px solid rgba(25, 25, 25, 0.12);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(25, 25, 25, 0.12);
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+      z-index: 4;
+    }
+
+    .focus-preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .focus-preview-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-ink);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .focus-pill-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .focus-ui-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--color-white);
+      color: var(--color-ink);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .focus-ui-pill.is-accent {
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+
+    /* ============================
+       HOMEPAGE — BUILDING WORLDWIDE GLOBE
+    ============================ */
+    .globe-track {
+      position: relative;
+      background: var(--color-white);
+      color: var(--color-ink);
+      min-height: 170vh;
+      border-top: 1px solid var(--color-line);
+    }
+
+    .globe-sticky {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      padding: 104px 0 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .globe-head {
+      max-width: 720px;
+    }
+
+    .globe-head h2 {
+      margin: 0 0 14px;
+      font-size: clamp(36px, 4.8vw, 72px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+    }
+
+    .globe-head p {
+      margin: 0;
+      font-size: clamp(16px, 1.5vw, 20px);
+      line-height: 1.45;
+      color: var(--color-muted);
+    }
+
+    .globe-stage {
+      position: relative;
+      margin: 36px auto 0;
+      width: min(620px, 86vw);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #globe-wireframe {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      border: 1.5px solid rgba(25, 25, 25, 0.24);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f7f5f0 68%, #ece7dd 100%);
+      overflow: hidden;
+      box-shadow: inset -24px -24px 60px rgba(0, 0, 0, 0.04);
+    }
+
+    .globe-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .city-pins-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .city-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(25, 25, 25, 0.16);
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      transition: opacity 0.3s ease, transform 0.25s ease;
+    }
+
+    .city-pin-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .city-pin-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .city-pin-meta {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--color-muted);
+    }
+
+    .globe-city-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-line);
+    }
+
+    .city-strip-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .city-strip-item strong {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .city-strip-item span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--color-muted);
+    }
+
+    /* ============================
+       HOMEPAGE — PROJECTS
+    ============================ */
+    .projects-section {
+      background: var(--color-black);
+      color: var(--color-white);
+      padding-top: clamp(72px, 9vw, 116px);
+    }
+
+    .project-card-frame {
+      background: #242424;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: clamp(20px, 3.5vw, 40px);
+      margin-bottom: clamp(56px, 8vw, 96px);
+    }
+
+    .project-card-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .asr-browser-mock {
+      background: #f8f7f4;
+      color: var(--color-ink);
+      border-radius: 12px;
+      padding: clamp(20px, 3vw, 36px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .asr-mock-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(25, 25, 25, 0.1);
+    }
+
+    .asr-mock-header h3 {
+      margin: 0;
+      font-size: clamp(22px, 2.5vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .asr-mock-header p {
+      margin: 0;
+      max-width: 500px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4b4b4b;
+    }
+
+    .asr-team-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .asr-member {
+      background: var(--color-white);
+      border: 1px solid rgba(25, 25, 25, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .asr-avatar {
+      aspect-ratio: 4 / 5;
+      border-radius: 7px;
+      background: #ebe6dc;
+      overflow: hidden;
+    }
+
+    .asr-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .asr-member-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .asr-member-role {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    /* Pinned Full-Bleed Project Switcher */
+    .pinned-projects-track {
+      position: relative;
+      min-height: 175vh;
+    }
+
+    .pinned-projects-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .pinned-bg-scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #d8d2c7;
+    }
+
+    .pinned-bg-scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pinned-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17, 17, 17, 0.25) 0%, rgba(17, 17, 17, 0.78) 100%);
+    }
+
+    .pinned-overlay-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding-bottom: clamp(40px, 6vw, 72px);
+    }
+
+    .pinned-switcher-tabs {
+      display: inline-flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: rgba(17, 17, 17, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .pinned-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .pinned-tab.is-active {
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+
+    .pinned-project-copy {
+      max-width: 780px;
+    }
+
+    .pinned-project-copy .mono-label {
+      color: var(--color-primary);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .pinned-project-copy h3 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.2vw, 56px);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--color-white);
+    }
+
+    .pinned-project-copy p {
+      margin: 0 0 24px;
+      font-size: clamp(15px, 1.35vw, 18px);
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    /* ============================
+       CLOSING BLACK CTA (SHARED)
+    ============================ */
+    .closing-cta {
+      background: var(--color-black);
+      color: var(--color-white);
+      padding: clamp(88px, 12vw, 152px) 0;
+      border-top: 1px solid var(--color-line-dark);
+    }
+
+    .closing-cta-inner {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: end;
+    }
+
+    .closing-cta h2 {
+      margin: 0 0 24px;
+      font-size: clamp(34px, 4.6vw, 68px);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+
+    .closing-cta p {
+      margin: 0;
+      font-size: clamp(16px, 1.45vw, 20px);
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    /* ============================
+       ORANGE FOOTER (SHARED EXCEPT /contact)
+    ============================ */
+    .site-footer {
+      background: var(--color-primary);
+      color: var(--color-white);
+      padding-top: clamp(68px, 9vw, 108px);
+      overflow: hidden;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .footer-top h2 {
+      margin: 0;
+      font-size: clamp(34px, 4.5vw, 64px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+    }
+
+    .footer-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 36px;
+      padding: 48px 0 36px;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin: 0 0 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer-links a,
+    .footer-links button {
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      transition: opacity 0.2s ease;
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover {
+      opacity: 0.72;
+    }
+
+    .footer-addresses {
+      display: grid;
+      gap: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .footer-giant-wrap {
+      width: 100%;
+      overflow: hidden;
+      margin-top: 24px;
+      user-select: none;
+    }
+
+    .footer-giant-mark {
+      font-size: clamp(64px, 14.2vw, 220px);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      line-height: 0.84;
+      white-space: nowrap;
+      text-align: center;
+      margin-inline: -4vw;
+      background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.78) 46%, rgba(244, 60, 0, 0.04) 98%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* ============================
+       ABOUT VIEW (/about)
+    ============================ */
+    .about-hero {
+      background: var(--color-black);
+      color: var(--color-white);
+      padding: 150px 0 96px;
+    }
+
+    .about-giant-h1 {
+      margin: 0 0 48px;
+      font-size: clamp(50px, 10.5vw, 150px);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.94;
+    }
+
+    .about-hero-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--color-line-dark);
+    }
+
+    .about-hero-split p.lead {
+      margin: 0;
+      font-size: clamp(20px, 2.2vw, 30px);
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+    }
+
+    .about-hero-split p.mono-right {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .about-white-band {
+      background: var(--color-white);
+      color: var(--color-ink);
+      padding: clamp(80px, 11vw, 140px) 0;
+    }
+
+    .about-centered-copy {
+      max-width: 900px;
+      margin: 0 auto 72px;
+      text-align: center;
+      font-size: clamp(22px, 2.5vw, 36px);
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+    }
+
+    .about-philosophy {
+      max-width: 780px;
+      margin: 0 auto 72px;
+      padding: 36px 0;
+      border-top: 1px solid var(--color-line);
+      border-bottom: 1px solid var(--color-line);
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+    }
+
+    .about-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .about-stat {
+      padding: 32px;
+      border-radius: 12px;
+      background: var(--color-cream);
+      border: 1px solid var(--color-line);
+    }
+
+    .about-stat strong {
+      display: block;
+      font-size: clamp(42px, 5vw, 72px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    /* ============================
+       BLOG VIEW (/blog)
+    ============================ */
+    .blog-hero {
+      background: var(--color-black);
+      color: var(--color-white);
+      padding: 148px 0 64px;
+    }
+
+    .blog-hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: end;
+    }
+
+    .blog-hero h1 {
+      margin: 0;
+      font-size: clamp(44px, 6.4vw, 92px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .blog-hero p {
+      margin: 0;
+      font-size: clamp(16px, 1.4vw, 19px);
+      line-height: 1.5;
+      color: #a6a6a6;
+    }
+
+    .blog-body {
+      background: var(--color-white);
+      color: var(--color-ink);
+      padding: 56px 0 96px;
+    }
+
+    .featured-post-card {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 36px;
+      padding: 28px;
+      border-radius: 16px;
+      background: #141414;
+      color: var(--color-white);
+      margin-bottom: 48px;
+      align-items: center;
+    }
+
+    .featured-artwork {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: #10162f;
+    }
+
+    .featured-artwork svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .blog-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .filter-chip {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--color-line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-ink);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .filter-chip.is-active {
+      background: var(--color-black);
+      color: var(--color-white);
+      border-color: var(--color-black);
+    }
+
+    .blog-list {
+      border-top: 1px solid var(--color-line);
+    }
+
+    .blog-row {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--color-line);
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .blog-row.is-hidden {
+      display: none;
+    }
+
+    .blog-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .blog-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--color-cream);
+      color: var(--color-ink);
+    }
+
+    .blog-row h3 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .blog-row-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .blog-cta-band {
+      background: var(--color-black);
+      color: var(--color-white);
+      padding: 84px 0;
+      text-align: center;
+    }
+
+    .blog-cta-band h2 {
+      margin: 0 0 24px;
+      font-size: clamp(32px, 4.2vw, 58px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+    }
+
+    /* ============================
+       CONTACT VIEW (/contact — NO FOOTER)
+    ============================ */
+    .contact-page {
+      min-height: 100vh;
+      background: var(--color-primary);
+      color: var(--color-white);
+      padding: 148px 0 96px;
+    }
+
+    .contact-page h1 {
+      margin: 0 0 48px;
+      font-size: clamp(42px, 6vw, 88px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      max-width: 920px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .contact-form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .contact-field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .contact-field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .contact-field input,
+    .contact-field select,
+    .contact-field textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--color-white);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .contact-field select option {
+      color: var(--color-ink);
+      background: var(--color-white);
+    }
+
+    .contact-field input::placeholder,
+    .contact-field textarea::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .contact-field textarea {
+      min-height: 144px;
+      resize: vertical;
+    }
+
+    .contact-info-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.34);
+      padding-top: 24px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .contact-info-box h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .contact-office {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .contact-office strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.84;
+      margin-bottom: 4px;
+    }
+
+    .contact-status {
+      display: none;
+      margin-top: 8px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: rgba(17, 17, 17, 0.85);
+      color: var(--color-white);
+      font-size: 14px;
+    }
+
+    .contact-status.is-visible {
+      display: block;
+    }
+
+    /* ============================
+       404 VIEW (/pricing, /careers)
+    ============================ */
+    .notfound-stage {
+      min-height: 82vh;
+      background: var(--color-black);
+      color: var(--color-white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 148px var(--gutter) 96px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .notfound-title-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 32px;
+    }
+
+    .notfound-title {
+      margin: 0;
+      font-size: clamp(54px, 9.5vw, 144px);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.95;
+      position: relative;
+      z-index: 2;
+    }
+
+    .notfound-404-3d {
+      position: absolute;
+      right: -6%;
+      bottom: -14%;
+      z-index: 3;
+      font-size: clamp(78px, 13vw, 188px);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      line-height: 0.85;
+      color: var(--color-primary);
+      text-shadow:
+        2px 2px 0 #b82900,
+        4px 4px 0 #8a1d00,
+        6px 6px 0 #591100,
+        8px 10px 24px rgba(244, 60, 0, 0.45);
+      transform: rotate(-6deg);
+      pointer-events: none;
+    }
+
+    .btn-pill-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 30px;
+      border-radius: 999px;
+      background: var(--color-white);
+      color: var(--color-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 4;
+      transition: transform 0.25s ease;
+    }
+
+    .btn-pill-home:hover {
+      transform: scale(1.03);
+    }
+
+    /* ============================
+       RESPONSIVE BREAKPOINTS
+    ============================ */
+    @media (max-width: 1024px) {
+      .trusted-logos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .asr-team-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .focus-preview-card {
+        position: static;
+        transform: none;
+        width: 100%;
+        margin-top: 24px;
+      }
+
+      .globe-city-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .closing-cta-inner,
+      .about-hero-split,
+      .blog-hero-grid,
+      .featured-post-card,
+      .contact-grid,
+      .drawer-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #header-pill {
+        grid-template-columns: auto 1fr auto;
+        padding: 0 16px;
+        height: 60px;
+      }
+
+      #header-pill.is-scrolled {
+        height: 54px;
+        padding: 0 14px;
+      }
+
+      .nav-group.left .header-link,
+      .nav-group.right .header-link {
+        display: none;
+      }
+
+      .header-logo {
+        text-align: left;
+        padding-inline: 0;
+      }
+
+      .hero-content {
+        padding-top: 34vh;
+      }
+
+      .hero-bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-right-cta {
+        margin-left: 0;
+      }
+
+      .trusted-logos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .focus-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .asr-team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-columns,
+      .about-stats-grid,
+      .contact-field-row,
+      .blog-row {
+        grid-template-columns: 1fr;
+      }
+
+      .about-philosophy {
+        grid-template-columns: 1fr;
+      }
+
+      .city-pin {
+        padding: 6px 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .statement-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING PILL HEADER -->
+  <header id="site-header">
+    <nav id="header-pill" class="theme-cream" aria-label="Main navigation">
+      <div class="nav-group left">
+        <a href="#projects" class="header-link" data-nav="projects">Projects</a>
+        <a href="#about" class="header-link" data-nav="about">About us</a>
+      </div>
+
+      <a href="#home" class="header-logo" data-nav="home">Traceline North</a>
+
+      <div class="nav-group right">
+        <a href="#blog" class="header-link" data-nav="blog">Blog</a>
+        <a href="#contact" class="header-link" data-nav="contact">Contact us</a>
+        <button type="button" class="hamburger-btn" id="open-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-drawer">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MENU DRAWER -->
+  <aside id="menu-drawer" aria-hidden="true" aria-label="Site directory">
+    <div class="drawer-top">
+      <span class="mono-label">Traceline North — Navigation</span>
+      <button type="button" class="drawer-close" id="close-menu-btn">Close</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-primary-nav">
+        <button type="button" class="menu-primary-link is-current" data-nav="home">Home</button>
+        <button type="button" class="menu-primary-link" data-nav="projects">Projects</button>
+        <button type="button" class="menu-primary-link" data-nav="about">About us</button>
+        <button type="button" class="menu-primary-link" data-nav="blog">Blog</button>
+        <button type="button" class="menu-primary-link" data-nav="contact">Contact us</button>
+      </div>
+
+      <div class="menu-image" aria-hidden="true">
+        <svg viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="360" fill="#181818"/>
+          <circle cx="330" cy="145" r="96" fill="#F43C00" fill-opacity="0.22"/>
+          <circle cx="330" cy="145" r="56" fill="#F43C00"/>
+          <path d="M52 288C98 205 168 172 246 196C312 216 364 188 426 112" stroke="#F2EDE3" stroke-width="2.5"/>
+          <rect x="44" y="48" width="176" height="96" rx="10" fill="#232323" stroke="rgba(255,255,255,0.16)"/>
+          <rect x="64" y="72" width="84" height="10" rx="5" fill="#F43C00"/>
+          <rect x="64" y="94" width="132" height="8" rx="4" fill="#F2EDE3" fill-opacity="0.7"/>
+          <rect x="64" y="112" width="106" height="8" rx="4" fill="#F2EDE3" fill-opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="drawer-secondary-links">
+        <button type="button" class="menu-secondary-link" data-nav="notfound">Pricing</button>
+        <button type="button" class="menu-secondary-link" data-nav="notfound">Careers</button>
+        <a href="mailto:hello@tracelinenorth.example" class="menu-secondary-link">hello@tracelinenorth.example</a>
+      </div>
+      <span class="mono-label" style="color: rgba(255,255,255,0.52);">Paris · Marseille · London · Florianópolis</span>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       VIEW 1: HOMEPAGE (/)
+  ========================================================= -->
+  <main id="view-home" class="page-view is-active">
+
+    <!-- HERO -->
+    <section class="hero-track" id="hero-section" data-header-theme="cream">
+      <div class="hero-sticky">
+        <div class="hero-visual-stage" aria-hidden="true">
+          <!-- Custom profile silhouette with oversized amber/orange ski goggles -->
+          <svg id="scrub-visual" viewBox="0 0 900 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="heroGlow" cx="50%" cy="42%" r="46%">
+                <stop offset="0%" stop-color="#E7DFD1"/>
+                <stop offset="70%" stop-color="#EDE6D9"/>
+                <stop offset="100%" stop-color="#F2EDE3" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="goggleLens" x1="250" y1="210" x2="490" y2="335" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF8A3D"/>
+                <stop offset="48%" stop-color="#F43C00"/>
+                <stop offset="100%" stop-color="#B92600"/>
+              </linearGradient>
+              <linearGradient id="coatGrad" x1="340" y1="420" x2="640" y2="760" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#262422"/>
+                <stop offset="100%" stop-color="#111111"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="460" cy="340" r="320" fill="url(#heroGlow)"/>
+            <circle cx="460" cy="340" r="245" stroke="#191919" stroke-opacity="0.06" stroke-dasharray="4 8"/>
+            <circle cx="460" cy="340" r="305" stroke="#F43C00" stroke-opacity="0.12"/>
+
+            <!-- Profile Bust Silhouette -->
+            <path d="M275 760C284 610 330 502 418 446L448 426L444 388C410 385 384 373 364 352C352 339 348 320 352 302L334 294C322 288 320 274 328 262L356 220C362 154 412 104 486 104C566 104 622 162 620 242C619 294 598 338 564 368L556 426C650 474 714 590 732 760H275Z" fill="url(#coatGrad)"/>
+
+            <!-- Collar / Studio Detail -->
+            <path d="M412 450C445 488 518 492 560 440L594 510L472 560L388 504L412 450Z" fill="#1D1B1A"/>
+
+            <!-- Ski Goggle Strap -->
+            <path d="M446 218C516 214 584 222 619 236V276C582 262 516 254 446 258V218Z" fill="#161616"/>
+            <rect x="526" y="216" width="38" height="44" rx="6" fill="#2D2B29"/>
+
+            <!-- Oversized Amber/Orange Ski Goggles -->
+            <rect x="294" y="198" width="176" height="104" rx="44" fill="#111111" stroke="#2D2A28" stroke-width="5"/>
+            <rect x="306" y="210" width="152" height="80" rx="34" fill="url(#goggleLens)"/>
+            <!-- Lens Reflection -->
+            <path d="M326 226C358 214 402 214 434 226C414 238 358 242 320 248C320 238 322 230 326 226Z" fill="#FFE6C7" fill-opacity="0.46"/>
+            <path d="M330 272C368 278 410 274 442 260" stroke="#FFD0A1" stroke-opacity="0.38" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="container hero-content">
+          <h1 id="hero-headline">Your product outgrew its website. We rebuild it on Next.js &amp; Sanity.</h1>
+
+          <div class="hero-bottom-row">
+            <span class="hero-meta-tag">Next.js · Sanity · Custom SaaS Platforms</span>
+            <div class="hero-right-cta">
+              <p>OFFICIAL SANITY PARTNER FOR SAAS FOUNDERS AND PRODUCT TEAMS WHOSE SITE NO LONGER SELLS WHAT THEY’VE BUILT.</p>
+              <button type="button" class="btn-orange" data-nav="contact">BOOK A CALL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- H2 STATEMENT -->
+    <section class="h2-band" data-header-theme="cream">
+      <div class="container">
+        <h2>Every month on a stack that can't keep up costs you leads, speed and your team's time.</h2>
+      </div>
+    </section>
+
+    <!-- ORANGE BAND: TRUSTED BY -->
+    <section class="trusted-band" data-header-theme="orange">
+      <div class="container trusted-inner">
+        <span class="mono-label">TRUSTED BY</span>
+        <div class="trusted-logos" aria-label="Client list">
+          <div class="client-wordmark">Santander bank</div>
+          <div class="client-wordmark is-mono">ASR-TEMP</div>
+          <div class="client-wordmark is-serif">Strat Éclosia</div>
+          <div class="client-wordmark is-mono">DARTY</div>
+          <div class="client-wordmark">Wever</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLACK STATEMENT SECTION -->
+    <section class="statement-black" id="statement-section" data-header-theme="dark">
+      <div class="container">
+        <p class="statement-reveal" id="statement-reveal-text">
+          A site that still sells last year's product. A CMS your team avoids. Operations held together with spreadsheets. We fix that with Next.js, Sanity and custom software built to scale.
+        </p>
+      </div>
+    </section>
+
+    <!-- TESTIMONIAL CAROUSEL -->
+    <section class="testimonials-section" data-header-theme="light">
+      <div class="container">
+        <div class="testimonials-top">
+          <span class="mono-label">CLIENT PERSPECTIVES</span>
+          <div class="carousel-controls">
+            <span class="carousel-index" id="carousel-index">01 / 03</span>
+            <button type="button" class="carousel-btn" id="prev-slide" aria-label="Previous testimonial">&larr;</button>
+            <button type="button" class="carousel-btn" id="next-slide" aria-label="Next testimonial">&rarr;</button>
+          </div>
+        </div>
+
+        <div class="testimonial-stage" aria-live="polite">
+          <article class="testimonial-slide is-active" data-slide="0">
+            <blockquote class="testimonial-quote">“It feels as if their team are an extension of our own. The approach is structured, and the delivery is reliable. We work in a genuine partnership.”</blockquote>
+            <div class="testimonial-author">Cévrine Bard – Strat Éclosia</div>
+          </article>
+
+          <article class="testimonial-slide" data-slide="1">
+            <blockquote class="testimonial-quote">“Great working experience with Leandro, highly recommend!”</blockquote>
+            <div class="testimonial-author">CEO @ Indemnisation.com</div>
+          </article>
+
+          <article class="testimonial-slide" data-slide="2">
+            <blockquote class="testimonial-quote">“We use Formwise to manage over 300 students daily. Traceline North built a reliable, clear platform…”</blockquote>
+            <div class="testimonial-author">Directeur d'établissement scolaire @ Envol Culture</div>
+          </article>
+        </div>
+
+        <div class="testimonial-brands">
+          <span class="mono-label" style="color: var(--color-muted);">Trusted by brands worldwide:</span>
+          <div class="testimonial-brand-row">
+            <span>Santander bank</span>
+            <span>ASR-TEMP</span>
+            <span>Strat Éclosia</span>
+            <span>Darty</span>
+            <span>Wever</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOCUS AREAS -->
+    <section class="focus-section" data-header-theme="light">
+      <div class="container">
+        <div class="focus-header">
+          <span class="mono-label">FOCUS AREAS</span>
+          <span class="mono-label" style="color: var(--color-muted);">Select or hover to inspect</span>
+        </div>
+
+        <div class="focus-wrapper">
+          <div class="focus-list" id="focus-list">
+            <button type="button" class="focus-row" data-focus="sanity">
+              <span class="focus-title">Sanity &amp; Next.js</span>
+              <span class="focus-tags">SANITY MIGRATIONS · SANITY AI &amp; AGENTS · NEXT.JS FRONTENDS</span>
+            </button>
+            <button type="button" class="focus-row" data-focus="web">
+              <span class="focus-title">Web Platforms</span>
+              <span class="focus-tags">MARKETING WEBSITES · CUSTOMER PORTALS · ECOMMERCE</span>
+            </button>
+            <button type="button" class="focus-row" data-focus="software">
+              <span class="focus-title">Software Products</span>
+              <span class="focus-tags">SAAS PLATFORMS · CUSTOM WEB APPLICATIONS · BUSINESS TOOLS</span>
+            </button>
+            <button type="button" class="focus-row is-active" data-focus="enterprise">
+              <span class="focus-title">Enterprise Systems</span>
+              <span class="focus-tags">INTERNAL TOOLS · INTEGRATIONS · OPERATIONAL PLATFORMS</span>
+            </button>
+            <button type="button" class="focus-row" data-focus="cloud">
+              <span class="focus-title">Cloud Infrastructure</span>
+              <span class="focus-tags">SCALABLE ARCHITECTURE · DEPLOYMENT PIPELINES · PLATFORM RELIABILITY</span>
+            </button>
+            <button type="button" class="focus-row" data-focus="mobile">
+              <span class="focus-title">Mobile Applications</span>
+              <span class="focus-tags">NATIVE APPS · CROSS-PLATFORM APPLICATIONS · CONNECTED EXPERIENCES</span>
+            </button>
+          </div>
+
+          <div class="focus-preview-card" id="focus-preview-card" aria-hidden="true">
+            <div class="focus-preview-top">
+              <span class="focus-preview-badge" id="focus-preview-badge">Enterprise Systems</span>
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect width="28" height="28" rx="8" fill="#191919"/>
+                <path d="M7 16.5L9.2 11.5C9.5 10.8 10.2 10.3 11 10.3H17C17.8 10.3 18.5 10.8 18.8 11.5L21 16.5V19.5H19.4V18.2H8.6V19.5H7V16.5ZM9.6 15.3H18.4L17.2 12.1H10.8L9.6 15.3Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div style="font-size: 14px; font-weight: 600; color: #191919;" id="focus-preview-title">Operational Categories &amp; Routing</div>
+            <div class="focus-pill-cloud" id="focus-pill-cloud">
+              <span class="focus-ui-pill is-accent">Civile</span>
+              <span class="focus-ui-pill">Climatisation</span>
+              <span class="focus-ui-pill">Assistant Adm…</span>
+              <span class="focus-ui-pill">Ressources Humaines</span>
+              <span class="focus-ui-pill">Comptabilité</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILDING WORLDWIDE (GLOBE) -->
+    <section class="globe-track" id="globe-section" data-header-theme="light">
+      <div class="globe-sticky">
+        <div class="container">
+          <div class="globe-head">
+            <h2>Building Worldwide</h2>
+            <p>We work with clients across Europe and the Americas, from our bases in France and the UK to teams in Brazil.</p>
+          </div>
+
+          <div class="globe-stage">
+            <div id="globe-wireframe">
+              <svg class="globe-svg" id="globe-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="250" cy="250" r="248" stroke="#191919" stroke-opacity="0.18"/>
+                <!-- Parallels -->
+                <ellipse cx="250" cy="110" rx="205" ry="38" stroke="#191919" stroke-opacity="0.16"/>
+                <ellipse cx="250" cy="180" rx="238" ry="46" stroke="#191919" stroke-opacity="0.16"/>
+                <ellipse cx="250" cy="250" rx="248" ry="52" stroke="#191919" stroke-opacity="0.24"/>
+                <ellipse cx="250" cy="320" rx="238" ry="46" stroke="#191919" stroke-opacity="0.16"/>
+                <ellipse cx="250" cy="390" rx="205" ry="38" stroke="#191919" stroke-opacity="0.16"/>
+                <!-- Meridians -->
+                <ellipse cx="250" cy="250" rx="48" ry="248" stroke="#191919" stroke-opacity="0.18"/>
+                <ellipse cx="250" cy="250" rx="115" ry="248" stroke="#191919" stroke-opacity="0.22"/>
+                <ellipse cx="250" cy="250" rx="185" ry="248" stroke="#191919" stroke-opacity="0.16"/>
+                <line x1="250" y1="2" x2="250" y2="498" stroke="#191919" stroke-opacity="0.22"/>
+                <line x1="2" y1="250" x2="498" y2="250" stroke="#191919" stroke-opacity="0.16"/>
+                <!-- Subtle Continental Arcs -->
+                <path d="M196 130C226 118 270 124 292 146C310 165 294 196 266 208C242 218 206 204 190 176C180 158 182 140 196 130Z" fill="#191919" fill-opacity="0.06"/>
+                <path d="M116 266C146 254 176 286 172 332C168 370 140 404 114 390C96 380 96 318 116 266Z" fill="#F43C00" fill-opacity="0.12"/>
+              </svg>
+
+              <div class="city-pins-layer">
+                <div class="city-pin" id="pin-london" style="left: 44%; top: 30%;">
+                  <span class="city-pin-dot"></span><span class="city-pin-name">London</span>
+                  <span class="city-pin-meta" data-city-clock="london">UNITED KINGDOM · --:--</span>
+                </div>
+                <div class="city-pin" id="pin-paris" style="left: 58%; top: 38%;">
+                  <span class="city-pin-dot"></span><span class="city-pin-name">Paris</span>
+                  <span class="city-pin-meta" data-city-clock="paris">FRANCE · --:--</span>
+                </div>
+                <div class="city-pin" id="pin-marseille" style="left: 62%; top: 53%;">
+                  <span class="city-pin-dot"></span><span class="city-pin-name">Marseille</span>
+                  <span class="city-pin-meta" data-city-clock="marseille">FRANCE · --:--</span>
+                </div>
+                <div class="city-pin" id="pin-florianopolis" style="left: 26%; top: 70%; opacity: 0.25;">
+                  <span class="city-pin-dot"></span><span class="city-pin-name">Florianópolis</span>
+                  <span class="city-pin-meta" data-city-clock="florianopolis">BRAZIL · --:--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="globe-city-strip">
+            <div class="city-strip-item">
+              <strong>London</strong>
+              <span data-city-clock="london">UNITED KINGDOM · --:--</span>
+            </div>
+            <div class="city-strip-item">
+              <strong>Paris</strong>
+              <span data-city-clock="paris">FRANCE · --:--</span>
+            </div>
+            <div class="city-strip-item">
+              <strong>Marseille</strong>
+              <span data-city-clock="marseille">FRANCE · --:--</span>
+            </div>
+            <div class="city-strip-item">
+              <strong>Florianópolis</strong>
+              <span data-city-clock="florianopolis">BRAZIL · --:--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="projects-section" id="projects-section" data-header-theme="dark">
+      <div class="container">
+        <div class="project-card-frame">
+          <div class="project-card-topbar">
+            <span class="mono-label" style="color: rgba(255,255,255,0.72);">FEATURED WORK · ASR-TEMP</span>
+            <button type="button" class="btn-orange" data-nav="contact">VIEW PROJECT</button>
+          </div>
+
+          <div class="asr-browser-mock">
+            <div class="asr-mock-header">
+              <div>
+                <span class="mono-label" style="color: var(--color-primary); display: block; margin-bottom: 6px;">ASR-TEMP</span>
+                <h3>Notre Équipe</h3>
+              </div>
+              <p>Des experts passionnés, engagés à comprendre vos besoins et à vous accompagner à chaque étape.</p>
+            </div>
+
+            <div class="asr-team-grid">
+              <div class="asr-member">
+                <div class="asr-avatar">
+                  <svg viewBox="0 0 120 150" fill="none">
+                    <rect width="120" height="150" fill="#E3DDD2"/>
+                    <circle cx="60" cy="54" r="22" fill="#2A2826"/>
+                    <path d="M20 150C24 114 40 94 60 94C80 94 96 114 100 150H20Z" fill="#1F1E1D"/>
+                  </svg>
+                </div>
+                <div class="asr-member-name">Abdel</div>
+                <div class="asr-member-role">Président</div>
+              </div>
+
+              <div class="asr-member">
+                <div class="asr-avatar">
+                  <svg viewBox="0 0 120 150" fill="none">
+                    <rect width="120" height="150" fill="#DFD8CB"/>
+                    <circle cx="60" cy="54" r="22" fill="#322F2C"/>
+                    <path d="M20 150C24 114 40 94 60 94C80 94 96 114 100 150H20Z" fill="#F43C00"/>
+                  </svg>
+                </div>
+                <div class="asr-member-name">Joao</div>
+                <div class="asr-member-role">Directeur Général</div>
+              </div>
+
+              <div class="asr-member">
+                <div class="asr-avatar">
+                  <svg viewBox="0 0 120 150" fill="none">
+                    <rect width="120" height="150" fill="#E7E1D7"/>
+                    <circle cx="60" cy="54" r="22" fill="#252321"/>
+                    <path d="M20 150C24 114 40 94 60 94C80 94 96 114 100 150H20Z" fill="#2D2B29"/>
+                  </svg>
+                </div>
+                <div class="asr-member-name">Samira</div>
+                <div class="asr-member-role">Directrice Administrative</div>
+              </div>
+
+              <div class="asr-member">
+                <div class="asr-avatar">
+                  <svg viewBox="0 0 120 150" fill="none">
+                    <rect width="120" height="150" fill="#DDD6CA"/>
+                    <circle cx="60" cy="54" r="22" fill="#2C2A27"/>
+                    <path d="M20 150C24 114 40 94 60 94C80 94 96 114 100 150H20Z" fill="#3B3834"/>
+                  </svg>
+                </div>
+                <div class="asr-member-name">Marie</div>
+                <div class="asr-member-role">Directrice Juridique</div>
+              </div>
+
+              <div class="asr-member">
+                <div class="asr-avatar">
+                  <svg viewBox="0 0 120 150" fill="none">
+                    <rect width="120" height="150" fill="#E4DED3"/>
+                    <circle cx="60" cy="54" r="22" fill="#1E1D1C"/>
+                    <path d="M20 150C24 114 40 94 60 94C80 94 96 114 100 150H20Z" fill="#252422"/>
+                  </svg>
+                </div>
+                <div class="asr-member-name">Patrick</div>
+                <div class="asr-member-role">Directeur Opérations</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL-BLEED PINNED PROJECT SHOWCASE -->
+      <div class="pinned-projects-track" id="pinned-projects-track">
+        <div class="pinned-projects-sticky">
+          <div class="pinned-bg-scene" aria-hidden="true">
+            <!-- Sunlit modern office architectural illustration -->
+            <svg viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="1440" height="820" fill="#DDD6CA"/>
+              <!-- Bright studio window light -->
+              <rect x="84" y="62" width="520" height="580" fill="#EFEBE2"/>
+              <rect x="640" y="62" width="440" height="580" fill="#EAE4D8"/>
+              <line x1="344" y1="62" x2="344" y2="642" stroke="#D2C9BA" stroke-width="4"/>
+              <!-- Desk & architectural depth -->
+              <path d="M0 642H1440V820H0V642Z" fill="#C4BBAE"/>
+              <rect x="260" y="545" width="760" height="24" rx="4" fill="#A89F92"/>
+              <!-- Woman & Man with Tablet in sunlit studio -->
+              <circle cx="485" cy="312" r="46" fill="#2A2724"/>
+              <path d="M396 642C402 480 434 398 485 398C536 398 570 480 578 642H396Z" fill="#21201F"/>
+              <circle cx="675" cy="292" r="48" fill="#1D1C1B"/>
+              <path d="M582 642C588 468 624 380 675 380C726 380 762 468 770 642H582Z" fill="#32302E"/>
+              <!-- Tablet glow -->
+              <rect x="524" y="468" width="116" height="82" rx="8" transform="rotate(-8 524 468)" fill="#F8F7F4" stroke="#191919" stroke-width="3"/>
+              <rect x="538" y="484" width="66" height="8" rx="4" transform="rotate(-8 538 484)" fill="#F43C00"/>
+              <!-- Third figure on far right edge -->
+              <circle cx="1365" cy="306" r="48" fill="#262422"/>
+              <path d="M1264 642C1272 478 1312 390 1365 390C1418 390 1440 468 1440 642H1264Z" fill="#181716"/>
+            </svg>
+          </div>
+          <div class="pinned-scrim"></div>
+
+          <div class="container pinned-overlay-content">
+            <div class="pinned-switcher-tabs" role="tablist" aria-label="Featured Case Studies">
+              <button type="button" class="pinned-tab is-active" data-project-index="0" role="tab" aria-selected="true">ASR-TEMP</button>
+              <button type="button" class="pinned-tab" data-project-index="1" role="tab" aria-selected="false">STRAT ÉCLOSIA</button>
+            </div>
+
+            <div class="pinned-project-copy" id="pinned-project-copy">
+              <span class="mono-label" id="pinned-project-kicker">ASR-TEMP</span>
+              <h3 id="pinned-project-title">Temporary Staffing Platform &amp; Custom Website</h3>
+              <p id="pinned-project-desc">We supported ASR Temp in the design and development of a complete digital platform dedicated to temporary work, designed to simplify the daily lives of candidates, clients and recruiters.</p>
+              <button type="button" class="btn-orange" data-nav="contact">VIEW PROJECT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING BLACK CTA -->
+    <section class="closing-cta" data-header-theme="dark">
+      <div class="container closing-cta-inner">
+        <div>
+          <h2>Let's fix what's holding your site back.</h2>
+          <button type="button" class="btn-orange" data-nav="contact">BOOK A CALL</button>
+        </div>
+        <p>Tell us what your site, portal or content stack can't do today. We'll come back with a clear scope…</p>
+      </div>
+    </section>
+
+    <!-- ORANGE FOOTER -->
+    <footer class="site-footer" data-header-theme="orange">
+      <div class="container">
+        <div class="footer-top">
+          <h2>Let's design what's next.</h2>
+          <button type="button" class="btn-white" data-nav="contact">CONTACT US</button>
+        </div>
+
+        <div class="footer-columns">
+          <div>
+            <h3 class="footer-col-title">Navigation</h3>
+            <ul class="footer-links">
+              <li><a href="#projects" data-nav="projects">Projects</a></li>
+              <li><a href="#about" data-nav="about">About us</a></li>
+              <li><a href="#about" data-nav="about">Privacy Policy</a></li>
+              <li><a href="#about" data-nav="about">Legal Notice</a></li>
+              <li><a href="#contact" data-nav="contact">Get in touch</a></li>
+              <li><button type="button" id="reopen-cookie-btn">Cookie settings</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Services</h3>
+            <ul class="footer-links">
+              <li><a href="#home" data-nav="home">Sanity agency</a></li>
+              <li><a href="#home" data-nav="home">Sanity migration</a></li>
+              <li><a href="#home" data-nav="home">Next.js agency</a></li>
+              <li><a href="#home" data-nav="home">Agence Sanity</a></li>
+              <li><a href="#home" data-nav="home">Agence web Marseille</a></li>
+              <li><a href="#home" data-nav="home">Migration Sanity</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Studios</h3>
+            <div class="footer-addresses">
+              <div>Marseille, France — 0763858388 — 11 rue Étienne Henry Gouin, 13011</div>
+              <div>Paris, France — 0763858388 — 75008</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-giant-wrap" aria-hidden="true">
+        <div class="footer-giant-mark">Traceline North</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: ABOUT (/about)
+  ========================================================= -->
+  <main id="view-about" class="page-view">
+    <section class="about-hero" data-header-theme="dark">
+      <div class="container">
+        <h1 class="about-giant-h1">Traceline North</h1>
+        <div class="about-hero-split">
+          <p class="lead">We build software, systems, and digital platforms engineered for scale. Robust architecture, clean code, and thoughtful execution come together to create solutions that perform today and evolve with tomorrow.</p>
+          <p class="mono-right">WE CRAFT PREMIUM WEBSITES, APPS AND SAAS PLATFORMS, PAIRED WITH THE DESIGN AND BRANDING THAT SET AMBITIOUS BUSINESSES APART. WE ALSO BUILD AI AGENTIC SYSTEMS.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-white-band" data-header-theme="light">
+      <div class="container">
+        <p class="about-centered-copy">
+          At Traceline North, we take building seriously. Every website is thoughtfully developed with performance, scalability, and maintainability in mind. We combine technical excellence with attention to detail to create digital experiences that not only look great but are built to support long-term business growth.
+        </p>
+
+        <div class="about-philosophy">
+          <span class="mono-label">OUR PHILOSOPHY</span>
+          <p style="margin: 0; font-size: 18px; line-height: 1.55;">We believe technology should make things simpler, not more complicated…</p>
+        </div>
+
+        <div class="about-stats-grid">
+          <div class="about-stat">
+            <strong>50+</strong>
+            <span class="mono-label">Projects worldwide</span>
+          </div>
+          <div class="about-stat">
+            <strong>100%</strong>
+            <span class="mono-label">Good reviews</span>
+          </div>
+          <div class="about-stat">
+            <strong>24h</strong>
+            <span class="mono-label">Support</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-cta" data-header-theme="dark">
+      <div class="container closing-cta-inner">
+        <div>
+          <h2>Let's fix what's holding your site back.</h2>
+          <button type="button" class="btn-orange" data-nav="contact">BOOK A CALL</button>
+        </div>
+        <p>Tell us what your site, portal or content stack can't do today. We'll come back with a clear scope…</p>
+      </div>
+    </section>
+
+    <footer class="site-footer" data-header-theme="orange">
+      <div class="container">
+        <div class="footer-top">
+          <h2>Let's design what's next.</h2>
+          <button type="button" class="btn-white" data-nav="contact">CONTACT US</button>
+        </div>
+        <div class="footer-columns">
+          <div>
+            <h3 class="footer-col-title">Navigation</h3>
+            <ul class="footer-links">
+              <li><a href="#projects" data-nav="projects">Projects</a></li>
+              <li><a href="#about" data-nav="about">About us</a></li>
+              <li><a href="#about" data-nav="about">Privacy Policy</a></li>
+              <li><a href="#about" data-nav="about">Legal Notice</a></li>
+              <li><a href="#contact" data-nav="contact">Get in touch</a></li>
+              <li><button type="button" class="reopen-cookie-proxy">Cookie settings</button></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="footer-col-title">Services</h3>
+            <ul class="footer-links">
+              <li><a href="#home" data-nav="home">Sanity agency</a></li>
+              <li><a href="#home" data-nav="home">Sanity migration</a></li>
+              <li><a href="#home" data-nav="home">Next.js agency</a></li>
+              <li><a href="#home" data-nav="home">Agence Sanity</a></li>
+              <li><a href="#home" data-nav="home">Agence web Marseille</a></li>
+              <li><a href="#home" data-nav="home">Migration Sanity</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="footer-col-title">Studios</h3>
+            <div class="footer-addresses">
+              <div>Marseille, France — 0763858388 — 11 rue Étienne Henry Gouin, 13011</div>
+              <div>Paris, France — 0763858388 — 75008</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-giant-wrap" aria-hidden="true">
+        <div class="footer-giant-mark">Traceline North</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       VIEW 3: BLOG (/blog)
+  ========================================================= -->
+  <main id="view-blog" class="page-view">
+    <section class="blog-hero" data-header-theme="dark">
+      <div class="container blog-hero-grid">
+        <h1>Notes from the studio</h1>
+        <p>What we’re building, the tools we use, and what we learn along the way. Thoughts on design, development, and making the web work better.</p>
+      </div>
+    </section>
+
+    <section class="blog-body" data-header-theme="light">
+      <div class="container">
+        <!-- Featured Post -->
+        <article class="featured-post-card">
+          <div class="featured-artwork" aria-hidden="true">
+            <svg viewBox="0 0 640 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="blogGradA" cx="35%" cy="40%" r="55%">
+                  <stop offset="0%" stop-color="#FF4DA6"/>
+                  <stop offset="65%" stop-color="#6B4DFF" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#0D1638" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="blogGradB" cx="72%" cy="62%" r="48%">
+                  <stop offset="0%" stop-color="#33B5FF"/>
+                  <stop offset="100%" stop-color="#0D1638" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="400" fill="#0B122C"/>
+              <rect width="640" height="400" fill="url(#blogGradA)"/>
+              <rect width="640" height="400" fill="url(#blogGradB)"/>
+              <path d="M40 310C140 165 280 280 390 140C470 38 560 110 610 80" stroke="#FFD1E8" stroke-opacity="0.5" stroke-width="2"/>
+              <circle cx="410" cy="170" r="88" stroke="#7CCBFF" stroke-opacity="0.35"/>
+            </svg>
+          </div>
+          <div>
+            <span class="mono-label" style="color: var(--color-primary); display: block; margin-bottom: 12px;">FEATURED — 5 MIN READ · OCTOBER 2, 2026</span>
+            <h2 style="margin: 0 0 14px; font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1.08;">Jev: AI that makes decisions, not text</h2>
+            <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.78);">TypeSafe AI releases Jev, a model returning typed decisions with confidence scores instead of generated text. By Leandro Barbosa.</p>
+            <button type="button" class="btn-orange" data-nav="contact">READ THE BREAKDOWN</button>
+          </div>
+        </article>
+
+        <!-- Filter Chips -->
+        <div class="blog-filters" role="group" aria-label="Filter posts by topic">
+          <button type="button" class="filter-chip is-active" data-blog-filter="all" aria-pressed="true">ALL POSTS</button>
+          <button type="button" class="filter-chip" data-blog-filter="community" aria-pressed="false">COMMUNITY</button>
+          <button type="button" class="filter-chip" data-blog-filter="product" aria-pressed="false">PRODUCT</button>
+          <button type="button" class="filter-chip" data-blog-filter="technology" aria-pressed="false">TECHNOLOGY</button>
+        </div>
+
+        <!-- Five Posts -->
+        <div class="blog-list" id="blog-list">
+          <article class="blog-row" data-tags="community technology">
+            <div>
+              <div class="blog-tags">
+                <span class="blog-tag">COMMUNITY</span>
+                <span class="blog-tag">TECHNOLOGY</span>
+              </div>
+              <h3>Traceline North is now a Sanity agency partner</h3>
+            </div>
+            <div class="blog-row-meta">1 MIN READ · SEPTEMBER 25, 2026<br>Leandro Barbosa</div>
+            <button type="button" class="filter-chip" data-nav="contact">READ THE ANNOUNCEMENT</button>
+          </article>
+
+          <article class="blog-row" data-tags="product technology">
+            <div>
+              <div class="blog-tags">
+                <span class="blog-tag">WORKFLOW</span>
+              </div>
+              <h3>Agents in the workflow, people at the top</h3>
+            </div>
+            <div class="blog-row-meta">5 MIN READ · SEPTEMBER 17, 2026<br>Leandro Barbosa &amp; Jonathan Henrick</div>
+            <button type="button" class="filter-chip" data-nav="contact">READ THE WORKFLOW</button>
+          </article>
+
+          <article class="blog-row" data-tags="product technology">
+            <div>
+              <div class="blog-tags">
+                <span class="blog-tag">SANITY-AI</span>
+                <span class="blog-tag">TECHNOLOGY</span>
+                <span class="blog-tag">PRODUCT</span>
+              </div>
+              <h3>How we use AI in content management at Traceline North</h3>
+            </div>
+            <div class="blog-row-meta">4 MIN READ · SEPTEMBER 17, 2026<br>Leandro Barbosa</div>
+            <button type="button" class="filter-chip" data-nav="contact">READ THE APPROACH</button>
+          </article>
+
+          <article class="blog-row" data-tags="community technology">
+            <div>
+              <div class="blog-tags">
+                <span class="blog-tag">COMMUNITY</span>
+                <span class="blog-tag">TECHNOLOGY</span>
+              </div>
+              <h3>Sanity’s new features from Everything NYC 2026, explained simply</h3>
+            </div>
+            <div class="blog-row-meta">5 MIN READ · SEPTEMBER 14, 2026<br>Leandro Barbosa</div>
+            <button type="button" class="filter-chip" data-nav="contact">EXPLORE THE UPDATES</button>
+          </article>
+
+          <article class="blog-row" data-tags="community">
+            <div>
+              <div class="blog-tags">
+                <span class="blog-tag">COMMUNITY</span>
+              </div>
+              <h3>Everything *[NYC] 2026</h3>
+            </div>
+            <div class="blog-row-meta">3 MIN READ · SEPTEMBER 14, 2026<br>Leandro Barbosa</div>
+            <button type="button" class="filter-chip" data-nav="contact">READ THE STORY</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-cta-band" data-header-theme="dark">
+      <div class="container">
+        <h2>Let's build something great together.</h2>
+        <button type="button" class="btn-orange" data-nav="contact">BOOK A CALL</button>
+      </div>
+    </section>
+
+    <footer class="site-footer" data-header-theme="orange">
+      <div class="container">
+        <div class="footer-top">
+          <h2>Let's design what's next.</h2>
+          <button type="button" class="btn-white" data-nav="contact">CONTACT US</button>
+        </div>
+        <div class="footer-columns">
+          <div>
+            <h3 class="footer-col-title">Navigation</h3>
+            <ul class="footer-links">
+              <li><a href="#projects" data-nav="projects">Projects</a></li>
+              <li><a href="#about" data-nav="about">About us</a></li>
+              <li><a href="#about" data-nav="about">Privacy Policy</a></li>
+              <li><a href="#about" data-nav="about">Legal Notice</a></li>
+              <li><a href="#contact" data-nav="contact">Get in touch</a></li>
+              <li><button type="button" class="reopen-cookie-proxy">Cookie settings</button></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="footer-col-title">Services</h3>
+            <ul class="footer-links">
+              <li><a href="#home" data-nav="home">Sanity agency</a></li>
+              <li><a href="#home" data-nav="home">Sanity migration</a></li>
+              <li><a href="#home" data-nav="home">Next.js agency</a></li>
+              <li><a href="#home" data-nav="home">Agence Sanity</a></li>
+              <li><a href="#home" data-nav="home">Agence web Marseille</a></li>
+              <li><a href="#home" data-nav="home">Migration Sanity</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="footer-col-title">Studios</h3>
+            <div class="footer-addresses">
+              <div>Marseille, France — 0763858388 — 11 rue Étienne Henry Gouin, 13011</div>
+              <div>Paris, France — 0763858388 — 75008</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-giant-wrap" aria-hidden="true">
+        <div class="footer-giant-mark">Traceline North</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       VIEW 4: CONTACT (/contact — NO SITE FOOTER)
+  ========================================================= -->
+  <main id="view-contact" class="page-view">
+    <section class="contact-page" data-header-theme="orange">
+      <div class="container">
+        <h1>Let's build something that matters.</h1>
+        <div class="contact-grid">
+          <form class="contact-form" id="contact-form">
+            <div class="contact-field-row">
+              <div class="contact-field">
+                <label for="c-name">Name *</label>
+                <input id="c-name" type="text" required placeholder="Your full name">
+              </div>
+              <div class="contact-field">
+                <label for="c-company">Company Name</label>
+                <input id="c-company" type="text" placeholder="Company">
+              </div>
+            </div>
+
+            <div class="contact-field-row">
+              <div class="contact-field">
+                <label for="c-website">Company Website</label>
+                <input id="c-website" type="url" placeholder="https://">
+              </div>
+              <div class="contact-field">
+                <label for="c-email">Work Email *</label>
+                <input id="c-email" type="email" required placeholder="you@company.example">
+              </div>
+            </div>
+
+            <div class="contact-field">
+              <label for="c-source">How did you hear about us?</label>
+              <select id="c-source">
+                <option value="">Select an option</option>
+                <option value="sanity">Sanity Partner Directory</option>
+                <option value="referral">Client Referral</option>
+                <option value="search">Search</option>
+                <option value="social">Social / Community</option>
+              </select>
+            </div>
+
+            <div class="contact-field">
+              <label for="c-project">Tell us about the project *</label>
+              <textarea id="c-project" required placeholder="Scope, timeline, stack goals…"></textarea>
+            </div>
+
+            <div>
+              <button type="submit" class="btn-white">SUBMIT</button>
+              <div class="contact-status" id="contact-status" role="status">Thank you — your project inquiry has been recorded locally for preview.</div>
+            </div>
+          </form>
+
+          <aside class="contact-info-box">
+            <h2>Connect with us</h2>
+            <div class="contact-office">
+              <strong>Marseille, France</strong>
+              +33 07 63 85 83 88<br>
+              11 rue Étienne Henry Gouin, 13011 Marseille
+            </div>
+            <div class="contact-office">
+              <strong>Paris, France</strong>
+              +33 07 63 85 83 88
+            </div>
+            <div class="contact-office">
+              <strong>London, UK</strong>
+              +33 07 63 85 83 88
+            </div>
+            <div class="contact-office">
+              <strong>Email</strong>
+              <a href="mailto:hello@tracelinenorth.example" style="text-decoration: underline;">hello@tracelinenorth.example</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 5: 404 (/pricing, /careers)
+  ========================================================= -->
+  <main id="view-notfound" class="page-view">
+    <section class="notfound-stage" data-header-theme="dark">
+      <div class="notfound-title-wrap">
+        <h1 class="notfound-title">Page not Found</h1>
+        <span class="notfound-404-3d" aria-hidden="true">404</span>
+      </div>
+      <button type="button" class="btn-pill-home" data-nav="home">GO BACK TO HOME</button>
+    </section>
+
+    <footer class="site-footer" data-header-theme="orange">
+      <div class="container">
+        <div class="footer-top">
+          <h2>Let's design what's next.</h2>
+          <button type="button" class="btn-white" data-nav="contact">CONTACT US</button>
+        </div>
+        <div class="footer-columns">
+          <div>
+            <h3 class="footer-col-title">Navigation</h3>
+            <ul class="footer-links">
+              <li><a href="#projects" data-nav="projects">Projects</a></li>
+              <li><a href="#about" data-nav="about">About us</a></li>
+              <li><a href="#about" data-nav="about">Privacy Policy</a></li>
+              <li><a href="#about" data-nav="about">Legal Notice</a></li>
+              <li><a href="#contact" data-nav="contact">Get in touch</a></li>
+              <li><button type="button" class="reopen-cookie-proxy">Cookie settings</button></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="footer-col-title">Services</h3>
+            <ul class="footer-links">
+              <li><a href="#home" data-nav="home">Sanity agency</a></li>
+              <li><a href="#home" data-nav="home">Sanity migration</a></li>
+              <li><a href="#home" data-nav="home">Next.js agency</a></li>
+              <li><a href="#home" data-nav="home">Agence Sanity</a></li>
+              <li><a href="#home" data-nav="home">Agence web Marseille</a></li>
+              <li><a href="#home" data-nav="home">Migration Sanity</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="footer-col-title">Studios</h3>
+            <div class="footer-addresses">
+              <div>Marseille, France — 0763858388 — 11 rue Étienne Henry Gouin, 13011</div>
+              <div>Paris, France — 0763858388 — 75008</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-giant-wrap" aria-hidden="true">
+        <div class="footer-giant-mark">Traceline North</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- FIXED BOTTOM-LEFT COOKIE DIALOG -->
+  <div id="cookie-dialog" role="dialog" aria-label="Cookie preferences">
+    <p>We use Google cookies (Analytics and Ads) to measure site traffic and how well our ads work. The site works the same if you decline.</p>
+    <a href="#about" class="cookie-learn" data-nav="about">Learn more</a>
+    <div class="cookie-actions">
+      <button type="button" class="cookie-btn cookie-decline" id="cookie-decline">DECLINE</button>
+      <button type="button" class="cookie-btn cookie-accept" id="cookie-accept">ACCEPT</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const headerPill = document.getElementById('header-pill');
+      const menuDrawer = document.getElementById('menu-drawer');
+      const openMenuBtn = document.getElementById('open-menu-btn');
+      const closeMenuBtn = document.getElementById('close-menu-btn');
+      const cookieDialog = document.getElementById('cookie-dialog');
+
+      const views = {
+        home: document.getElementById('view-home'),
+        about: document.getElementById('view-about'),
+        blog: document.getElementById('view-blog'),
+        contact: document.getElementById('view-contact'),
+        notfound: document.getElementById('view-notfound')
+      };
+
+      let currentView = 'home';
+
+      function setView(target, scrollTargetId) {
+        if (target === 'projects') {
+          target = 'home';
+          scrollTargetId = 'projects-section';
+        }
+        if (!views[target]) target = 'home';
+        currentView = target;
+
+        Object.keys(views).forEach((key) => {
+          views[key].classList.toggle('is-active', key === target);
+        });
+
+        document.querySelectorAll('.menu-primary-link').forEach((btn) => {
+          btn.classList.toggle('is-current', btn.dataset.nav === target);
+        });
+
+        if (target === 'notfound') {
+          document.title = 'Page not Found — Traceline North';
+        } else if (target === 'about') {
+          document.title = 'About Traceline North | Next.js & Sanity Agency in France';
+        } else if (target === 'blog') {
+          document.title = 'Sanity, Next.js & AI Content Blog | Traceline North';
+        } else if (target === 'contact') {
+          document.title = 'Contact Traceline North | Next.js & Sanity Agency in Paris, Marseille & London';
+        } else {
+          document.title = 'Traceline North — Next.js & Sanity Agency for SaaS Teams';
+        }
+
+        closeDrawer();
+
+        if (scrollTargetId) {
+          const el = document.getElementById(scrollTargetId);
+          if (el) {
+            el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        updateScrollEffects();
+      }
+
+      document.querySelectorAll('[data-nav]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = el.getAttribute('data-nav');
+          setView(target);
+        });
+      });
+
+      function openDrawer() {
+        menuDrawer.classList.add('is-open');
+        menuDrawer.setAttribute('aria-hidden', 'false');
+        openMenuBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer() {
+        menuDrawer.classList.remove('is-open');
+        menuDrawer.setAttribute('aria-hidden', 'true');
+        openMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      openMenuBtn.addEventListener('click', openDrawer);
+      closeMenuBtn.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menuDrawer.classList.contains('is-open')) {
+          closeDrawer();
+        }
+      });
+
+      // Cookie dialog buttons
+      function hideCookie() {
+        cookieDialog.classList.add('is-hidden');
+      }
+      function showCookie() {
+        cookieDialog.classList.remove('is-hidden');
+      }
+      document.getElementById('cookie-decline').addEventListener('click', hideCookie);
+      document.getElementById('cookie-accept').addEventListener('click', hideCookie);
+      const reopenBtn = document.getElementById('reopen-cookie-btn');
+      if (reopenBtn) reopenBtn.addEventListener('click', showCookie);
+      document.querySelectorAll('.reopen-cookie-proxy').forEach((btn) => {
+        btn.addEventListener('click', showCookie);
+      });
+
+      // Testimonial Carousel (01 / 03)
+      const slides = Array.from(document.querySelectorAll('.testimonial-slide'));
+      const carouselIndex = document.getElementById('carousel-index');
+      let slideIdx = 0;
+
+      function renderSlide(idx) {
+        slideIdx = (idx + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === slideIdx));
+        carouselIndex.textContent = '0' + (slideIdx + 1) + ' / 0' + slides.length;
+      }
+
+      document.getElementById('prev-slide').addEventListener('click', () => renderSlide(slideIdx - 1));
+      document.getElementById('next-slide').addEventListener('click', () => renderSlide(slideIdx + 1));
+
+      // Focus Areas interactive state (Enterprise Systems active by default)
+      const focusData = {
+        sanity: {
+          title: 'Structured Content & Agents',
+          pills: ['Sanity Studio', 'GROQ', 'Next.js App Router', 'Content Lake', 'AI Actions'],
+          accent: 0
+        },
+        web: {
+          title: 'Conversion & Portal Architecture',
+          pills: ['Marketing Site', 'Client Portal', 'Multi-Region', 'Design System', 'Edge Cache'],
+          accent: 1
+        },
+        software: {
+          title: 'Product Engineering',
+          pills: ['SaaS Core', 'Billing Sync', 'Role Access', 'Workflows', 'Telemetry'],
+          accent: 0
+        },
+        enterprise: {
+          title: 'Operational Categories & Routing',
+          pills: ['Civile', 'Climatisation', 'Assistant Adm…', 'Ressources Humaines', 'Comptabilité'],
+          accent: 0
+        },
+        cloud: {
+          title: 'Deployment & Reliability',
+          pills: ['Zero-Downtime', 'CI / CD', 'Observability', 'Edge Functions', 'Failover'],
+          accent: 2
+        },
+        mobile: {
+          title: 'Connected Mobile Systems',
+          pills: ['iOS & Android', 'Offline Sync', 'Push Queues', 'Field Ops', 'Shared API'],
+          accent: 0
+        }
+      };
+
+      const focusRows = Array.from(document.querySelectorAll('.focus-row'));
+      const focusPreviewBadge = document.getElementById('focus-preview-badge');
+      const focusPreviewTitle = document.getElementById('focus-preview-title');
+      const focusPillCloud = document.getElementById('focus-pill-cloud');
+      const focusPreviewCard = document.getElementById('focus-preview-card');
+
+      function activateFocus(row) {
+        const key = row.dataset.focus;
+        const label = row.querySelector('.focus-title').textContent;
+        focusRows.forEach((r) => r.classList.toggle('is-active', r === row));
+        const info = focusData[key] || focusData.enterprise;
+        focusPreviewCard.style.opacity = '0.35';
+        setTimeout(() => {
+          focusPreviewBadge.textContent = label;
+          focusPreviewTitle.textContent = info.title;
+          focusPillCloud.innerHTML = info.pills
+            .map((p, idx) => `<span class="focus-ui-pill${idx === info.accent ? ' is-accent' : ''}">${p}</span>`)
+            .join('');
+          focusPreviewCard.style.opacity = '1';
+        }, reducedMotion ? 0 : 120);
+      }
+
+      focusRows.forEach((row) => {
+        row.addEventListener('mouseenter', () => activateFocus(row));
+        row.addEventListener('click', () => activateFocus(row));
+      });
+
+      // Live City Clocks (London, Paris/Marseille, Florianópolis)
+      function updateCityClocks() {
+        const now = new Date();
+        const fmt = (tz) =>
+          new Intl.DateTimeFormat('en-GB', {
+            timeZone: tz,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).format(now);
+
+        const londonTime = fmt('Europe/London');
+        const parisTime = fmt('Europe/Paris');
+        const brazilTime = fmt('America/Sao_Paulo');
+
+        document.querySelectorAll('[data-city-clock="london"]').forEach((el) => {
+          el.textContent = `UNITED KINGDOM · ${londonTime}`;
+        });
+        document.querySelectorAll('[data-city-clock="paris"], [data-city-clock="marseille"]').forEach((el) => {
+          el.textContent = `FRANCE · ${parisTime}`;
+        });
+        document.querySelectorAll('[data-city-clock="florianopolis"]').forEach((el) => {
+          el.textContent = `BRAZIL · ${brazilTime}`;
+        });
+      }
+      updateCityClocks();
+      setInterval(updateCityClocks, 15000);
+
+      // Pinned Projects Switcher (ASR-TEMP <-> STRAT ÉCLOSIA)
+      const projectItems = [
+        {
+          kicker: 'ASR-TEMP',
+          title: 'Temporary Staffing Platform & Custom Website',
+          desc: 'We supported ASR Temp in the design and development of a complete digital platform dedicated to temporary work, designed to simplify the daily lives of candidates, clients and recruiters.'
+        },
+        {
+          kicker: 'STRAT ÉCLOSIA',
+          title: 'Strategy & Brand Consulting',
+          desc: 'We supported Strat Éclosia in the design and development of a bespoke website showcasing its strategy and brand consulting services, a clear, refined and easy-to-manage site.'
+        }
+      ];
+
+      const pinnedTabs = Array.from(document.querySelectorAll('.pinned-tab'));
+      const pinnedKicker = document.getElementById('pinned-project-kicker');
+      const pinnedTitle = document.getElementById('pinned-project-title');
+      const pinnedDesc = document.getElementById('pinned-project-desc');
+      let activePinnedIndex = -1;
+
+      function setPinnedProject(idx) {
+        if (idx === activePinnedIndex) return;
+        activePinnedIndex = idx;
+        const item = projectItems[idx];
+        pinnedKicker.textContent = item.kicker;
+        pinnedTitle.textContent = item.title;
+        pinnedDesc.textContent = item.desc;
+        pinnedTabs.forEach((tab, i) => {
+          const active = i === idx;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+      }
+      setPinnedProject(0);
+
+      let manualProjectLock = false;
+      pinnedTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          manualProjectLock = true;
+          setPinnedProject(Number(tab.dataset.projectIndex));
+        });
+      });
+
+      // Blog Category Filters
+      const filterChips = Array.from(document.querySelectorAll('[data-blog-filter]'));
+      const blogRows = Array.from(document.querySelectorAll('#blog-list .blog-row'));
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const filter = chip.dataset.blogFilter;
+          filterChips.forEach((c) => {
+            const active = c === chip;
+            c.classList.toggle('is-active', active);
+            c.setAttribute('aria-pressed', String(active));
+          });
+          blogRows.forEach((row) => {
+            const tags = row.dataset.tags || '';
+            const match = filter === 'all' || tags.split(' ').includes(filter);
+            row.classList.toggle('is-hidden', !match);
+          });
+        });
+      });
+
+      // Contact form local submit feedback
+      const contactForm = document.getElementById('contact-form');
+      const contactStatus = document.getElementById('contact-status');
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        contactStatus.classList.add('is-visible');
+      });
+
+      // Black statement reveal via IntersectionObserver
+      const statementReveal = document.getElementById('statement-reveal-text');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              statementReveal.classList.add('is-visible');
+            }
+          });
+        }, { threshold: 0.25 });
+        io.observe(statementReveal);
+      } else {
+        statementReveal.classList.add('is-visible');
+      }
+
+      // Scroll-driven effects: Header pill theme/size, Hero scale, Globe rotation, Pinned project switch
+      const scrubVisual = document.getElementById('scrub-visual');
+      const heroTrack = document.getElementById('hero-section');
+      const globeTrack = document.getElementById('globe-section');
+      const globeSvg = document.getElementById('globe-svg');
+      const pinLondon = document.getElementById('pin-london');
+      const pinParis = document.getElementById('pin-paris');
+      const pinMarseille = document.getElementById('pin-marseille');
+      const pinFlorianopolis = document.getElementById('pin-florianopolis');
+      const pinnedTrack = document.getElementById('pinned-projects-track');
+
+      function updateHeaderTheme() {
+        const scrolled = window.scrollY > 36;
+        headerPill.classList.toggle('is-scrolled', scrolled);
+
+        const activeRoot = views[currentView];
+        const sections = Array.from(activeRoot.querySelectorAll('[data-header-theme]'));
+        const probeY = 56;
+        let theme = 'cream';
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= probeY && rect.bottom >= probeY) {
+            theme = sec.getAttribute('data-header-theme') || 'cream';
+            break;
+          }
+        }
+        headerPill.classList.remove('theme-cream', 'theme-orange', 'theme-dark', 'theme-light');
+        headerPill.classList.add('theme-' + theme);
+      }
+
+      function updateScrollEffects() {
+        updateHeaderTheme();
+        if (currentView !== 'home' || reducedMotion) return;
+
+        // 1. Hero visual scale
+        const heroRect = heroTrack.getBoundingClientRect();
+        const heroMax = Math.max(1, heroRect.height - window.innerHeight);
+        const heroProg = Math.min(1, Math.max(0, -heroRect.top / heroMax));
+        const scaleVal = 1 + heroProg * 0.26;
+        scrubVisual.style.transform = `scale(${scaleVal.toFixed(3)}) translateY(${(-heroProg * 28).toFixed(1)}px)`;
+
+        // 2. Globe rotation + city pin shift
+        const globeRect = globeTrack.getBoundingClientRect();
+        const globeMax = Math.max(1, globeRect.height - window.innerHeight);
+        const globeProg = Math.min(1, Math.max(0, -globeRect.top / globeMax));
+        globeSvg.style.transform = `rotate(${(-14 + globeProg * 42).toFixed(2)}deg)`;
+
+        pinLondon.style.left = `${44 + globeProg * 26}%`;
+        pinLondon.style.opacity = String(Math.max(0.18, 1 - globeProg * 0.85));
+
+        pinParis.style.left = `${58 + globeProg * 24}%`;
+        pinParis.style.opacity = String(Math.max(0.18, 1 - globeProg * 0.85));
+
+        pinMarseille.style.left = `${62 + globeProg * 22}%`;
+        pinMarseille.style.opacity = String(Math.max(0.18, 1 - globeProg * 0.85));
+
+        pinFlorianopolis.style.left = `${26 + globeProg * 24}%`;
+        pinFlorianopolis.style.opacity = String(Math.min(1, 0.25 + globeProg * 0.9));
+
+        // 3. Pinned project label switch (ASR-TEMP -> STRAT ÉCLOSIA)
+        if (!manualProjectLock) {
+          const pinRect = pinnedTrack.getBoundingClientRect();
+          const pinMax = Math.max(1, pinRect.height - window.innerHeight);
+          const pinProg = Math.min(1, Math.max(0, -pinRect.top / pinMax));
+          setPinnedProject(pinProg > 0.45 ? 1 : 0);
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      window.addEventListener('resize', updateScrollEffects, { passive: true });
+      updateScrollEffects();
+    })();
+  </script>
+</body>
+</html>

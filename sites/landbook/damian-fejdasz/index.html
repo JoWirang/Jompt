@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinder Press 35 — AI-native product designer</title>
+<style>
+  :root{
+    --bg:#F8F6F6; --ink:#121212; --ink-2:#313030; --muted:#787775;
+    --cream:#D4C9A5; --navy:#133260; --navy-deep:#051944;
+    --orange:#ED8663; --orange-2:#B7724A; --orange-3:#D05A36;
+    --card:#ffffff; --line:rgba(18,18,18,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+  .header-in{display:flex;align-items:center;gap:32px;height:72px}
+  .wordmark{font-weight:800;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+  nav.main{display:flex;gap:28px;margin-left:auto}
+  nav.main a{font-size:14px;font-weight:500;color:var(--ink-2)}
+  nav.main a:hover{color:var(--ink)}
+  .header-actions{display:flex;align-items:center;gap:12px}
+  .btn-dark{display:inline-block;background:var(--ink);color:#F8F6F6;font-weight:600;font-size:14px;
+    padding:11px 22px;border-radius:999px;white-space:nowrap}
+  .toggle-btn{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;
+    padding:9px 14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:var(--card)}
+  .toggle-btn .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+  .toggle-btn[aria-pressed="true"] .dot{background:var(--orange-3)}
+  .sound-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--card);
+    display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:96px 0 80px;position:relative;
+    /* Durations below are approximations — no durations were observed live. */
+    transition:opacity .6s ease,filter .6s ease}
+  .hero h1{font-size:clamp(44px,7.2vw,96px);line-height:1.02;font-weight:800;letter-spacing:-.03em;max-width:12ch}
+  .hero h1 .hl{color:inherit}
+  .hero h1 .hl-on{color:var(--orange-3)}
+  .hero h1 .hl-on::after{content:" \25CE";font-size:.45em;vertical-align:super} /* icon shape not recorded — approx. */
+  body.in-transition .hero{opacity:0;filter:blur(8px)}
+  .hero .lede{margin-top:28px;font-size:20px;line-height:1.55;color:var(--ink-2);max-width:56ch}
+  .hero .cta-row{margin-top:36px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .audience{display:flex;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--card)}
+  .audience button{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+  .audience button[aria-pressed="true"]{background:var(--ink);color:#F8F6F6}
+  .audience-note{font-size:12px;color:var(--muted);margin-top:14px}
+  .hero-cube{position:absolute;right:48px;top:72px;width:120px;height:120px;opacity:.9}
+
+  /* ---------- sections ---------- */
+  section{padding:72px 0;border-top:1px solid var(--line)}
+  /* Scroll-linked blur/fade reveal (live 23 Nov 2026). Durations approx. */
+  .reveal-init{opacity:0;filter:blur(8px);transform:translateY(16px);
+    transition:opacity .7s ease,filter .7s ease,transform .7s ease}
+  .reveal-init.revealed{opacity:1;filter:none;transform:none}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:40px}
+  .sec-head h2{font-size:clamp(30px,4vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+  .sec-head .num{font-size:13px}
+
+  /* ---------- mission accordion ---------- */
+  .accordion{border-top:1px solid var(--line)}
+  .acc-item{border-bottom:1px solid var(--line)}
+  .acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:24px 4px;
+    font-size:20px;font-weight:700;text-align:left}
+  .acc-btn .acc-icon{font-size:26px;font-weight:400;color:var(--orange-3);line-height:1}
+  .acc-panel{display:none;padding:0 4px 28px;color:var(--ink-2);font-size:16px;line-height:1.6;max-width:62ch}
+  .acc-item.open .acc-panel{display:block}
+  .acc-item.open .acc-icon{transform:rotate(45deg)}
+  .not-recorded{color:var(--muted);font-style:italic}
+
+  /* ---------- mission VISION tab ---------- */
+  .mission-tabs{display:flex;gap:8px;margin-bottom:28px}
+  .mission-tabs button{border:1px solid var(--line);border-radius:999px;padding:10px 20px;
+    font-size:13px;font-weight:700;letter-spacing:.08em;background:var(--card)}
+  .mission-tabs button[aria-pressed="true"]{background:var(--ink);color:#F8F6F6}
+  .vision-panel{display:none;margin-bottom:32px}
+  .vision-panel.open{display:grid;grid-template-columns:1fr 220px;gap:40px;align-items:center}
+  .vision-panel blockquote{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  .vision-diagram{display:flex;justify-content:center}
+  .cube-stack{position:relative;width:180px;height:210px}
+  .cube-stack .cube{position:absolute;left:50%;top:0;margin-left:-48px;transform:rotateX(55deg) rotateZ(45deg) scale(.9)}
+  .cube-stack .layer-2{top:52px;opacity:.7}
+  .cube-stack .layer-3{top:104px;opacity:.45}
+
+  /* ---------- projects ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .tile{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+  .tile-visual{height:280px;position:relative;display:flex;align-items:center;justify-content:center}
+  .tile-visual .tile-name{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#fff;
+    text-shadow:0 1px 12px rgba(0,0,0,.25)}
+  .tile-visual.green{background:linear-gradient(135deg,#3f7d4e,#1f4d2c)}
+  .tile-visual.dark{background:linear-gradient(135deg,#2b2b2b,#121212)}
+  .tile-visual.navy{background:linear-gradient(135deg,#133260,#051944)}
+  .tile-visual .flag{position:absolute;top:16px;left:16px;background:#2e7d32;color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+  .tile-visual .gauge{position:absolute;right:20px;bottom:16px;display:flex;gap:14px;align-items:flex-end}
+  .tile-visual .gauge span{font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff;font-size:15px}
+  .tile-visual .gauge b{font-size:34px;font-weight:800;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .tile-visual .phone{width:110px;height:220px;border:2px solid rgba(255,255,255,.7);border-radius:18px;
+    background:rgba(255,255,255,.12);margin:0 8px}
+  .tile-body{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .tile-body h3{font-size:18px;font-weight:700}
+  .tile-body .num{color:var(--muted)}
+  .video-standin{margin-top:24px;border:1px dashed var(--muted);border-radius:16px;padding:28px 24px;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .video-standin h3{font-size:18px;font-weight:700}
+  .video-standin p{color:var(--muted);font-size:14px}
+  .coming-soon{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
+  .coming-soon button{border:1px solid var(--line);border-radius:999px;padding:11px 22px;
+    font-size:14px;font-weight:600;color:var(--muted);background:#efedec;cursor:not-allowed;opacity:.75}
+
+  /* ---------- how i work ---------- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .step{border-top:2px solid var(--ink);padding-top:16px}
+  .step .step-n{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--orange-3);font-weight:700}
+  .step h3{font-size:20px;font-weight:700;margin-top:8px}
+  .how-copy{margin-top:40px;font-size:clamp(22px,3vw,32px);font-weight:700;letter-spacing:-.01em;line-height:1.3;max-width:24ch}
+
+  /* ---------- skills ---------- */
+  .skills{list-style:none;display:flex;flex-wrap:wrap;gap:12px}
+  .skills li{border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:12px 22px;font-size:16px;font-weight:600}
+
+  /* ---------- me ---------- */
+  .me-grid{display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start}
+  .portrait{width:280px;height:340px;border-radius:16px;background:linear-gradient(160deg,#D4C9A5,#B7724A);
+    display:flex;align-items:flex-end;padding:20px;color:#fff;font-weight:700;font-size:15px}
+  .me-text p.bio{font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.35;letter-spacing:-.01em;max-width:22ch}
+  .avail{margin-top:32px;border-top:1px solid var(--line)}
+  .avail div{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:16px}
+  .avail div span:first-child{color:var(--ink-2)}
+  .avail div span:last-child{font-weight:700}
+
+  /* ---------- contact ---------- */
+  .contact h2{font-size:clamp(34px,5vw,60px);font-weight:800;letter-spacing:-.02em}
+  .contact-links{margin-top:28px;display:flex;flex-direction:column;gap:14px;font-size:18px}
+  .contact-links a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+  .socials{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+  .socials a{border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;background:var(--card)}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--navy-deep);color:#F8F6F6;padding:80px 0 140px}
+  footer .big{font-size:clamp(48px,9vw,120px);font-weight:800;letter-spacing:-.03em;line-height:1}
+  .footer-meta{margin-top:48px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    border-top:1px solid rgba(248,246,246,.2);padding-top:24px;font-size:14px;color:rgba(248,246,246,.75)}
+  .footer-meta a{text-decoration:underline;text-underline-offset:3px}
+  .footer-meta .clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#F8F6F6}
+
+  /* ---------- bottom pill nav ---------- */
+  .pill-nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;
+    display:flex;align-items:center;gap:4px;background:var(--ink);color:#F8F6F6;
+    border-radius:999px;padding:8px 10px;box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:calc(100vw - 32px);overflow-x:auto}
+  .pill-nav a{padding:8px 13px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;color:rgba(248,246,246,.8)}
+  /* No hover change on pill-nav links — live 23 Nov 2026: hovering "Projects"
+     showed no distinct visible change. */
+  .pill-nav a .m-icon{color:rgba(248,246,246,.8);font-weight:800}
+  .pill-nav a.active{background:rgba(248,246,246,.14);color:#F8F6F6}
+  .pill-nav a.active .m-icon{color:var(--orange)}
+  .pill-nav .progress{margin-left:6px;padding:8px 12px;border-left:1px solid rgba(248,246,246,.25);
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#F8F6F6;white-space:nowrap}
+
+  /* ---------- scroll-jacked transition stage ---------- */
+  .stage-overlay{position:fixed;inset:0;z-index:55;background:#0a0a0a;display:flex;
+    align-items:center;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease} /* durations approx. — none observed */
+  .stage-overlay.show{opacity:1;visibility:visible}
+  .stage-overlay .ov-word{color:rgba(248,246,246,.35);filter:blur(6px);
+    font-size:clamp(40px,6vw,72px);font-weight:800;letter-spacing:-.02em}
+
+  /* ---------- blueprint mode ---------- */
+  body.blueprint{background:var(--navy-deep);color:#F8F6F6;
+    background-image:linear-gradient(rgba(248,246,246,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(248,246,246,.07) 1px,transparent 1px);
+    background-size:48px 48px}
+  body.blueprint header{background:var(--navy-deep);border-bottom-color:rgba(248,246,246,.15)}
+  body.blueprint nav.main a{color:rgba(248,246,246,.75)}
+  body.blueprint nav.main a:hover{color:#F8F6F6}
+  body.blueprint .btn-dark{background:#F8F6F6;color:var(--navy-deep)}
+  body.blueprint .toggle-btn,body.blueprint .sound-btn,body.blueprint .audience,
+  body.blueprint .tile,body.blueprint .skills li,body.blueprint .socials a{background:rgba(248,246,246,.06);
+    border-color:rgba(248,246,246,.2);color:#F8F6F6}
+  body.blueprint .audience button{color:rgba(248,246,246,.6)}
+  body.blueprint .audience button[aria-pressed="true"]{background:#F8F6F6;color:var(--navy-deep)}
+  body.blueprint section{border-top-color:rgba(248,246,246,.15)}
+  body.blueprint .hero .lede,body.blueprint .acc-panel,body.blueprint .video-standin p{color:rgba(248,246,246,.8)}
+  body.blueprint .num,body.blueprint .audience-note,body.blueprint .not-recorded{color:rgba(248,246,246,.55)}
+  body.blueprint .step{border-top-color:#F8F6F6}
+  body.blueprint .coming-soon button{background:rgba(248,246,246,.08);border-color:rgba(248,246,246,.2);color:rgba(248,246,246,.55)}
+  body.blueprint .avail div span:first-child{color:rgba(248,246,246,.75)}
+  body.blueprint .avail{border-top-color:rgba(248,246,246,.15)}
+  body.blueprint .avail div{border-bottom-color:rgba(248,246,246,.15)}
+  body.blueprint .acc-item{border-bottom-color:rgba(248,246,246,.15)}
+  body.blueprint .accordion{border-top-color:rgba(248,246,246,.15)}
+  body.blueprint footer{background:#051944}
+  body.blueprint .hero-cube{opacity:1}
+
+  /* isometric orange cube (blueprint logo mark) */
+  .cube{width:96px;height:96px;position:relative;transform:rotateX(55deg) rotateZ(45deg);transform-style:preserve-3d}
+  .cube i{position:absolute;inset:0;background:var(--orange-3);border:2px solid #F8F6F6}
+  .cube i:nth-child(1){transform:translateZ(48px);background:var(--orange)}
+  .cube i:nth-child(2){transform:rotateY(90deg) translateZ(48px);background:var(--orange-2)}
+  .cube i:nth-child(3){transform:rotateX(90deg) translateZ(48px);background:var(--orange-3)}
+  .cube-wrap{display:flex;align-items:center;justify-content:center;height:120px;perspective:600px}
+  .hero-cube .cube{transform:rotateX(55deg) rotateZ(45deg) scale(.8)}
+
+  @media (max-width:820px){
+    .wrap{padding:0 20px}
+    nav.main{display:none}
+    .grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .me-grid{grid-template-columns:1fr}
+    .hero-cube{display:none}
+    .vision-panel.open{grid-template-columns:1fr}
+    .vision-diagram{display:none}
+    .hero{padding:64px 0 56px}
+    section{padding:56px 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <a class="wordmark" href="#top">Cinder Press 35</a>
+    <nav class="main" aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="#how-i-work">How I work</a>
+      <a href="#skills">Skills</a>
+      <a href="#me">Me</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn-dark" href="#get-in-touch">Get in Touch</a>
+      <button class="toggle-btn" id="blueprintToggle" type="button" aria-pressed="false"><span class="dot"></span>Blueprint view</button>
+      <button class="sound-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="Interaction sounds — Sound on" title="Interaction sounds — Sound on">&#9835;</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero wrap">
+    <div class="hero-cube" aria-hidden="true"><div class="cube-wrap"><div class="cube"><i></i><i></i><i></i></div></div></div>
+    <h1>I create designs that guide users achieve <span class="hl" id="heroHighlight">goals</span> ship faster</h1>
+    <p class="lede">Anyone can ship a screen now, so the whole job is judgment: what to keep, what to cut, what good actually looks like.</p>
+    <div class="cta-row">
+      <a class="btn-dark" href="#get-in-touch">Get in Touch</a>
+      <div class="audience" role="group" aria-label="Audience">
+        <button type="button" aria-pressed="true">User</button>
+        <button type="button" aria-pressed="false">Developer</button>
+        <button type="button" aria-pressed="false">Stakeholder</button>
+      </div>
+    </div>
+    <!-- Note: hero copy per audience (User / Developer / Stakeholder) was NOT recorded in the
+         observation — the toggle marks the active audience but does not swap copy, so no copy is invented. -->
+  </div>
+
+  <!-- 01 MISSION -->
+  <section id="mission">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">01</span><h2>Mission</h2></div>
+      <div class="mission-tabs" role="group" aria-label="Mission tabs">
+        <button type="button" id="visionTab" aria-pressed="false">VISION</button>
+      </div>
+      <div class="vision-panel" id="visionPanel">
+        <blockquote>Stakeholders don't want design. They want the doubt gone. Usually it's an alignment problem wearing a design problem's face.</blockquote>
+        <div class="vision-diagram" aria-hidden="true">
+          <div class="cube-stack">
+            <div class="cube layer-1"><i></i><i></i><i></i></div>
+            <div class="cube layer-2"><i></i><i></i><i></i></div>
+            <div class="cube layer-3"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <div class="acc-item">
+          <button class="acc-btn" type="button" aria-expanded="false">Mission <span class="acc-icon">+</span></button>
+          <div class="acc-panel"><span class="not-recorded">[Mission content not recorded — see specification §12]</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 SELECTED PROJECTS -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">02</span><h2>Selected Projects</h2></div>
+      <div class="grid">
+        <article class="tile">
+          <div class="tile-visual green"><span class="flag">Flag</span><span class="tile-name">Ultra Sega</span></div>
+          <div class="tile-body"><h3>Ultra Sega</h3><span class="num">Project</span></div>
+        </article>
+        <article class="tile">
+          <div class="tile-visual dark"><span class="tile-name">Fastline Conf</span></div>
+          <div class="tile-body"><h3>Fastline Conf</h3><span class="num">Project</span></div>
+        </article>
+        <article class="tile">
+          <div class="tile-visual navy"><span class="tile-name">Fintech Dashboard</span>
+            <div class="gauge"><span><b>66%</b></span><span><b>3</b></span><span><b>34</b></span></div>
+          </div>
+          <div class="tile-body"><h3>Fintech Dashboard</h3><span class="num">66% / 3 / 34</span></div>
+        </article>
+        <article class="tile">
+          <div class="tile-visual dark"><div class="phone"></div><div class="phone"></div></div>
+          <div class="tile-body"><h3>Mobile app screens</h3><span class="num">Project</span></div>
+        </article>
+      </div>
+      <div class="video-standin">
+        <div>
+          <h3>InvoERP — marketing-site walkthrough</h3>
+          <p>Video stand-in — original video not available for reuse.</p>
+        </div>
+        <span class="mono">Video</span>
+      </div>
+      <div class="coming-soon">
+        <button type="button" disabled>Coming Soon</button>
+        <button type="button" disabled>Coming Soon</button>
+        <button type="button" disabled>Coming Soon</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 HOW I WORK -->
+  <section id="how-i-work">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">03</span><h2>How I work</h2></div>
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span><h3>Discover</h3></div>
+        <div class="step"><span class="step-n">2</span><h3>Define</h3></div>
+        <div class="step"><span class="step-n">3</span><h3>Design</h3></div>
+        <div class="step"><span class="step-n">4</span><h3>Deliver</h3></div>
+      </div>
+      <p class="how-copy">I use AI to move faster, but judgment stays human.</p>
+    </div>
+  </section>
+
+  <!-- 04 SKILLS -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">04</span><h2>Skills</h2></div>
+      <ul class="skills">
+        <li>Product Design</li>
+        <li>Design Systems</li>
+        <li>Prototyping</li>
+        <li>AI-assisted workflows</li>
+        <li>User Research</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 05 ME -->
+  <section id="me">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">05</span><h2>Me</h2></div>
+      <div class="me-grid">
+        <div class="portrait" role="img" aria-label="Portrait of Cinder Press 35 (stand-in)">Cinder Press 35</div>
+        <div class="me-text">
+          <p class="bio">I&rsquo;m Cinder Press 35, an AI-native product designer based in Poland.</p>
+          <div class="avail">
+            <div><span>Full time hire?</span><span>Open to offers</span></div>
+            <div><span>Freelance availability:</span><span>Closed</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 GET IN TOUCH -->
+  <section id="get-in-touch" class="contact">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">06</span><h2>Get in Touch</h2></div>
+      <div class="contact-links">
+        <a href="mailto:hello@cinderpress35.example">hello@cinderpress35.example</a>
+        <a href="#" target="_blank" rel="noopener">Book a call (Cal.com)</a>
+      </div>
+      <div class="socials">
+        <a href="#" aria-label="LinkedIn">LinkedIn</a>
+        <a href="#" aria-label="X">X</a>
+        <a href="#" aria-label="Dribbble">Dribbble</a>
+        <a href="#" aria-label="Behance">Behance</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="big">Cinder Press 35</div>
+    <div class="footer-meta">
+      <span>&copy; 2025 Cinder Press 35</span>
+      <span class="clock" id="localClock" title="Local time — Poland (Silesia, CET)">Poland — --:--</span>
+      <span><a href="#">Privacy Policy</a></span>
+      <span><a href="#">LinkedIn</a> &middot; <a href="#">X</a> &middot; <a href="#">Dribbble</a> &middot; <a href="#">Behance</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- BOTTOM PILL NAV -->
+<nav class="pill-nav" aria-label="Sections">
+  <a href="#top">Hey</a>
+  <a href="#mission"><span class="m-icon">&#9678;</span> Mission</a>
+  <a href="#projects">Projects</a>
+  <a href="#how-i-work">How I work</a>
+  <a href="#skills">Skills</a>
+  <a href="#me">Me</a>
+  <a href="#get-in-touch">Get in Touch</a>
+  <span class="progress" id="scrollProgress">0</span>
+</nav>
+
+<!-- Scroll-jacked transition overlay: dark stage with "Mission" faint and blurred (live 23 Nov 2026). -->
+<div class="stage-overlay" id="stageOverlay" aria-hidden="true"><span class="ov-word">Mission</span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Blueprint view toggle (manual) */
+  var bpBtn = document.getElementById("blueprintToggle");
+  var manualBlueprint = false;
+  function applyBlueprint(){
+    var on = manualBlueprint || window.scrollY > window.innerHeight * 0.9;
+    document.body.classList.toggle("blueprint", on);
+    bpBtn.setAttribute("aria-pressed", String(manualBlueprint));
+  }
+  bpBtn.addEventListener("click", function(){
+    manualBlueprint = !manualBlueprint;
+    applyBlueprint();
+  });
+
+  /* "Interaction sounds" is pressed / "Sound on" by default (live 23 Nov 2026).
+     The button was NOT clicked live — no click behaviour is wired and no audio
+     is added anywhere. */
+
+  /* Audience toggle — marks the active audience only. Hero copy per audience was
+     NOT recorded in the observation, so no copy is invented or swapped. */
+  var audBtns = document.querySelectorAll(".audience button");
+  var heroHl = document.getElementById("heroHighlight");
+  audBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      audBtns.forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+      /* Live 23 Nov 2026: clicking "Stakeholder" changes the highlighted
+         headline word to "goals" (orange, with an icon). Copy per audience
+         was NOT recorded, so no copy is swapped — only the highlight. */
+      heroHl.classList.toggle("hl-on", btn.textContent.trim() === "Stakeholder");
+    });
+  });
+
+  /* Mission "VISION" tab (live 23 Nov 2026): clicking selects it and shows the
+     recorded text beside a layered isometric diagram; the pill-nav "Mission"
+     link is highlighted with the orange target icon. Other Mission tab
+     contents were not recorded — only VISION is built. */
+  var visionBtn = document.getElementById("visionTab");
+  var visionPanel = document.getElementById("visionPanel");
+  visionBtn.addEventListener("click", function(){
+    var on = visionBtn.getAttribute("aria-pressed") !== "true";
+    visionBtn.setAttribute("aria-pressed", String(on));
+    visionPanel.classList.toggle("open", on);
+    if (on) setActiveNav("#mission");
+  });
+
+  /* Mission accordion */
+  document.querySelectorAll(".acc-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var item = btn.closest(".acc-item");
+      var open = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  });
+
+  /* Bottom pill nav: page-position slider (plain number, NOT a percentage).
+     Live 23 Nov 2026: "21" in the dark transition, "42" at Mission, "30" at
+     Selected work. §12 conflict resolved per the live-wins rule: the 22 Nov
+     "26%" format is NOT used. "0" is the neutral top-of-page default
+     (not observed). */
+  var prog = document.getElementById("scrollProgress");
+  var STAGE_SLIDER = { hero: "0", transition: "21", mission: "42", projects: "30" };
+
+  function setActiveNav(href){
+    document.querySelectorAll(".pill-nav a").forEach(function(a){
+      a.classList.toggle("active", a.getAttribute("href") === href);
+    });
+  }
+
+  /* Scroll-jacked pinned sequence (live 23 Nov 2026): one scroll down lands in
+     a dark transition with the hero fading out and "Mission" faint and blurred
+     in the middle; further scrolls reveal Mission fully, then Selected work.
+     Sections do not jump in one normal page step. Durations below are
+     approximations — no durations were observed live. After Selected work the
+     page scrolls normally. */
+  var overlay = document.getElementById("stageOverlay");
+  var stageNames = ["hero", "transition", "mission", "projects", "free"];
+  var stage = 0, stageLock = false;
+  function setStage(n){
+    stage = n;
+    var name = stageNames[n];
+    var inTransition = name === "transition";
+    document.body.classList.toggle("in-transition", inTransition);
+    overlay.classList.toggle("show", inTransition);
+    if (STAGE_SLIDER[name] !== undefined) prog.textContent = STAGE_SLIDER[name];
+    if (name === "hero"){ window.scrollTo({ top: 0, behavior: "smooth" }); setActiveNav("#top"); }
+    if (name === "mission"){ document.getElementById("mission").scrollIntoView({ behavior: "smooth" }); setActiveNav("#mission"); }
+    if (name === "projects"){ document.getElementById("projects").scrollIntoView({ behavior: "smooth" }); setActiveNav("#projects"); }
+  }
+  window.addEventListener("wheel", function(e){
+    if (stage >= 4) return; /* free scrolling after Selected work */
+    if (stageLock){ e.preventDefault(); return; }
+    if (e.deltaY > 0 && stage < 3){
+      e.preventDefault(); stageLock = true;
+      setStage(stage + 1);
+      setTimeout(function(){ stageLock = false; }, 800); /* approx. */
+    } else if (e.deltaY < 0 && stage > 0){
+      e.preventDefault(); stageLock = true;
+      setStage(stage - 1);
+      setTimeout(function(){ stageLock = false; }, 800); /* approx. */
+    }
+  }, { passive: false });
+
+  /* Scroll-linked blur/fade reveal: sections start blurred/faint and sharpen
+     as they enter the viewport (live 23 Nov 2026). Initial state is added by
+     JS only, so content stays visible without JS. */
+  var revealSections = document.querySelectorAll("main section");
+  revealSections.forEach(function(s){ s.classList.add("reveal-init"); });
+  var revealIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add("revealed"); revealIO.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  revealSections.forEach(function(s){ revealIO.observe(s); });
+
+  function onScroll(){
+    /* Once the user scrolls past Selected work normally, release the pinned
+       sequence for good (free scrolling). */
+    if (stage === 3){
+      var proj = document.getElementById("projects");
+      if (proj && window.scrollY > proj.offsetTop + proj.offsetHeight - window.innerHeight + 40) stage = 4;
+    }
+    applyBlueprint();
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* Live local clock — Poland (Europe/Warsaw, CET). Observed 12:50 at observation time. */
+  var clock = document.getElementById("localClock");
+  function tick(){
+    try {
+      var t = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw"
+      }).format(new Date());
+      clock.textContent = "Poland — " + t;
+    } catch (e) {
+      clock.textContent = "Poland — --:--";
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

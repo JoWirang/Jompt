@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Craft 81 — One operator every leg of the journey.</title>
+<style>
+  :root{
+    --black:#090809; --navy:#0D1047; --navy2:#101262; --blue:#1E2781;
+    --blue2:#18279B; --blue3:#3B6FCE; --blue4:#2A51B3; --sky:#65A4E7;
+    --sky2:#86C0F6; --pale:#C2E4FF; --ink:#0B0B0B; --grey:#6f6f6f;
+    --line:#e3e8f0; --bg:#ffffff; --bg-soft:#f2f7fd;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+  /* ---------- Preloader ---------- */
+  #preloader{position:fixed;inset:0;z-index:200;background:var(--black);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .6s ease,visibility .6s}
+  #preloader.done{opacity:0;visibility:hidden}
+  #preloader .word{font-size:clamp(20px,3.2vw,40px);letter-spacing:.55em;text-indent:.55em;font-weight:300;text-transform:uppercase}
+  #preloader .count{font-size:15px;letter-spacing:.35em;color:#fff;font-weight:400}
+
+  /* ---------- Header ---------- */
+  header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{font-weight:800;letter-spacing:.05em;font-size:19px}
+  .logo .w{color:var(--blue3)}
+  nav{display:flex;gap:34px;align-items:center}
+  nav a{font-size:14px;font-weight:600;color:#222}
+  nav a:hover{color:var(--blue3)}
+  .btn{display:inline-block;background:var(--blue3);color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;border:1px solid var(--blue3)}
+  .btn:hover{background:var(--blue2)}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7)}
+  .btn.ghost:hover{border-color:#fff;color:#fff}
+
+  /* ---------- Ticker ---------- */
+  .ticker{background:var(--black);overflow:hidden;white-space:nowrap;padding:12px 0;border-bottom:1px solid #26262b}
+  .ticker-track{display:inline-block;animation:tick 28s linear infinite}
+  .ticker-track span{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);padding:0 26px}
+  .ticker-track b{color:var(--sky2);font-weight:400}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- Hero (dark) ---------- */
+  .hero{background:var(--black);color:#fff;padding:96px 0 110px;position:relative;overflow:hidden}
+  .hero .map-bg{position:absolute;right:-4%;top:50%;transform:translateY(-50%);width:56%;height:110%;opacity:.85;pointer-events:none}
+  .hero .map-bg svg{width:100%;height:100%}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  .hero .eyebrow{font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:22px}
+  .hero h1{font-size:clamp(56px,7.4vw,124px);line-height:.95;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;font-stretch:condensed;color:#fff}
+  .hero h1 span{display:block}
+  .hero .sub{margin-top:28px;max-width:520px;font-size:18px;line-height:1.65;color:rgba(255,255,255,.82)}
+  .hero .cta-row{margin-top:36px;display:flex;gap:16px;flex-wrap:wrap}
+  .speedo{display:inline-block;margin-top:36px;font-size:12px;letter-spacing:.28em;color:rgba(255,255,255,.85);text-transform:uppercase;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);padding:8px 12px}
+  .speedo b{color:#fff;font-weight:700}
+
+  /* ---------- Sections ---------- */
+  section{padding:88px 0}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--blue3);margin-bottom:14px}
+  h2{font-size:clamp(34px,4.4vw,58px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:28px;background:#fff}
+  .card h3{font-size:21px;font-weight:700;margin-bottom:10px}
+  .card p{color:#444;font-size:15px}
+  .dark-sec{background:var(--navy);color:#fff}
+  .dark-sec .eyebrow{color:var(--sky2)}
+  .dark-sec h2{color:#fff}
+  .dark-sec .card{background:#12172a;border-color:rgba(255,255,255,.14);color:#fff}
+  .dark-sec .card h3{color:#fff}
+  .dark-sec .card p{color:rgba(255,255,255,.75)}
+  .intro-sec{background:var(--black);color:#fff}
+  .intro-sec h2{color:#fff;max-width:1100px}
+  .why{background:var(--bg-soft)}
+  .num-list{list-style:none;margin-top:44px;border-top:1px solid var(--line)}
+  .num-list li{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:26px 4px;border-bottom:1px solid var(--line);font-size:clamp(19px,2vw,28px);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+  .num-list li span.idx{font-size:13px;letter-spacing:.25em;color:#9aa0ad;font-weight:600}
+  .dark-sec .num-list{border-top-color:rgba(255,255,255,.14)}
+  .dark-sec .num-list li{border-bottom-color:rgba(255,255,255,.14)}
+  .dark-sec .num-list li span.idx{color:rgba(255,255,255,.55)}
+  .partners h3{font-size:clamp(20px,2vw,28px);font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-top:40px}
+  .partners p{margin-top:16px;font-size:15px;line-height:1.65;color:#555;max-width:720px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+  .tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .tile .thumb{height:210px;background:linear-gradient(135deg,var(--navy) 0%,var(--blue3) 55%,var(--sky2) 100%)}
+  .tile .thumb.t2{background:linear-gradient(135deg,#0d1047 0%,#65a4e7 60%,#c2e4ff 100%)}
+  .tile .thumb.t3{background:linear-gradient(135deg,#18279b 0%,#2a51b3 55%,#86c0f6 100%)}
+  .tile .body{padding:22px}
+  .tile .date{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8a8f9c;font-weight:700}
+  .tile h3{margin-top:12px;font-size:20px;font-weight:800;line-height:1.3}
+  .tile .body p{color:#555a66;font-size:14px;line-height:1.6;margin-top:10px}
+
+  /* ---------- FAQ ---------- */
+  .faq-item{border-bottom:1px solid var(--line)}
+  .faq-q{width:100%;text-align:left;background:none;border:0;cursor:pointer;font:inherit;font-size:20px;font-weight:700;padding:26px 0;display:flex;justify-content:space-between;gap:24px;align-items:center;color:var(--ink)}
+  .faq-q .num{font-size:13px;letter-spacing:.25em;color:#9aa0ad;font-weight:600;flex:none}
+  .faq-q .pm{font-size:26px;font-weight:400;color:var(--blue3);flex:none}
+  .faq-a{display:none;padding:0 0 26px;color:#444;font-size:16px;max-width:760px}
+  .faq-item.open .faq-a{display:block}
+  .faq-item.open .faq-q .pm{transform:rotate(45deg)}
+
+  /* ---------- CTA ---------- */
+  .cta-band{background:linear-gradient(120deg,var(--navy) 0%,var(--blue) 55%,var(--blue3) 100%);color:#fff;text-align:center}
+  .cta-band h2{color:#fff}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--black);color:#fff;padding:72px 0 0}
+  footer .tagline{font-size:clamp(22px,2.4vw,32px);font-weight:700;line-height:1.35}
+  footer .tagline span{display:block;color:rgba(255,255,255,.65)}
+  footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding:56px 0}
+  footer h4{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#9aa3b8;margin-bottom:18px}
+  footer ul{list-style:none}
+  footer li{margin-bottom:10px}
+  footer li a{font-size:15px;color:#dfe4ee}
+  footer li a:hover{color:#fff}
+  footer .giant{font-size:clamp(48px,9.5vw,150px);line-height:.95;font-weight:800;letter-spacing:-.01em;color:#fff;text-align:center;padding:8px 0 32px;word-break:break-all}
+  footer .giant .w{color:var(--blue3)}
+  footer .bottom{border-top:1px solid #26262b;padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#9aa3b8;align-items:center}
+  footer .bottom a{color:#dfe4ee}
+  footer .bottom a:hover{color:#fff}
+  #cookieSettings{background:none;border:1px solid rgba(255,255,255,.5);color:rgba(255,255,255,.85);font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;border-radius:999px;cursor:pointer}
+
+  /* ---------- Cookie banner ---------- */
+  #cookie{position:fixed;right:24px;bottom:24px;z-index:150;width:min(420px,calc(100vw - 48px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(9,8,9,.35);padding:26px;display:none}
+  #cookie.show{display:block}
+  #cookie h3{font-size:19px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  #cookie p{margin-top:12px;font-size:14px;line-height:1.65;color:#444}
+  #cookie p a{color:var(--blue3);text-decoration:underline}
+  #cookie .actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+  #cookie button{cursor:pointer;font:inherit;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:12px 20px;border-radius:999px}
+  #cookie .reject{background:#fff;border:1px solid #cfd6e4;color:var(--ink)}
+  #cookie .accept{background:var(--blue3);border:1px solid var(--blue3);color:#fff}
+
+
+  /* ===== Fase 2 batch 26 animation fixes (source: spec §8A) ===== */
+  /* All durations below are APPROXIMATIONS — exact speeds/easings were not recorded. */
+  #preloader .pre-map{width:min(520px,80vw);height:150px;background-image:radial-gradient(circle,#86C0F6 1.6px,transparent 1.7px);background-size:14px 14px;opacity:.9;animation:preMapForm 2.5s ease both /* approx: dotted world map forming */}
+  @keyframes preMapForm{from{opacity:0;transform:scale(.92)}to{opacity:.9;transform:scale(1)}}
+  #preloader .spinner{position:absolute;top:22px;right:26px;width:26px;height:26px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite /* approx */}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #preloader .pre-labels{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:space-between;padding:0 28px;font-size:11px;letter-spacing:.28em;color:rgba(255,255,255,.8)}
+  #preloader .badge-w{position:absolute;top:22px;left:26px;background:#3B6FCE;color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;padding:8px 12px;border-radius:4px}
+  /* Custom cursor: thin circular outline + black arc segment, follows pointer (§8A #10) */
+  #cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none;z-index:300;mix-blend-mode:normal}
+  #cursor::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid transparent;border-top-color:#000;border-right-color:#000}
+  /* Rotating dotted globe (§8A #3): approx quarter-turn in ~5s => ~20s per full turn */
+  .globe{position:relative;width:min(420px,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto}
+  .globe .globe-spin{position:absolute;inset:0;border-radius:50%;background-image:radial-gradient(circle,#86C0F6 2px,transparent 2.4px);background-size:16px 16px;animation:globeSpin 20s linear infinite /* approx: quarter-turn in ~5s */}
+  @keyframes globeSpin{to{transform:rotate(360deg)}}
+  .globe .globe-labels{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;letter-spacing:.22em;color:#fff;text-align:center}
+  .globe .globe-labels span{opacity:0;transition:opacity .6s ease}
+  .globe .globe-labels span.on{opacity:1}
+  /* Ticker cycling (§8A #7): headlines swap; interval approx, exact interval not recorded */
+  .ticker .news-label{color:#3B6FCE;font-weight:700}
+  #tickerText{transition:opacity .5s ease}
+  #tickerText.fading{opacity:0}
+  /* Open-menu ambiguous state (§8A #19, §12): vertical list shown as observed; MENU CLOSE is intentionally INERT — its click could not be tested (browser refused it as covered), so no handler is wired. Do not wire one. */
+  .menu-panel{background:var(--black);color:#fff;padding:18px 0}
+  .menu-panel .wrap{display:flex;flex-direction:column;gap:10px}
+  .menu-panel a{font-size:15px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#fff}
+  .menu-close-btn{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;font:inherit;font-size:12px;letter-spacing:.2em;padding:10px 18px;border-radius:999px;cursor:pointer}
+  /* Scroll fade-in (§8A #8) */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease /* approx */}
+  .reveal.in{opacity:1;transform:none}
+  /* Services page view */
+  #services-view{display:none}
+  #services-view.active{display:block}
+  #home-view.hidden{display:none}
+  .svc-hero{background:var(--black);color:#fff;padding:96px 0 80px}
+  .svc-hero h1{font-size:clamp(44px,6vw,96px);line-height:.95;font-weight:800;text-transform:uppercase}
+  .svc-marquee{background:var(--black);color:#fff;overflow:hidden;white-space:nowrap;padding:14px 0;border-top:1px solid #26262b}
+  .svc-marquee-track{display:inline-block;animation:svcMarquee 30s linear infinite /* approx: exact marquee speed not recorded */}
+  .svc-marquee-track span{font-size:14px;letter-spacing:.18em;text-transform:uppercase;padding:0 24px}
+  @keyframes svcMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .svc-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 8px;border-bottom:1px solid var(--line);font-size:clamp(20px,2.4vw,30px);font-weight:800;text-transform:uppercase;cursor:pointer;transition:background .3s ease,color .3s ease /* approx */}
+  .svc-row:hover,.svc-row.hovered{background:#fff;color:#000}
+  .svc-row:hover .svc-row-text,.svc-row.hovered .svc-row-text{color:#000}
+  .svc-preview{display:none;margin-top:16px}
+  .svc-row:hover .svc-preview,.svc-row.hovered .svc-preview{display:block}
+  .svc-preview .thumb{height:220px;background:linear-gradient(135deg,#0D1047 0%,#3B6FCE 55%,#86C0F6 100%);border-radius:12px}
+  .svc-preview p{margin-top:12px;font-size:16px;font-weight:700;text-transform:none;letter-spacing:0;color:#000}
+  .cable-map{position:relative;height:260px;background:#0D1047;border-radius:14px;overflow:hidden;margin-top:32px}
+  .cable-map svg{width:100%;height:100%}
+  .cable-node{fill:#3B6FCE;animation:nodeGlow 2s ease-in-out infinite alternate /* approx: glowing blue node at Suez */}
+  @keyframes nodeGlow{from{opacity:.6}to{opacity:1}}
+  /* Black circular page transition (§8A #13): grey dot expanding on black screen; timing approx */
+  #pageTransition{position:fixed;inset:0;z-index:400;background:#000;display:none;align-items:center;justify-content:center}
+  #pageTransition.show{display:flex}
+  #pageTransition .dot{width:24px;height:24px;border-radius:50%;background:#8a8f9c;animation:dotExpand .9s ease forwards /* approx */}
+  @keyframes dotExpand{to{transform:scale(60)}}
+  @media (max-width:900px){
+
+    .grid3,.tiles{grid-template-columns:1fr}
+    footer .cols{grid-template-columns:repeat(2,1fr)}
+    nav{display:none}
+    section{padding:64px 0}
+    .hero .wrap{grid-template-columns:1fr}
+    .hero .map-bg{position:relative;right:auto;top:auto;transform:none;width:100%;height:320px;margin-top:40px}
+    #cookie{right:12px;bottom:12px}
+  }
+</style>
+</head>
+<body>
+<div id="cursor" aria-hidden="true"></div>
+<div id="pageTransition" aria-hidden="true"><div class="dot"></div></div>
+<main id="home-view">
+
+<!-- ============ Preloader ============ -->
+<div id="preloader" role="status" aria-label="Loading">
+  <div class="badge-w">W. Site of the Day</div>
+  <div class="spinner" aria-hidden="true"></div>
+  <div class="word">Lumen Craft 81</div>
+  <div class="pre-map" aria-hidden="true"></div>
+  <div class="count"><span id="loadNum">00</span></div>
+  <div class="pre-labels"><span>AUSTRALIA / NEW ZEALAND</span><span>AIR FREIGHT / OCEAN FREIGHT</span></div>
+</div>
+
+<!-- ============ Header ============ -->
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">Lumen Craft 81</a>
+    <nav>
+      <a href="#services" data-scramble>Services</a>
+      <a href="#network">Network</a>
+      <a href="#why">About</a>
+      <a href="#insights">Insights</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn" href="#cta">Get a quote</a>
+    <!-- MENU CLOSE is shown as observed but intentionally has NO click handler: the live click was refused by the browser as covered by another element, so the control could not be tested. Do not wire it. -->
+    <button class="menu-close-btn" type="button">MENU CLOSE</button>
+  </div>
+</header>
+<!-- Homepage navigation as observed (batch 26): a vertical list that looks like an open menu, alongside the MENU CLOSE button above — ambiguous state, built as observed. -->
+<nav class="menu-panel" aria-label="Menu">
+  <div class="wrap">
+    <a href="#why">ABOUT</a>
+    <a href="#services" data-scramble>SERVICES</a>
+    <a href="#network">INDUSTRIES</a>
+    <a href="#insights">INSIGHTS</a>
+    <a href="#">CAREERS</a>
+    <a href="#contact">CONTACT</a>
+  </div>
+</nav>
+
+<!-- ============ News ticker ============ -->
+<div class="ticker" aria-label="News">
+  <span class="news-label" style="padding-left:32px;font-size:13px;letter-spacing:.18em">NEWS:</span>
+  <span id="tickerText" style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);padding-left:12px">APERTURE &amp; FOCUS 2026: WEEK 46</span>
+</div>
+
+<!-- ============ Hero (dark) ============ -->
+<section class="hero">
+  <div class="map-bg" id="hero-map"></div>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">ONE OPERATOR</p>
+      <h1>
+        <span>EVERY LEG</span>
+        <span>OF THE</span>
+        <span>JOURNEY</span>
+      </h1>
+      <p class="sub">Freight forwarding, land transport, and customs brokerage, unified across APAC under one accountable team.</p>
+      <div class="cta-row">
+        <a class="btn" href="#cta">TALK WITH US</a>
+        <a class="btn ghost" href="#services" id="ourServicesBtn">OUR SERVICES</a>
+      </div>
+      <div class="speedo"><b>00</b> KM/H</div>
+    </div>
+    <div class="globe" id="globe" aria-label="Dotted globe">
+      <div class="globe-spin" aria-hidden="true"></div>
+      <div class="globe-labels" id="globeLabels">
+        <span data-view="europe" class="on">UK</span><span data-view="europe" class="on">GERMANY</span><span data-view="europe" class="on">ITALY</span><span data-view="europe" class="on">SPAIN</span><span data-view="europe" class="on">ISRAEL</span><span data-view="europe" class="on">EGYPT</span><span data-view="europe" class="on">SAUDI ARABIA</span><span data-view="europe" class="on">KENYA</span>
+        <span data-view="americas">COLOMBIA</span><span data-view="americas">BRAZIL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. Intro statement ============ -->
+<section class="intro-sec">
+  <div class="wrap">
+    <h2>WE MOVE FREIGHT. WE OWN THE OUTCOME.</h2>
+  </div>
+</section>
+
+<!-- ============ 3. Services ============ -->
+<section id="services">
+  <div class="wrap">
+    <p class="eyebrow">Services</p>
+    <h2>EVERYTHING YOUR FREIGHT NEEDS. UNDER ONE GROUP.</h2>
+    <div class="grid3">
+      <div class="card"><h3>AIR FREIGHT</h3></div>
+      <div class="card"><h3>OCEAN FREIGHT</h3></div>
+      <div class="card"><h3>CUSTOMS BROKERAGE</h3></div>
+      <div class="card"><h3>WAREHOUSING AND 3PL</h3></div>
+      <div class="card"><h3>PROJECT CARGO</h3></div>
+      <div class="card"><h3>DOMESTIC &amp; INTERSTATE TRANSPORT</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Reliability ============ -->
+<section class="dark-sec" id="network">
+  <div class="wrap">
+    <p class="eyebrow">Reliability</p>
+    <h2>RELIABILITY AT EVERY MILESTONE</h2>
+    <ul class="num-list">
+      <li>REAL-TIME FREIGHT TRACKING <span class="idx">01</span></li>
+      <li>GLOBAL NETWORK OVERAGE <span class="idx">02</span></li>
+      <li>24/7 CUSTOMER SUPPORT <span class="idx">03</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 5. Why us ============ -->
+<section class="why" id="why">
+  <div class="wrap">
+    <p class="eyebrow">WHY US</p>
+    <h2>LOGISTICS THAT WORKS AS HARD AS YOU DO.</h2>
+    <ul class="num-list">
+      <li>ONE POINTOF CONTACT <span class="idx">01</span></li>
+      <li>FULL SUPPLY CHAIN VISIBILITY <span class="idx">02</span></li>
+      <li>COMPLIANCE YOU CAN TRUST <span class="idx">03</span></li>
+      <li>COMPETITIVE, TRANSPARENT PRICING <span class="idx">04</span></li>
+      <li>FAST ISSUE RESOLUTION <span class="idx">05</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 6. Trusted by ============ -->
+<section id="trusted">
+  <div class="wrap">
+    <p class="eyebrow">Trusted by</p>
+    <h2>TRUSTED BY BUSINESSES ACROSS APAC</h2>
+    <div class="partners">
+      <h3>Our partners — AIRLINES</h3>
+      <p>[Partner names and testimonial texts were not captured verbatim in the re-observation of 22 Nov 2026 — see the verification report.]</p>
+      <h3>Our partners — SHIPPING LINES</h3>
+      <p>[Partner names and testimonial texts were not captured verbatim in the re-observation of 22 Nov 2026 — see the verification report.]</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Insights ============ -->
+<section id="insights">
+  <div class="wrap">
+    <p class="eyebrow">Resources</p>
+    <h2>WHAT'S MOVING IN YOUR INDUSTRY</h2>
+    <div class="tiles">
+      <div class="tile"><div class="thumb"></div><div class="body"><p class="date">NOVEMBER 16, 2026</p><h3>Aperture &amp; Focus 2026: Week 46</h3></div></div>
+      <div class="tile"><div class="thumb t2"></div><div class="body"><p>[Further articles were not captured verbatim in the re-observation of 22 Nov 2026 — see the verification report.]</p></div></div>
+      <div class="tile"><div class="thumb t3"></div><div class="body"><p>[Further articles were not captured verbatim in the re-observation of 22 Nov 2026 — see the verification report.]</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. FAQ ============ -->
+<section id="faq">
+  <div class="wrap">
+    <p class="eyebrow">FAQ</p>
+    <h2>F.A.Q</h2>
+    <div style="margin-top:32px">
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">01</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">02</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">03</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">04</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">05</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">06</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">07</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span class="num">08</span>[Question not captured verbatim in the re-observation — see the verification report.]<span class="pm">+</span></button><div class="faq-a">[Answer not captured verbatim in the observation notes — see the verification report.]</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Closing CTA ============ -->
+<section class="cta-band" id="cta">
+  <div class="wrap">
+    <h2>READY TO MOVE SMARTER?</h2>
+  </div>
+</section>
+
+<!-- ============ Footer ============ -->
+<footer id="contact">
+  <div class="wrap">
+    <p class="tagline">One operator.<span>Every leg of the journey.</span></p>
+    <div class="cols">
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Air Freight</a></li>
+          <li><a href="#services">Ocean Freight</a></li>
+          <li><a href="#services">Customs Brokerage</a></li>
+          <li><a href="#services">Warehousing &amp; 3PL</a></li>
+          <li><a href="#services">Project Cargo</a></li>
+          <li><a href="#services">Domestic &amp; Linehaul Transport</a></li>
+          <li><a href="#services">Freight Consolidation Programs</a></li>
+          <li><a href="#services">Cross-Docking &amp; Bypass</a></li>
+          <li><a href="#services">Trade Compliance Advisory</a></li>
+          <li><a href="#services">Supply Chain Optimization</a></li>
+          <li><a href="#services">Quarterly Business Reviews</a></li>
+          <li><a href="#services">Freight &amp; Marine Insurance</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#why">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#insights">Insights</a></li>
+          <li><a href="#">Carbon Calculator</a></li>
+          <li><a href="#">Live Tracking Portal</a></li>
+          <li><a href="#">Merchandise</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">Direction on Google</a></li>
+          <li>Hotline: 1300 000 082</li>
+          <li>Monday - Friday / 8:30AM - 5PM</li>
+        </ul>
+      </div>
+    </div>
+    <div class="giant">Lumen Craft 81</div>
+    <div class="bottom">
+      <span>© 2026 Lumen Craft 81 APAC PTY LTD. <a href="#">CRAFTED BY BEARPLUS</a></span>
+      <button id="cookieSettings" type="button">COOKIE SETTINGS</button>
+    </div>
+  </div>
+</footer>
+</main>
+
+
+<!-- ============ Services page (reached via OUR SERVICES + black circular transition, §8A #13) ============ -->
+<main id="services-view">
+  <section class="svc-hero">
+    <div class="wrap">
+      <p class="eyebrow">Services</p>
+      <h1>GLOBAL SUPPLY CHAIN COVERAGE</h1>
+    </div>
+  </section>
+  <div class="svc-marquee" aria-label="Services marquee">
+    <div class="svc-marquee-track" id="svcMarqueeTrack">
+      <span>INTERNATIONAL FREIGHT, CUSTOMS BROKERAGE, LOGISTICS, AND DOMESTIC TRANSPORT SERVICES / SPECIALIST SOLUTIONS FOR PROJECT CARGO&hellip;</span>
+    </div>
+  </div>
+  <section>
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">Technology</p>
+        <h2>TECHNOLOGY-DRIVEN OPERATIONS &amp; VISIBILITY</h2>
+        <div class="grid3">
+          <div class="card"><h3>CARGOWISE</h3></div>
+          <div class="card"><h3>MACHSHIP</h3></div>
+        </div>
+        <div class="cable-map" aria-label="Cable-route map with a glowing blue node at Suez (stand-in)">
+          <svg viewBox="0 0 900 260" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M40,180 C200,60 350,220 520,120 S760,60 870,140" fill="none" stroke="#86C0F6" stroke-width="2"/>
+            <path d="M40,200 C220,120 400,240 560,150 S780,110 870,170" fill="none" stroke="#3B6FCE" stroke-width="2"/>
+            <circle class="cable-node" cx="520" cy="120" r="8"/>
+            <text x="520" y="100" fill="#fff" font-size="13" letter-spacing="2" text-anchor="middle">SUEZ</text>
+          </svg>
+        </div>
+      </div>
+      <div class="reveal" style="margin-top:64px">
+        <div class="svc-row" id="airFreightRow" tabindex="0">
+          <span class="svc-row-text">AIR FREIGHT</span>
+          <span class="svc-row-text" aria-hidden="true">&rarr;</span>
+          <div class="svc-preview">
+            <div class="thumb" role="img" aria-label="Netted cargo pallet on a tarmac (stand-in image)"></div>
+            <p>AIR FREIGHT &mdash; Fast freight. No delays at altitude</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Cookie banner ============ -->
+<div id="cookie" role="dialog" aria-label="Cookie consent">
+  <h3>WE VALUE YOUR PRIVACY</h3>
+  <p>This website uses cookies to improve your experience and functionality. You can accept or reject non-essential cookies, see our <a href="#">privacy policy</a> for details</p>
+  <div class="actions">
+    <button class="reject" type="button">REJECT ALL</button>
+    <button class="accept" type="button">ACCEPT ALL</button>
+  </div>
+</div>
+
+<script>
+/* Dotted world map (stand-in for the copyrighted map imagery):
+   a coarse dot grid clipped to rough continent shapes. */
+(function(){
+  var svgNS='http://www.w3.org/2000/svg';
+  var continents=[
+    // North America
+    'M60,90 L150,55 L230,70 L260,110 L225,150 L190,175 L150,210 L110,190 L75,150 Z',
+    // Greenland
+    'M255,45 L300,40 L305,70 L265,75 Z',
+    // South America
+    'M175,235 L230,225 L260,260 L240,330 L205,360 L185,300 Z',
+    // Europe
+    'M470,80 L530,60 L560,95 L520,125 L480,115 Z',
+    // Africa
+    'M470,170 L545,160 L580,200 L560,280 L520,330 L485,270 L460,210 Z',
+    // Asia
+    'M570,70 L760,45 L880,80 L900,140 L830,190 L760,175 L700,210 L640,170 L580,130 Z',
+    // SE Asia / Indonesia
+    'M760,210 L830,205 L860,235 L800,245 Z',
+    // Australia
+    'M770,300 L860,290 L885,330 L830,360 L775,340 Z'
+  ];
+  function build(el, dot, gap, color){
+    var svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 960 400');
+    svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+    var defs=document.createElementNS(svgNS,'defs');
+    var clip=document.createElementNS(svgNS,'clipPath');
+    clip.setAttribute('id','clip-'+el.id);
+    continents.forEach(function(d){
+      var p=document.createElementNS(svgNS,'path');
+      p.setAttribute('d',d);
+      clip.appendChild(p);
+    });
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    var g=document.createElementNS(svgNS,'g');
+    g.setAttribute('clip-path','url(#clip-'+el.id+')');
+    for(var y=gap/2;y<400;y+=gap){
+      for(var x=gap/2;x<960;x+=gap){
+        var c=document.createElementNS(svgNS,'circle');
+        c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',dot);
+        c.setAttribute('fill',color);
+        g.appendChild(c);
+      }
+    }
+    svg.appendChild(g);
+    el.appendChild(svg);
+  }
+  build(document.getElementById('hero-map'), 2.0, 12, '#86C0F6');
+})();
+
+/* Preloader (§8A #1): black screen, wordmark, dotted map forming, counter "00"
+   with spinner top-right, labels + blue "W. Site of the Day" badge. Clears within a
+   5-second wait on the live site — exact duration not recorded, so the hide delay
+   below (~4s) is an APPROXIMATION. Counter stays "00" as observed. */
+(function(){
+  var done=false;
+  function finish(){
+    if(done) return; done=true;
+    document.getElementById('preloader').classList.add('done');
+    document.getElementById('cookie').classList.add('show');
+  }
+  setTimeout(finish, 4000); /* approx — clears within the observed 5s wait */
+})();
+
+/* Ticker (§8A #7): headlines cycle on their own. Interval approx — not recorded. */
+(function(){
+  var items=["APERTURE & FOCUS 2026: WEEK 46","CYCLONE ARNAB DISRUPTS INDIA'S TRANSPORT NETWORK\u2026","WAR WIDENS IN THE BLACK SEA\u2026"];
+  var el=document.getElementById('tickerText'), i=0;
+  setInterval(function(){
+    el.classList.add('fading');
+    setTimeout(function(){
+      i=(i+1)%items.length; el.textContent=items[i]; el.classList.remove('fading');
+    },500);
+  },4000); /* approx */
+})();
+
+/* Globe labels (§8A #3): Europe view -> South America view in one ~5s rest,
+   i.e. roughly a quarter-turn in ~5s; the CSS spin (~20s/full turn) is an approximation. */
+(function(){
+  var labels=document.querySelectorAll('#globeLabels span');
+  var europe=true;
+  setInterval(function(){
+    europe=!europe;
+    labels.forEach(function(l){ l.classList.toggle('on', l.getAttribute('data-view')===(europe?'europe':'americas')); });
+  },5000); /* approx */
+})();
+
+/* Custom cursor (§8A #10): thin circular outline with a black arc segment, follows pointer. */
+(function(){
+  var c=document.getElementById('cursor');
+  document.addEventListener('mousemove', function(e){
+    c.style.left=e.clientX+'px'; c.style.top=e.clientY+'px';
+  });
+})();
+
+/* Scramble/glitch on hover (§8A #11): nav "SERVICES" letters scramble mid-hover. */
+(function(){
+  var chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  document.querySelectorAll('[data-scramble]').forEach(function(el){
+    var orig=el.textContent;
+    el.addEventListener('mouseenter', function(){
+      var n=0;
+      var t=setInterval(function(){
+        n++;
+        el.textContent=orig.split('').map(function(ch,i){
+          if(ch===' ') return ' ';
+          return i<n/2 ? ch : chars[Math.floor(Math.random()*chars.length)];
+        }).join('');
+        if(n>orig.length*2){ clearInterval(t); el.textContent=orig; }
+      },40); /* approx */
+    });
+    el.addEventListener('mouseleave', function(){ el.textContent=orig; });
+  });
+})();
+
+/* Services page: scroll fade-in (§8A #8) + marquee duplication for a seamless loop (§8A #9). */
+(function(){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  },{threshold:.15});
+  document.querySelectorAll('#services-view .reveal').forEach(function(el){ io.observe(el); });
+  var m=document.getElementById('svcMarqueeTrack');
+  m.innerHTML+=m.innerHTML;
+})();
+
+/* AIR FREIGHT row hover (§8A #12): inverts to white/black, letters mid-scramble
+   rendered "AIR FRAHEIR", preview + detail panel shown (CSS :hover handles the rest). */
+(function(){
+  var row=document.getElementById('airFreightRow');
+  var label=row.querySelector('.svc-row-text');
+  row.addEventListener('mouseenter', function(){ label.textContent='AIR FRAHEIR'; });
+  row.addEventListener('mouseleave', function(){ label.textContent='AIR FREIGHT'; });
+  row.addEventListener('focus', function(){ row.classList.add('hovered'); label.textContent='AIR FRAHEIR'; });
+  row.addEventListener('blur', function(){ row.classList.remove('hovered'); label.textContent='AIR FREIGHT'; });
+})();
+
+/* Black circular page transition (§8A #13): "OUR SERVICES" -> grey dot expanding on a
+   black screen, Services page ("GLOBAL SUPPLY CHAIN COVERAGE") fully visible within a
+   5-second wait. Transition timing below is an APPROXIMATION. */
+(function(){
+  var btn=document.getElementById('ourServicesBtn');
+  if(!btn) return;
+  btn.addEventListener('click', function(ev){
+    ev.preventDefault();
+    var overlay=document.getElementById('pageTransition');
+    overlay.classList.add('show');
+    setTimeout(function(){
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('services-view').classList.add('active');
+      window.scrollTo(0,0);
+      overlay.classList.remove('show');
+    },900); /* approx — well within the observed 5s wait */
+  });
+})();
+
+/* FAQ accordion: click toggles one answer at a time. */
+document.querySelectorAll('.faq-item').forEach(function(item){
+  item.querySelector('.faq-q').addEventListener('click', function(){
+    var wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); });
+    if(!wasOpen) item.classList.add('open');
+  });
+});
+
+/* Cookie banner: buttons only dismiss the banner locally; nothing is submitted.
+   "COOKIE SETTINGS" in the footer re-opens it. */
+document.querySelectorAll('#cookie button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.getElementById('cookie').classList.remove('show');
+  });
+});
+document.getElementById('cookieSettings').addEventListener('click', function(){
+  document.getElementById('cookie').classList.add('show');
+});
+</script>
+</body>
+</html>

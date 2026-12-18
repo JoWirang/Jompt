@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicle Nine Systems</title>
+  <meta name="description" content="Chronicle Nine Systems is more than just buildings. Activate audio for the full experience." />
+  <style>
+    :root {
+      --bg: #ebe6e0;
+      --bg-soft: #f5f1e8;
+      --ink: #000000;
+      --ink-soft: #111111;
+      --muted: #6c665f;
+      --roof-grey: #8a8a8a;
+      --accent-gold: #b48e46;
+      --accent-plum: #8d7cab;
+      --accent-blue: #3a6ea5;
+      --accent-red: #b84a39;
+      --edge: clamp(18px, 3vw, 44px);
+      --radius-frame: 18px;
+      --ease-out-cubic-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+      --ease-dot: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+      --font-display: "Barlow Condensed", "Arial Narrow", "Impact", sans-serif;
+      --font-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main fixed hero experience (#loader is the hero itself per architecture) */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: var(--bg);
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      padding: clamp(16px, 2.2vh, 28px) var(--edge) clamp(8px, 1.4vh, 16px);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Top-right minimal credit stack */
+    .top-bar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .top-credit {
+      text-align: right;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+    }
+
+    .top-credit__kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.68vw, 11px);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .top-credit__brand {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 0.78vw, 12px);
+      font-weight: 500;
+      color: var(--ink-soft);
+      letter-spacing: 0.03em;
+    }
+
+    /* Center stage: condensed headline split across the expanding aerial frame */
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Giant split condensed headline behind/across the aerial frame */
+    .split-headline {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      align-items: center;
+      column-gap: clamp(16px, 4vw, 68px);
+      pointer-events: none;
+    }
+
+    .split-headline__word {
+      font-family: var(--font-display);
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 0.84;
+      letter-spacing: -0.025em;
+      font-size: clamp(46px, 11.4vw, 182px);
+      white-space: nowrap;
+    }
+
+    .split-headline__word--fly {
+      justify-self: start;
+    }
+
+    .split-headline__word--to {
+      justify-self: start;
+      margin-left: clamp(4px, 2.2vw, 44px);
+    }
+
+    .split-headline__word--brand {
+      justify-self: end;
+      text-align: right;
+      font-size: clamp(32px, 6.2vw, 102px);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      white-space: normal;
+      max-width: min(52vw, 760px);
+    }
+
+    /* Expanding aerial frame (.background-w) */
+    .background-w {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      /* Initial thin horizontal band (~200px tall) */
+      clip-path: inset(calc(50% - 100px) 6% calc(50% - 100px) 6% round var(--radius-frame));
+      transition: clip-path 1.3s var(--ease-out-cubic-in-out);
+      will-change: clip-path;
+    }
+
+    /* Progressive expansion stages from thin band to near-full viewport */
+    #loader.is-stage-1 .background-w {
+      clip-path: inset(26% 4% 26% 4% round var(--radius-frame));
+    }
+
+    #loader.is-stage-2 .background-w {
+      clip-path: inset(12% 2% 14% 2% round var(--radius-frame));
+    }
+
+    #loader.is-expanded .background-w {
+      clip-path: inset(1% 0% 3% 0% round var(--radius-frame));
+    }
+
+    .aerial-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      background-color: #c7bca9;
+      box-shadow: 0 24px 60px rgba(17, 17, 17, 0.14);
+    }
+
+    .aerial-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform: scale3d(0.8, 0.8, 1);
+      transition: transform 1.3s var(--ease-out-cubic-in-out);
+      will-change: transform;
+    }
+
+    #loader.is-stage-1 .aerial-canvas {
+      transform: scale3d(0.88, 0.88, 1);
+    }
+
+    #loader.is-stage-2 .aerial-canvas {
+      transform: scale3d(0.95, 0.95, 1);
+    }
+
+    #loader.is-expanded .aerial-canvas {
+      transform: scale3d(1, 1, 1);
+    }
+
+    /* Subtle animated afternoon sunlight drift over aerial neighborhood */
+    .sunlight-glaze {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 55% at 74% 24%, rgba(245, 224, 178, 0.34) 0%, rgba(180, 142, 70, 0.12) 48%, transparent 78%),
+        linear-gradient(125deg, rgba(141, 124, 171, 0.14) 0%, transparent 45%, rgba(180, 142, 70, 0.16) 100%);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      animation: afternoonDrift 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes afternoonDrift {
+      0% {
+        transform: translate3d(-1.5%, -1%, 0) scale(1);
+        opacity: 0.78;
+      }
+      100% {
+        transform: translate3d(1.5%, 1%, 0) scale(1.03);
+        opacity: 0.96;
+      }
+    }
+
+    /* Discover pill button sitting over the lower-center of the aerial frame */
+    .cta-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(18px, 4.2vh, 46px);
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .button-with-circle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 13px 16px 13px 26px;
+      border: 0;
+      border-radius: 999px;
+      background-color: var(--ink-soft);
+      color: var(--bg-soft);
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 1.15vw, 19px);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      outline-offset: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      transition: transform 0.5s var(--ease-out-cubic-in-out), background-color 0.4s ease;
+    }
+
+    .button-with-circle:focus-visible {
+      outline: 2px solid var(--ink);
+    }
+
+    .button-with-circle__label {
+      display: inline-block;
+      transition: transform 0.5s var(--ease-out-cubic-in-out);
+    }
+
+    .button-with-circle__dot {
+      position: relative;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .button-with-circle__dot::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: #ffffff;
+      transform: scale(1);
+      transition: transform 0.4s var(--ease-dot);
+    }
+
+    .button-with-circle:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-with-circle:hover .button-with-circle__label {
+      transform: translateX(3px);
+    }
+
+    .button-with-circle:hover .button-with-circle__dot::before {
+      transform: scale(1.38);
+    }
+
+    .button-with-circle:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Subtle loader guide pulse */
+    .guide-indicator {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      opacity: 0;
+      animation: guidePulse 4s ease-in-out infinite;
+    }
+
+    #loader.is-expanded .guide-indicator {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes guidePulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) translateY(0) scale(0.92);
+        opacity: 0;
+      }
+      45% {
+        transform: translate(-50%, -50%) translateY(-4px) scale(1.06);
+        opacity: 0.65;
+      }
+    }
+
+    /* Center-bottom serif body copy */
+    .editorial-copy {
+      position: relative;
+      z-index: 30;
+      text-align: center;
+      padding-top: clamp(10px, 1.5vh, 18px);
+      padding-bottom: clamp(6px, 1vh, 12px);
+    }
+
+    .editorial-copy p {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(15px, 1.25vw, 20px);
+      line-height: 1.35;
+      font-weight: 400;
+      color: var(--ink-soft);
+      letter-spacing: -0.005em;
+    }
+
+    .editorial-copy__sub {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Very bottom edge privacy links (partially flush at bottom viewport edge as observed) */
+    .bottom-edge {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      padding-top: 4px;
+      margin-bottom: -4px;
+    }
+
+    .bottom-edge__link,
+    .bottom-edge__btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.2;
+      color: var(--muted);
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      padding: 2px 4px;
+      cursor: pointer;
+      transition: opacity 0.25s linear, color 0.25s linear;
+    }
+
+    .bottom-edge__link:hover,
+    .bottom-edge__btn:hover {
+      color: var(--ink);
+    }
+
+    /* Non-intrusive inline status whisper when Discover or privacy edge is activated */
+    .audio-whisper {
+      position: fixed;
+      left: 50%;
+      bottom: 54px;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 40;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: rgba(17, 17, 17, 0.88);
+      color: var(--bg-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease-in-out, transform 0.35s var(--ease-out-cubic-in-out);
+    }
+
+    .audio-whisper.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Tablet breakpoint (768px) */
+    @media (max-width: 1024px) {
+      .split-headline {
+        column-gap: clamp(12px, 2.8vw, 32px);
+      }
+
+      .split-headline__word--fly,
+      .split-headline__word--to {
+        font-size: clamp(44px, 11vw, 112px);
+      }
+
+      .split-headline__word--to {
+        margin-left: 0;
+      }
+
+      .split-headline__word--brand {
+        font-size: clamp(28px, 6.8vw, 68px);
+        max-width: 46vw;
+      }
+
+      .background-w {
+        clip-path: inset(calc(50% - 88px) 4% calc(50% - 88px) 4% round var(--radius-frame));
+      }
+
+      #loader.is-expanded .background-w {
+        clip-path: inset(2% 0% 3% 0% round var(--radius-frame));
+      }
+    }
+
+    /* Mobile breakpoint (390px) */
+    @media (max-width: 767px) {
+      #loader {
+        padding: 14px 18px 8px;
+      }
+
+      .split-headline {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        row-gap: 10px;
+        text-align: left;
+      }
+
+      .split-headline__word--fly {
+        font-size: 58px;
+        justify-self: start;
+      }
+
+      .split-headline__word--to {
+        font-size: 58px;
+        justify-self: center;
+        margin-left: 0;
+      }
+
+      .split-headline__word--brand {
+        font-size: 40px;
+        justify-self: end;
+        text-align: right;
+        max-width: 100%;
+      }
+
+      .background-w {
+        clip-path: inset(calc(50% - 76px) 2% calc(50% - 76px) 2% round var(--radius-frame));
+      }
+
+      #loader.is-stage-1 .background-w {
+        clip-path: inset(24% 1% 24% 1% round var(--radius-frame));
+      }
+
+      #loader.is-stage-2 .background-w {
+        clip-path: inset(11% 0% 13% 0% round var(--radius-frame));
+      }
+
+      #loader.is-expanded .background-w {
+        clip-path: inset(2% 0% 3% 0% round var(--radius-frame));
+      }
+
+      .cta-wrap {
+        bottom: 18px;
+      }
+
+      .button-with-circle {
+        padding: 11px 14px 11px 22px;
+        font-size: 16px;
+      }
+
+      .editorial-copy p {
+        font-size: 15px;
+      }
+
+      .bottom-edge {
+        gap: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .background-w,
+      .aerial-canvas,
+      .button-with-circle,
+      .button-with-circle__label,
+      .button-with-circle__dot::before,
+      .bottom-edge__link,
+      .bottom-edge__btn,
+      .audio-whisper {
+        transition: none !important;
+      }
+
+      .sunlight-glaze,
+      .guide-indicator {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="loader" aria-label="Chronicle Nine Systems">
+    <header class="top-bar">
+      <div class="top-credit">
+        <span class="top-credit__kicker">[POWERED BY CMS]</span>
+        <span class="top-credit__brand">Chronicle Nine Systems</span>
+      </div>
+    </header>
+
+    <section class="hero-stage" aria-label="Aerial neighborhood view">
+      <div class="split-headline" aria-hidden="false">
+        <span class="split-headline__word split-headline__word--fly">FLY</span>
+        <span class="split-headline__word split-headline__word--to">TO</span>
+        <span class="split-headline__word split-headline__word--brand">Chronicle Nine Systems</span>
+      </div>
+
+      <div class="background-w">
+        <div class="aerial-frame">
+          <svg
+            class="aerial-canvas"
+            viewBox="0 0 1600 900"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Dense residential neighborhood aerial view in late afternoon light with apartment rows, pitched roofs, trees, streets, and a roundabout"
+          >
+            <defs>
+              <linearGradient id="skyWarm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c9bea8" />
+                <stop offset="52%" stop-color="#b8ac98" />
+                <stop offset="100%" stop-color="#9e9285" />
+              </linearGradient>
+              <linearGradient id="roadTone" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#696560" />
+                <stop offset="100%" stop-color="#524f4b" />
+              </linearGradient>
+              <linearGradient id="concreteRoof" x1="0" y1="0" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#a5a19a" />
+                <stop offset="60%" stop-color="#8a8a8a" />
+                <stop offset="100%" stop-color="#706d69" />
+              </linearGradient>
+              <linearGradient id="concreteRoofWarm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#b9aa90" />
+                <stop offset="100%" stop-color="#898580" />
+              </linearGradient>
+              <linearGradient id="blueRoof" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4e82b8" />
+                <stop offset="100%" stop-color="#2c537e" />
+              </linearGradient>
+              <linearGradient id="redRoof" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#cc5f4b" />
+                <stop offset="100%" stop-color="#96392a" />
+              </linearGradient>
+              <linearGradient id="goldRoof" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c8a258" />
+                <stop offset="100%" stop-color="#987433" />
+              </linearGradient>
+              <linearGradient id="plumFacade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8d7cab" />
+                <stop offset="100%" stop-color="#5c4f75" />
+              </linearGradient>
+              <radialGradient id="treeCanopy" cx="38%" cy="34%" r="65%">
+                <stop offset="0%" stop-color="#748d53" />
+                <stop offset="62%" stop-color="#4f6737" />
+                <stop offset="100%" stop-color="#354624" />
+              </radialGradient>
+              <radialGradient id="treeCanopyWarm" cx="35%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#8da05a" />
+                <stop offset="65%" stop-color="#5e743c" />
+                <stop offset="100%" stop-color="#3e4f27" />
+              </radialGradient>
+              <filter id="softShadow" x="-10%" y="-10%" width="130%" height="130%">
+                <feDropShadow dx="8" dy="12" stdDeviation="5" flood-color="#231f1b" flood-opacity="0.34" />
+              </filter>
+            </defs>
+
+            <!-- Ground plane -->
+            <rect width="1600" height="900" fill="url(#skyWarm)" />
+
+            <!-- Subtle courtyard lawns & concrete plazas -->
+            <g opacity="0.62">
+              <rect x="70" y="65" width="460" height="310" rx="8" fill="#8b9468" />
+              <rect x="610" y="75" width="520" height="290" rx="8" fill="#9a9b78" />
+              <rect x="1150" y="95" width="380" height="350" rx="8" fill="#848f63" />
+              <rect x="90" y="455" width="490" height="360" rx="8" fill="#8c956a" />
+              <rect x="690" y="470" width="540" height="360" rx="8" fill="#969775" />
+              <rect x="1250" y="490" width="310" height="360" rx="8" fill="#828d62" />
+            </g>
+
+            <!-- Urban street grid and main roundabout (bundaran) -->
+            <g stroke="url(#roadTone)" stroke-linecap="round" fill="none">
+              <path d="M -40 415 C 320 405, 580 430, 815 445 C 1080 462, 1340 450, 1650 435" stroke-width="58" />
+              <path d="M 610 -30 L 635 340 C 650 415, 725 440, 815 445 L 795 940" stroke-width="48" />
+              <path d="M 1135 -30 L 1110 940" stroke-width="38" />
+              <path d="M 155 -25 L 185 935" stroke-width="32" />
+              <path d="M -20 190 L 1620 225" stroke-width="22" opacity="0.88" />
+              <path d="M -20 685 L 1620 715" stroke-width="24" opacity="0.88" />
+            </g>
+
+            <!-- Dashed road markings -->
+            <g stroke="#e8dfd0" stroke-width="2" stroke-dasharray="14 14" opacity="0.52" fill="none">
+              <path d="M 20 415 C 320 407, 580 430, 745 441" />
+              <path d="M 885 448 C 1100 460, 1350 450, 1580 437" />
+              <path d="M 613 20 L 633 340" />
+              <path d="M 808 525 L 796 890" />
+            </g>
+
+            <!-- Central roundabout (bundaran) -->
+            <g transform="translate(815, 445)">
+              <circle r="76" fill="#5e5a56" />
+              <circle r="72" fill="none" stroke="#e4dac8" stroke-width="2" stroke-dasharray="10 10" opacity="0.6" />
+              <circle r="44" fill="#6f8452" stroke="#d9d1c2" stroke-width="4" />
+              <circle r="24" fill="#b48e46" opacity="0.55" />
+              <circle cx="-10" cy="-6" r="14" fill="url(#treeCanopyWarm)" />
+              <circle cx="12" cy="8" r="12" fill="url(#treeCanopy)" />
+            </g>
+
+            <!-- Long grey-roofed multi-story apartment blocks (characteristic rows) -->
+            <g filter="url(#softShadow)">
+              <!-- Top-left row -->
+              <g transform="translate(220, 76) rotate(-4)">
+                <rect x="0" y="12" width="330" height="46" rx="3" fill="#4f4b48" />
+                <rect x="0" y="0" width="330" height="44" rx="3" fill="url(#concreteRoof)" />
+                <rect x="18" y="9" width="294" height="26" fill="none" stroke="#bab5ad" stroke-width="1.5" opacity="0.7" />
+                <rect x="44" y="14" width="18" height="14" fill="#696560" />
+                <rect x="148" y="14" width="22" height="14" fill="#b48e46" opacity="0.75" />
+                <rect x="256" y="14" width="18" height="14" fill="#696560" />
+              </g>
+
+              <g transform="translate(230, 148) rotate(-4)">
+                <rect x="0" y="12" width="330" height="46" rx="3" fill="url(#plumFacade)" />
+                <rect x="0" y="0" width="330" height="44" rx="3" fill="url(#concreteRoofWarm)" />
+                <rect x="18" y="9" width="294" height="26" fill="none" stroke="#d5cab7" stroke-width="1.5" opacity="0.75" />
+                <rect x="88" y="14" width="22" height="14" fill="#706d69" />
+                <rect x="210" y="14" width="20" height="14" fill="#706d69" />
+              </g>
+
+              <!-- Top-center-right long rows -->
+              <g transform="translate(690, 82) rotate(3)">
+                <rect x="0" y="14" width="380" height="48" rx="3" fill="#4a4643" />
+                <rect x="0" y="0" width="380" height="46" rx="3" fill="url(#concreteRoof)" />
+                <rect x="16" y="8" width="348" height="30" fill="none" stroke="#c3beb6" stroke-width="1.5" opacity="0.65" />
+                <rect x="64" y="15" width="24" height="14" fill="#6a6661" />
+                <rect x="190" y="15" width="24" height="14" fill="#8d7cab" opacity="0.7" />
+                <rect x="304" y="15" width="20" height="14" fill="#6a6661" />
+              </g>
+
+              <g transform="translate(682, 162) rotate(3)">
+                <rect x="0" y="14" width="380" height="48" rx="3" fill="#5c5652" />
+                <rect x="0" y="0" width="380" height="46" rx="3" fill="url(#concreteRoofWarm)" />
+                <rect x="16" y="8" width="348" height="30" fill="none" stroke="#dad0bd" stroke-width="1.5" opacity="0.7" />
+              </g>
+
+              <!-- Lower-left apartment blocks -->
+              <g transform="translate(235, 515) rotate(2)">
+                <rect x="0" y="14" width="350" height="48" rx="3" fill="url(#plumFacade)" />
+                <rect x="0" y="0" width="350" height="46" rx="3" fill="url(#concreteRoof)" />
+                <rect x="18" y="8" width="314" height="30" fill="none" stroke="#bdb8b0" stroke-width="1.5" opacity="0.65" />
+                <rect x="120" y="14" width="20" height="15" fill="#696560" />
+                <rect x="242" y="14" width="24" height="15" fill="#b48e46" opacity="0.65" />
+              </g>
+
+              <g transform="translate(228, 594) rotate(2)">
+                <rect x="0" y="14" width="350" height="48" rx="3" fill="#4f4a47" />
+                <rect x="0" y="0" width="350" height="46" rx="3" fill="url(#concreteRoofWarm)" />
+                <rect x="18" y="8" width="314" height="30" fill="none" stroke="#d8cebc" stroke-width="1.5" opacity="0.72" />
+              </g>
+
+              <!-- Lower-right long blocks -->
+              <g transform="translate(885, 540) rotate(-3)">
+                <rect x="0" y="14" width="365" height="48" rx="3" fill="#524d4a" />
+                <rect x="0" y="0" width="365" height="46" rx="3" fill="url(#concreteRoof)" />
+                <rect x="16" y="8" width="333" height="30" fill="none" stroke="#c0bbb2" stroke-width="1.5" opacity="0.68" />
+                <rect x="74" y="15" width="20" height="14" fill="#696560" />
+                <rect x="268" y="15" width="22" height="14" fill="#696560" />
+              </g>
+
+              <g transform="translate(892, 622) rotate(-3)">
+                <rect x="0" y="14" width="365" height="48" rx="3" fill="url(#plumFacade)" />
+                <rect x="0" y="0" width="365" height="46" rx="3" fill="url(#concreteRoofWarm)" />
+                <rect x="16" y="8" width="333" height="30" fill="none" stroke="#d5cab7" stroke-width="1.5" opacity="0.72" />
+              </g>
+            </g>
+
+            <!-- Small residential houses with blue, red, gold, and grey roofs -->
+            <g filter="url(#softShadow)">
+              <!-- Cluster left-center -->
+              <g transform="translate(65, 250)">
+                <rect x="0" y="0" width="76" height="54" rx="2" fill="url(#blueRoof)" />
+                <line x1="0" y1="27" x2="76" y2="27" stroke="#85b0dc" stroke-width="1.5" opacity="0.7" />
+              </g>
+              <g transform="translate(155, 248)">
+                <rect x="0" y="0" width="72" height="52" rx="2" fill="url(#redRoof)" />
+                <line x1="0" y1="26" x2="72" y2="26" stroke="#e49483" stroke-width="1.5" opacity="0.65" />
+              </g>
+              <g transform="translate(245, 252)">
+                <rect x="0" y="0" width="78" height="50" rx="2" fill="url(#concreteRoof)" />
+              </g>
+              <g transform="translate(342, 248)">
+                <rect x="0" y="0" width="74" height="54" rx="2" fill="url(#blueRoof)" />
+                <line x1="0" y1="27" x2="74" y2="27" stroke="#85b0dc" stroke-width="1.5" opacity="0.7" />
+              </g>
+              <g transform="translate(432, 254)">
+                <rect x="0" y="0" width="72" height="48" rx="2" fill="url(#goldRoof)" />
+              </g>
+
+              <!-- Cluster center-top-left near avenue -->
+              <g transform="translate(705, 255)">
+                <rect x="0" y="0" width="76" height="52" rx="2" fill="url(#redRoof)" />
+                <line x1="0" y1="26" x2="76" y2="26" stroke="#e49483" stroke-width="1.5" opacity="0.65" />
+              </g>
+              <g transform="translate(796, 258)">
+                <rect x="0" y="0" width="80" height="50" rx="2" fill="url(#blueRoof)" />
+                <line x1="0" y1="25" x2="80" y2="25" stroke="#85b0dc" stroke-width="1.5" opacity="0.7" />
+              </g>
+              <g transform="translate(892, 256)">
+                <rect x="0" y="0" width="78" height="54" rx="2" fill="url(#concreteRoof)" />
+              </g>
+              <g transform="translate(988, 258)">
+                <rect x="0" y="0" width="76" height="50" rx="2" fill="url(#redRoof)" />
+              </g>
+
+              <!-- Cluster right side -->
+              <g transform="translate(1185, 118)">
+                <rect x="0" y="0" width="90" height="58" rx="2" fill="url(#blueRoof)" />
+                <line x1="0" y1="29" x2="90" y2="29" stroke="#85b0dc" stroke-width="1.5" opacity="0.7" />
+              </g>
+              <g transform="translate(1295, 115)">
+                <rect x="0" y="0" width="86" height="56" rx="2" fill="url(#redRoof)" />
+                <line x1="0" y1="28" x2="86" y2="28" stroke="#e49483" stroke-width="1.5" opacity="0.65" />
+              </g>
+              <g transform="translate(1400, 122)">
+                <rect x="0" y="0" width="96" height="58" rx="2" fill="url(#concreteRoofWarm)" />
+              </g>
+              <g transform="translate(1188, 260)">
+                <rect x="0" y="0" width="84" height="56" rx="2" fill="url(#goldRoof)" />
+              </g>
+              <g transform="translate(1292, 264)">
+                <rect x="0" y="0" width="86" height="54" rx="2" fill="url(#blueRoof)" />
+              </g>
+              <g transform="translate(1396, 260)">
+                <rect x="0" y="0" width="92" height="56" rx="2" fill="url(#redRoof)" />
+              </g>
+
+              <!-- Cluster bottom row -->
+              <g transform="translate(80, 725)">
+                <rect x="0" y="0" width="82" height="54" rx="2" fill="url(#redRoof)" />
+              </g>
+              <g transform="translate(240, 728)">
+                <rect x="0" y="0" width="86" height="56" rx="2" fill="url(#blueRoof)" />
+              </g>
+              <g transform="translate(348, 726)">
+                <rect x="0" y="0" width="84" height="56" rx="2" fill="url(#concreteRoof)" />
+              </g>
+              <g transform="translate(454, 728)">
+                <rect x="0" y="0" width="82" height="54" rx="2" fill="url(#redRoof)" />
+              </g>
+              <g transform="translate(895, 735)">
+                <rect x="0" y="0" width="88" height="56" rx="2" fill="url(#blueRoof)" />
+              </g>
+              <g transform="translate(1002, 738)">
+                <rect x="0" y="0" width="84" height="54" rx="2" fill="url(#goldRoof)" />
+              </g>
+              <g transform="translate(1285, 535)">
+                <rect x="0" y="0" width="94" height="62" rx="2" fill="url(#blueRoof)" />
+              </g>
+              <g transform="translate(1402, 540)">
+                <rect x="0" y="0" width="92" height="58" rx="2" fill="url(#concreteRoof)" />
+              </g>
+              <g transform="translate(1295, 628)">
+                <rect x="0" y="0" width="88" height="56" rx="2" fill="url(#redRoof)" />
+              </g>
+              <g transform="translate(1404, 626)">
+                <rect x="0" y="0" width="90" height="58" rx="2" fill="url(#blueRoof)" />
+              </g>
+            </g>
+
+            <!-- Neighborhood sports court / plaza accent -->
+            <g transform="translate(650, 520) rotate(2)">
+              <rect x="0" y="0" width="110" height="175" rx="4" fill="#6f8091" stroke="#ded6c7" stroke-width="2" />
+              <line x1="0" y1="87.5" x2="110" y2="87.5" stroke="#ded6c7" stroke-width="1.5" />
+              <circle cx="55" cy="87.5" r="18" fill="none" stroke="#ded6c7" stroke-width="1.5" />
+            </g>
+
+            <!-- Scattered trees & tropical canopy clusters with afternoon shadows -->
+            <g>
+              <circle cx="112" cy="118" r="30" fill="url(#treeCanopyWarm)" />
+              <circle cx="144" cy="144" r="24" fill="url(#treeCanopy)" />
+              <circle cx="578" cy="112" r="28" fill="url(#treeCanopy)" />
+              <circle cx="566" cy="285" r="24" fill="url(#treeCanopyWarm)" />
+              <circle cx="560" cy="360" r="26" fill="url(#treeCanopy)" />
+              <circle cx="678" cy="356" r="22" fill="url(#treeCanopyWarm)" />
+              <circle cx="980" cy="378" r="28" fill="url(#treeCanopy)" />
+              <circle cx="1012" cy="396" r="20" fill="url(#treeCanopyWarm)" />
+              <circle cx="1156" cy="374" r="26" fill="url(#treeCanopy)" />
+              <circle cx="1478" cy="378" r="30" fill="url(#treeCanopyWarm)" />
+              <circle cx="130" cy="542" r="28" fill="url(#treeCanopy)" />
+              <circle cx="116" cy="586" r="22" fill="url(#treeCanopyWarm)" />
+              <circle cx="614" cy="762" r="28" fill="url(#treeCanopyWarm)" />
+              <circle cx="654" cy="788" r="22" fill="url(#treeCanopy)" />
+              <circle cx="1184" cy="768" r="28" fill="url(#treeCanopy)" />
+              <circle cx="1220" cy="790" r="24" fill="url(#treeCanopyWarm)" />
+              <circle cx="1470" cy="765" r="32" fill="url(#treeCanopyWarm)" />
+            </g>
+          </svg>
+          <div class="sunlight-glaze" aria-hidden="true"></div>
+          <div class="guide-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="cta-wrap">
+        <button
+          id="discover-btn"
+          class="button-with-circle"
+          type="button"
+          aria-pressed="false"
+        >
+          <span class="button-with-circle__label">Discover</span>
+          <span class="button-with-circle__dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <div class="editorial-copy">
+      <p>Chronicle Nine Systems is more than just buildings.</p>
+      <p class="editorial-copy__sub">Activate audio for the full experience.</p>
+    </div>
+
+    <div class="bottom-edge" role="contentinfo" aria-label="Privacy notices">
+      <a class="bottom-edge__link" href="#notice-at-collection" id="notice-link">Notice at collection</a>
+      <button class="bottom-edge__btn" type="button" id="privacy-btn">Your Privacy Choices</button>
+    </div>
+  </main>
+
+  <div class="audio-whisper" id="audio-whisper" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var loader = document.getElementById("loader");
+      var discoverBtn = document.getElementById("discover-btn");
+      var noticeLink = document.getElementById("notice-link");
+      var privacyBtn = document.getElementById("privacy-btn");
+      var whisper = document.getElementById("audio-whisper");
+      var whisperTimer = null;
+
+      var prefersReducedMotion =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function showWhisper(message) {
+        if (!whisper) return;
+        whisper.textContent = message;
+        whisper.classList.add("is-visible");
+        window.clearTimeout(whisperTimer);
+        whisperTimer = window.setTimeout(function () {
+          whisper.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      /* Progressive aerial frame expansion on load: thin band -> near-full viewport */
+      if (prefersReducedMotion) {
+        loader.classList.add("is-expanded");
+      } else {
+        window.setTimeout(function () {
+          loader.classList.add("is-stage-1");
+        }, 450);
+
+        window.setTimeout(function () {
+          loader.classList.add("is-stage-2");
+        }, 1900);
+
+        window.setTimeout(function () {
+          loader.classList.add("is-expanded");
+        }, 3600);
+      }
+
+      /* Keep the single-viewport hero locked (no scroll displacement) */
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (window.scrollY !== 0 || window.scrollX !== 0) {
+            window.scrollTo(0, 0);
+          }
+        },
+        { passive: true }
+      );
+
+      /* Discover button interaction */
+      if (discoverBtn) {
+        discoverBtn.addEventListener("click", function () {
+          var isExpanded = loader.classList.contains("is-expanded");
+          if (isExpanded) {
+            discoverBtn.setAttribute("aria-pressed", "true");
+            showWhisper("Chronicle Nine Systems — audio-guided experience ready.");
+          } else {
+            loader.classList.add("is-stage-1", "is-stage-2", "is-expanded");
+            discoverBtn.setAttribute("aria-pressed", "true");
+            showWhisper("Aerial view expanded.");
+          }
+        });
+      }
+
+      /* Bottom-edge privacy controls stay unobtrusive without modal popups */
+      if (noticeLink) {
+        noticeLink.addEventListener("click", function (event) {
+          event.preventDefault();
+          showWhisper("Notice at collection — chronicleninesystems.example");
+        });
+      }
+
+      if (privacyBtn) {
+        privacyBtn.addEventListener("click", function () {
+          showWhisper("Privacy preferences — no third-party tracking active.");
+        });
+      }
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

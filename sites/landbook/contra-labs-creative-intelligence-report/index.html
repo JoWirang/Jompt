@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creative Monograph Lab Report 2026 — Monograph Lab Labs</title>
+<style>
+  :root{
+    --teal-deep:#0C3B31; --teal:#39615A; --teal-mid:#51786E;
+    --khaki:#A8997A; --khaki-dark:#837A57; --cream:#D0BFA1;
+    --olive:#5F5836; --moss:#4B5B3B; --bronze:#615424; --ink:#050702;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,'Times New Roman',serif;background:#fff;color:var(--ink);line-height:1.6}
+  .sans{font-family:Helvetica,Arial,sans-serif}
+  a{color:inherit}
+  header{ background:#fff;border-bottom:1px solid #e5e0d5; }
+  .header-inner{max-width:1100px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:32px}
+  .wordmark{font-family:Georgia,serif;font-size:22px;font-weight:700;color:var(--teal-deep);text-decoration:none;white-space:nowrap}
+  nav{display:flex;gap:28px;margin-left:auto}
+  nav a{font-family:Helvetica,Arial,sans-serif;font-size:14px;text-decoration:none;color:var(--ink)}
+  .btn{display:inline-block;font-family:Helvetica,Arial,sans-serif;font-size:14px;background:var(--teal-deep);color:#fff;border:none;border-radius:999px;padding:10px 22px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  /* Hero: background video placeholder — solid teal field (video did not play in observation).
+     LOAD (live 23 Nov 2026): first paint is a solid teal blank screen; the hero
+     content only appears after ~5 s (approximation — exact time not recorded).
+     TIMED INTRO (live 23 Nov 2026): the large title later fades out and the
+     subtitle becomes the visible hero text. The delay below is an approximation —
+     the observation records the sequence, not its timing. */
+  .hero{background:var(--teal-deep);color:#fff;padding:96px 24px 80px;text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center;position:sticky;top:0;z-index:1;overflow:hidden}
+  .hero-inner{max-width:860px;margin:0 auto;opacity:0;transition:opacity 1s ease;position:relative;z-index:2}
+  body.hero-ready .hero-inner{opacity:1}
+  .hero h1{font-size:56px;line-height:1.1;font-weight:400;margin-bottom:20px;transition:opacity 1s ease}
+  .hero .sub{font-size:24px;line-height:1.4;margin-bottom:18px;transition:font-size 1s ease}
+  .hero.intro-done h1{opacity:0}
+  .hero.intro-done .sub{font-size:52px;line-height:1.1}
+  /* Site nav (live 23 Nov 2026): NOT visible in the hero, visible after scrolling. */
+  .site-nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;border-bottom:1px solid #e5e0d5;transform:translateY(-100%);transition:transform .4s ease}
+  body.scrolled .site-nav{transform:translateY(0)}
+  .site-nav-inner{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;gap:28px;align-items:center;font-family:Helvetica,Arial,sans-serif;font-size:14px}
+  .site-nav-inner .wordmark{font-size:20px}
+  .site-nav-inner a{text-decoration:none}
+  .site-nav-inner .cta{margin-left:auto}
+  /* Globe stage (live 23 Nov 2026): one scroll down reveals a large rotating-style
+     globe of portrait photos over clouds, with a left-side dot navigation.
+     Rotation speed is an approximation — the observation records a rotating-style
+     globe, not a measured speed. Portrait circles are stand-ins, not real photos. */
+  .globe-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1s ease;z-index:1}
+  .hero.show-globe .globe-stage{opacity:1;pointer-events:auto}
+  .hero.show-globe .hero-inner{opacity:0}
+  .cloud{position:absolute;background:rgba(255,255,255,.28);border-radius:50%;filter:blur(18px)}
+  .globe{position:relative;width:min(62vh,520px);height:min(62vh,520px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fa89c,#39615A 55%,#0C3B31);overflow:visible;animation:globe-spin 60s linear infinite}
+  @keyframes globe-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .globe .portrait{position:absolute;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#D0BFA1,#A8997A 60%,#837A57);border:3px solid rgba(255,255,255,.85)}
+  .dot-nav{position:absolute;left:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:3;opacity:0;transition:opacity 1s ease}
+  .hero.show-globe .dot-nav{opacity:1}
+  .dot-nav span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
+  .dot-nav span.active{background:#fff}
+  /* Disabled video placeholders (live 23 Nov 2026): all 11 videos in the page read
+     "Unable to play media." — no video played anywhere. Stand-in boxes, no video element. */
+  .video-disabled{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:var(--cream);background:#082e26;border:1px solid var(--teal-mid);border-radius:8px;padding:18px;text-align:center;margin:16px 0}
+  main .video-disabled{color:#5a6b66;background:#eef2f0;border-color:#cfd8d3}
+  /* Portfolio Projects tab (live 23 Nov 2026): selected tab is white, unselected "Paid Projects" is teal. */
+  .project-tabs button[aria-selected="true"]{background:#fff;color:var(--teal-deep);border-color:var(--teal-deep)}
+  .project-tabs button[aria-selected="false"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .line-chart{width:100%;height:auto;display:block;margin-top:8px}
+  main{position:relative;z-index:2;background:#fff}
+  footer{position:relative;z-index:2}
+  .hero .copy{font-family:Helvetica,Arial,sans-serif;font-size:16px;color:var(--cream);margin-bottom:32px}
+  form.email-form{display:flex;gap:10px;justify-content:center;max-width:520px;margin:0 auto}
+  form.email-form input{flex:1;font-family:Helvetica,Arial,sans-serif;font-size:15px;padding:13px 18px;border:1px solid var(--cream);border-radius:999px;background:transparent;color:#fff}
+  form.email-form input::placeholder{color:var(--cream)}
+  form.email-form button{font-family:Helvetica,Arial,sans-serif;font-size:15px;background:var(--cream);color:var(--teal-deep);border:none;border-radius:999px;padding:13px 24px;cursor:pointer;white-space:nowrap}
+  main{max-width:860px;margin:0 auto;padding:0 24px}
+  section{padding:64px 0;border-bottom:1px solid #e5e0d5}
+  h2{font-size:36px;font-weight:400;color:var(--teal-deep);margin-bottom:28px}
+  .findings{list-style:none;counter-reset:f}
+  .findings li{counter-increment:f;display:flex;gap:20px;padding:18px 0;border-bottom:1px solid #eee9dd;font-size:22px}
+  .findings li::before{content:counter(f);font-family:Helvetica,Arial,sans-serif;font-size:14px;color:var(--khaki-dark);padding-top:8px;min-width:20px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+  .stat b{display:block;font-family:Helvetica,Arial,sans-serif;font-size:32px;color:var(--teal-deep);font-weight:700}
+  .stat span{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#555}
+  .chart{margin-bottom:48px}
+  .chart h3{font-size:22px;font-weight:400;color:var(--teal-deep);margin-bottom:16px}
+  .chart-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chart-controls button,.chart-controls a{font-family:Helvetica,Arial,sans-serif;font-size:12px;background:#fff;border:1px solid var(--khaki);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink);text-decoration:none}
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:Helvetica,Arial,sans-serif;font-size:14px}
+  .bar-row .label{width:110px;text-align:right}
+  .bar-track{flex:1;background:#eee9dd;height:22px;border-radius:3px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--teal)}
+  .bar-row .val{width:48px}
+  .time-saved{font-family:Helvetica,Arial,sans-serif;font-size:15px}
+  .time-saved .big{font-size:40px;color:var(--teal-deep);font-weight:700}
+  .tools{list-style:none;font-family:Helvetica,Arial,sans-serif;font-size:15px}
+  .tools li{padding:10px 0;border-bottom:1px solid #eee9dd}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .tabs button{font-family:Helvetica,Arial,sans-serif;font-size:13px;background:#fff;border:1px solid var(--khaki);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep)}
+  .tab-panel{font-family:Helvetica,Arial,sans-serif;font-size:14px;background:#f7f4ec;border:1px solid #e5e0d5;border-radius:8px;padding:18px;color:#555}
+  .methodology p{font-family:Helvetica,Arial,sans-serif;font-size:16px}
+  .recs{list-style:none}
+  .recs li{font-size:22px;padding:14px 0;border-bottom:1px solid #eee9dd}
+  .download{background:var(--teal-deep);color:#fff;text-align:center;border-bottom:none}
+  .download h2{color:#fff}
+  .download p{font-family:Helvetica,Arial,sans-serif;color:var(--cream);margin-bottom:24px}
+  footer{background:var(--ink);color:#fff;padding:48px 24px 32px}
+  .footer-inner{max-width:1100px;margin:0 auto}
+  .footer-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:24px 0;font-family:Helvetica,Arial,sans-serif;font-size:14px}
+  .footer-cols h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--khaki);margin-bottom:12px}
+  .footer-cols ul{list-style:none}
+  .footer-cols li{padding:4px 0;color:#ddd}
+  .footer-bottom{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#aaa;border-top:1px solid #333;padding-top:20px}
+  .conflict{font-family:Helvetica,Arial,sans-serif;font-size:13px;background:#f7f4ec;border:1px solid var(--khaki);border-radius:8px;padding:16px 18px;margin-top:24px;color:#555}
+  @media (max-width:720px){
+    .hero h1{font-size:36px}
+    .hero .sub{font-size:19px}
+    .hero.intro-done .sub{font-size:32px}
+    .globe{width:min(70vw,340px);height:min(70vw,340px)}
+    .globe .portrait{width:44px;height:44px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .footer-cols{grid-template-columns:repeat(2,1fr)}
+    nav{gap:16px}
+    form.email-form{flex-direction:column}
+    .bar-row .label{width:84px;text-align:left}
+  }
+</style>
+<noscript><style>.hero-inner{opacity:1}</style></noscript>
+</head>
+<body>
+
+<!-- Site nav (live 23 Nov 2026): hidden in the hero, shown after scrolling. -->
+<div class="site-nav" aria-label="Site navigation">
+  <div class="site-nav-inner">
+    <a class="wordmark" href="#">Monograph Lab Labs</a>
+    <a href="#report">Offerings</a>
+    <a href="#report">Research</a>
+    <a href="#report">Jobs</a>
+    <a href="#report">Join network</a>
+    <a class="btn cta" href="#download">Get the report</a>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <a class="wordmark" href="#">Monograph Lab Labs</a>
+    <nav>
+      <a href="#report">Report</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#findings">Findings</a>
+    </nav>
+    <a class="btn" href="#download">Download</a>
+  </div>
+</header>
+
+<section class="hero" id="report">
+  <div class="hero-inner">
+    <!-- Video 1 of 11: background video placeholder, disabled — "Unable to play media." -->
+    <div class="video-disabled" role="img" aria-label="Background video unavailable">Unable to play media.</div>
+    <h1>Creative Monograph Lab 2026</h1>
+    <p class="sub">The largest creative industry report on AI adoption</p>
+    <p class="copy">We surveyed 150k+ working creative professionals, combined with Monograph Lab's marketplace data, to explore how AI is reshaping the creative industry.</p>
+    <form class="email-form" action="#" method="get">
+      <input type="email" name="email" placeholder="Enter your email" aria-label="Enter your email">
+      <button type="submit">Download the report</button>
+    </form>
+  </div>
+  <!-- Globe stage: revealed by scrolling (pinned hero). Portrait circles and clouds are stand-ins. -->
+  <div class="globe-stage" aria-hidden="true">
+    <div class="cloud" style="width:420px;height:90px;left:8%;bottom:12%"></div>
+    <div class="cloud" style="width:360px;height:80px;right:6%;bottom:22%"></div>
+    <div class="cloud" style="width:300px;height:70px;left:20%;top:14%"></div>
+    <div class="globe">
+      <span class="portrait" style="left:42%;top:-32px"></span>
+      <span class="portrait" style="right:-28px;top:30%"></span>
+      <span class="portrait" style="right:6%;bottom:8%"></span>
+      <span class="portrait" style="left:8%;bottom:2%"></span>
+      <span class="portrait" style="left:-30px;top:32%"></span>
+      <span class="portrait" style="left:38%;top:38%"></span>
+    </div>
+  </div>
+  <div class="dot-nav" aria-label="Report sections">
+    <span class="active" title="AI adoption"></span>
+    <span title="Tools &amp; models"></span>
+    <span title="Workflow"></span>
+    <span title="Earnings"></span>
+    <span title="What's next"></span>
+    <span title="Conclusions"></span>
+  </div>
+</section>
+
+<main>
+
+  <section id="findings">
+    <h2>Key findings</h2>
+    <ol class="findings">
+      <li>AI is now a daily tool.</li>
+      <li>Creativity is still human.</li>
+      <li>Speed is up, quality is contested.</li>
+      <li>New roles are emerging.</li>
+      <li>The best teams blend AI and craft.</li>
+    </ol>
+    <!-- Video 2 of 11 (position not recorded — stand-in). -->
+    <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+  </section>
+
+  <section aria-label="Statistics">
+    <div class="stats">
+      <div class="stat"><b>2,000+</b><span>creative professionals surveyed</span></div>
+      <div class="stat"><b>78%</b><span>use AI daily</span></div>
+      <div class="stat"><b>64%</b><span>say AI improves their work</span></div>
+      <div class="stat"><b>52%</b><span>worry about originality</span></div>
+    </div>
+    <div class="conflict">Survey-size note (conflict between observation records, 22 Nov 2026): the page text recorded "2,000+ creative professionals surveyed", while the Fase 0 record notes survey data of "150k+ creative professionals; 2M+ network". Both versions are recorded as-is in the specification; the figure above follows the page text.</div>
+    <!-- Video 3 of 11 (position not recorded — stand-in). -->
+    <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+  </section>
+
+  <section id="charts">
+    <h2>Charts</h2>
+
+    <div class="chart">
+      <h3>AI adoption by role</h3>
+      <div class="chart-controls">
+        <button type="button">About this chart</button>
+        <button type="button">Download image</button>
+        <button type="button">Share on X</button>
+        <button type="button">Share on LinkedIn</button>
+      </div>
+      <div class="bar-row"><span class="label">Designers</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="val">78%</span></div>
+      <div class="bar-row"><span class="label">Writers</span><div class="bar-track"><div class="bar-fill" style="width:64%"></div></div><span class="val">64%</span></div>
+      <div class="bar-row"><span class="label">Developers</span><div class="bar-track"><div class="bar-fill" style="width:52%"></div></div><span class="val">52%</span></div>
+      <div class="bar-row"><span class="label">Marketers</span><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div><span class="val">71%</span></div>
+      <!-- Video 4 of 11 (position not recorded — stand-in). Values shown at final state; no count-up (live 23 Nov 2026). -->
+      <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+    </div>
+
+    <div class="chart">
+      <h3>Time saved per week</h3>
+      <div class="chart-controls">
+        <button type="button">About this chart</button>
+        <button type="button">Download image</button>
+        <button type="button">Share on X</button>
+        <button type="button">Share on LinkedIn</button>
+      </div>
+      <p class="time-saved"><span class="big">5.2 hours</span> average</p>
+      <!-- Video 5 of 11 (position not recorded — stand-in). -->
+      <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+    </div>
+
+    <div class="chart">
+      <h3>Top AI tools</h3>
+      <div class="chart-controls">
+        <button type="button">About this chart</button>
+        <button type="button">Download image</button>
+        <button type="button">Share on X</button>
+        <button type="button">Share on LinkedIn</button>
+      </div>
+      <ul class="tools">
+        <li>ChatGPT</li>
+        <li>Midjourney</li>
+        <li>Figma AI</li>
+        <li>Runway</li>
+        <li>Claude</li>
+      </ul>
+      <!-- Video 6 of 11 (position not recorded — stand-in). -->
+      <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+    </div>
+
+    <div class="chart">
+      <h3 id="project-chart-heading">Paid vs Portfolio Projects</h3>
+      <div class="chart-controls">
+        <button type="button">About this chart</button>
+        <button type="button">Download image</button>
+        <button type="button">Share on X</button>
+        <button type="button">Share on LinkedIn</button>
+      </div>
+      <!-- Paid vs Portfolio Projects tabs (live 23 Nov 2026): "Portfolio Projects" selected = white, "Paid Projects" = teal. -->
+      <div class="tabs project-tabs" role="tablist" aria-label="Paid vs Portfolio Projects">
+        <button type="button" role="tab" aria-selected="true" data-tab="paid-projects">Paid Projects</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="portfolio-projects">Portfolio Projects</button>
+      </div>
+      <div class="tab-panel" id="project-panel">Paid Projects — chart values were not recorded in observation; content not invented.</div>
+      <div class="tabs" role="tablist" aria-label="Chart tabs">
+        <button type="button" role="tab" aria-selected="true" data-tab="discipline">Brand / Graphic / Video / Motion / Product / Web Design / Web Development / Marketing</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="models">LLM / Image / Video / Audio / Coding / Native-creative-tools</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="earnings">Earnings</button>
+      </div>
+      <div class="tab-panel" id="tab-panel">Brand / Graphic / Video / Motion / Product / Web Design / Web Development / Marketing — chart values were not recorded in observation; content not invented.</div>
+      <p class="conflict" style="margin-top:16px">Chart note: the Fase 0 record notes 13 charts on this page with the tabs above. Values for these tabs were not recorded in observation and are not invented here.</p>
+      <!-- Video 7 of 11 (position not recorded — stand-in). -->
+      <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+    </div>
+  </section>
+
+  <section class="methodology" id="methodology">
+    <h2>Methodology</h2>
+    <p>We surveyed 2,000+ creative professionals across 40 countries between January and March 2026.</p>
+    <!-- Video 8 of 11 (position not recorded — stand-in). -->
+    <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+  </section>
+
+  <section>
+    <h2>What this means for you</h2>
+    <ul class="recs">
+      <li>Use AI for speed, humans for taste.</li>
+      <li>Build new skills.</li>
+      <li>Protect originality.</li>
+    </ul>
+    <!-- Video 9 of 11 (position not recorded — stand-in). -->
+    <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+  </section>
+
+  <section class="download" id="download">
+    <h2>Download the full report</h2>
+    <p>Get the full Creative Monograph Lab 2026 Report</p>
+    <form class="email-form" action="#" method="get">
+      <input type="email" name="email" placeholder="Enter your email" aria-label="Enter your email">
+      <button type="submit">Download the report</button>
+    </form>
+    <!-- Video 10 of 11 (position not recorded — stand-in). -->
+    <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+  </section>
+
+  <!-- Video 11 of 11 (position not recorded — stand-in). -->
+  <div class="video-disabled" role="img" aria-label="Video unavailable">Unable to play media.</div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a class="wordmark" href="#" style="color:#fff">Monograph Lab Labs</a>
+    <div class="footer-cols">
+      <div><h4>Report</h4><ul><li>Overview</li><li>Adoption</li><li>Tools &amp; Models</li><li>Workflow</li><li>Earnings</li><li>What&rsquo;s Next</li><li>Conclusion</li></ul></div>
+      <div><h4>Company</h4><ul><li>Offerings</li><li>Research</li><li>Jobs</li><li>Join network</li></ul></div>
+      <div><h4>Resources</h4><ul><li>Creative human data</li><li>Benchmark</li><li>Research</li><li>Datasets</li></ul></div>
+      <div><h4>Legal</h4><ul></ul></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 Monograph Lab Labs</div>
+  </div>
+</footer>
+
+<script>
+  // Forms are display-only: never submitted (as in observation).
+  document.querySelectorAll('form.email-form').forEach(function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+  });
+  // LOAD + TIMED INTRO (live 23 Nov 2026): solid teal blank first; hero content
+  // appears after ~5 s; the large title then fades out and the subtitle takes over.
+  // Both delays are approximations — the observation records the sequence, not timings.
+  var hero = document.querySelector('.hero');
+  setTimeout(function () {
+    document.body.classList.add('hero-ready');
+    setTimeout(function () { hero.classList.add('intro-done'); }, 5000); // approximation
+  }, 5000); // approximation (~5 s, as observed)
+  // SCROLL (live 23 Nov 2026): hero is pinned; one scroll down reveals the globe
+  // stage with dot nav, and the top site nav appears after scrolling.
+  // The scroll threshold below is an approximation — the observation records the
+  // sequence, not a pixel value.
+  function onScroll() {
+    var past = window.scrollY > 120; // approximation
+    document.body.classList.toggle('scrolled', past);
+    hero.classList.toggle('show-globe', past);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // "Paid Projects" / "Portfolio Projects" tabs (live 23 Nov 2026): clicking
+  // "Portfolio Projects" selects it (white, vs. teal "Paid Projects"), changes the
+  // heading to "Portfolio projects with AI tools" and shows a blue line chart
+  // rising from about 9.5% to about 16% across "Apr 25" to "Jul 26".
+  // The straight line joins only the two recorded endpoints — no intermediate
+  // values are invented.
+  var projectHeading = document.getElementById('project-chart-heading');
+  var projectPanel = document.getElementById('project-panel');
+  var portfolioChart =
+    '<svg class="line-chart" viewBox="0 0 600 260" role="img" aria-label="Line chart rising from about 9.5 percent in Apr 25 to about 16 percent in Jul 26">' +
+    '<line x1="60" y1="20" x2="60" y2="220" stroke="#ccc" stroke-width="1"/>' +
+    '<line x1="60" y1="220" x2="560" y2="220" stroke="#ccc" stroke-width="1"/>' +
+    '<text x="52" y="44" text-anchor="end" font-size="13" fill="#555">16%</text>' +
+    '<text x="52" y="224" text-anchor="end" font-size="13" fill="#555">9.5%</text>' +
+    '<text x="60" y="244" text-anchor="middle" font-size="13" fill="#555">Apr 25</text>' +
+    '<text x="540" y="244" text-anchor="middle" font-size="13" fill="#555">Jul 26</text>' +
+    '<polyline points="60,220 540,40" fill="none" stroke="#2f6fed" stroke-width="3"/>' +
+    '<circle cx="60" cy="220" r="5" fill="#2f6fed"/><circle cx="540" cy="40" r="5" fill="#2f6fed"/>' +
+    '</svg>' +
+    '<div class="chart-controls"><button type="button">Download image</button>' +
+    '<button type="button">Share on X</button><button type="button">Share on LinkedIn</button></div>';
+  var paidText = 'Paid Projects \u2014 chart values were not recorded in observation; content not invented.';
+  document.querySelectorAll('.project-tabs [role="tab"]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.project-tabs [role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+      tab.setAttribute('aria-selected', 'true');
+      if (tab.getAttribute('data-tab') === 'portfolio-projects') {
+        projectHeading.textContent = 'Portfolio projects with AI tools';
+        projectPanel.innerHTML = portfolioChart;
+      } else {
+        projectHeading.textContent = 'Paid vs Portfolio Projects';
+        projectPanel.textContent = paidText;
+      }
+    });
+  });
+  // Other chart tabs: switch the selected tab; unrecorded tab content is not invented.
+  // (Discipline / tools / Earnings tabs were NOT clicked in the 23 Nov 2026 observation.)
+  var messages = {
+    discipline: 'Brand / Graphic / Video / Motion / Product / Web Design / Web Development / Marketing \u2014 chart values were not recorded in observation; content not invented.',
+    models: 'LLM / Image / Video / Audio / Coding / Native-creative-tools \u2014 chart values were not recorded in observation; content not invented.',
+    earnings: 'Earnings \u2014 chart values were not recorded in observation; content not invented.'
+  };
+  var panel = document.getElementById('tab-panel');
+  document.querySelectorAll('.tabs:not(.project-tabs) [role="tab"]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.tabs:not(.project-tabs) [role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+      tab.setAttribute('aria-selected', 'true');
+      panel.textContent = messages[tab.getAttribute('data-tab')];
+    });
+  });
+  // NOTE (live 23 Nov 2026): no count-up runs on the stats or charts — values are
+  // shown at their final visual state. No hover effect on "More about Monograph Lab Labs"
+  // (no distinct visible change was observed); none is built here.
+</script>
+</body>
+</html>

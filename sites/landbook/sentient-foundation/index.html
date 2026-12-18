@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Craft 99 | Open-Source AGI</title>
+<style>
+:root{--white:#f9f8f6;--hero:#04041b;--ink:#2a281f;--bb:#222a30;--slate:#718698;--gold:#98926f;--mono:ui-monospace,monospace;--pad:2.5rem}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,sans-serif;background:var(--white);color:var(--ink);line-height:1.35;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit}
+.c{padding:0 var(--pad)}
+.cap{font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.bt{font-family:var(--mono);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;gap:.5rem;align-items:center;transition:opacity .2s}
+.bt:hover{opacity:.6}
+.bt i{font-style:normal;opacity:.7}
+.note{font-family:var(--mono);font-size:.68rem;opacity:.55;margin-top:.4rem;font-style:italic}
+h1{font-size:4rem;line-height:1.02;font-weight:400;letter-spacing:-.03em}
+h2{font-size:clamp(1.8rem,3vw,3rem);line-height:1.05;font-weight:400;letter-spacing:-.02em}
+/* header */
+.hd{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:2rem;padding:1.2rem var(--pad);color:var(--white);transition:color .3s}
+.hd.dark{color:var(--ink)}
+.logo{width:42px;height:42px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:.85rem;letter-spacing:-.02em}
+.menu{display:flex;gap:2rem;margin-left:auto;position:relative}
+.menu button{background:none;border:0;cursor:pointer;font-family:var(--mono);font-size:.78rem;letter-spacing:.06em}
+.menu button::after{content:" \2304"}
+.dd{position:absolute;top:2.2rem;right:0;background:var(--bb);color:var(--white);border-radius:8px;padding:1rem 1.2rem;width:16rem;display:none}
+.dd.on{display:block}
+.pill{border:1.5px solid currentColor;border-radius:100px;padding:.55rem 1.1rem;font-size:.85rem;transition:all .3s cubic-bezier(.42,0,.58,1)}
+.pill:hover{background:currentColor}.pill:hover span{color:var(--hero)}.hd.dark .pill:hover span{color:var(--white)}
+.burger{display:none;background:none;border:0;cursor:pointer;font-size:1.3rem}
+/* loader */
+.ld{position:fixed;inset:0;background:var(--hero);z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;color:rgba(249,248,246,.45);font-family:var(--mono);font-size:.85rem;text-align:center;padding:2rem;transition:opacity .9s}
+.ld.out{opacity:0;pointer-events:none}
+/* views */
+.view{display:none}.view.on{display:block}
+/* hero */
+.hero{background:var(--hero);color:var(--white);min-height:180vh;position:relative}
+.hero .in{position:sticky;top:0;min-height:100vh;display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr auto;gap:2rem;padding:8rem var(--pad) 3rem}
+.hero .eb{grid-column:1/-1}
+.hero h1{grid-column:1;align-self:center;max-width:62rem}
+.hero .rt{grid-column:2;align-self:center;display:flex;flex-direction:column;gap:1rem;max-width:22rem;justify-self:end}
+.hero .bl{grid-column:1;max-width:36rem}
+.hero .bl h2{font-size:1.3rem;line-height:1.3}
+.hero .br{grid-column:2;justify-self:end;align-self:end;text-align:right;display:flex;flex-direction:column;gap:.6rem}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,rgba(113,134,152,.25),transparent 60%);pointer-events:none}
+.ph{position:relative;border-radius:24px;overflow:hidden;display:flex;align-items:flex-end;padding:1rem}
+.ph span{font-family:var(--mono);font-size:.68rem;background:rgba(4,4,27,.55);color:var(--white);padding:.3rem .55rem;border-radius:8px;max-width:90%}
+/* section 2 */
+.s2{padding:9rem var(--pad) 6rem;position:relative;overflow:hidden}
+.s2 .grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:4rem;align-items:start}
+.big{font-size:clamp(3rem,7vw,7rem);line-height:.95;letter-spacing:-.04em;margin-top:2.5rem;font-weight:400}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:2.5rem}
+.roles li{list-style:none;border-top:1px solid rgba(42,40,31,.25);padding-top:.6rem}
+.dots{position:absolute;width:260px;height:260px;right:4%;bottom:4%;transition:transform .2s linear;pointer-events:none;border-radius:50%;background-image:radial-gradient(currentColor 1.4px,transparent 1.6px);background-size:9px 9px;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent);color:var(--slate);opacity:.8}
+/* code */
+.code{padding:6rem var(--pad);position:relative;overflow:hidden}
+.code .wm{position:absolute;right:-2rem;bottom:-6rem;font-size:30rem;font-weight:600;letter-spacing:-.06em;color:rgba(42,40,31,.04);line-height:1;pointer-events:none}
+.code .edge{position:absolute;left:.6rem;top:6rem;writing-mode:vertical-rl;font-family:var(--mono);font-size:.7rem;opacity:.4}
+.code pre{font-family:var(--mono);font-size:.82rem;line-height:1.55;background:#fff;border-radius:24px;padding:2.5rem;overflow-x:auto;max-width:62rem;margin:0 auto;opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s;position:relative}
+.code pre.in{opacity:1;transform:none}
+.code pre .k{color:var(--slate)}.code pre .s{color:var(--gold)}.code pre .cm{opacity:.5}
+/* band */
+.band{background:var(--slate);color:var(--white);padding:10rem var(--pad) 8rem;position:relative;overflow:hidden;min-height:100vh;display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;align-items:center}
+.band .dots{color:var(--white);width:520px;height:520px;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);opacity:.35}
+.band .row{position:absolute;left:0;right:0;bottom:1.2rem;height:10px;background-image:radial-gradient(var(--white) 1.5px,transparent 1.7px);background-size:14px 10px;opacity:.8}
+.band>*{position:relative}
+.band .r{justify-self:end;text-align:right}
+/* summit */
+.summit{position:relative;min-height:130vh;color:var(--white)}
+.summit .img{position:sticky;top:0;height:100vh;overflow:hidden}
+.summit .img .ph{position:absolute;inset:0;border-radius:0;background:linear-gradient(180deg,#d9dde0 0%,#b8c0c6 45%,#6f7a80 62%,#3b4248 100%);transition:transform .15s linear,border-radius .15s linear}
+.ridge{position:absolute;left:0;right:0;bottom:30%;height:22%;background:linear-gradient(170deg,transparent 48%,#4a545a 49%);clip-path:polygon(0 100%,18% 55%,34% 70%,52% 20%,66% 60%,82% 40%,100% 75%,100% 100%)}
+.fig{position:absolute;left:51%;bottom:52%;width:10px;height:34px;background:var(--white);border-radius:5px 5px 2px 2px}
+.summit .tx{position:absolute;inset:0;padding:8rem var(--pad) 4rem;display:flex;flex-direction:column;justify-content:space-between}
+.summit .tx .top{display:flex;justify-content:space-between;gap:2rem;align-items:flex-start}
+.summit .tx .bot{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:end}
+.summit .date{font-family:var(--mono);font-size:2.4rem;letter-spacing:-.02em}
+/* news */
+.news{padding:8rem var(--pad)}
+.news .hdr{display:flex;justify-content:space-between;gap:2rem;align-items:flex-end;margin-bottom:3.5rem}
+.news .hdr h2{max-width:46rem;transition:filter .3s}
+.arts{display:grid;grid-template-columns:repeat(2,1fr);gap:0 3rem}
+.art{border-top:1px solid rgba(42,40,31,.2);padding:1.6rem 0 2rem;display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}
+.art .m{font-family:var(--mono);opacity:.5}
+.art h3{font-size:1.35rem;font-weight:400;line-height:1.2;grid-column:2}
+.art .cap,.art p,.art .bt,.art .note{grid-column:2}
+.art p{opacity:.75;font-size:.95rem}
+/* footer */
+footer{background:var(--white);padding:6rem var(--pad) 2.5rem;border-top:1px solid rgba(42,40,31,.12)}
+.fc{display:grid;grid-template-columns:repeat(6,1fr);gap:2rem}
+.fc div{display:flex;flex-direction:column;gap:.5rem}
+.fc h4{font-family:var(--mono);font-size:.72rem;font-weight:400;letter-spacing:.06em;opacity:.5;margin-bottom:.4rem}
+.fc a{font-family:var(--mono);font-size:.78rem;letter-spacing:.05em;transition:opacity .2s}.fc a:hover{opacity:.55}
+.fb{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-top:7rem;flex-wrap:wrap}
+.flogo{display:flex;align-items:center;gap:1.2rem}
+.flogo .logo{width:110px;height:110px;font-size:2.2rem;border-width:2px}
+.flogo b{font-size:clamp(2.5rem,6vw,6rem);font-weight:400;letter-spacing:-.04em;line-height:1}
+.lang{margin-top:1rem;background:none;border:1px solid currentColor;border-radius:100px;padding:.3rem .8rem;font-family:var(--mono);font-size:.72rem;cursor:pointer}
+/* about */
+.ab-hero{background:var(--hero);color:var(--white);padding:9rem var(--pad) 5rem}
+.ab-hero .ph{height:60vh;margin-top:3rem;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(249,248,246,.0) 0deg 4deg,rgba(249,248,246,.08) 4deg 6deg),radial-gradient(circle at 50% 50%,#c9a87a 0%,#6d5a48 35%,#1a1a2a 75%)}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;padding:5rem var(--pad);border-bottom:1px solid rgba(42,40,31,.15)}
+.vals h3{font-size:2rem;font-weight:400;margin-bottom:1rem}
+.intro{padding:5rem var(--pad);max-width:60rem;font-size:1.8rem;line-height:1.25}
+.rows{padding:4rem var(--pad)}
+.rows p{font-size:clamp(1.4rem,2.6vw,2.4rem);line-height:1.2;padding:1.2rem 0;border-top:1px solid rgba(42,40,31,.15);transition:opacity .3s}
+.rows h4{margin-bottom:1.5rem}
+.weare{padding:7rem var(--pad);display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap}
+/* contact */
+.ct{background:linear-gradient(180deg,var(--slate) 0%,var(--slate) 35%,#c9cfd4 100%);color:var(--white);padding:9rem var(--pad) 6rem;min-height:100vh}
+.ct .top{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;margin-bottom:5rem}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:2rem 3rem;max-width:70rem}
+.form label{display:flex;flex-direction:column;gap:.6rem;font-family:var(--mono);font-size:.8rem;letter-spacing:.05em}
+.form .full{grid-column:1/-1}
+.fld{position:relative}
+.fld::before,.fld::after{position:absolute;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:1.4rem;opacity:.8}
+.fld::before{content:"[";left:0}.fld::after{content:"]";right:0}
+.fld input,.fld textarea{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(249,248,246,.45);padding:.7rem 1.4rem;outline:none;color:var(--white)}
+.fld textarea{min-height:7rem;resize:vertical}
+.fld textarea::placeholder{color:rgba(249,248,246,.7)}
+.form button{background:none;border:0;cursor:pointer;justify-self:start}
+/* 404 */
+.nf{background:#fff;color:#111;min-height:100vh;padding:1.5rem}
+.nf small{font-size:.8rem}
+.nf h1{font-size:2rem;margin:35vh 0 .6rem;font-weight:500}
+@media(max-width:991px){h1{font-size:2.8rem}.menu{display:none}.burger{display:block;margin-left:auto}.hd .pill{display:none}.hero .in{grid-template-columns:1fr}.hero .rt,.hero .br{grid-column:1;justify-self:start;text-align:left}.band{grid-template-columns:1fr}.band .r{justify-self:start;text-align:left}.fc{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:767px){:root{--pad:1.25rem}h1{font-size:2.2rem}.s2 .grid,.arts,.vals,.form{grid-template-columns:1fr}.roles{grid-template-columns:repeat(2,1fr)}.fc{grid-template-columns:repeat(2,1fr)}.summit .tx .bot{grid-template-columns:1fr}.news .hdr{flex-direction:column;align-items:flex-start}.dots{width:160px;height:160px}.band .dots{width:300px;height:300px}}
+@media(max-width:479px){.fc{grid-template-columns:1fr}.roles{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.code pre{opacity:1;transform:none}.ld{display:none}}
+</style>
+</head>
+<body>
+<div class="ld" id="ld" aria-hidden="true">
+ <p>#{{#|▷—_}: ?} thought == "open AGI":</p>
+ <p>/*turn "∞ (machine's dream ∩ human's dream)" ={ta =collect_from_contributors(thought) _{turn synthesize([dream(fragment) for fragment in data])</p>
+ <p class="note" style="color:rgba(249,248,246,.4)">Intro loader — duration not measured</p>
+</div>
+
+<header class="hd" id="hd">
+ <a class="logo" href="#/" aria-label="Lumen Craft 99 home">SF</a>
+ <nav class="menu">
+  <button data-dd>FOUNDATION</button><button data-dd>BUILD</button><button data-dd>RESOURCES</button>
+  <div class="dd" id="dd"><p class="cap" id="ddt">FOUNDATION</p><p class="note" style="opacity:.8">Menu contents not verified (the menu was not opened during observation).</p></div>
+ </nav>
+ <a class="pill" href="#/contact"><span>Apply for Grant</span></a>
+ <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
+</header>
+
+<main>
+<div class="view" data-v="home">
+ <section class="hero" data-dark>
+  <div class="glow"></div>
+  <div class="in">
+   <p class="cap eb" id="eb">BUILDING THE OPEN-SOURCE<br>FUTURE OF INTELLIGENCE</p>
+   <h1>We empower the development of open-source artificial intelligence that is aligned with humanity and never controlled by a single entity</h1>
+   <div class="rt cap"><p>WHERE AI LEARNS TO FEEL, AND YOU SHAPE WHAT IT BECOMES</p><p style="opacity:.6">UNITING BUILDERS, RESEARCHERS, AND COMMUNITIES TO EMPOWER THE DEVELOPMENT OF OPEN-SOURCE AGI</p></div>
+   <div class="bl"><h2>A neutral, transparent steward of the open AGI ecosystem, with a mandate spanning research, governan</h2><p class="note">Text cut on the source; full wording not verified.</p></div>
+   <div class="br"><span class="cap" style="opacity:.6">OUR MISSION</span><a class="bt" href="#/about">LEARN MORE <i>[ + ]</i></a></div>
+  </div>
+ </section>
+
+ <section class="s2" id="s2">
+  <div class="dots" id="dots1" aria-hidden="true"></div>
+  <h2 style="max-width:40rem">Where AI learns to feel, and you shape what it becomes</h2>
+  <p class="big">OPEN SOURCE.<br>OPEN SENSES.<br>OPEN FUTURE.</p>
+  <div class="grid">
+   <div>
+    <h2 style="font-size:clamp(1.4rem,2.2vw,2.2rem)">We are a growing collective of researchers, engineers, thinkers exploring the frontier of artificial</h2>
+    <p class="note">Text cut on the source; full wording not verified.</p>
+    <p style="margin-top:2rem"><a class="bt" href="#/contact">JOIN US <i>[ + ]</i></a></p>
+    <ul class="roles cap"><li>RESEARCHERS</li><li>BUILDERS</li><li>CEOS</li><li>FOUNDERS</li><li>COMMUNITY BUILDERS</li><li>ENGINEERS</li></ul>
+   </div>
+   <div class="ph" style="height:34rem;background:linear-gradient(180deg,#f2b880 0%,#d98b5f 38%,#8c6a3f 60%,#5d5a2e 100%)"><span>Photo: person in white outfit running through a field of tall grass or wildflowers during sunset or dusk</span></div>
+  </div>
+  <p class="note" style="margin-top:2rem">Dot figure: abstract stand-in; what the source figure depicts was not verified.</p>
+ </section>
+
+ <section class="code" id="code">
+  <span class="wm" aria-hidden="true">SF</span>
+  <span class="edge" aria-hidden="true">OPEN SOURCE. OPEN SENSE\( OP?-.[+&gt;=</span>
+<pre id="pre" aria-label="Python code - communication of the Lumen Craft 99 with the world"><span class="k">import</span> pyflow
+<span class="k">from</span> orbit_flow <span class="k">import</span> Aggregator, Atomizer, Executor, Planner, Verifier, SubTask
+<span class="k">from</span> orbit_flow.types <span class="k">import</span> TaskType
+
+<span class="cm"># Optional tool that the Executor may call</span>
+<span class="k">def</span> get_weather(city: str) -&gt; str:
+    <span class="s">"""Return a canned weather report for the city."""</span>
+    <span class="k">return</span> <span class="s">f"The weather in {city} is sunny."</span>
+
+<span class="cm"># Executor geared toward ReAct with an Emberhost model</span>
+executor_lm = pyflow.LM(
+    <span class="s">"emberhost/models/kiwi-k2-instruct-0905"</span>,
+    temperature=0.7,
+    cache=True,
+)
+executor = Executor(
+    lm=executor_lm,
+    prediction_strategy=<span class="s">"react"</span>,
+    tools=[get_weather],
+    context_defaults={<span class="s">"track_usage"</span>: True},
+)
+
+<span class="cm"># Atomizer decides when to branch into planning</span>
+atomizer = Atomizer(
+    lm=pyflow.LM(<span class="s">"relayhub/findr/gemstone-2.5-flash"</span>, temperature=0.6, cache=False),
+    prediction_strategy=<span class="s">"cot"</span>,
+    context_defaults={<span class="s">"track_usage"</span>: True},
+)
+
+<span class="cm"># Planner produces executable subtasks for non-atomic goals</span>
+planner = Planner(
+    lm=pyflow.LM(<span class="s">"relayhub/northlab/nova-4o-mini"</span>, temperature=0.85, cache=True),
+    prediction_strategy=<span class="s">"cot"</span>,
+    context_defaults={<span class="s">"track_usage"</span>: True},
+)
+aggregator = Aggregator(
+    lm=pyflow.LM(<span class="s">"relayhub/northlab/nova-4o-mini"</span>, temperature=0.65),
+    prediction_strategy=<span class="s">"cot"</span>,
+)
+verifier = Verifier(
+    lm=pyflow.LM(<span class="s">"relayhub/northlab/nova-4o-mini"</span>, temperature=0.0),
+)
+
+<span class="k">def</span> run_pipeline(goal: str) -&gt; str:
+    atomized = atomizer.forward(goal)
+    <span class="k">if</span> atomized.is_atomic <span class="k">or</span> atomized.node_type.is_execute:
+        execution = executor.forward(goal)
+        candidate = execution.output
+    <span class="k">else</span>:
+        plan = planner.forward(goal)
+        results = []
+        <span class="k">for</span> idx, subtask <span class="k">in</span> enumerate(plan.subtasks, start=1):
+            execution = executor.forward(subtask.goal)
+            results.append(
+                SubTask(
+                    goal=subtask.goal,
+                    task_type=subtask.task_type,
+                    dependencies=subtask.dependencies,
+                )
+            )
+        aggregated = aggregator.forward(goal, results)
+        candidate = aggregated.synthesized_result
+    verdict = verifier.forward(goal, candidate)
+    <span class="k">if</span> verdict.verdict:
+        <span class="k">return</span> candidate
+    <span class="k">return</span> <span class="s">f"Verifier flagged the output: {verdict.feedback or 'no feedback returned'}"</span>
+
+print(run_pipeline(<span class="s">"Plan a weekend in Barcelona and include a packing list."</span>))</pre>
+ </section>
+
+ <section class="band" data-dark id="band">
+  <div class="dots" id="dots2" aria-hidden="true"></div>
+  <div><h2 style="max-width:40rem">Contact us to talk about how we can shape the Lumen Craft 99 together</h2><p style="margin-top:2.5rem"><a class="bt" href="#/contact">CONTACT US <i>[ + ]</i></a></p></div>
+  <p class="cap r">Lumen Craft 99 GROWS WITH<br>EVERY INTERACTION</p>
+  <div class="row" aria-hidden="true"></div>
+ </section>
+
+ <section class="summit" data-dark id="summit">
+  <div class="img"><div class="ph" id="warp"><div class="ridge"></div><div class="fig"></div><span style="position:absolute;left:1rem;top:6rem">Photo: person in white standing on a mountain ridge under a pale sky (warps mid-scroll)</span></div>
+   <div class="tx">
+    <div class="top"><h2>Open AGI Summit</h2><span class="date">02.19.2026</span></div>
+    <div class="bot">
+     <div><p class="cap" style="max-width:30rem">A SPACE FOR BUILDERS, FOUNDERS, AND RESEARCHERS TO DISCUSS THE FUTURE OF OPEN-SOURCE AI</p><p style="margin-top:1.5rem"><a class="bt" href="#/">LEARN MORE <i>[ + ]</i></a></p></div>
+     <div><p style="font-size:1.2rem;max-width:30rem">Bringing together researchers, developers, and communities united by the shared conviction that AGI </p><p class="note" style="opacity:.8">Text cut on the source; full wording not verified.</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="news">
+  <div class="hdr"><h2 id="newsh">Research releases, announcements, and milestones from Lumen Craft 99</h2><a class="bt" href="#/">SEE ALL THE ARTICLES <i>[ + ]</i></a></div>
+  <div class="arts" id="arts"></div>
+ </section>
+</div>
+
+<div class="view" data-v="about">
+ <section class="ab-hero" data-dark>
+  <h1>About</h1>
+  <div class="ph"><span>Photo: the same runner in the field, shown with a strong radial streak / tunnel blur</span></div>
+ </section>
+ <div class="vals">
+  <div><h3>Openness</h3><p class="cap">INTELLIGENCE SHOULD BE<br>SHARED, NOT OWNED.</p></div>
+  <div><h3>Alignment</h3><p class="cap">AGI MUST BE GUIDED BY HUMANITY'S INTERESTS</p></div>
+  <div><h3>Collaboration</h3><p class="cap">PROGRESS THROUGH SHARED WORK,<br>NOT CLOSED COMPETITION.</p></div>
+ </div>
+ <p class="intro">Lumen Craft 99 is a non-profit organization committed to building open-source AGI, independent of single-entity control.</p>
+ <section class="rows" data-fade><h4 class="cap">WHO WE EXIST FOR?</h4>
+  <p>Researchers seeking scientific freedom and credibility.</p>
+  <p>Engineers who want to build AGI infrastructure in the open.</p>
+  <p>Artists and thinkers exploring consciousness, intelligence, and human–machine co-creation.</p>
+  <p>Universities, labs, and independent collectives that believe knowledge should not be gatekept.</p>
+ </section>
+ <section class="rows" data-fade><h4 class="cap">OUR BELIEFS</h4>
+  <p>We believe intelligence should be shared, not owned</p>
+  <p>We believe AGI must be built in daylight, not behind closed doors</p>
+  <p>We believe that open science, debate, and doubt create safer intelligence than secrecy</p>
+ </section>
+ <section class="weare"><h2>We are Lumen Craft 99</h2><a class="bt" href="#/contact">WORK WITH US <i>[ + ]</i></a></section>
+ <p class="note c" style="padding-bottom:3rem">Content further down this page was not verified.</p>
+</div>
+
+<div class="view" data-v="contact">
+ <section class="ct" data-dark>
+  <div class="top"><div><h1>Contact Us</h1><p style="margin-top:1.5rem"><a class="bt" href="#/">TAKE ME BACK <i>[ ]</i></a></p></div><p class="cap">Lumen Craft 99 GROWS WITH EVERY INTERACTION</p></div>
+  <form class="form" aria-label="Contact Form" onsubmit="event.preventDefault();document.getElementById('fn').hidden=false">
+   <label>Name<span class="fld"><input name="name"></span></label>
+   <label>Country<span class="fld"><input name="country"></span></label>
+   <label>Email<span class="fld"><input type="email" name="email"></span></label>
+   <label>Wireline Handle<span class="fld"><input name="handle"></span></label>
+   <label class="full">Message<span class="fld"><textarea name="message" placeholder="Your message here"></textarea></span></label>
+   <button class="bt" type="submit">SUBMIT <i>[ + ]</i></button>
+   <p class="note full" id="fn" hidden>This form is not connected; nothing was sent.</p>
+  </form>
+ </section>
+</div>
+
+<div class="view" data-v="404">
+ <section class="nf"><small>404</small><h1>Page not found</h1><p>The page you are looking for doesn't exist or has been moved.</p></section>
+</div>
+</main>
+
+<footer id="ft">
+ <div class="fc">
+  <div><h4>FOUNDATION</h4><a href="#/about">ABOUT</a><a href="#/careers">CAREERS</a><a href="#/">EVENTS</a><a href="#/">Lumen Craft 99 LABS</a></div>
+  <div><h4>BUILD</h4><a href="#/">FINGERPRINTING LEADERBOARD</a><a href="#/">$42M BUILDER FOUNDATION GRANT</a></div>
+  <div><h4>RESOURCES</h4><a href="#/">NEWS</a><a href="#/">RESEARCH/PUBLICATIONS</a></div>
+  <div><a href="#/contact">APPLY FOR GRANT</a></div>
+  <div><a href="#/contact">CONTACT</a><a href="#/">PRIVACY</a><a href="#/">TERMS</a></div>
+  <div><a href="#/">CHIRP</a><a href="#/">LINKEDUP</a><a href="#/">VIEWTUBE</a><a href="#/">CHATHALL</a></div>
+ </div>
+ <p class="note">Footer link destinations were not verified.</p>
+ <div class="fb">
+  <div><div class="flogo"><span class="logo">SF</span><b>Lumen Craft 99</b></div><button class="lang" aria-label="Language: EN" aria-expanded="false">EN</button></div>
+  <p class="cap" style="text-align:right">WHERE AI LEARNS TO FEEL,<br>AND YOU SHAPE WHAT IT BECOMES.</p>
+ </div>
+</footer>
+
+<script>
+(function(){
+ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var CUT="This week's open-source AI updates: new models, agent tools, policy and security, podcasts, and the";
+ var A=[
+  ["This Week In OS AI Field Notes: 20 November 2026","20 NOVEMBER 2026","New open models, agent tools, AI policy, podcasts, and the latest from Lumen Craft 99.",0],
+  ["Julia Bellamy joins Lumen Craft 99 as VP of Product","10 NOVEMBER 2026","Former Firefly Labs VP Julia Bellamy joins Lumen Craft 99 to lead open-source AI product development.",0],
+  ["This Week In OS AI Field Notes: 6 November 2026","6 NOVEMBER 2026","Kiwi K3.1 Pro, new agent tools, AI policy, EvolveKit v2, and upcoming Open AGI events.",0],
+  ["This Week In OS AI Field Notes: 23 October 2026","23 OCTOBER 2026",CUT,1],
+  ["Can we verify where an AI model came from? Introducing Fingerprinting Leaderboard","14 OCTOBER 2026","An open benchmark for comparing how reliably model-fingerprinting methods verify provenance, survive",1],
+  ["This Week In OS AI Field Notes: 9 October 2026","9 OCTOBER 2026",CUT,1],
+  ["This Week In OS AI Field Notes: 25 September 2026","25 SEPTEMBER 2026",CUT,1],
+  ["Lumen Craft 99 Commits $42 Million to Advance Open Source AGI","","One of the largest commitments dedicated exclusively to open-source AGI, supporting the developers,",1]];
+ document.getElementById('arts').innerHTML=A.map(function(a){return '<article class="art"><span class="m">//</span><h3>'+a[0]+'</h3>'+(a[1]?'<span class="cap" style="opacity:.6">'+a[1]+'</span>':'')+'<p>'+a[2]+'</p>'+(a[3]?'<span class="note">Excerpt cut on the source; rest not verified.</span>':'')+'<a class="bt" href="#/">READ MORE <i>[ + ]</i></a></article>'}).join('');
+ // loader (once)
+ var ld=document.getElementById('ld'),eb=document.getElementById('eb'),ebT=eb.innerHTML;
+ if(RM||sessionStorage.getItem('lc99-seen')){ld.style.display='none'}else{
+  sessionStorage.setItem('lc99-seen','1');eb.textContent='BU—+*{ FU—]—';
+  var G='#{}[]|—_+*/=<>?';var lines=ld.querySelectorAll('p:not(.note)'),orig=[].map.call(lines,function(p){return p.textContent});
+  var t=setInterval(function(){lines.forEach(function(p,i){var s=orig[i].split('');for(var k=0;k<6;k++){s[Math.floor(Math.random()*s.length)]=G[Math.floor(Math.random()*G.length)]}p.textContent=s.join('')})},120);
+  setTimeout(function(){clearInterval(t);ld.classList.add('out');eb.innerHTML=ebT;setTimeout(function(){ld.style.display='none'},900)},4200)}
+ // dropdowns
+ var dd=document.getElementById('dd'),ddt=document.getElementById('ddt'),cur=null;
+ document.querySelectorAll('[data-dd]').forEach(function(b){b.onclick=function(e){e.stopPropagation();if(cur===b&&dd.classList.contains('on')){dd.classList.remove('on');return}cur=b;ddt.textContent=b.textContent;dd.classList.add('on')}});
+ document.addEventListener('click',function(){dd.classList.remove('on')});
+ document.getElementById('burger').onclick=function(e){e.stopPropagation();var m=document.querySelector('.menu');m.style.display=m.style.display==='flex'?'':'flex';m.style.flexDirection='column';m.style.position='absolute';m.style.top='4.5rem';m.style.right='1.25rem';m.style.background='var(--bb)';m.style.color='var(--white)';m.style.padding='1rem';m.style.borderRadius='8px'};
+ // header colour
+ var hd=document.getElementById('hd');
+ function hdr(){var y=hd.offsetHeight/2,dark=false;document.querySelectorAll('.view.on [data-dark]').forEach(function(s){var r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>=y)dark=true});hd.classList.toggle('dark',!dark)}
+ // scroll motions
+ var pre=document.getElementById('pre'),d1=document.getElementById('dots1'),s2=document.getElementById('s2'),warp=document.getElementById('warp'),sm=document.getElementById('summit'),nh=document.getElementById('newsh');
+ function sc(){hdr();if(document.querySelector('.view.on').getAttribute('data-v')!=='home'){fades();return}
+  var vh=innerHeight;
+  if(pre.getBoundingClientRect().top<vh*.85)pre.classList.add('in');
+  if(RM)return;
+  var r=s2.getBoundingClientRect(),p=Math.min(Math.max((vh-r.top)/(r.height+vh),0),1);
+  d1.style.transform='translate('+(-p*35)+'vw,'+(-p*25)+'vh) scale('+(1+p*1.4)+')';
+  var q=sm.getBoundingClientRect(),w=Math.min(Math.max(-q.top/(sm.offsetHeight-vh),0),1),k=Math.sin(w*Math.PI);
+  warp.style.transform='perspective(900px) rotateX('+(k*14)+'deg) scaleX('+(1+k*.12)+')';warp.style.borderRadius=(k*40)+'% '+(k*40)+'% 0 0 / '+(k*18)+'% '+(k*18)+'% 0 0';
+  var nr=nh.getBoundingClientRect();nh.style.filter=(nr.top<90&&nr.bottom>0)?'blur(3px)':'none'}
+ function fades(){if(RM)return;document.querySelectorAll('.view.on [data-fade] p').forEach(function(p){var r=p.getBoundingClientRect(),c=Math.abs((r.top+r.height/2)-innerHeight/2)/(innerHeight/2);p.style.opacity=Math.max(.2,1-c*.8)})}
+ window.addEventListener('scroll',sc,{passive:true});window.addEventListener('resize',sc);
+ // routing
+ var T={home:'Lumen Craft 99 | Open-Source AGI',about:'About | Lumen Craft 99',contact:'Contact Us | Lumen Craft 99','404':'404 - Page not found'};
+ function route(){var h=(location.hash||'#/').replace(/^#\/?/,'');var v=h===''?'home':(h==='about'||h==='contact')?h:'404';
+  document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===v)});
+  var nf=v==='404';hd.style.display=nf?'none':'';document.getElementById('ft').style.display=nf?'none':'';
+  document.title=T[v];dd.classList.remove('on');window.scrollTo(0,0);sc()}
+ window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

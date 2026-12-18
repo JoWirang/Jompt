@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearLedger 55</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; font-size: 15px; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  [data-dead] { cursor: default; }
+  [hidden] { display: none !important; }
+  /* Sticky nav */
+  header { position: sticky; top: 0; background: white; border-bottom: 1px solid lightgrey; z-index: 10; }
+  .nav { max-width: 1100px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 28px; }
+  .nav .wordmark { font-size: 20px; font-weight: bold; letter-spacing: .05em; }
+  .nav-links { display: flex; gap: 24px; align-items: center; font-size: 14px; }
+  .nav-links .spacer { flex: 1; }
+  .nav .contact-btn { border: 1px solid black; padding: 8px 14px; background: white; font-size: 14px; }
+  .dropdown { position: relative; }
+  .dropdown > button { background: none; border: none; font-size: 14px; padding: 4px 0; }
+  .dropdown-panel { position: absolute; top: 100%; left: 0; background: white; border: 1px solid lightgrey; padding: 20px; min-width: 420px; z-index: 20; }
+  .dropdown-panel h3 { font-size: 12px; color: dimgrey; margin: 12px 0 4px; }
+  .dropdown-panel h3:first-child { margin-top: 0; }
+  .dropdown-panel p { font-size: 14px; margin-bottom: 2px; }
+  .dropdown-panel .sub { font-size: 13px; color: dimgrey; margin-bottom: 8px; }
+  .dropdown-panel .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  section { margin-bottom: 64px; }
+  h1 { font-size: 48px; font-weight: bold; line-height: 1.1; max-width: 560px; margin-bottom: 16px; }
+  h2 { font-size: 36px; font-weight: bold; line-height: 1.15; max-width: 640px; margin-bottom: 12px; }
+  p.lede { font-size: 16px; max-width: 560px; margin-bottom: 20px; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-orange { background: orange; color: white; border: none; padding: 12px 20px; font-size: 15px; font-weight: bold; }
+  .btn-ghost { background: white; color: black; border: 1px solid black; padding: 12px 20px; font-size: 15px; }
+  /* Hero black panel with gold diagonal card outlines */
+  .hero { display: flex; gap: 32px; align-items: stretch; }
+  .hero-text { flex: 1; min-width: 0; }
+  .hero-panel { flex: 0 0 380px; background: black; min-height: 320px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .hero-panel .card-outline { position: absolute; width: 220px; height: 140px; border: 2px solid gold; border-radius: 12px; }
+  .hero-panel .card-outline.c1 { transform: rotate(-18deg); top: 40px; left: 60px; }
+  .hero-panel .card-outline.c2 { transform: rotate(-18deg); top: 120px; left: 120px; }
+  .hero-panel .card-outline.c3 { transform: rotate(-18deg); top: 200px; left: 40px; }
+  .hero-panel .label { position: relative; color: gold; font-size: 13px; background: black; padding: 4px 8px; }
+  /* Client logo strip (static) */
+  .logo-strip { display: flex; gap: 32px; align-items: center; padding: 20px 0; border-top: 1px solid lightgrey; border-bottom: 1px solid lightgrey; overflow: hidden; margin-bottom: 64px; }
+  .logo-strip .logo-box { flex: 0 0 auto; border: 1px solid lightgrey; padding: 10px 18px; font-weight: bold; color: dimgrey; }
+  .logo-strip .note { font-size: 12px; color: dimgrey; flex: 0 0 auto; }
+  /* Product / service lists */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .pill { border: 1px solid black; padding: 10px 16px; font-size: 14px; }
+  .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
+  .service { border: 1px solid lightgrey; padding: 20px; }
+  .service h3 { font-size: 16px; margin-bottom: 6px; }
+  /* Testimonials */
+  .testi-row { display: flex; gap: 16px; overflow: hidden; margin-top: 16px; }
+  .testi { flex: 0 0 420px; border: 1px solid lightgrey; padding: 24px; }
+  .testi .quote { font-size: 17px; margin-bottom: 16px; }
+  .testi .who { font-size: 14px; font-weight: bold; }
+  .testi .role { font-size: 13px; color: dimgrey; }
+  .testi.cut { flex: 0 0 120px; overflow: hidden; }
+  .testi.cut p { white-space: nowrap; }
+  /* Image placeholders (settle state) */
+  .img-box { border: 1px solid lightgrey; background: whitesmoke; color: dimgrey; padding: 24px; text-align: center; font-size: 13px; margin-top: 16px; }
+  /* CTA + footer */
+  .cta { text-align: center; padding: 32px 0; }
+  footer { border-top: 1px solid lightgrey; padding: 24px 0 8px; font-size: 13px; color: dimgrey; }
+  footer p { margin-bottom: 6px; }
+  footer a { text-decoration: underline; }
+  /* About view */
+  .about-lines { border-top: 1px solid lightblue; margin: 24px 0; }
+  .about-lines div { border-bottom: 1px solid lightblue; height: 1px; }
+  .back-link { display: inline-block; margin-bottom: 24px; font-size: 14px; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <span class="wordmark"><a href="#" id="nav-home">ClearLedger 55</a></span>
+    <div class="nav-links">
+      <div class="dropdown">
+        <button id="btn-platform" aria-expanded="false">Platform</button>
+        <div class="dropdown-panel" id="panel-platform" hidden>
+          <h3>Products</h3>
+          <p>Card Issuing</p>
+          <p class="sub">For individuals and businesses</p>
+          <p>Accounts &amp; Payment Hub</p>
+          <p class="sub">Flexible ledgering and accounts</p>
+          <p>Program Management</p>
+          <p class="sub">Reduce operational complexity</p>
+          <p>Program Services</p>
+          <p class="sub">An extension of your team</p>
+          <h3>Platform</h3>
+          <p>Processing</p>
+          <p class="sub">Reliable and fast, at scale</p>
+          <p>Fraud &amp; Risk Controls</p>
+          <p class="sub">Proactive protective rules</p>
+          <h3>Featured</h3>
+          <p>giftly</p>
+          <p class="sub">Giftly Partners with ClearLedger 55 for Issuer Processing</p>
+          <p>Company</p>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button id="btn-solutions" aria-expanded="false">Solutions</button>
+        <div class="dropdown-panel" id="panel-solutions" hidden>
+          <h3>Solutions</h3>
+          <div class="cols">
+            <p>Credit</p><p>Digital Banking</p>
+            <p>Disbursements</p><p>Fleet</p>
+            <p>Agentic Commerce</p><p>Stablecoin</p>
+          </div>
+          <h3>Industries</h3>
+          <div class="cols">
+            <p>Bill Pay</p><p>Corporate Incentives</p>
+            <p>Expense Management</p><p>Healthcare Payments</p>
+            <p>Insurance Payouts</p><p>Marketing &amp; Ad Spend</p>
+            <p>Rewards &amp; Loyalty</p><p>Travel</p>
+          </div>
+          <h3>Featured</h3>
+          <p>Mercury</p>
+          <p class="sub">Mercury and ClearLedger 55: a partnership for the ages</p>
+          <p>Case Study</p>
+        </div>
+      </div>
+      <a data-dead>Developers</a>
+      <a data-dead>Resources</a>
+      <a href="#" id="nav-about">About</a>
+      <span class="spacer"></span>
+      <a data-dead>Dashboard (tidak diklik saat observasi)</a>
+      <button class="contact-btn" data-dead>Contact us</button>
+    </div>
+  </div>
+</header>
+
+<main id="view-home">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Programmable card issuing and money movement</h1>
+      <p class="lede">Launch fast, scale confidently, and offload complexity with the card issuer processing platform designed for developers and trusted by banks.</p>
+      <div class="btn-row">
+        <button class="btn-orange" data-dead>Explore Sandbox →</button>
+        <button class="btn-ghost" data-dead>Contact us →</button>
+      </div>
+    </div>
+    <div class="hero-panel" aria-label="Panel hitam dengan garis kartu diagonal emas (statis)">
+      <div class="card-outline c1"></div>
+      <div class="card-outline c2"></div>
+      <div class="card-outline c3"></div>
+      <span class="label">[Kartu diagonal emas]</span>
+    </div>
+  </section>
+
+  <div class="logo-strip" aria-label="Strip logo klien di bawah hero (statis — tidak tertangkap di screenshot observasi)">
+    <span class="logo-box">[Logo klien]</span>
+    <span class="logo-box">[Logo klien]</span>
+    <span class="logo-box">[Logo klien]</span>
+    <span class="logo-box">[Logo klien]</span>
+    <span class="logo-box">[Logo klien]</span>
+    <span class="note">Strip logo klien — statis; tidak tertangkap di screenshot saat observasi (§11)</span>
+  </div>
+
+  <section>
+    <h2>Fast, flexible, and built to scale</h2>
+    <p class="lede">A single API integration that gives you immediate, direct access...</p>
+    <div class="pill-row">
+      <span class="pill">Card Issuing</span>
+      <span class="pill">Program Management</span>
+      <span class="pill">Processing</span>
+      <span class="pill">Accounts &amp; Payment Hub</span>
+      <span class="pill">Fraud &amp; Risk Controls</span>
+    </div>
+    <div class="img-box">[Gambar produk — state settle, ter-decode di load 2]</div>
+  </section>
+
+  <section>
+    <h2>Payments are complex. Your programs don't need to be.</h2>
+    <p class="lede">Launch with ease, iterate with insights, and drive revenue growth with a trusted partner.</p>
+    <p>Modular service options tailored to your needs</p>
+    <div class="service-grid">
+      <div class="service"><h3>Processor Client</h3></div>
+      <div class="service"><h3>ClearLedger 55 Program Management</h3></div>
+      <div class="service"><h3>Disputes &amp; Chargebacks</h3></div>
+      <div class="service"><h3>Fraud &amp; Risk Mitigation</h3></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hear it from our clients.</h2>
+    <div class="testi-row">
+      <div class="testi">
+        <p class="quote">ClearLedger 55 has been a critical partner...</p>
+        <p class="who">Alex Zwiebel</p>
+        <p class="role">Director, Engineering</p>
+        <p class="role">Mercury</p>
+      </div>
+      <div class="testi cut" aria-label="Kartu berikutnya terpotong di tepi kanan seperti terlihat">
+        <p>Or</p>
+        <p>issuin</p>
+        <p>vir</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Built for engineers, trusted by finance.</h2>
+    <p class="lede">An API so intuitive, it just works.</p>
+    <p><a data-dead>Explore API documentation</a></p>
+    <p><a data-dead>Go deeper</a></p>
+    <div class="img-box">[Gambar API — state settle, ter-decode di load 2]</div>
+  </section>
+
+  <section class="cta">
+    <h2>Ready to build on infrastructure you can count on?</h2>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn-orange" data-dead>Contact us</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>© ClearLedger 55, Inc. All rights reserved. ClearLedger 55 is a fintech company, not a bank.</p>
+    <p>American Express is a registered trademark of American Express.</p>
+  </footer>
+</main>
+
+<main id="view-about" hidden>
+  <a href="#" class="back-link" id="back-home">← Homepage</a>
+  <section>
+    <h1>Infallible infrastructure for always-on availability</h1>
+    <p class="lede">A modular, extensible card issuing and processing stack that gives you the transparency, flexibility, and control to design your best payments program.</p>
+    <p><a data-dead>Contact us</a></p>
+    <div class="about-lines" aria-label="Garis tipis biru pucat"><div></div><div></div><div></div></div>
+    <h2>Our story</h2>
+    <p>From virtual card issuing to infrastructure</p>
+    <p>Our journey began in 2014 when we founded Privacy in the aftermath of the Global Financial Crisis, providing consumers with safe, single-use virtual cards to pay online.</p>
+  </section>
+  <footer>
+    <p>© ClearLedger 55, Inc. All rights reserved. ClearLedger 55 is a fintech company, not a bank.</p>
+    <p>American Express is a registered trademark of American Express.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  // Dropdowns: instant reveal on click (no slide/fade), per §8A row 2 BELUM
+  function wire(btnId, panelId, otherId) {
+    var btn = document.getElementById(btnId);
+    var panel = document.getElementById(panelId);
+    var other = document.getElementById(otherId);
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (other) other.hidden = true;
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+  }
+  wire('btn-platform', 'panel-platform', 'panel-solutions');
+  wire('btn-solutions', 'panel-solutions', 'panel-platform');
+  document.addEventListener('click', function () {
+    document.getElementById('panel-platform').hidden = true;
+    document.getElementById('panel-solutions').hidden = true;
+  });
+  // View switch: homepage <-> About
+  var home = document.getElementById('view-home');
+  var about = document.getElementById('view-about');
+  function showAbout(ev) {
+    if (ev) ev.preventDefault();
+    home.hidden = true;
+    about.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function showHome(ev) {
+    if (ev) ev.preventDefault();
+    about.hidden = true;
+    home.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('nav-about').addEventListener('click', showAbout);
+  document.getElementById('back-home').addEventListener('click', showHome);
+  document.getElementById('nav-home').addEventListener('click', showHome);
+})();
+</script>
+</body>
+</html>

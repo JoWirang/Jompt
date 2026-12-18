@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baseline Studio Plus</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; line-height: 1.5; overflow-x: hidden; }
+  button { font-family: sans-serif; cursor: pointer; }
+  a { color: white; text-decoration: none; }
+
+  /* Loading screen: black overlay, removed on load (no timed progress animation) */
+  .loader { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: black; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 100; }
+  .loader.hidden { display: none; }
+  .loader .logo { font-size: 28px; font-weight: 700; }
+  .loader .progress { font-size: 20px; color: grey; }
+  .loader .bar { width: 220px; height: 4px; background: dimgrey; }
+  .loader .bar span { display: block; height: 100%; width: 34%; background: olive; }
+
+  header { background: black; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 32px; border-bottom: 1px solid dimgrey; }
+  .logo { font-size: 26px; font-weight: 700; }
+  nav { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+  nav button { background: none; border: none; font-size: 15px; color: white; padding: 4px 2px; }
+  nav button.active { color: olive; }
+  .book { background: white; color: black; border: none; border-radius: 9999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+
+  .hero { background: black; padding: 96px 32px 80px; max-width: 1216px; margin: 0 auto; }
+  .hero h1 { font-size: 56px; font-weight: 400; line-height: 1.03; letter-spacing: -1px; max-width: 800px; }
+  .hero p { font-size: 20px; color: lightgrey; margin-top: 24px; max-width: 700px; }
+
+  .wrap { max-width: 1216px; margin: 0 auto; padding: 64px 32px; }
+  h2 { font-size: 40px; font-weight: 400; line-height: 1.1; margin-bottom: 16px; }
+  .lede { font-size: 18px; color: lightgrey; margin-bottom: 40px; }
+
+  .deck { background: beige; color: black; border-radius: 12px; padding: 32px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .deck .main { flex: 2 1 360px; }
+  .deck .side { flex: 1 1 240px; }
+  .deck h3 { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 20px; }
+  .deck .label { font-size: 13px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+  .deck ul { list-style: none; }
+  .deck li { padding: 10px 0; border-top: 1px solid darkgrey; font-size: 16px; }
+  .donut { width: 150px; height: 150px; border-radius: 50%; background: olive; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; }
+  .donut span { width: 80px; height: 80px; border-radius: 50%; background: beige; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 120px; margin-top: 16px; }
+  .bars div { flex: 1; background: olive; border-radius: 4px 4px 0 0; }
+  .bars .b1 { height: 40%; } .bars .b2 { height: 65%; } .bars .b3 { height: 55%; } .bars .b4 { height: 85%; } .bars .b5 { height: 70%; }
+  .axis { font-size: 13px; color: dimgrey; margin-top: 8px; }
+
+  .view-hidden { display: none; }
+  .cases-hero { background: darkolivegreen; padding: 72px 32px; }
+  .cases-hero .inner { max-width: 1216px; margin: 0 auto; display: flex; gap: 48px; flex-wrap: wrap; }
+  .cases-hero .left { flex: 2 1 420px; }
+  .cases-hero h1 { font-size: 56px; font-weight: 400; line-height: 1.05; }
+  .cases-hero .sub { font-size: 20px; margin-top: 16px; }
+  .cases-hero .sub2 { font-size: 16px; color: lightgrey; margin-top: 16px; max-width: 560px; }
+  .cases-hero .right { flex: 1 1 260px; }
+  .cases-hero .right h3 { font-size: 15px; font-weight: 700; letter-spacing: 1px; margin-bottom: 16px; }
+  .hl { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid grey; font-size: 17px; }
+  .hl .meta { color: lightgrey; font-size: 15px; text-align: right; }
+
+  .finder { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 32px 0; }
+  .finder input { flex: 1 1 240px; background: black; color: white; border: 1px solid dimgrey; border-radius: 9999px; padding: 12px 18px; font-size: 15px; font-family: sans-serif; }
+  .finder button { background: none; color: white; border: 1px solid dimgrey; border-radius: 9999px; padding: 10px 18px; font-size: 15px; }
+  .finder span { font-size: 15px; color: lightgrey; }
+  .case-blue { height: 260px; background: steelblue; border-radius: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="logo">Loading Baseline Studio Plus</div>
+  <div class="bar"><span></span></div>
+  <div class="progress">34</div>
+</div>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="home-view">
+
+  <header>
+    <div class="logo">Baseline Studio Plus</div>
+    <nav>
+      <button type="button" data-view="home" data-target="top">Solutions</button>
+      <button type="button" data-view="home" data-target="top">Industries</button>
+      <button type="button" data-view="cases">Cases</button>
+      <button type="button" data-view="home" data-target="top">About Us</button>
+      <button type="button" class="book" data-view="home" data-target="top">Book a call</button>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <h1>Your Company's Storytelling Department</h1>
+    <p>Win more deals, faster, with a dedicated team that brings strategy, storytelling and design to everything you present…</p>
+  </section>
+
+  <main class="wrap">
+    <section>
+      <h2>What working with Deck Docs is like</h2>
+      <p class="lede">We embed strategists onto your team</p>
+      <div class="deck">
+        <div class="main">
+          <h3>The Liquidity Gap in Freight: Why 220,000 Carriers Remain Underserved</h3>
+          <p class="label">Key Callout Options</p>
+          <ul>
+            <li>Bankable carriers</li>
+            <li>Underserved carriers</li>
+          </ul>
+        </div>
+        <div class="side">
+          <p class="label">Key Market Indicators</p>
+          <div class="donut"><span>Donut chart</span></div>
+          <div class="bars"><div class="b1"></div><div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5"></div></div>
+          <p class="axis">$ in B</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</div>
+
+<!-- ============ CASES VIEW (second page) ============ -->
+<div id="cases-view" class="view-hidden">
+
+  <header>
+    <div class="logo">Baseline Studio Plus</div>
+    <nav>
+      <button type="button" data-view="home" data-target="top">Solutions</button>
+      <button type="button" data-view="home" data-target="top">Industries</button>
+      <button type="button" class="active" data-view="cases">Cases</button>
+      <button type="button" data-view="home" data-target="top">About Us</button>
+      <button type="button" class="book" data-view="home" data-target="top">Book a call</button>
+    </nav>
+  </header>
+
+  <section class="cases-hero">
+    <div class="inner">
+      <div class="left">
+        <h1>Cases</h1>
+        <p class="sub">See some of our work</p>
+        <p class="sub2">When capital is at stake, materials become part of the decision itself. Beyond presentation design, we bring structure to complex information.</p>
+      </div>
+      <div class="right">
+        <h3>Highlighted projects</h3>
+        <div class="hl"><span>Solvento</span><span class="meta">FinTech</span></div>
+        <div class="hl"><span>Atlas Park</span><span class="meta">$200M · Fund</span></div>
+        <div class="hl"><span>Clicks</span><span class="meta">$30M · Consumer Hardware</span></div>
+        <div class="hl"><span>The Grid</span><span class="meta">Web3</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <h2>Cases</h2>
+    <div class="finder">
+      <input type="text" placeholder="Search company..." readonly>
+      <button type="button">Filter</button>
+      <span>Sort by:</span>
+      <button type="button">Featured</button>
+    </div>
+    <div class="case-blue"></div>
+  </main>
+
+</div>
+
+<script>
+  function hideLoader() {
+    var loader = document.querySelector('.loader');
+    if (loader) { loader.classList.add('hidden'); }
+  }
+  window.addEventListener('load', hideLoader);
+  if (document.readyState === 'complete') { hideLoader(); }
+
+  var homeView = document.querySelector('#home-view');
+  var casesView = document.querySelector('#cases-view');
+  var navButtons = document.querySelectorAll('nav button');
+
+  function setActiveNav(clicked) {
+    for (var i = 0; i < navButtons.length; i++) { navButtons[i].classList.remove('active'); }
+    clicked.classList.add('active');
+  }
+
+  for (var j = 0; j < navButtons.length; j++) {
+    navButtons[j].addEventListener('click', function () {
+      var view = this.getAttribute('data-view');
+      var target = this.getAttribute('data-target');
+      setActiveNav(this);
+      if (view === 'cases') {
+        homeView.classList.add('view-hidden');
+        casesView.classList.remove('view-hidden');
+        window.scrollTo(0, 0);
+      } else {
+        casesView.classList.add('view-hidden');
+        homeView.classList.remove('view-hidden');
+        if (target) {
+          var el = document.getElementById(target);
+          if (el) { el.scrollIntoView(); }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

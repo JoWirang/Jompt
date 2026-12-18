@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primer Lab Co Space</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: serif; background: black; color: cornsilk; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .dial { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0; opacity: 0.16; animation: dial-fade 0.9s ease-out 0.1s both; }
+  @keyframes dial-fade { from { opacity: 0; } to { opacity: 0.16; } }
+  .dial .ring { width: 78vmin; height: 78vmin; border: 1px solid darkkhaki; border-radius: 50%; position: relative; }
+  .dial .ring span { position: absolute; font-size: 18px; color: darkkhaki; left: 50%; top: 50%; }
+  .dial .ring span:nth-child(1) { transform: translate(-50%, -50%) translateY(-36vmin); }
+  .dial .ring span:nth-child(2) { transform: translate(-50%, -50%) translate(18vmin, -31vmin); }
+  .dial .ring span:nth-child(3) { transform: translate(-50%, -50%) translate(31vmin, -18vmin); }
+  .dial .ring span:nth-child(4) { transform: translate(-50%, -50%) translate(36vmin, 0); }
+  .dial .ring span:nth-child(5) { transform: translate(-50%, -50%) translate(31vmin, 18vmin); }
+  .dial .ring span:nth-child(6) { transform: translate(-50%, -50%) translate(18vmin, 31vmin); }
+  .dial .ring span:nth-child(7) { transform: translate(-50%, -50%) translateY(36vmin); }
+  .dial .ring span:nth-child(8) { transform: translate(-50%, -50%) translate(-18vmin, 31vmin); }
+  .dial .ring span:nth-child(9) { transform: translate(-50%, -50%) translate(-31vmin, 18vmin); }
+  .dial .ring span:nth-child(10) { transform: translate(-50%, -50%) translate(-36vmin, 0); }
+  .dial .ring span:nth-child(11) { transform: translate(-50%, -50%) translate(-31vmin, -18vmin); }
+  .dial .ring span:nth-child(12) { transform: translate(-50%, -50%) translate(-18vmin, -31vmin); }
+  header { position: relative; z-index: 1; text-align: center; padding: 48px 24px 8px; }
+  header h1 { font-size: 46px; font-weight: normal; letter-spacing: 12px; animation: title-in 1.3s cubic-bezier(.33,1,.68,1) 1.3s both; }
+  @keyframes title-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  header .topline { margin-top: 16px; font-family: sans-serif; font-size: 11px; letter-spacing: 4px; color: darkkhaki; }
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+  .colonnade { display: flex; gap: 5px; justify-content: center; align-items: flex-end; }
+  .door { flex: 1; max-width: 150px; height: 52vh; min-height: 320px; border: 1px solid darkkhaki; border-radius: 999px 999px 0 0; background: black; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 32px; cursor: pointer; position: relative; overflow: hidden; transition: border-color 0.4s, box-shadow 0.5s; animation: door-rise 0.8s cubic-bezier(.2,0,.2,1) calc(0.4s + var(--i, 0) * 0.07s) both; }
+  @keyframes door-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .door .door-light { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  .door.is-lit .door-light { opacity: 1; }
+  .door[data-glow="time"] .door-light { background: radial-gradient(circle at 50% 30%, gold, transparent 70%); }
+  .door[data-glow="cause"] .door-light { background: radial-gradient(circle at 50% 30%, lightblue, transparent 70%); }
+  .door[data-glow="gravity"] .door-light { background: radial-gradient(circle at 50% 30%, teal, transparent 70%); }
+  .door[data-glow="perception"] .door-light { background: radial-gradient(circle at 50% 30%, purple, transparent 70%); }
+  .door[data-glow="gold"] .door-light { background: radial-gradient(circle at 50% 30%, darkkhaki, transparent 70%); }
+  .door[data-glow="time"].is-lit { border-color: gold; box-shadow: 0 0 32px gold; }
+  .door[data-glow="cause"].is-lit { border-color: lightblue; box-shadow: 0 0 32px lightblue; }
+  .door[data-glow="gravity"].is-lit { border-color: darkcyan; box-shadow: 0 0 32px teal; }
+  .door[data-glow="perception"].is-lit { border-color: mediumorchid; box-shadow: 0 0 32px purple; }
+  .door[data-glow="gold"].is-lit { border-color: darkkhaki; box-shadow: 0 0 32px darkkhaki; }
+  .door .roman { font-family: sans-serif; font-size: 11px; letter-spacing: 3px; color: darkkhaki; }
+  .door .name { margin-top: 12px; font-size: 20px; letter-spacing: 2px; }
+  .door .num { margin-top: 8px; font-size: 9px; font-family: sans-serif; letter-spacing: 2px; color: darkgrey; }
+  .caption { min-height: 96px; text-align: center; margin-top: 32px; }
+  .caption .cap-title { font-family: sans-serif; font-size: 11px; letter-spacing: 4px; color: darkkhaki; }
+  .caption .cap-text { margin-top: 12px; font-size: 21px; line-height: 1.5; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .caption .enter { animation: rise 0.7s cubic-bezier(.2,0,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  footer { position: relative; z-index: 1; text-align: center; padding: 16px 24px 24px; font-family: sans-serif; font-size: 11px; letter-spacing: 2px; color: darkgrey; }
+</style>
+</head>
+<body>
+<div class="dial" aria-hidden="true">
+  <div class="ring">
+    <span>XII</span><span>I</span><span>II</span><span>III</span><span>IIII</span><span>V</span><span>VI</span><span>VII</span><span>VIII</span><span>IX</span><span>X</span><span>XI</span>
+  </div>
+</div>
+
+<header>
+  <h1>Primer Lab Co Space</h1>
+  <p class="topline">ARCHITECTURE · TIME · IMPOSSIBILITY</p>
+</header>
+
+<main>
+  <div class="colonnade">
+    <div class="door" data-glow="time" data-caption="time" style="--i: 0;">
+      <div class="door-light"></div>
+      <div class="roman">I</div><div class="name">Time</div><div class="num">10</div>
+    </div>
+    <div class="door" data-glow="cause" data-caption="cause" style="--i: 1;">
+      <div class="door-light"></div>
+      <div class="roman">II</div><div class="name">Cause</div><div class="num">20</div>
+    </div>
+    <div class="door" data-glow="gravity" data-caption="gravity" style="--i: 2;">
+      <div class="door-light"></div>
+      <div class="roman">III</div><div class="name">Gravity</div><div class="num">11</div>
+    </div>
+    <div class="door" data-glow="perception" data-caption="perception" style="--i: 3;">
+      <div class="door-light"></div>
+      <div class="roman">IV</div><div class="name">Perception</div><div class="num">12</div>
+    </div>
+    <div class="door" data-glow="gold" data-caption="" style="--i: 4;">
+      <div class="door-light"></div>
+      <div class="roman">V</div><div class="name">Scale</div><div class="num">19</div>
+    </div>
+    <div class="door" data-glow="gold" data-caption="" style="--i: 5;">
+      <div class="door-light"></div>
+      <div class="roman">VI</div><div class="name">Form</div><div class="num">21</div>
+    </div>
+    <div class="door" data-glow="gold" data-caption="" style="--i: 6;">
+      <div class="door-light"></div>
+      <div class="roman">VII</div><div class="name">Paths</div><div class="num">25</div>
+    </div>
+  </div>
+
+  <div class="caption" id="caption">
+    <div id="caption-inner"></div>
+  </div>
+</main>
+
+<footer>2026 ©DESIGN/CODE BY VINCE</footer>
+
+<script>
+(function () {
+  var captions = {
+    time: { title: 'I · TIME · 10 SPACES', text: 'Shadows arrive before the light; the pendulum swings back toward where it came from.' },
+    cause: { title: 'II · CAUSE · 20 SPACES', text: 'A bell is struck close at hand; a distant star answers with light.' },
+    gravity: { title: 'III · GRAVITY · 11 SPACES', text: 'Rain falls toward the sky, a street curls overhead; any wall may yet become the floor.' },
+    perception: { title: 'IV · PERCEPTION · 12 SPACES', text: 'An unseen bridge holds your weight; a road in plain sight may lead nowhere.' }
+  };
+  var captionInner = document.getElementById('caption-inner');
+  var shown = false;
+
+  function showCaption(key) {
+    var c = captions[key];
+    if (!c) { return; }
+    // Kemunculan pertama: rise 0.7s (terukur). Pergantian berikutnya: swap instan.
+    if (!shown) {
+      captionInner.innerHTML = '<p class="cap-title enter">' + c.title + '</p><p class="cap-text enter">' + c.text + '</p>';
+      shown = true;
+    } else {
+      captionInner.innerHTML = '<p class="cap-title">' + c.title + '</p><p class="cap-text">' + c.text + '</p>';
+    }
+  }
+
+  document.querySelectorAll('.door').forEach(function (door) {
+    door.addEventListener('mouseenter', function () {
+      door.classList.add('is-lit');
+      var key = door.getAttribute('data-caption');
+      if (key) { showCaption(key); }
+    });
+    door.addEventListener('mouseleave', function () {
+      door.classList.remove('is-lit');
+    });
+    door.addEventListener('click', function () {
+      var key = door.getAttribute('data-caption');
+      if (key) { showCaption(key); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncHarbor 84 — 台灣/風味學</title>
+<style>
+:root{--grey:#f4f4f4;--red:#ff0000;--ink:#000;--pale:#bdbdbd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--grey);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
+.view{display:none}.view.on{display:block}
+/* header */
+header{position:fixed;top:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 32px;color:#fff;transition:color .2s}
+header.dark{color:#000}
+header .menu{font-size:15px;display:flex;gap:8px;align-items:center}
+header .mark{font-size:22px;font-weight:700;letter-spacing:.04em}
+header.dark .mark{color:var(--red)}
+header .right{justify-self:end;display:flex;align-items:center;gap:16px;font-size:15px}
+header .right .sep{width:1px;height:18px;background:currentColor;opacity:.6}
+header .right .en{color:var(--pale)}
+header .right .en:hover,header .right .zh:hover{color:var(--red)}
+header svg{width:14px;height:14px;vertical-align:-2px}
+/* stamp */
+.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);padding:4px 12px;font-weight:700;font-size:14px;letter-spacing:.03em;border-radius:3px;transform:rotate(-4deg);background:var(--grey)}
+.bigstamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-size:clamp(48px,9vw,140px);font-weight:900;color:transparent;-webkit-text-stroke:3px var(--red);border:4px solid var(--red);padding:.05em .35em;border-radius:14px;white-space:nowrap;z-index:2;letter-spacing:-.01em}
+/* hero */
+.hero{position:relative;height:100vh;min-height:560px;overflow:hidden;background:#333}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.slide.on{opacity:1}
+.s1{background:radial-gradient(circle at 30% 40%,#efe6d3 0 9%,transparent 10%),radial-gradient(circle at 52% 55%,#f3ead8 0 11%,transparent 12%),radial-gradient(circle at 70% 38%,#e9dcc2 0 9%,transparent 10%),radial-gradient(circle at 42% 70%,#efe3cc 0 10%,transparent 11%),repeating-linear-gradient(45deg,rgba(200,20,20,.55) 0 3px,transparent 3px 14px),repeating-linear-gradient(-45deg,rgba(200,20,20,.55) 0 3px,transparent 3px 14px),linear-gradient(160deg,#8a1a14,#3a0d0b)}
+.s2{background:repeating-radial-gradient(ellipse at 50% 55%,#f1e7c9 0 4px,#dccf9e 4px 7px,#efe2bd 7px 10px),linear-gradient(#999,#666)}
+.s2::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,rgba(120,125,130,.95) 31% 38%,#55595d 39%)}
+/* about */
+.about{position:relative;padding:140px 32px 160px;overflow:hidden}
+.diag{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.about .inner{max-width:980px;margin:0 auto;position:relative}
+.about p{font-size:clamp(20px,2.2vw,30px);line-height:1.45;margin:28px 0 36px}
+.btn{display:inline-block;background:var(--red);color:#fff;padding:14px 26px;border-radius:40px;font-weight:700;font-size:16px}
+/* section heads */
+.sec{padding:80px 32px;position:relative}
+.big{font-size:clamp(80px,14vw,220px);font-weight:900;color:var(--red);line-height:.85;letter-spacing:-.04em}
+.head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:40px}
+/* podcast */
+.pod-wrap{position:relative}
+.pod{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 40px 24px;scrollbar-width:none}
+.pod::-webkit-scrollbar{display:none}
+.card{flex:0 0 300px;scroll-snap-align:start;background:#fff;border-radius:10px;overflow:hidden;position:relative}
+.card .img{height:240px}
+.card .tx{padding:16px 18px 22px}
+.card h3{font-size:16px;font-weight:800;letter-spacing:.01em;line-height:1.25}
+.card .ft{font-size:13px;margin:6px 0 10px;color:#555}
+.card .zh{font-size:15px;line-height:1.5}
+.card .ep{position:absolute;top:12px;right:14px;font-weight:800;color:#fff;font-size:15px}
+.card.first .ep{border-left:3px solid var(--red);padding-left:8px}
+.arrow{position:absolute;top:40%;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;font-weight:700}
+.arrow.l{left:0}.arrow.r{right:0}
+/* pickup grid */
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:40px 28px}
+.item .ph{aspect-ratio:1/1;border-radius:20px;transform:rotate(-3deg);margin-bottom:18px}
+.item:nth-child(even) .ph{transform:rotate(3deg)}
+.item h4{font-size:15px;line-height:1.4;font-weight:600}
+.item .lbl{margin-top:10px;font-size:11px;font-weight:800;color:var(--red);letter-spacing:.06em}
+/* footer */
+footer{background:var(--grey);padding:60px 32px 28px}
+.fnav a{display:block;font-size:clamp(48px,9vw,150px);font-weight:900;line-height:1;letter-spacing:-.04em;padding:10px 0;border-bottom:3px solid var(--red)}
+.fnav a:first-child{border-top:3px solid var(--red)}
+.wordmark{font-size:clamp(70px,15vw,260px);font-weight:900;color:transparent;-webkit-text-stroke:3px var(--red);text-align:center;margin:40px 0;white-space:nowrap;overflow:hidden;letter-spacing:-.03em}
+.fbar{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px}
+.fbar .r{justify-self:end;display:flex;gap:18px}
+/* about view */
+.aview{position:relative;min-height:100vh;padding:150px 32px 0;overflow:hidden}
+.aview .inner{max-width:900px;margin:0 auto;position:relative}
+.aview .lead{font-size:clamp(26px,3vw,42px);font-weight:700;line-height:1.3;margin-bottom:32px}
+.aview p{font-size:19px;line-height:1.6;margin-bottom:22px}
+.stamps{position:relative;height:120px;margin-top:60px}
+.stamps .stamp{position:absolute;font-size:28px;padding:8px 22px}
+@media (max-width:991px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:767px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:14px 16px}header .right .search{display:none}.sec,.about{padding-left:16px;padding-right:16px}}
+@media (max-width:479px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <button class="menu" aria-label="menu">≡ menu</button>
+  <a class="mark" href="#/">台灣/風味學</a>
+  <div class="right">
+    <span class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg> search</span>
+    <span class="sep"></span>
+    <a class="zh" href="#">中文</a>
+    <a class="en" href="#">English</a>
+  </div>
+</header>
+
+<main id="home" class="view on">
+  <section class="hero" id="hero">
+    <div class="slide s1 on" role="img" aria-label="Pale onions in a red mesh bag"></div>
+    <div class="slide s2" role="img" aria-label="A heap of pale noodles on a metal tray"></div>
+    <div class="bigstamp">SyncHarbor 84</div>
+  </section>
+
+  <section class="about">
+    <svg class="diag" viewBox="0 0 1000 600" preserveAspectRatio="none"><line x1="620" y1="0" x2="980" y2="600" stroke="#ff0000" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+    <div class="inner">
+      <span class="stamp">About Us</span>
+      <p>SyncHarbor 84 is an independent food culture platform rooted at the table.<br>Born from a community engaged in Taiwan's food culture, we explore<br>its rich flavors and build a shared language through research,<br>conversations, and storytelling.</p>
+      <a class="btn" href="#/about">More about SyncHarbor 84</a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="head"><h2 class="big">Podcast</h2><span class="stamp">Taiwanese Food Stories</span></div>
+    <div class="pod-wrap">
+      <button class="arrow l" aria-label="previous">&lt;</button>
+      <div class="pod" id="pod"></div>
+      <button class="arrow r" aria-label="next">&gt;</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="head"><h2 class="big">Pickup</h2><span class="stamp">Featured Content</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>
+    <nav class="fnav"><a href="#/about">ABOUT</a><a href="#">PODCAST</a><a href="#">FLAVOR ATLAS</a><a href="#">PROGRAMME</a><a href="#">SUPPORT</a></nav>
+    <div class="wordmark">SyncHarbor 84</div>
+    <div class="fbar"><span>© SyncHarbor 84 台灣/風味學</span><a href="#">support</a><span class="r"><a href="#">Instagram</a><a href="#">facebook</a></span></div>
+  </footer>
+</main>
+
+<main id="about" class="view">
+  <section class="aview">
+    <svg class="diag" viewBox="0 0 1000 800" preserveAspectRatio="none"><line x1="560" y1="0" x2="900" y2="420" stroke="#ff0000" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M900 420 C 1000 520, 760 640, 640 560 S 420 520, 380 800" fill="none" stroke="#cfcfcf" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+    <div class="inner">
+      <p class="lead">SyncHarbor 84 is an independent food culture platform based in Taiwan. Our work begins at the table.</p>
+      <p>SyncHarbor 84 grew out of a group of people who have spent years working in food-producing communities, markets, kitchens, and research settings. We have seen the richness and variety of Taiwan's flavors, and how seldom they are explored with the time and care they deserve.</p>
+      <p>Through research, conversation, and audio storytelling, we are building a shared language for understanding the flavors of Taiwan—and introducing a wider audience to the people and places behind them.</p>
+      <div class="stamps"><span class="stamp" style="left:4%;top:40px">Crispy</span><span class="stamp" style="left:38%;top:70px;transform:rotate(5deg)">Crunchy</span><span class="stamp" style="left:70%;top:52px;transform:rotate(-7deg)">Tender</span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var eps=[
+    ["FESTIVAL FOODS OF TAIWAN (PART II)","ft. 林曉帆","和神明吃飯的日子（下）普渡與歲末祭儀","EP07","#c9461f,#f0b35b"],
+    ["FESTIVAL FOODS OF TAIWAN (PART I)","ft. 林曉帆","和神明吃飯的日子（上）年夜飯到媽祖遶境","EP06","#a8231a,#e58a3c"],
+    ["FOOD AND THE RITUALS OF LIFE","ft. 周遠山","食物如何陪我們走過一生？紅蛋、發糕與人生禮俗","EP05","#d8463a,#f5d5b8"],
+    ["CULTIVATING TASTE IN TAIWAN","ft. 許明哲Leo","我們能為「台灣味」辦一所學校嗎？","EP04","#3f6b3a,#c7d49a"],
+    ["WHO SHAPES OUR TASTE","ft. 蔡文昊 & 李若晴","美味誰來說？美食評論的多元樣貌","EP03","#5b3d2a,#d9a874"],
+    ["EATING AS A DAILY CHOICE","ft. 方靜宜","入口之前被我們忽略的事：日常飲食的感官練習","EP02","#6f7f8a,#e8e2d2"],
+    ["THE MAKING OF TAIWANESE TASTE","ft. 何振宇","台味餐桌吃什麼？台灣味的前世今生","EP01","#8c2f1b,#f2c26b"]
+  ];
+  var pod=document.getElementById('pod');
+  eps.forEach(function(e,i){
+    var c=document.createElement('article');c.className='card'+(i===0?' first':'');
+    c.innerHTML='<div class="img" style="background:linear-gradient(140deg,'+e[4]+')"></div><span class="ep">'+e[3]+'</span><div class="tx"><h3>'+e[0]+'</h3><div class="ft">'+e[1]+'</div><div class="zh">'+e[2]+'</div></div>';
+    pod.appendChild(c);
+  });
+  document.querySelector('.arrow.l').onclick=function(){pod.scrollBy({left:-322,behavior:reduce?'auto':'smooth'})};
+  document.querySelector('.arrow.r').onclick=function(){pod.scrollBy({left:322,behavior:reduce?'auto':'smooth'})};
+  var picks=[
+    ["Peanut Brittle: From hard and crunchy to crumbly or melt-in-your-mouth, which style do you prefer?","#c98d3e,#f1d9a6"],
+    ["Mooncakes: Savory, Sweet, and Flaky! From Mung Bean Pastries to Egg Yolk Pastries, How Did Taiwanese Mooncakes Become What They Are Today?","#a8682a,#f3d38f"],
+    ["Traditional Indigenous Grain Wines: It's Not About Getting Drunk. This Tipsy Experience is a Medium for Communicating with Spirits and a Testament to the Mountain Wisdom of the Taiwanese People","#e9e2cf,#9a8f6b"],
+    ["What Does Grass Jelly Actually Taste Like?","#1d1a17,#4a3c2c"],
+    ["Niu Li: The Little Cake That Became Taiwan's “Macaron”","#f0c78a,#fff1d6"],
+    ["Milk Crumble Buns and the Afterlife of American Aid","#e7c58b,#fbf0d8"],
+    ["Sachima: From Palace Pastry to Convenience-Store Staple","#d79a45,#f6dfae"],
+    ["Egg Rolls: From a Hong Kong Treat to a Taiwanese Lunar New Year Tradition","#d8a04a,#f8e3b5"],
+    ["The Scallion Bun: A Taiwanese Classic Finds New Life","#7aa152,#f1dfb0"],
+    ["Red Bean Bun: From Colonial-Era Introduction to Postwar Reinvention—and an Uncertain Future","#6d2a22,#e9c08a"]
+  ];
+  var grid=document.getElementById('grid');
+  picks.forEach(function(p){
+    var a=document.createElement('a');a.className='item';a.href='#';
+    a.innerHTML='<div class="ph" style="background:radial-gradient(circle at 50% 55%,'+p[1].split(',')[1]+' 0 34%,'+p[1].split(',')[0]+' 35% 55%,#fff 56%)"></div><h4></h4><div class="lbl">FLAVOR ATLAS 風味索引</div>';
+    a.querySelector('h4').textContent=p[0];grid.appendChild(a);
+  });
+  // slideshow 4.2s / 0.9s fade
+  var slides=document.querySelectorAll('.slide'),k=0;
+  if(!reduce){setInterval(function(){slides[k].classList.remove('on');k=(k+1)%slides.length;slides[k].classList.add('on')},4200)}
+  // header colour
+  var hdr=document.getElementById('hdr');
+  function onScroll(){
+    var onHome=document.getElementById('home').classList.contains('on');
+    var h=document.getElementById('hero').offsetHeight;
+    hdr.classList.toggle('dark',!onHome||window.scrollY>h-60);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  function route(){
+    var about=location.hash==='#/about';
+    document.getElementById('home').classList.toggle('on',!about);
+    document.getElementById('about').classList.toggle('on',about);
+    window.scrollTo(0,0);onScroll();
+  }
+  window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

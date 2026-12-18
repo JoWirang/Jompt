@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threadline Two — Global Financial Infrastructure. One API.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: white; color: black; font-family: sans-serif; }
+  body { line-height: 1.5; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  /* ---------- Header (NOT sticky) ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 48px; background: white; position: relative; }
+  header .logo { font-size: 28px; font-weight: bold; }
+  header nav { display: flex; gap: 24px; font-size: 14px; letter-spacing: 1px; position: relative; }
+  header nav .drop { position: relative; }
+  header nav .dropdown { display: none; position: absolute; top: 24px; left: 0; background: white; border: 1px solid lightgrey; padding: 16px; z-index: 20; min-width: 220px; }
+  header nav .dropdown a { display: block; padding: 8px 0; font-size: 14px; }
+  header nav .drop:hover .dropdown { display: block; }
+  header nav .drop:hover > a { color: grey; }
+  header .right { display: flex; align-items: center; font-size: 14px; }
+  header .right .lang { margin-right: 16px; }
+  /* Pills overlap, as observed on the original site */
+  header .pill-platform { background: lightgrey; border-radius: 999px; padding: 10px 22px; position: relative; z-index: 1; }
+  header .pill-book { background: black; color: white; border-radius: 999px; padding: 10px 22px; margin-left: -38px; position: relative; z-index: 2; }
+  /* ---------- Hero ---------- */
+  .hero { padding: 40px 48px 80px 48px; overflow: hidden; }
+  .hero h1 { font-size: 96px; line-height: 1.0; font-weight: bold; letter-spacing: -3px; }
+  .hero h1 .line { display: block; overflow: hidden; }
+  .hero h1 .ch { display: inline-block; opacity: 0; }
+  .hero h1 .ch.in { opacity: 1; }
+  .hero .photo { width: 340px; height: 220px; background: lavender; border-radius: 24px; display: flex; align-items: center; justify-content: center; text-align: center; color: dimgrey; font-size: 14px; line-height: 1.6; padding: 20px; margin: -60px auto 0 auto; position: relative; transform: scale(0); }
+  .hero .sub { font-size: 17px; color: dimgrey; max-width: 720px; margin-top: 32px; }
+  .hero .cta { margin-top: 24px; }
+  .btn-dark { background: black; color: white; border-radius: 999px; padding: 14px 30px; font-size: 15px; }
+  .btn-blue { background: dodgerblue; color: white; border-radius: 999px; padding: 14px 30px; font-size: 15px; }
+  /* ---------- Sections ---------- */
+  section { padding: 120px 48px; }
+  section h2 { font-size: 64px; line-height: 1.05; font-weight: bold; letter-spacing: -1px; margin-bottom: 32px; }
+  section p { font-size: 16px; color: dimgrey; max-width: 720px; margin-bottom: 16px; }
+  section p.black { color: black; }
+  .bigwords { font-size: 96px; line-height: 1.05; font-weight: bold; letter-spacing: -2px; }
+  .bigwords .active { color: dodgerblue; }
+  .bigwords .dim { color: lightgrey; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px; }
+  .card { border-top: 1px solid black; padding-top: 20px; }
+  .card h3 { font-size: 28px; margin-bottom: 12px; }
+  .card h3.blue { color: dodgerblue; }
+  .card p { font-size: 15px; }
+  .card .panel { background: lavender; border-radius: 16px; min-height: 140px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 28px; margin-top: 16px; }
+  .card .panel.lime { background: yellowgreen; }
+  .card .panel.teal { background: darkslategrey; color: white; }
+  .feat { border-top: 1px solid black; padding: 20px 0; }
+  .feat h3 { font-size: 22px; }
+  .feat h3.blue { color: dodgerblue; }
+  .feat p { font-size: 15px; }
+  .coverage { background: dodgerblue; color: white; min-height: 420px; padding: 80px 48px; }
+  .coverage h2 { color: white; }
+  .coverage p { color: white; }
+  .coverage .nums { display: flex; gap: 24px; flex-wrap: wrap; font-size: 18px; margin-top: 48px; }
+  .marquee { display: flex; gap: 48px; font-size: 28px; font-weight: bold; padding: 32px 48px; overflow: hidden; white-space: nowrap; }
+  .story { background: dodgerblue; color: white; border-radius: 16px; padding: 32px; min-height: 220px; margin-bottom: 24px; }
+  .story.black { background: black; }
+  .story h3 { font-size: 24px; margin-bottom: 12px; }
+  .story p { color: white; }
+  .lic { border-top: 1px solid black; padding: 20px 0; }
+  .lic h3 { font-size: 20px; }
+  .lic .pale { color: lightgrey; }
+  .tabs { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+  .tabs span { border: 1px solid black; border-radius: 999px; padding: 8px 18px; font-size: 14px; }
+  .tabs span.on { background: black; color: white; }
+  pre { background: black; color: white; border-radius: 12px; padding: 24px; overflow-x: auto; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px; }
+  .step { border-top: 1px solid black; padding-top: 16px; }
+  .step h3 { font-size: 20px; }
+  .step .dim { color: lightgrey; }
+  .cta-band { background: black; color: white; padding: 120px 48px; }
+  .cta-band h2 { color: white; font-size: 80px; }
+  .cta-band p { color: lightgrey; }
+  footer { background: black; color: white; padding: 72px 48px 40px 48px; }
+  footer h2 { font-size: 64px; font-weight: bold; margin-bottom: 24px; }
+  footer p { color: lightgrey; font-size: 14px; max-width: 900px; margin-bottom: 12px; }
+  footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin: 24px 0; font-size: 14px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .va-hero { text-align: center; padding: 80px 48px; }
+  .va-hero h1 { font-size: 72px; font-weight: bold; letter-spacing: -2px; }
+  .curr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 32px; }
+  .curr .c { border: 1px solid black; border-radius: 16px; padding: 24px; }
+  .curr .c.dark { background: darkslategrey; color: white; }
+  .curr .c h3 { font-size: 32px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div id="view-home" class="view active">
+  <header>
+    <nav>
+      <span class="drop"><a href="#" onclick="showView('view-va'); return false;">PRODUCTS</a>
+        <span class="dropdown">
+          <a href="#" onclick="showView('view-va'); return false;">VIRTUAL ACCOUNTS</a>
+          <a href="#">PAYOUTS</a>
+          <a href="#">ON &amp; OFF-RAMPS</a>
+          <a href="#">WALLETS</a>
+        </span>
+      </span>
+      <a href="#">USE CASES</a>
+      <a href="#">COVERAGE</a>
+      <a href="#">RESOURCES</a>
+    </nav>
+    <span class="logo">Threadline Two</span>
+    <span class="right"><span class="lang">EN ⌄</span><span class="pill-platform">PLATFORM</span><button class="pill-book" type="button">BOOK A CALL</button></span>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1 id="heroH1">
+        <span class="line" data-line="GLOBAL FINANCIAL"></span>
+        <span class="line" data-line="INFRASTRUCTURE."></span>
+        <span class="line" data-line="ONE API."></span>
+      </h1>
+      <div class="photo" id="heroPhoto">[FOTO] foto membulat seorang pria</div>
+      <p class="sub">Accounts, collections, payouts and FX for fintechs and financial institutions, on local rails in 80+ countries, SWIFT in 150+ and stablecoins on 12 networks.</p>
+      <div class="cta"><button class="btn-dark" type="button">BOOK A CALL</button></div>
+    </div>
+
+    <section>
+      <p class="black">USE Threadline Two TO</p>
+      <div class="bigwords"><span class="active">COLLECT</span><br><span class="active">HOLD</span><br><span class="active">CONVERT</span><br><span class="active">PAY OUT</span></div>
+      <div class="cards">
+        <div class="card">
+          <h3 class="blue">COLLECT</h3>
+          <p class="black">Collect with local account details in 11 currencies</p>
+          <p>Issue IBANs, US account numbers, CLABEs and PIX keys by API. Payments arrive over SEPA, ACH, Faster Payments, SPEI or PIX. Threadline Two matches each one to the right customer and settles it to the bank account or wallet you choose.</p>
+          <p class="black">EXPLORE COLLECTIONS</p>
+          <p class="black">GBP · EUR · USD · Account number · 8310 •••• •••• 4417</p>
+        </div>
+        <div class="card">
+          <h3 class="blue">CONVERT</h3>
+          <p class="black">Move between fiat and stablecoins in one quote</p>
+          <p>Convert currencies and stablecoins inside the same flow as your payments. The rate, the fees and the markup come back before you commit.</p>
+          <p class="black">EXPLORE FX &amp; STABLECOINS</p>
+          <div class="panel lime"><span>€</span><span>⇄</span><span>$</span></div>
+        </div>
+        <div class="card">
+          <h3 class="blue">PAY OUT</h3>
+          <p class="black">Pay out on local rails in 80+ countries</p>
+          <p>Reach bank accounts, mobile money and e-wallets locally, or send over SWIFT to 150+ countries. Every fee is on the quote before you commit.</p>
+          <p class="black">EXPLORE PAYOUTS</p>
+          <p class="black">India · Nigeria · Mexico · UK · Philippines · Brazil — joined by dashed lines to a white circle</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="black">● Global payments that cost less to run</p>
+      <p>No cash parked in pre-funded accounts. Every fee on the quote before you confirm. One API in place of separate providers for accounts, FX and payouts.</p>
+      <div class="feat"><h3 class="blue">01 — No pre-funding</h3><p>Fund each payout when you create it, in fiat or stablecoins. No balances parked in every market.</p></div>
+      <div class="feat"><h3>02 — Every fee on the quote before you confirm</h3><p>The rate, the fees on each side and your markup come back in the quote, valid for 2 minutes.</p></div>
+      <div class="feat"><h3>03 — Your own margin on every transfer</h3><p>Add your fee to deposits and your markup to any FX quote, set per transfer.</p></div>
+      <div class="feat"><h3>04 — Settlement time per corridor before you send</h3><p>Every corridor lists its rail and settlement time, so you know before you send.</p></div>
+      <div class="feat"><h3 class="blue">05 — Licensed and registered in four jurisdictions</h3><p>MiCA CASP in Spain, MSB with FinCEN, PSP with the Bank of Canada and PSAV with the CNV.</p></div>
+      <div class="feat"><h3>06 — One integration instead of five</h3><p>Accounts, collections, payouts, FX and onboarding behind one API, one contract and one dashboard.</p></div>
+      <p class="black">Pay out on local rails — SEPA Instant · PIX · UPI</p>
+      <div class="card"><h3>Payout quote</h3><p class="black">$25,000.00 · USDC</p><p>Your margin</p><button class="btn-blue" type="button">Confirm</button></div>
+      <p class="black">Collect · Hold · Convert · Pay out</p>
+      <p class="black">Licensed and registered — SEPA · ACH · PIX · SPEI · UPI · Fedwire · ● SWIFT · M-Pesa · settled · MXN · Instant</p>
+    </section>
+
+    <div class="coverage">
+      <h2>Reach 80+ countries on local rails</h2>
+      <p>Pay out to bank accounts, mobile money and e-wallets on local rails in 80+ countries. SWIFT covers 150+.</p>
+      <p>See the full coverage list →</p>
+      <div class="nums"><span>n networks</span><span>•</span><span>$1B+ payments volume</span><span>•</span><span>99.999% uptime</span><span>•</span><span>80+ countries on local rails</span><span>•</span><span>150+ countries</span></div>
+    </div>
+
+    <section>
+      <p class="black">every market.</p>
+      <p class="black">Accounts · Collections · Payouts · FX · Payouts · FX · FX &amp; stablecoins · Accounts · Payouts</p>
+      <div class="cards">
+        <div class="card"><h3>Remittance</h3><p>Collect from senders locally and pay out to bank accounts and mobile money.</p><p class="black">Collections · Payouts · FX →</p></div>
+        <div class="card"><h3>Trading platforms</h3><p>Let users fund and withdraw in their local currency.</p><p class="black">Accounts · Collections · Payouts →</p></div>
+        <div class="card"><h3>Banks &amp; PSPs</h3><p>Extend your corridors with local rails, SWIFT and stablecoins.</p><p class="black">Payouts · FX &amp; stablecoins →</p></div>
+      </div>
+      <p class="black">● Customer stories</p>
+      <p>How fintechs use Threadline Two to launch in new markets without building banking relationships market by market.</p>
+      <div class="story"><h3>RIZON</h3><p>Multi-currency accounts that settle in stablecoins</p><p>"Working with Threadline Two is another step toward making modern financial services more accessible, seamless, and internet-native for users worldwide."</p><p>Ignas Survila · CEO, Rizon · Read the story →</p></div>
+      <div class="story black"><h3>Sorbet</h3><p>Collections and payouts from the Gulf to Africa and South Asia</p><p>"Threadline Two already had the payment rails and compliance infrastructure in the markets we wanted to expand into."</p><p>Maher Ayari · Co-founder, Sorbet · Read the story →</p></div>
+      <div class="story black"><h3>Ba…</h3><p>n… · Re… · Re… · Cu…</p></div>
+    </section>
+
+    <section>
+      <h2>Licensed and regulated</h2>
+      <p>Threadline Two holds licenses and registrations in the EU, the US, Canada and Argentina. Each one, with the regulator that supervises it.</p>
+      <p class="black">Licenses &amp; compliance →</p>
+      <div class="lic"><h3 class="pale">RPAA Payment Service Provider</h3><p class="black">Bank of Canada · Canada</p><p>Threadline Two Payments Inc. is a registered Payment Service Provider (PSP) under Canada's Retail Payment Activities Act (RPAA), supervised by the Bank of Canada.</p></div>
+      <div class="lic"><h3>Money Services Business</h3><p class="black">FinCEN · United States</p><p>Threadline Two Technologies Inc., registered in the State of Delaware, is registered as a Money Services Business (MSB) and works with sponsor banks for US dollar accounts. Threadline Two Technologies Inc. is a technology services provider, not a bank.</p></div>
+      <div class="lic"><h3 class="pale">PSAV registry</h3><p class="black">Comisión Nacional de Valores (CNV) · Argentina</p><p>Threadline Two is registered with Argentina's Comisión Nacional de Valores (CNV) as a Virtual Asset Service Provider, listed in its PSAV registry.</p></div>
+    </section>
+
+    <section>
+      <p class="black">For developers</p>
+      <h2>From first call to settled payment</h2>
+      <p>REST endpoints, signed webhooks and a full sandbox. Onboard a customer, open a virtual account, quote a payout, fund it and track it to settlement.</p>
+      <p class="black">EXPLORE API</p>
+      <div class="tabs"><span class="on">Onboard</span><span>Virtual account</span><span>Quote</span><span>Fund</span><span>Webhooks</span></div>
+      <pre># 1. Create an account for your business customer
+curl -X POST https://api.Threadline Two.network/v1/accounts \
+  -H "Authorization: Bearer your_api_key" \
+  -H "Content-Type: application/json" \
+  -d ' {
+    "type": "business",
+    "name": "Example Company Ltd",
+    "email": "compliance@example.com",
+    "country": "GB"
+  }'
+# 2. Open a KYB submission for it (or use hosted KYC/KYB)
+curl -X POST https://api.Threadline Two.network/v1/kyc \
+  -H "Authorization: Bearer your_api_key" \
+  -H "Due-Account-Id: acct_Dr3086nqXLF86fG5"</pre>
+      <p>REST · JSON · signed webhooks</p>
+    </section>
+
+    <section>
+      <p class="black">SECURITY</p>
+      <h2>IS EVERYTHING</h2>
+      <p>Security and compliance should not be extras you add later. Threadline Two is built with attested controls, screening on every customer and signed, scoped requests, all inside the one API you integrate.</p>
+      <div class="cards">
+        <div class="card"><h3>SOC 2 attested</h3><p>Independent attestation of the controls that protect your data and your customers' funds.</p></div>
+        <div class="card"><h3>Compliance built in</h3><p>KYC, KYB and sanctions screening against OFAC, EU, UN, UK and MAS lists, hosted or by API.</p></div>
+        <div class="card"><h3>Signed and scoped</h3><p>Every webhook is signed with Ed25519, and every call carries your API key and the account it acts on.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Live in four steps</h2>
+      <p>What happens between the first conversation and your first live payment.</p>
+      <p class="black">Your setup · Use case · Payouts · Volume $2M a month · SPEI · PIX · SEPA</p>
+      <div class="steps">
+        <div class="step"><h3>01 — Talk to our team</h3><p>Tell us your use case, your markets and your volumes. We confirm the currencies and rails you can use.</p></div>
+        <div class="step"><h3 class="dim">02 — Build in the sandbox</h3><p>Use the full API to quote and fund transfers, and test webhooks end to end.</p><p>sandbox · POST /v1/transfers · Webhook received</p></div>
+        <div class="step"><h3 class="dim">03 — Verify your business</h3></div>
+        <div class="step"><h3>04 — Go live</h3><p>Get your production keys in Threadline Two Platform and track every transaction there.</p><p>Threadline Two Platform · Production key •••• •••• 4f2a · 12,000.00 MXN Processed · 8,400.00 BRL Processed · 3,150.00 EUR Processed</p></div>
+      </div>
+    </section>
+
+    <div class="marquee"><span>Salmon</span><span>RIZON</span><span>FASSET®</span><span>ether.fi</span><span>belo®</span><span>Altitude</span><span>EXO…</span></div>
+
+    <div class="cta-band">
+      <h2>BUILD THE FUTURE<br>OF PAYMENTS</h2>
+      <p>Tell us which markets you want to reach and we will show you how Threadline Two gets you there.</p>
+      <p><button class="btn-blue" type="button">BOOK A DEMO</button></p>
+      <p>Or ask AI about Threadline Two — Claude · ChatGPT · Gemini · Perplexity</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>EN ⌄</p>
+    <p>GET IT ON Google Play · Download on the App Store</p>
+    <p>© Threadline Two Ltd 2026</p>
+    <p>Threadline Two Ltd is registered in England and Wales (company number 14369984). Threadline Two Ltd is a technology services provider, not a bank.</p>
+    <p>Threadline Two Payments Inc. (reg. number 1000864948) is a company incorporated in Ontario, Canada. Threadline Two Payments Inc. is registered and regulated by Financial Transactions and Report Analysis Centre (FINTRAC), Canada as a Money Service Business. MSB registration number: C100000185. Threadline Two Payments Inc. is also registered as a Payment Service Provider (PSP) and regulated by Bank of Canada.</p>
+    <p>Threadline Two Network, S.L. (CIF B16407272) is a company incorporated in Spain and registered as a Crypto Assets Service Provider (CASP) regulated by Comisión Nacional del Mercado de Valores (CNMV) under European MiCA regime.</p>
+    <p>Threadline Two Technologies Inc. is registered in the United States in the State of Delaware. Threadline Two Technologies Inc. partners with licensed financial institutions and is a technology services provider, not a bank.</p>
+    <p>Threadline Two Tecnologia Brasil Ltda. is a private limited liability company registered under CNPJ/ME No. 58.138.976/0001-05 and incorporated under the Laws of Brazil.</p>
+    <p>Threadline Two Network Argentina S.R.L. is a private limited liability company registered in Argentina under N°174 in the PSAV register of CNV (Argentina).</p>
+    <div class="links"><span>International payouts</span><span>|</span><span>Currency Converter</span><span>|</span><span>Virtual accounts</span><span>|</span><span>Swift/BIC codes</span><span>|</span><span>IBAN codes</span></div>
+  </footer>
+</div>
+
+<div id="view-va" class="view">
+  <header>
+    <nav>
+      <span class="drop"><a href="#" onclick="showView('view-home'); return false;">PRODUCTS</a>
+        <span class="dropdown">
+          <a href="#" onclick="showView('view-va'); return false;">VIRTUAL ACCOUNTS</a>
+          <a href="#">PAYOUTS</a>
+          <a href="#">ON &amp; OFF-RAMPS</a>
+          <a href="#">WALLETS</a>
+        </span>
+      </span>
+      <a href="#">USE CASES</a>
+      <a href="#">COVERAGE</a>
+      <a href="#">RESOURCES</a>
+    </nav>
+    <span class="logo">Threadline Two</span>
+    <span class="right"><span class="lang">EN ⌄</span><span class="pill-platform">PLATFORM</span><button class="pill-book" type="button">BOOK A CALL</button></span>
+  </header>
+  <div class="va-hero">
+    <p class="black">VIRTUAL ACCOUNTS</p>
+    <h1>Collect locally in 11 currencies</h1>
+    <p>Give each customer local account details, from IBANs to CLABEs and PIX keys, plus USD accounts over SWIFT. Payments match automatically and settle to the wallet or bank account you set. One-off pay-ins work in 14 currencies.</p>
+    <p><button class="btn-dark" type="button">BOOK A CALL</button> <button class="btn-blue" type="button">EXPLORE API</button></p>
+    <div class="curr">
+      <div class="c"><h3>€</h3><p>EUR · IBAN · DE89 3704 0044 0532 0130 00 · SEPA Instant · Named</p></div>
+      <div class="c"><h3>NGN</h3><p>Named</p></div>
+      <div class="c"><h3>MXN</h3><p>CLABE</p></div>
+      <div class="c"><h3>USD</h3><p>ACCOUNT · ROUT… · 123456789 · Named</p></div>
+      <div class="c dark"><h3>$</h3><p>[KARTU HIJAU GELAP]</p></div>
+    </div>
+    <p><a href="#" onclick="showView('view-home'); return false;">← Kembali ke homepage</a></p>
+  </div>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  // Hero intro — nilai terukur terminal (FILL §8A r1):
+  // huruf heading 1,667 detik, stagger 0,025 detik/huruf dari tengah,
+  // delay intro 4,87 detik (0,2 detik bila intro sudah dilihat), foto scale-in 0,5 detik.
+  var introSeen = false;
+  document.querySelectorAll('#heroH1 .line').forEach(function (line) {
+    var text = line.getAttribute('data-line');
+    var chars = text.split('');
+    // urutan stagger dari tengah
+    var order = chars.map(function (_, i) { return i; }).sort(function (a, b) {
+      return Math.abs(a - (chars.length - 1) / 2) - Math.abs(b - (chars.length - 1) / 2);
+    });
+    chars.forEach(function (ch, i) {
+      var s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch === ' ' ? '\u00a0' : ch;
+      s.dataset.pos = order.indexOf(i);
+      line.appendChild(s);
+    });
+  });
+  function playIntro() {
+    var delay = introSeen ? 200 : 4870;
+    var spans = document.querySelectorAll('#heroH1 .ch');
+    spans.forEach(function (s) {
+      var d = delay + parseInt(s.dataset.pos, 10) * 25;
+      setTimeout(function () { s.classList.add('in'); s.style.transition = 'opacity 1667ms ease'; }, d);
+    });
+    var photo = document.getElementById('heroPhoto');
+    setTimeout(function () { photo.style.transition = 'transform 500ms ease'; photo.style.transform = 'scale(1)'; }, delay + 333);
+    introSeen = true;
+  }
+  playIntro();
+</script>
+</body>
+</html>

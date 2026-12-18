@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectorView Systems — a local mind-map app for macOS</title>
+<style>
+:root{--or:#FF6B1A;--mu:#D9A800;--co:#FF5A4E;--sa:#FF9E8A;--bl:#3B82F6;--go:#F5C518;--sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:#111;background:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.side{position:fixed;left:20px;top:20px;z-index:30;width:220px;background:#fff;border-radius:28px;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.side .logo{font-weight:800;font-size:17px;margin-bottom:16px;display:block}
+.side nav{display:grid;gap:6px;font-size:14px;margin-bottom:18px}
+.side nav a{padding:4px 10px;border-radius:999px}
+.side nav a.on{background:#111;color:#fff}
+.get{display:block;text-align:center;background:#111;color:#fff;border-radius:999px;padding:11px 14px;font-size:14px;font-weight:600}
+.slide{min-height:100vh;padding:80px 6vw 80px 290px;color:#fff;position:relative;overflow:hidden}
+.big{font-size:clamp(54px,8.5vw,150px);font-weight:900;letter-spacing:-.045em;line-height:.9;max-width:13ch}
+.mid{font-size:clamp(22px,2.4vw,34px);font-weight:700;letter-spacing:-.02em;margin-top:24px;max-width:28ch}
+.body{font-size:17px;max-width:520px;margin-top:20px;line-height:1.5}
+#founder{background:var(--or)}
+.photo{position:absolute;right:7vw;top:16vh;width:300px;height:380px;border-radius:28px;background:linear-gradient(160deg,#ffd7bd,#c4542a);transform:rotate(6deg);box-shadow:0 30px 60px rgba(0,0,0,.2);display:flex;align-items:flex-end;padding:18px;font-weight:700;color:#fff}
+.map{background:#f6f6f4;color:#111;display:grid;place-items:center}
+.mapw{position:relative;width:min(760px,90%);height:460px;background-image:radial-gradient(#d4d4d0 1px,transparent 1px);background-size:20px 20px;border-radius:28px}
+.node{position:absolute;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s,box-shadow .2s;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.node:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,0,0,.15)}
+.node.c{left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bl);color:#fff;font-size:20px;padding:16px 26px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+#why{background:var(--mu)}
+#features{background:var(--co)}
+#features .big{transition:color .6s}
+#features .big.faded{color:#ffd3cf}
+.cards{display:flex;flex-wrap:wrap;gap:22px;margin-top:50px}
+.card{background:#fff;color:#111;border-radius:28px;padding:26px;width:300px;box-shadow:0 20px 40px rgba(0,0,0,.14);opacity:0;transform:translateY(60px) rotate(var(--r,-4deg));transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.card.vis{opacity:1;transform:rotate(var(--r,-4deg))}
+.card h3{font-size:20px;font-weight:800;margin-bottom:8px;letter-spacing:-.01em}
+.card p{font-size:15px;line-height:1.45;color:#333}
+#try{background:var(--sa)}
+.ed{margin-top:40px;background:#fff;border-radius:28px;height:420px;position:relative;background-image:radial-gradient(#ddd 1px,transparent 1px);background-size:18px 18px;color:#111;max-width:900px}
+.ed .node{box-shadow:none}
+.ed .tools{position:absolute;right:18px;top:18px;background:#fff;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:12px 14px;font-size:13px;display:grid;gap:8px}
+.ed .tools i{display:inline-block;width:14px;height:14px;border-radius:4px;background:#658CFF;vertical-align:middle;margin-right:6px}
+.ed .al{position:absolute;left:18px;bottom:18px;border:0;background:#111;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px}
+#pricing{background:var(--bl)}
+.price{margin-top:40px;background:#fff;color:#111;border-radius:32px;padding:36px;width:min(420px,100%);transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.2)}
+.price .amt{font-size:56px;font-weight:900;letter-spacing:-.04em}
+.price ul{list-style:none;margin:18px 0;display:grid;gap:6px}
+.price li:before{content:"✓ ";font-weight:700}
+.store{display:block;text-align:center;margin-top:10px;border:1px solid #111;border-radius:999px;padding:10px;font-size:14px}
+#faq{background:var(--go);color:#111}
+#faq .big{color:#fff}
+footer{background:var(--go);padding:40px 6vw 60px 290px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px;font-size:14px;border-top:1px solid rgba(0,0,0,.1)}
+footer h4{font-size:13px;margin-bottom:10px;opacity:.7}
+footer ul{list-style:none;display:grid;gap:6px}
+#pill{position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none}
+#pill span{border-radius:999px;padding:3vw 6vw;color:#fff;font-weight:900;font-size:clamp(40px,7vw,120px);letter-spacing:-.04em;transform:scale(.2);opacity:0;transition:transform .55s cubic-bezier(.7,0,.2,1),opacity .3s}
+#pill.go span{transform:scale(1.4);opacity:1}
+.view{display:none;min-height:100vh;padding:100px 6vw 80px 290px}
+body.g1 .view#guides,body.g2 .view#guide{display:block}
+body.g1 main,body.g2 main,body.g1 footer,body.g2 footer{display:none}
+.view h1{font-size:clamp(40px,6vw,90px);font-weight:900;letter-spacing:-.04em;line-height:.95}
+.view input{margin:30px 0 14px;width:min(460px,100%);padding:12px 18px;border-radius:999px;border:1px solid #ccc;font:inherit}
+.topics{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.topics button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:6px 14px;font-size:13px}
+.topics button.on{background:#111;color:#fff;border-color:#111}
+.glist{list-style:none;display:grid;gap:10px;max-width:640px}
+.glist a{display:block;padding:16px 20px;border-radius:18px;background:#f4f4f2;font-weight:700}
+.note{color:#777;font-size:14px;margin-top:20px}
+@media(max-width:800px){.side{position:sticky;top:0;left:0;width:auto;border-radius:0 0 24px 24px}.side nav{display:flex;flex-wrap:wrap}.slide,footer,.view{padding-left:6vw}.photo{position:relative;right:auto;top:auto;margin-top:30px;width:240px;height:300px}footer{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.card{opacity:1;transform:rotate(var(--r,-4deg))}}
+</style>
+</head>
+<body>
+<aside class="side">
+<a class="logo" href="#founder">VectorView Systems</a>
+<nav id="snav"><a class="on" href="#founder" data-c="--or">Who made this?</a><a href="#why" data-c="--mu">Think in connections</a><a href="#features" data-c="--co">Features</a><a href="#try" data-c="--sa">Try it</a><a href="#pricing" data-c="--bl">Pay once</a><a href="#faq" data-c="--go">Questions</a><a href="#footer">Privacy &amp; terms</a></nav>
+<a class="get" href="#pricing">Get VectorView Systems</a>
+</aside>
+<main>
+<section class="slide" id="founder">
+<h1 class="big" id="type" aria-label="Hi, I'm Remy. I built VectorView Systems for my own messy head.">Hi,</h1>
+<p class="mid">A map's a living thing, and every idea deserves a proper home.</p>
+<p class="body">Hi, I'm Remy — a student who got tired of linear notes. So I built VectorView Systems, a mind-mapping app that thinks the way I do.</p>
+<div class="photo" role="img" aria-label="Founder photo placeholder">ME (Remy) …</div>
+</section>
+<section class="slide map" aria-label="Overview map">
+<div class="mapw">
+<svg aria-hidden="true"><g stroke="#bbb" stroke-width="2"><line x1="50%" y1="50%" x2="18%" y2="18%"/><line x1="50%" y1="50%" x2="80%" y2="16%"/><line x1="50%" y1="50%" x2="14%" y2="78%"/><line x1="50%" y1="50%" x2="84%" y2="80%"/><line x1="50%" y1="50%" x2="50%" y2="12%"/></g></svg>
+<a class="node c" href="#founder">VectorView Systems</a>
+<a class="node" style="left:6%;top:12%;background:var(--or);color:#fff" href="#founder">Who made this?</a>
+<a class="node" style="left:38%;top:6%;background:var(--mu);color:#fff" href="#why">Think in connections</a>
+<a class="node" style="right:6%;top:10%;background:#eee" href="#footer">Privacy &amp; terms</a>
+<a class="node" style="left:4%;bottom:14%;background:var(--go)" href="#faq">Questions</a>
+<a class="node" style="right:8%;bottom:14%;background:var(--co);color:#fff" href="#features">Features</a>
+</div>
+</section>
+<section class="slide" id="why"><h2 class="big">Lectures are linear. Understanding isn't.</h2></section>
+<section class="slide" id="features">
+<h2 class="big" id="fh">The features I obsessed over.</h2>
+<p class="mid">Made by Remy for visual learners.</p>
+<div class="cards">
+<div class="card" style="--r:-5deg"><h3>Keyboard friendly</h3><p>Everything works from the keyboard. Tab through nodes, jump between branches, and never touch the mouse.</p></div>
+<div class="card" style="--r:3deg"><h3>A full page in every node</h3><p>Every node opens into a full page for notes, checklists, and long-form writing.</p></div>
+<div class="card" style="--r:-2deg"><h3>Equations &amp; code</h3><p>Write LaTeX equations and code blocks that actually look good.</p></div>
+<div class="card" style="--r:4deg"><h3>Images &amp; links attached</h3><p>Drop in images, links, and files — they live right where you need them.</p></div>
+<div class="card" style="--r:-4deg"><h3>Folders for the chaos</h3><p>Organise maps into folders, so the mess stays manageable.</p></div>
+</div>
+</section>
+<section class="slide" id="try">
+<h2 class="big">Go on, make a mess.</h2>
+<p class="mid">This is a tiny slice of the real editor — the desktop app is the full thing.</p>
+<div class="ed">
+<svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g stroke="#bbb" stroke-width="2"><line x1="40%" y1="48%" x2="18%" y2="22%"/><line x1="40%" y1="48%" x2="66%" y2="24%"/><line x1="40%" y1="48%" x2="62%" y2="76%"/></g></svg>
+<span class="node" style="left:32%;top:42%;background:var(--bl);color:#fff;outline:3px solid #9cc0ff" contenteditable="true">Study plan</span>
+<span class="node" style="left:10%;top:16%;background:#FFD43B" contenteditable="true">Lectures</span>
+<span class="node" style="left:60%;top:18%;background:#FF8A3D;color:#fff" contenteditable="true">Revision</span>
+<span class="node" style="left:56%;top:70%;background:#FF8FB1" contenteditable="true">Exam</span>
+<div class="tools"><span><i></i>#658CFF</span><span>Size 16</span></div>
+<button class="al">Auto layout</button>
+</div>
+</section>
+<section class="slide" id="pricing">
+<h2 class="big">Nobody likes subscriptions.</h2>
+<div class="price"><div class="amt">US$20</div><div>One-time purchase</div>
+<p style="margin-top:12px">No subscription. No hidden fees. Just VectorView Systems, forever.</p>
+<ul><li>Built for macOS</li><li>Every feature included</li><li>Your maps stay yours</li></ul>
+<a class="get" href="#pricing">Get VectorView Systems</a><a class="store" href="#pricing">Download on the Mac App Store</a></div>
+</section>
+<section class="slide" id="faq">
+<h2 class="big">Things you might be wondering.</h2>
+<div class="cards">
+<div class="card" style="--r:-3deg"><h3>Do I need an account or internet connection?</h3><p>No VectorView Systems account or sign-in is required. You can make and edit maps and notes offline. A connection is needed for iCloud Drive or another synced folder, links you open, and App Store downloads or updates.</p></div>
+<div class="card" style="--r:2deg"><h3>Does VectorView Systems have its own cloud sync?</h3><p>VectorView Systems has no developer-operated cloud or account. Choose an iCloud Drive or other synced folder and that provider syncs it; I do not receive a second copy of your maps.</p></div>
+<div class="card" style="--r:-2deg"><h3>Where do my maps live?</h3><p>Your map, notes and embedded images stay together in a .mindmap file in your library. Reveal it in Finder, copy it or back it up whenever you like. If you use more than one Mac, update VectorView Systems on each one before adding notes.</p></div>
+<div class="card" style="--r:3deg"><h3>What can I put in a map?</h3><p>Add text, images, links, formulas and code to your map, or expand any node into rich notes with headings and checklists. Open notes in the full window when you need more space. PDF export can include both the map and its notes.</p></div>
+<div class="card" style="--r:-4deg"><h3>Which computers are supported?</h3><p>VectorView Systems works on Intel and Apple silicon Macs running macOS 13 or later. It is a Mac app, not an iPhone, iPad or Windows app.</p></div>
+<div class="card" style="--r:2deg"><h3>Is it a subscription?</h3><p>No. VectorView Systems is a one-time purchase with no recurring fee. Updates arrive through Apple, but I cannot promise every future major version will be included forever.</p></div>
+<div class="card" style="--r:-2deg"><h3>Does VectorView Systems use AI or collect analytics?</h3><p>VectorView Systems focuses on mind mapping and note-taking and does not include AI features. It has no ads or developer analytics, and it never sends your maps or app usage to me.</p></div>
+<div class="card" style="--r:4deg"><h3>How do refunds work?</h3><p>Apple reviews Mac App Store refund requests and decides eligibility. If VectorView Systems itself is not working as described, email me and I'll help.</p></div>
+</div>
+</section>
+</main>
+<footer id="footer">
+<p style="font-weight:800;font-size:20px">Made by Remy for visual learners.</p>
+<div><h4>Popular guides</h4><ul><li><a href="#/guide">Mind mapping on a Mac</a></li><li><a href="#/guides">Mind maps for studying</a></li><li><a href="#/guides">Long notes in mind maps</a></li><li><a href="#/guides">No-subscription mind mapping</a></li><li><a href="#/guides">Outliner app alternatives</a></li><li><a href="#/guides">Whiteboard app alternatives</a></li></ul></div>
+<div><h4>Legal and contact</h4><ul><li><a href="#/guides">Guides</a></li><li><a href="#footer">Email me</a></li><li><a href="#footer">Support</a></li><li><a href="#footer">Privacy policy</a></li><li><a href="#footer">Terms of use</a></li></ul></div>
+</footer>
+<section class="view" id="guides">
+<h1>Guides</h1><p style="margin-top:14px">53 guides in 6 topics</p>
+<input id="q" type="search" placeholder="Search guides" aria-label="Search guides">
+<div class="topics" id="tp"><button class="on">All</button><button>Topic not recorded</button></div>
+<ul class="glist" id="gl"><li><a href="#/guide">Mind mapping on a Mac</a></li><li><a href="#/guides">Mind maps for studying</a></li><li><a href="#/guides">Long notes in mind maps</a></li><li><a href="#/guides">No-subscription mind mapping</a></li><li><a href="#/guides">Outliner app alternatives</a></li><li><a href="#/guides">Whiteboard app alternatives</a></li></ul>
+<p class="note">The other 47 guide titles and the six topic names were not recorded.</p>
+</section>
+<section class="view" id="guide">
+<p><a href="#/guides">← Guides</a></p>
+<h1 style="margin-top:20px">Mind mapping on a Mac</h1>
+<p class="note">[article body not recorded verbatim during observation]</p>
+</section>
+<div id="pill" aria-hidden="true"><span></span></div>
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function route(){var h=location.hash;document.body.classList.toggle('g1',h==='#/guides');document.body.classList.toggle('g2',h==='#/guide');}
+addEventListener('hashchange',route);route();
+var t=document.getElementById('type'),W="Hi, I'm Remy. I built VectorView Systems for my own messy head.".split(' '),k=1;
+if(rm){t.textContent=W.join(' ')}else{var iv=setInterval(function(){k++;t.textContent=W.slice(0,k).join(' ');if(k>=W.length)clearInterval(iv)},450);}
+var pill=document.getElementById('pill'),ps=pill.firstChild;
+document.querySelectorAll('#snav a[data-c]').forEach(function(a){a.addEventListener('click',function(e){if(rm)return;e.preventDefault();var id=a.getAttribute('href');ps.textContent=a.textContent;ps.style.background='var('+a.dataset.c+')';pill.classList.add('go');setTimeout(function(){document.querySelector(id).scrollIntoView({behavior:'auto'});history.replaceState(null,'',id);setTimeout(function(){pill.classList.remove('go')},150)},600);});});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}})},{threshold:.2});
+document.querySelectorAll('.card').forEach(function(c,i){c.style.transitionDelay=(i%5*90)+'ms';io.observe(c)});
+var secs=['founder','why','features','try','pricing','faq'],links=document.querySelectorAll('#snav a');
+var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{threshold:.5});
+secs.forEach(function(s){so.observe(document.getElementById(s))});
+var fh=document.getElementById('fh');addEventListener('scroll',function(){var r=document.getElementById('features').getBoundingClientRect();fh.classList.toggle('faded',r.top<-innerHeight*.3)},{passive:true});
+var q=document.getElementById('q');q.addEventListener('input',function(){var v=q.value.toLowerCase();document.querySelectorAll('#gl li').forEach(function(li){li.style.display=li.textContent.toLowerCase().indexOf(v)>-1?'':'none'})});
+document.querySelectorAll('#tp button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tp button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+})();
+</script>
+</body>
+</html>

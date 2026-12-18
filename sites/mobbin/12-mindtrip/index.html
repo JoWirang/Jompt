@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncHarbor 59 — New chat</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: #FFFFFF;
+    color: #111111;
+    overflow: hidden;
+  }
+  .screen { display: flex; height: 100vh; width: 100vw; }
+
+  /* ---------- Sidebar kiri ---------- */
+  .sidebar {
+    width: 200px; flex: 0 0 200px;
+    background: #F5F5F5;
+    display: flex; flex-direction: column;
+    padding: 20px 14px 16px;
+  }
+  .logo {
+    font-size: 20px; font-weight: 700; color: #000000;
+    letter-spacing: -0.3px; padding: 2px 6px 0;
+  }
+  .logo span { font-weight: 400; }
+  .nav { margin-top: 28px; display: flex; flex-direction: column; gap: 2px; }
+  .nav a {
+    display: flex; justify-content: space-between; align-items: center;
+    text-decoration: none; color: #222222; font-size: 14px;
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .badge {
+    background: #E3E3E3; color: #222222; font-size: 11px;
+    min-width: 20px; height: 20px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 6px;
+  }
+  .btn-newchat {
+    margin-top: 18px; background: #E8E8E8; color: #111111;
+    border: none; border-radius: 999px; padding: 10px 0;
+    font-size: 14px; font-family: system-ui, sans-serif; cursor: pointer;
+    text-align: center;
+  }
+  .ios-card {
+    margin-top: 18px; background: #D9F2E6; border-radius: 14px;
+    padding: 14px 14px 0; overflow: hidden;
+  }
+  .ios-card h3 { font-size: 14px; font-weight: 700; color: #111111; }
+  .ios-card p { font-size: 12.5px; line-height: 1.45; color: #333333; margin-top: 6px; }
+  .ios-card .learn { font-size: 12.5px; color: #111111; margin-top: 8px; font-weight: 600; }
+  .phone-standin {
+    margin: 12px auto 0; width: 96px; height: 110px;
+    background: linear-gradient(160deg, #BFE8D2, #8FD0B4);
+    border: 3px solid #222222; border-radius: 14px 14px 0 0;
+    border-bottom: none; position: relative;
+  }
+  .phone-standin::after {
+    content: ""; position: absolute; left: 10px; right: 10px; top: 14px; height: 8px;
+    background: #EAFBF2; border-radius: 4px;
+  }
+  .user-row {
+    margin-top: auto; display: flex; align-items: center; gap: 10px;
+    padding: 10px 6px 0; border-top: 1px solid #E6E6E6;
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #D9D9D9; color: #222222; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 34px;
+  }
+  .user-meta { min-width: 0; line-height: 1.3; }
+  .user-meta .name { font-size: 13px; font-weight: 600; color: #111111; }
+  .user-meta .handle { font-size: 11.5px; color: #888888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-menu { margin-left: auto; font-size: 16px; color: #555555; letter-spacing: 1px; }
+
+  /* ---------- Kolom tengah ---------- */
+  .centre { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; }
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px 24px 12px;
+  }
+  .topbar .title { font-size: 15px; font-weight: 600; color: #111111; }
+  .filters { display: flex; gap: 8px; margin: 0 auto; }
+  .pill {
+    background: #F2F2F2; border: none; border-radius: 999px;
+    padding: 8px 16px; font-size: 13.5px; color: #222222; font-family: system-ui, sans-serif;
+  }
+  .topbar .actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .btn-invite {
+    background: none; border: none; font-size: 14px; color: #111111;
+    font-family: system-ui, sans-serif; cursor: pointer;
+  }
+  .btn-trip {
+    background: #111111; color: #FFFFFF; border: none; border-radius: 999px;
+    padding: 9px 16px; font-size: 13.5px; font-family: system-ui, sans-serif; cursor: pointer;
+  }
+  .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 40px; }
+  .greeting { font-size: 34px; font-weight: 700; color: #000000; letter-spacing: -0.5px; text-align: center; }
+  .assistant { display: flex; align-items: flex-start; gap: 12px; margin-top: 26px; max-width: 520px; }
+  .sparkle {
+    width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%;
+    background: #111111; color: #FFFFFF; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .assistant p { font-size: 15px; line-height: 1.55; color: #333333; padding-top: 4px; }
+  .composer { padding: 0 40px 28px; display: flex; flex-direction: column; align-items: center; }
+  .suggest {
+    background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    padding: 9px 18px; font-size: 13.5px; color: #222222;
+    margin-bottom: 12px; font-family: system-ui, sans-serif; cursor: pointer;
+  }
+  .input-box {
+    width: 100%; max-width: 680px; border: 1px solid #E0E0E0; border-radius: 18px;
+    padding: 16px 18px; min-height: 64px; background: #FFFFFF;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .input-box input {
+    border: none; outline: none; width: 100%;
+    font-size: 15px; font-family: system-ui, sans-serif; color: #111111; background: transparent;
+  }
+  .input-box input::placeholder { color: #999999; }
+
+  /* ---------- Kolom kanan ---------- */
+  .right {
+    width: 320px; flex: 0 0 320px; padding: 18px 20px 12px;
+    overflow-y: auto; background: #FFFFFF;
+  }
+  .right-head { display: flex; align-items: baseline; gap: 8px; }
+  .right-head h2 { font-size: 15px; font-weight: 700; color: #111111; }
+  .map-toggle {
+    background: #F2F2F2; border: none; border-radius: 6px;
+    font-size: 12px; color: #222222; padding: 3px 8px; font-family: system-ui, sans-serif;
+  }
+  .right-head .explore { margin-left: auto; font-size: 13px; color: #555555; }
+  .cards { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  .card { border-radius: 14px; overflow: hidden; position: relative; height: 96px; }
+  .card .photo { position: absolute; inset: 0; }
+  .card .label {
+    position: absolute; left: 12px; bottom: 10px; color: #FFFFFF;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.5); line-height: 1.3;
+  }
+  .card .label .t { font-size: 14px; font-weight: 700; display: block; }
+  .card .label .c { font-size: 12px; font-weight: 400; display: block; }
+  .photo-bar { background: linear-gradient(120deg, #7A4A2B, #C98A5B 55%, #E8B48A); }
+  .photo-museum { background: linear-gradient(120deg, #3E4A5A, #7C8BA0 55%, #C7D2DE); }
+  .photo-hotel { background: linear-gradient(120deg, #1E4E8C, #3E7CC4 55%, #7FB2E5); }
+  .photo-beach { background: linear-gradient(120deg, #E8D9A8, #F4E9C8 45%, #9CC8E8); }
+  .photo-car { background: linear-gradient(120deg, #2E6BFF, #5B8DEF 50%, #F2A0B5); }
+  .photo-arch { background: linear-gradient(120deg, #F2C94C, #F7DE7A 55%, #E8B93C); }
+  .photo-arches { background: linear-gradient(120deg, #C98A5B, #E8C49A 55%, #D9A066); }
+  .section-title { display: flex; align-items: baseline; margin: 22px 0 0; }
+  .section-title h2 { font-size: 15px; font-weight: 700; color: #111111; }
+  .section-title .seeall { margin-left: auto; font-size: 13px; color: #555555; }
+  .get-started .card { height: 84px; }
+  .get-started .card .label .t { font-size: 13.5px; }
+  .inspired .card { height: 110px; }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- Sidebar kiri -->
+  <aside class="sidebar">
+    <div class="logo">✦ SyncHarbor 59.</div>
+    <nav class="nav">
+      <a href="#">Chats <span class="badge">1</span></a>
+      <a href="#">Explore</a>
+      <a href="#">Saved</a>
+      <a href="#">Trips</a>
+      <a href="#">Updates</a>
+      <a href="#">Inspiration</a>
+      <a href="#">Create</a>
+    </nav>
+    <button class="btn-newchat" type="button">New chat</button>
+    <div class="ios-card">
+      <h3>SyncHarbor 59 for mobile</h3>
+      <p>Personalized recs, real-time answers and location smarts.</p>
+      <div class="learn">Learn more</div>
+      <div class="phone-standin" aria-label="Phone image (stand-in)"></div>
+    </div>
+    <div class="user-row">
+      <div class="avatar">AS</div>
+      <div class="user-meta">
+        <div class="name">Alex Smith</div>
+        <div class="handle">@syncharbor59.example…</div>
+      </div>
+      <div class="user-menu">…</div>
+    </div>
+  </aside>
+
+  <!-- Kolom tengah -->
+  <main class="centre">
+    <div class="topbar">
+      <div class="title">New chat</div>
+      <div class="filters">
+        <button class="pill" type="button">Where</button>
+        <button class="pill" type="button">When</button>
+        <button class="pill" type="button">2 travelers</button>
+        <button class="pill" type="button">Budget</button>
+      </div>
+      <div class="actions">
+        <button class="btn-invite" type="button">Invite</button>
+        <button class="btn-trip" type="button">🧳 Create a trip</button>
+      </div>
+    </div>
+    <div class="body">
+      <h1 class="greeting">Where to today, Alex?</h1>
+      <div class="assistant">
+        <div class="sparkle">✦</div>
+        <p>Hey there, I'm here to assist you in planning your experience. Ask me anything travel related.</p>
+      </div>
+    </div>
+    <div class="composer">
+      <button class="suggest" type="button">What can I ask SyncHarbor 59?</button>
+      <div class="input-box">
+        <input type="text" placeholder="Ask anything…" aria-label="Ask anything">
+      </div>
+    </div>
+  </main>
+
+  <!-- Kolom kanan -->
+  <aside class="right">
+    <div class="right-head">
+      <h2>For you in 📍 Harbor Square</h2>
+      <button class="map-toggle" type="button">Map</button>
+      <span class="explore">Explore</span>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="photo photo-bar" aria-label="Bar interior photo (stand-in)"></div>
+        <div class="label"><span class="t">Maison Corvel</span><span class="c">French</span></div>
+      </div>
+      <div class="card">
+        <div class="photo photo-museum" aria-label="Museum photo (stand-in)"></div>
+        <div class="label"><span class="t">Tinyvault Museum</span><span class="c">Attraction</span></div>
+      </div>
+      <div class="card">
+        <div class="photo photo-hotel" aria-label="Loftline hotel photo (stand-in)"></div>
+        <div class="label"><span class="t">Loftline Harborside Downtown – …</span><span class="c">Hotel</span></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Get started</h2></div>
+    <div class="cards get-started">
+      <div class="card">
+        <div class="photo photo-beach" aria-label="Beach illustration (stand-in)"></div>
+        <div class="label"><span class="t">Take our travel quiz</span></div>
+      </div>
+      <div class="card">
+        <div class="photo photo-car" aria-label="Blue car and flamingo illustration (stand-in)"></div>
+        <div class="label"><span class="t">Create a trip</span></div>
+      </div>
+      <div class="card">
+        <div class="photo photo-arch" aria-label="Yellow arch illustration (stand-in)"></div>
+        <div class="label"><span class="t">Creator tools</span></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Get inspired</h2><span class="seeall">See all</span></div>
+    <div class="cards inspired">
+      <div class="card">
+        <div class="photo photo-arches" aria-label="Arches, bridge and rooftop terrace photo (stand-in, cut off)"></div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+</body>
+</html>

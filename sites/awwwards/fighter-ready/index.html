@@ -1,0 +1,2452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriefcaseOps — Combat Sports Matchmaking</title>
+  <style>
+    :root {
+      --ink: #080808;
+      --bg: #0E0E0E;
+      --surface: #151515;
+      --surface-2: #1D1D1D;
+      --warm-umbra: #241203;
+      --white: #FFFFFF;
+      --muted: #888888;
+      --flame: #FF6A00;
+      --flame-dark: #CC5500;
+      --amber: #FFC800;
+      --amber-alt: #F5C518;
+      --gold: #FFC000;
+      --red: #C8102E;
+      --red-alert: #EF5350;
+      --green: #2CC55C;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+      --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --header-h: 72px;
+      --edge: clamp(1.25rem, 4vw, 3.5rem);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--white);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--white);
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.9s var(--ease), visibility 0.9s var(--ease);
+      pointer-events: auto;
+    }
+
+    .preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader__mark {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: preloader-pulse 2.6s var(--ease) infinite;
+    }
+
+    .preloader__badge {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--flame);
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--flame);
+      border-radius: 2px;
+    }
+
+    .preloader__title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--white);
+    }
+
+    .preloader__sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @keyframes preloader-pulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Left-edge vertical progress bar */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100vh;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .progress span {
+      display: block;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, var(--flame) 0%, var(--amber) 100%);
+      transition: height 0.15s linear;
+    }
+
+    /* Fixed Header */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 80;
+      background: rgba(14, 14, 14, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--edge);
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .brand__box {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid var(--flame);
+      border-radius: 2px;
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--flame);
+      background: rgba(255, 106, 0, 0.08);
+    }
+
+    .brand__text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand__name {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .brand__tag {
+      font-size: 0.56rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.65rem, 1.1vw, 1.25rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav__link {
+      position: relative;
+      background: none;
+      border: 0;
+      padding: 0.45rem 0;
+      cursor: pointer;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 0.3s var(--ease);
+    }
+
+    .nav__link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--flame);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .nav__link:hover,
+    .nav__link.is-active {
+      color: var(--white);
+    }
+
+    .nav__link.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .socials {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .socials__btn {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 2px;
+      color: var(--muted);
+      transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
+    }
+
+    .socials__btn:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .socials__btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    .btn-skip {
+      border: 1px solid var(--flame);
+      background: transparent;
+      color: var(--white);
+      padding: 0.5rem 0.85rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+
+    .btn-skip:hover {
+      background: var(--flame);
+      color: var(--ink);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 2px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--white);
+    }
+
+    /* Mobile Nav Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      z-index: 75;
+      background: rgba(8, 8, 8, 0.98);
+      padding: 2rem var(--edge);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+
+    .mobile-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .mobile-drawer__links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .mobile-drawer__links .nav__link {
+      font-family: var(--display);
+      font-size: 1.9rem;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 0.35rem 0;
+    }
+
+    /* Rounds Stage Architecture */
+    main {
+      position: relative;
+    }
+
+    .round {
+      position: relative;
+      min-height: 155vh;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .round--hero {
+      min-height: 170vh;
+    }
+
+    .round--signup {
+      min-height: 145vh;
+    }
+
+    .round__inner {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, min(46rem, 62vw)) minmax(0, 1fr);
+      align-items: center;
+      padding: calc(var(--header-h) + 2rem) var(--edge) 3rem;
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+      overflow: hidden;
+    }
+
+    .round__scene {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 75% 45%, rgba(255, 106, 0, 0.14), rgba(14, 14, 14, 0.96) 62%, #080808 100%);
+      transition: opacity 0.7s var(--ease), transform 0.9s var(--ease);
+    }
+
+    .round__scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.85;
+      transform: scale(1.03);
+      transition: transform 0.9s var(--ease), opacity 0.7s var(--ease);
+    }
+
+    .round.is-active .round__scene-svg {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .round__scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(8, 8, 8, 0.93) 0%, rgba(8, 8, 8, 0.78) 48%, rgba(8, 8, 8, 0.38) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Ambient floating dust motes */
+    .dust-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .dust {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 192, 0, 0.45);
+      box-shadow: 0 0 8px rgba(255, 106, 0, 0.55);
+      animation: float-mote 14s linear infinite;
+    }
+
+    .dust:nth-child(2) { left: 22%; top: 75%; width: 2px; height: 2px; animation-duration: 18s; animation-delay: -3s; }
+    .dust:nth-child(3) { left: 48%; top: 82%; width: 4px; height: 4px; opacity: 0.35; animation-duration: 16s; animation-delay: -7s; }
+    .dust:nth-child(4) { left: 68%; top: 68%; width: 2px; height: 2px; animation-duration: 21s; animation-delay: -5s; }
+    .dust:nth-child(5) { left: 82%; top: 85%; width: 3px; height: 3px; animation-duration: 15s; animation-delay: -11s; }
+    .dust:nth-child(6) { left: 36%; top: 55%; width: 2px; height: 2px; animation-duration: 19s; animation-delay: -9s; }
+
+    @keyframes float-mote {
+      0% { transform: translate3d(0, 0, 0); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.45; }
+      100% { transform: translate3d(38px, -160px, 0); opacity: 0; }
+    }
+
+    /* Copy Column */
+    .round__copy {
+      position: relative;
+      z-index: 4;
+      max-width: min(46rem, 62vw);
+      opacity: 0.35;
+      transform: translateY(22px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .round.is-active .round__copy {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .round__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--flame);
+      margin-bottom: 0.85rem;
+    }
+
+    .round__eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--flame);
+    }
+
+    .round__headline {
+      margin: 0 0 0.85rem;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(3.25rem, 9.5vw, 9.5rem);
+      line-height: 0.86;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .round__headline--sub {
+      font-size: clamp(2.85rem, 7.6vw, 7.2rem);
+    }
+
+    .round__lead {
+      margin: 0 0 1rem;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(1.3rem, 2.3vw, 2rem);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      color: var(--white);
+    }
+
+    .round__launch {
+      margin: 0 0 1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--flame);
+    }
+
+    .round__desc {
+      margin: 0 0 1.4rem;
+      max-width: 38rem;
+      font-size: 0.98rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.4rem;
+      background: var(--flame);
+      color: var(--ink);
+      border: 1px solid var(--flame);
+      border-radius: 2px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.3s var(--ease), transform 0.3s var(--ease);
+    }
+
+    .btn-primary:hover {
+      background: var(--amber);
+      border-color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    .link-subtle {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 0.2rem;
+      transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+
+    .link-subtle:hover {
+      color: var(--white);
+      border-color: var(--flame);
+    }
+
+    /* Scroll Hint at bottom-centre of Hero */
+    .scrollhint {
+      position: absolute;
+      left: 50%;
+      bottom: 1.75rem;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .scrollhint__mouse {
+      width: 22px;
+      height: 34px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 1rem;
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    .scrollhint__wheel {
+      width: 3px;
+      height: 7px;
+      background: var(--flame);
+      border-radius: 2px;
+      animation: scrollhint-wheel 1.9s var(--ease) infinite;
+    }
+
+    @keyframes scrollhint-wheel {
+      0% { transform: translateY(0); opacity: 1; }
+      75% { transform: translateY(10px); opacity: 0.15; }
+      100% { transform: translateY(0); opacity: 0; }
+    }
+
+    /* Giant READY Transition Interlude */
+    .ready-wordmark {
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 3;
+      text-align: center;
+      pointer-events: none;
+      overflow: hidden;
+      padding-bottom: 1rem;
+    }
+
+    .ready-wordmark span {
+      display: block;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(7rem, 23vw, 21rem);
+      line-height: 0.78;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.07);
+      transition: color 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .round--hero.is-leaving .ready-wordmark span {
+      color: rgba(255, 255, 255, 0.92);
+      transform: scale(1.03);
+    }
+
+    /* Right-side Stage Card / Telemetry / Interactive Display */
+    .round__stage {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .stage-panel {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(14, 14, 14, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1.25rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .stage-panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stage-panel__badge {
+      color: var(--flame);
+      border: 1px solid rgba(255, 106, 0, 0.4);
+      padding: 0.15rem 0.45rem;
+      border-radius: 1px;
+      font-size: 0.62rem;
+    }
+
+    /* Demo Metrics Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .stat-box {
+      background: rgba(21, 21, 21, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .stat-box__val {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 2rem;
+      line-height: 0.95;
+      color: var(--white);
+    }
+
+    .stat-box__label {
+      margin-top: 0.25rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Chips & Labels */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.85rem 0 1.15rem;
+    }
+
+    .chip {
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .chip--accent {
+      border-color: var(--flame);
+      color: var(--flame);
+      background: rgba(255, 106, 0, 0.08);
+    }
+
+    /* Traffic Light Interactive Control */
+    .traffic-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin: 0.85rem 0;
+    }
+
+    .traffic-btn {
+      flex: 1;
+      padding: 0.5rem 0.65rem;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+    }
+
+    .traffic-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .traffic-dot--green { background: var(--green); }
+    .traffic-dot--amber { background: var(--amber); }
+    .traffic-dot--red { background: var(--red-alert); }
+
+    .traffic-btn.is-selected[data-verdict="GREEN"] { border-color: var(--green); background: rgba(44, 197, 92, 0.12); }
+    .traffic-btn.is-selected[data-verdict="AMBER"] { border-color: var(--amber); background: rgba(255, 200, 0, 0.12); }
+    .traffic-btn.is-selected[data-verdict="RED"] { border-color: var(--red-alert); background: rgba(239, 83, 80, 0.12); }
+
+    .traffic-readout {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.84);
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2px solid var(--green);
+      transition: border-color 0.3s var(--ease);
+    }
+
+    /* + READ MORE button & .panel */
+    .readmore-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 0.6rem 1.05rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--white);
+      cursor: pointer;
+      transition: border-color 0.3s var(--ease), color 0.3s var(--ease), background-color 0.3s var(--ease);
+    }
+
+    .readmore-btn:hover,
+    .readmore-btn[aria-expanded="true"] {
+      border-color: var(--flame);
+      color: var(--flame);
+      background: rgba(255, 106, 0, 0.06);
+    }
+
+    .panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      margin-top: 0;
+      transition: grid-template-rows 0.5s var(--ease), opacity 0.5s var(--ease), visibility 0.5s var(--ease), margin-top 0.5s var(--ease);
+    }
+
+    .panel.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      margin-top: 1rem;
+    }
+
+    .panel__inner {
+      overflow: hidden;
+    }
+
+    .panel__box {
+      padding: 1rem 1.15rem;
+      background: rgba(21, 21, 21, 0.94);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--flame);
+      border-radius: 2px;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .panel__box strong {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--flame);
+      margin-bottom: 0.35rem;
+    }
+
+    /* Round 04 8-attribute breakdown */
+    .attr-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem 0.9rem;
+    }
+
+    .attr-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .attr-item__top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .attr-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .attr-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--flame), var(--amber));
+    }
+
+    /* Round 05 Profile Wall */
+    .portrait-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .portrait-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.5rem;
+      text-align: center;
+      transition: border-color 0.3s var(--ease);
+    }
+
+    .portrait-card:hover {
+      border-color: var(--flame);
+    }
+
+    .portrait-card__avatar {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 192, 0, 0.22), #111 75%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.4rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .portrait-card__name {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.05;
+    }
+
+    /* Early Access Form (Round 07) */
+    .signup-form {
+      background: rgba(14, 14, 14, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 1.35rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    .signup-form__grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.68rem 0.8rem;
+      font-size: 0.88rem;
+      color: var(--white);
+      transition: border-color 0.3s var(--ease);
+    }
+
+    .field-input::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--flame);
+    }
+
+    .signup-submit {
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      background: var(--flame);
+      color: var(--ink);
+      border: 0;
+      border-radius: 2px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.3s var(--ease);
+    }
+
+    .signup-submit:hover {
+      background: var(--amber);
+    }
+
+    .signup-note {
+      margin: 0.65rem 0 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .signup-legal {
+      margin: 0.35rem 0 0;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.62);
+      text-align: center;
+    }
+
+    .signup-status {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 2px;
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    .signup-status.is-visible {
+      display: block;
+    }
+
+    .signup-status--ok {
+      background: rgba(44, 197, 92, 0.14);
+      border: 1px solid var(--green);
+      color: var(--white);
+    }
+
+    .signup-status--err {
+      background: rgba(239, 83, 80, 0.14);
+      border: 1px solid var(--red-alert);
+      color: var(--white);
+    }
+
+    /* Footer */
+    .footer {
+      position: relative;
+      z-index: 10;
+      background: var(--ink);
+      border-top: 1px solid var(--border);
+      padding: 2.25rem var(--edge) 3.25rem;
+    }
+
+    .footer__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.75rem;
+    }
+
+    .footer__links a,
+    .footer__links button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.3s var(--ease);
+    }
+
+    .footer__links a:hover,
+    .footer__links button:hover {
+      color: var(--white);
+    }
+
+    .footer__bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+      text-align: center;
+    }
+
+    .footer__legal {
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .questions-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--white);
+      padding: 0.65rem 1.45rem;
+      border-radius: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+
+    .questions-btn:hover {
+      border-color: var(--flame);
+      color: var(--flame);
+    }
+
+    /* Modals (Questions FAQ + Custom 404 View) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(8, 8, 8, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 1.75rem;
+    }
+
+    .modal-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-card__title {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--white);
+      width: 34px;
+      height: 34px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 0;
+    }
+
+    .faq-item__q {
+      width: 100%;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--white);
+    }
+
+    .faq-item__a {
+      margin: 0.65rem 0 0;
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.78);
+      display: none;
+    }
+
+    .faq-item.is-open .faq-item__a {
+      display: block;
+    }
+
+    /* Custom 404 Overlay (matches spec for /pricing, /about, /blog, /contact, /careers) */
+    .notfound-view {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: var(--bg);
+      color: var(--white);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2rem var(--edge);
+    }
+
+    .notfound-view.is-open {
+      display: flex;
+    }
+
+    .notfound-view__inner {
+      max-width: 640px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .notfound-view__code {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--flame);
+      margin-bottom: 0.5rem;
+    }
+
+    .notfound-view__h1 {
+      margin: 0 0 0.75rem;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .notfound-view__list {
+      list-style: none;
+      padding: 0;
+      margin: 1.75rem 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .notfound-view__list li {
+      position: relative;
+      padding-left: 1.15rem;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .notfound-view__list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.52rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--flame);
+    }
+
+    /* Responsive Breakpoints (1240px / 860px / 52rem) */
+    @media (max-width: 1240px) {
+      .nav {
+        display: none;
+      }
+
+      .socials {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 860px), (max-width: 52rem) {
+      .round {
+        min-height: auto;
+      }
+
+      .round__inner {
+        position: relative;
+        min-height: auto;
+        grid-template-columns: 1fr;
+        padding: calc(var(--header-h) + 2.5rem) var(--edge) 3.25rem;
+        gap: 2rem;
+      }
+
+      .round--hero .round__inner {
+        min-height: 100vh;
+        padding-bottom: 5.5rem;
+      }
+
+      .round__copy {
+        max-width: 100%;
+        opacity: 1;
+        transform: none;
+      }
+
+      .round__scrim {
+        background: linear-gradient(180deg, rgba(8, 8, 8, 0.88) 0%, rgba(8, 8, 8, 0.82) 60%, rgba(8, 8, 8, 0.94) 100%);
+      }
+
+      .round__stage {
+        align-items: stretch;
+      }
+
+      .stage-panel,
+      .signup-form {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .btn-skip {
+        padding: 0.45rem 0.65rem;
+        font-size: 0.62rem;
+      }
+
+      .portrait-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .attr-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .preloader,
+      .preloader__mark,
+      .scrollhint__wheel,
+      .dust,
+      .round__scene,
+      .round__scene-svg,
+      .round__copy,
+      .panel,
+      .progress span,
+      .nav__link::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .round__copy {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__mark">
+      <div class="preloader__badge">BO</div>
+      <div class="preloader__title">BriefcaseOps</div>
+    </div>
+    <div class="preloader__sub">COMBAT SPORTS MATCHMAKING</div>
+  </div>
+
+  <!-- Left-Edge Progress Indicator -->
+  <div class="progress" aria-hidden="true">
+    <span id="progress-bar"></span>
+  </div>
+
+  <!-- Fixed Header -->
+  <header class="topbar">
+    <a href="#round-00" class="brand" aria-label="BriefcaseOps home">
+      <span class="brand__box">BO</span>
+      <span class="brand__text">
+        <span class="brand__name">BriefcaseOps</span>
+        <span class="brand__tag">COMBAT SPORTS MATCHMAKING</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Rounds navigation">
+      <button type="button" class="nav__link is-active" data-target="round-00">OVERVIEW</button>
+      <button type="button" class="nav__link" data-target="round-01">THE PROBLEM</button>
+      <button type="button" class="nav__link" data-target="round-02">MATCHMAKING</button>
+      <button type="button" class="nav__link" data-target="round-03">SPARRING</button>
+      <button type="button" class="nav__link" data-target="round-04">ASSESSMENT</button>
+      <button type="button" class="nav__link" data-target="round-05">YOUR PROFILE</button>
+      <button type="button" class="nav__link" data-target="round-06">EVENTS &amp; TICKETING</button>
+      <button type="button" class="nav__link" data-target="round-07">WHO IT'S FOR</button>
+    </nav>
+
+    <div class="topbar__right">
+      <div class="socials" aria-label="Social channels">
+        <a href="#round-07" class="socials__btn" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        </a>
+        <a href="#round-07" class="socials__btn" aria-label="Facebook" title="Facebook">
+          <svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5H16.8V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3z"/></svg>
+        </a>
+        <a href="#round-07" class="socials__btn" aria-label="TikTok" title="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M19.3 6.4a4.5 4.5 0 0 1-2.7-2.7V3h-3.1v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .6 0 .9.1V9.5a5.8 5.8 0 1 0 4.8 5.7V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.6 0-1.1-.3-1.6-.7z"/></svg>
+        </a>
+        <a href="#round-07" class="socials__btn" aria-label="X" title="X">
+          <svg viewBox="0 0 24 24"><path d="M18.2 3H21l-6.5 7.4L22 21h-5.9l-4.6-6-5.3 6H3.4l7-8L2.8 3H9l4.2 5.5L18.2 3zm-1 16.2h1.6L7.7 4.7H6L17.2 19.2z"/></svg>
+        </a>
+        <a href="#round-07" class="socials__btn" aria-label="YouTube" title="YouTube">
+          <svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
+        </a>
+      </div>
+      <button type="button" class="btn-skip" id="skip-signup-btn">SKIP TO SIGN UP</button>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-label="Open navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer__links">
+      <button type="button" class="nav__link is-active" data-target="round-00">OVERVIEW</button>
+      <button type="button" class="nav__link" data-target="round-01">THE PROBLEM</button>
+      <button type="button" class="nav__link" data-target="round-02">MATCHMAKING</button>
+      <button type="button" class="nav__link" data-target="round-03">SPARRING</button>
+      <button type="button" class="nav__link" data-target="round-04">ASSESSMENT</button>
+      <button type="button" class="nav__link" data-target="round-05">YOUR PROFILE</button>
+      <button type="button" class="nav__link" data-target="round-06">EVENTS &amp; TICKETING</button>
+      <button type="button" class="nav__link" data-target="round-07">WHO IT'S FOR</button>
+    </div>
+    <div>
+      <button type="button" class="btn-primary" style="width:100%" data-target="round-07">SKIP TO SIGN UP</button>
+    </div>
+  </div>
+
+  <main id="main-stage">
+    <!-- ROUND 00 — OVERVIEW (HERO) -->
+    <section class="round round--hero is-active" id="round-00" data-round="0">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="doorGlow" cx="68%" cy="46%" r="48%">
+                <stop offset="0%" stop-color="#FFC000" stop-opacity="0.85"/>
+                <stop offset="28%" stop-color="#FF6A00" stop-opacity="0.45"/>
+                <stop offset="65%" stop-color="#241203" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#080808" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="floorBeam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FF6A00" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#080808" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="#080808"/>
+            <rect width="1440" height="900" fill="url(#doorGlow)"/>
+            <!-- Corridor perspective walls -->
+            <polygon points="0,0 740,180 740,680 0,900" fill="#0B0B0B" opacity="0.9"/>
+            <polygon points="1440,0 1120,180 1120,680 1440,900" fill="#0D0D0D" opacity="0.88"/>
+            <!-- Illuminated gym doorway -->
+            <rect x="860" y="190" width="220" height="470" fill="#FFE6B3" opacity="0.92"/>
+            <rect x="860" y="190" width="220" height="470" fill="url(#doorGlow)" opacity="0.45"/>
+            <!-- Floor light spill -->
+            <polygon points="860,660 1080,660 1280,900 640,900" fill="url(#floorBeam)"/>
+            <!-- Silhouetted fighter figure entering doorway -->
+            <path d="M970 300 c14 0 24 11 24 25 c0 12 -8 22 -18 24 l22 14 l18 58 l-16 8 l-14 -36 l-6 78 l18 115 l-22 2 l-16 -96 l-16 96 l-22 -2 l18 -115 l-6 -78 l-14 36 l-16 -8 l18 -58 l22 -14 c-10 -2 -18 -12 -18 -24 c0 -14 10 -25 24 -25 z" fill="#080808"/>
+            <!-- Subtle gym ceiling beams -->
+            <line x1="0" y1="120" x2="1440" y2="120" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2"/>
+            <line x1="0" y1="210" x2="740" y2="210" stroke="#FF6A00" stroke-opacity="0.16" stroke-width="1"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+          <div class="ready-wordmark" aria-hidden="true">
+            <span>READY</span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 00 — OVERVIEW</div>
+          <h1 class="round__headline">BriefcaseOps</h1>
+          <p class="round__launch">LAUNCHING AUTUMN 2026</p>
+          <p class="round__desc">
+            Matchmaking with an opinion. For boxing, kickboxing, MMA and Muay Thai — the app decides whether a bout is safe, fair and worth making.
+          </p>
+          <div class="hero-actions">
+            <a href="#early-access" class="btn-primary">GET EARLY ACCESS</a>
+            <a href="#early-access" class="link-subtle">Skip to early access</a>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>PLATFORM OVERVIEW</span>
+              <span class="stage-panel__badge">UK COMBAT SPORTS</span>
+            </div>
+            <div class="chip-row" style="margin:0">
+              <span class="chip chip--accent">BOXING</span>
+              <span class="chip">KICKBOXING</span>
+              <span class="chip">MMA</span>
+              <span class="chip">MUAY THAI</span>
+            </div>
+            <p style="margin:0.85rem 0 0; font-size:0.82rem; color:rgba(255,255,255,0.75);">
+              Eight rounds of verified matchmaking, sparring discovery, readiness scoring, public bout records, and event ticketing in one place.
+            </p>
+          </div>
+        </div>
+
+        <div class="scrollhint">
+          <div class="scrollhint__mouse"><span class="scrollhint__wheel"></span></div>
+          <span>SCROLL TO ENTER</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 01 — THE PROBLEM -->
+    <section class="round" id="round-01" data-round="1">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0B0B0B"/>
+            <!-- Brick / dark gym wall grid -->
+            <rect x="640" y="90" width="760" height="620" fill="#121212" stroke="#262626" stroke-width="2"/>
+            <!-- Framed boxer portraits on wall -->
+            <rect x="700" y="160" width="110" height="140" fill="#1A1A1A" stroke="#444" stroke-width="2"/>
+            <circle cx="755" cy="215" r="22" fill="#2E2E2E"/>
+            <rect x="840" y="160" width="110" height="140" fill="#1A1A1A" stroke="#444" stroke-width="2"/>
+            <circle cx="895" cy="215" r="22" fill="#2E2E2E"/>
+            <!-- Heavy punch bag hanging -->
+            <line x1="1150" y1="0" x2="1150" y2="170" stroke="#777" stroke-width="4"/>
+            <rect x="1100" y="170" width="100" height="310" rx="14" fill="#1E1E1E" stroke="#3A3A3A" stroke-width="2"/>
+            <rect x="1100" y="210" width="100" height="22" fill="#C8102E"/>
+            <!-- Small ring corner with red post -->
+            <rect x="720" y="540" width="580" height="220" fill="#141414" stroke="#2D2D2D"/>
+            <rect x="740" y="420" width="22" height="210" fill="#C8102E"/>
+            <line x1="762" y1="450" x2="1320" y2="450" stroke="#FF6A00" stroke-width="3" stroke-opacity="0.8"/>
+            <line x1="762" y1="500" x2="1320" y2="500" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.6"/>
+            <line x1="762" y1="550" x2="1320" y2="550" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.6"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 01 — THE PROBLEM</div>
+          <h2 class="round__headline round__headline--sub">MATCHMAKING IS BROKEN.</h2>
+          <p class="round__lead">Everyone knows it.</p>
+          <p class="round__desc">
+            Matchmaking today lives in scattered inboxes and group chats, with no single record and no shared standard. BriefcaseOps replaces that chaos with structured, verified fixtures.
+          </p>
+
+          <div class="stats-grid" aria-label="Illustrative demo statistics">
+            <div class="stat-box">
+              <div class="stat-box__val">14</div>
+              <div class="stat-box__label">CLUBS</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">36</div>
+              <div class="stat-box__label">FIGHTERS</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">9</div>
+              <div class="stat-box__label">MATCHED BOUTS</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">0</div>
+              <div class="stat-box__label">DISPUTED</div>
+            </div>
+          </div>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-01">+ READ MORE</button>
+          <div class="panel" id="panel-01">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>THE FIXTURE LIST IS IN THE INBOX</strong>
+                The problem is old. The fix is new. Coaches currently trade unverified weights, bout counts, and availability across dozens of chats. BriefcaseOps turns every fixture into an auditable record.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>THE FIXTURE LIST</span>
+              <span class="stage-panel__badge">IS IN THE INBOX</span>
+            </div>
+            <p style="margin:0 0 0.75rem; font-family:var(--display); font-size:1.35rem; letter-spacing:0.03em; text-transform:uppercase;">
+              The problem is old. The fix is new.
+            </p>
+            <div style="display:grid; gap:0.45rem; font-size:0.78rem; color:var(--muted);">
+              <div style="display:flex; justify-content:space-between; padding:0.45rem 0.6rem; background:var(--surface); border-left:2px solid var(--red);">
+                <span>Group Chat Requests</span><span>Unverified</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:0.45rem 0.6rem; background:var(--surface); border-left:2px solid var(--flame);">
+                <span>BriefcaseOps Ledger</span><span style="color:var(--green)">Structured</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 02 — MATCHMAKING -->
+    <section class="round" id="round-02" data-round="2">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0C0C0C"/>
+            <!-- Event posters on wall -->
+            <rect x="690" y="95" width="165" height="225" fill="#171717" stroke="#FF6A00" stroke-width="2"/>
+            <text x="772" y="145" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="28">APEX FC 9</text>
+            <text x="772" y="185" text-anchor="middle" fill="#FF6A00" font-family="Inter, sans-serif" font-weight="700" font-size="11">WHITE COLLAR BOXING</text>
+            <text x="772" y="210" text-anchor="middle" fill="#888888" font-family="Inter, sans-serif" font-size="10">FRIDAY 20th OCTOBER 2023</text>
+            <text x="772" y="232" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="600" font-size="11">MANCHESTER</text>
+
+            <rect x="890" y="110" width="150" height="205" fill="#1B1B1B" stroke="#FFC800" stroke-width="2"/>
+            <text x="965" y="195" text-anchor="middle" fill="#FFC800" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="30">BOUTPASS</text>
+            <text x="965" y="222" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10">THE CARD IS THE CARD</text>
+
+            <!-- Boxing ring with orange and white ropes + BO apron -->
+            <polygon points="640,620 1380,620 1440,740 580,740" fill="#1A1A1A" stroke="#333"/>
+            <rect x="620" y="740" width="800" height="80" fill="#121212" stroke="#FF6A00" stroke-opacity="0.5"/>
+            <text x="1020" y="792" text-anchor="middle" fill="#FF6A00" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="42">BO</text>
+            <rect x="655" y="420" width="20" height="215" fill="#C8102E"/>
+            <rect x="1345" y="420" width="20" height="215" fill="#C8102E"/>
+            <line x1="675" y1="450" x2="1345" y2="450" stroke="#FF6A00" stroke-width="5"/>
+            <line x1="675" y1="505" x2="1345" y2="505" stroke="#FFFFFF" stroke-width="5"/>
+            <line x1="675" y1="560" x2="1345" y2="560" stroke="#FF6A00" stroke-width="5"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 02 — MATCHMAKING</div>
+          <h2 class="round__headline round__headline--sub">EVERY MATCH, SAFELY.</h2>
+          <p class="round__lead">Weight. Age. Experience. Skill. One traffic light.</p>
+          <p class="round__desc">
+            Every proposed pairing is evaluated on verified weight, age band, bout count, and skill profile — giving coaches and promoters an immediate safety verdict before a card is locked.
+          </p>
+
+          <div class="chip-row">
+            <span class="chip">AMATEUR BOXING</span>
+            <span class="chip">KICKBOXING</span>
+            <span class="chip">MMA</span>
+            <span class="chip">MUAY THAI</span>
+            <span class="chip">WHITE-COLLAR</span>
+          </div>
+
+          <div class="chip-row" style="margin-top:0">
+            <span class="chip chip--accent">100% AMATEUR</span>
+            <span class="chip">NO SHORTCUTS</span>
+            <span class="chip">THE CARD IS THE CARD</span>
+          </div>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-02">+ READ MORE</button>
+          <div class="panel" id="panel-02">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>TRAFFIC-LIGHT VERDICT ENGINE</strong>
+                Green matchups meet all weight, age, and experience thresholds. Amber highlights minor tolerances requiring coach sign-off. Red blocks unsafe mismatches automatically.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>SAFETY VERDICT</span>
+              <span class="stage-panel__badge">TRAFFIC LIGHT</span>
+            </div>
+            <div class="traffic-bar" role="group" aria-label="Traffic light safety verdict preview">
+              <button type="button" class="traffic-btn is-selected" data-verdict="GREEN">
+                <span class="traffic-dot traffic-dot--green"></span>GREEN
+              </button>
+              <button type="button" class="traffic-btn" data-verdict="AMBER">
+                <span class="traffic-dot traffic-dot--amber"></span>AMBER
+              </button>
+              <button type="button" class="traffic-btn" data-verdict="RED">
+                <span class="traffic-dot traffic-dot--red"></span>RED
+              </button>
+            </div>
+            <div class="traffic-readout" id="traffic-readout">
+              <strong>GREEN — SAFE TO MAKE:</strong> Weight within 1.5kg tolerance, matched age bracket, 3 vs 4 verified bouts. Cleared for card lock.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 03 — SPARRING -->
+    <section class="round" id="round-03" data-round="3">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0B0B0B"/>
+            <!-- Gym mat floor -->
+            <polygon points="540,620 1440,620 1440,900 440,900" fill="#151515" stroke="#292929"/>
+            <!-- Wall round timer reading 1:42 -->
+            <rect x="1080" y="130" width="210" height="96" rx="4" fill="#111" stroke="#FF6A00" stroke-width="2"/>
+            <text x="1185" y="196" text-anchor="middle" fill="#FF6A00" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="64">1:42</text>
+            <!-- Two sparring boxers: red headguard vs blue headguard -->
+            <!-- Boxer Left (Red headguard) -->
+            <circle cx="880" cy="390" r="28" fill="#C8102E"/>
+            <path d="M845 430 L915 430 L930 570 L835 570 Z" fill="#1E1E1E"/>
+            <circle cx="932" cy="445" r="18" fill="#C8102E"/>
+            <!-- Boxer Right (Blue headguard) -->
+            <circle cx="1050" cy="392" r="28" fill="#2563EB"/>
+            <path d="M1015 432 L1085 432 L1095 570 L1005 570 Z" fill="#252525"/>
+            <circle cx="998" cy="446" r="18" fill="#2563EB"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 03 — SPARRING</div>
+          <h2 class="round__headline round__headline--sub">THE RIGHT ROUNDS.</h2>
+          <p class="round__lead">Post what you need. The right clubs answer.</p>
+          <p class="round__desc">
+            Specify weight, experience, number of rounds, and target date. Verified gyms with matching partners respond directly when they can host or travel.
+          </p>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-03">+ READ MORE</button>
+          <div class="panel" id="panel-03">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>TARGETED GYM MATCHING</strong>
+                Stop calling ten gyms for one 63.5kg southpaw spar. Post your sparring brief once and let compatible coaches confirm mat time and headguard rulesets.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>ROUND TIMER</span>
+              <span class="stage-panel__badge">1:42 ACTIVE</span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="font-size:0.7rem; color:var(--muted); letter-spacing:0.12em; text-transform:uppercase;">SPARRING BRIEF</div>
+                <div style="font-family:var(--display); font-size:1.55rem; font-weight:700;">67KG · 4 ROUNDS · AMATEUR</div>
+              </div>
+              <div style="font-family:var(--display); font-size:2.4rem; font-weight:700; color:var(--flame);">1:42</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 04 — ASSESSMENT -->
+    <section class="round" id="round-04" data-round="4">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0B0B0B"/>
+            <!-- Assessment grid overlay -->
+            <circle cx="1020" cy="450" r="240" fill="none" stroke="#FF6A00" stroke-opacity="0.22" stroke-width="1.5"/>
+            <circle cx="1020" cy="450" r="165" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+            <circle cx="1020" cy="450" r="90" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+            <polygon points="1020,250 1165,330 1195,470 1110,595 950,605 855,480 885,335 955,270" fill="#FF6A00" fill-opacity="0.12" stroke="#FF6A00" stroke-width="2"/>
+            <!-- 01 / 02 / 03 indicator -->
+            <text x="1020" y="155" text-anchor="middle" fill="#888888" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="24" letter-spacing="6">01 / 02 / 03</text>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 04 — ASSESSMENT</div>
+          <h2 class="round__headline round__headline--sub">GET BriefcaseOps.</h2>
+          <p class="round__lead">Officially. Eight attributes, one verdict.</p>
+          <p class="round__desc">
+            Eight standardised performance and safety attributes generate a 0–100 readiness score and a clear traffic-light verdict for fair matchmaking.
+          </p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-box__val">7</div>
+              <div class="stat-box__label">CLUBS</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">42</div>
+              <div class="stat-box__label">FIGHTERS</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">9</div>
+              <div class="stat-box__label">MATCHED BOUTS</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">1</div>
+              <div class="stat-box__label">DISPUTED</div>
+            </div>
+          </div>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-04">+ READ MORE</button>
+          <div class="panel" id="panel-04">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>EIGHT-ATTRIBUTE SCORING MODEL</strong>
+                Coaches log verified sparring and bout data across eight core metrics on a 0–100 scale, eliminating guesswork when comparing fighters from different regions.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>01 / 02 / 03 · ASSESSMENT</span>
+              <span class="stage-panel__badge">SCORE 84 / 100</span>
+            </div>
+            <div class="attr-list">
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Footwork</span><span>86</span></div>
+                <div class="attr-bar"><span style="width:86%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Defence</span><span>82</span></div>
+                <div class="attr-bar"><span style="width:82%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Ring Craft</span><span>88</span></div>
+                <div class="attr-bar"><span style="width:88%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Conditioning</span><span>91</span></div>
+                <div class="attr-bar"><span style="width:91%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Output</span><span>79</span></div>
+                <div class="attr-bar"><span style="width:79%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Composure</span><span>85</span></div>
+                <div class="attr-bar"><span style="width:85%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Accuracy</span><span>80</span></div>
+                <div class="attr-bar"><span style="width:80%"></span></div>
+              </div>
+              <div class="attr-item">
+                <div class="attr-item__top"><span>Discipline</span><span>84</span></div>
+                <div class="attr-bar"><span style="width:84%"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 05 — YOUR PROFILE -->
+    <section class="round" id="round-05" data-round="5">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0B0B0B"/>
+            <!-- Overhead spotlights -->
+            <polygon points="820,0 740,420 960,420" fill="#FFC000" fill-opacity="0.06"/>
+            <polygon points="1040,0 960,420 1180,420" fill="#FF6A00" fill-opacity="0.08"/>
+            <polygon points="1260,0 1180,420 1400,420" fill="#FFC000" fill-opacity="0.05"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 05 — YOUR PROFILE</div>
+          <h2 class="round__headline round__headline--sub">ANYONE CAN START.</h2>
+          <p class="round__lead">Make a profile. Join a club. Get on a card.</p>
+          <p class="round__desc">
+            Records, video reels, and club affiliations live in one place — backed by verified bouts and authentic fight footage ready for matchmakers and scouts.
+          </p>
+
+          <div class="chip-row">
+            <span class="chip chip--accent">PUBLIC PROFILES / LIVE</span>
+            <span class="chip">BOUT RECORDS / VERIFIED</span>
+            <span class="chip">REELS / SCOUT READY</span>
+          </div>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-05">+ READ MORE</button>
+          <div class="panel" id="panel-05">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>VERIFIED FIGHTER PASSPORT</strong>
+                Every official bout, weigh-in, and corner affiliation is linked directly to your profile so promoters never rely on hearsay or outdated spreadsheets.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>PUBLIC PROFILES / LIVE</span>
+              <span class="stage-panel__badge">VERIFIED ROSTER</span>
+            </div>
+            <div class="portrait-grid">
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FF6A00"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">JAMIE CROSS</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">LUCIA REYES</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFC800"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">TOMMY JENKINS</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">MASON HALE</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FF6A00"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">CALLUM DOYLE</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">JACK NOLAN</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFC800"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">SAM CARTER</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">MILO FOSTER</div>
+              </div>
+              <div class="portrait-card">
+                <div class="portrait-card__avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FF6A00"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div class="portrait-card__name">JAMES DUNN</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 06 — EVENTS & TICKETING -->
+    <section class="round" id="round-06" data-round="6">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0A0A0A"/>
+            <!-- Arena beams -->
+            <polygon points="1040,0 760,640 1320,640" fill="#FF6A00" fill-opacity="0.1"/>
+            <!-- BOUT / PASS banner -->
+            <rect x="875" y="175" width="320" height="84" fill="#FFC800"/>
+            <rect x="875" y="259" width="320" height="28" fill="#FF6A00"/>
+            <text x="1035" y="232" text-anchor="middle" fill="#080808" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="48">BOUT / PASS</text>
+            <!-- Crowd silhouettes -->
+            <path d="M580 760 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 q20 -35 40 0 L1440 900 L580 900 Z" fill="#141414"/>
+            <!-- Foreground ring corner -->
+            <rect x="1180" y="420" width="26" height="320" fill="#C8102E"/>
+            <line x1="740" y1="460" x2="1206" y2="460" stroke="#FF6A00" stroke-width="6"/>
+            <line x1="740" y1="530" x2="1206" y2="530" stroke="#FFFFFF" stroke-width="5"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 06 — EVENTS &amp; TICKETING</div>
+          <h2 class="round__headline round__headline--sub">FIRST SLOT TO FINAL BELL.</h2>
+          <p class="round__lead">Build the card. Run the box cup. Kit up. Sell the tickets.</p>
+          <p class="round__desc">
+            Manage running order, track bout readiness, promote your show, and sell tickets directly through the platform from initial pairing to fight night.
+          </p>
+
+          <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="stat-box">
+              <div class="stat-box__val">0</div>
+              <div class="stat-box__label">MATCHED</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val">0</div>
+              <div class="stat-box__label">READY</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val" style="color:var(--amber);">7</div>
+              <div class="stat-box__label">PENDING</div>
+            </div>
+          </div>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-06">+ READ MORE</button>
+          <div class="panel" id="panel-06">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>UNIFIED FIGHT NIGHT WORKFLOW</strong>
+                Replace separate ticketing links and manual running-order spreadsheets with one live event card connected to BoutPass entry and official bout logging.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage">
+          <div class="stage-panel">
+            <div class="stage-panel__head">
+              <span>BOUT / PASS</span>
+              <span class="stage-panel__badge" style="color:var(--amber); border-color:var(--amber);">EVENT CONTROL</span>
+            </div>
+            <div style="display:grid; gap:0.55rem; font-size:0.8rem;">
+              <div style="display:flex; justify-content:space-between; padding:0.5rem 0.65rem; background:var(--surface);">
+                <span>Bout 01 — Lightweight</span><span style="color:var(--amber);">PENDING</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:0.5rem 0.65rem; background:var(--surface);">
+                <span>Bout 02 — Welterweight</span><span style="color:var(--amber);">PENDING</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:0.5rem 0.65rem; background:var(--surface);">
+                <span>Bout 03 — Middleweight</span><span style="color:var(--amber);">PENDING</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 07 — WHO IT'S FOR + SIGN-UP -->
+    <section class="round round--signup" id="round-07" data-round="7">
+      <div class="round__inner">
+        <div class="round__scene">
+          <svg class="round__scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="1440" height="900" fill="#0B0B0B"/>
+            <!-- BriefcaseOps wall banner -->
+            <rect x="760" y="130" width="540" height="120" fill="#141414" stroke="#FF6A00" stroke-width="2"/>
+            <text x="1030" y="205" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="60">BriefcaseOps</text>
+            <!-- Wooden gym bench -->
+            <rect x="640" y="610" width="720" height="44" fill="#241203" stroke="#3D220A"/>
+            <!-- Red leather boxing gloves on bench -->
+            <ellipse cx="835" cy="590" rx="46" ry="30" fill="#C8102E"/>
+            <ellipse cx="900" cy="596" rx="44" ry="28" fill="#A00C24"/>
+          </svg>
+          <div class="round__scrim"></div>
+          <div class="dust-layer" aria-hidden="true">
+            <span class="dust"></span><span class="dust"></span><span class="dust"></span>
+          </div>
+        </div>
+
+        <div class="round__copy">
+          <div class="round__eyebrow">ROUND 07 — WHO IT'S FOR</div>
+          <h2 class="round__headline round__headline--sub">EVERY CORNER OF THE SPORT.</h2>
+          <p class="round__lead">Get early access. It's free.</p>
+          <p class="round__desc">
+            Designed from the ground up for fighters, coaches, club owners, promoters, officials, suppliers, white-collar participants, and fans.
+          </p>
+
+          <div class="chip-row">
+            <span class="chip">FIGHTERS</span>
+            <span class="chip">COACHES</span>
+            <span class="chip">CLUB OWNERS</span>
+            <span class="chip">PROMOTERS</span>
+            <span class="chip">OFFICIALS</span>
+            <span class="chip">SUPPLIERS</span>
+            <span class="chip">WHITE-COLLAR</span>
+            <span class="chip">FANS</span>
+          </div>
+
+          <button type="button" class="readmore-btn" aria-expanded="false" data-panel="panel-07">+ READ MORE</button>
+          <div class="panel" id="panel-07">
+            <div class="panel__inner">
+              <div class="panel__box">
+                <strong>EARLY ACCESS ROLLOUT</strong>
+                Founding clubs and independent participants receive onboarding priority ahead of the Autumn 2026 UK launch.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="round__stage" id="early-access">
+          <form class="signup-form" id="early-access-form" novalidate>
+            <div class="stage-panel__head" style="margin-bottom:1rem;">
+              <span>EARLY ACCESS SIGN-UP</span>
+              <span class="stage-panel__badge">IT'S FREE</span>
+            </div>
+            <div class="signup-form__grid">
+              <div>
+                <label class="field-label" for="ea-name">Full Name</label>
+                <input class="field-input" id="ea-name" name="fullName" type="text" placeholder="Full Name" required>
+              </div>
+              <div>
+                <label class="field-label" for="ea-role">I am a…</label>
+                <select class="field-select" id="ea-role" name="role" required>
+                  <option value="">I am a…</option>
+                  <option value="Coach">Coach</option>
+                  <option value="Club Owner">Club Owner</option>
+                  <option value="Fighter (club roster)">Fighter (club roster)</option>
+                  <option value="Fighter (independent)">Fighter (independent)</option>
+                  <option value="White-collar participant">White-collar participant</option>
+                  <option value="Promoter">Promoter</option>
+                  <option value="Official">Official</option>
+                  <option value="Supplier">Supplier</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ea-sport">My sport is…</label>
+                <select class="field-select" id="ea-sport" name="sport" required>
+                  <option value="">My sport is…</option>
+                  <option value="Amateur Boxing">Amateur Boxing</option>
+                  <option value="Kickboxing">Kickboxing</option>
+                  <option value="MMA">MMA</option>
+                  <option value="Muay Thai">Muay Thai</option>
+                  <option value="White-Collar">White-Collar</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ea-club">Club or organisation (optional)</label>
+                <input class="field-input" id="ea-club" name="club" type="text" placeholder="Club or organisation (optional)">
+              </div>
+              <div>
+                <label class="field-label" for="ea-email">Email</label>
+                <input class="field-input" id="ea-email" name="email" type="email" placeholder="hello@briefcaseops.example" required>
+              </div>
+              <button type="submit" class="signup-submit">GET ACCESS</button>
+            </div>
+            <p class="signup-note">NO SPAM. JUST LAUNCH UPDATES.</p>
+            <p class="signup-legal">By joining, you agree to our Terms and Privacy Policy.</p>
+            <div class="signup-status" id="signup-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__links">
+        <a href="#round-06">BOUTPASS</a>
+        <a href="#/partnerships" data-404="true">PARTNERSHIPS &amp; MEDIA</a>
+        <a href="#/support" data-404="true">SUPPORT</a>
+        <a href="#/privacy" data-404="true">PRIVACY POLICY</a>
+        <a href="#/terms" data-404="true">TERMS &amp; CONDITIONS</a>
+      </div>
+
+      <div class="socials" style="display:flex;" aria-label="Footer social links">
+        <a href="#round-07" class="socials__btn" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></a>
+        <a href="#round-07" class="socials__btn" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5H16.8V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3z"/></svg></a>
+        <a href="#round-07" class="socials__btn" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M19.3 6.4a4.5 4.5 0 0 1-2.7-2.7V3h-3.1v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .6 0 .9.1V9.5a5.8 5.8 0 1 0 4.8 5.7V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.6 0-1.1-.3-1.6-.7z"/></svg></a>
+        <a href="#round-07" class="socials__btn" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.2 3H21l-6.5 7.4L22 21h-5.9l-4.6-6-5.3 6H3.4l7-8L2.8 3H9l4.2 5.5L18.2 3zm-1 16.2h1.6L7.7 4.7H6L17.2 19.2z"/></svg></a>
+        <a href="#round-07" class="socials__btn" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div class="footer__legal">© 2026 BriefcaseOps Ltd · Company 17188544 · UK Combat Sports Matchmaking Platform</div>
+      <button type="button" class="questions-btn" id="questions-btn">QUESTIONS</button>
+    </div>
+  </footer>
+
+  <!-- QUESTIONS FAQ Modal -->
+  <div class="modal-backdrop" id="faq-modal" role="dialog" aria-modal="true" aria-labelledby="faq-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-card__head">
+        <h2 class="modal-card__title" id="faq-title">QUESTIONS</h2>
+        <button type="button" class="modal-close" id="faq-close" aria-label="Close questions">×</button>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item is-open">
+          <button type="button" class="faq-item__q">How does BriefcaseOps evaluate bout safety?<span>+</span></button>
+          <p class="faq-item__a">Every proposed matchup is checked across weight, age bracket, bout experience, and eight assessed attributes to produce a clear Green, Amber, or Red verdict.</p>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-item__q">Which combat sports are supported?<span>+</span></button>
+          <p class="faq-item__a">Amateur Boxing, Kickboxing, MMA, Muay Thai, and regulated White-Collar events across the UK.</p>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-item__q">How does early access work?<span>+</span></button>
+          <p class="faq-item__a">Early access is free. Join the waitlist above with your role and sport to receive priority onboarding ahead of the Autumn 2026 launch.</p>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-item__q">Can promoters run full fight cards and ticketing?<span>+</span></button>
+          <p class="faq-item__a">Yes — build cards, manage box cups, track pending vs ready slots, and sell tickets through BoutPass in one connected workflow.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom 404 Template View -->
+  <div class="notfound-view" id="notfound-view" aria-hidden="true">
+    <div class="notfound-view__inner">
+      <div class="notfound-view__code">ERROR 404</div>
+      <h1 class="notfound-view__h1">PAGE NOT FOUND</h1>
+      <p style="color:rgba(255,255,255,0.8); margin:0 0 1.5rem;">That page does not exist, or it has moved.</p>
+      <a href="#round-00" class="btn-primary" id="notfound-back">← BriefcaseOps</a>
+      <ul class="notfound-view__list">
+        <li><a href="#round-00" data-close-404="true"><strong>Home:</strong> the platform and early access</a></li>
+        <li><a href="#questions" id="notfound-answers"><strong>Answers:</strong> how matchmaking, safety, sparring and events work</a></li>
+        <li><a href="#round-07" data-close-404="true"><strong>Partnerships &amp; Media:</strong> work with us or write about us</a></li>
+        <li><a href="#round-07" data-close-404="true"><strong>Support:</strong> help with the app</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const preloader = document.getElementById('preloader');
+      const progressBar = document.getElementById('progress-bar');
+      const rounds = Array.from(document.querySelectorAll('.round'));
+      const navButtons = Array.from(document.querySelectorAll('.nav__link[data-target]'));
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      const skipSignupBtn = document.getElementById('skip-signup-btn');
+      const faqModal = document.getElementById('faq-modal');
+      const questionsBtn = document.getElementById('questions-btn');
+      const faqClose = document.getElementById('faq-close');
+      const notFoundView = document.getElementById('notfound-view');
+      const notFoundBack = document.getElementById('notfound-back');
+      const notFoundAnswers = document.getElementById('notfound-answers');
+
+      // Dismiss preloader quickly after paint
+      window.addEventListener('load', () => {
+        setTimeout(() => preloader.classList.add('is-done'), 180);
+      });
+      setTimeout(() => preloader.classList.add('is-done'), 700);
+
+      // Scroll-driven progress bar, active round & READY transition
+      function updateScrollState() {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.height = pct.toFixed(2) + '%';
+
+        const mid = window.scrollY + window.innerHeight * 0.42;
+        let currentId = 'round-00';
+        for (const r of rounds) {
+          if (r.offsetTop <= mid) {
+            currentId = r.id;
+          }
+        }
+
+        rounds.forEach((r) => {
+          r.classList.toggle('is-active', r.id === currentId);
+        });
+
+        const hero = document.getElementById('round-00');
+        if (hero) {
+          hero.classList.toggle('is-leaving', window.scrollY > window.innerHeight * 0.35);
+        }
+
+        navButtons.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.target === currentId);
+        });
+      }
+
+      window.addEventListener('scroll', updateScrollState, { passive: true });
+      updateScrollState();
+
+      // Smooth navigation to round
+      function scrollToTarget(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        closeDrawer();
+      }
+
+      document.querySelectorAll('[data-target]').forEach((el) => {
+        el.addEventListener('click', () => scrollToTarget(el.dataset.target));
+      });
+
+      if (skipSignupBtn) {
+        skipSignupBtn.addEventListener('click', () => scrollToTarget('early-access'));
+      }
+
+      // Mobile drawer
+      function closeDrawer() {
+        mobileDrawer.classList.remove('is-open');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      menuToggle.addEventListener('click', () => {
+        const open = !mobileDrawer.classList.contains('is-open');
+        mobileDrawer.classList.toggle('is-open', open);
+        mobileDrawer.setAttribute('aria-hidden', String(!open));
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+
+      // + READ MORE panels
+      document.querySelectorAll('.readmore-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const panel = document.getElementById(btn.dataset.panel);
+          if (!panel) return;
+          const isOpen = panel.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+          btn.textContent = isOpen ? '− READ LESS' : '+ READ MORE';
+        });
+      });
+
+      // Traffic-light interactive preview (Round 02)
+      const verdictMessages = {
+        GREEN: {
+          color: '#2CC55C',
+          html: '<strong>GREEN — SAFE TO MAKE:</strong> Weight within 1.5kg tolerance, matched age bracket, 3 vs 4 verified bouts. Cleared for card lock.'
+        },
+        AMBER: {
+          color: '#FFC800',
+          html: '<strong>AMBER — COACH REVIEW:</strong> 2.4kg weight variance or 3-bout experience gap detected. Requires mutual coach sign-off before confirmation.'
+        },
+        RED: {
+          color: '#EF5350',
+          html: '<strong>RED — DO NOT MAKE:</strong> Experience or weight threshold exceeded. BriefcaseOps flags this bout as unsafe under current ruleset.'
+        }
+      };
+
+      const readout = document.getElementById('traffic-readout');
+      document.querySelectorAll('.traffic-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.verdict;
+          document.querySelectorAll('.traffic-btn').forEach((b) => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          if (readout && verdictMessages[v]) {
+            readout.style.borderLeftColor = verdictMessages[v].color;
+            readout.innerHTML = verdictMessages[v].html;
+          }
+        });
+      });
+
+      // Early Access Form
+      const form = document.getElementById('early-access-form');
+      const statusBox = document.getElementById('signup-status');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ea-name').value.trim();
+        const role = document.getElementById('ea-role').value;
+        const sport = document.getElementById('ea-sport').value;
+        const email = document.getElementById('ea-email').value.trim();
+
+        statusBox.className = 'signup-status is-visible';
+        if (!name || !role || !sport || !email || !email.includes('@')) {
+          statusBox.classList.add('signup-status--err');
+          statusBox.textContent = 'Please complete your name, role, sport, and a valid email address.';
+          return;
+        }
+        statusBox.classList.add('signup-status--ok');
+        statusBox.textContent = 'You are on the early access list (' + role + ' · ' + sport + '). Watch ' + email + ' for Autumn 2026 launch updates.';
+        form.reset();
+      });
+
+      // QUESTIONS FAQ Modal
+      function openFaq() {
+        faqModal.classList.add('is-open');
+        faqModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeFaq() {
+        faqModal.classList.remove('is-open');
+        faqModal.setAttribute('aria-hidden', 'true');
+      }
+
+      questionsBtn.addEventListener('click', openFaq);
+      faqClose.addEventListener('click', closeFaq);
+      faqModal.addEventListener('click', (e) => {
+        if (e.target === faqModal) closeFaq();
+      });
+
+      document.querySelectorAll('.faq-item__q').forEach((q) => {
+        q.addEventListener('click', () => {
+          q.parentElement.classList.toggle('is-open');
+        });
+      });
+
+      // Simulated custom 404 routes for secondary footer links / hashes
+      function open404() {
+        notFoundView.classList.add('is-open');
+        notFoundView.setAttribute('aria-hidden', 'false');
+        document.title = 'Page not found — BriefcaseOps';
+      }
+
+      function close404() {
+        notFoundView.classList.remove('is-open');
+        notFoundView.setAttribute('aria-hidden', 'true');
+        document.title = 'BriefcaseOps — Combat Sports Matchmaking';
+      }
+
+      document.querySelectorAll('[data-404="true"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          open404();
+        });
+      });
+
+      notFoundBack.addEventListener('click', (e) => {
+        e.preventDefault();
+        close404();
+        scrollToTarget('round-00');
+      });
+
+      document.querySelectorAll('[data-close-404="true"]').forEach((el) => {
+        el.addEventListener('click', () => close404());
+      });
+
+      notFoundAnswers.addEventListener('click', (e) => {
+        e.preventDefault();
+        close404();
+        openFaq();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeFaq();
+          closeDrawer();
+          close404();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+# Spesifikasi Replika 1:1 — Fathom Finance Systems — https://fathomfinancesystems.example
+
+Gabungan No. 641 (DPS batch 89, Mobbin; DPS #441). Diobservasi live 28 Nov 2026, browser cloud Environment 1, desktop, homepage dimuat 2× (load pertama dan reload menampilkan halaman yang sama), scroll atas-bawah dan kembali, hover 2×, halaman kedua /save/. Teks HANYA dari screenshot (bukan page data). Tidak ada form yang diisi, tidak ada login. Tidak ada cookie notice di kedua load.
+
+## 1. Identitas
+
+- Nama situs: Fathom Finance Systems
+- URL: https://fathomfinancesystems.example
+- Jenis: situs keuangan — kartu, tabungan, cash back, cash advance, credit building.
+- Bahasa: Inggris (pilihan bahasa "FR" di navigasi).
+- Tidak ada login gate atau age gate; tidak ada cookie notice di kedua load.
+
+## 2. Struktur
+
+- Banner atas, header putih, hero, strip statistik, section fitur besar dengan tab, kartu-kartu fitur yang menumpuk saat scroll, section kepercayaan, "SIMPLE. SAFE. SECURE.", FAQ, section penutup dengan gambar musim dingin, footer gelap.
+- Urutan halaman: banner atas — header — hero — strip statistik — "MAKE EVERY DOLLAR WORK FOR YOU" (tab + kartu) — section kepercayaan — "SIMPLE. SAFE. SECURE." — "Frequently Asked Questions" — "READY TO PAINT YOUR FINANCIAL FUTURE?" — footer gelap.
+
+## 3. Warna
+
+- Banner atas ungu tua; heading besar ungu gelap di atas latar putih.
+- Tombol pil ungu gelap dengan teks putih.
+- Panel lila pucat di belakang kartu tabungan dan panel mint pucat di belakang kartu cash-back.
+- Footer gelap.
+- Tidak ada kode hex yang dicatat di observasi browser; nilai hex terukur dari inspeksi terminal hanya ada di section INSPEKSI TERMINAL pada prompt final, bukan di spesifikasi ini.
+
+## 4. Tipografi
+
+- Heading besar tebal bergaya condensed; teks isi kecil polos.
+- Tidak ada nama font yang dicatat di observasi browser; nilai font terukur dari inspeksi terminal hanya ada di section INSPEKSI TERMINAL pada prompt final, bukan di spesifikasi ini.
+
+## 5. Layout
+
+- Header satu baris di atas, tetap di atas saat scroll.
+- Hero: teks kiri, foto kanan.
+- Strip statistik satu baris.
+- Section "MAKE EVERY DOLLAR WORK FOR YOU": tab di atas, kartu-kartu besar di bawah yang saling menumpuk saat scroll (kartu bawah meluncur di atas kartu atas).
+- FAQ berupa daftar pertanyaan yang bisa dibuka.
+- Section penutup: heading di atas gambar musim dingin, tombol "Get started".
+- Footer gelap beberapa kolom.
+
+## 6. Komponen
+
+- Banner atas: "Win an iPhone Duo every week. 7 phones up for grabs. Enter now".
+- Navigasi: "Fathom Finance Systems", "Spend & Save", "Credit", "Invest", "Accounts", "Learn", "About", "FR", "Login", "Sign Up".
+- Hero: "Excellent" dengan bintang dan "Trustpilot"; "Earn Cash Back, grow your savings, and build your credit—all in one place."; tombol "Get Fathom Finance Systems". Foto hero: seseorang di meja marmer memegang kartu gelap, dengan ponsel menampilkan saldo.
+- Strip statistik: "$167M Cash back earned", "2.5M+ Customers", "4.8/5 App store rating"; nama reviewer "Rumer" terlihat di area statistik.
+- Section fitur: heading "MAKE EVERY DOLLAR WORK FOR YOU" dengan tab "Spend", "Credit", "Borrow", "Save", "Invest".
+- Kartu tabungan: "Grow your savings", "Earn up to 3.5% interest on your savings¹".
+- Kartu cash-back: "Unlimited Cash Back", "Earn up to 2% cash back on groceries and bills", tombol "Earn Cash Back".
+- Kartu cash-advance: "Instantly access up to $500 interest-free with a Fathom Finance Systems cash advance.", tombol "Get cash now", "Guaranteed approval, no credit check.", tombol pause di kartu.
+- Kartu credit-building: pertanyaan FAQ "How does credit building work?" terkait kartu ini.
+- Section kepercayaan (trust section).
+- "SIMPLE. SAFE. SECURE."
+- FAQ: "Frequently Asked Questions" — "What is a cash advance?", "How does credit building work?", "How does Earn Interest work?", "What is Cash Back?", "What is Fathom Finance Systems?".
+- Section penutup: "READY TO PAINT YOUR FINANCIAL FUTURE?" dengan gambar musim dingin dan tombol "Get started".
+- Footer gelap dengan tautan-tautan.
+- Tombol aksesibilitas bundar kecil terlihat di tepi kiri.
+
+## 7. Konten / teks
+
+Semua teks di bawah ini verbatim dari screenshot:
+
+- Banner: "Win an iPhone Duo every week. 7 phones up for grabs. Enter now"
+- Navigasi: "Fathom Finance Systems" / "Spend & Save" / "Credit" / "Invest" / "Accounts" / "Learn" / "About" / "FR" / "Login" / "Sign Up"
+- H1: "The smart way to spend, save, and borrow"
+- Hero: "Excellent" / "Trustpilot" / "Earn Cash Back, grow your savings, and build your credit—all in one place." / "Get Fathom Finance Systems"
+- Statistik: "$167M Cash back earned" / "2.5M+ Customers" / "4.8/5 App store rating" / "Rumer"
+- Section fitur: "MAKE EVERY DOLLAR WORK FOR YOU" / "Spend" / "Credit" / "Borrow" / "Save" / "Invest"
+- Kartu: "Grow your savings" / "Earn up to 3.5% interest on your savings¹" / "Unlimited Cash Back" / "Earn up to 2% cash back on groceries and bills" / "Earn Cash Back" / "Instantly access up to $500 interest-free with a Fathom Finance Systems cash advance." / "Get cash now" / "Guaranteed approval, no credit check."
+- "SIMPLE. SAFE. SECURE."
+- FAQ: "Frequently Asked Questions" / "What is a cash advance?" / "How does credit building work?" / "How does Earn Interest work?" / "What is Cash Back?" / "What is Fathom Finance Systems?"
+- Penutup: "READY TO PAINT YOUR FINANCIAL FUTURE?" / "Get started"
+- Dropdown "Spend & Save": "Spend" / "Virtual Card" / "Metal Card" / "Save" / "High Interest Savings" / "Cash Back" / "Send" / "International Money Transfer" / "Life" / "Travellers" / "Newcomers" / panel "The simple, affordable and fast way to send money to Canada and overseas."
+- Teks terpotong (ditampilkan terpotong, tidak dilengkapi): satu heading terlihat hanya sebagai "in minutes"; heading kartu cash-back sebagian tertutup kartu berikut sehingga hanya "Unlimited" yang terlihat di tepi atas.
+
+## 8. Animasi
+
+- Kartu-kartu fitur di section "MAKE EVERY DOLLAR WORK FOR YOU" menumpuk/saling menutupi saat scroll (kartu bawah meluncur di atas kartu atas).
+- Header tetap di atas saat scroll.
+- Hover 1 — "Get Fathom Finance Systems": tidak ada perubahan warna atau ukuran yang terlihat di screenshot.
+- Hover 2 — "Spend & Save": tombol disorot putih dan menu drop-down besar berwarna putih terbuka, menutupi bagian atas heading hero sehingga hanya "to spend, save, and borrow" yang terlihat.
+- Tidak ada animasi lain dengan durasi terukur; durasi "tidak tercatat".
+
+### 8A. Daftar per-animasi
+
+1. Scroll — kartu fitur "MAKE EVERY DOLLAR WORK FOR YOU" — menumpuk/saling menutupi saat scroll (kartu bawah meluncur di atas kartu atas) — Terverifikasi — tidak tercatat — Kartu bawah meluncur di atas kartu atas saat scroll
+2. Hover — tombol — "Get Fathom Finance Systems" — BELUM — tidak tercatat — Tanpa perubahan terlihat
+3. Hover — navigasi — "Spend & Save" — BELUM — tidak tercatat — Buka dropdown besar; slide/fade tidak teramati
+4. Scroll — header — tetap di atas saat scroll — BELUM — tidak tercatat — Sticky, bukan gerak
+
+Terverifikasi: 1 animasi. BELUM: 3 animasi.
+
+## 9. Halaman kedua
+
+- /save/ — dibuka dari menu "Spend & Save": https://fathomfinancesystems.example
+- H1: "A SAVINGS ACCOUNT THAT ACTUALLY GROWS SAVINGS".
+- "Earn up to 3.5% interest on every dollar of your savings with Fathom Finance Systems."; tombol "Earn Interest"; "Join 2 million+ Canadians".
+- Di bawah foto hero (seseorang memegang ponsel): "Earn up to 3.5% interest¹", "Up to $100k eligible for CDIC protection²", "No minimum balances or promotional rates", "Calculated daily and paid out monthly".
+- Halaman kedua ini dibangun di build sebagai view kedua di file index.html yang sama (klik "Save" / "High Interest Savings" di menu "Spend & Save" membuka view /save/; kembali ke homepage dari navigasi).
+
+## 10. Responsif
+
+- Hanya ukuran desktop yang dicek. Tampilan lain: not verified.
+
+## 11. Catatan + kontradiksi + stand-in
+
+- Tidak ada cookie notice di kedua load — tidak ada banner/pemberitahuan cookie yang dibangun.
+- Heading terpotong ("in minutes", "Unlimited" tertutup kartu berikut) — ditampilkan terpotong di build, tidak dilengkapi.
+- 6 gambar tidak tersedia di area savings/cash-back (kartu tetap terlihat) — kartu dibangun dengan label placeholder gambar.
+- Tombol pause di kartu cash-advance — dibangun statis, tanpa fungsi pemutaran.
+- Statistik "$167M Cash back earned" / "2.5M+ Customers" / "4.8/5 App store rating" dan nama reviewer "Rumer" — dibangun apa adanya.
+- Dropdown "Spend & Save" — dibangun sebagai menu interaksi (klik membuka menu berisi daftar di §7 + panel fitur); buka/tutup instan, tanpa slide/fade teramati.
+- Kartu fitur menumpuk saat scroll (§8A baris 1, Terverifikasi): tidak ada fill terminal — stacking memakai position sticky, tanpa durasi CSS — build memakai sticky, tanpa durasi; TIDAK ada stand-in durasi untuk situs ini.
+- Tidak ada form yang diisi; tidak ada login.
+
+## 12. Yang TIDAK direplika / tidak teramati
+
+- Tidak ada banner cookie/privacy di situs ini — tidak dibangun.
+- Isi foto hero (seseorang di meja marmer memegang kartu gelap, ponsel menampilkan saldo) dan foto hero halaman /save/ (seseorang memegang ponsel) — gambar asli tidak bisa dipakai; dibangun sebagai placeholder berlabel.
+- 6 gambar yang tidak tersedia di area savings/cash-back — dibangun sebagai placeholder berlabel, bukan gambar.
+- Isi di balik tab "Spend", "Credit", "Borrow", "Save", "Invest" selain kartu-kartu yang terlihat — tidak tercatat terpisah di observasi — tidak dibangun.
+- Isi section kepercayaan (trust section) selain nama reviewer "Rumer" — tidak ada teks lain yang tercatat di observasi — tidak dibangun lebih jauh.
+- Isi footer selain tautan-tautan — tidak ada teks footer yang tercatat di observasi — tidak dibangun lebih jauh.

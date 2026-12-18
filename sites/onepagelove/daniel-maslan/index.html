@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Press Works</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: lightgray; color: black; }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 28px 80px; }
+  .hero { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .hero-left { flex: 1 1 300px; }
+  h1 { font-size: 44px; font-weight: 900; line-height: 1.1; }
+  .intro { margin-top: 24px; font-size: 16px; line-height: 1.7; max-width: 480px; }
+  .intro a { text-decoration: underline; }
+  .scene { flex: 1 1 480px; position: relative; background: gainsboro; border-radius: 12px; min-height: 340px; overflow: hidden; touch-action: none; }
+  .ground { position: absolute; inset: 0; }
+  .palm { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: forestgreen; }
+  .palm::after { content: ""; position: absolute; left: 15px; top: 30px; width: 4px; height: 26px; background: saddlebrown; }
+  .piece { position: absolute; border-radius: 8px; cursor: grab; user-select: none; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold; }
+  .piece:active { cursor: grabbing; }
+  .sofa-a { width: 150px; height: 64px; background: steelblue; }
+  .sofa-b { width: 110px; height: 64px; background: cornflowerblue; }
+  .sofa-c { width: 120px; height: 56px; background: lightsteelblue; color: black; }
+  .chair { width: 56px; height: 56px; background: mediumseagreen; }
+  .bubble { position: absolute; background: white; border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: bold; box-shadow: 0 2px 8px gray; z-index: 5; pointer-events: none; }
+  .scene-btns { position: absolute; right: 12px; bottom: 12px; display: none; gap: 8px; z-index: 5; }
+  .scene-btns.show { display: flex; }
+  .scene-btns button { background: whitesmoke; border: 1px solid gray; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+  h2 { margin-top: 64px; font-size: 28px; font-weight: 900; }
+  .card { margin-top: 28px; border-radius: 12px; padding: 24px; cursor: pointer; }
+  .card:hover { background: lightsteelblue; }
+  .card .media { background: dimgray; border-radius: 8px; min-height: 220px; display: flex; align-items: center; justify-content: center; color: white; font-size: 15px; text-align: center; padding: 24px; }
+  .card .media.video-broken { background: black; color: lightgray; }
+  .card h3 { margin-top: 18px; font-size: 26px; font-weight: 900; }
+  .card .meta { margin-top: 8px; font-size: 14px; color: dimgray; }
+  .pill { display: inline-block; background: lightblue; border-radius: 999px; padding: 6px 14px; font-size: 13px; margin-top: 10px; }
+  .card p { margin-top: 12px; font-size: 15px; line-height: 1.6; color: dimgray; }
+  #preview { position: fixed; width: 300px; z-index: 50; background: white; border: 1px solid gray; border-radius: 8px; padding: 16px; display: none; pointer-events: none; box-shadow: 0 4px 16px gray; }
+  #preview h4 { font-size: 16px; }
+  #preview p { margin-top: 8px; font-size: 13px; line-height: 1.5; color: dimgray; }
+  footer { margin-top: 72px; border-top: 1px solid gray; padding-top: 32px; }
+  footer h2 { margin-top: 0; }
+  footer .hello { margin-top: 12px; font-size: 16px; }
+  footer .copy { background: white; border: 1px solid gray; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; margin-left: 8px; }
+  footer .social { margin-top: 16px; font-size: 15px; display: flex; gap: 20px; }
+  footer .cr { margin-top: 24px; font-size: 13px; color: dimgray; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Cinder Press Works</h1>
+      <p class="intro">Hi, I'm a design engineer bringing digital products to life at <a href="#">wild</a>. In my spare time, I'm building modelgram, a platform for sharing 3D models on the web. Previously, I was a designer and developer at Same Same Studio, where I worked with clients like Halfday Iced Tea, Pillowtalk Derm, and Kylie Cosmetics. I'm interested in design tools and 3D on the web. I also have a master's degree in architecture from Princeton University.</p>
+    </div>
+    <div class="scene" id="scene">
+      <div class="ground"></div>
+      <span class="palm" style="left:24px;top:24px"></span>
+      <span class="palm" style="right:32px;top:48px"></span>
+      <span class="palm" style="left:60px;bottom:36px"></span>
+      <div class="piece sofa-a" data-x="90" data-y="60" data-rot="0" style="left:90px;top:60px">sofa</div>
+      <div class="piece sofa-b" data-x="270" data-y="50" data-rot="0" style="left:270px;top:50px">sofa</div>
+      <div class="piece sofa-c" data-x="140" data-y="170" data-rot="0" style="left:140px;top:170px">sofa</div>
+      <div class="piece chair" data-x="330" data-y="180" data-rot="0" style="left:330px;top:180px">chair</div>
+      <div class="piece chair" data-x="60" data-y="240" data-rot="0" style="left:60px;top:240px">chair</div>
+      <div class="bubble" id="bubble" style="left:200px;top:14px">Drag me!</div>
+      <div class="scene-btns" id="sceneBtns">
+        <button type="button" id="resetBtn">Reset</button>
+        <button type="button" id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Selected Projects</h2>
+
+  <div class="card" data-title="MoMA R&amp;D" data-desc="MoMA Research &amp; Development provides information and critical tools to identify and explore new directions and opportunities for The Museum of Modern Art and the broader museum field. It is both crucible and catalyst for new ways of thinking">
+    <div class="media video-broken">Unable to play media</div>
+    <h3>MoMA R&amp;D</h3>
+    <div class="meta">2025</div>
+    <span class="pill">Role: Designer &amp; Developer</span>
+    <p>MoMA Research &amp; Development provides information and critical tools to identify and explore new directions and opportunities for The Museum of Modern Art and the broader museum field. It is both crucible and catalyst for new ways of thinking</p>
+  </div>
+
+  <div class="card" data-title="Modelgram" data-desc="The easiest way to share your 3D models online.">
+    <div class="media">Modelgram preview</div>
+    <h3>Modelgram</h3>
+    <div class="meta">2024</div>
+    <span class="pill">Role: Design &amp; Development</span>
+    <p>The easiest way to share your 3D models online.</p>
+  </div>
+
+  <div class="card" data-title="Halfday Iced Tea" data-desc="We helped Halfday Iced Tea with a big site refresh, creating a new product detail page and an interactive product feature section.">
+    <div class="media">Halfday Iced Tea preview</div>
+    <h3>Halfday Iced Tea</h3>
+    <div class="meta">2024</div>
+    <span class="pill">Role: Design &amp; Development</span>
+    <p>We helped Halfday Iced Tea with a big site refresh, creating a new product detail page and an interactive product feature section.</p>
+  </div>
+
+  <div class="card" data-title="Office Party" data-desc="">
+    <div class="media">Office Party preview</div>
+    <h3>Office Party</h3>
+    <div class="meta">2021</div>
+    <span class="pill">Role: Designer &amp; Developer</span>
+  </div>
+
+  <div class="card" data-title="Housemate" data-desc="">
+    <div class="media">Housemate preview</div>
+    <h3>Housemate</h3>
+    <div class="meta">2023</div>
+    <span class="pill">Role: Designer &amp; Developer</span>
+  </div>
+
+  <footer>
+    <h2>Get in touch</h2>
+    <div class="hello">Say hello — hello@cinderpressworks.example <button class="copy" id="copyBtn" type="button">Copy</button></div>
+    <div class="social"><span>Linkedin</span><span>Instagram</span></div>
+    <div class="cr">Cinder Press Works © 2026</div>
+  </footer>
+</div>
+
+<div id="preview"><h4></h4><p></p></div>
+
+<script>
+(function () {
+  // Mouse-follow preview: posisi = posisi kursor apa adanya, tanpa lerp.
+  var preview = document.getElementById('preview');
+  var pTitle = preview.querySelector('h4');
+  var pDesc = preview.querySelector('p');
+  document.querySelectorAll('.card').forEach(function (card) {
+    card.addEventListener('mouseenter', function () {
+      pTitle.textContent = card.getAttribute('data-title');
+      pDesc.textContent = card.getAttribute('data-desc') || '';
+      preview.style.display = 'block';
+    });
+    card.addEventListener('mouseleave', function () {
+      preview.style.display = 'none';
+    });
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (preview.style.display === 'block') {
+      preview.style.left = (e.clientX + 16) + 'px';
+      preview.style.top = (e.clientY + 16) + 'px';
+    }
+  });
+
+  // Drag sofa: drag via pointer, tap = rotate, bubble berubah, Reset/Save muncul.
+  var scene = document.getElementById('scene');
+  var bubble = document.getElementById('bubble');
+  var btns = document.getElementById('sceneBtns');
+  var dragged = false;
+  var pieces = Array.prototype.slice.call(document.querySelectorAll('.piece'));
+  var initial = pieces.map(function (p) {
+    return { el: p, x: +p.getAttribute('data-x'), y: +p.getAttribute('data-y'), rot: 0 };
+  });
+  function activate() {
+    if (!dragged) {
+      dragged = true;
+      bubble.textContent = 'Click to rotate me!';
+      btns.classList.add('show');
+    }
+  }
+  pieces.forEach(function (piece) {
+    var startX, startY, origX, origY, moved, rot = 0;
+    piece.addEventListener('pointerdown', function (e) {
+      startX = e.clientX; startY = e.clientY;
+      origX = +piece.getAttribute('data-x'); origY = +piece.getAttribute('data-y');
+      moved = false;
+      piece.setPointerCapture(e.pointerId);
+    });
+    piece.addEventListener('pointermove', function (e) {
+      if (startX === undefined) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      if (moved) {
+        activate();
+        var nx = origX + dx, ny = origY + dy;
+        piece.setAttribute('data-x', nx);
+        piece.setAttribute('data-y', ny);
+        piece.style.left = nx + 'px';
+        piece.style.top = ny + 'px';
+      }
+    });
+    piece.addEventListener('pointerup', function () {
+      if (startX !== undefined && !moved) {
+        // tap = rotate
+        activate();
+        rot = (rot + 90) % 360;
+        piece.style.transform = 'rotate(' + rot + 'deg)';
+      }
+      startX = undefined;
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    initial.forEach(function (s) {
+      s.el.setAttribute('data-x', s.x);
+      s.el.setAttribute('data-y', s.y);
+      s.el.style.left = s.x + 'px';
+      s.el.style.top = s.y + 'px';
+      s.el.style.transform = '';
+    });
+    dragged = false;
+    bubble.textContent = 'Drag me!';
+    btns.classList.remove('show');
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText('hello@cinderpressworks.example');
+  });
+})();
+</script>
+</body>
+</html>

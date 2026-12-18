@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris Lindholm Systems</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: oldlace; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .home { min-height: 100vh; position: relative; overflow: hidden; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; padding: 24px 32px; }
+  .loc { font-size: 13px; letter-spacing: 2px; line-height: 1.6; }
+  .loc .clock { font-size: 14px; letter-spacing: 1px; }
+  .mark { font-family: serif; font-size: 40px; font-weight: 700; letter-spacing: -2px; }
+  .toggle { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(90deg, black 50%, white 50%); border: 1px solid black; }
+  .side { position: absolute; top: 50%; font-size: 13px; letter-spacing: 3px; }
+  .side.left { left: 32px; transform: translateY(-50%); }
+  .side.right { right: 32px; transform: translateY(-50%); }
+  .disc-wrap { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 340px; height: 340px; }
+  .disc { width: 100%; height: 100%; border-radius: 50%; background: beige; border: 1px solid gainsboro; transition: background 2.4s ease-in-out, transform 2.4s ease-in-out; }
+  .disc.p-mandala { background: repeating-radial-gradient(circle at 50% 50%, beige 0 12px, tan 12px 14px, beige 14px 26px); }
+  .disc.p-rings { background: repeating-radial-gradient(circle at 50% 50%, beige 0 18px, darkgray 18px 20px, beige 20px 38px); transform: rotate(12deg); }
+  .disc.p-star { background: repeating-conic-gradient(from 0deg, beige 0deg 18deg, tan 18deg 36deg); }
+  .disc.p-slant { background: repeating-linear-gradient(35deg, beige 0 14px, darkgray 14px 16px, beige 16px 30px); border-radius: 50%; }
+  .headline { position: absolute; right: 8%; bottom: 8%; max-width: 560px; font-size: 48px; font-weight: 300; line-height: 1.15; text-align: left; }
+  .headline .line1 { font-weight: 600; }
+  .headline .line2 { display: block; margin-top: 4px; }
+  .headline .line2 span { display: inline-block; transition: opacity 520ms cubic-bezier(.55, 0, .75, 0), transform 520ms cubic-bezier(.55, 0, .75, 0), filter 520ms cubic-bezier(.55, 0, .75, 0); }
+  .headline .line2 span.out { opacity: 0; transform: translateY(-0.3em) rotateX(42deg); filter: blur(7px); }
+  .headline .line2 span.in { transition: opacity 1150ms cubic-bezier(.17, .67, .1, .99), transform 1150ms cubic-bezier(.17, .67, .1, .99), filter 1150ms cubic-bezier(.17, .67, .1, .99); opacity: 0; transform: translateY(0.45em) rotateX(-62deg); filter: blur(12px); }
+  .headline .line2 span.settled { opacity: 1; transform: none; filter: none; }
+  .index-view { min-height: 100vh; background: lavender; padding: 24px; }
+  .index-view .bar { display: flex; justify-content: space-between; padding: 8px 16px 24px; font-size: 13px; letter-spacing: 2px; }
+  .deck { display: flex; gap: 24px; overflow: hidden; }
+  .card { flex: 0 0 380px; background: oldlace; border: 1px solid gainsboro; padding: 24px; min-height: 420px; }
+  .card h2 { font-size: 18px; letter-spacing: 2px; margin-bottom: 16px; }
+  .card .mini { border: 1px solid gainsboro; background: beige; padding: 16px; text-align: center; }
+  .card .mini .m-mark { font-family: serif; font-size: 28px; font-weight: 700; }
+  .card .mini .m-disc { width: 120px; height: 120px; border-radius: 50%; background: beige; border: 1px solid gainsboro; margin: 16px auto; }
+  .card .mini p { font-size: 15px; line-height: 1.5; }
+  .thumb { border: 1px solid gainsboro; background: whitesmoke; padding: 24px; text-align: center; margin-top: 12px; font-size: 14px; }
+  .thumb.teal { background: teal; color: white; min-height: 120px; }
+  .thumb.blue { background: steelblue; color: white; }
+  .thumb.black { background: black; color: white; }
+  .card.cut { opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<div class="view active" id="view-home">
+  <div class="home">
+    <div class="topbar">
+      <div class="loc">NEW YORK<br><span class="clock" id="ny-clock">Eastern Time</span></div>
+      <div class="mark">UT</div>
+      <div class="toggle" title="Theme toggle"></div>
+    </div>
+    <div class="side left">Iris Lindholm Systems</div>
+    <div class="side right"><a onclick="showView('view-index'); return false;">INDEX</a></div>
+    <div class="disc-wrap"><div class="disc" id="disc"></div></div>
+    <div class="headline">
+      <span class="line1">Make your value clear.</span>
+      <span class="line2" id="rotator"></span>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="view-index">
+  <div class="index-view">
+    <div class="bar"><span>Iris Lindholm Systems</span><span><a onclick="showView('view-home'); return false;">CLOSE</a></span></div>
+    <div class="deck">
+      <div class="card">
+        <div class="mini">
+          <div class="m-mark">UT</div>
+          <div class="m-disc"></div>
+          <p>Make your value clear.<br>Your product easier to use.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>WORK</h2>
+        <div class="thumb teal">[GAMBAR] gambar tirai teal</div>
+        <div class="thumb">[GAMBAR] layar aplikasi pastel kecil</div>
+        <div class="thumb blue">Harmoni</div>
+        <div class="thumb black">TREPA</div>
+      </div>
+      <div class="card cut">
+        <h2>WORK</h2>
+        <p>[Kartu terpotong di tepi kanan]</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // Jam New York asli: format "07:06 AM EST", tick sekali per batas menit.
+  var clockEl = document.getElementById('ny-clock');
+  function updateClock() {
+    var now = new Date();
+    var text = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit',
+      hour12: true, timeZoneName: 'short'
+    }).format(now);
+    clockEl.textContent = text;
+    if (document.hidden) { setTimeout(updateClock, 1000); return; }
+    var delay = 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 30;
+    setTimeout(updateClock, delay);
+  }
+  updateClock();
+
+  // Rotator headline: hanya 3 frasa teramati. Transisi keluar 520 ms /
+  // masuk 1150 ms, stagger 240 ms (keluar) / 440 ms (masuk).
+  // Interval antar langkah: STAND-IN 7 detik (§11) — observasi mencatat
+  // frasa tidak berubah selama idle 20 detik (interval >20 detik).
+  var phrases = [
+    'Your product easier to use.',
+    'Your partner in strategy, brand & digital.',
+    'Clear foundations for emerging brands.'
+  ];
+  var rotator = document.getElementById('rotator');
+  var phraseIndex = 0;
+  function renderPhrase(text, state) {
+    rotator.innerHTML = '';
+    var letters = text.split('');
+    letters.forEach(function (ch, i) {
+      var s = document.createElement('span');
+      s.textContent = ch === ' ' ? '\u00a0' : ch;
+      s.className = state;
+      var spread = state === 'out' ? 240 : 440;
+      var delay = state === 'in' ? 210 + (letters.length > 1 ? i * spread / (letters.length - 1) : 0)
+                                  : (letters.length > 1 ? i * spread / (letters.length - 1) : 0);
+      s.style.transitionDelay = delay + 'ms';
+      rotator.appendChild(s);
+    });
+  }
+  renderPhrase(phrases[0], 'settled');
+  function nextPhrase() {
+    var spans = rotator.querySelectorAll('span');
+    spans.forEach(function (s) {
+      s.style.transitionDuration = '520ms';
+      s.classList.remove('settled');
+      s.classList.add('out');
+    });
+    setTimeout(function () {
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      renderPhrase(phrases[phraseIndex], 'in');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          rotator.querySelectorAll('span').forEach(function (s) {
+            s.classList.remove('in');
+            s.classList.add('settled');
+          });
+        });
+      });
+    }, 900);
+  }
+  setInterval(nextPhrase, 7000);
+
+  // Disc morphing: morph 2,4 detik + hold 4,6 detik = siklus 7,0 detik.
+  var disc = document.getElementById('disc');
+  var patterns = ['', 'p-mandala', 'p-rings', 'p-star', 'p-slant'];
+  var patternIndex = 0;
+  setInterval(function () {
+    patternIndex = (patternIndex + 1) % patterns.length;
+    disc.className = 'disc' + (patterns[patternIndex] ? ' ' + patterns[patternIndex] : '');
+  }, 7000);
+</script>
+
+</body>
+</html>

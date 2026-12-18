@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Studio 47</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#4c4c4c;font-family:sans-serif;font-size:16px}
+a{color:inherit;text-decoration:none;transition:color .4s}
+.curtain{position:fixed;inset:0;background:#fff;z-index:400;transition:opacity .6s}
+.curtain.off{opacity:0;pointer-events:none}
+.view{display:none}.view.on{display:block}
+.home{position:relative;height:100vh;overflow:hidden}
+.cover{position:absolute;inset:0;opacity:0;transition:opacity .4s;background:
+ linear-gradient(180deg,transparent 64%,#3f6a2e 64%,#2e5222 100%),
+ linear-gradient(180deg,transparent 30%,#1d1f21 30%,#1d1f21 64%,transparent 64%) 38% 0/44% 100% no-repeat,
+ linear-gradient(180deg,transparent 40%,#c9c4b5 40%,#c9c4b5 56%,transparent 56%) 46% 0/14% 100% no-repeat,
+ radial-gradient(ellipse 14% 30% at 12% 52%,#24401c 60%,transparent 62%),
+ radial-gradient(ellipse 12% 34% at 90% 48%,#2c4a22 60%,transparent 62%),
+ linear-gradient(180deg,#e9eef0,#d7dfe2 64%)}
+.cover.in{opacity:1}
+.name{position:absolute;left:6vw;top:50%;transform:translateY(-50%);color:#fff;font-family:serif;font-size:30px}
+.burger{position:absolute;top:32px;right:40px;width:32px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;gap:7px}
+.burger span{height:2px;background:#fff}
+.menu{display:grid;grid-template-columns:300px 1fr;min-height:100vh;padding:32px 40px}
+.side{position:sticky;top:32px;height:calc(100vh - 64px);display:flex;flex-direction:column}
+.side .logo{font-family:serif;font-size:22px;margin-bottom:60px}
+.nav{list-style:none;font-family:serif;font-size:25px;line-height:1.6}
+.contact{margin-top:auto;color:#999;line-height:1.8}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding-top:80px}
+.tile{position:relative}
+.ph{aspect-ratio:4/3;background:#f5f5f5;position:relative;overflow:hidden}
+.ph:before{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--g)}
+.ph i{position:absolute;inset:0;background:var(--g);opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.tile.in .ph i{opacity:1;transform:none}
+.tile h2{font-family:serif;font-weight:400;font-size:22px;margin-top:14px}
+.t1{--g:radial-gradient(ellipse 80% 50% at 40% 100%,#4f7a36 60%,transparent 61%),linear-gradient(#cfd9df,#e8ecee)}
+.t2{--g:radial-gradient(circle at 30% 30%,#2f5a2a 0 10%,transparent 11%),radial-gradient(circle at 70% 25%,#2f5a2a 0 9%,transparent 10%),linear-gradient(180deg,#bcd3e0 55%,#d9cdb8 55%)}
+.t3{--g:linear-gradient(135deg,#b7b2a8,#8c877d)}
+.t4{--g:linear-gradient(135deg,#a9b4b8,#7d8a8f)}
+@media(max-width:768px){.menu{grid-template-columns:1fr;padding:24px}.side{position:static;height:auto}.tiles{grid-template-columns:1fr}.tile h2{font-size:18px}.nav{font-size:22px}.contact{margin-top:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.ph i{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="curtain" id="curtain"></div>
+<main class="view home" id="home">
+ <div class="cover" id="cover" role="img" aria-label="Dark modern house with a flat roof, green yard and trees"></div>
+ <a class="name" href="#/">Forma Studio 47</a>
+ <button class="burger" aria-label="Menu" onclick="location.hash='#/menu'"><span></span><span></span><span></span></button>
+</main>
+<main class="view" id="menu">
+ <div class="menu">
+  <aside class="side">
+   <a class="logo" href="#/">Forma Studio 47</a>
+   <ul class="nav"><li><a>Work</a></li><li><a>Residential</a></li><li><a>Commercial</a></li><li><a>In progress</a></li><li><a>The Practice</a></li><li><a>Contact</a></li><li><a>Search</a></li></ul>
+   <div class="contact"><p>hello@formastudio47.example</p><p>social</p></div>
+  </aside>
+  <section class="tiles">
+   <div class="tile t1"><div class="ph"><i></i></div><h2>Mosslake Ridge</h2></div>
+   <div class="tile t2"><div class="ph"><i></i></div><h2>Cloistered House</h2></div>
+   <div class="tile t3"><div class="ph"><i></i></div><h2>Kingsfield Warehouse</h2></div>
+   <div class="tile t4"><div class="ph"><i></i></div><h2>Matarua Inlet House</h2></div>
+  </section>
+ </div>
+</main>
+<script>
+(function(){
+ var curtain=document.getElementById('curtain'),cover=document.getElementById('cover');
+ var tiles=document.querySelectorAll('.tile'),io=null,seen=false;
+ function route(){
+  var id=location.hash==='#/menu'?'menu':'home';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});
+  scrollTo(0,0);
+  if(id==='menu')watch();
+ }
+ function watch(){
+  if(!('IntersectionObserver' in window)){tiles.forEach(function(t){t.classList.add('in')});return}
+  if(io)return;
+  io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&seen){e.target.classList.add('in')}})},{threshold:.15});
+  tiles.forEach(function(t){io.observe(t)});
+  addEventListener('scroll',function(){if(!seen){seen=true;tiles.forEach(function(t){var r=t.getBoundingClientRect();if(r.top<innerHeight)t.classList.add('in')})}},{passive:true});
+  setTimeout(function(){if(!seen){seen=true;tiles.forEach(function(t){var r=t.getBoundingClientRect();if(r.top<innerHeight)t.classList.add('in')})}},2500);
+ }
+ function goMenu(e){if(location.hash!=='#/menu'&&(!e.deltaY||e.deltaY>0))location.hash='#/menu'}
+ document.getElementById('home').addEventListener('wheel',goMenu,{passive:true});
+ var ty=null;document.getElementById('home').addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
+ document.getElementById('home').addEventListener('touchend',function(e){if(ty!==null&&ty-e.changedTouches[0].clientY>40)location.hash='#/menu';ty=null},{passive:true});
+ addEventListener('keydown',function(e){if((e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ')&&location.hash!=='#/menu')location.hash='#/menu'});
+ route();addEventListener('hashchange',route);
+ requestAnimationFrame(function(){curtain.classList.add('off');setTimeout(function(){cover.classList.add('in')},300)});
+})();
+</script>
+</body>
+</html>

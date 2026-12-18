@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvasly plugins I made — Beacon Labs 92</title>
+<style>
+  :root{
+    --bg:#000;--card:#0c0c0c;--card2:#141415;--ink:#fff;--muted:#9a9a9a;
+    --orange:#ff4206;--blue:#066aff;--pblue:#cbefff;--peach:#ffe4cb;--green:#68ff32;--yellow:#fffa6d;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:420px;margin:0 auto;padding:56px 16px 140px;text-align:center}
+  .star{display:inline-block;width:34px;height:34px;transition:transform 1200ms ease;cursor:pointer}
+  .star:hover{transform:rotate(360deg)}
+  h1{margin-top:18px;font-size:24px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+  .pill{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px 7px 9px;border-radius:15px;font:12px var(--mono);
+    background:linear-gradient(90deg,#1b1b1d,#121213);border:1px solid #242426;transition:all ease 300ms}
+  .pill:hover{background:linear-gradient(90deg,#2a1208,#0d1a33)}
+  .pill svg{width:12px;height:18px}
+  .cards{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:28px}
+  .card{position:relative;width:344px;max-width:100%;height:382px;border-radius:12px;text-align:left;overflow:hidden;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px),
+      linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid #1e1e20;transition:transform .3s ease;display:block;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 30px rgba(0,0,0,.6)}
+  .card:hover{transform:rotate(2deg)}
+  .strip{position:absolute;left:0;top:0;bottom:0;width:30px;border-right:1px solid #222;display:flex;align-items:center;justify-content:center;background:#0a0a0a}
+  .strip span{writing-mode:vertical-rl;transform:rotate(180deg);font:11px var(--mono);color:#6d6d6d;letter-spacing:.06em}
+  .inner{position:absolute;left:30px;right:0;top:0;bottom:0;padding:16px 16px 0}
+  .prev{height:196px;border-radius:6px;overflow:hidden;position:relative}
+  .prev svg{position:absolute;inset:0;width:100%;height:100%}
+  .title{margin-top:16px;font-size:16px;font-weight:800;letter-spacing:.02em}
+  .desc{margin-top:6px;font-size:14px;color:var(--muted);line-height:1.4}
+  .tag{position:absolute;left:46px;bottom:30px;font:600 11px var(--mono);color:var(--green);background:#000;border:1px solid #1f3d14;border-radius:3px;padding:3px 7px}
+  .cut{position:absolute;left:50%;bottom:0;width:34px;height:14px;transform:translateX(-50%)}
+  .cut i{position:absolute;inset:0;clip-path:polygon(0 100%,50% 0,100% 100%);transition:all ease 300ms}
+  .cut .normal{background:#2a2a2c}
+  .cut .hov{background:var(--orange);opacity:0;mix-blend-mode:screen;box-shadow:0 0 18px var(--orange);filter:drop-shadow(0 0 6px #ff7a3c)}
+  .card:hover .cut .normal{opacity:0}
+  .card:hover .cut .hov{opacity:1}
+  footer{margin-top:64px;font:12px var(--mono);color:#fff}
+  footer span{opacity:.5}
+  footer a{opacity:.5;text-decoration:underline;text-underline-offset:3px}
+  footer a:hover{opacity:1}
+  .logos{position:fixed;bottom:0;right:0;display:flex;gap:10px;padding:16px;z-index:10}
+  .logos a{display:flex;align-items:center;gap:6px;background:#111;border:1px solid #262628;border-radius:10px;padding:8px 11px;font:600 11px var(--sans);transition:all ease 400ms}
+  .logos a:hover{transform:rotate(-4deg) scale(1.05)}
+  .logos i{display:block;width:14px;height:14px;border-radius:4px}
+  @media screen and (max-width:500px){
+    .logos{position:relative;justify-content:center;flex-wrap:wrap}
+    .wrap{padding-bottom:40px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}.star:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="star" viewBox="0 0 34 34" aria-hidden="true">
+    <path d="M17 1l3.6 10.2L31 8.4l-6.6 8.6L31 25.6l-10.4-2.8L17 33l-3.6-10.2L3 25.6l6.6-8.6L3 8.4l10.4 2.8z" fill="#ffe4cb"/>
+    <path d="M17 1l3.6 10.2L17 17z" fill="#ff4206"/><path d="M31 8.4l-6.6 8.6H17z" fill="#066aff"/>
+    <path d="M31 25.6l-10.4-2.8L17 17z" fill="#68ff32"/><path d="M17 33l-3.6-10.2L17 17z" fill="#fffa6d"/>
+    <path d="M3 25.6l6.6-8.6H17z" fill="#cbefff"/>
+  </svg>
+  <h1>Canvasly plugins I made<br>over the years</h1>
+  <a class="pill" href="#">
+    <svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="3" fill="#ff4206"/><circle cx="9" cy="3" r="3" fill="#ff7a5c"/><circle cx="3" cy="9" r="3" fill="#a259ff"/><circle cx="9" cy="9" r="3" fill="#1abcfe"/><circle cx="3" cy="15" r="3" fill="#0acf83"/></svg>
+    @beaconlabs92
+  </a>
+
+  <div class="cards" id="cards"></div>
+
+  <footer><span>made by Beacon Labs 92 at </span><a href="#">@beaconlabs92</a></footer>
+</div>
+
+<nav class="logos" aria-label="Other projects">
+  <a href="#"><i style="background:linear-gradient(135deg,#ff4206,#fffa6d)"></i>Bold Shapes</a>
+  <a href="#"><i style="background:linear-gradient(135deg,#cbefff,#066aff)"></i>illustrations</a>
+  <a href="#"><i style="background:linear-gradient(135deg,#68ff32,#066aff)"></i>3DGLYPHS</a>
+</nav>
+
+<script>
+(function(){
+  var C = [
+    ["KOGEN",["Generate design system","Variables and styles quickly…"],"grid",["#066aff","#cbefff"]],
+    ["DISTORT",["Create illustrator like","Pucker & Bloat"],"bloat",["#ff4206","#ffe4cb"]],
+    ["NOISY GRADIENTS",["Create grainy gradients with ease"],"grain",["#ff4206","#066aff"]],
+    ["3DGLYPHS",["Get high quality"],"cube",["#cbefff","#066aff"]],
+    ["ILLUSTRATIONS",["Free open source illustrations"],"blob",["#ffe4cb","#ff4206"]],
+    ["UIMARKS",["Best logo collection for you"],"logos",["#141415","#fff"]],
+    ["STIPPLING",["Add dotted gradients"],"dots",["#fffa6d","#ff4206"]],
+    ["GRADIENT MAP",["Gradient Map","Free gradient palettes"],"bands",["#066aff","#ff4206"]],
+    ["ANIMATE IT",["Add motion to elements"],"motion",["#68ff32","#141415"]],
+    ["HUES & GRADIENTS",["Generate hues & gradient"],"hues",["#ff4206","#fffa6d"]],
+    ["RANDOM HUES",["Generate random palettes"],"swatch",["#cbefff","#ffe4cb"]],
+    ["SHAPE SHIFTER",["Resize in any shape"],"shapes",["#fffa6d","#066aff"]],
+    ["SVG TO CODE",["Convert SVG to code"],"code",["#0c0c0c","#68ff32"]],
+    ["MY INVOICE",["Create invoices from Canvasly"],"invoice",["#ffe4cb","#141415"]],
+    ["PROJECT WAVE",["Create waves in Canvasly"],"wave",["#066aff","#cbefff"]]
+  ];
+  function art(t, a, b){
+    var s = '<svg viewBox="0 0 280 196" preserveAspectRatio="none">';
+    s += '<defs><linearGradient id="g' + t + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>';
+    s += '<rect width="280" height="196" fill="url(#g' + t + ')"/>';
+    if (t === 'grid') for (var i = 0; i < 6; i++) for (var j = 0; j < 4; j++) s += '<rect x="' + (24 + i * 40) + '" y="' + (24 + j * 40) + '" width="30" height="30" rx="6" fill="#fff" opacity="' + (0.25 + ((i + j) % 3) * 0.25) + '"/>';
+    if (t === 'bloat') s += '<path d="M140 30 C180 80 250 98 140 166 C30 98 100 80 140 30z" fill="#fff" opacity=".85"/><path d="M140 62 C160 92 196 98 140 136 C84 98 120 92 140 62z" fill="#ff4206"/>';
+    if (t === 'grain') { for (var k = 0; k < 260; k++) s += '<circle cx="' + ((k * 97) % 280) + '" cy="' + ((k * 61) % 196) + '" r=".9" fill="#fff" opacity=".35"/>'; }
+    if (t === 'cube') s += '<path d="M140 40l60 32v64l-60 32-60-32V72z" fill="#fff" opacity=".9"/><path d="M140 104l60-32v64l-60 32z" fill="#066aff"/><path d="M140 104L80 72v64l60 32z" fill="#cbefff"/>';
+    if (t === 'blob') s += '<circle cx="110" cy="110" r="50" fill="#ff4206"/><circle cx="170" cy="86" r="34" fill="#066aff"/><path d="M60 170c40-30 120-30 160 0" stroke="#141415" stroke-width="6" fill="none"/>';
+    if (t === 'logos') { var cols = ['#ff4206','#066aff','#68ff32','#fffa6d','#cbefff','#ffe4cb']; for (var m = 0; m < 12; m++) s += '<circle cx="' + (40 + (m % 4) * 66) + '" cy="' + (42 + Math.floor(m / 4) * 56) + '" r="18" fill="' + cols[m % 6] + '"/>'; }
+    if (t === 'dots') { for (var y = 0; y < 14; y++) for (var x = 0; x < 20; x++) s += '<circle cx="' + (8 + x * 14) + '" cy="' + (8 + y * 14) + '" r="' + (0.6 + (x / 20) * 4.2).toFixed(1) + '" fill="#141415"/>'; }
+    if (t === 'bands') { var bc = ['#141415','#066aff','#cbefff','#ffe4cb','#ff4206','#fffa6d']; bc.forEach(function(c, n){ s += '<rect x="' + (n * 46.7) + '" y="0" width="47" height="196" fill="' + c + '"/>'; }); }
+    if (t === 'motion') s += '<circle cx="70" cy="98" r="22" fill="#fff" opacity=".25"/><circle cx="120" cy="98" r="22" fill="#fff" opacity=".5"/><circle cx="170" cy="98" r="22" fill="#fff" opacity=".75"/><circle cx="220" cy="98" r="22" fill="#fff"/>';
+    if (t === 'hues') { for (var h = 0; h < 7; h++) s += '<circle cx="140" cy="98" r="' + (84 - h * 12) + '" fill="hsl(' + (h * 22) + ',100%,' + (50 + h * 5) + '%)"/>'; }
+    if (t === 'swatch') { ['#ff4206','#066aff','#68ff32','#fffa6d','#141415'].forEach(function(c, n){ s += '<rect x="' + (24 + n * 48) + '" y="40" width="40" height="116" rx="6" fill="' + c + '"/>'; }); }
+    if (t === 'shapes') s += '<rect x="40" y="48" width="70" height="100" rx="10" fill="#fff"/><circle cx="170" cy="98" r="42" fill="#141415"/><path d="M220 148l30-100 20 100z" fill="#ff4206"/>';
+    if (t === 'code') s += '<text x="22" y="62" font-family="monospace" font-size="14" fill="#68ff32">&lt;svg viewBox="0 0 24 24"&gt;</text><text x="38" y="92" font-family="monospace" font-size="14" fill="#cbefff">&lt;path d="M4 12h16"/&gt;</text><text x="22" y="122" font-family="monospace" font-size="14" fill="#68ff32">&lt;/svg&gt;</text>';
+    if (t === 'invoice') s += '<rect x="70" y="20" width="140" height="176" rx="6" fill="#fff"/><rect x="88" y="42" width="60" height="10" fill="#141415"/><rect x="88" y="72" width="104" height="6" fill="#ddd"/><rect x="88" y="88" width="104" height="6" fill="#ddd"/><rect x="88" y="104" width="80" height="6" fill="#ddd"/><rect x="140" y="150" width="52" height="14" fill="#ff4206"/>';
+    if (t === 'wave') { for (var w = 0; w < 5; w++) s += '<path d="M0 ' + (60 + w * 22) + ' C70 ' + (30 + w * 22) + ' 140 ' + (90 + w * 22) + ' 280 ' + (50 + w * 22) + '" stroke="#fff" stroke-width="3" fill="none" opacity="' + (0.3 + w * 0.15) + '"/>'; }
+    return s + '</svg>';
+  }
+  var html = '';
+  C.forEach(function(c){
+    html += '<a class="card" href="#"><div class="strip"><span>beaconlabs92.example</span></div><div class="inner">' +
+      '<div class="prev">' + art(c[2], c[3][0], c[3][1]) + '</div>' +
+      '<p class="title">' + c[0].replace(/&/g, '&amp;') + '</p>' +
+      '<p class="desc">' + c[1].map(function(l){ return l.replace(/&/g, '&amp;'); }).join('<br>') + '</p></div>' +
+      '<span class="tag">FREE</span><span class="cut"><i class="normal"></i><i class="hov"></i></span></a>';
+  });
+  document.getElementById('cards').innerHTML = html;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalOps Lab — The Next Chapter of SignalOps Lab</title>
+<style>
+  :root{
+    --black:#000000; --white:#FFFFFF; --studio:#2b2d2f; --studio2:#1a1c1d;
+    --teal:#0e4a4a; --teal2:#14555a; --tan:#c08a4a; --copper:#b87333;
+    --grey:#8a8a8a; --line:#333333;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--white);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .display{font-family:"Arial Narrow","Helvetica Neue Condensed","Franklin Gothic Medium",Arial,sans-serif;font-stretch:condensed;text-transform:uppercase;letter-spacing:.04em;line-height:1.02;font-weight:500}
+  .script{font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-weight:400}
+  .small{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6}
+
+  /* ---------- header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 28px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+  .burger{background:none;border:0;cursor:pointer;width:34px;height:24px;position:relative}
+  .burger span{position:absolute;left:0;width:30px;height:2px;background:#fff}
+  .burger span:nth-child(1){top:2px}.burger span:nth-child(2){top:11px}.burger span:nth-child(3){top:20px}
+  .logo{font-size:34px;color:#fff;line-height:1}
+  .bag{background:none;border:0;cursor:pointer;color:#fff}
+  .bag svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.6}
+  nav#menu{position:fixed;inset:0;background:#fff;color:#000;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+  nav#menu.open{display:flex}
+  nav#menu a{font-size:26px;text-transform:uppercase;letter-spacing:.08em;font-family:"Arial Narrow",Arial,sans-serif;color:#000;opacity:0;transform:translateY(24px)}
+  /* §8A row 3: staggered slide-in on open — duration NOT recorded; delays/duration below are approximations */
+  nav#menu.open a{animation:menuSlideIn .5s ease forwards}
+  nav#menu.open a:nth-of-type(1){animation-delay:.05s}
+  nav#menu.open a:nth-of-type(2){animation-delay:.11s}
+  nav#menu.open a:nth-of-type(3){animation-delay:.17s}
+  nav#menu.open a:nth-of-type(4){animation-delay:.23s}
+  nav#menu.open a:nth-of-type(5){animation-delay:.29s}
+  nav#menu.open a:nth-of-type(6){animation-delay:.35s}
+  @keyframes menuSlideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  nav#menu .close{position:absolute;top:20px;right:28px;background:none;border:0;color:#000;font-size:30px;cursor:pointer}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#3a3d3f 0%,var(--studio) 45%,#101112 100%)}
+  .hero>*{position:relative;z-index:1}
+  /* §8A row 1: hero video PLAYS and LOOPS live. Stand-in only — CSS/SVG framing shifts, NO real footage, no <video>.
+     Framing sequence per live observation: rear close-up red tail lights → front three-quarter → dark covered car → grille/iso-grid close-up, rose-gold wheel.
+     Loop length NOT recorded — 24s cycle below is an approximation. */
+  .hero-frames{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .hero-frames .frame{position:absolute;inset:0;opacity:0;animation:heroLoop 24s linear infinite}
+  .hero-frames .frame svg{width:100%;height:100%;display:block}
+  .hero-frames .frame:nth-child(1){animation-delay:0s}
+  .hero-frames .frame:nth-child(2){animation-delay:6s}
+  .hero-frames .frame:nth-child(3){animation-delay:12s}
+  .hero-frames .frame:nth-child(4){animation-delay:18s}
+  @keyframes heroLoop{0%{opacity:0;transform:scale(1)}3%{opacity:1}22%{opacity:1;transform:scale(1.07)}25%{opacity:0;transform:scale(1.08)}100%{opacity:0;transform:scale(1.08)}}
+  .hero .car{width:min(1100px,94vw);margin-top:90px}
+  .hero .car svg{width:100%;height:auto;display:block}
+  .hero .eyebrow{font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:#e8e8e8;margin:26px 0 10px}
+  .hero h1{font-size:clamp(44px,7.2vw,96px);color:#fff}
+  /* §8A row 4: hover on DISCOVER produces NO visible change — intentionally no :hover style */
+  .hero .cta{display:inline-block;margin:30px 0 64px;background:#fff;color:#000;text-transform:uppercase;font-size:14px;letter-spacing:.12em;padding:16px 30px;font-family:"Arial Narrow",Arial,sans-serif}
+
+  /* ---------- sections ---------- */
+  section{padding:110px 28px}
+  .wrap{max-width:1200px;margin:0 auto}
+  .eyebrow{font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+  h2{font-size:clamp(38px,5vw,64px);color:#fff}
+  .lead{font-size:15px;line-height:1.7;color:#d8d8d8;max-width:640px;margin-top:20px}
+  .link-more{display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.25em;text-transform:uppercase;border-bottom:1px solid #fff;padding-bottom:4px}
+
+  /* making of */
+  .making{background:#0b0b0b;text-align:center}
+  .making .motto{font-size:clamp(30px,4vw,52px);margin-top:14px}
+  .making .trans{font-size:15px;color:#d8d8d8;margin-top:16px}
+  .player{max-width:960px;margin:56px auto 0;background:#111;border:1px solid #222;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
+  .player .time{position:absolute;bottom:14px;left:16px;font-size:13px;letter-spacing:.1em;color:#eee;font-family:ui-monospace,Consolas,monospace}
+  .player .play{width:64px;height:64px;border:1px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  /* §8A row 2: making-of video in FAILED-PLAY state — "Unable to play media.", 00:00/00:00. "Play video" button does nothing (no handler). */
+  .player .player-error{font-size:15px;color:#eee}
+  .player .play-btn{background:none;border:1px solid #fff;color:#fff;padding:10px 20px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer}
+
+  /* heritage */
+  .heritage{background:#000}
+  .heritage .wrap{max-width:1200px}
+
+  /* boutique */
+  .boutique{background:#0b0b0b}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
+  .card{border:1px solid #222;background:#111;padding:0 0 22px}
+  .card .thumb{height:190px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1c1e1f,#0c0d0d);font-family:"Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:#cfcfcf;text-align:center;padding:0 14px}
+  .card .thumb.teal{background:linear-gradient(160deg,#14555a,#0a2e2e)}
+  .card .name{font-size:14px;padding:18px 18px 6px;text-transform:uppercase;letter-spacing:.06em}
+  .card .price{font-size:15px;padding:0 18px;color:#fff}
+  .note{font-size:12px;line-height:1.6;color:#9a9a9a;max-width:760px;margin-top:36px}
+
+  /* news */
+  .news{background:#000}
+  .news article{border-top:1px solid #222;padding:34px 0}
+  .news article:last-of-type{border-bottom:1px solid #222}
+  .news .meta{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey)}
+  .news h3{font-size:clamp(22px,2.6vw,32px);margin:14px 0 12px;line-height:1.2}
+  .news p{font-size:14px;line-height:1.7;color:#cfcfcf;max-width:820px}
+  .news .viewall{margin-top:34px}
+
+  /* newsletter */
+  .newsletter{background:#0b0b0b;text-align:center}
+  .newsletter h2{font-size:clamp(30px,4vw,48px)}
+
+  /* footer */
+  footer{background:#000;border-top:1px solid #222;padding:70px 28px 34px}
+  footer .cols{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+  footer h4{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+  footer ul{list-style:none}
+  footer li{margin-bottom:10px;font-size:14px}
+  footer .bottom{max-width:1200px;margin:56px auto 0;border-top:1px solid #222;padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:#9a9a9a}
+
+  /* cookie banner */
+  .cookie{position:fixed;left:20px;bottom:20px;z-index:70;max-width:420px;background:#111;border:1px solid #333;padding:20px;font-size:13px;line-height:1.6;color:#e6e6e6}
+  .cookie .btns{display:flex;gap:10px;margin-top:14px}
+  .cookie button{background:none;border:1px solid #fff;color:#fff;padding:8px 14px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer}
+  .cookie button:first-child{background:#fff;color:#000}
+
+  .replica-note{font-size:12px;line-height:1.6;color:#9a9a9a;border:1px dashed #444;padding:14px 16px;max-width:760px;margin:0 auto 30px}
+  @media (max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}footer .cols{grid-template-columns:1fr}section{padding:70px 20px}}
+  @media (max-width:520px){.cards{grid-template-columns:1fr}.cookie{left:12px;right:12px;bottom:12px;max-width:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  <a class="logo script" href="index.html">SignalOps Lab</a>
+  <a class="bag" href="boutique.html" aria-label="Shopping bag">
+    <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+  </a>
+</header>
+
+<nav id="menu" aria-label="Main menu">
+  <button class="close" id="menuClose" aria-label="Close menu">&times;</button>
+  <a href="index.html">Home</a>
+  <a href="c8-preliator.html">C8 Preliator XXV Coup&eacute;</a>
+  <a href="heritage.html">Heritage</a>
+  <a href="boutique.html">Boutique</a>
+  <a href="news.html">News</a>
+  <a href="contact.html">Contact</a>
+</nav>
+
+<!-- HERO : stand-in looping motion sequence (CSS/SVG framing shifts only, no real footage) approximating the live hero video — §8A row 1; loop length not recorded, 24s is an approximation -->
+<section class="hero" style="padding:0 0 0">
+  <div class="hero-frames" aria-hidden="true">
+    <!-- frame 1: rear close-up, red tail lights -->
+    <div class="frame"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#062a2a"/><path d="M120 620 Q200 420 520 380 Q800 350 1080 380 Q1400 420 1480 620 Q1500 700 1420 710 L180 710 Q100 700 120 620 Z" fill="#0e4a4a"/><rect x="220" y="520" width="420" height="26" rx="13" fill="#ff2a1e"/><rect x="960" y="520" width="420" height="26" rx="13" fill="#ff2a1e"/><rect x="220" y="520" width="420" height="26" rx="13" fill="#ff6a5e" opacity=".45"/><rect x="960" y="520" width="420" height="26" rx="13" fill="#ff6a5e" opacity=".45"/><ellipse cx="800" cy="760" rx="700" ry="30" fill="#000" opacity=".5"/></svg></div>
+    <!-- frame 2: front three-quarter view -->
+    <div class="frame"><svg viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="body2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1b6b6b"/><stop offset=".55" stop-color="#0e4a4a"/><stop offset="1" stop-color="#072a2a"/>
+        </linearGradient>
+        <linearGradient id="glass2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c08a4a"/><stop offset="1" stop-color="#7a4d22"/>
+        </linearGradient>
+        <radialGradient id="floor2" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#4a4d4f"/><stop offset="1" stop-color="#141516"/>
+        </radialGradient>
+      </defs>
+      <rect width="1100" height="420" fill="#141516"/>
+      <ellipse cx="550" cy="392" rx="520" ry="22" fill="url(#floor2)"/>
+      <path d="M150 330 Q160 250 260 215 Q330 150 470 138 Q550 132 630 138 Q770 150 840 215 Q940 250 950 330 Q955 360 920 362 L180 362 Q145 360 150 330 Z" fill="url(#body2)"/>
+      <path d="M360 200 Q430 158 550 155 Q670 158 740 200 Q700 218 550 218 Q400 218 360 200 Z" fill="url(#glass2)" opacity=".92"/>
+      <path d="M170 330 Q550 300 930 330" stroke="#b87333" stroke-width="3" fill="none"/>
+      <ellipse cx="265" cy="292" rx="72" ry="16" fill="#e8f4f4" opacity=".9"/>
+      <ellipse cx="835" cy="292" rx="72" ry="16" fill="#e8f4f4" opacity=".9"/>
+      <path d="M470 300 Q550 292 630 300 L620 348 Q550 356 480 348 Z" fill="#06181a" stroke="#c9973f" stroke-width="2"/>
+      <ellipse cx="255" cy="362" rx="78" ry="16" fill="#0a0a0a"/>
+      <ellipse cx="845" cy="362" rx="78" ry="16" fill="#0a0a0a"/>
+      <ellipse cx="255" cy="360" rx="46" ry="9" fill="#2c2c2c"/>
+      <ellipse cx="845" cy="360" rx="46" ry="9" fill="#2c2c2c"/>
+    </svg></div>
+    <!-- frame 3: dark covered car -->
+    <div class="frame"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#0a0b0c"/><path d="M240 660 Q300 480 560 430 Q800 390 1040 430 Q1300 480 1360 660 Q1370 700 1300 705 L300 705 Q230 700 240 660 Z" fill="#1d1f21"/><path d="M240 660 Q800 600 1360 660" stroke="#333" stroke-width="2" fill="none"/><ellipse cx="800" cy="740" rx="620" ry="26" fill="#000" opacity=".6"/></svg></div>
+    <!-- frame 4: front grille / iso-grid close-up, rose-gold wheel -->
+    <div class="frame"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="isogrid" width="90" height="78" patternUnits="userSpaceOnUse"><path d="M45 0 L90 78 M45 0 L0 78 M0 39 H90" stroke="#3d5a5a" stroke-width="2" fill="none"/></pattern></defs><rect width="1600" height="900" fill="#0a1e1e"/><rect width="1600" height="900" fill="url(#isogrid)" opacity=".8"/><circle cx="1150" cy="520" r="260" fill="none" stroke="#e0a387" stroke-width="14"/><circle cx="1150" cy="520" r="200" fill="none" stroke="#b87333" stroke-width="4"/><g stroke="#e0a387" stroke-width="10"><line x1="1150" y1="520" x2="1150" y2="280"/><line x1="1150" y1="520" x2="1358" y2="640"/><line x1="1150" y1="520" x2="942" y2="640"/><line x1="1150" y1="520" x2="1150" y2="760"/><line x1="1150" y1="520" x2="1360" y2="400"/></g><circle cx="1150" cy="520" r="46" fill="#b87333"/><rect x="80" y="330" width="620" height="240" rx="20" fill="#06181a" stroke="#c9973f" stroke-width="3"/></svg></div>
+  </div>
+  <p class="eyebrow">THE BEGINNING OF XXV</p>
+  <h1 class="display">THE NEXT CHAPTER OF SignalOps Lab</h1>
+  <a class="cta" href="c8-preliator.html">DISCOVER THE SignalOps Lab C8 PRELIATOR XXV COUP&Eacute;</a>
+</section>
+
+<!-- THE MAKING OF XXV -->
+<section class="making">
+  <div class="wrap">
+    <p class="eyebrow">THE MAKING OF XXV</p>
+    <p class="display" style="font-size:15px;letter-spacing:.35em">PURE PASSION</p>
+    <p class="motto display">NULLA TENACI INVIA EST VIA</p>
+    <p class="trans">For the tenacious, no road is impassable.</p>
+    <div class="player" role="img" aria-label="Video player in failed-play state: Unable to play media, 00:00/00:00">
+      <div class="play">&#9654;</div>
+      <p class="player-error">Unable to play media.</p>
+      <button class="play-btn" type="button">Play video</button>
+      <span class="time">00:00/00:00</span>
+    </div>
+  </div>
+</section>
+
+<!-- HERITAGE -->
+<section class="heritage">
+  <div class="wrap">
+    <p class="eyebrow">SINCE 1880</p>
+    <h2 class="display">THE SignalOps Lab HERITAGE</h2>
+    <p class="lead">From royal carriages and early aviation to endurance racing and hand-built hyper SignalOps Lab, SignalOps Lab's history has always been shaped by more than one discipline.</p>
+    <a class="link-more" href="heritage.html">EXPLORE SignalOps Lab HERITAGE</a>
+    <br>
+    <a class="link-more" href="heritage.html">EXPLORE SignalOps Lab HERITAGE</a>
+  </div>
+</section>
+
+<!-- BOUTIQUE -->
+<section class="boutique">
+  <div class="wrap">
+    <p class="eyebrow">BOUTIQUE</p>
+    <h2 class="display">SignalOps Lab BOUTIQUE</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="thumb teal">SignalOps Lab X Naked Espresso &ndash; Bespoke edition</div>
+        <p class="name">SignalOps Lab X Naked Espresso &ndash; Bespoke edition</p>
+        <p class="price">$21,300</p>
+      </div>
+      <div class="card">
+        <div class="thumb">Sweatshirt</div>
+        <p class="name">Sweatshirt</p>
+        <p class="price">$130</p>
+      </div>
+      <div class="card">
+        <div class="thumb">SignalOps Lab &middot; Made in Holland</div>
+        <p class="name">SignalOps Lab &middot; Made in Holland</p>
+        <p class="price">$55</p>
+      </div>
+      <div class="card">
+        <div class="thumb">SignalOps Lab Boutique</div>
+        <p class="name">SignalOps Lab Boutique</p>
+        <p class="price">$55</p>
+      </div>
+    </div>
+    <p class="note">Prices shown in the boutique area, in the order displayed: $55, $21,300, $130, and a further $55. The $21,300 figure appears with the Naked Espresso bespoke edition and $130 with the Sweatshirt in the page flow, but the exact pairing of the two $55 figures could not be fixed with certainty from the text order alone, and the $21,300 / $130 pairings are the ones suggested by the page flow, not asserted as certain. The cards above follow that page flow. No car price is shown on the homepage.</p>
+    <a class="link-more" href="boutique.html">VISIT OUR BOUTIQUE</a>
+    <br>
+    <a class="link-more" href="boutique.html">VISIT OUR BOUTIQUE</a>
+  </div>
+</section>
+
+<!-- PARTNERSHIPS & NEWS -->
+<section class="news">
+  <div class="wrap">
+    <p class="eyebrow">Partnerships &amp; News</p>
+    <h2 class="display">Partnerships &amp; News</h2>
+    <article>
+      <p class="meta">19.11.26 &nbsp;&middot;&nbsp; PARTNERSHIPS</p>
+      <h3>SignalOps Lab x Naked Espresso: the art of analogue perfection</h3>
+      <p>SignalOps Lab and Naked Espresso unite their passion for analogue engineering, exceptional craftsmanship and timeless design in an exclusive collection of handcrafted espresso machines inspired by the SignalOps Lab C8 Preliator XXV Coup&eacute;.</p>
+    </article>
+    <article>
+      <p class="meta">28.10.26 &nbsp;&middot;&nbsp; PRESS RELEASE</p>
+      <h3>Introducing SignalOps Lab Heritage: A legacy of Dutch craftsmanship and innovation since 1880</h3>
+      <p>We are proud to introduce SignalOps Lab Heritage, a new documentary series dedicated to exploring the remarkable history of SignalOps Lab. From the art of coachbuilding to pioneering automotive engineering and aviation, the series brings 146 years of Dutch craftsmanship, innovation and extraordinary stories to life.</p>
+    </article>
+    <article>
+      <p class="meta">15.10.26 &nbsp;&middot;&nbsp; PRESS RELEASE</p>
+      <h3>SignalOps Lab C8 Preliator XXV Coup&eacute; shortlisted for &lsquo;Bespoke Car of the Year&rsquo; at the Prestigious International Historic Motoring Awards</h3>
+      <p>The winners of the 2026 International Historic Motoring Awards will be announced on 13 November 2026, during a gala ceremony at The Peninsula London.</p>
+    </article>
+    <a class="link-more viewall" href="news.html">VIEW ALL NEWS</a>
+    <br>
+    <a class="link-more" href="news.html">VIEW ALL NEWS</a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="wrap">
+    <h2 class="display">Register for Exclusive Updates</h2>
+    <p class="note" style="margin-left:auto;margin-right:auto">Newsletter form fields were not verified in the observation session — no email was entered — so no form is built here.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="cols">
+    <div>
+      <h4>Menu</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="c8-preliator.html">C8 Preliator XXV Coup&eacute;</a></li>
+        <li><a href="heritage.html">Heritage</a></li>
+        <li><a href="boutique.html">Boutique</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="cookie-policy.html">Cookie policy</a></li>
+        <li><a href="privacy-policy.html">Privacy policy</a></li>
+        <li><a href="terms-and-conditions.html">Terms and conditions</a></li>
+        <li><a href="index.html">Subscribe to the newsletter</a></li>
+        <li><a href="#" target="_blank" rel="noopener">SignalOps Lab forum</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <ul>
+        <li>Get in touch &mdash; <a href="mailto:hello@signalopslab.example">hello@signalopslab.example</a></li>
+        <li>For press contacts: <a href="mailto:hello@signalopslab.example">hello@signalopslab.example</a></li>
+        <li>SignalOps Lab HQ &mdash; Frankfurtstraat 36, 1175 RH Lijnden, The Netherlands</li>
+        <li>Tel: +31 (0)85 800 8587</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bottom">
+    <span>&copy; 2026 SignalOps Lab Amsterdam B.V. All Rights Reserved</span>
+    <span>By The Brink Agency</span>
+  </div>
+</footer>
+
+<!-- COOKIE BANNER (bottom left, present on load; "Decline" was clicked in the batch 18 session — dismissal animation not recorded, §8A row 10) -->
+<div class="cookie" id="cookie">
+  <p>We use cookies to run the site, and optionally for analytics and marketing. Functional cookies stay on, including your currency. Analytics measures site use, including Microsoft Clarity heatmaps and session replay. Marketing measures campaigns, including Meta. <a href="cookie-policy.html" style="text-decoration:underline">Cookie Policy</a></p>
+  <div class="btns">
+    <button type="button">DECLINE</button>
+    <button type="button">ACCEPT</button>
+    <button type="button">CUSTOMIZE</button>
+  </div>
+</div>
+
+<script>
+  var burger=document.getElementById('burger'),menu=document.getElementById('menu'),closeBtn=document.getElementById('menuClose');
+  burger.addEventListener('click',function(){menu.classList.add('open')});
+  closeBtn.addEventListener('click',function(){menu.classList.remove('open')});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open')})});
+</script>
+</body>
+</html>

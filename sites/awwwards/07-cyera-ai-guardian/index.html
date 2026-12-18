@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northstack Plus | Northstack Plus</title>
+<meta name="description" content="Northstack Plus — fictional security journey demo.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:#441363;color:#fff;font:15px/1.5 "Trebuchet MS","Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 20px}
+.wm{font-size:19px}.wm b{margin-right:6px}.wm::before{content:"◎";margin-right:6px}
+header div:last-child{display:flex;gap:14px;align-items:center;font-size:13px}
+.pw{background:#fff;color:#441363;border-radius:99px;padding:8px 16px;text-decoration:none;font-weight:700}
+.scene{position:fixed;inset:0;transition:transform 1.4s ease-out;display:grid;place-items:center}
+.imgph{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 18px,transparent 18px 36px),linear-gradient(var(--a,#6d2d93),var(--b,#441363));display:flex;align-items:flex-end;justify-content:flex-start;padding:54px 18px 34px}
+.imgph::after{content:"IMAGE PLACEHOLDER — " attr(data-img);border:1.5px dashed rgba(255,255,255,.8);padding:6px 12px;font-size:11px;letter-spacing:.08em;max-width:min(380px,80vw);background:rgba(0,0,0,.25)}
+#ui{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 18px 60px;gap:14px}
+h1{font-size:clamp(28px,4.6vw,62px);line-height:1.1;max-width:18ch}
+h2{font-size:clamp(22px,2.6vw,34px);line-height:1.2}
+.fade{animation:fade .8s both}.fade2{animation:fade .8s .9s both}@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+.pk{background:#111;color:#fff;border-radius:99px;padding:13px 26px;font-weight:700}
+.card{background:#fff;color:#2a1140;border-radius:22px;padding:28px;max-width:520px;animation:up .5s both;max-height:70vh;overflow:auto}
+.card p{margin:10px 0 18px}@keyframes up{from{transform:translateY(60px);opacity:0}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chips span{border:1px solid #fff;border-radius:99px;padding:5px 14px;font-size:13px;background:rgba(0,0,0,.2)}
+.skip{position:fixed;right:20px;bottom:18px;z-index:20;border:1px solid rgba(255,255,255,.7);border-radius:99px;padding:7px 18px}
+.bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:180px;height:3px;background:rgba(255,255,255,.3);z-index:20}.bar i{display:block;height:100%;background:#fff;transition:width .4s}
+.dots{display:flex;gap:10px}.dots span{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-size:10px}.dots .on{background:#fff}
+.giant{font-size:clamp(60px,18vw,260px);opacity:.45;font-weight:700;line-height:1}
+.obj{position:absolute;width:74px;height:74px;border:1.5px dashed #fff;border-radius:16px;background:rgba(154,205,50,.55);box-shadow:0 0 30px yellowgreen;font-size:11px;line-height:1.2;padding:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1100px;width:100%;overflow:auto;max-height:68vh}
+.three .card{font-size:13px;padding:20px;max-height:none;text-align:left}
+#game{width:min(420px,80vw,52vh);aspect-ratio:1;touch-action:none;user-select:none}
+.fail{font-size:64px;font-weight:700;height:80px}
+@media(max-width:700px){.three{grid-template-columns:1fr}header div:last-child button{display:none}.wm{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wm"><b>Northstack Plus</b>AI Warden</div><div><button type="button">Visit our website</button><a class="pw" href="https://northstackplus.example" target="_blank" rel="noopener">Request a demo</a></div></header>
+<div class="scene" id="scene"><div class="imgph" id="ph" data-img=""></div></div>
+<main id="ui"></main>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ui=document.getElementById('ui'),ph=document.getElementById('ph'),scene=document.getElementById('scene');
+var W=[
+{n:'Discover',q:"How can I know AI's footprint?",s:'AI security starts with visibility',a:'#1f7f7f',b:'#441363',h:'What AI is deployed in my environment?',t:"AI security begins with this fundamental question. Learn how AI Warden provides visibility into what AI you have and the data it's accessing.",l:['Data Leakage','Shadow AI','Rogue Agents']},
+{n:'Govern',q:'Should AI access this data?',s:'How to secure AI without slowing down adoption',a:'#b4451f',b:'#6d2d93',h:'Should AI access this data?',t:'If your AI is deployed with flat permissions, your data is at risk. AI Warden is the platform to scale AI securely.',l:['Data Overreach','Weak Access Controls','Agent Abuse']},
+{n:'Protect',q:'Can AI be stopped from accessing sensitive data?',s:'Blocking AI threats in real-time',a:'#6d2d93',b:'#2a0b40',h:'Can you block dangerous AI actions?',t:'AI adoption is accelerating and security teams are struggling to keep pace. With AI Warden, you enforce the right guardrails to ensure your data stays safe.',l:['Leaking Data in Public AI','AI Specific Attacks','Identify Blind Spots']}];
+var BR={
+'Rogue Agents':['Rogue Agents','76% of leaders say autonomous agents are the hardest to secure. Northstack Plus lets you monitor agent actions and apply the right guardrails at every data interaction.',1],
+'Agent Abuse':['Identify Blind Spots',"AI is introducing new identities - agents, machines, delegated users, etc - that is breaking traditional protocols. Northstack Plus ties every data access event to the right identity regardless if it's human or AI.",2],
+'Data Overreach':['Data Overreach','2 out of 3 of organizations report that AI tools pull more data than is required. Northstack Plus ensures your',1],
+'Identify Blind Spots':['Agent Abuse','AI agents running without guardrails can escalate a small misconfiguration into a major security incident. Northstack Plus enforces guardrails that understand data sensitivity, observe behavior in context, and intervene precisely when risk emerges.',1],
+'AI Specific Attacks':['AI Specific Attacks','Organizations are scrambling to defend against a new category of attacks that target AI models, workflows, and infrastructure. Northstack Plus detects AI prompts and actions to block malicious behavior related to your data.',0],
+'Leaking Data in Public AI':['Leaking Data in Public AI','Shadow AI is widespread and the barrier to access is low. AI Warden identifies AI tools used in the browser, maps each to user identities, and reveals connected corporate or personal accounts',0]};
+var END=[
+[['One Platform to Discover All AI',"AI Warden doesn't just find AI. It combines the deep data context of DSPM with purpose-built controls of AI-SPM so you secure your AI future with confidence."],['“As we roll out AI, Data Intelligence is a foundational item for us to make sure to have the proper processes and policies to effectively govern the AI. Prior to Northstack Plus we didn\'t have the ability to manage this. … It\'s huge!”','Devon Ashby — Sr. Director/CISO at Motorline'],['Further Reading','Want a framework and best practices for laying a foundation for AI security? Download the "AI Security Field Guide" e-book.']],
+[['Approve AI Confidently','Ensure safe AI adoption by connecting tools with data, identities, across every AI touchpoint, all in one platform.'],["“The speed and scale of AI-driven threats are threatening to outpace traditional security approaches. Northstack Plus is providing the clarity and control needed to protect data in real-time. Their unprecedented growth is no surprise—businesses can't afford to be blind to their data risks anymore.”",'Hal Brenner — CISO at TeleNova'],['Further Reading','Want to learn more about AI Warden? Download the "Safe AI Starts with Safe Data" whitepaper, which discusses why Northstack Plus is uniquely suited to secure this next technology era.']],
+[['Real Time Blocking',"AI security that prevents attacks from taking place, powered by an AI-brain that let's you focus on what matters most."],['“Implementing the Northstack Plus data governance solution has significantly improved our visibility and control over sensitive data, helping us address compliance gaps, reduce data sprawl, and enforce consistent security policies across the organization.”','Owen Marsh — CISO at Harbor Ledger Systems'],['Further Reading','Want to learn more about AI specific security risks? Read our report "When AI Security Risks Become Reality" to learn about the most common attack paths.']]];
+var cur=0,done=[false,false,false],onScroll=null,onMove=null,timers=[],raf=0,lock=0;
+function scenery(label,a,b,zoom){ph.dataset.img=label;ph.style.setProperty('--a',a||'#6d2d93');ph.style.setProperty('--b',b||'#441363');scene.style.transform='scale('+(zoom||1)+')'}
+function stage(html){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);onScroll=onMove=null;lock=Date.now()+600;ui.innerHTML=html}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function on(sel,f){[].forEach.call(ui.querySelectorAll(sel),function(el,i){el.onclick=function(){f(i,el)}})}
+function bar(p){return '<div class="bar"><i style="width:'+p+'%"></i></div>'}
+function loader(){scenery('loader: floating pink, violet and mint crystal shards');stage('<div class="wm" style="font-size:34px"><b>Northstack Plus</b></div><p>Loading</p>'+bar(40));later(hero,calm?400:2200)}
+function hero(){scenery('violet-to-lilac sky, faceted purple terrain, green boulder, bobbing glass pod');stage('<p class="fade">AI is uncharted territory.</p><h1 class="fade2">Know Your Data. Control Your AI. Northstack Plus.</h1><button type="button" class="pk fade2" id="go">Begin Your Mission →</button><button type="button" class="skip" id="sk">Skip</button>'+bar(0));on('#go,#sk',function(){intro(0)})}
+var STEPS=['AI is uncharted territory.','AI is uncharted territory. No one has a map. No one has explored its edges. But every company has to cross it.','AI is uncharted territory. Your Mission',"Secure your organization's AI future.",'With AI Warden you can confidently navigate every part of this journey.'];
+function intro(i){if(i>=5){carousel();return}scenery('cinematic fly-past of the glass pod',null,null,1+i*.08);stage('<h2 class="fade">'+STEPS[i]+'</h2><button type="button" class="skip">Skip</button>'+bar((i+1)*20));on('.skip',function(){intro(i+1)});if(!calm)later(function(){intro(i+1)},2600)}
+function carousel(){var w=W[cur];scenery('vessel cockpit with three rounded windows looking onto '+w.n,w.a,w.b);
+ stage('<p>Three worlds await · Select a world</p><div class="card"><p style="margin:0">World '+(cur+1)+' of 3</p><h1>'+w.n+'</h1><p><b>'+w.q+'</b><br>'+w.s+'</p><button type="button" class="pk">Explore</button></div><p>Swipe to explore the worlds</p><div class="dots">'+W.map(function(x,i){return '<span class="'+(i===cur?'on':'')+'">'+(done[i]?'✓':'')+'</span>'}).join('')+'</div>');
+ on('.pk',worldCard);onScroll=function(d){cur=(cur+d+3)%3;carousel()}}
+function worldCard(){var w=W[cur];scenery(w.n+' landscape seen through a round window',w.a,w.b,1.15);stage('<div class="card"><h2>'+w.h+'</h2><p>'+w.t+'</p><button type="button" class="pk">Explore</button></div><div class="chips">'+w.l.map(function(l){return '<span>'+l+'</span>'}).join('')+'</div>');on('.pk',title)}
+function title(){var w=W[cur];scenery(w.n+' world from a distance with the small pod',w.a,w.b,1);stage('<div class="giant fade">'+w.n+'</div><p>Scroll</p>');onScroll=function(d){if(d>0)explore()}}
+function explore(){var w=W[cur];scenery(w.n+' surface panorama, tethered round pod (pans with the mouse)',w.a,w.b,1.25);
+ var pos=[[16,62],[48,70],[78,58]];
+ stage('<h2>Find the data particle</h2><p>Move your mouse to look around.</p>'+w.l.map(function(l,i){return '<button type="button" class="obj" style="left:calc('+pos[i][0]+'% - 30px);top:'+pos[i][1]+'%">'+l+'</button>'}).join(''));
+ on('.obj',function(i){briefing(w.l[i])});onMove=function(e){scene.style.transform='scale(1.25) translateX('+((.5-e.clientX/innerWidth)*12)+'%)'}}
+function briefing(name){var w=W[cur],b=BR[name]||[name,'[Briefing not observed]',0];scenery('pod beaming a spotlight on '+name,w.a,w.b,1.4);
+ stage('<div class="card"><h2>'+b[0]+'</h2><p>'+b[1]+'</p>'+(b[2]?'<button type="button" class="pk" id="bg">Begin</button> '+(b[2]===2?'<span>Skip Game</span>':'<button type="button" id="sg" style="color:inherit">Skip Game</button>'):'<button type="button" class="pk" id="cl">Close ×</button>')+'</div>');
+ on('#bg',challenge);on('#sg',complete);on('#cl',explore)}
+function dots(n){return '<div class="dots">'+[0,1,2].map(function(i){return '<span>'+(i<n?'✓':'')+'</span>'}).join('')+'</div>'}
+function challenge(){[compass,defense,constellation];if(cur===1)compass();else if(cur===0)constellation(0);else defense()}
+function pt(a,r){var q=(a-90)*Math.PI/180;return [200+Math.cos(q)*r,200+Math.sin(q)*r]}
+function arc(a,b,r,color,w){var p=pt(a,r),q=pt(b,r);return '<path d="M'+p+'A'+r+' '+r+' 0 0 1 '+q+'" fill="none" stroke="'+color+'" stroke-width="'+w+'"/>'}
+function compass(){var round=0,ang=0,spin=true,t0=performance.now();scenery('red desert behind the compass',W[1].a,W[1].b);
+ stage('<h2>Stop at the right moment.</h2><div id="rd">'+dots(0)+'</div><svg id="game" viewBox="0 0 400 400" role="img" aria-label="Compass minigame. Tap or click to stop the needle when it reaches the highlighted zone."><circle cx="200" cy="200" r="190" fill="#fff"/>'+arc(300,390,172,'#6d2d93',22)+arc(120,180,172,'#6d2d93',22)+'<path id="nd" d="M200 45L212 200L200 355L188 200Z" fill="#111"/></svg><div class="fail" id="fl"></div><button type="button" class="pk" id="stop">Tap to stop</button><button type="button" class="skip">Skip</button>');
+ var nd=ui.querySelector('#nd');
+ function tick(t){if(spin)ang=(ang+(t-t0)*.07)%360;t0=t;nd.setAttribute('transform','rotate('+ang+' 200 200)');raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);
+ function stop(){if(!spin)return;spin=false;var hit=[ang,(ang+180)%360].some(function(a){return a>=300||a<=30||(a>=120&&a<=180)});
+  if(hit){round++;ui.querySelector('#rd').innerHTML=dots(round)}else ui.querySelector('#fl').textContent='Failed';
+  later(function(){if(round>=3){complete();return}ui.querySelector('#fl').textContent='';if(!hit)ang=0;spin=true},800)}
+ on('#stop,#game',stop);on('.skip',complete)}
+function constellation(round){scenery('teal mountains around a violet lake',W[0].a,W[0].b);
+ var n=round===1?6:8,stars=[];for(var i=0;i<n;i++)stars.push(pt(i*360/n+(round*17),i%2&&round?100:165));
+ var head=null,step=0,start=0,drag=false;
+ var lines=stars.map(function(s,i){var e=stars[(i+1)%n];return '<line id="s'+i+'" x1="'+s[0]+'" y1="'+s[1]+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="#fff" stroke-width="3" stroke-dasharray="7 9"/>'}).join('');
+ stage('<h2>Draw constellation</h2><p>Connect the white stars to secure the green data inside.</p>'+dots(round)+'<svg id="game" viewBox="0 0 400 400"><rect x="170" y="170" width="60" height="60" rx="8" fill="yellowgreen"/>'+lines+stars.map(function(s,i){return '<circle data-i="'+i+'" cx="'+s[0]+'" cy="'+s[1]+'" r="13" fill="#fff"/>'}).join('')+'<circle id="ring" r="22" fill="none" stroke="#fff" cx="-50" cy="-50"/></svg><button type="button" class="skip">Skip</button>');
+ var svg=ui.querySelector('#game');
+ function idx(e){var el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset&&el.dataset.i!=null?+el.dataset.i:null}
+ svg.onpointerdown=function(e){var i=idx(e);if(i==null)return;var r=ui.querySelector('#ring');r.setAttribute('cx',stars[i][0]);r.setAttribute('cy',stars[i][1]);if(head===null){head=i;start=i}drag=i===head;svg.releasePointerCapture&&svg.releasePointerCapture(e.pointerId)};
+ svg.onpointermove=function(e){if(!drag)return;var i=idx(e);if(i==null||i===head)return;var seg=(head+1)%n===i?head:(i+1)%n===head?i:null;if(seg===null)return;var l=ui.querySelector('#s'+seg);if(!l.hasAttribute('stroke-dasharray'))return;l.removeAttribute('stroke-dasharray');head=i;step++;
+  if(step>=n){drag=false;later(function(){if(round<2)constellation(round+1);else complete()},700)}};
+ svg.onpointerup=function(){drag=false};on('.skip',complete)}
+function defense(){scenery('misty violet crystal field',W[2].a,W[2].b);
+ stage('<h2>Move the shield to defend the crystal</h2><p>Keep defending</p><svg id="game" viewBox="0 0 400 400"><circle cx="200" cy="200" r="90" fill="none" stroke="#fff" stroke-dasharray="5 8"/><path d="M200 145L240 200L200 255L160 200Z" fill="hotpink"/><path id="cr" d="M182 175l24 22-14 12 22 28" stroke="#2a0b40" stroke-width="3" fill="none" opacity="0"/><g id="sh">'+arc(-30,30,90,'#7dff6a',14)+'</g><circle id="rk" r="14" fill="#2a0b40" stroke="#fff"/></svg><div class="fail" id="fl"></div><button type="button" class="skip">Skip</button>');
+ var sh=0,x=0,dir=1,y=200,pause=0,t0=performance.now(),svg=ui.querySelector('#game');
+ onMove=function(e){var r=svg.getBoundingClientRect();sh=Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;ui.querySelector('#sh').setAttribute('transform','rotate('+sh+' 200 200)')};
+ function spawn(){dir=Math.random()<.5?1:-1;x=dir>0?-20:420;y=150+Math.random()*100;ui.querySelector('#fl').textContent='';ui.querySelector('#cr').setAttribute('opacity','0')}spawn();
+ function tick(t){var dt=t-t0;t0=t;if(t>pause){if(pause){pause=0;spawn()}x+=dir*dt*.12;
+   var dx=x-200,dy=y-200,d=Math.hypot(dx,dy),a=Math.atan2(dx,-dy)*180/Math.PI,diff=Math.abs(((a-sh+540)%360)-180);
+   if(d<=104&&d>80&&diff<36)spawn();else if(d<40){ui.querySelector('#fl').textContent='Failed';ui.querySelector('#cr').setAttribute('opacity','1');pause=t+1200}}
+  var rk=ui.querySelector('#rk');rk.setAttribute('cx',x);rk.setAttribute('cy',y);raf=requestAnimationFrame(tick)}
+ raf=requestAnimationFrame(tick);on('.skip',complete)}
+function complete(){done[cur]=true;if(cur!==1){endCards();return}scenery('globe icon over a violet dome with a green cube',W[1].a,W[1].b);
+ stage('<div class="card"><h2>Governance Complete</h2><p>AI security must keep up with innovation. AI Warden helps you scale.</p></div><p>Scroll</p>');onScroll=function(d){if(d>0)endCards()}}
+function endCards(){var w=W[cur],all=done.every(Boolean);scenery(w.n+' landscape zoomed out, pod behind the cards',w.a,w.b);
+ stage('<div class="three">'+END[cur].map(function(c,i){return '<div class="card"><h2 style="font-size:'+(i===1?'15px':'22px')+'">'+c[0]+'</h2><p>'+c[1]+'</p>'+(i===2?'<button type="button" class="pk">Request asset</button>':'')+'</div>'}).join('')+'</div><button type="button" class="pk" id="nx" aria-label="Explore other terrains">'+(all?'Mission complete! →':'Explore other terrains')+'</button>');
+ on('#nx',function(){if(all){finale();return}for(var i=1;i<=3;i++){if(!done[(cur+i)%3]){cur=(cur+i)%3;break}}carousel()})}
+function finale(){scenery('large lavender pod with headlight beam drifting among crystals','#441363','#16041f');
+ stage('<h1>Mission complete!</h1><p>Ready to see it live?</p><button type="button" class="pk">Sign up for a demo</button><button type="button" class="pw">← Discover another planet</button>')}
+function scroll(d){if(Date.now()<lock||!onScroll)return;lock=Date.now()+500;onScroll(d)}
+addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>8)scroll(e.deltaY>0?1:-1)},{passive:true});
+var ty=null,tx=null;addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',function(e){if(tx===null)return;var dx=tx-e.changedTouches[0].clientX,dy=ty-e.changedTouches[0].clientY;var d=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(d)>40)scroll(d>0?1:-1)},{passive:true});
+addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown')scroll(1);if(e.key==='ArrowUp'||e.key==='ArrowLeft')scroll(-1)});
+addEventListener('pointermove',function(e){if(onMove)onMove(e)});
+loader();
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

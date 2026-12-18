@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetricFlow Craft — AI Creative Tools</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:#1A1A1A; color:#FFFFFF; font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; }
+  /* ---------- header: floating pill nav ---------- */
+  header { position:fixed; top:18px; left:0; right:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:0 28px; pointer-events:none; }
+  header > * { pointer-events:auto; }
+  .wordmark { font-weight:800; font-size:26px; letter-spacing:.04em; }
+  .wordmark span { font-weight:400; }
+  nav.pillnav { background:#2A2A2A; border-radius:999px; display:flex; align-items:center; gap:4px; padding:8px 10px; position:absolute; left:50%; transform:translateX(-50%); }
+  nav.pillnav a, nav.pillnav .drop { color:#EDEDED; font-size:14px; font-weight:600; letter-spacing:.02em; padding:8px 13px; border-radius:999px; white-space:nowrap; background:none; border:0; cursor:pointer; font-family:inherit; }
+  /* §8A row 12 (verified): clicking "Show AI Video menu" opens nothing — no hover/open styling invented. */
+  .dropwrap { position:relative; }
+  /* No .dropdown: menu contents were never observed; the button is non-opening by verified observation. */
+  .auth { display:flex; gap:10px; align-items:center; }
+  .pill { display:inline-block; border-radius:999px; padding:11px 22px; font-size:14px; font-weight:700; letter-spacing:.03em; }
+  .pill.dark { background:#2A2A2A; color:#fff; }
+  .pill.white { background:#FFFFFF; color:#1A1A1A; }
+  /* §8A row 11 (verified): hovering "TRY MetricFlow Craft" produces NO visible change — no :hover rule on .pill.white. */
+  .pill.dark:hover { background:#3A3A3A; }
+  /* ---------- hero ---------- */
+  .hero { min-height:100vh; position:relative; padding:120px 40px 48px; display:flex; flex-direction:column; }
+  .announce { position:absolute; top:110px; right:40px; max-width:340px; border-left:2px solid #9A9A9A; padding:6px 0 6px 18px; }
+  .announce p { font-size:17px; line-height:1.45; font-weight:600; margin-bottom:14px; }
+  .eyebrow { font-size:15px; letter-spacing:.42em; font-weight:600; color:#FFFFFF; text-transform:uppercase; }
+  h1.giant { font-size:clamp(56px, 10.5vw, 168px); line-height:.98; font-weight:800; letter-spacing:.01em; text-transform:uppercase; margin-top:22px; }
+  .subhead { margin-left:auto; text-align:right; max-width:460px; font-size:21px; line-height:1.5; font-weight:400; margin-top:34px; }
+  .hero-bottom { margin-top:auto; display:flex; gap:14px; align-items:flex-end; }
+  .hero-bottom .pill { padding:16px 30px; font-size:15px; }
+  /* ---------- hero still photo (§8A row 6: still photo, NO continuous motion, no preloader) ---------- */
+  .hero-photo { margin-top:34px; border-radius:18px; min-height:340px; background:linear-gradient(135deg,#1e3a2a,#3f7a4a,#8ac98a 55%,#d8e8c8); display:flex; align-items:flex-end; padding:18px; font-size:14px; letter-spacing:.06em; color:rgba(255,255,255,.9); }
+  /* ---------- Seedline announcement card (§8A rows 7–8) ---------- */
+  .seedance { position:fixed; top:88px; right:28px; z-index:60; width:300px; background:#FFFFFF; color:#1A1A1A; border-radius:16px; padding:18px 20px; box-shadow:0 12px 32px rgba(0,0,0,.45); display:none; }
+  .seedance.show { display:block; }
+  .seedance p { font-size:16px; line-height:1.45; font-weight:600; margin-bottom:12px; padding-right:22px; }
+  .seedance .close { position:absolute; top:10px; right:12px; background:none; border:0; font-size:18px; line-height:1; cursor:pointer; color:#1A1A1A; padding:4px; }
+  .seedance .pill { background:#1A1A1A; color:#fff; padding:10px 18px; }
+  /* ---------- scroll reveal (§8A row 10: sections appear as they enter view; no pinned/parallax) ---------- */
+  /* Transition duration is an approximation — no mid-reveal animation was captured in observation. */
+  .reveal { opacity:0; transition:opacity .6s ease; /* approx */ }
+  .reveal.in { opacity:1; }
+  /* ---------- app headline section (§8A row 9 + 13) ---------- */
+  .appsec { padding:70px 40px; display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:center; }
+  .appsec h2 { font-size:clamp(32px,4.5vw,64px); line-height:1.05; font-weight:800; text-transform:uppercase; }
+  .appsec .sub { margin-top:16px; font-size:19px; line-height:1.5; color:#EDEDED; }
+  /* §8A row 13: blank white card with a play icon — preview not loading. */
+  .app-preview { background:#FFFFFF; color:#1A1A1A; border-radius:18px; aspect-ratio:16/10; display:flex; align-items:center; justify-content:center; }
+  .app-preview .play { font-size:44px; color:#1A1A1A; }
+  .creativity { padding:70px 40px; }
+  .creativity h2 { font-size:clamp(32px,4.5vw,64px); line-height:1.05; font-weight:800; }
+  /* ---------- MADE WITH MetricFlow Craft (§8A row 5: 14 disabled video placeholders) ---------- */
+  .made { padding:70px 40px; }
+  .made h2 { font-size:clamp(32px,4.5vw,64px); line-height:1.05; font-weight:800; text-transform:uppercase; margin-bottom:28px; }
+  .made-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .vid-ph { aspect-ratio:16/10; border-radius:18px; background:#2A2A2A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:18px; text-align:center; }
+  .vid-ph p { font-size:14px; color:#EDEDED; }
+  .vid-ph .unmute { background:#3A3A3A; color:#fff; border:0; border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; cursor:default; }
+  .gallery { padding:30px 40px 70px; display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .tile { aspect-ratio:16/10; border-radius:18px; display:flex; align-items:flex-end; padding:18px; font-size:14px; letter-spacing:.06em; color:rgba(255,255,255,.85); }
+  .tile.g1 { background:linear-gradient(135deg,#3b2f5e,#c65d7b,#e8a34c); }
+  .tile.g2 { background:linear-gradient(135deg,#123a3a,#2f7a6a,#a8d8a0); }
+  .tile.g3 { background:linear-gradient(135deg,#5e1f2e,#8a4b9e,#e0a458); }
+  .tile.g4 { background:linear-gradient(135deg,#1f2a5e,#4b7ac9,#9ec9e8); }
+  .tile.g5 { background:linear-gradient(135deg,#4a3b12,#b98a2f,#f2d492); }
+  .tile.g6 { background:linear-gradient(135deg,#2e1f3d,#7a3b6e,#d98a9e); }
+  /* ---------- footer ---------- */
+  footer { border-top:1px solid #333; padding:56px 40px 34px; }
+  .footgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:32px; margin-bottom:48px; }
+  .footgrid h3 { font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#9A9A9A; margin-bottom:18px; font-weight:700; }
+  .footgrid ul { list-style:none; }
+  .footgrid li { margin-bottom:11px; }
+  .footgrid a { font-size:15px; color:#EDEDED; }
+  .footgrid a:hover { color:#fff; text-decoration:underline; }
+  .footbottom { display:flex; justify-content:space-between; align-items:center; border-top:1px solid #2A2A2A; padding-top:22px; font-size:14px; color:#9A9A9A; }
+  .social a { margin-left:18px; color:#EDEDED; }
+  @media (max-width:900px) {
+    nav.pillnav { display:none; }
+    .gallery { grid-template-columns:1fr 1fr; }
+    .made-grid { grid-template-columns:1fr 1fr; }
+    .appsec { grid-template-columns:1fr; }
+    .footgrid { grid-template-columns:1fr 1fr; }
+    .announce { position:static; margin-bottom:30px; }
+    .subhead { text-align:left; margin-left:0; }
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="index.html">MetricFlow Craft<span>.</span></a>
+  <nav class="pillnav" aria-label="Main">
+    <span class="dropwrap">
+      <!-- §8A row 12 (verified): clicking "Show AI Video menu" does nothing visible — button is NON-opening, no dropdown. -->
+      <button class="drop" type="button" aria-haspopup="false" aria-expanded="false" aria-label="Show AI Video menu">AI Video &#8964;</button>
+    </span>
+    <span class="dropwrap">
+      <button class="drop" type="button" aria-haspopup="false" aria-expanded="false">AI Image &#8964;</button>
+    </span>
+    <span class="dropwrap">
+      <button class="drop" type="button" aria-haspopup="false" aria-expanded="false">AI Audio &#8964;</button>
+    </span>
+    <a href="pricing.html">Pricing</a>
+    <a href="#">Enterprise</a>
+    <a href="#">Resources</a>
+    <a href="#">Developers</a>
+  </nav>
+  <div class="auth">
+    <a class="pill dark" href="#">Login</a>
+    <a class="pill white" href="#">Try MetricFlow Craft</a>
+  </div>
+</header>
+
+<!-- §8A rows 7–8: Seedline announcement card — appears on a delay (~5–10 s, verified), fixed while scrolling, X dismisses instantly. Hidden at load. -->
+<aside class="seedance" id="seedanceCard" aria-label="Announcement">
+  <button class="close" type="button" id="seedanceClose" aria-label="Dismiss announcement">&times;</button>
+  <p>Try Seedline 2.5 on MetricFlow Craft</p>
+  <a class="pill" href="#">Try Seedline</a>
+</aside>
+
+<main>
+  <section class="hero">
+    <aside class="announce">
+      <p>New Flowframes 2.0 — Real motion for your images</p>
+      <a class="pill white" href="#">TRY NOW</a>
+    </aside>
+    <p class="eyebrow">AI CREATIVE TOOLS</p>
+    <h1 class="giant"><span style="display:block">BUILT FOR </span><span style="display:block">CREATIVES</span></h1>
+    <p class="subhead">Create anything your brain can imagine…</p>
+    <!-- §8A row 6: hero is a STILL photo (woman with green feathers), not a video — no motion, no preloader. Stand-in panel. -->
+    <div class="hero-photo" role="img" aria-label="Still photo — woman with green feathers (stand-in)">Still photo — woman with green feathers (stand-in)</div>
+    <div class="hero-bottom">
+      <a class="pill white" href="#">TRY MetricFlow Craft</a>
+      <a class="pill dark" href="#gallery">SEE IT IN ACTION</a>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery" aria-label="AI output examples (stand-in panels)">
+    <div class="tile g1">AI video output — stand-in</div>
+    <div class="tile g2">AI video output — stand-in</div>
+    <div class="tile g3">AI image output — stand-in</div>
+    <div class="tile g4">AI video output — stand-in</div>
+    <div class="tile g5">AI image output — stand-in</div>
+    <div class="tile g6">AI video output — stand-in</div>
+  </section>
+
+  <!-- §8A row 9: headline auto-rotates through app names; row 10: section appears as it enters view. -->
+  <section class="appsec reveal" aria-label="Apps">
+    <div>
+      <h2 id="appHeadline">AN APP FOR EVERY IDEA</h2>
+      <p class="sub">Designed to be intuitive, not overwhelming.</p>
+    </div>
+    <!-- §8A row 13: blank white card with a play icon — preview not loading. -->
+    <div class="app-preview" role="img" aria-label="App preview not loading — blank white card with play icon"><span class="play" aria-hidden="true">&#9654;</span></div>
+  </section>
+
+  <!-- §8A row 10: section appears as it enters view. -->
+  <section class="creativity reveal" aria-label="Where creativity goes to work">
+    <h2>Where creativity goes to work</h2>
+  </section>
+
+  <!-- §8A row 5: all 14 videos reported as Video "Unable to play media." [disabled], with "Unmute" buttons — disabled placeholders, NOT playing videos. No video elements. -->
+  <section class="made reveal" aria-label="Made with MetricFlow Craft">
+    <h2>MADE WITH MetricFlow Craft</h2>
+    <div class="made-grid">
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+      <div class="vid-ph"><p>Video &ldquo;Unable to play media.&rdquo; [disabled]</p><button class="unmute" type="button" disabled>Unmute</button></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footgrid">
+    <div>
+      <h3>Product</h3>
+      <ul>
+        <li><a href="#">Video Apps</a></li>
+        <li><a href="#">Image Apps</a></li>
+        <li><a href="#">Audio Apps</a></li>
+        <li><a href="#">MetricFlow Craft MCP</a></li>
+        <li><a href="#">Chat App</a></li>
+        <li><a href="#">iOS</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Developers</h3>
+      <ul>
+        <li><a href="#">API Club</a></li>
+        <li><a href="#">Enterprise API</a></li>
+        <li><a href="#">Developers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Company</h3>
+      <ul>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="#">Enterprise</a></li>
+        <li><a href="#">Research</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Experiments</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Referral</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Resources</h3>
+      <ul>
+        <li><a href="#">Help</a></li>
+        <li><a href="#">Support</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Cookies</a></li>
+        <li><a href="#">DMCA</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footbottom">
+    <span>©2026 MetricFlow Craft</span>
+    <span class="social"><a href="#">X</a><a href="#">Instagram</a><a href="#">YouTube</a></span>
+  </div>
+</footer>
+
+<script>
+  // §8A row 12 (verified): "Show AI Video menu" does NOTHING visible on click — intentionally NO click handler on .drop buttons. Menu stays [collapsed].
+  // §8A row 7: Seedline card appears after a delay of ~5–10 s (verified range). 7.5 s used as the midpoint — APPROXIMATION.
+  setTimeout(function () {
+    var card = document.getElementById('seedanceCard');
+    if (card && !card.dataset.dismissed) card.classList.add('show');
+  }, 7500);
+  // §8A row 8: clicking X removes the card instantly (fade duration not recorded — removed immediately, no fade).
+  document.getElementById('seedanceClose').addEventListener('click', function () {
+    var card = document.getElementById('seedanceCard');
+    card.dataset.dismissed = 'true';
+    card.classList.remove('show');
+    card.style.display = 'none';
+  });
+  // §8A row 9: headline auto-rotates through app names ("AN APP FOR EVERY IDEA" -> "AN APP FOR PRODUCT SHOTS").
+  // Only two names were observed; rotation interval was NOT recorded — 6 s is an APPROXIMATION.
+  (function () {
+    var names = ['AN APP FOR EVERY IDEA', 'AN APP FOR PRODUCT SHOTS'];
+    var i = 0;
+    var el = document.getElementById('appHeadline');
+    setInterval(function () {
+      i = (i + 1) % names.length;
+      el.textContent = names[i];
+    }, 6000);
+  })();
+  // §8A row 10: sections appear as they enter view (sticky pill nav is CSS position:fixed; no pinned section or parallax observed).
+  // Reveal transition duration is an approximation — no mid-reveal animation was captured.
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.15 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+</script>
+</body>
+</html>

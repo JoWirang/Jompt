@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nolan Reyes Press</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: ivory; color: black; font-family: sans-serif; }
+  body { line-height: 1.5; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  .wrap { padding: 0 48px; max-width: 1280px; margin: 0 auto; }
+  /* ---------- Custom cursor dot ---------- */
+  .cursor-dot { position: fixed; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; background: orangered; z-index: 999; pointer-events: none; }
+  /* ---------- Top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 48px; font-size: 15px; }
+  .topbar .name { font-family: serif; font-size: 18px; }
+  .topbar .folio { font-size: 15px; }
+  .topbar .status { font-size: 14px; white-space: nowrap; }
+  /* ---------- Hero ---------- */
+  .hero { padding: 60px 48px 80px 48px; }
+  .hero h1 { font-family: serif; font-size: 120px; line-height: 0.95; font-weight: normal; }
+  .hero .tag { font-family: sans-serif; font-size: 15px; letter-spacing: 1px; margin-top: 32px; }
+  /* ---------- About ---------- */
+  .about { padding: 0 48px 80px 48px; }
+  .about h2 { font-family: serif; font-size: 48px; font-weight: normal; margin-bottom: 24px; }
+  .about .lead { font-family: serif; font-size: 28px; line-height: 1.3; max-width: 760px; margin-bottom: 32px; }
+  .about p { font-size: 16px; color: dimgrey; max-width: 760px; margin-bottom: 20px; }
+  .about p.faded { color: grey; }
+  /* ---------- Technologies ---------- */
+  .tech { padding: 0 48px 80px 48px; }
+  .tech h2 { font-size: 16px; font-weight: normal; margin-bottom: 24px; }
+  .techrow { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .techrow span { border: 1px solid black; border-radius: 9999px; padding: 8px 18px; font-size: 15px; }
+  /* ---------- Works ---------- */
+  .works { padding: 0 48px 80px 48px; }
+  .works h2 { font-family: serif; font-size: 48px; font-weight: normal; }
+  .works .sub { font-size: 16px; color: dimgrey; margin: 8px 0 40px 0; }
+  .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .project { cursor: pointer; }
+  .project:nth-child(even) { margin-top: 64px; }
+  .project .photo-wrap { position: relative; min-height: 320px; background: lightgrey; display: flex; align-items: center; justify-content: center; text-align: center; color: dimgrey; font-size: 13px; padding: 12px; overflow: hidden; transition: transform 300ms; }
+  .project .overlay { position: absolute; inset: 0; background: black; opacity: 0; transition: opacity 300ms; }
+  .project .arrow { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%; background: white; color: black; display: flex; align-items: center; justify-content: center; font-size: 22px; opacity: 0; transition: opacity 300ms; }
+  #project-robin:hover .photo-wrap { transform: scale(0.98); }
+  #project-robin:hover .overlay { opacity: 0.6; }
+  #project-robin:hover .arrow { opacity: 1; }
+  .project h3 { font-family: serif; font-size: 28px; font-weight: normal; margin-top: 16px; }
+  /* ---------- Contact ---------- */
+  .contact { background: orangered; color: black; padding: 80px 48px; }
+  .contact h2 { font-family: serif; font-size: 56px; font-weight: normal; margin-bottom: 20px; }
+  .contact p { font-size: 16px; max-width: 640px; margin-bottom: 24px; }
+  .contact .pill { display: inline-block; background: white; color: black; border-radius: 9999px; padding: 14px 32px; font-size: 16px; }
+  .contact .foot { margin-top: 64px; font-size: 14px; line-height: 2; }
+  .contact .foot a { margin-right: 16px; }
+  /* ---------- Robin dialog ---------- */
+  .dialog { display: none; position: fixed; inset: 0; background: ivory; z-index: 100; overflow-y: auto; padding: 24px 48px 80px 48px; }
+  .dialog.open { display: block; }
+  .dialog .close { position: fixed; top: 24px; right: 48px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid black; font-size: 24px; background: ivory; }
+  .dialog .hero-img { min-height: 360px; background: black; color: white; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; padding: 24px; margin-bottom: 40px; }
+  .dialog h2 { font-family: serif; font-size: 56px; font-weight: normal; margin-bottom: 24px; }
+  .dialog p { font-size: 16px; color: dimgrey; max-width: 760px; margin-bottom: 16px; }
+  .dialog .robin-img { border: 1px solid black; padding: 24px; margin-bottom: 16px; font-size: 15px; }
+  .dialog .pill { display: inline-block; border: 1px solid black; border-radius: 9999px; padding: 12px 28px; font-size: 15px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<div class="topbar">
+  <span class="name">Nolan Reyes Press 86'</span>
+  <span class="folio">folio</span>
+  <span class="status">● UNAVBL <span id="clock-hh">09</span><span id="clock-colon">:</span><span id="clock-mm">37</span> @nolanreyespress</span>
+</div>
+<main>
+  <section class="hero">
+    <h1>Nolan Reyes Press<br>Nolan Reyes Press</h1>
+    <p class="tag">FRONT-END DEVELOPER BASED IN LUXEMBOURG.</p>
+  </section>
+  <section class="about">
+    <h2>About</h2>
+    <p class="lead">I build and design custom websites that are both playful and efficient *</p>
+    <p>I'm Nolan Reyes Press, a front-end developer with a background in graphic design.</p>
+    <p>I specialize in creating visually appealing and functional web experiences with a focus on user experience and attention to detail.</p>
+    <p class="faded">Additionally, I'm a curious individual constantly exploring new skills and interests. When not coding, I'm a passionate traveler who enjoys discovering new cultures and experimenting different flavors.</p>
+    <p class="faded">I stay current with the latest industry trends and technologies, bringing fresh ideas and efficient solutions to every project, always delivering high-quality results.</p>
+  </section>
+  <section class="tech">
+    <h2>Technologies I'm familiar with:</h2>
+    <div class="techrow"><span>NEXT.js</span><span>Drupal™</span><span>JS</span><span>React</span><span>GitHub</span><span>php</span></div>
+    <div class="techrow"><span>WordPress</span><span>HTML5</span><span>tailwindcss</span><span>node</span><span>CSS3</span><span>MongoDB</span></div>
+  </section>
+  <section class="works">
+    <h2>Works</h2>
+    <p class="sub">Selected works</p>
+    <div class="projects">
+      <div class="project" id="project-robin" role="button" tabindex="0">
+        <div class="photo-wrap"><span>[GAMBAR] foto proyek Robin</span><span class="overlay"></span><span class="arrow">↗</span></div>
+        <h3>Robin (01.)</h3>
+      </div>
+      <div class="project" role="button" tabindex="0">
+        <div class="photo-wrap"><span>[GAMBAR] foto proyek H2O</span><span class="overlay"></span><span class="arrow">↗</span></div>
+        <h3>H2O (02.)</h3>
+      </div>
+      <div class="project" role="button" tabindex="0">
+        <div class="photo-wrap"><span>[GAMBAR] foto proyek Omnia</span><span class="overlay"></span><span class="arrow">↗</span></div>
+        <h3>Omnia (03.)</h3>
+      </div>
+      <div class="project" role="button" tabindex="0">
+        <div class="photo-wrap"><span>[GAMBAR] foto proyek Adikt Ink</span><span class="overlay"></span><span class="arrow">↗</span></div>
+        <h3>Adikt Ink (04.)</h3>
+      </div>
+      <div class="project" role="button" tabindex="0">
+        <div class="photo-wrap"><span>[GAMBAR] foto proyek New Cooking</span><span class="overlay"></span><span class="arrow">↗</span></div>
+        <h3>New Cooking (05.)</h3>
+      </div>
+    </div>
+  </section>
+  <section class="contact">
+    <h2>Get in touch</h2>
+    <p>I'm always interested to hear about new tech, so please feel free to reach out on the channels below.</p>
+    <a class="pill" href="#" data-dead>Don't be shy, say hi</a>
+    <div class="foot">
+      © Y.A - 26'<br>
+      info[at]nolanreyespress.example<br>
+      <a href="#" data-dead>Instagram</a><a href="#" data-dead>Github</a><a href="#" data-dead>Linkedin</a>
+    </div>
+  </section>
+</main>
+
+<!-- ================= ROBIN DIALOG ================= -->
+<div class="dialog" id="dialog-robin" role="dialog" aria-label="Robin project">
+  <button class="close" id="dialog-close" type="button" aria-label="Close">×</button>
+  <div class="hero-img">[GAMBAR] preview situs Robin</div>
+  <h2>ROBIN</h2>
+  <p>I had the pleasure of designing and developing the new Robin B2B website, focusing on delivering a responsive and user-friendly interface. The site is optimized for speed and provides an enhanced user experience tailored specifically for professional clients. It effectively highlights Robin B2B's strengths in industrial paint production and distribution, with a strong emphasis on innovation, sustainability, and quality. This project exemplifies my commitment to design and development excellence, ensuring a seamless and impactful digital presence for the client.</p>
+  <div class="robin-img">ROBIN FABRICANT / Etude, conception et fabrication de peintures premium pour les professionnels / EN SAVOIR PLUS</div>
+  <div class="robin-img">ROBIN DISTRIBUTEUR / Peintures, accessoires et consommables premium pour les professionnels / EN SAVOIR PLUS</div>
+  <a class="pill" href="#" data-dead>Visit site</a>
+</div>
+
+<script>
+  // Live clock: HH:mm 24 jam, waktu lokal browser pengunjung, titik dua berkedip.
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tickClock() {
+    var now = new Date();
+    document.getElementById('clock-hh').textContent = pad(now.getHours());
+    document.getElementById('clock-mm').textContent = pad(now.getMinutes());
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+  setInterval(function () {
+    var c = document.getElementById('clock-colon');
+    c.style.visibility = (c.style.visibility === 'hidden') ? 'visible' : 'hidden';
+  }, 1000);
+  // Custom cursor dot mengikuti pointer.
+  var dot = document.getElementById('cursor-dot');
+  document.addEventListener('mousemove', function (e) {
+    dot.style.left = (e.clientX - 7.5) + 'px';
+    dot.style.top = (e.clientY - 7.5) + 'px';
+  });
+  // Dialog Robin.
+  var dialog = document.getElementById('dialog-robin');
+  function openRobin() { dialog.classList.add('open'); window.scrollTo(0, 0); }
+  function closeRobin() { dialog.classList.remove('open'); }
+  document.getElementById('project-robin').addEventListener('click', openRobin);
+  document.getElementById('project-robin').addEventListener('keydown', function (e) { if (e.key === 'Enter') openRobin(); });
+  document.getElementById('dialog-close').addEventListener('click', closeRobin);
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

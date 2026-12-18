@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACE ChronoBox</title>
+<style>
+:root{--verde:#06291f;--pista:#0c4433;--lima:#d4f53c;--azul:#2b5fd0;--oliva:#7c8560}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--verde);color:#fff;font:15px/1.55 "Century Gothic",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lima);outline-offset:3px}
+.scene{position:absolute;inset:0;perspective:1100px;overflow:hidden}
+.cam{position:absolute;inset:0;transform-style:preserve-3d;animation:drift 14s ease-in-out infinite alternate;transform-origin:62% 22%}
+@keyframes drift{from{transform:rotateY(-3deg) translateX(-8px)}to{transform:rotateY(3deg) translateX(8px)}}
+.cam.zoom{animation:zoom 1.8s ease-in-out}
+@keyframes zoom{45%{transform:scale(2.3)}}
+.court{position:absolute;left:30%;right:4%;top:6%;bottom:-14%;transform:rotateX(38deg);transform-origin:50% 100%;border:3px dashed rgba(212,245,60,.75);background:linear-gradient(var(--pista),#0a3a2c)}
+.court::before,.court::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.25)}
+.court::before{left:12%}.court::after{right:12%}
+.bricks{position:absolute;left:8%;right:8%;top:9%;display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.bricks i{height:26px;border-radius:4px;background:var(--azul);box-shadow:inset 0 -5px 0 rgba(0,0,0,.3)}
+.wall{position:absolute;left:0;right:0;top:2%;text-align:center;font-weight:800;letter-spacing:.4em;font-size:13px;opacity:.8}
+.tag{position:absolute;left:0;right:0;top:46%;text-align:center;font:700 12px/1.7 system-ui;letter-spacing:.08em;color:var(--lima);padding:0 10px}
+.tag span{display:block;font-weight:400;letter-spacing:0;color:#cfe3d8}
+.ball{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--lima) 45%,#8aa813);box-shadow:0 0 22px var(--lima)}
+.court .ball{left:20%;top:70%;animation:bx 3.1s linear infinite alternate,by 2.3s linear infinite alternate}
+@keyframes bx{to{left:76%}}@keyframes by{to{top:28%}}
+.paddle{position:absolute;bottom:17%;left:22%;width:20%;height:14px;border-radius:8px;background:#fff;animation:pad 3s cubic-bezier(.55,0,.1,1) infinite alternate}
+@keyframes pad{to{left:58%}}
+.logo{position:absolute;left:28px;top:22px;z-index:3;width:60px;height:60px}
+.burger{position:absolute;right:26px;top:30px;z-index:3;width:40px;height:30px;display:flex;flex-direction:column;justify-content:space-between}
+.burger i{height:3px;background:#fff;border-radius:2px}
+.title{position:absolute;left:5vw;top:50%;translate:0 -50%;z-index:2;font-weight:800;text-transform:none;line-height:.94;transition:color .35s;pointer-events:none;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.title span{display:block;font-size:clamp(46px,8.6vw,138px);letter-spacing:-.02em}
+.title b{display:block;color:var(--lima);font-size:clamp(34px,5.8vw,92px);transition:color .35s}
+.title hr{height:3px;border:0;background:var(--lima);width:100%;margin-top:18px}
+.play{display:inline-flex;align-items:center;gap:14px;border:2px solid var(--lima);border-radius:99px;padding:10px 38px 10px 12px;font-weight:700;letter-spacing:.2em}
+.play .ball{position:static;width:34px;height:34px}
+.scene>.play{position:absolute;right:30px;bottom:30px;z-index:2;background:rgba(6,41,31,.7)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:8;opacity:0;pointer-events:none;transition:opacity .35s}
+.panel{position:absolute;top:0;bottom:0;right:0;width:max(33.34%,320px);max-width:100%;z-index:9;background:#083427;transform:translateX(101%);visibility:hidden;transition:transform .45s cubic-bezier(.55,0,.1,1),visibility .45s;display:flex;flex-direction:column;padding:26px 34px;overflow:auto}
+.open .panel{transform:none;visibility:visible}.open .dim{opacity:1;pointer-events:auto}
+.open .title,.open .title b{color:var(--oliva)}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--lima);font-size:24px}
+.panel li{list-style:none;border-bottom:1px solid var(--lima)}
+.panel li button{display:block;width:100%;text-align:left;padding:17px 0;font-weight:800;font-size:20px;letter-spacing:.03em}
+.panel .play{margin:26px 0;align-self:flex-start}
+.small{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:12px;margin-top:auto}
+.consent{position:absolute;inset:0;z-index:12;display:none;place-items:center;background:rgba(0,0,0,.45);padding:16px}
+.consent.on{display:grid}
+.consent div.box{background:#fff;color:#17211d;border-radius:12px;max-width:560px;max-height:100%;overflow:auto;padding:26px;font:13px/1.6 system-ui}
+.consent h2{font-size:19px;margin-bottom:10px;line-height:1.3}
+.consent a{color:#0c4433}
+.consent .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.consent button{flex:1 1 180px;border:2px solid #0c4433;border-radius:8px;padding:11px;font-weight:700}
+.consent button+button{background:#0c4433;color:#fff}
+.loader{position:absolute;inset:0;z-index:20;background:var(--verde);display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.loader.on{display:flex}
+.loader .ball{position:static;width:54px;height:54px;animation:bounce .5s cubic-bezier(.5,.05,1,.5) infinite alternate}
+@keyframes bounce{from{transform:translateY(-46px)}to{transform:translateY(0)}}
+.mini{position:relative;width:220px;height:8px}.mini .paddle{bottom:0;left:0;width:60px;height:8px}
+.mini .paddle{animation-name:pad2}@keyframes pad2{to{left:160px}}
+.bar{width:min(280px,60vw);height:3px;background:rgba(255,255,255,.2)}.bar i{display:block;height:100%;width:0;background:var(--lima);transition:width 1.5s ease}
+@media(max-width:700px){.court{left:-8%;right:-8%;opacity:.85}.tag{top:66%}.title{top:42%}.panel{width:88%}.logo{left:18px;width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="heron" viewBox="0 0 64 64"><path d="M8 18l18-3c4-8 16-8 18 0 2 7-8 11-8 16 0 4 12 4 20 14-10-3-14 0-22 0l-2 15h-3l1-15c-12-3-12-14-2-21 4-3 6-5 5-7-1-3-6-2-7 1z" fill="#fff"/><circle cx="36" cy="15" r="2" fill="#06291f"/></symbol></svg>
+<div class="scene" id="scene">
+  <div class="cam" id="cam" aria-hidden="true">
+    <div class="court"><div class="wall">ChronoBox ✦ ChronoBox</div><div class="bricks" id="bricks"></div><div class="tag">3D RENDER PLACEHOLDER<span>tennis court seen from above, brick wall, brand marks</span></div><span class="ball"></span><span class="paddle"></span></div>
+  </div>
+  <svg class="logo" role="img" aria-label="ChronoBox"><use href="#heron"/></svg>
+  <button type="button" class="burger" id="menu-btn" aria-label="Menu"><i></i><i></i><i></i></button>
+  <h1 class="title"><span>ChronoBox</span><b>ACE ChronoBox</b><hr></h1>
+  <button type="button" class="play"><span class="ball"></span>PLAY</button>
+  <div class="dim" id="dim"></div>
+  <aside class="panel" aria-label="Menu">
+    <div class="ptop"><span role="img" aria-label="Sound">🔈</span><button type="button" id="close" aria-label="Close menu">X</button></div>
+    <ul><li><button type="button">HOW TO PLAY</button></li><li><button type="button">THE PRIZES</button></li><li><button type="button">GAME RULES</button></li><li><button type="button">FAQ</button></li><li><button type="button">PRIVACY POLICY</button></li></ul>
+    <button type="button" class="play"><span class="ball"></span>PLAY</button>
+    <div class="small"><button type="button">COOKIES SETTINGS</button><span>chronobox.example</span><span>UNITED KINGDOM (EN)</span></div>
+  </aside>
+</div>
+<div class="consent" id="consent" role="dialog" aria-label="Consent"><div class="box">
+  <h2>Welcome to undefined Consent Management</h2>
+  <p>We and <a href="#">our 3 partners</a> are committed to protecting your privacy. In order to offer you an optimal browsing experience, we process your personal data for audience measurement, content personalization, content performance measurement, advertising performance measurement, advertising personalization, as well as for targeted advertising campaigns. By clicking "Agree", you accept the use of cookies and of all the data processing outlined above, as well as our legitimate interest in using your data for the purposes set out in our privacy policy. By clicking "Disagree", you refuse the use of cookies, with the exception of those required for the site to function properly. Please note that refusing cookies may affect the browsing experience, and you may not be able to access certain features.</p>
+  <p style="margin-top:8px"><a href="#">Learn More →</a></p>
+  <div class="row"><button type="button">Disagree and close</button><button type="button">Agree and close</button></div></div></div>
+<div class="loader" id="loader"><svg class="logo" aria-hidden="true"><use href="#heron"/></svg><span class="ball"></span><div class="mini"><span class="paddle"></span></div><div class="bar"><i id="fill"></i></div></div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var bricks="";for(var i=0;i<36;i++)bricks+='<i style="opacity:'+(i%7===3?".35":"1")+'"></i>';
+  $("bricks").innerHTML=bricks;
+  $("menu-btn").onclick=function(){$("scene").classList.add("open");};
+  function close(){$("scene").classList.remove("open");}
+  $("close").onclick=close;$("dim").onclick=close;
+  addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.querySelectorAll("#consent a").forEach(function(a){a.onclick=function(e){e.preventDefault();};});
+  document.querySelectorAll("#consent button").forEach(function(b){b.onclick=function(){
+    $("consent").classList.remove("on");
+    try{localStorage.setItem("cb-visit","1");}catch(e){}
+    if(!still){var c=$("cam");c.classList.add("zoom");c.addEventListener("animationend",function(){c.classList.remove("zoom");},{once:true});}
+  };});
+  var back=false;try{back=localStorage.getItem("cb-visit")==="1";}catch(e){}
+  if(back)return;
+  if(still){$("consent").classList.add("on");return;}
+  $("loader").classList.add("on");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){$("fill").style.width="100%";});});
+  setTimeout(function(){$("loader").classList.remove("on");},1700);
+  setTimeout(function(){$("consent").classList.add("on");},2300);
+})();
+</script>
+</body>
+</html>

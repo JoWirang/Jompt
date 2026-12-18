@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stackline Lab — Email for developers</title>
+<style>
+  :root{
+    /* third-party reported (Emblematic, Fudge, Open Design, Nov 2026) — NOT vendor-published */
+    --canvas:#000000; --ink:#f0f0f0; --ink-bright:#fcfdff; --muted:#a1a4a5;
+    --surface:#18191c; --surface-2:#212629; --border:rgba(214,235,253,0.19);
+    --mint:#22ff99; --orange:#ff801f; --blue:#3b9eff; --yellow:#ffc53d; --red:#ff2047;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--canvas);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  /* header */
+  header{border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:32px;height:64px;max-width:1200px;margin:0 auto;padding:0 24px}
+  .wordmark{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ink-bright)}
+  .nav-links{display:flex;gap:28px;margin-left:8px}
+  .nav-links a{color:var(--muted);font-size:14px}
+  .nav-links a:hover{color:var(--ink-bright)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px}
+  .nav-right .signin{color:var(--muted);font-size:14px}
+  .btn{display:inline-block;border:1px solid var(--border);border-radius:9999px;padding:9px 20px;font-size:14px;color:var(--ink-bright);background:transparent}
+  .btn:hover{border-color:rgba(214,235,253,.45)}
+  .btn-solid{background:var(--ink-bright);color:#000;border-color:transparent}
+  /* hero */
+  .hero{text-align:center;padding:120px 24px 40px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:720px;height:320px;background:radial-gradient(ellipse at center,rgba(59,158,255,.14),transparent 65%);pointer-events:none}
+  .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(48px,8vw,88px);line-height:1.0;letter-spacing:-.02em;color:var(--ink-bright)}
+  .hero .sub{max-width:640px;margin:28px auto 0;font-size:19px;line-height:1.5;color:var(--muted)}
+  .hero .cta{margin-top:36px}
+  .hero .cta .btn{padding:12px 26px;font-size:15px}
+  /* Hero cube (§8A row 12, verified live 23 Nov 2026): dark 3D cube with glowing
+     edges, centred below "Email for developers". STATIC — identical orientation
+     before/after a 5-second wait, no canvas element on the live page.
+     Pure CSS, fixed transform, NO animation/transition/keyframes of any kind. */
+  .hero-cube{width:110px;height:110px;margin:56px auto 0;transform:rotateX(-24deg) rotateY(32deg);transform-style:preserve-3d}
+  .hero-cube .face{position:absolute;width:110px;height:110px;border:1px solid rgba(214,235,253,.55);box-shadow:0 0 18px rgba(59,158,255,.25),inset 0 0 18px rgba(59,158,255,.12)}
+  .hero-cube .face-front{background:#18191c;transform:translateZ(55px)}
+  .hero-cube .face-top{background:#212629;transform:rotateX(90deg) translateZ(55px)}
+  .hero-cube .face-right{background:#0b0c0e;transform:rotateY(90deg) translateZ(55px)}
+  .proof{margin-top:64px;font-size:14px;color:var(--muted)}
+  /* code window + test email widget */
+  .code-wrap{max-width:760px;margin:56px auto 0;text-align:left}
+  .code-tabs{display:flex;flex-wrap:wrap;gap:4px;border:1px solid var(--border);border-bottom:none;border-radius:12px 12px 0 0;padding:8px 10px 0;background:var(--surface)}
+  .code-tabs button{background:none;border:none;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 12px;cursor:pointer}
+  /* §8A row 7 (verified live): selected tab gets a WHITE outline, panel swaps instantly (no transition). */
+  .code-tabs button.active{color:var(--ink-bright);outline:1px solid var(--ink-bright);outline-offset:-1px}
+  .code-subtabs{display:flex;gap:4px;padding:10px 0 0}
+  .code-subtabs button{background:none;border:1px solid var(--border);border-radius:9999px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:5px 12px;cursor:pointer}
+  .code-subtabs button.active{color:var(--ink-bright);outline:1px solid var(--ink-bright);outline-offset:-1px}
+  .code-window{border:1px solid var(--border);border-radius:0 0 12px 12px;background:var(--surface);padding:20px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7;color:#c9ced3;min-height:150px}
+  .code-window .dots{display:flex;gap:6px;margin-bottom:14px}
+  .code-window .dots span{width:10px;height:10px;border-radius:50%;background:#33363a;display:inline-block}
+  .code-window .placeholder{color:var(--muted)}
+  .code-window .code-content{color:#c9ced3;white-space:pre-wrap;font-family:inherit;font-size:inherit;line-height:inherit}
+  .code-window .code-content .ln{color:var(--muted)}
+  .test-email .mode{font-size:13px;color:var(--muted)}
+  .test-responses{list-style:none;margin-top:16px}
+  .test-responses li{border-top:1px solid var(--border);padding:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:#c9ced3;word-break:break-word}
+  .test-responses li:first-child{color:var(--ink-bright)}
+  .code-window .kw{color:var(--mint)}
+  .test-email{max-width:760px;margin:28px auto 0;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:22px;text-align:left}
+  .test-email h2{font-size:16px;font-weight:500;color:var(--ink-bright);margin-bottom:6px}
+  .test-email p{font-size:14px;color:var(--muted)}
+  .test-email .row{display:flex;gap:10px;margin-top:16px}
+  .test-email input{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:9999px;padding:11px 18px;color:var(--ink);font-size:14px;font-family:inherit}
+  .test-email input::placeholder{color:var(--muted)}
+  .test-email button{border:1px solid var(--border);border-radius:9999px;background:var(--ink-bright);color:#000;padding:11px 22px;font-size:14px;cursor:pointer;font-family:inherit}
+  .test-email .note{font-size:12px;margin-top:12px}
+  /* video placeholder */
+  .video-slot{max-width:760px;margin:28px auto 0;border:1px solid var(--border);border-radius:12px;background:var(--surface);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+  /* sections */
+  section.block{padding:96px 0;border-top:1px solid var(--border)}
+  section.block h2{font-size:clamp(28px,4vw,44px);font-weight:500;letter-spacing:-.02em;line-height:1.15;color:var(--ink-bright);max-width:640px}
+  section.block p.lede{margin-top:20px;font-size:18px;line-height:1.6;color:var(--muted);max-width:640px}
+  .glow{position:relative}
+  .glow::before{content:"";position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:560px;height:200px;background:radial-gradient(ellipse at center,rgba(255,128,31,.10),transparent 65%);pointer-events:none}
+  .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}
+  .feature{border:1px solid var(--border);border-radius:12px;padding:28px;background:var(--surface)}
+  .feature h3{font-size:20px;font-weight:500;color:var(--ink-bright)}
+  .feature p{margin-top:10px;color:var(--muted);font-size:15px}
+  .feature a.more{display:inline-block;margin-top:16px;font-size:14px;color:var(--ink-bright)}
+  .feature a.more:hover{color:var(--mint)}
+  /* editor mockup */
+  .editor-mock{max-width:760px;margin:48px auto 0;background:#fff;color:#111;border-radius:12px;overflow:hidden;text-align:left}
+  .editor-mock .bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid #e5e5e5;font-size:13px}
+  .editor-mock .bar span{border:1px solid #ddd;border-radius:9999px;padding:4px 12px;color:#333}
+  .editor-mock .bar span.primary{background:#111;color:#fff;border-color:#111}
+  .editor-mock .fields{padding:18px 20px;font-size:14px;line-height:2.1}
+  .editor-mock .fields b{font-weight:600}
+  .editor-mock .fields .val{color:#555}
+  /* deliverability list */
+  .deliv{list-style:none;margin-top:48px}
+  .deliv li{border-top:1px solid var(--border);padding:22px 0}
+  .deliv li:last-child{border-bottom:1px solid var(--border)}
+  .deliv b{font-size:18px;font-weight:500;color:var(--ink-bright)}
+  .deliv p{margin-top:6px;color:var(--muted);font-size:15px;max-width:640px}
+  /* closing */
+  .closing{text-align:center;padding:120px 24px;border-top:1px solid var(--border)}
+  .closing h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1.05;letter-spacing:-.02em;color:var(--ink-bright)}
+  /* footer */
+  footer{border-top:1px solid var(--border);padding:64px 0 40px}
+  .foot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:32px;max-width:1200px;margin:0 auto;padding:0 24px}
+  .foot-grid h3{font-size:14px;font-weight:500;color:var(--ink-bright);margin-bottom:16px}
+  .foot-grid ul{list-style:none}
+  .foot-grid li{margin-bottom:10px}
+  .foot-grid a{color:var(--muted);font-size:14px}
+  .foot-grid a:hover{color:var(--ink-bright)}
+  .foot-addr{max-width:1200px;margin:48px auto 0;padding:0 24px;color:var(--muted);font-size:14px}
+  .placeholder-note{border:1px dashed var(--border);border-radius:8px;padding:12px 16px;color:var(--muted);font-size:13px;margin-top:16px}
+  @media (max-width:760px){
+    .nav-links{display:none}
+    .feature-grid{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:repeat(2,1fr)}
+    .hero{padding-top:72px}
+    section.block{padding:64px 0}
+    .test-email .row{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a class="wordmark" href="index.html">Stackline Lab</a>
+    <div class="nav-links">
+      <!-- Dropdown behaviour for Features/Resources not recorded in either source -->
+      <a href="#">Features</a>
+      <a href="#">Resources</a>
+      <a href="#">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="#">Changelog</a>
+      <a href="#">Enterprise</a>
+    </div>
+    <div class="nav-right">
+      <!-- Sign In / Get Started lead to gated areas — not entered, not built -->
+      <a class="signin" href="#">Sign In</a>
+      <a class="btn btn-solid" href="#">Get Started</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Email for developers</h1>
+    <!-- Hero cube (§8A row 12): dark 3D cube with glowing edges, STATIC — no rotation, no canvas. -->
+    <div class="hero-cube"><div class="face face-front"></div><div class="face face-top"></div><div class="face face-right"></div></div>
+    <p class="sub">The best API to reach humans instead of spam folders. Build, test, and deliver transactional and marketing emails at scale.</p>
+    <div class="cta">
+      <a class="btn" href="#">Explore Enterprise</a>
+    </div>
+
+    <p class="proof">Companies of all sizes trust Stackline Lab to deliver their most important emails.</p>
+
+    <!-- Code examples, tabbed. 13 languages, verified live 23 Nov 2026 (§8A row 7);
+         old 10-tab list (with cURL, without Serverless/CLI/REST/SMTP) was wrong. -->
+    <div class="code-wrap">
+      <div class="code-tabs" role="tablist" aria-label="Code examples">
+        <button class="active" data-lang="Node.js" role="tab" aria-selected="true">Node.js</button>
+        <button data-lang="Python" role="tab" aria-selected="false">Python</button>
+        <button data-lang="Serverless" role="tab" aria-selected="false">Serverless</button>
+        <button data-lang="Ruby" role="tab" aria-selected="false">Ruby</button>
+        <button data-lang="PHP" role="tab" aria-selected="false">PHP</button>
+        <button data-lang="CLI" role="tab" aria-selected="false">CLI</button>
+        <button data-lang="Go" role="tab" aria-selected="false">Go</button>
+        <button data-lang="Rust" role="tab" aria-selected="false">Rust</button>
+        <button data-lang="Java" role="tab" aria-selected="false">Java</button>
+        <button data-lang="Elixir" role="tab" aria-selected="false">Elixir</button>
+        <button data-lang=".NET" role="tab" aria-selected="false">.NET</button>
+        <button data-lang="REST" role="tab" aria-selected="false">REST</button>
+        <button data-lang="SMTP" role="tab" aria-selected="false">SMTP</button>
+      </div>
+      <div class="code-window" id="codeWindow">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <!-- Sub-tabs (§8A row 13): Flask / FastAPI under Python only; same instant-swap pattern. -->
+        <div class="code-subtabs" id="codeSubtabs" hidden>
+          <button class="active" data-subtab="Flask">Flask</button>
+          <button data-subtab="FastAPI">FastAPI</button>
+        </div>
+        <pre class="code-content" id="codeContent">[Code sample for Node.js not recorded — see §12 of the specification. Tab labels only, as observed.]</pre>
+      </div>
+    </div>
+
+    <!-- "Send a test email" widget (§8A row 14, verified live 23 Nov 2026): clicking
+         "Send test email" (Test mode, hello@stacklinelab.example) prepends a new
+         HTTP 200 response entry at the top of the response list; older entries
+         shift down one row. No spinner/loading state. Sends nothing real. -->
+    <div class="test-email">
+      <h2>Send a test email</h2>
+      <p class="mode">Test mode</p>
+      <div class="row">
+        <input type="email" value="delivered@resend.dev" aria-label="Email address">
+        <button type="button" id="sendTestBtn">Send test email</button>
+      </div>
+      <!-- Response list: entries before the first click were not recorded, so the
+           list starts empty; each click prepends the observed HTTP 200 entry. -->
+      <ul class="test-responses" id="testResponses"></ul>
+      <p class="note">[This widget does not send anything in the replica.]</p>
+    </div>
+
+    <!-- Video element: homepage has 4 video elements, ALL "Video — Unable to play
+         media." [disabled] on live observation 23 Nov 2026 (§8A row 9) — none plays.
+         Contents not observed. Only the one placeholder from the original build is
+         rendered here; positions of the other three were not recorded, not invented. -->
+    <div class="video-slot">Video — Unable to play media. [disabled]</div>
+  </div>
+
+  <!-- INTEGRATE -->
+  <section class="block glow">
+    <div class="wrap">
+      <h2>Integrate</h2>
+      <p class="lede">A simple, elegant interface so you can start sending emails in minutes. It fits right into your code with SDKs for your favorite programming languages.</p>
+    </div>
+  </section>
+
+  <!-- FIRST-CLASS DEVELOPER EXPERIENCE -->
+  <section class="block">
+    <div class="wrap">
+      <h2>First-class developer experience</h2>
+      <p class="lede">We are a team of engineers who love building tools for other engineers. Our goal is to create the email platform we&rsquo;ve always wished we had — one that <em>just works</em>.</p>
+    </div>
+  </section>
+
+  <!-- TEST MODE / MODULAR WEBHOOKS -->
+  <section class="block">
+    <div class="wrap">
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>Test mode</h3>
+          <p>Simulate events and experiment with our API without the risk of accidentally sending real emails to real people.</p>
+          <a class="more" href="#">Learn more</a>
+        </div>
+        <div class="feature">
+          <h3>Modular webhooks</h3>
+          <p>Receive real-time notifications directly to your server. Every time an email is delivered, opened, bounces, or a link is clicked.</p>
+          <a class="more" href="#">Learn more</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITE USING A DELIGHTFUL EDITOR -->
+  <section class="block">
+    <div class="wrap">
+      <h2>Write using a delightful editor</h2>
+      <p class="lede">A modern editor that makes it easy for anyone to write, format, and send emails. Visually build your email and change the design by adding custom styles.</p>
+      <div class="editor-mock">
+        <div class="bar"><span>Styles</span><span>Test</span><span class="primary">Send</span></div>
+        <div class="fields">
+          <div><b>From</b> &nbsp;<span class="val">hello@stacklinelab.example</span></div>
+          <div><b>To</b> &nbsp;<span class="val">Newsletter</span></div>
+          <div><b>Subject</b> &nbsp;<span class="val">Weekly Newsletter</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GO BEYOND EDITING -->
+  <section class="block">
+    <div class="wrap">
+      <h2>Go beyond editing</h2>
+      <p class="lede">Group and control your contacts in a simple and intuitive way. Straightforward analytics and reporting tools that will help you send better emails.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT MANAGEMENT / BROADCAST ANALYTICS -->
+  <section class="block">
+    <div class="wrap">
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>Contact management</h3>
+          <p>Import your list in minutes, regardless the size of your audience. Get full visibility of each contact and their personal attributes.</p>
+          <a class="more" href="#">Learn more</a>
+        </div>
+        <div class="feature">
+          <h3>Broadcast analytics</h3>
+          <p>Unlock powerful insights and understand exactly how your audience is interacting with your broadcast emails.</p>
+          <a class="more" href="#">Learn more</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVELOP EMAILS USING REACT -->
+  <section class="block">
+    <div class="wrap">
+      <h2>Develop emails using React</h2>
+      <p class="lede">Create beautiful templates without having to deal with &lt;table&gt; layouts and HTML. Powered by react-email, our open source component library.</p>
+    </div>
+  </section>
+
+  <!-- REACH HUMANS, NOT SPAM FOLDERS -->
+  <section class="block">
+    <div class="wrap">
+      <h2>Reach humans, not spam folders</h2>
+      <ul class="deliv">
+        <li><b>Proactive blocklist tracking</b></li>
+        <li><b>Faster time to inbox</b><p>Send emails from the region closest to your users. Reduce delivery latency with North American, South American, European, and Asian regions.</p></li>
+        <li><b>Build confidence with BIMI</b></li>
+        <li><b>Managed dedicated IPs</b></li>
+        <li><b>Dynamic suppression list</b></li>
+        <li><b>IP and domain monitoring</b></li>
+        <li><b>Verify DNS records</b></li>
+        <li><b>Battle-tested infrastructure</b></li>
+        <li><b>Prevent spoofing with DMARC</b></li>
+      </ul>
+      <p class="placeholder-note">[One-line descriptions for the eight items above were not recorded in either source — only the lead-ins. Not invented.]</p>
+    </div>
+  </section>
+
+  <!-- EVERYTHING IN YOUR CONTROL -->
+  <section class="block">
+    <div class="wrap">
+      <h2>Everything in your control</h2>
+      <p class="lede">All the features you need to manage your email sending, troubleshoot with detailed logs, and protect your domain reputation – without the friction.</p>
+    </div>
+  </section>
+
+  <!-- BEYOND EXPECTATIONS -->
+  <section class="block">
+    <div class="wrap">
+      <h2>Beyond expectations</h2>
+      <p class="lede">Stackline Lab is driving remarkable developer experiences that enable success stories, empower businesses, and fuel growth across industries and individuals.</p>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <div class="closing">
+    <h2>Email reimagined. Available today.</h2>
+    <!-- Closing CTA button copy not recorded in either source — no button added (Moy rule: do not add). -->
+  </div>
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <h3>Features</h3>
+      <ul>
+        <li><a href="#">Transactional Email</a></li>
+        <li><a href="#">Broadcasts</a></li>
+        <li><a href="#">Audiences</a></li>
+        <li><a href="#">Templates</a></li>
+        <li><a href="#">Domains</a></li>
+        <li><a href="#">Webhooks</a></li>
+        <li><a href="#">API Keys</a></li>
+        <li><a href="#">Multi-Region</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Resources</h3>
+      <ul>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">SDKs</a></li>
+        <li><a href="#">Status</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Roadmap</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Guides</a></li>
+        <li><a href="#">Customers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Company</h3>
+      <ul>
+        <li><a href="about.html">About</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Brand</a></li>
+        <li><a href="#">Legal</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Help</h3>
+      <ul>
+        <li><a href="#">Support</a></li>
+        <li><a href="#">SLA</a></li>
+        <li><a href="#">DPA</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Cookies</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Community</h3>
+      <ul>
+        <li><a href="#">GitHub</a></li>
+        <li><a href="#">X</a></li>
+        <li><a href="#">Discord</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">YouTube</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot-addr">2261 Market Street #5039, San Francisco, CA 94114</p>
+  <!-- Copyright line not recorded in either source — not built. -->
+</footer>
+
+<script>
+  // Code tabs (§8A rows 7 + 13, verified live 23 Nov 2026): click swaps the panel
+  // INSTANTLY (no transition). Selected tab gets a white outline (CSS).
+  // Only the Python sample lines were observed live — all other languages show
+  // the placeholder; no code is invented. Sub-tab sample text was not recorded
+  // separately, so sub-tab clicks move the active state and keep the Python sample.
+  var PYTHON_SAMPLE = '1  import resend\n2  resend.api_key="re_xxxxxxxxx"\n3  "from":"hello@stacklinelab.example"\u2026';
+  var codeContent = document.getElementById('codeContent');
+  var codeSubtabs = document.getElementById('codeSubtabs');
+  function placeholderFor(lang) {
+    return '[Code sample for ' + lang + ' not recorded \u2014 see \u00a712 of the specification. Tab labels only, as observed.]';
+  }
+  document.querySelectorAll('.code-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.code-tabs button').forEach(function (b) {
+        b.classList.remove('active'); b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      var lang = btn.getAttribute('data-lang');
+      if (lang === 'Python') {
+        codeSubtabs.hidden = false;
+        codeContent.textContent = PYTHON_SAMPLE;
+      } else {
+        codeSubtabs.hidden = true;
+        codeContent.textContent = placeholderFor(lang);
+      }
+    });
+  });
+  document.querySelectorAll('#codeSubtabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#codeSubtabs button').forEach(function (b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+    });
+  });
+
+  // "Send a test email" widget (§8A row 14, verified live 23 Nov 2026): click
+  // prepends a new "HTTP 200" entry at the top of the response list; older
+  // entries shift down. No spinner/loading state, no delay, sends nothing.
+  document.getElementById('sendTestBtn').addEventListener('click', function () {
+    var list = document.getElementById('testResponses');
+    var entry = document.createElement('li');
+    entry.textContent = 'HTTP 200: { "id":"6672d69f-dcee-4d5b-aea3-fb09df8d6ab3" }';
+    list.insertBefore(entry, list.firstChild);
+  });
+</script>
+</body>
+</html>

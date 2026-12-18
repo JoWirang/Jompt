@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillwater Goods Two — Boutique Digital Studio creating lasting connection</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: darkslategray; color: cornsilk; font-family: sans-serif; line-height: 1.5; overflow-x: hidden; }
+  a { color: cornsilk; text-decoration: none; }
+  h1, h2, h3 { font-family: serif; font-weight: 400; }
+  /* Loading screen (1.2s bar fill is a stand-in simulation; original duration not recorded) */
+  .loader { position: fixed; inset: 0; background: darkslategray; z-index: 100; display: flex; align-items: flex-end; justify-content: flex-end; padding: 24px 32px; transition: opacity 400ms ease; }
+  .loader.done { opacity: 0; pointer-events: none; }
+  .loader .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: orange; animation: loadfill 1.2s ease forwards; }
+  @keyframes loadfill { from { width: 0; } to { width: 100%; } }
+  .loader p { font-size: 14px; letter-spacing: 2px; color: cornsilk; }
+  /* Page-change curtain (600ms wipe is a stand-in simulation; wipe duration not in CSS) */
+  .curtain { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+  .curtain .layer-orange { position: absolute; inset: 0; background: orange; transform: translateY(101%); transition: transform 300ms ease-in-out; }
+  .curtain .layer-green { position: absolute; inset: 0; background: darkgreen; transform: translateY(101%); transition: transform 300ms ease-in-out; transition-delay: 60ms; }
+  .curtain.cover .layer-orange, .curtain.cover .layer-green { transform: translateY(0); }
+  .curtain.lift .layer-orange, .curtain.lift .layer-green { transform: translateY(-101%); }
+  /* Header */
+  header { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: darkslategray; }
+  header nav { display: flex; gap: 32px; align-items: center; font-size: 13px; letter-spacing: 2px; }
+  header .wordmark { font-family: serif; font-size: 24px; letter-spacing: 4px; }
+  /* Scroll reveal: measured 400ms opacity / 600ms transform, --easeInOutExpo cubic-bezier(.87,0,.13,1) */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 400ms cubic-bezier(.87,0,.13,1), transform 600ms cubic-bezier(.87,0,.13,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 20px; overflow: hidden; }
+  .hero svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .hero-text { position: relative; z-index: 2; }
+  .hero h1 { font-size: 110px; letter-spacing: 10px; color: cornsilk; line-height: 1; }
+  .hero .tagline { margin-top: 24px; font-size: 22px; letter-spacing: 3px; color: orange; max-width: 800px; }
+  .btn { display: inline-block; margin-top: 32px; border: 1px solid orange; color: orange; background: none; font-family: sans-serif; font-size: 14px; letter-spacing: 2px; padding: 14px 28px; cursor: pointer; }
+  .btn .arrow { display: inline-block; margin-left: 8px; transition: transform 400ms ease-out, opacity 400ms ease-out; }
+  .btn:hover .arrow { transform: translateX(16px); opacity: 0; }
+  /* Intro */
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; max-width: 1200px; margin: 0 auto; padding: 100px 40px; }
+  .intro h2 { font-size: 52px; line-height: 1.1; color: cornsilk; }
+  .intro p { font-size: 18px; color: beige; margin-bottom: 20px; }
+  .expertise { max-width: 1200px; margin: 0 auto; padding: 0 40px 100px; }
+  .expertise h3 { font-size: 14px; letter-spacing: 3px; font-family: sans-serif; color: orange; margin-bottom: 20px; }
+  .expertise ul { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
+  .expertise li { border: 1px solid dimgray; border-radius: 9999px; padding: 10px 22px; font-size: 15px; letter-spacing: 2px; }
+  /* Selected Work */
+  .work { max-width: 1200px; margin: 0 auto; padding: 40px; }
+  .work h2 { font-size: 44px; margin-bottom: 40px; }
+  .work-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .work-list article { padding: 36px 0; border-top: 1px solid dimgray; }
+  .work-list h3 { font-size: 30px; margin-bottom: 10px; }
+  .work-list p { font-size: 15px; color: beige; letter-spacing: 1px; }
+  .preview { position: sticky; top: 100px; min-height: 480px; background: darkgreen; border: 1px solid dimgray; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+  .preview .preview-label { font-size: 13px; letter-spacing: 3px; color: orange; margin-bottom: 16px; }
+  /* Work title text transition: measured 1200ms cubic-bezier(.19,1,.22,1) for .text-animate */
+  .preview .preview-title { font-family: serif; font-size: 44px; line-height: 1.1; transition: opacity 1200ms cubic-bezier(.19,1,.22,1), transform 1200ms cubic-bezier(.19,1,.22,1); }
+  .preview.fading .preview-title { opacity: 0; transform: translateY(12px); }
+  .preview .preview-sub { margin-top: 16px; font-size: 14px; color: beige; letter-spacing: 1px; }
+  .allwork { display: inline-block; margin-top: 40px; font-size: 14px; letter-spacing: 2px; border-bottom: 1px solid orange; color: orange; padding-bottom: 4px; }
+  /* Clients / Awards */
+  .clients, .awards { max-width: 1200px; margin: 0 auto; padding: 80px 40px; }
+  .clients h2, .awards h2 { font-size: 44px; margin-bottom: 16px; }
+  .clients .sub { font-size: 20px; font-style: italic; font-family: serif; color: beige; margin-bottom: 32px; }
+  .client-names { display: flex; flex-wrap: wrap; gap: 14px; }
+  .client-names span { border: 1px solid dimgray; border-radius: 9999px; padding: 10px 20px; font-size: 14px; letter-spacing: 2px; }
+  .awards p { font-size: 17px; color: beige; line-height: 1.8; }
+  .viewall { display: inline-block; margin-top: 28px; font-size: 14px; letter-spacing: 2px; border-bottom: 1px solid orange; color: orange; padding-bottom: 4px; }
+  /* Marquee (20s loop is a stand-in simulation; original duration not recorded) */
+  .marquee { overflow: hidden; white-space: nowrap; border-top: 1px solid dimgray; border-bottom: 1px solid dimgray; padding: 20px 0; }
+  .marquee .track { display: inline-block; animation: marqueemove 20s linear infinite; }
+  .marquee span { font-family: serif; font-size: 40px; letter-spacing: 4px; color: orange; padding-right: 48px; }
+  @keyframes marqueemove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  /* Form */
+  .project { max-width: 1200px; margin: 0 auto; padding: 80px 40px; }
+  .project h2 { font-size: 44px; margin-bottom: 32px; }
+  .project form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .project label { display: block; font-size: 13px; letter-spacing: 2px; color: beige; margin-bottom: 8px; }
+  .project input, .project textarea { width: 100%; background: darkgreen; border: 1px solid dimgray; color: white; padding: 14px; font-family: sans-serif; font-size: 16px; }
+  .project .full { grid-column: 1 / -1; }
+  .project button { grid-column: 1 / -1; justify-self: start; background: orange; color: black; border: none; font-family: sans-serif; font-size: 14px; letter-spacing: 2px; padding: 14px 36px; cursor: pointer; }
+  /* Footer */
+  footer { border-top: 1px solid dimgray; padding: 60px 40px 40px; }
+  footer .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; max-width: 1200px; margin: 0 auto 40px; }
+  footer h3 { font-size: 15px; letter-spacing: 3px; font-family: sans-serif; color: orange; margin-bottom: 12px; }
+  footer p { font-size: 15px; color: beige; margin-bottom: 6px; }
+  footer .socials { display: flex; gap: 24px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; font-size: 13px; letter-spacing: 2px; }
+  footer .bottom { max-width: 1200px; margin: 32px auto 0; display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; letter-spacing: 2px; color: beige; }
+  footer .magic { font-family: serif; font-size: 20px; letter-spacing: 2px; color: orange; }
+  /* About */
+  .about { background: maroon; padding: 100px 40px; }
+  .about .inner { max-width: 1200px; margin: 0 auto; }
+  .about .intro-line { font-size: 20px; color: beige; max-width: 640px; margin-left: auto; margin-bottom: 40px; }
+  .about h2.big { font-size: 90px; line-height: 1; margin-bottom: 60px; }
+  .about table { width: 100%; border-collapse: collapse; margin-bottom: 60px; }
+  .about th { text-align: left; font-size: 13px; letter-spacing: 3px; font-family: sans-serif; color: orange; border-bottom: 1px solid dimgray; padding: 12px 8px; }
+  .chapter { margin-bottom: 48px; }
+  .chapter h3 { font-size: 26px; margin-bottom: 12px; }
+  .chapter p { font-size: 17px; color: beige; max-width: 760px; }
+  .card-img { margin: 24px 0 48px; width: 220px; height: 300px; background: cornsilk; color: black; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: serif; }
+  .card-img .rank { font-size: 64px; }
+  .about .ethos h2 { font-size: 40px; margin-bottom: 32px; }
+  .ethos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 60px; }
+  .ethos-grid div { border: 1px solid dimgray; padding: 24px; }
+  .ethos-grid h4 { font-size: 18px; letter-spacing: 2px; margin-bottom: 10px; }
+  .ethos-grid p { font-size: 15px; color: beige; }
+  .about .shiny { margin-bottom: 60px; }
+  .about .shiny h2 { font-size: 32px; margin-bottom: 16px; }
+  .about .shiny p { font-size: 17px; color: beige; max-width: 760px; }
+  .join { text-align: center; padding: 40px 0 60px; }
+  .join h2 { font-size: 52px; margin-bottom: 16px; }
+  .join p { font-size: 17px; color: beige; max-width: 640px; margin: 0 auto 24px; }
+  .decks { display: flex; gap: 16px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+  .decks a { border: 1px solid orange; color: orange; padding: 12px 28px; font-size: 14px; letter-spacing: 2px; }
+  .about form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .about form label { display: block; font-size: 13px; letter-spacing: 2px; color: beige; margin-bottom: 8px; }
+  .about form input, .about form textarea { width: 100%; background: darkgreen; border: 1px solid dimgray; color: white; padding: 14px; font-family: sans-serif; font-size: 16px; }
+  .about form .full { grid-column: 1 / -1; }
+  .about form button { grid-column: 1 / -1; justify-self: start; background: orange; color: black; border: none; font-family: sans-serif; font-size: 14px; letter-spacing: 2px; padding: 14px 36px; cursor: pointer; }
+  @media (max-width: 800px) {
+    .intro, .work-wrap, footer .cols, .ethos-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 56px; }
+    .about h2.big { font-size: 52px; }
+    .preview { position: static; min-height: 300px; }
+    .project form { grid-template-columns: 1fr; }
+    .about form { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader" aria-label="Loading">
+  <div class="bar"></div>
+  <p>IMAGINE. CODE. MAGIC.®</p>
+</div>
+
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="layer-orange"></div>
+  <div class="layer-green"></div>
+</div>
+
+<header>
+  <nav>
+    <a href="#about" data-wipe>ABOUT</a>
+    <a href="#work">WORK</a>
+  </nav>
+  <span class="wordmark">Stillwater Goods Two</span>
+  <nav>
+    <a href="#work">UPDATES</a>
+    <a href="#project">CONTACT</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-label="Forest scene with a wizard">
+    <rect width="1200" height="800" fill="darkgreen"></rect>
+    <circle cx="950" cy="140" r="70" fill="cornsilk" opacity="0.25"></circle>
+    <g fill="darkslategray">
+      <polygon points="80,800 180,420 280,800"></polygon>
+      <polygon points="220,800 330,380 440,800"></polygon>
+      <polygon points="760,800 880,400 1000,800"></polygon>
+      <polygon points="980,800 1080,450 1180,800"></polygon>
+    </g>
+    <g fill="black" opacity="0.55">
+      <polygon points="0,800 60,520 140,800"></polygon>
+      <polygon points="420,800 520,480 620,800"></polygon>
+      <polygon points="660,800 740,540 830,800"></polygon>
+    </g>
+    <g>
+      <polygon points="600,620 560,760 640,760" fill="black"></polygon>
+      <polygon points="600,470 545,620 655,620" fill="black"></polygon>
+      <circle cx="600" cy="450" r="26" fill="cornsilk"></circle>
+      <polygon points="600,380 570,440 630,440" fill="black"></polygon>
+      <rect x="648" y="480" width="8" height="220" fill="saddlebrown"></rect>
+      <circle cx="652" cy="470" r="12" fill="orange"></circle>
+    </g>
+  </svg>
+  <div class="hero-text">
+    <h1>Stillwater Goods Two</h1>
+    <p class="tagline">WE CREATE DIGITAL EXPERIENCES THAT INSPIRE, ENABLE, AND EDUCATE.</p>
+    <button type="button" class="btn" data-wipe>READ ABOUT Stillwater Goods Two <span class="arrow">&#8594;</span></button>
+  </div>
+</section>
+
+<section class="intro">
+  <h2 class="reveal">WE CREATE DIGITAL EXPERIENCES</h2>
+  <div>
+    <p class="reveal">Stillwater Goods Two creates digital experiences that inspire, enable, and educate. Our specialist team knows how to seize the moment, captivate, and strengthen the memories and associations that keep brands top of mind. When it’s the right place and the right time, your brand needs to make it count and create a positive connection.</p>
+    <button type="button" class="btn" data-wipe>READ ABOUT Stillwater Goods Two <span class="arrow">&#8594;</span></button>
+  </div>
+</section>
+
+<section class="expertise reveal">
+  <h3>OUR EXPERTISE</h3>
+  <ul>
+    <li>STRATEGY</li><li>WEBSITES</li><li>PRODUCTS</li><li>DESIGN</li><li>MOTION</li><li>AI</li><li>E-COMMERCE</li><li>3D &amp; CGI</li>
+  </ul>
+</section>
+
+<section class="work" id="work">
+  <h2 class="reveal">SELECTED WORK</h2>
+  <div class="work-wrap">
+    <div class="work-list" id="workList">
+      <article data-title="SKKY" data-sub="SKKY IS A NEW GENERATION OF SATELLITE BROADBAND, POSITIONED TO BE THE MOST ACCESSIBLE SATELLITE PROVIDER IN HISTORY."><h3>SKKY</h3><p>SKKY IS A NEW GENERATION OF SATELLITE BROADBAND, POSITIONED TO BE THE MOST ACCESSIBLE SATELLITE PROVIDER IN HISTORY.</p></article>
+      <article data-title="VILLAGE BY CA" data-sub="VILLAGE BY CA"><h3>VILLAGE BY CA</h3><p>VILLAGE BY CA</p></article>
+      <article data-title="ADOBE MAX" data-sub="ADOBE MAX THE CREATIVITY CONFERENCE"><h3>ADOBE MAX</h3><p>ADOBE MAX THE CREATIVITY CONFERENCE</p></article>
+      <article data-title="WE ARE" data-sub=""><h3>WE ARE</h3></article>
+      <article data-title="AMERICAN EXPRESS" data-sub="AMERICAN EXPRESS MEMBER WEEK"><h3>AMERICAN EXPRESS</h3><p>AMERICAN EXPRESS MEMBER WEEK</p></article>
+      <article data-title="DISNEY" data-sub="WALT DISNEY STUDIOS — THE ROYAL SORCERER'S APPRENTICE"><h3>DISNEY</h3><p>WALT DISNEY STUDIOS — THE ROYAL SORCERER'S APPRENTICE</p></article>
+      <article data-title="WE ARE REWIND" data-sub="WE ARE REWIND"><h3>WE ARE REWIND</h3><p>WE ARE REWIND</p></article>
+      <article data-title="WINTER WONDERLAND" data-sub="WINTER WONDERLAND"><h3>WINTER WONDERLAND</h3><p>WINTER WONDERLAND</p></article>
+      <article data-title="LEGO" data-sub="LEGO"><h3>LEGO</h3><p>LEGO</p></article>
+      <article data-title="AIRBNB" data-sub="AIRBNB"><h3>AIRBNB</h3><p>AIRBNB</p></article>
+      <article data-title="MONT BLANC" data-sub="MONT BLANC"><h3>MONT BLANC</h3><p>MONT BLANC</p></article>
+    </div>
+    <div class="preview" id="preview">
+      <p class="preview-label">SELECTED WORK</p>
+      <p class="preview-title" id="previewTitle">SKKY</p>
+      <p class="preview-sub" id="previewSub">SKKY IS A NEW GENERATION OF SATELLITE BROADBAND, POSITIONED TO BE THE MOST ACCESSIBLE SATELLITE PROVIDER IN HISTORY.</p>
+    </div>
+  </div>
+  <a class="allwork" href="#work">ALL WORK</a>
+</section>
+
+<section class="clients reveal">
+  <h2>CLIENTS</h2>
+  <p class="sub">A few great humans we've made magic with</p>
+  <div class="client-names">
+    <span>VILLAGE BY CA</span><span>SKKY</span><span>DISNEY</span><span>AIRBNB</span><span>MONT BLANC</span><span>ADOBE</span><span>AMERICAN EXPRESS</span><span>LEGO</span><span>WE ARE REWIND</span><span>HARRISON'S</span><span>WE ARE</span><span>DEPT</span><span>KPN</span><span>DIESEL</span><span>LOTUS</span><span>HEINEKEN</span>
+  </div>
+</section>
+
+<section class="awards reveal">
+  <h2>AWARDS</h2>
+  <p>Awwwards — Site of the Day, Developer Award, Honorable Mentions — Site of the Month, Site of the Day, Developer Award, Honorable Mentions, Webby Awards — Webby Winner, Cannes Lions — Silver, Gold, Cannes Lions — Silver, Shortlist, The FWA — FWA of the Day, FWA of the Month, Lovie Awards — Gold, Silver, Bronze, CSSDA — Website of the Day</p>
+  <a class="viewall" href="#work">VIEW ALL</a>
+</section>
+
+<div class="marquee" aria-label="TALK TO Stillwater Goods Two, repeated">
+  <div class="track">
+    <span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span>
+  </div>
+</div>
+
+<section class="project" id="project">
+  <h2 class="reveal">START A PROJECT</h2>
+  <form id="projectForm">
+    <div><label for="name">NAME</label><input id="name" name="name" type="text"></div>
+    <div><label for="email">YOUR EMAIL</label><input id="email" name="email" type="email"></div>
+    <div class="full"><label for="about">ABOUT YOUR PROJECT</label><textarea id="about" name="about" rows="4"></textarea></div>
+    <div class="full"><label for="website">WEBSITE</label><input id="website" name="website" type="text"></div>
+    <button type="submit">SUBMIT</button>
+  </form>
+</section>
+
+<section class="about" id="about">
+  <div class="inner">
+    <p class="intro-line reveal">In twenty-eighteen, Stillwater Goods Two settled in the Lowlands' Amsterdam. A Boutique Digital Studio that believes great experiences create lasting connections.</p>
+    <h2 class="big reveal">We are Stillwater Goods Two</h2>
+    <table>
+      <thead><tr><th>Section</th><th>Details</th><th>Description</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="chapter reveal">
+      <h3>CHAPTER I — WHY</h3>
+      <p>Stillwater Goods Two creates digital experiences that inspire, enable, and educate. Our specialist team knows how to seize the moment, captivate, and strengthen the memories and associations that keep brands top of mind. When it’s the right place and the right time, your brand needs to make it count and create a positive connection.</p>
+    </div>
+    <div class="chapter reveal">
+      <h3>CHAPTER II — WHO</h3>
+      <p>Stillwater Goods Two represents a bunch of jolly folks with an enthusiasm for digital craft. Through curiosity and care, we push beyond the expected. We left big-agency bureaucracy behind as too many great ideas never reached the top. We are here to rid the world of the mundane and prove what’s possible.</p>
+    </div>
+    <div class="chapter reveal">
+      <h3>CHAPTER III — HOW</h3>
+      <p>Here, you spin up ideas with the people doing the work. Our ethos is simple: do good, get better. We stand for deep expertise, thoughtful collaboration, and taking genuine care and pleasure in our work and relationships. We believe we should leave the world a little better than we found it.</p>
+    </div>
+    <div class="card-img" aria-label="Playing-card image"><span class="rank">A</span><span>Playing card</span></div>
+    <p class="reveal" style="font-size:17px;color:beige;max-width:760px;margin-bottom:60px;">We amplify concepts and shape those into digital experiences through design, motion and code.</p>
+    <div class="ethos reveal">
+      <h2>ETHOS — WE THINK LIKE OWNERS BEFORE WE CRAFT LIKE MAKERS.</h2>
+      <div class="ethos-grid">
+        <div><h4>OWN</h4><p>We treat your challenge like our own, bringing expertise and perspective to make every idea stronger.</p></div>
+        <div><h4>SHAPE</h4><p>We shape ideas into a clear experience strategy, built around your audience and your objectives.</p></div>
+        <div><h4>CRAFT</h4><p>We craft every detail to create an experience that feels effortless and leaves a lasting impression.</p></div>
+      </div>
+    </div>
+    <div class="shiny reveal">
+      <h2>AWARDS &amp; RECOGNITIONS — IT'S SO SHINY</h2>
+      <p>Stillwater Goods Two cares deeply about detail, from micro-interactions to performance, accessibility, and longevity. Some of these projects picked up accolades along the way, like a Webby, Lovie Awards and recognition from Cannes Lions, Awwwards, and The FWA. We say thank you for noticing.</p>
+    </div>
+    <div class="marquee" aria-label="TALK TO Stillwater Goods Two, repeated">
+      <div class="track">
+        <span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span><span>TALK TO Stillwater Goods Two</span>
+      </div>
+    </div>
+    <div class="join reveal">
+      <h2>JOIN Stillwater Goods Two — WE ARE NOT A CULT.</h2>
+      <p>We take the work seriously, but not ourselves. We believe great collaboration thrives on trust, openness, and enjoyment of the process. Stillwater Goods Two always looks for others to hang and laugh with, so check out the vacancies for a chance to hear Stillwater Goods Two’s jokes.</p>
+      <button type="button" class="btn">JOIN US</button>
+    </div>
+    <h2 class="reveal" style="font-size:44px;margin-bottom:32px;">START A PROJECT</h2>
+    <form id="projectFormAbout">
+      <div><label for="name2">NAME</label><input id="name2" name="name" type="text"></div>
+      <div><label for="email2">YOUR EMAIL</label><input id="email2" name="email" type="email"></div>
+      <div class="full"><label for="about2">ABOUT YOUR PROJECT</label><textarea id="about2" name="about" rows="4"></textarea></div>
+      <div class="full"><label for="website2">WEBSITE</label><input id="website2" name="website" type="text"></div>
+      <button type="submit">SUBMIT</button>
+    </form>
+    <div class="decks">
+      <a href="#about">AGENCY DECK</a>
+      <a href="#about">BRAND DECK</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="cols">
+    <div>
+      <h3>Talk</h3>
+      <p>hello@stillwatergoodstwo.example</p>
+      <p>+31 85 0041669</p>
+    </div>
+    <div>
+      <h3>OUR EXPERTISE</h3>
+      <p>STRATEGY, WEBSITES, PRODUCTS, DESIGN, MOTION, AI, E-COMMERCE, 3D &amp; CGI</p>
+    </div>
+    <div>
+      <h3>Meet</h3>
+      <p>Brouwersgracht 266-1</p>
+      <p>1013HG, Amsterdam</p>
+      <p>The Netherlands</p>
+      <h3 style="margin-top:20px;">Join</h3>
+      <p>hello@stillwatergoodstwo.example</p>
+    </div>
+  </div>
+  <div class="socials">
+    <a href="#about">TWITTER</a><a href="#about">LINKEDIN</a><a href="#about">GITHUB</a><a href="#about">INSTAGRAM</a>
+  </div>
+  <div class="bottom">
+    <span>SINCE TWENTY-EIGHTEEN IN THE LOWLANDS</span>
+    <span>BY Stillwater Goods Two STUDIO</span>
+    <a href="#about">PRIVACY POLICY</a>
+    <a href="#about">PERSONALIZE YOUR EXPERIENCE</a>
+    <span class="magic">IMAGINE. CODE. MAGIC.®</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var loader = document.getElementById('loader');
+  window.addEventListener('load', function () {
+    setTimeout(function () { loader.classList.add('done'); }, 1300);
+  });
+  setTimeout(function () { loader.classList.add('done'); }, 2500);
+
+  var revealEls = document.querySelectorAll('.reveal');
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); revealObserver.unobserve(entry.target); }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(function (el) { revealObserver.observe(el); });
+
+  var preview = document.getElementById('preview');
+  var previewTitle = document.getElementById('previewTitle');
+  var previewSub = document.getElementById('previewSub');
+  var currentTitle = 'SKKY';
+  function showWork(article) {
+    var title = article.getAttribute('data-title');
+    var sub = article.getAttribute('data-sub');
+    if (title === currentTitle) { return; }
+    currentTitle = title;
+    preview.classList.add('fading');
+    setTimeout(function () {
+      previewTitle.textContent = title;
+      previewSub.textContent = sub;
+      preview.classList.remove('fading');
+    }, 1200);
+  }
+  var workObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { showWork(entry.target); }
+    });
+  }, { rootMargin: '-40% 0px -40% 0px' });
+  document.querySelectorAll('#workList article').forEach(function (article) {
+    workObserver.observe(article);
+  });
+
+  var curtain = document.getElementById('curtain');
+  function wipeToAbout() {
+    curtain.classList.add('cover');
+    setTimeout(function () {
+      document.getElementById('about').scrollIntoView();
+      curtain.classList.add('lift');
+      setTimeout(function () { curtain.classList.remove('cover', 'lift'); }, 700);
+    }, 350);
+  }
+  document.querySelectorAll('[data-wipe]').forEach(function (el) {
+    el.addEventListener('click', function (event) {
+      event.preventDefault();
+      wipeToAbout();
+    });
+  });
+
+  document.getElementById('projectForm').addEventListener('submit', function (event) { event.preventDefault(); });
+  document.getElementById('projectFormAbout').addEventListener('submit', function (event) { event.preventDefault(); });
+})();
+</script>
+</body>
+</html>

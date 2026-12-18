@@ -1,0 +1,30 @@
+// Cloudflare Workers deploy (OpenNext adapter). Build: npm run cf:build
+// Deploy: npm run cf:deploy. See docs/cloudflare.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jompt",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "jompt"
+    }
+  ],
+  // In-app rate limits, see lib/rate-limit.ts. Counted per Cloudflare location, per key.
+  // namespace_id only has to be unique in the account.
+  "ratelimits": [
+    // Per visitor address, per route: stops floods before any lookup (key "generate:<ip>").
+    { "name": "RL_IP", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } },
+    // Per signed-in user: Spec generation. One Spec takes about two minutes, so 5 a minute is plenty.
+    { "name": "RL_SPEC", "namespace_id": "7302", "simple": { "limit": 5, "period": 60 } },
+    // Per signed-in user: starting a payment.
+    { "name": "RL_PAY", "namespace_id": "7303", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarry Ledger — Making Digital Markets Liquid</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: black; color: white; font-family: sans-serif; }
+  html { scroll-behavior: auto; }
+  a { color: white; text-decoration: none; }
+  [data-dead] { cursor: default; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  .label { font-size: 12px; letter-spacing: 0.3em; color: lightgrey; }
+  .rv { will-change: opacity, transform; }
+
+  header { position: sticky; top: 0; z-index: 20; background: darkslategray; }
+  header .bar { max-width: 1200px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; gap: 28px; }
+  header .logo { font-size: 22px; font-weight: bold; letter-spacing: 0.2em; margin-right: auto; }
+  header nav { display: flex; align-items: center; gap: 24px; font-size: 13px; letter-spacing: 0.12em; }
+  header nav a { color: white; }
+  .has-drop { position: relative; }
+  .has-drop .drop { display: none; position: absolute; top: 100%; left: 0; background: darkslategray; padding: 14px 0; min-width: 260px; }
+  .has-drop:hover .drop { display: block; }
+  .has-drop .drop a { display: block; padding: 10px 18px; }
+  .btn-partner { background: linear-gradient(to right, palegreen, lavender, thistle); color: black; border: none; border-radius: 100px; padding: 12px 22px; font-family: sans-serif; font-size: 13px; letter-spacing: 0.1em; cursor: pointer; }
+
+  .hero { text-align: center; padding: 90px 40px 60px; background: radial-gradient(circle at 50% 30%, teal, darkslategray 55%, black 100%); }
+  .hero h1 { font-size: 64px; line-height: 1.1; max-width: 900px; margin: 0 auto 24px; }
+  .hero p { max-width: 760px; margin: 0 auto 32px; color: lightgrey; font-size: 17px; line-height: 1.6; }
+  .btn-outline { display: inline-block; border: 1px solid white; border-radius: 100px; padding: 14px 30px; font-size: 13px; letter-spacing: 0.15em; color: white; background: transparent; }
+  .hero-media { max-width: 1000px; height: 380px; margin: 56px auto 0; background: linear-gradient(135deg, teal, darkslategray 60%, black); border-radius: 16px; }
+
+  section { padding: 80px 0; }
+  section h2 { font-size: 40px; line-height: 1.2; margin: 16px 0 20px; }
+  section .lede { color: lightgrey; font-size: 17px; line-height: 1.6; max-width: 720px; }
+
+  .trusted { text-align: center; }
+  .trusted .logos { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 36px; font-size: 18px; font-weight: bold; letter-spacing: 0.12em; color: lightgrey; }
+
+  .zoom-wrap { height: 220vh; background: black; padding: 0; }
+  .zoom-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .zoom-sticky h2 { margin: 0; text-align: center; white-space: nowrap; font-size: 6vw; line-height: 1; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .card { background: darkslategray; border-radius: 16px; padding: 32px 28px; }
+  .card h3 { font-size: 22px; margin-bottom: 12px; }
+  .card p { color: lightgrey; font-size: 15px; line-height: 1.6; }
+  .card .more { display: inline-block; margin-top: 20px; font-size: 12px; letter-spacing: 0.2em; }
+
+  .partners { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 40px; margin-top: 40px; font-size: 20px; font-weight: bold; letter-spacing: 0.1em; color: lightgrey; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; margin-top: 40px; }
+  .stat b { display: block; font-size: 56px; }
+  .stat span { color: lightgrey; font-size: 14px; }
+  .counter-btn { margin-top: 36px; background: transparent; border: 1px solid grey; color: white; border-radius: 100px; padding: 12px 24px; font-family: sans-serif; font-size: 14px; letter-spacing: 0.15em; cursor: default; }
+
+  .insight-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .insight { background: darkslategray; border-radius: 16px; padding: 28px; }
+  .insight h3 { font-size: 20px; line-height: 1.35; margin-bottom: 12px; }
+  .insight p { color: lightgrey; font-size: 14px; line-height: 1.6; }
+  .insight time { display: block; margin-top: 16px; font-size: 12px; letter-spacing: 0.2em; color: grey; }
+  .see-all { display: inline-block; margin-top: 32px; font-size: 13px; letter-spacing: 0.2em; }
+
+  .cta { text-align: center; }
+  .cta h2 { font-size: 48px; }
+
+  footer { border-top: 1px solid grey; padding: 48px 0 60px; }
+  footer .foot { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  footer .wordmark { font-size: 28px; font-weight: bold; letter-spacing: 0.2em; margin-bottom: 24px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; letter-spacing: 0.12em; margin-bottom: 24px; }
+  footer p { color: grey; font-size: 13px; line-height: 2; }
+
+  .insights-page { border-top: 1px solid grey; }
+  .insights-page ul { list-style: none; margin-top: 40px; }
+  .insights-page li { padding: 24px 0; border-top: 1px solid grey; }
+  .insights-page h3 { font-size: 22px; line-height: 1.35; margin-bottom: 10px; }
+  .insights-page p { color: lightgrey; font-size: 15px; line-height: 1.6; }
+  .insights-page time { display: block; margin-top: 10px; font-size: 12px; letter-spacing: 0.2em; color: grey; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" data-dead>Quarry Ledger</a>
+    <nav>
+      <a data-dead>PROPRIETARY TRADING</a>
+      <span class="has-drop"><a data-dead>LIQUIDITY SOLUTIONS</a>
+        <span class="drop">
+          <a data-dead>OTC</a>
+          <a data-dead>STRATEGIC MARKET MAKING</a>
+          <a data-dead>VENTURES</a>
+          <a data-dead>DEFI</a>
+          <a data-dead>ENGINEERING</a>
+        </span>
+      </span>
+      <a href="#insights-page">INSIGHTS</a>
+      <a data-dead>CAREERS</a>
+      <a data-dead>OUR TEAM</a>
+    </nav>
+    <button class="btn-partner" type="button" data-dead>PARTNER WITH US</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Making Digital Markets Liquid</h1>
+  <p>Quarry Ledger is a leading algorithmic trading and market making firm that delivers liquidity for digital asset markets. Operating 24/7, we are a trusted partner to token projects, exchanges and institutions, combining cutting-edge technology with world-class execution to make digital markets liquid.</p>
+  <a class="btn-outline" data-dead>UNLOCK LIQUIDITY</a>
+  <div class="hero-media" aria-label="Hero visual (static gradient; the original video did not play)"></div>
+</section>
+
+<section class="trusted">
+  <div class="wrap">
+    <p class="label rv">Trusted by the best in the business</p>
+    <div class="logos rv"><span>PYTH</span><span>TOKEN2049</span><span>AETHIR</span><span>GTE</span><span>KRAKEN</span><span>BINANCE</span><span>COINBASE</span><span>BYBIT</span><span>BITSTAMP</span><span>CRYPTO.COM</span></div>
+  </div>
+</section>
+
+<section class="zoom-wrap" id="zoomWrap">
+  <div class="zoom-sticky"><h2 id="zoomHeadline">We Drive Liquidity</h2></div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="label rv">Our solutions</p>
+    <h2 class="rv">Our solutions</h2>
+    <p class="lede rv">Discover a smarter approach to digital asset liquidity. From spot markets to complex structured products, we design bespoke solutions that empower our partners to unlock value and achieve their objectives.</p>
+    <div class="cards">
+      <div class="card rv"><h3>OTC</h3><p>Deep liquidity across a full range of digital assets.</p><a class="more" data-dead>LEARN MORE</a></div>
+      <div class="card rv"><h3>Strategic Market Making</h3><p>Creating efficient markets for digital assets.</p><a class="more" data-dead>LEARN MORE</a></div>
+      <div class="card rv"><h3>Ventures</h3><p>Empowering the next generation of projects.</p><a class="more" data-dead>LEARN MORE</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="label rv">Partnering with the best in the business</p>
+    <h2 class="rv">Partnering with the best in the business</h2>
+    <p class="lede rv">We&rsquo;re trusted by some of the most established names in digital assets.</p>
+    <div class="partners rv"><span>TOKEN2049</span><span>DERIBIT</span><span>BYBIT</span><span>KRAKEN</span><span>STONE X</span><span>OKX</span><span>COINBASE</span><span>WINTERMUTE</span><span>BINANCE</span><span>BITSTAMP</span><span>CRYPTO.COM</span><span>PYTH</span><span>AETHIR</span><span>GTE</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="label rv">The power of our network</p>
+    <h2 class="rv">The power of our network</h2>
+    <p class="lede rv">With offices around the world, our network is the backbone of our business.</p>
+    <div class="stats">
+      <div class="stat rv"><b>$2.5bn+</b><span>Combined Quarry Ledger Network Trading Volume</span></div>
+      <div class="stat rv"><b>$1.7tn</b><span>All-time Trading Volume</span></div>
+      <div class="stat rv"><b>80+</b><span>Exchanges Covered</span></div>
+      <div class="stat rv"><b>8,000+</b><span>Trading Pairs</span></div>
+    </div>
+    <button class="counter-btn" type="button">01 / 03</button>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="label rv">Our insights</p>
+    <h2 class="rv">Our insights</h2>
+    <div class="insight-cards">
+      <article class="insight rv"><h3>Inside Aurora: Anatomy of an Institutional Crypto Trade</h3><p>In digital asset execution, the quoted spread is only a reference point. Execution quality is won or lost in the gap between quote and fill. Here&rsquo;s where Aurora comes in.</p><time>NOVEMBER 10, 2026</time></article>
+      <article class="insight rv"><h3>Quarry Ledger Launches Aurora, Bringing Institutional-Grade Execution to Digital Asset Markets</h3><p>Quarry Ledger launches Aurora, an institutional OTC portal with access to liquidity across major CeFi and DeFi venues. [cut off]</p><time>SEPTEMBER 29, 2026</time></article>
+      <article class="insight rv"><h3>The State of Institutional Crypto – Watchlists, Workflows, and Whitespaces</h3><p>73% of institutional investors plan to increase digital asset allocations in 2026. The focus is now shifting to how insti... [cut off]</p><time>SEPTEMBER 28, 2026</time></article>
+    </div>
+    <a class="see-all" href="#insights-page">SEE ALL INSIGHTS</a>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="label rv">Explore opportunities at Quarry Ledger</p>
+    <h2 class="rv">Explore opportunities at Quarry Ledger</h2>
+    <p class="lede rv">Join our world class team and build the future of digital asset markets</p>
+    <p style="margin-top:28px"><a class="btn-outline" data-dead>JOIN US TODAY</a></p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2 class="rv">Making digital markets liquid</h2>
+    <p class="lede rv" style="margin:0 auto">Connect with our team</p>
+    <p style="margin-top:28px"><a class="btn-outline" data-dead>GET IN TOUCH</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <p class="wordmark">Quarry Ledger</p>
+    <nav>
+      <a data-dead>PROPRIETARY TRADING</a>
+      <a data-dead>LIQUIDITY SOLUTIONS</a>
+      <a data-dead>CAREERS</a>
+      <a data-dead>BRAND ASSETS</a>
+      <a data-dead>PRIVACY POLICY</a>
+      <a data-dead>LinkedIn</a>
+      <a data-dead>X</a>
+    </nav>
+    <p>BUILT BY OTHERLIFE<br>&copy;2026 Quarry Ledger</p>
+  </div>
+</footer>
+
+<section class="insights-page" id="insights-page">
+  <div class="wrap">
+    <p class="label">INSIGHTS</p>
+    <h2>Insights and Perspectives</h2>
+    <p class="lede">Explore thought pieces, market perspectives, and the latest from Quarry Ledger</p>
+    <ul>
+      <li><h3>Inside Aurora: Anatomy of an Institutional Crypto Trade</h3><p>In digital asset execution, the quoted spread is only a reference point. Execution quality is won or lost in the gap between quote and fill. Here&rsquo;s where Aurora comes in.</p><time>NOVEMBER 10, 2026</time></li>
+      <li><h3>Quarry Ledger Launches Aurora, Bringing Institutional-Grade Execution to Digital Asset Markets</h3><p>Quarry Ledger launches Aurora, an institutional OTC portal with access to liquidity across major CeFi and DeFi venues. [cut off]</p><time>SEPTEMBER 29, 2026</time></li>
+      <li><h3>The State of Institutional Crypto – Watchlists, Workflows, and Whitespaces</h3><p>73% of institutional investors plan to increase digital asset allocations in 2026. The focus is now shifting to how insti... [cut off]</p><time>SEPTEMBER 28, 2026</time></li>
+      <li><h3>Crypto Rules Are Here, But Regulatory Clarity Alone Isn&rsquo;t Enough</h3><p>Digital asset regulation is entering a more consequential phase. As stablecoin rules, MiCA, and Asia... [cut off]</p><time>AUGUST 4, 2026</time></li>
+      <li><h3>Stablecoins Won the Mainstream Adoption Argument. Now Liquidity Has to Catch Up</h3><p>As stablecoins become the settlement layer between traditional finance and digital assets, liquidity... [cut off]</p><time>JULY 20, 2026</time></li>
+      <li><h3>Security Beyond Smart Contracts: What Protocols Need to Know to Attract Long-Term Liquidity</h3><p>As DeFi&rsquo;s attack surface expands beyond smart contracts, liquidity providers are increasingly evalua... [cut off]</p><time>JULY 6, 2026</time></li>
+      <li><h3>When Access Becomes Ubiquitous, Execution is Everything</h3><p>Access to crypto markets alone is no longer a meaningful edge. It&rsquo;s the table stakes to earn a seat... [cut off]</p><time>MAY 14, 2026</time></li>
+      <li><h3>The Block &times; Quarry Ledger Liquidity Mastery Series</h3><p>In digital assets, liquidity defines market integrity - yet selecting the right market maker remains... [cut off]</p><time>APRIL 20, 2026</time></li>
+      <li><h3>Strategic Selection: A Practical Guide to Choosing the Right Market Maker</h3><p>Quarry Ledger&rsquo; third Block Research guide helps projects pick liquidity partners - core depth plus OTC desks... [cut off]</p><time>MARCH 30, 2026</time></li>
+      <li><h3>Markets in a Breakout Year: Quarry Ledger&rsquo; 2025 Milestones &amp; the Roadmap to Resilience</h3><p>Advanced trading expertise and technology power Quarry Ledger strategies, driving precision, resilience, and... [cut off]</p><time>JANUARY 14, 2026</time></li>
+      <li><h3>Numbers and Narratives: An Evaluation Framework For Crypto Liquidity</h3><p>Crypto shifted to balance-sheet asset in 2025 - despite exploits and regs - with DeFi TVL climbing.</p><time>OCTOBER 29, 2025</time></li>
+      <li><h3>Algorithmic OTC Trading: Why Execution Quality Is Everything</h3><p>OTC trading lets institutions move size with minimal market impact - but execution quality is what u... [cut off]</p><time>AUGUST 25, 2025</time></li>
+      <li><h3>An Quarry Ledger 2025 Mid-Year Stocktake: Markets in Flux, Liquidity with Conviction</h3><p>(excerpt tidak tercatat)</p><time>AUGUST 7, 2025</time></li>
+      <li><h3>Hyperliquid Listing 101</h3><p>(excerpt tidak tercatat)</p><time>JUNE 30, 2025</time></li>
+      <li><h3>SGX&rsquo;s venture into crypto derivatives could give it an edge over other bourses</h3><p>The exchange plans to launch Bitcoin perpetual futures in the second half of 2025, targeting institu... [cut off]</p><time>APRIL 22, 2025</time></li>
+      <li><h3>Quarry Ledger Chief Investment Officer and Co-Founder, Ben Roth, to Transition to Non-Executive Role</h3><p>(excerpt tidak tercatat)</p><time>APRIL 7, 2025</time></li>
+      <li><h3>Foundations of Digital Assets Market Making: An In-Depth Introduction</h3><p>(excerpt tidak tercatat)</p><time>MARCH 26, 2025</time></li>
+      <li><h3>Busting the Myths of Crypto Market Makers: Misunderstood yet Indispensable</h3><p>(excerpt tidak tercatat)</p><time>MARCH 17, 2025</time></li>
+      <li><h3>2024 Unwrapped: Quarry Ledger Highlights &amp; Horizons</h3><p>(excerpt tidak tercatat)</p><time>JANUARY 23, 2025</time></li>
+      <li><h3>Digital assets expected to charge on in 2025 amid bullish sentiment, say industry players</h3><p>(excerpt tidak tercatat)</p><time>DECEMBER 21, 2024</time></li>
+      <li><h3>From Risk to Resilience: Crypto&rsquo;s Path to a Sustainable Future</h3><p>As digital assets continue to gain prominence in the financial landscape, the convergence of traditi... [cut off]</p><time>OCTOBER 30, 2024</time></li>
+      <li><h3>AI crypto has room to rip after Nvidia&rsquo;s $250bn washout</h3><p>(excerpt tidak tercatat)</p><time>SEPTEMBER 6, 2024</time></li>
+      <li><h3>Digital Asset Trader Quarry Ledger to Invest Over $50M in Crypto Startups Through Its Newly Established VC Arm</h3><p>Quarry Ledger Ventures aims to make concentrated bets on crypto startups to help them scale with Quarry Ledger being... [cut off]</p><time>JULY 8, 2024</time></li>
+      <li><h3>Institutions Remain Steadfast Through Fourth Bitcoin Halving: Insights from Bybit, Quarry Ledger, and Nine Blocks</h3><p>(excerpt tidak tercatat)</p><time>JUNE 5, 2024</time></li>
+      <li><h3>Hong Kong&rsquo;s Shaky Crypto ETF Debuts Dent Global Hub Aspirations</h3><p>(excerpt tidak tercatat)</p><time>MAY 17, 2024</time></li>
+      <li><h3>Paradigm Shifts: Navigating Crypto Capital Market Cycles</h3><p>TOKEN2049 Dubai 2024 Panel Discussion</p><time>APRIL 29, 2024</time></li>
+      <li><h3>Bitcoin seen surging to $450,000 — if this halving trend plays out</h3><p>(excerpt tidak tercatat)</p><time>APRIL 15, 2024</time></li>
+      <li><h3>Traders Look to Bitcoin ETFs to Patch &lsquo;Alameda Gap&rsquo; in Crypto Market</h3><p>(excerpt tidak tercatat)</p><time>FEBRUARY 5, 2024</time></li>
+      <li><h3>Bitcoin volumes reach a 2021 high in sign sophisticated investors are piling in</h3><p>Exploding daily Bitcoin volumes allude &ldquo;to a growing presence of institutional investors and capital...&rdquo; [cut off]</p><time>FEBRUARY 1, 2024</time></li>
+      <li><h3>A need for speed? How major traders and venues think about latency in today&rsquo;s crypto market</h3><p>(excerpt tidak tercatat)</p><time>DECEMBER 26, 2023</time></li>
+      <li><h3>Bitcoin Price Tops $41,000, Reaching Highest in More Than a Year</h3><p>Gold hovers near record-high levels... [cut off]</p><time>DECEMBER 4, 2023</time></li>
+      <li><h3>Bitcoin dominance rises to 2.5-year high as price pierces $35K</h3><p>Bitcoin&rsquo;s heady price action on Monday is reflecting broader optimism surrounding a US spot ETF for... [cut off]</p><time>OCTOBER 24, 2023</time></li>
+      <li><h3>Lifting the Lid on Liquidity</h3><p>(excerpt tidak tercatat)</p><time>SEPTEMBER 26, 2023</time></li>
+      <li><h3>Institutional crypto adoption in Asia is growing as the US market remains a question mark</h3><p>(excerpt tidak tercatat)</p><time>SEPTEMBER 12, 2023</time></li>
+      <li><h3>Crypto Market-Making Profit Margins Sink 30% in &lsquo;Wake-Up Call&rsquo;</h3><p>(excerpt tidak tercatat)</p><time>SEPTEMBER 6, 2023</time></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  (function () {
+    // Scroll-linked headline zoom: size follows scroll position, no duration.
+    var wrap = document.getElementById('zoomWrap');
+    var headline = document.getElementById('zoomHeadline');
+    // Scroll-linked fade/slide: opacity + vertical offset follow each element's
+    // position in the viewport, with no timed effect.
+    var reveals = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+
+    function onScroll() {
+      var rect = wrap.getBoundingClientRect();
+      var total = wrap.offsetHeight - window.innerHeight;
+      var progress = 0;
+      if (total > 0) {
+        progress = Math.min(1, Math.max(0, -rect.top / total));
+      }
+      headline.style.fontSize = (6 + progress * 16) + 'vw';
+
+      var vh = window.innerHeight;
+      for (var i = 0; i < reveals.length; i++) {
+        var r = reveals[i].getBoundingClientRect();
+        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
+        reveals[i].style.opacity = p;
+        reveals[i].style.transform = 'translateY(' + ((1 - p) * 40) + 'px)';
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    document.querySelectorAll('[data-dead]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); });
+    });
+  })();
+</script>
+</body>
+</html>

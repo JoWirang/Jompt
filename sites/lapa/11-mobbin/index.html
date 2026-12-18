@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northstack Two — The world's largest mobile &amp; web design reference library</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--black:#000;--grey:#6e6e6e;--light:#f2f2f2;--panel:#f5f5f5;--dark:#1a1a1a;--border:#e5e5e5}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;background:#fff;color:#000;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  /* Header — transparent at top; white blurred background on scroll (observed live 23 Nov 2026, batch 28).
+     Blur amount is an approximation: only "white blurred" was recorded, no blur radius. */
+  header{position:sticky;top:0;background:transparent;z-index:50;border-bottom:1px solid transparent;transition:background .3s ease,border-color .3s ease /* approx. duration */}
+  header.scrolled{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom-color:var(--border)}
+  .nav{display:flex;align-items:center;gap:36px;height:64px;max-width:1200px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:22px;letter-spacing:-.03em}
+  .menu{display:flex;gap:28px;font-size:15px;font-weight:500}
+  .menu a:hover{opacity:.6}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:15px;font-weight:500}
+  .btn{display:inline-block;border-radius:999px;font-weight:600;font-size:15px;padding:11px 22px;cursor:pointer;border:1px solid transparent;background:none;font-family:inherit}
+  .btn-black{background:#000;color:#fff}
+  .btn-grey{background:var(--light);color:#000}
+  .btn:hover{opacity:.85}
+  /* "See plans" showed no visible hover change (observed live 23 Nov 2026, batch 28) — no hover effect on it. */
+  .btn.no-hover:hover{opacity:1}
+  /* Hero */
+  .hero{text-align:center;padding:96px 24px 48px}
+  .hero h1{font-size:64px;line-height:1.05;font-weight:800;letter-spacing:-.04em;max-width:900px;margin:0 auto}
+  .hero h1 .icon-slot{display:inline-block;width:52px;height:52px;border-radius:14px;vertical-align:-8px;overflow:hidden;position:relative}
+  .icon-slot.blank{background:#f0f0f0;border:1px dashed #d5d5d5}
+  .icon-slot.staynest{background:#ff5a5f;color:#fff;font-weight:800;font-size:30px;line-height:52px;text-align:center}
+  .icon-slot.lingowl{background:#58cc02;color:#fff;font-weight:800;font-size:30px;line-height:52px;text-align:center}
+  .icon-slot.soundly{background:#1db954;color:#fff;font-weight:800;font-size:30px;line-height:52px;text-align:center}
+  .icon-slot.payly{background:#000;color:#fff;font-weight:800;font-size:26px;line-height:52px;text-align:center}
+  .icon-slot.streamly{background:#ff0000;color:#fff;font-weight:800;font-size:26px;line-height:52px;text-align:center}
+  /* Headline auto-cycle sets (observed live 23 Nov 2026, batch 28). Stand-in glyphs: letters for named
+     brands; the orange icon's brand was not identified, the black cube / purple flower have no letter. */
+  .icon-slot.orange{background:#ff7a00;color:#fff;font-weight:800;font-size:30px;line-height:52px;text-align:center}
+  .icon-slot.cube{background:#000;color:#fff;font-weight:800;font-size:26px;line-height:52px;text-align:center}
+  .icon-slot.mailmonkey{background:#ffe01b;color:#241c15;font-weight:800;font-size:26px;line-height:52px;text-align:center}
+  .icon-slot.flower{background:#8b5cf6;color:#fff;font-weight:800;font-size:26px;line-height:52px;text-align:center}
+  .icon-slot.pinboard{background:#e60023;color:#fff;font-weight:800;font-size:30px;line-height:52px;text-align:center}
+  /* Icon swap transition — duration is an approximation: no transition duration was recorded. */
+  .hero h1 .icon-slot{transition:opacity .3s ease,background-color .3s ease /* approx. */}
+  .hero .sub{color:var(--grey);font-size:18px;line-height:1.6;max-width:640px;margin:28px auto 0}
+  .hero .cta{display:flex;gap:12px;justify-content:center;margin-top:32px}
+  .hero .search-row{margin-top:44px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .search-box{width:min(520px,90vw);border:1px solid var(--border);border-radius:999px;padding:13px 20px;font-size:15px;color:#333;outline:none;background:#fff}
+  .search-box::placeholder{color:#999}
+  /* Logo strip */
+  .logos{padding:56px 24px 8px;text-align:center}
+  .logos p{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);font-weight:600;margin-bottom:28px}
+  .logo-row{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:center;align-items:center}
+  .logo-row span{font-size:20px;font-weight:700;color:#999;letter-spacing:-.02em}
+  /* Library preview */
+  .library{padding:72px 24px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+  .tab{border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .tab.active{background:#000;color:#fff;border-color:#000}
+  .subtabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+  .subtab{border:none;background:var(--light);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+  .subtab.active{background:#000;color:#fff}
+  .filter-row{display:flex;justify-content:center;margin-bottom:24px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px;margin:0 auto 36px}
+  .chip{border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-size:14px;background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1000px;margin:0 auto}
+  .phone{border-radius:24px;overflow:hidden;aspect-ratio:9/19;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;text-align:center;padding:16px}
+  .phone small{font-weight:500;font-size:12px;opacity:.85;margin-top:6px}
+  .phone.staynest{background:linear-gradient(160deg,#ff5a5f,#ff8a7a)}
+  .phone.lingowl{background:linear-gradient(160deg,#58cc02,#8ee000)}
+  .phone.payly{background:linear-gradient(160deg,#333,#000)}
+  .phone.streamly{background:linear-gradient(160deg,#ff0000,#ff6b6b)}
+  .phone.generic{background:linear-gradient(160deg,#e8e8e8,#c9c9c9);color:#666}
+  /* Sections */
+  section.block{padding:80px 24px;text-align:center}
+  section.block h2{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1;max-width:760px;margin:0 auto}
+  section.block p{color:var(--grey);font-size:18px;line-height:1.6;max-width:620px;margin:20px auto 0}
+  section.block .cta{display:flex;gap:12px;justify-content:center;margin-top:32px}
+  .placeholder-note{color:#999;font-size:14px;margin-top:16px}
+  .panel{background:var(--panel);border-radius:24px;padding:64px 32px;max-width:1100px;margin:0 auto}
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:64px 24px 40px}
+  footer .tagline{font-size:22px;font-weight:700;letter-spacing:-.02em;max-width:520px;line-height:1.3}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin:48px 0}
+  .cols h3{font-size:14px;font-weight:700;margin-bottom:16px}
+  .cols p{font-size:13px;color:#999}
+  .wordmark{margin:48px 0 24px;text-align:center;position:relative}
+  .wordmark h2{font-size:36px;font-weight:800;letter-spacing:-.03em}
+  /* Giant "Northstack Two" wordmark the footer icons fall above (observed live 23 Nov 2026, batch 28).
+     Size is an approximation: only "giant wordmark" was recorded. */
+  .wordmark .giant{font-size:clamp(72px,18vw,180px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:8px 0 0}
+  .wordmark .dropped{display:flex;gap:10px;justify-content:center;min-height:56px;align-items:flex-end;margin:16px 0 0;flex-wrap:wrap}
+  .wordmark .dropped .mini{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;animation:drop .6s ease both /* approx. duration: fall duration and landing not recorded */}
+  /* Footer icon-drop stand-ins (observed live 23 Nov 2026, batch 28): purple "shop", black-and-white,
+     dark, lavender, white and yellow diamond icons, tilted/scattered above the letters. */
+  .wordmark .dropped .mini.shop{background:#7c3aed;font-size:13px}
+  .wordmark .dropped .mini.bw{background:linear-gradient(135deg,#000 50%,#fff 50%);color:#fff;text-shadow:0 0 2px #000}
+  .wordmark .dropped .mini.dark{background:#2b2b2b}
+  .wordmark .dropped .mini.lavender{background:#c7b9ff;color:#3b2f6b}
+  .wordmark .dropped .mini.diamond-w{background:#fff;border:1px solid #ddd;color:#f5c518}
+  .wordmark .dropped .mini.diamond-y{background:#ffd500;color:#fff}
+  @keyframes drop{from{transform:translateY(-28px) rotate(var(--tilt,0deg));opacity:0}to{transform:translateY(var(--lift,0px)) rotate(var(--tilt,0deg));opacity:1}}
+  .wordmark .drop-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .foot-note{color:#999;font-size:13px;text-align:center;margin-top:40px}
+  /* Scroll fade/reveal on entry (observed live 23 Nov 2026, batch 28). Duration is an approximation:
+     no reveal timing was recorded. No pinned section, no parallax — none was observed. */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease /* approx. */}
+  .reveal.visible{opacity:1;transform:none}
+  .hero h1,.hero .sub{animation:blurIn .8s ease both}
+  .hero .sub{animation-delay:.15s}
+  @keyframes blurIn{from{filter:blur(8px);opacity:0}to{filter:blur(0);opacity:1}}
+  @media (max-width:820px){
+    .hero h1{font-size:38px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:repeat(2,1fr)}
+    section.block h2{font-size:30px}
+    .menu{display:none}
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a class="logo" href="index.html">Northstack Two</a>
+    <div class="menu">
+      <a href="explore.html">Explore</a>
+      <a href="#">MCP</a>
+      <a href="#">Customers</a>
+      <a href="pricing.html">Pricing</a>
+    </div>
+    <div class="nav-right">
+      <a href="#">Sign in</a>
+      <a class="btn btn-black" href="#">Join for free</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Where <span class="icon-slot staynest" id="iconSlot1">A</span> teams and agents <span class="icon-slot lingowl" id="iconSlot2">D</span> find designs <span class="icon-slot orange" id="iconSlot3">O</span> that work.</h1>
+    <p class="sub">The world&rsquo;s largest mobile &amp; web design reference library, featuring over 1,200 iOS, Android &amp; Web apps. Use Northstack Two to find inspiration, save favorites, build collections, and explore patterns.</p>
+    <div class="cta">
+      <a class="btn btn-black" href="#">Join for free</a>
+      <a class="btn btn-grey no-hover" href="pricing.html">See plans &rarr;</a>
+    </div>
+    <div class="search-row">
+      <input class="search-box" type="search" placeholder="Search iOS, Android &amp; Web flows" aria-label="Search iOS, Android &amp; Web flows">
+      <button class="btn btn-grey" id="nextIconBtn" type="button">Show next icon</button>
+    </div>
+  </section>
+
+  <!-- LOGO STRIP -->
+  <section class="logos reveal">
+    <p>Trusted by world-class teams</p>
+    <div class="logo-row">
+      <span>Halden</span><span>Rivo</span><span>Soundly</span><span>Metaform</span><span>Wiseport</span><span>Brexa</span><span>Vertex</span><span>Dashly</span><span>Notebook</span><span>Monza</span><span>Intercross</span><span>Striper</span>
+    </div>
+  </section>
+
+  <!-- LIBRARY PREVIEW -->
+  <section class="library reveal">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="ios" type="button">iOS</button>
+      <button class="tab" data-tab="web" type="button">Web</button>
+    </div>
+    <div class="subtabs">
+      <button class="subtab active" type="button">Latest</button>
+      <button class="subtab" type="button">Most popular</button>
+      <button class="subtab" type="button">Top rated</button>
+      <button class="subtab" type="button">Animations</button>
+    </div>
+    <div class="filter-row"><button class="btn btn-grey" type="button">Filter</button></div>
+    <div class="chips">
+      <span class="chip">Food &amp; Drink</span><span class="chip">E-commerce</span><span class="chip">Social</span><span class="chip">Finance</span><span class="chip">Health &amp; Fitness</span><span class="chip">Music</span><span class="chip">Communication</span><span class="chip">Education</span><span class="chip">Travel</span><span class="chip">Entertainment</span>
+    </div>
+    <div class="grid" id="phoneGrid">
+      <div class="phone staynest">Stayly<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone lingowl">Learnly<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone payly">Payly<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone streamly">Streamly<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone generic">App screen<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone generic">App screen<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone generic">App screen<small>Phone screenshot (stand-in)</small></div>
+      <div class="phone generic">App screen<small>Phone screenshot (stand-in)</small></div>
+    </div>
+  </section>
+
+  <!-- MCP -->
+  <section class="block reveal">
+    <div class="panel">
+      <h2>Browse. Build. Ship &mdash; with your favorite AI tools.</h2>
+      <p>Use the MCP server to bring design reference into your tools, your editor, and your agents.</p>
+      <div class="cta">
+        <a class="btn btn-black" href="#">Browse the MCP directory</a>
+        <a class="btn btn-grey" href="#">Get started</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS (content not captured verbatim) -->
+  <section class="block reveal">
+    <h2>Customers</h2>
+    <p class="placeholder-note">[Content not captured verbatim in observation — see specification §7.6 / §12.]</p>
+  </section>
+
+  <!-- FINANCE+ (content not captured verbatim) -->
+  <section class="block reveal">
+    <div class="panel">
+      <h2>Finance+</h2>
+      <p class="placeholder-note">[Content not captured verbatim in observation — see specification §7.7 / §12. Pricing: see the Pricing page.]</p>
+      <div class="cta"><a class="btn btn-black no-hover" href="pricing.html">See plans</a></div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="block reveal">
+    <h2>Find inspiration from the world&rsquo;s best apps</h2>
+    <div class="cta">
+      <a class="btn btn-black" href="#">Get started &mdash; it&rsquo;s free</a>
+      <a class="btn btn-grey no-hover" href="pricing.html">See plans</a>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <p class="tagline">Search flows, elements, and design systems, and connect your favorite AI tools</p>
+    <div class="cols">
+      <div><h3>Product</h3><p>[Links not captured verbatim in observation.]</p></div>
+      <div><h3>Browse</h3><p>[Links not captured verbatim in observation.]</p></div>
+      <div><h3>MCP</h3><p>[Links not captured verbatim in observation.]</p></div>
+      <div><h3>Company</h3><p>[Links not captured verbatim in observation.]</p></div>
+    </div>
+    <div class="wordmark">
+      <div class="dropped" id="droppedIcons"></div>
+      <div class="giant" aria-label="Northstack Two">Northstack Two</div>
+      <div class="drop-btns">
+        <button class="btn btn-black" id="dropFromM" type="button">Drop app icons from the letter M</button>
+      </div>
+    </div>
+    <p class="foot-note">Northstack Two — replica for design reference only. Prices shown in Rp as observed on 22 Nov 2026.</p>
+  </div>
+</footer>
+
+<script>
+  // No preloader: page loads immediately (observed live 23 Nov 2026, batch 28).
+
+  // --- Headline icon auto-cycle (spec §8A #2) ---
+  // Three inline slots cycle continuously at rest. Observed sets (23 Nov 2026, batch 28):
+  //   set A: Stayly red / Learnly green owl / orange icon
+  //   set B: black cube / Postly yellow / purple flower
+  // Exact cycle interval per icon was NOT recorded. The 2 s interval below is an
+  // approximation, chosen so all three slots change within one 5 s rest, as observed.
+  // Only the two observed sets are cycled — no unobserved icons are invented.
+  const iconSets = [
+    [
+      {cls:'staynest', label:'A'},
+      {cls:'lingowl', label:'D'},
+      {cls:'orange', label:'O'}
+    ],
+    [
+      {cls:'cube', label:'\u25A0'},
+      {cls:'mailmonkey', label:'M'},
+      {cls:'flower', label:'\u273F'}
+    ]
+  ];
+  const slots = [
+    document.getElementById('iconSlot1'),
+    document.getElementById('iconSlot2'),
+    document.getElementById('iconSlot3')
+  ];
+  let setIdx = 0;
+  function applyIconSet(i) {
+    iconSets[i].forEach((icon, s) => {
+      slots[s].className = 'icon-slot ' + icon.cls;
+      slots[s].textContent = icon.label;
+    });
+  }
+  let cycleTimer = setInterval(() => {
+    setIdx = (setIdx + 1) % iconSets.length;
+    applyIconSet(setIdx);
+  }, 2000); // approx. interval — exact per-icon interval not recorded
+
+  // --- "Show next icon" (spec §8A #3) ---
+  // Click changes ONLY the first headline slot, to Pinboard red "P" (observed live
+  // 23 Nov 2026, batch 28). The other two slots changing in the same interval was the
+  // auto-cycle, not the click. Transition duration not recorded (see .icon-slot CSS).
+  // The auto-cycle timer restarts so the Pinboard icon stays visible for one interval.
+  document.getElementById('nextIconBtn').addEventListener('click', () => {
+    slots[0].className = 'icon-slot pinboard';
+    slots[0].textContent = 'P';
+    clearInterval(cycleTimer);
+    cycleTimer = setInterval(() => {
+      setIdx = (setIdx + 1) % iconSets.length;
+      applyIconSet(setIdx);
+    }, 2000); // approx. interval
+  });
+
+  // --- Nav white blurred background on scroll (spec §8A #6) ---
+  // Transparent at top; gains white blur once scrolled. Scroll threshold not recorded.
+  const header = document.querySelector('header');
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 8); // approx. threshold
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // --- Section fade/reveal on entry (spec §8A #7) ---
+  // Sections fade/reveal as they enter view. No pinned section, no parallax was observed.
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, {threshold: 0.12}); // approx. threshold — no reveal timing recorded
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // --- Footer icon-drop: "Drop app icons from the letter M" (spec §8A #11) ---
+  // Click drops app icons above the giant "Northstack Two" wordmark: purple "shop", a black-and-white
+  // icon, dark, lavender, white and yellow diamond icons, tilted/scattered above the letters
+  // (observed live 23 Nov 2026, batch 28). Fall duration and landing positions were NOT
+  // recorded (icons were already scattered in the next screenshot) — the drop duration and
+  // the tilt/offset of each icon below are approximations. Drop for letters o/b/i/n NOT
+  // observed — only the "M" button is built.
+  const dropIcons = [
+    {cls:'shop', label:'shop', rotate:'-14deg', offset:'-6px'},
+    {cls:'bw', label:'\u25D0', rotate:'10deg', offset:'4px'},
+    {cls:'dark', label:'\u25CF', rotate:'-6deg', offset:'-2px'},
+    {cls:'lavender', label:'\u25CF', rotate:'16deg', offset:'6px'},
+    {cls:'diamond-w', label:'\u25C6', rotate:'-10deg', offset:'0px'},
+    {cls:'diamond-y', label:'\u25C6', rotate:'8deg', offset:'-4px'}
+  ];
+  const dropped = document.getElementById('droppedIcons');
+  document.getElementById('dropFromM').addEventListener('click', () => {
+    dropped.innerHTML = '';
+    dropIcons.forEach(icon => {
+      const mini = document.createElement('span');
+      mini.className = 'mini ' + icon.cls;
+      mini.textContent = icon.label;
+      // Tilt/scatter is an approximation: landing positions were not recorded.
+      mini.style.setProperty('--tilt', icon.rotate);
+      mini.style.setProperty('--lift', icon.offset);
+      dropped.appendChild(mini);
+    });
+  });
+
+  // Tabs (iOS / Web) and sub-tabs — switch active state only (grid content is a stand-in).
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.subtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

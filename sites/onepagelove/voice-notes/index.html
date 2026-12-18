@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Threadline 15 - The notetaker for your confidential meetings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: navy; font-family: sans-serif; line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; border-bottom: 1px solid lightgrey; }
+  header .brand { font-size: 22px; font-weight: 700; }
+  header nav a { color: navy; text-decoration: none; font-size: 15px; margin-left: 22px; }
+  header nav a.active { font-weight: 700; }
+  header .cta { background: blue; color: white; border: none; padding: 9px 18px; font-size: 15px; font-family: sans-serif; cursor: pointer; margin-left: 22px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+  .view { display: none; }
+  .view.on { display: block; }
+  .hero { display: flex; gap: 40px; padding: 56px 0 30px; align-items: flex-start; }
+  .hero-text { flex: 1; }
+  .hero-text h1 { font-size: 44px; line-height: 1.15; font-weight: 700; }
+  .hero-text h1 .accent { color: blue; }
+  .hero-text .sub { font-size: 18px; margin: 16px 0; }
+  .btn { background: blue; color: white; border: none; padding: 12px 22px; font-size: 16px; font-family: sans-serif; cursor: pointer; margin: 6px 8px 6px 0; }
+  .btn.ghost { background: white; color: navy; border: 1px solid navy; }
+  .small { font-size: 14px; margin-top: 12px; }
+  .stars { color: blue; letter-spacing: 2px; }
+  .panel { flex: 1; background: navy; color: white; border-radius: 12px; padding: 22px; min-height: 300px; }
+  .panel .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .panel .tabs span { border: 1px solid white; border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+  .panel .tabs span.on { background: white; color: navy; }
+  .panel h3 { font-size: 18px; margin-bottom: 8px; }
+  .panel p { font-size: 15px; margin-bottom: 8px; }
+  .panel .meta { font-size: 14px; color: lightgrey; }
+  .panel .note { font-size: 14px; color: lightgrey; font-style: italic; }
+  section { padding: 40px 0 8px; }
+  h2 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+  h2.center, .center { text-align: center; }
+  p { font-size: 16px; margin-bottom: 12px; }
+  .cards { display: flex; gap: 20px; margin-top: 20px; }
+  .card { flex: 1; border: 1px solid lightgrey; border-radius: 12px; padding: 20px; }
+  .card h3 { font-size: 19px; margin-bottom: 8px; }
+  .steps { display: flex; gap: 20px; margin-top: 20px; }
+  .step { flex: 1; border: 1px solid lightgrey; border-radius: 12px; padding: 20px; }
+  .step .n { font-size: 15px; color: blue; font-weight: 700; }
+  .step h3 { font-size: 19px; margin: 6px 0 8px; }
+  .quote { border: 1px solid lightgrey; border-radius: 12px; padding: 20px; margin: 12px 0; }
+  .quote .who { font-size: 14px; margin-top: 10px; }
+  .faq-list { list-style: none; }
+  .faq-list li { border-bottom: 1px solid lightgrey; padding: 14px 0; font-size: 17px; }
+  footer { border-top: 1px solid lightgrey; margin-top: 50px; padding: 30px 0 20px; display: flex; gap: 40px; flex-wrap: wrap; }
+  footer .col h4 { font-size: 15px; margin-bottom: 10px; }
+  footer .col a { display: block; color: navy; text-decoration: none; font-size: 14px; margin-bottom: 6px; }
+  footer .bottom { width: 100%; font-size: 14px; margin-top: 20px; }
+  .cookie { position: fixed; left: 16px; bottom: 16px; background: white; border: 1px solid navy; border-radius: 10px; padding: 16px; max-width: 340px; font-size: 14px; z-index: 20; }
+  .cookie h4 { font-size: 15px; margin-bottom: 6px; }
+  .cookie button { background: white; border: 1px solid navy; color: navy; padding: 6px 12px; font-size: 13px; font-family: sans-serif; cursor: pointer; margin-top: 8px; }
+  .toggle { display: flex; gap: 10px; justify-content: center; margin: 20px 0 30px; }
+  .toggle span { border: 1px solid navy; border-radius: 8px; padding: 8px 16px; font-size: 15px; }
+  .toggle span.on { background: navy; color: white; }
+  .plans { display: flex; gap: 20px; }
+  .plan { flex: 1; border: 1px solid lightgrey; border-radius: 12px; padding: 22px; position: relative; }
+  .plan.pop { border: 2px solid blue; }
+  .plan .badge { position: absolute; top: -12px; left: 16px; background: blue; color: white; font-size: 12px; padding: 3px 10px; border-radius: 8px; }
+  .plan h3 { font-size: 20px; }
+  .plan .price { font-size: 30px; font-weight: 700; margin: 8px 0; }
+  .plan .billed { font-size: 13px; color: dimgrey; }
+  .plan ul { list-style: none; margin: 14px 0; }
+  .plan ul li { font-size: 15px; padding: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 15px; }
+  th, td { border-bottom: 1px solid lightgrey; padding: 10px 8px; text-align: left; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Threadline 15</span>
+  <nav>
+    <a href="#" data-dead>Features</a>
+    <a href="#" data-dead>Download</a>
+    <a href="#" data-dead>FAQ</a>
+    <a href="#" data-view="pricing">Pricing</a>
+    <a href="#" data-dead>Sign in</a>
+    <button class="cta" type="button" data-dead>Get started free</button>
+  </nav>
+</header>
+<main>
+  <!-- ============ HOMEPAGE ============ -->
+  <div class="view on" id="view-home">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Turn every meeting into <span class="accent">clear Threadline 15</span></h1>
+        <p class="sub">Threadline 15 turns your calls and meetings into accurate Threadline 15, summaries, and action items — instantly. Just record, and let AI handle the rest.</p>
+        <button class="btn" type="button" data-dead>Get started free</button>
+        <button class="btn ghost" type="button" data-dead>See how it works</button>
+        <p class="small">Free for 14 days · No credit card required</p>
+        <p class="small"><span class="stars">★★★★★</span> 4.5/5 based on 100+ reviews</p>
+      </div>
+      <div class="panel" id="heroPanel">
+        <div class="tabs"><span data-tab="Threadline 15" class="on">Threadline 15</span><span data-tab="ask">Ask AI</span><span data-tab="transcript">Transcript</span></div>
+        <div class="panel-view" data-view-panel="Threadline 15">
+          <h3>Threadline 15</h3>
+          <p>Product Launch Review</p>
+          <p class="meta">Sarah Chen, Alex Kumar, Emily Rodriguez, James Wilson</p>
+          <p class="meta">00:24:36</p>
+          <p class="note">[bullet points — content not recorded verbatim]</p>
+        </div>
+        <div class="panel-view" data-view-panel="ask" hidden>
+          <h3>Ask AI</h3>
+          <p>Ask anything about your meetings</p>
+          <p class="note">[summary of the product launch — text not recorded verbatim]</p>
+        </div>
+        <div class="panel-view" data-view-panel="transcript" hidden>
+          <h3>Transcript</h3>
+          <p>Product Launch Review</p>
+          <p class="meta">Sarah Chen, Alex Kumar, Emily Rodriguez, James Wilson</p>
+          <p class="meta">00:24:36</p>
+          <p class="note">[transcript text — not recorded verbatim]</p>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>From conversation to clarity.</h2>
+      <p>Just Ask. AI Remembers.</p>
+    </section>
+
+    <section>
+      <h2>Your meetings, fully captured.</h2>
+      <p>Threadline 15 listens, transcribes, and organises every word — so you never miss a detail, a decision, or a follow-up.</p>
+      <div class="cards">
+        <div class="card"><h3>Never miss a word</h3><p>Every meeting is recorded and transcribed with speaker labels and timestamps, so you can search and revisit anything later.</p></div>
+        <div class="card"><h3>Ask anything</h3><p>Ask questions about any meeting and get instant, accurate answers — no more digging through Threadline 15.</p></div>
+        <div class="card"><h3>Share instantly</h3><p>Turn any meeting into a clean summary or action list you can share with your team in seconds.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <p>Threadline 15 is the AI notetaker that captures every word of your meetings, so you can focus on the conversation — not the note-taking.</p>
+    </section>
+
+    <section>
+      <h2>Simple as it gets.</h2>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Invite Threadline 15</h3><p>Add Threadline 15 to your meeting, or just hit record when the meeting begins. Works…</p></div>
+        <div class="step"><div class="n">02</div><h3>Get Threadline 15 instantly</h3><p>When the call ends, you'll have a full transcript, summary, and action items waiting for you.</p></div>
+        <div class="step"><div class="n">03</div><h3>Ask anything</h3><p>Ask follow-up questions about any meeting and get instant, accurate answers.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Private by design</h2>
+      <p>Your meetings stay yours. With SOC 2 Type II, GDPR compliance, and enterprise-grade encryption, your recordings are never used to train AI models. Choose US or EU data residency.</p>
+      <div class="cards">
+        <div class="card"><h3>Private by default</h3><p>Your meetings are never used to train AI models. Ever.</p></div>
+        <div class="card"><h3>Compliance built-in</h3><p>SOC 2 Type II &amp; GDPR compliant, with enterprise-grade encryption and US or EU data residency.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Enterprise-ready</h2>
+      <p>For teams that need more. With SSO, advanced permissions, and dedicated support, Threadline 15 fits seamlessly into your organisation's workflow.</p>
+    </section>
+
+    <section>
+      <h2>What our users say</h2>
+      <div class="quote"><p>"Threadline 15 has become an essential part of our workflow. It's like having a perfect memory for every meeting."</p><p class="who">Sarah Johnson, Product Manager, TechCorp</p></div>
+      <div class="quote"><p>"I used to spend hours writing meeting Threadline 15. Now I just ask Threadline 15 and get everything I need in seconds."</p><p class="who">Michael Chen, Engineering Lead, StartupXYZ</p></div>
+      <div class="quote"><p>"The accuracy is incredible. It captures nuances and action items I would have missed completely."</p><p class="who">Emily Rodriguez, Operations Director, Enterprise Co</p></div>
+    </section>
+
+    <section>
+      <h2>FAQ</h2>
+      <ul class="faq-list">
+        <li>How does Threadline 15 work?</li>
+        <li>Is my data private?</li>
+        <li>Which meeting platforms are supported?</li>
+        <li>Can I try Threadline 15 for free?</li>
+        <li>Can I cancel anytime?</li>
+      </ul>
+    </section>
+
+    <section class="center">
+      <h2>Start capturing your meetings today</h2>
+      <p>Join thousands of professionals who never miss a detail.</p>
+      <button class="btn" type="button" data-dead>Get started free</button>
+      <p class="small">Free for 14 days · No credit card required</p>
+    </section>
+
+    <footer>
+      <div class="col"><h4>Product</h4><a href="#" data-dead>Features</a><a href="#" data-dead>Download</a><a href="#" data-view="pricing">Pricing</a><a href="#" data-dead>Changelog</a></div>
+      <div class="col"><h4>Company</h4><a href="#" data-dead>About</a><a href="#" data-dead>Blog</a><a href="#" data-dead>Careers</a><a href="#" data-dead>Contact</a></div>
+      <div class="col"><h4>Resources</h4><a href="#" data-dead>Help Center</a><a href="#" data-dead>API Docs</a><a href="#" data-dead>Community</a><a href="#" data-dead>Status</a></div>
+      <div class="col"><h4>Legal</h4><a href="#" data-dead>Privacy Policy</a><a href="#" data-dead>Terms of Service</a><a href="#" data-dead>Security</a><a href="#" data-dead>GDPR</a></div>
+      <p class="bottom">© 2026 Threadline 15</p>
+    </footer>
+  </div>
+
+  <!-- ============ PRICING ============ -->
+  <div class="view" id="view-pricing">
+    <section class="center">
+      <h2>Simple pricing that scales with you</h2>
+      <p>Start free, upgrade when you need more. No hidden fees, no surprises.</p>
+      <div class="toggle"><span class="on">Monthly</span><span data-dead>Annual (Save 20%)</span></div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <div class="price">$0 /mo</div>
+          <p>For trying out Threadline 15</p>
+          <ul><li>100 minutes of transcription per month</li><li>Basic meeting summaries</li><li>1 workspace</li><li>Community support</li></ul>
+          <button class="btn" type="button" data-dead>Get started free</button>
+        </div>
+        <div class="plan pop">
+          <span class="badge">Most Popular</span>
+          <h3>Pro</h3>
+          <div class="price">$10 /mo</div>
+          <p class="billed">Billed annually</p>
+          <p>For professionals who meet a lot</p>
+          <ul><li>Unlimited transcription</li><li>Advanced AI summaries</li><li>Unlimited workspaces</li><li>Priority support</li></ul>
+          <button class="btn" type="button" data-dead>Get started free</button>
+        </div>
+        <div class="plan">
+          <h3>Business</h3>
+          <div class="price">$20 /mo</div>
+          <p class="billed">Billed annually</p>
+          <p>For teams that need more</p>
+          <ul><li>Unlimited transcription</li><li>Team collaboration</li><li>SSO &amp; advanced permissions</li><li>Dedicated support</li></ul>
+          <button class="btn" type="button" data-dead>Get started free</button>
+        </div>
+        <div class="plan">
+          <h3>Enterprise</h3>
+          <div class="price">$40 /mo</div>
+          <p class="billed">Billed annually</p>
+          <p>For large organisations</p>
+          <ul><li>Custom integrations</li><li>Dedicated account manager</li><li>Custom data residency</li><li>SLA &amp; priority support</li></ul>
+          <button class="btn" type="button" data-dead>Contact sales</button>
+        </div>
+      </div>
+      <table>
+        <tr><th></th><th>Free</th><th>Pro</th><th>Business</th><th>Enterprise</th></tr>
+        <tr><td>Transcription</td><td>100 minutes/month</td><td>Unlimited</td><td>10 hours/day</td><td>Unlimited</td></tr>
+        <tr><td>Meeting summaries</td><td>Basic</td><td>Advanced AI</td><td>Advanced AI</td><td>Custom</td></tr>
+        <tr><td>Workspaces</td><td>1</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+        <tr><td>Support</td><td>Community</td><td>Priority</td><td>Dedicated</td><td>Dedicated + SLA</td></tr>
+        <tr><td>SSO</td><td>—</td><td>—</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Data residency</td><td>US</td><td>US</td><td>US or EU</td><td>Custom</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>FAQ</h2>
+      <ul class="faq-list">
+        <li>Can I change plans anytime?</li>
+        <li>What happens after my free trial?</li>
+        <li>Do you offer refunds?</li>
+        <li>Is there a discount for nonprofits?</li>
+      </ul>
+      <p style="margin-top:16px;">Still have questions? Contact our sales team</p>
+    </section>
+  </div>
+</main>
+
+<div class="cookie">
+  <h4>We value your privacy</h4>
+  <p>This website or its third-party tools process personal data. You can opt out of the sale of your personal information by clicking on the "Do Not Sell or Share My Personal Information" link.</p>
+  <p><a href="#" data-dead>Do Not Sell or Share My Personal Information</a></p>
+  <p>Powered by CookieYes</p>
+  <button type="button" data-dead>Close</button>
+</div>
+
+<script>
+(function () {
+  // Hero panel auto-cycles between Threadline 15 / Ask AI / Transcript (verified automatic rotation).
+  var tabs = ['notes', 'ask', 'transcript'];
+  var i = 0;
+  function show(n) {
+    document.querySelectorAll('#heroPanel .panel-view').forEach(function (v) {
+      v.hidden = v.getAttribute('data-view-panel') !== tabs[n];
+    });
+    document.querySelectorAll('#heroPanel .tabs span').forEach(function (t) {
+      t.classList.toggle('on', t.getAttribute('data-tab') === tabs[n]);
+    });
+  }
+  setInterval(function () { i = (i + 1) % tabs.length; show(i); }, 4000);
+  // View switching between homepage and Pricing (Pricing page was observed).
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.getElementById('view-home').classList.toggle('on', el.getAttribute('data-view') !== 'pricing');
+      document.getElementById('view-pricing').classList.toggle('on', el.getAttribute('data-view') === 'pricing');
+      window.scrollTo(0, 0);
+    });
+  });
+  // All data-dead controls do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridRunner Craft - Minimalist Focus-Break Timer to Silence Digital Noise</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0b;--lg:#ceced7;--sl:#373d40;--e:cubic-bezier(.625,.05,0,1)}
+body{background:var(--bg);color:#fff;font-family:"Varela Round","Nunito","Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0}
+.mut{color:#8b8b95}
+.wm{position:fixed;top:24px;right:32px;z-index:30;font-size:20px;letter-spacing:-.01em;color:var(--lg)}
+#blk{position:fixed;inset:0;background:#000;z-index:60;display:grid;place-items:center;font-size:30vw;color:#1a1a1d;transition:opacity 1s var(--e)}
+#blk.gone{opacity:0;pointer-events:none}
+.pill{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;background:#1b1c1f;border-radius:9999px;padding:8px;transition:all .5s var(--e)}
+.pill .f{width:42px;height:42px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:700;font-size:20px}
+.pill .h,.pill .d{transition:all .5s var(--e);overflow:hidden;white-space:nowrap}
+.pill .h{width:42px;text-align:center;font-size:20px}
+.pill .d{background:#000;border-radius:9999px;padding:10px 20px;width:auto}
+.pill.small .h,.pill.small .d{width:0;padding:0;opacity:0}
+section{padding:140px 6vw;position:relative}
+h1{font-size:clamp(48px,11vw,170px);font-weight:400;line-height:.95;color:var(--lg);letter-spacing:-.03em;max-width:9ch}
+h2{font-size:clamp(40px,5.5vw,88px);font-weight:400;line-height:1;color:var(--lg);letter-spacing:-.02em}
+.hero{min-height:100vh;padding-top:90px;overflow:hidden}
+.glow{position:absolute;right:-10vw;top:10vh;width:60vw;height:70vh;background:radial-gradient(closest-side,rgba(124,108,255,.55),rgba(80,140,255,.25),transparent);filter:blur(30px)}
+.phone{width:250px;height:510px;border-radius:42px;background:#111;border:8px solid #2a2a2e;padding:26px 16px;font-size:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.phone .chip{display:inline-block;background:#222;border-radius:9999px;padding:5px 10px;margin:3px}
+.phone .chip.on{background:#fff;color:#000}
+.phone .card{background:#1d1d22;border-radius:22px;padding:16px;margin-top:14px}
+.hero .phone{position:absolute;left:50%;top:22vh;transform:translateX(-50%) rotate(-12deg)}
+.hero .sub{position:absolute;left:6vw;bottom:110px;max-width:34ch}
+.btns{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.wbtn{background:#fff;color:#000;border-radius:9999px;padding:13px 26px}
+.ibtn{width:46px;height:46px;border-radius:50%;background:#1b1c1f;color:#fff;display:grid;place-items:center}
+.float{position:absolute;right:6vw;bottom:110px;width:280px;background:rgba(30,30,36,.8);border-radius:22px;padding:20px;backdrop-filter:blur(10px)}
+.watch{position:absolute;right:calc(6vw + 300px);bottom:120px;width:80px;height:96px;border-radius:24px;background:#000;border:5px solid #333;display:grid;place-items:center;font-size:26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
+.set div{background:#1d1d22;border-radius:14px;padding:12px;margin:8px 0}
+.pin{height:220vh;padding:0}
+.pin .st{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 6vw;gap:6vw;perspective:1200px}
+#rot{transform-style:preserve-3d;width:250px;height:510px;position:relative;margin:auto}
+#rot>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:42px}
+#rot .bk{transform:rotateY(180deg);background:linear-gradient(145deg,#1c1c1f,#050506);border:8px solid #2a2a2e}
+#rot .bk i{position:absolute;left:24px;top:24px;width:90px;height:90px;border-radius:24px;background:#222}
+#rot .bk b{position:absolute;width:30px;height:30px;border-radius:50%;background:#000;border:3px solid #333}
+.wrist{border-radius:22px;min-height:440px;background:radial-gradient(circle at 50% 50%,#7c6cff,#2a1d63 70%);display:grid;place-items:center}
+.wrist .w{width:180px;height:220px;border-radius:50px;background:#000;border:10px solid #222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.count{font-size:clamp(80px,16vw,260px);line-height:1;color:var(--lg);display:flex;align-items:baseline;gap:.2em}
+.odo{display:inline-flex;overflow:hidden;height:1em}
+.odo span{display:flex;flex-direction:column;transition:transform 1.6s var(--e)}
+.odo span i{font-style:normal;height:1em}
+.drag{display:flex;gap:20px;overflow:hidden;cursor:none;padding:0 6vw;user-select:none}
+.prof{flex:0 0 340px;height:440px;border-radius:22px;position:relative;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.prof .av{display:flex}.prof .av i{width:30px;height:30px;border-radius:50%;border:2px solid #0a0a0b;margin-right:-8px;background:#8b8b95}
+.prof .lb{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.5);border-radius:9999px;padding:6px 14px;align-self:flex-start}
+.prof .lb b{width:9px;height:9px;border-radius:50%}
+#cur{position:fixed;width:90px;height:90px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;pointer-events:none;z-index:50;transform:translate(-50%,-50%) scale(0);transition:transform .4s var(--e)}
+#cur.on{transform:translate(-50%,-50%) scale(1)}
+.ul{text-decoration:underline}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.more>div{background:#141417;border-radius:22px;padding:34px}
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+.rev{background:#141417;border-radius:22px;padding:26px}
+.stars{letter-spacing:3px}.stars em{color:#373d40;font-style:normal}
+.mq{overflow:hidden;white-space:nowrap;font-size:clamp(60px,10vw,160px);color:var(--sl);padding:20px 0}
+.mq div{display:inline-block;animation:mq 30s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.hands{border-radius:22px;height:300px;background:radial-gradient(ellipse 30% 40% at 50% 55%,#1a1a1d 0 60%,transparent 61%),linear-gradient(120deg,#6e5ce6,#3a2b8f);display:grid;place-items:center;margin:40px 0}
+details{border-bottom:1px solid #26262b;padding:22px 0}summary{cursor:pointer;font-size:22px;color:var(--lg)}
+.cta{text-align:center}
+.qr{width:120px;height:120px;margin:30px auto 10px;background:repeating-conic-gradient(#fff 0 25%,#000 0 50%) 0 0/20px 20px;border:8px solid #fff;border-radius:8px}
+footer{padding:80px 6vw 120px}
+footer .l{display:flex;flex-wrap:wrap;gap:16px 34px}
+footer .g{font-size:15vw;color:#1d1d22;line-height:1;margin:40px 0}
+#pricing{display:none}
+body.pr #home{display:none}body.pr #pricing{display:block}
+.view{animation:pg 1.2s var(--e)}@keyframes pg{from{opacity:0;transform:translateY(30px)}}
+.tog{display:inline-flex;background:#1b1c1f;border-radius:9999px;padding:5px;margin:30px 0 10px}
+.tog button{background:none;color:#fff;padding:10px 20px;border-radius:9999px}.tog button.on{background:#fff;color:#000}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.plan{background:#141417;border-radius:22px;padding:34px}
+.plan .p{font-size:64px;color:var(--lg)}
+table{width:100%;border-collapse:collapse;margin-top:40px}td,th{padding:16px;border-bottom:1px solid #26262b;text-align:left}
+.y{color:#3ecf6e}.n{color:#e5484d}
+@media(max-width:900px){.two,.pin .st,.more,.revs,.plans{grid-template-columns:1fr}.hero .phone{position:relative;left:auto;top:auto;transform:rotate(-8deg);margin:40px auto}.hero .sub,.float{position:static;margin-top:30px}.watch{display:none}.pin{height:auto}.pin .st{position:static;height:auto;padding:100px 6vw}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#blk{display:none}}
+</style>
+</head>
+<body>
+<div id="blk">35</div>
+<a class="wm" href="#">gridrunner craft</a>
+<div class="pill" id="pill"><button class="h" style="background:none;color:#fff" aria-label="Menu">≡</button><a class="f" href="#">F</a><a class="d" href="#cta">Download</a></div>
+<div id="cur">Drag</div>
+<main id="home" class="view">
+<section class="hero"><div class="glow"></div>
+<h1>Silence Your Digital ✳ Noise</h1>
+<div class="phone"><p style="font-size:18px">Hey, Mike!</p><p class="mut">Welcome back</p><p style="margin:12px 0">Ready for another productive day?</p><p class="mut">Select a time mode:</p><div><span class="chip on">Recent</span><span class="chip">Sport</span><span class="chip">Study</span><span class="chip">Work</span></div><div class="card"><b>Work</b><p style="font-size:34px">50 MIN</p><p class="mut">Unlimited Cycles</p></div><div class="card" style="background:#7c6cff33"><b>Study</b><p class="mut">25 MIN</p></div></div>
+<div class="sub"><p class="mut">Work moves better when focus and recovery take turns. Block noisy apps and find your daily rhythm with GridRunner Craft — a minimalist focus-break timer.</p><div class="btns"><a class="wbtn" href="#/pricing">Start For Free</a><span class="ibtn" aria-label="QR code">▦</span><span class="ibtn" aria-label="Scroll down">↓</span></div><p class="mut" style="font-size:13px;margin-top:10px">* No credit card required</p></div>
+<div class="watch">:36</div>
+<div class="float"><p>An elegant companion designed for deep, distraction-free work.</p><div class="btns"><span class="ibtn" aria-label="Download on the app store"></span><span class="ibtn" aria-label="Get it on the play store">▶</span></div></div>
+</section>
+<section class="two"><div><h2>Kill Harmful Distractions</h2><p class="mut" style="margin-top:24px;max-width:40ch">Stop fighting your willpower. GridRunner Craft automatically blocks distracting apps and silences notifications the moment your focus session starts.</p></div>
+<div class="phone set" style="margin:auto;height:auto"><div>Reset my password</div><div><b>Notifications blocker</b><p class="mut">Block all notifications within your phone, while you're in focus mode. Incoming calls won't be blocked.</p><p style="margin-top:6px">Blocker turned on</p></div><div>Blocked Applications 3 <span style="float:right" class="mut">Manage</span></div><div><b>Themes</b><p>Mistic Black</p><p class="mut">Active theme</p></div></div></section>
+<section class="pin" id="pin"><div class="st"><div><h2>Deep Work Uninterrupted</h2><p class="mut" style="margin-top:24px;max-width:40ch">Set GridRunner Craft on your desk and let it guide you through alternating cycles of deep focus and well-deserved breaks.</p></div>
+<div id="rot"><div class="phone" style="position:absolute;inset:0;padding:30px 16px;text-align:center"><p class="mut">The Power Hour</p><p style="font-size:80px;color:#ceced7">50</p><p class="mut">1st Cycle</p></div><div class="bk"><i></i><b style="left:34px;top:34px"></b><b style="left:74px;top:34px"></b><b style="left:34px;top:74px"></b></div></div></div></section>
+<section class="two"><div><h2>GridRunner Craft On Your Wrist</h2><p style="font-size:28px;color:#8b8b95;margin-top:10px">RunnerOn</p></div><div class="wrist"><div class="w"><span class="mut" style="font-size:12px">The Power Hour</span><span style="font-size:48px">49</span><span style="display:flex;gap:10px"><i style="width:22px;height:22px;background:#e5484d;border-radius:4px"></i><i style="width:22px;height:22px;border:2px solid #fff;border-radius:50%"></i></span></div></div></section>
+<section><div class="count">Up To <span class="odo" id="odo"></span>%</div><p class="mut" style="max-width:52ch;margin-top:30px">Research shows that by blocking distractions, you can reclaim 2–3 hours (37%) of your day and boost your productivity. Be one of them. Control your productivity with GridRunner Craft.</p></section>
+<div class="drag" id="drag"></div>
+<section class="two"><div><h2>Stay in Flow. Reach Your Goals</h2><p style="font-size:28px;color:#8b8b95;margin-top:10px">Time Modes</p></div><div><p class="mut">Predefined or customizable, structured time templates designed to instantly launch you into the right focus period for any task.</p><p style="margin-top:20px"><a class="ul" href="#">View feature details</a> · <a class="ul" href="#">Categories</a></p></div></section>
+<section><h2>Get Even More with GridRunner Craft</h2><div class="more"><div><h3 style="font-size:30px;font-weight:400">Statistics</h3><p class="mut" style="margin:14px 0">Track your Efficiency Score, analyze your Flow History, and use insights to eliminate guesswork and build truly effective work habits.</p><a class="ul" href="#">View Statistics</a></div><div><h3 style="font-size:30px;font-weight:400">Themes</h3><p class="mut" style="margin:14px 0">Your focus tool should be an extension of your style. Instantly select your workspace with GridRunner Craft's curated Exclusive Themes.</p><a class="ul" href="#">View Themes</a><div class="phone" style="width:auto;height:auto;margin-top:20px;border-radius:22px"><span class="chip on">Focus</span><span class="chip">Break</span><p style="font-size:30px;margin:8px 0">7:35 M</p><span class="chip">All</span><span class="chip">Work</span><span class="chip">Sport</span><p class="mut" style="margin-top:8px">The Power Hour 280 • 60 MI...</p></div></div></div></section>
+<section><h2 style="max-width:16ch">What do users think of GridRunner Craft?</h2><p class="mut" style="max-width:50ch;margin-top:20px">Join professionals who have transformed their focus. Don't just take our word for it—hear it directly from our community.</p><div class="revs" id="revs"></div></section>
+<div class="mq"><div id="mq"></div></div>
+<section style="padding-top:40px"><p class="mut" style="max-width:50ch">Got questions? We've answered the most common ones below. Still curious? Feel free to <span class="ul">reach out to us directly</span> - we're here to help.</p>
+<div class="hands"><div style="text-align:center"><p class="mut">The Power Hour 50 · 10 MIN</p><p style="font-size:40px">Pause</p><p class="mut">1st Cycle</p></div></div>
+<details><summary>Is GridRunner Craft free?</summary><p class="mut">GridRunner Craft is a freemium app - download it and use the core timing features on the Basic plan for free, forever.</p></details>
+<details><summary>What does Professional unlock?</summary><p class="mut">Professional adds unlimited custom time modes and categories, all six themes, the notifications blocker, smart-watch support, and detailed statistics.</p></details>
+<details><summary>Does GridRunner Craft have a referral system?</summary><p class="mut">Yes - share your code with friends. When they upgrade to Professional, you both get a free month, and your code can be reused with no limit.</p></details></section>
+</main>
+<main id="pricing" class="view"><section style="padding-top:120px"><h1 style="font-size:clamp(44px,7vw,110px);max-width:14ch">Get Started With GridRunner Craft</h1><p class="mut" style="margin-top:20px;max-width:50ch">Start free, or go Professional to unlock all tools for ultimate deep work efficiency.</p>
+<div class="tog"><button class="on">Monthly</button><button>Annual •Save 20%</button></div><p class="mut" style="font-size:13px">All prices are in USDand charged per site with applicable taxes added at checkout.</p>
+<div class="plans"><div class="plan"><p>Basic Free</p><p class="p">$0.00 <span class="mut" style="font-size:18px">/ month</span></p><p class="mut">Get started instantly and build better habits. Access the core timer functionality and a limited set of Time Modes to experience the basics of distraction-free focus. Forever free.</p><div class="btns"><a class="wbtn" href="#">Start for Free</a></div></div>
+<div class="plan" style="background:linear-gradient(160deg,#2a2160,#141417 60%)"><p>Professional</p><p class="p">$4.99 <span class="mut" style="font-size:18px">/ month</span></p><p class="mut">Unlock maximum Flow Efficiency. Get full access to Notification Blocker, Custom Modes and Categories, Analytics, and Themes for uninterrupted deep work.</p><div class="btns"><a class="wbtn" href="#">Start for Free</a><span class="mut" style="font-size:13px">* You will get 14-days of trial.</span></div></div></div>
+<table><tr><th></th><th>Basic</th><th>Professional</th></tr><tbody id="rows"></tbody></table></section>
+<section><h2>FAQ</h2><div class="more" style="grid-template-columns:repeat(3,1fr)"><div><b>Subscription</b><p class="mut">Find answers about your plan, payments, upgrades, and cancellations - all in one place.</p></div><div><b>Application</b><p class="mut">Everything you need to understand how the app works and get the most out of it.</p></div><div><b>Account</b><p class="mut">Guidance for managing your profile, security, and personal preferences.</p></div></div><div id="pfaq" style="margin-top:30px"></div></section></main>
+<section class="cta" id="cta"><h2>Try GridRunner Craft Today!</h2><p class="mut" style="margin-top:16px">Take control over your timeflow and starttoday for free.</p><div class="qr"></div><p class="mut" style="font-size:13px">Scan this QR code to download GridRunner Craft.<br>Click to zoom</p><div class="btns" style="justify-content:center"><a class="wbtn" href="#"> Download on the app store</a><a class="wbtn" href="#">▶ Get it on the play store</a></div></section>
+<footer><div class="l"><a href="#">Features</a><a href="#">Referral</a><a href="#/pricing">Pricing</a><a href="#cta">Download</a><a href="#">Terms of Use</a><a href="#">Privacy Policy</a><a href="#">Instagram</a><a href="#">LinkedIn</a></div><div class="g">GridRunner Craft</div><div class="l mut"><span>All rights reserved © 2026 by gridrunnercraft.example</span><span>Designed by <span class="ul">Wren</span></span></div></footer>
+<script>
+var $=function(s){return document.querySelector(s)},rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('load',function(){setTimeout(function(){$('#blk').classList.add('gone')},rm?0:1400)});
+var pill=$('#pill'),rot=$('#rot'),pin=$('#pin');
+function sc(){pill.classList.toggle('small',scrollY>200);if(!rm&&innerWidth>900){var r=pin.getBoundingClientRect(),k=Math.min(1,Math.max(0,-r.top/(pin.offsetHeight-innerHeight)));rot.style.transform='rotateY('+(k*180)+'deg)'}}
+addEventListener('scroll',sc,{passive:true});sc();
+var odo=$('#odo');['3','7'].forEach(function(d){var s=document.createElement('span');for(var i=0;i<=9;i++)s.innerHTML+='<i>'+i+'</i>';s.dataset.t=d;odo.appendChild(s)});
+new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)odo.querySelectorAll('span').forEach(function(s){s.style.transform='translateY(-'+s.dataset.t+'em)'})})}).observe(odo);
+var P=[["Developers","#3ecf6e","linear-gradient(160deg,#3a3f46,#15171a)"],["Designers","#2ec4b6","linear-gradient(160deg,#8a6b4a,#3b2c1f)"],["Traders","#f5c542","linear-gradient(160deg,#1f3b2c,#0c1410)"],["Photographers","#c084fc","linear-gradient(160deg,#4a4a55,#1a1a20)"],["Architects","#60a5fa","linear-gradient(160deg,#cfc8bc,#6b6559)"],["Others","#f97316","linear-gradient(160deg,#2a2160,#0a0a0b)"]];
+P.concat(P).forEach(function(p){$('#drag').insertAdjacentHTML('beforeend','<div class="prof" style="background:'+p[2]+'"><div class="av"><i></i><i style="background:#ceced7"></i><i style="background:#555"></i></div><span class="lb"><b style="background:'+p[1]+'"></b>'+p[0]+'</span></div>')});
+var dg=$('#drag'),cur=$('#cur'),down=false,sx=0,sl=0;
+dg.onpointerenter=function(){cur.classList.add('on')};dg.onpointerleave=function(){cur.classList.remove('on');down=false};
+dg.onpointermove=function(e){cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';if(down)dg.scrollLeft=sl-(e.clientX-sx)};
+dg.onpointerdown=function(e){down=true;sx=e.clientX;sl=dg.scrollLeft};addEventListener('pointerup',function(){down=false});
+[["Julia Penrose","Jan 1, 2026","GridRunner Craft is one of those apps that becomes part of your routine without you noticing. The timer sits quietly on my phone, and I get more done in less time. Definitely recommend it!"],["Terrence Kell","Dec 15, 2025","As a software engineer, my biggest issue was context switching. GridRunner Craft's app blocker and time modes make it easy to focus, and the statistics help me understand where my time actually goes. It's a good investment, and a good price too!"],["John Doe","Nov 28, 2025","I've tried several focus apps before, but GridRunner Craft is the only one that stuck. It's simple, clean, and actually helps me finish tasks faster. The watch integration is brilliant - I can start and stop focus sessions without picking up my phone. It's only five dollars and you only pay once. Not an annoying subscription... I can't think of anything negative to say."],["Liam Hartwell","Oct 9, 2025","GridRunner Craft helps me structure my day around focus blocks, and I love how the watch and phone work together. The themes are a nice touch, and the statistics keep me motivated. Highly recommended!"],["Sofia Lindqvist-Vale","Sep 22, 2025","GridRunner Craft has transformed the way I approach my workday. The clean interface and app blocker make it effortless to stay in the flow, and the statistics show me exactly where I need to improve. I highly recommend it!"],["Ravi Pell","Aug 3, 2025","As a trader, my days are hectic and unpredictable, so I was surprised how well GridRunner Craft adapted to my workflow. The timer is simple, the app blocker is genuinely useful, and the watch app is seamless. It's a great productivity tool."]].forEach(function(r){$('#revs').insertAdjacentHTML('beforeend','<div class="rev"><p class="stars">★★★★<em>★</em></p><p class="mut" style="margin:14px 0">'+r[2]+'</p><b>'+r[0]+'</b><p class="mut" style="font-size:13px">'+r[1]+'</p></div>')});
+var q='';for(var i=0;i<9;i++)q+='Questions? ';$('#mq').textContent=q+q;
+[["Predefined time modes",1,1],["Smart watch connection (iOS only)",1,1],["Notifications blocker",0,1],["Custom time modes",0,1],["Custom categories",0,1],["Statistics preview",0,1],["Themes selection",0,1]].forEach(function(r){$('#rows').insertAdjacentHTML('beforeend','<tr><td>'+r[0]+'</td><td class="'+(r[1]?'y">✓':'n">✗')+'</td><td class="y">✓</td></tr>')});
+[["Is GridRunner Craft free?","GridRunner Craft is freemium - the Basic plan is free forever, with no card required."],["What does Professional include?","Professional unlocks unlimited custom modes and categories, all six themes, the notifications blocker, smart-watch support, and detailed statistics."],["Does GridRunner Craft have a referral system?","Share your code with friends - when a friend upgrades to Professional you both get a free month, and the code can be reused with no limit."],["Can I create my own focus modes?","On Professional you can build unlimited custom time modes and categories; predefined modes are available to everyone."],["How does the notifications blocker work?","In Focus Mode, GridRunner Craft hides notifications so you can reach your flow state - block everything at once, or pick the specific distracting apps you want to silence. Incoming calls are never blocked."],["Can I personalize how GridRunner Craft looks?","Choose from six carefully designed themes and tailor the experience to your preference (themes are available on Professional)."],["How do I reset my password or report a problem?","Reset your password from the sign-in screen, and report any issue from the in-app Support screen."]].forEach(function(f){$('#pfaq').insertAdjacentHTML('beforeend','<details><summary>'+f[0]+'</summary><p class="mut">'+f[1]+'</p></details>')});
+document.querySelectorAll('.tog button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tog button').forEach(function(x){x.classList.toggle('on',x==b)})}});
+function route(){var p=location.hash=='#/pricing';document.body.classList.toggle('pr',p);document.title=p?'Pricing - GridRunner Craft':'GridRunner Craft - Minimalist Focus-Break Timer to Silence Digital Noise';if(location.hash.indexOf('#/')==0||!location.hash)scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northbound 63</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: ivory; color: black; font-family: sans-serif; font-size: 16px; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .dead { cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .strike { text-decoration: line-through; }
+
+  /* ---- Header ---- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 28px; background: ivory; font-size: 13px; letter-spacing: 0.14em;
+  }
+  header button { background: none; border: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
+
+  /* ---- Menu overlay (terbuka saat tiba, §11) ---- */
+  .menu-overlay {
+    position: fixed; inset: 0; z-index: 40; background: ivory;
+    display: none; flex-direction: column; padding: 16px 28px;
+  }
+  .menu-overlay.open { display: flex; }
+  .menu-overlay .top { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 0.14em; }
+  .menu-overlay nav { margin-top: 80px; display: flex; flex-direction: column; gap: 8px; }
+  .menu-overlay nav button {
+    background: none; border: none; text-align: left; font-size: 40px; letter-spacing: 0.06em;
+    cursor: pointer; padding: 6px 0; color: black;
+  }
+
+  /* ---- Hero mata (§8A r2: blur→tajam ikut scroll) ---- */
+  .hero { position: relative; min-height: 100vh; background: navy; color: white; overflow: hidden; }
+  .hero .eye {
+    position: absolute; inset: 0; background: teal; color: white;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 15px; padding: 20px;
+  }
+  .hero h1 {
+    position: relative; z-index: 2; text-align: center; padding-top: 42vh;
+    font-size: 72px; line-height: 0.95; letter-spacing: 0.04em;
+  }
+  .hero .ruler {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    display: flex; justify-content: space-between; padding: 12px 28px;
+    font-size: 13px; letter-spacing: 0.2em; border-top: 1px solid white;
+  }
+
+  /* ---- Section umum ---- */
+  section.block { padding: 80px 28px; max-width: 1100px; margin: 0 auto; }
+  section.block h2 { font-size: 40px; line-height: 1.05; margin-bottom: 24px; }
+  section.block p.lead { font-size: 20px; max-width: 800px; }
+
+  /* ---- Layanan (§8A r3: reveal blur→tajam 0,75 detik) ---- */
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .service .img {
+    aspect-ratio: 3 / 4; background: saddlebrown; color: white;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 14px; padding: 16px; margin-bottom: 18px;
+    filter: blur(15px); opacity: 0; transform: scale(1.2);
+    transition: filter 0.75s, opacity 0.75s, transform 0.75s;
+  }
+  .service .img.sharp { filter: blur(0); opacity: 1; transform: scale(1); }
+  .service h3 { font-size: 20px; margin-bottom: 10px; }
+  .service p { color: dimgrey; font-size: 15px; }
+  .service .link { display: inline-block; margin-top: 12px; font-size: 13px; letter-spacing: 0.12em; }
+
+  /* ---- Approach merah ---- */
+  .approach { background: red; color: white; padding: 80px 28px; }
+  .approach .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+  .approach h2 { font-size: 36px; margin-bottom: 16px; }
+  .approach h3 { font-size: 18px; margin-bottom: 10px; }
+
+  /* ---- Video ---- */
+  .video-block { padding: 80px 28px; max-width: 1100px; margin: 0 auto; text-align: center; }
+  .video-block .screen {
+    aspect-ratio: 16 / 9; background: black; color: white;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    font-size: 15px; padding: 20px;
+  }
+  .video-block .play { font-size: 20px; letter-spacing: 0.14em; }
+
+  /* ---- Press ---- */
+  .press { padding: 60px 28px; max-width: 1100px; margin: 0 auto; }
+  .press .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: grey; border: 1px solid grey; }
+  .press .cell { background: ivory; padding: 28px; text-align: center; font-size: 18px; }
+
+  /* ---- Testimoni ---- */
+  .testi { padding: 80px 28px; max-width: 900px; margin: 0 auto; }
+  .testi .card { background: black; color: white; padding: 40px; }
+  .testi blockquote { font-size: 22px; line-height: 1.5; }
+  .testi .who { margin-top: 20px; font-size: 14px; letter-spacing: 0.12em; }
+  .testi .arrows { margin-top: 20px; font-size: 24px; display: flex; gap: 24px; }
+
+  /* ---- Band TEXT US ---- */
+  .textus { background: black; color: white; text-align: center; padding: 40px 28px; font-size: 18px; letter-spacing: 0.06em; }
+
+  /* ---- Footer ---- */
+  footer { padding: 70px 28px 40px; max-width: 1100px; margin: 0 auto; font-size: 14px; line-height: 1.9; }
+  footer .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  footer h3 { font-size: 12px; letter-spacing: 0.18em; margin-bottom: 8px; }
+  footer .giant { font-size: 11vw; line-height: 0.95; text-align: center; margin-top: 48px; }
+
+  /* ---- View Services ---- */
+  .svc { max-width: 1100px; margin: 0 auto; padding: 110px 28px 60px; }
+  .svc h2 { font-size: 48px; margin-bottom: 24px; }
+  .svc p { font-size: 18px; max-width: 820px; margin-bottom: 16px; }
+  .svc h3 { font-size: 24px; margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span>LINE <span class="strike">O</span>F Northbound 63</span>
+  <button onclick="openMenu()">MENU</button>
+</header>
+
+<!-- Menu overlay — terbuka saat tiba (§11) -->
+<div class="menu-overlay open" id="menuOverlay">
+  <div class="top">
+    <span>LINE <span class="strike">O</span>F Northbound 63</span>
+    <button onclick="closeMenu()">MENU ✕</button>
+  </div>
+  <nav>
+    <button onclick="closeMenu()">HOME</button>
+    <button class="dead">GALLERY</button>
+    <button onclick="showView('services'); closeMenu();">SERVICES</button>
+    <button class="dead">TEAM</button>
+    <button class="dead">EYEWEAR</button>
+    <button class="dead">BOOK ONLINE</button>
+  </nav>
+</div>
+
+<!-- ============ HOMEPAGE ============ -->
+<div id="home" class="view active">
+
+  <section class="hero">
+    <div class="eye" id="heroEye">[GAMBAR] Foto mata — blur, menajam saat scroll</div>
+    <h1>FIND YOUR FOCUS</h1>
+    <div class="ruler"><span>| | | | | | | | | | | | | | | | | | | |</span><span>–0</span></div>
+  </section>
+
+  <section class="block">
+    <p class="lead">Northbound 63 IS A VISION CARE COMPANY</p>
+    <p class="lead">CHANGING PERCEPTIONS OF WHAT EYECARE CAN BE.</p>
+    <p class="lead">EXPERIENCE FULL SPECTRUM VISION CARE</p>
+  </section>
+
+  <section class="block">
+    <div class="services">
+      <div class="service">
+        <div class="img reveal">[GAMBAR] Layanan I — close-up mata</div>
+        <h3>I. CLEAR VISION</h3>
+        <p>ACCESS THE MOST CUTTING EDGE TECH AND COMPREHENSIVE TREATMENTS TO CLARIFY YOUR VISION.</p>
+        <span class="link dead">FIND YOUR FOCUS ▶</span>
+      </div>
+      <div class="service">
+        <div class="img reveal">[GAMBAR] Layanan II — perawatan mata</div>
+        <h3>II. EYE TREATMENTS</h3>
+        <p>ATTAIN LONG TERM RELIEF AND OCULAR LONGEVITY WITH PREVENTATIVE AND REGENERATIVE THERAPIES.</p>
+        <span class="link dead">SEE AND BE SEEN ▶</span>
+      </div>
+      <div class="service">
+        <div class="img reveal">[GAMBAR] Layanan III — perawatan kulit wajah</div>
+        <h3>III. SKIN REJUVENATION</h3>
+        <p>SIGNATURE EYE AND FACIAL TREATMENT THAT ENHANCE BOTH VISION AND AESTHETIC APPEARANCE.</p>
+        <span class="link dead">OPTIMIZE YOUR EYES ▶</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="approach">
+    <div class="cols">
+      <div>
+        <h2>OUR UNIQUE APPROACH</h2>
+        <p>WE TAKE A DIFFERENT MODERN APPROACH TO EYECARE - BRINGING TOGETHER CUTTING-EDGE TECHNOLOGY, FASHION, AND AESTHETIC WELLNESS.</p>
+      </div>
+      <div>
+        <h3>OUR IDENTITY</h3>
+        <p>OUR CORE MISSION IS TO INTEGRATE HOSPITALITY AND WELLNESS INTO HEALTHCARE, ENSURING YOU SEE WELL AND ARE SEEN AT YOUR BEST, WITH OUR EXPERTS.</p>
+      </div>
+      <div>
+        <h3>DIFFERENCE IN EXPERIENCE</h3>
+        <p>FROM EYEWEAR TO CLINICAL CARE, REGENERATIVE EYE HEALTH TO WELLNESS, OUR EXPERTS PROVIDE AN EXPERIENCE TAILORED TO YOU, EVERY STEP OF THE WAY.</p>
+        <p class="dead" style="margin-top:12px; font-size:13px; letter-spacing:0.12em;">LEARN MORE ABOUT OUR PROCESS ▶</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="video-block">
+    <div class="screen">
+      <span class="play dead">PLAY VIDEO</span>
+      <span>Video placeholder — Northbound 63, FILM, 2024 — 'FEAST YOUR EYES' (tidak diputar)</span>
+    </div>
+    <p style="margin-top:16px;">Northbound 63, FILM, 2024 — 'FEAST YOUR EYES'</p>
+  </section>
+
+  <section class="press">
+    <h2 style="font-size:20px; letter-spacing:0.14em; margin-bottom:20px;">AS SEEN IN:</h2>
+    <div class="grid">
+      <div class="cell">Good Morning America abc</div>
+      <div class="cell">FOX 5 NEW YORK</div>
+      <div class="cell">CNN</div>
+      <div class="cell">VOGUE</div>
+      <div class="cell">COSMOPOLITAN</div>
+      <div class="cell">allure</div>
+      <div class="cell">Forbes</div>
+      <div class="cell">REFINERY29</div>
+      <div class="cell">Harper's BAZAAR</div>
+    </div>
+  </section>
+
+  <section class="testi">
+    <div class="card">
+      <blockquote>I WAS BLOWN AWAY BY THE LEVEL OF SERVICE. I'VE NEVER HAD A DOCTOR BREAKDOWN EACH STEP OF THE EYE EXAM AS WELL AS SHARE RESULTS OF EACH TEST IN SUCH DEPTH.</blockquote>
+      <p class="who">— DANNY C.</p>
+    </div>
+    <div class="arrows"><span class="dead">←</span><span class="dead">→</span></div>
+  </section>
+
+  <section class="textus">
+    <p>TEXT US AT (646) 791-6467 TO SCHEDULE A VISIT OR ASK ANY QUESTIONS.</p>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div>
+        <h3>ADDR.</h3>
+        <p>FLAGSHIP STUDIO:<br>512 W 29TH ST NEW YORK, NY 10001<br>OUR SECOND LOCATION IS INSIDE THE SPA AT EQUINOX HOTEL:<br>33 HUDSON YARDS NEW YORK, NY 10001<br>BY APPOINTMENT ONLY.</p>
+      </div>
+      <div>
+        <h3>STUDIO HOURS:</h3>
+        <p>SUN: 10A - 6P<br>MON - FRI: 9A - 7P<br>SAT: CLOSED</p>
+      </div>
+      <div>
+        <p>TELE. +1 (646) 791 - 6467<br>E. hello@northbound63.example<br>IG. @LINEOFSIGHTVISION</p>
+        <p style="margin-top:16px;">GALLERY<br>SERVICES<br>TEAM<br>EYEWEAR<br>BOOK ONLINE<br>TERMS &amp; CONDITIONS<br>PRIVACY POLICY<br>COOKIES POLICY</p>
+      </div>
+    </div>
+    <p class="giant">LINE <span class="strike">O</span>F Northbound 63</p>
+    <p style="text-align:center; margin-top:16px;">Northbound 63 © 2025, ALL RIGHTS RESERVED</p>
+  </footer>
+</div>
+
+<!-- ============ VIEW: SERVICES ============ -->
+<div id="services" class="view">
+  <div class="svc">
+    <h2>A VISION OF MODERN HEALING</h2>
+    <p>DEMANDS ON OUR EYES HAVE NEVER BEEN GREATER,</p>
+    <p>OUR EYES ARE GOING THROUGH A RADICAL EVOLUTION: PHONE USE, STARING AT COMPUTER SCREENS, NAVIGATING WITH GPS VS. SIGNS. HOW WE USE OUR EYES ARE CHANGING, SO HOW WE CARE FOR THEM SHOULD TOO.</p>
+    <p>SO YOU SHOULD DEMAND MORE FROM VISION CARE.</p>
+    <p>WE'VE CURATED A FULL SUITE OF PROGRESSIVE TECHNOLOGIES AND TREATMENTS TO MEET OUR EYES WHERE THEY ARE NOW. THIS IS NOT MERELY A SET OF TECHNICAL CAPABILITIES, BUT A PHILOSOPHY OF PUTTING OUR EYES AT THE CENTRE OF OUR HEALTH.</p>
+    <h3>CLEAR VISION</h3>
+    <h3>EYE TREATMENTS</h3>
+    <h3>SKIN REJUVENATION</h3>
+    <p style="margin-top:32px;"><button onclick="showView('home')" style="background:none; border:none; font:inherit; cursor:pointer; letter-spacing:0.14em;">← HOMEPAGE</button></p>
+  </div>
+</div>
+
+<script>
+  // Menu overlay: terbuka saat tiba (§11); nav menutup.
+  function openMenu() { document.getElementById('menuOverlay').classList.add('open'); }
+  function closeMenu() { document.getElementById('menuOverlay').classList.remove('open'); }
+
+  // Ganti view homepage <-> Services.
+  function showView(name) {
+    document.getElementById('home').classList.toggle('active', name === 'home');
+    document.getElementById('services').classList.toggle('active', name === 'services');
+    window.scrollTo(0, 0);
+  }
+
+  // §8A r2 (Terverifikasi): foto mata hero blur→tajam ikut scroll (scroll-driven, tanpa detik).
+  var heroEye = document.getElementById('heroEye');
+  function onScroll() {
+    var p = Math.min(window.scrollY / window.innerHeight, 1);
+    var blur = 15 * (1 - p);
+    var scale = 1.1 - 0.1 * p;
+    heroEye.style.filter = 'blur(' + blur.toFixed(1) + 'px)';
+    heroEye.style.transform = 'scale(' + scale.toFixed(3) + ')';
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // §8A r3 (Terverifikasi, FILL 0,75 detik): gambar layanan blur→tajam saat masuk viewport.
+  var revealEls = document.querySelectorAll('.reveal');
+  function checkReveal() {
+    var vh = window.innerHeight;
+    revealEls.forEach(function (el) {
+      if (el.getBoundingClientRect().top < vh * 0.85) el.classList.add('sharp');
+    });
+  }
+  window.addEventListener('scroll', checkReveal);
+  checkReveal();
+</script>
+</body>
+</html>

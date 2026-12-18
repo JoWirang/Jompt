@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeaconStack Craft | Turn Sketches into Full-Fidelity 3D Renders, Instantly</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Floating pill header */
+  header.site { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: black; color: white; border-radius: 999px; z-index: 50; width: calc(100% - 48px); max-width: 1100px; }
+  .header-inner { padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: -1px; text-transform: lowercase; }
+  nav.main { display: flex; gap: 20px; font-size: 14px; align-items: center; flex-wrap: wrap; }
+  nav.main a { color: white; }
+  .header-right { display: flex; gap: 14px; align-items: center; font-size: 14px; }
+  .pill-blue { background: dodgerblue; color: white; border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 700; }
+  .pill-dark { background: black; color: white; border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 700; }
+
+  /* Staggered reveal */
+  .reveal span { display: inline-block; opacity: 0; transform: translateY(14px); animation: rise 0.5s ease forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* Hero */
+  .hero { background: antiquewhite; text-align: center; padding: 150px 24px 80px; }
+  .hero h1 { font-size: 96px; line-height: 1; letter-spacing: -2px; }
+  .hero h1 .script { font-family: serif; font-style: italic; font-weight: 400; }
+  .hero h1 .bold { font-weight: 900; }
+  .hero .sub { font-size: 19px; color: dimgrey; margin-top: 22px; max-width: 680px; margin-left: auto; margin-right: auto; }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .sketches { display: flex; gap: 24px; justify-content: center; margin-top: 48px; flex-wrap: wrap; }
+  .sketch { border: 2px solid dimgrey; border-radius: 12px; padding: 28px 36px; font-size: 15px; color: dimgrey; font-style: italic; }
+  .trusted { margin-top: 56px; font-size: 14px; letter-spacing: 1px; color: dimgrey; }
+  .trusted .names { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-top: 12px; font-size: 18px; font-weight: 800; color: black; letter-spacing: 0; }
+
+  /* Sections */
+  section.block { max-width: 1200px; margin: 0 auto; padding: 84px 24px; }
+  section.block.dark { background: black; color: white; max-width: none; }
+  section.block.dark .inner { max-width: 1200px; margin: 0 auto; }
+  h2.sec { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+  .sec-body { font-size: 18px; color: dimgrey; margin-top: 14px; max-width: 680px; }
+  .dark .sec-body { color: lightgrey; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 8px; }
+  .shot { background: linear-gradient(135deg, lavender, mistyrose); border: 1px solid gainsboro; border-radius: 16px; min-height: 320px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 15px; padding: 24px; text-align: center; }
+  .link-list { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .link-list span { border: 1px solid silver; border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; }
+  .link-list span.on { background: black; color: white; border-color: black; }
+  .feat-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+  .feat-list span { border: 1px solid gainsboro; border-radius: 999px; padding: 9px 16px; font-size: 14px; }
+  .wf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .wf-card { border: 1px solid gainsboro; border-radius: 14px; padding: 24px; }
+  .wf-card h3 { font-size: 19px; }
+  .wf-card p { color: dimgrey; margin-top: 8px; font-size: 15px; }
+  .wf-card a { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 700; }
+  .stats { display: flex; gap: 40px; margin-top: 40px; flex-wrap: wrap; }
+  .stat b { font-size: 36px; display: block; }
+  .stat span { color: dimgrey; font-size: 15px; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .testi { border: 1px solid gainsboro; border-radius: 14px; padding: 24px; }
+  .testi p { font-size: 16px; }
+  .testi footer { margin-top: 14px; font-size: 14px; color: dimgrey; }
+  .diff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
+  .diff-card { border: 1px solid gainsboro; border-radius: 14px; padding: 22px; font-size: 16px; font-weight: 700; }
+  .wavy { height: 24px; background: repeating-linear-gradient(90deg, pink 0 24px, gainsboro 24px 48px); border-radius: 12px; margin: 40px 0 0; }
+
+  /* FAQ */
+  .faq { margin-top: 36px; border-top: 1px solid dimgrey; }
+  .faq-item { border-bottom: 1px solid dimgrey; }
+  .faq-item button { width: 100%; text-align: left; padding: 20px 0; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; color: white; }
+  .faq-item .answer { display: none; padding: 0 0 20px; color: lightgrey; font-size: 16px; max-width: 800px; }
+  .faq-item.open .answer { display: block; }
+
+  /* Closing + footer */
+  .closing { text-align: center; padding: 96px 24px; }
+  .closing h2 { font-size: 64px; font-weight: 800; letter-spacing: -1px; }
+  .closing p { color: dimgrey; font-size: 18px; margin-top: 12px; }
+  footer.site { border-top: 1px solid gainsboro; padding: 56px 24px 32px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 32px; }
+  footer.site h4 { font-size: 15px; margin-bottom: 14px; }
+  footer.site ul { list-style: none; }
+  footer.site li { margin-bottom: 8px; font-size: 15px; color: dimgrey; }
+  .footer-bottom { max-width: 1200px; margin: 40px auto 0; font-size: 14px; color: grey; }
+
+  /* Pricing */
+  .price-hero { text-align: center; padding: 150px 24px 48px; }
+  .price-hero h1 { font-size: 56px; font-weight: 800; letter-spacing: -1px; }
+  .price-hero p { font-size: 18px; color: dimgrey; margin-top: 16px; }
+  .price-grid { max-width: 1200px; margin: 0 auto; padding: 0 24px 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .price-card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .price-card h3 { font-size: 20px; }
+  .price-card .amount { font-size: 30px; font-weight: 800; margin-top: 10px; }
+  .price-card .desc { color: dimgrey; margin-top: 6px; font-size: 15px; }
+  .price-card ul { list-style: none; margin-top: 18px; }
+  .price-card li { padding: 5px 0; font-size: 14px; }
+  .usage { max-width: 900px; margin: 0 auto 64px; padding: 0 24px; }
+  .usage h3 { font-size: 24px; }
+  .usage p { color: dimgrey; margin-top: 10px; }
+  .compare { max-width: 1000px; margin: 0 auto 64px; padding: 0 24px; overflow-x: auto; }
+  .compare table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare th, .compare td { border-bottom: 1px solid gainsboro; padding: 10px 12px; text-align: left; }
+  .compare th { font-weight: 800; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="header-inner">
+    <div class="logo">BeaconStack Craft</div>
+    <nav class="main">
+      <a href="#">Product</a><a href="#">Solutions</a><a href="#">Programs</a><a href="#">Resources</a><a href="#" data-nav="pricing">Pricing</a><a href="#">Contact</a>
+    </nav>
+    <div class="header-right"><a href="#">Login</a><button class="pill-blue">Try it out</button></div>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <h1 class="reveal" data-reveal><span class="script">Make it</span> <span class="bold">real</span></h1>
+    <p class="sub">Turn rough sketches into high-fidelity renders, 3D models, and animations</p>
+    <div class="hero-cta">
+      <button class="pill-dark">Start Free</button>
+      <button class="pill-blue">Try it out</button>
+    </div>
+    <div class="sketches">
+      <div class="sketch">Armchair sketch</div>
+      <div class="sketch">Car sketch</div>
+      <div class="sketch">Jacket sketch</div>
+    </div>
+    <div class="trusted">Trusted by designers at
+      <div class="names"><span>NIKE</span><span>Google</span><span>NVIDIA</span><span>Ford</span><span>New Balance</span><span>Apple</span><span>IKEA</span><span>Polestar</span><span>adidas</span><span>BMW</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="two-col">
+      <div>
+        <h2 class="sec">Turn any sketch into a realistic render.</h2>
+        <p class="sec-body">Start with a simple sketch or a reference image. BeaconStack Craft fills in materials, lighting and detail, delivering presentation-ready renders in seconds.</p>
+        <div class="hero-cta" style="justify-content:flex-start"><button class="pill-blue">Try it out</button></div>
+      </div>
+      <div class="shot">Photorealistic render — chair</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Build your product, one click at a time.</h2>
+    <p class="sec-body">BeaconStack Craft generates polished 3D models, 2D renders, and animations — so you can explore more concepts, faster, without rebuilding anything from scratch.</p>
+    <div class="link-list"><span class="on">Live Render</span><span>Design Variations</span><span>2D to 3D</span><span>Text to 3D</span><span>Render 360</span></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Control everything. Automate the rest.</h2>
+    <p class="sec-body">BeaconStack Craft lets you precisely control materials, lighting, cameras, and more — while intelligent automation speeds up the repetitive parts. You design. BeaconStack Craft does the heavy lifting.</p>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">An ideation toolkit that adapts to your workflow</h2>
+    <div class="link-list"><span class="on">For Designers</span><span>For 3D Artists</span><span>For Product Managers</span><span>For Enterprises</span></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Everything you need to make it real</h2>
+    <div class="feat-list"><span>Sketch to Render</span><span>Live Render</span><span>Reference Images</span><span>Materials Library</span><span>Text-to-3D</span><span>2D to 3D</span><span>3D Viewer</span><span>Render 360</span><span>Styles</span></div>
+    <p class="sec-body" style="margin-top:20px">Example prompt: "A modern wooden chair with sleek lines"</p>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Workflows that fit your team</h2>
+    <div class="wf-grid">
+      <div class="wf-card"><h3>Industrial Design</h3><p>Sketches to production-ready renders</p><a href="#">Read case study</a> <a href="#">Explore solutions</a></div>
+      <div class="wf-card"><h3>Footwear</h3><a href="#">Read case study</a> <a href="#">Explore solutions</a></div>
+      <div class="wf-card"><h3>Gaming</h3><a href="#">Read case study</a> <a href="#">Explore solutions</a></div>
+      <div class="wf-card"><h3>Apparel</h3><a href="#">Read case study</a> <a href="#">Explore solutions</a></div>
+      <div class="wf-card"><h3>Automotive</h3><a href="#">Read case study</a> <a href="#">Explore solutions</a></div>
+      <div class="wf-card"><h3>Enterprise</h3><a href="#">Read case study</a> <a href="#">Explore solutions</a></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Designed for speed. Trusted by the best.</h2>
+    <div class="stats">
+      <div class="stat"><b>97%</b><span>of Fortune 500 companies</span></div>
+      <div class="stat"><b>12x</b><span>faster design iteration</span></div>
+      <div class="stat"><b>20M+</b><span>renders generated</span></div>
+      <div class="stat"><b>160+</b><span>countries</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">What designers are saying</h2>
+    <div class="testi-grid">
+      <div class="testi"><p>"BeaconStack Craft has fundamentally changed how we work. We've cut our design cycle time by 80% and our renders look better than ever."</p><footer>— James W., Design Director</footer></div>
+      <div class="testi"><p>"The ability to go from a rough sketch to a photorealistic render in seconds is mind-blowing. It's like having a superpower."</p><footer>— Sarah K., Product Designer</footer></div>
+      <div class="testi"><p>"We've integrated BeaconStack Craft into our entire design pipeline. The ROI has been incredible."</p><footer>— Michael R., Head of Design</footer></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">What makes BeaconStack Craft different?</h2>
+    <div class="diff-grid">
+      <div class="diff-card">Design with privacy</div>
+      <div class="diff-card">Built for your craft</div>
+      <div class="diff-card">No compromises</div>
+      <div class="diff-card">Enterprise-grade security</div>
+    </div>
+  </section>
+
+  <section class="block dark">
+    <div class="inner">
+      <div class="wavy"></div>
+      <h2 class="sec" style="margin-top:32px">Frequently asked questions</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <button>Can I use BeaconStack Craft for free? <span>+</span></button>
+          <div class="answer">Yes, of course! Our Starter plan is completely free, no credit card required. This is a great plan to explore BeaconStack Craft and try out our core features.</div>
+        </div>
+        <div class="faq-item"><button>What is BeaconStack Craft? <span>+</span></button><div class="answer"></div></div>
+        <div class="faq-item"><button>Do you offer a free plan? <span>+</span></button><div class="answer"></div></div>
+        <div class="faq-item"><button>Can I use BeaconStack Craft for commercial projects? <span>+</span></button><div class="answer"></div></div>
+        <div class="faq-item"><button>How do credits work? <span>+</span></button><div class="answer"></div></div>
+        <div class="faq-item"><button>Does BeaconStack Craft use my data to train AI models? <span>+</span></button><div class="answer"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <h2>Make it real.</h2>
+    <p>Start creating today</p>
+    <div class="hero-cta">
+      <button class="pill-blue">Try it out</button>
+      <button class="pill-dark">Book a demo</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="view" id="view-pricing">
+  <section class="price-hero">
+    <h1 class="reveal" data-reveal>Plans that scale with your team</h1>
+    <p>BeaconStack Craft offers flexible pricing for creators, professionals and organizations collaborating from sketch to final product.</p>
+    <div class="hero-cta"><button class="pill-dark">Get started</button><button class="pill-blue">Book a Demo</button></div>
+  </section>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3>Starter</h3>
+      <div class="amount">$0/ per user/month</div>
+      <p class="desc">A simple way to get started and explore BeaconStack Craft</p>
+      <ul><li>800 credits</li><li>Basic AI creation tools</li><li>Standard render speeds</li><li>Unlimited file viewers</li><li>Community support</li></ul>
+    </div>
+    <div class="price-card">
+      <h3>Professional</h3>
+      <div class="amount">$49/ per user/month</div>
+      <p class="desc">Unlock the full BeaconStack Craft experience with advanced tools, faster performance, and creator-level control</p>
+      <ul><li>20,000 credits</li><li>Ability to purchase credit add-ons</li><li>Priority render queue</li><li>Multi-image generation</li><li>4k exports</li><li>Live Render</li><li>Full design privacy</li></ul>
+    </div>
+    <div class="price-card">
+      <h3>Enterprise</h3>
+      <div class="amount">Contact Sales</div>
+      <p class="desc">Scale your design operations with unlimited power and enterprise-level security &amp; performance.</p>
+      <ul><li>Highest usage limits</li><li>Fastest renders</li><li>Unlimited seats &amp; teams</li><li>Advanced export options</li><li>Dedicated onboarding</li><li>Team management</li><li>Custom/centralized billing</li><li>Audit &amp; access logs</li><li>Single Sign-On (SSO)</li><li>Custom security &amp; privacy</li><li>Priority support</li></ul>
+    </div>
+    <div class="price-card">
+      <h3>Education</h3>
+      <div class="amount">$0/ per user/month</div>
+      <p class="desc">(for qualified educators &amp; students) — Give students and educators full BeaconStack Craft capabilities to explore, learn, and create.</p>
+      <ul><li>15,000 credits</li><li>Ability to purchase credit add-ons</li><li>Prioirty render queue</li><li>Student Ambassador Opportunities</li><li>Exclusive community access</li></ul>
+    </div>
+  </div>
+  <div class="usage">
+    <h3>Usage-based pricing</h3>
+    <p>Credits measure your usage across the platform. Every action in BeaconStack Craft draws from a single balance…</p>
+  </div>
+  <div class="compare">
+    <table>
+      <tr><th></th><th>Starter</th><th>Professional</th><th>Enterprise</th><th>Education</th></tr>
+      <tr><td>Files</td><td>10</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+      <tr><td>Credits</td><td>800</td><td>20,000</td><td>—</td><td>15,000 per month</td></tr>
+      <tr><td>Images</td><td>~200</td><td>~5,000</td><td>—</td><td>~3,750</td></tr>
+      <tr><td>Animations</td><td>~14</td><td>~360</td><td>—</td><td>~270</td></tr>
+      <tr><td>3D Models</td><td>~20</td><td>~500</td><td>—</td><td>~375</td></tr>
+      <tr><td>Exports</td><td>HD</td><td>2K</td><td>4K</td><td>8K</td></tr>
+      <tr><td>Batch Generation</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Live Render</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Styles</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Storage</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </table>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div><h4>Explore</h4></div>
+    <div><h4>Solutions</h4><ul><li>Enterprise</li><li>Industrial</li><li>Footwear</li><li>Gaming</li><li>Apparel</li><li>Automotive</li></ul></div>
+    <div><h4>Resources</h4><ul><li>Blog</li><li>Documentation</li><li>Support</li><li>For Students</li><li>For Educators</li><li>Data &amp; Security</li><li>Privacy Policy</li><li>Terms of Service</li><li>Trust</li></ul></div>
+    <div><h4>Get Started</h4><ul><li>Book a demo</li><li>Pricing</li><li>Login</li></ul></div>
+    <div><h4>Follow Us</h4><ul><li>Subscribe to our newsletter</li></ul></div>
+  </div>
+  <p class="footer-bottom">©2026 BeaconStack Craft — site by OFF+BRAND.</p>
+</footer>
+
+<script>
+  // Staggered letter reveal: split headline words into letter spans
+  function stagger(el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = '';
+    var i = 0;
+    words.forEach(function (w, wi) {
+      w.split('').forEach(function (ch) {
+        var s = document.createElement('span');
+        s.textContent = ch;
+        s.style.animationDelay = (i * 0.04) + 's';
+        el.appendChild(s);
+        i++;
+      });
+      if (wi < words.length - 1) { el.appendChild(document.createTextNode(' ')); }
+    });
+  }
+  // Note: the hero h1 mixes script/bold spans; keep its final text readable by staggering whole words instead
+  document.querySelectorAll('[data-reveal]').forEach(function (el) {
+    if (el.querySelector('.script')) {
+      // Hero headline: reveal the two phrase spans in order, letters stay as styled
+      var parts = el.querySelectorAll('span');
+      parts.forEach(function (p, idx) { p.style.opacity = '0'; p.style.animation = 'rise 0.5s ease ' + (idx * 0.35) + 's forwards'; });
+    } else {
+      stagger(el);
+    }
+  });
+
+  // View switching (homepage <-> Pricing)
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav="pricing"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); showView('view-pricing'); });
+  });
+  document.querySelector('.logo').addEventListener('click', function () { showView('view-home'); });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function (i) {
+        i.classList.remove('open');
+        i.querySelector('button span').textContent = '+';
+      });
+      if (!wasOpen) {
+        item.classList.add('open');
+        btn.querySelector('span').textContent = '×';
+      }
+    });
+  });
+</script>
+</body>
+</html>

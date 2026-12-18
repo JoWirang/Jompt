@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Systems</title>
+<meta name="description" content="Alder Systems — fictional interactive lunar documentary demo.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:black;color:white;font:13px/1.5 Arial,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:"Courier New",monospace;font-size:12px;letter-spacing:.14em}
+.stars{position:fixed;inset:0;background:radial-gradient(white 1px,transparent 1.5px) 0 0/97px 103px,radial-gradient(gray 1px,transparent 1.5px) 31px 47px/59px 67px;opacity:.55}
+.fr{position:fixed;width:34px;height:34px;border:solid goldenrod;border-width:0;z-index:30;pointer-events:none}
+.tl{top:10px;left:10px;border-top-width:1px;border-left-width:1px}.tr{top:10px;right:10px;border-top-width:1px;border-right-width:1px}
+.bl{bottom:10px;left:10px;border-bottom-width:1px;border-left-width:1px}.br{bottom:10px;right:10px;border-bottom-width:1px;border-right-width:1px}
+.icons{position:fixed;top:22px;left:24px;z-index:31;display:flex;gap:8px}.icons button{width:32px;height:32px;border:1px solid silver;border-radius:50%;font-size:11px}
+.menu{position:fixed;top:28px;right:28px;z-index:31}
+#load{position:fixed;inset:0;z-index:50;background:black;display:grid;place-items:center}
+.view{position:fixed;inset:0;display:none}.view.on{display:block}
+.hero{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px 150px}.hero.on{display:flex}
+.fade{animation:fade 1.6s both}@keyframes fade{from{opacity:0;transform:translateY(16px)}}
+.big{font:400 clamp(48px,12vw,200px)/1 Georgia,serif;color:gainsboro;margin:6px 0 22px}
+.hero p.sub{max-width:44ch}
+.side{position:absolute;top:50%}.s1{left:28px}.s2{right:28px}
+.land{margin-top:26px;border:1px solid goldenrod;border-radius:40px;padding:10px 24px;margin-bottom:12px}
+.imgph{display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:repeating-linear-gradient(45deg,#3a3a3a 0 14px,#2c2c2c 14px 28px);border:1.5px dashed silver;font-size:11px;letter-spacing:.08em}
+.imgph::after{content:"IMAGE PLACEHOLDER\A" attr(data-img);white-space:pre-line;background:black;padding:8px 12px}
+.arc{position:absolute;left:-10%;right:-10%;bottom:-62vh;height:76vh;border-radius:50% 50% 0 0;align-items:flex-start;padding-top:34px;animation:rise 2.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(30%)}}
+#map{overflow:hidden;cursor:grab;touch-action:none}
+#surf{position:absolute;left:-30%;top:-30%;width:160%;height:160%}
+#surf>.imgph{position:absolute;inset:0}
+.lb{position:absolute;white-space:nowrap;border-left:1px solid goldenrod;padding:2px 8px;background:rgba(0,0,0,.65)}
+.time{position:fixed;left:50px;right:50px;bottom:26px;z-index:20;display:none}.time.on{display:block}
+.track{position:relative;height:18px;background:repeating-linear-gradient(90deg,goldenrod 0 1px,transparent 1px calc(100%/21));border-bottom:1px solid goldenrod;touch-action:none;cursor:pointer}
+#knob{position:absolute;bottom:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:goldenrod}
+.time p{display:flex;justify-content:space-between;margin-top:6px}
+#story{padding:74px 0 0;text-align:center}
+#pan{margin-top:14px;overflow:hidden;height:48vh;cursor:grab;touch-action:none;position:relative}
+#strip{position:absolute;height:100%;width:260vw;display:flex}#strip .imgph{flex:1}
+.chips{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:12px 16px}
+.film{display:flex;gap:6px;justify-content:center;padding:0 16px}.film div{width:74px;height:42px;border:1px solid dimgray;background:#222;font-size:9px;display:grid;place-items:center}
+#wipe{position:fixed;inset:0;z-index:40;background:radial-gradient(circle,transparent 0,black 70%);opacity:0;pointer-events:none;transition:opacity .5s,transform .8s}
+#wipe.on{opacity:1;transform:scale(1.6)}
+@media(max-width:700px){.side{top:auto;bottom:100px;font-size:10px}.time{left:24px;right:24px}.film div{width:52px}}
+@media(prefers-reduced-motion:reduce){#load{display:none}.fade,.arc{animation:none}#wipe{display:none}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<i class="fr tl"></i><i class="fr tr"></i><i class="fr bl"></i><i class="fr br"></i>
+<div class="icons"><button type="button" aria-label="Menu">≡</button><button type="button" aria-label="Sound">≈</button><button type="button" aria-label="Play">▶</button></div>
+<span class="menu mono">MENU</span>
+<div id="load" role="status" aria-label="Loading"><svg width="120" height="120" viewBox="0 0 120 120"><g fill="none" stroke="white" stroke-width="1.5"><path d="M48 52h24l5 18H43zM52 52v-8h16v8M43 70l-10 16M77 70l10 16M52 70v12M68 70v12M28 86h12M80 86h12"/></g><circle id="ring" cx="60" cy="60" r="56" fill="none" stroke="white" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 60 60)"/></svg></div>
+
+<main class="view hero on" id="hero">
+  <p class="mono fade">21 HOURS ON THE</p>
+  <h1 class="big fade">Alder Systems</h1>
+  <p class="sub fade">Navigate the lunar surface and explore the 21 hours that defined humanity's first lunar landing.</p>
+  <p class="side s1 mono fade">MISSION Selene 11</p><p class="side s2 mono fade">YEAR 1969</p>
+  <button type="button" class="land mono fade" id="go">SCROLL TO LAND</button>
+  <p class="mono fade">BEST EXPERIENCED WITH SOUND</p>
+  <div class="imgph arc" data-img="arc of the lunar surface seen from descent"></div>
+</main>
+<main class="view" id="map"><div id="surf"><div class="imgph" data-img="top-down lunar surface (draggable)"></div></div></main>
+<main class="view mono" id="story">
+  <p>21 Hours on the Alder Systems</p>
+  <p>TAP TO CONNECT IMAGES · DRAG TO PAN</p>
+  <div id="pan"><div id="strip"><div class="imgph" data-img="lander leg marked NORTHMERE"></div><div class="imgph" data-img="white bag on the regolith"></div><div class="imgph" data-img="footprints and a crater"></div></div></div>
+  <div class="chips"><span>PANORAMA 1</span><span>LUNAR SEISMOLOGY</span><span>AUDIO 5</span><span>PRESIDENT CALL</span><span>GALLERY 02</span><a href="#/story" style="color:inherit">PANORAMA 2</a></div>
+  <div class="film"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+</main>
+<div class="time mono" id="time"><div class="track" id="track"><i id="knob"></i></div><p><span>0HR</span><span>21HR</span></p></div>
+<div id="wipe"></div>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=function(i){return document.getElementById(i)};
+if(!calm){var o=352,t=setInterval(function(){o-=14;$('ring').setAttribute('stroke-dashoffset',Math.max(0,o));if(o<=0){clearInterval(t);$('load').style.display='none'}},110)}
+var L=['LUNAR MODULE','DOUBLE CRATER','GALLERY 01','GALLERY 02','GALLERY 03','GALLERY 04','GALLERY 05','GALLERY 06','GALLERY 07','PANORAMA 1','PANORAMA 2','PANORAMA 3','PANORAMA 4','PANORAMA 5','LUNAR SEISMOLOGY','PRESIDENT CALL','PLAQUE READING','FLAG INSTALLMENT','ONE SMALL STEP','RANGING','SOLAR WIND CAPTURE','SOIL ANALYSIS','DUST ANALYSIS','LUNAR SEISMOLOGY AUDIO 5','PRESIDENT CALL PRESIDENT CALL','PLAQUE READING PLAQUE READING','FLAG INSTALLMENT FLAG INSTALLMENT','ONE SMALL STEP ONE SMALL STEP','RANGING AUDIO 1','SOLAR WIND CAPTURE AUDIO 2','SOIL ANALYSIS AUDIO 3','DUST ANALYSIS AUDIO 4'];
+var labels=L.map(function(n,i){var b=document.createElement('button');b.type='button';b.className='lb mono';b.textContent=n;var col=i%5,row=Math.floor(i/5);b.style.left=(20+col*12+((row*5+i*3)%7)-3)+'%';b.style.top=(21+row*8.4+(col%2)*3.4)+'%';if(n==='PANORAMA 1')b.onclick=function(){location.hash='#/story'};$('surf').appendChild(b);return b});
+var G='ABCDEFGHJKLMNPRSTUVWX^!®';
+function scramble(){if(calm)return;labels.forEach(function(el,i){var text=L[i],k=0;setTimeout(function(){var it=setInterval(function(){k+=1;var out='';for(var j=0;j<text.length;j++)out+=j<k||text[j]===' '?text[j]:G[Math.random()*G.length|0];el.textContent=out;if(k>=text.length)clearInterval(it)},40)},i*30)})}
+var hour=0;function knob(v){hour=Math.max(0,Math.min(1,v));$('knob').style.left=(hour*100)+'%'}knob(0);
+var tr=$('track'),dragT=false;function at(e){var r=tr.getBoundingClientRect();knob((e.clientX-r.left)/r.width)}
+tr.onpointerdown=function(e){dragT=true;tr.setPointerCapture(e.pointerId);at(e)};tr.onpointermove=function(e){if(dragT)at(e)};tr.onpointerup=function(){dragT=false};
+function draggable(box,el,fn){var sx=null,sy=0,x=0,y=0;box.addEventListener('pointerdown',function(e){if(e.target.tagName==='BUTTON'||e.target.tagName==='A')return;sx=e.clientX-x;sy=e.clientY-y;box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',function(e){if(sx===null)return;var p=fn(e.clientX-sx,e.clientY-sy);x=p[0];y=p[1];el.style.transform='translate('+x+'px,'+y+'px)'});
+ box.addEventListener('pointerup',function(){sx=null})}
+draggable($('map'),$('surf'),function(x,y){var mx=innerWidth*.3,my=innerHeight*.3;return [Math.max(-mx,Math.min(mx,x)),Math.max(-my,Math.min(my,y))]});
+draggable($('pan'),$('strip'),function(x){return [Math.max(innerWidth-$('strip').offsetWidth,Math.min(0,x)),0]});
+function land(){if(location.hash)return;if(calm){location.hash='#/overview';return}$('wipe').classList.add('on');setTimeout(function(){location.hash='#/overview';$('wipe').classList.remove('on')},700)}
+$('go').onclick=land;
+var busy=0;addEventListener('wheel',function(e){if(location.hash==='#/overview'||location.hash==='#/story'){knob(hour+e.deltaY/2400)}else if(e.deltaY>10&&Date.now()-busy>1200){busy=Date.now();land()}},{passive:true});
+addEventListener('keydown',function(e){if(e.key==='ArrowDown'){if(location.hash)knob(hour+.05);else land()}if(e.key==='ArrowUp')knob(hour-.05)});
+var ty=null;addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});addEventListener('touchend',function(e){if(!location.hash&&ty!==null&&ty-e.changedTouches[0].clientY>50)land()},{passive:true});
+function route(){var h=location.hash,v=h==='#/overview'?'map':h==='#/story'?'story':'hero';['hero','map','story'].forEach(function(n){$(n).classList.toggle('on',n===v)});$('time').classList.toggle('on',v!=='hero');if(v==='map')scramble();document.title=v==='hero'?'Alder Systems':'21 Hours on the Alder Systems'}
+addEventListener('hashchange',route);route();
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

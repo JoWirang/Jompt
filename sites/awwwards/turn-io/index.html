@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kinetixopsworks.example — KinetixOps Works WhatsApp into your Health App</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a, span, button { color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .announce { background: dodgerblue; color: white; text-align: center; padding: 10px 20px; font-size: 15px; line-height: 1.5; }
+  .announce b { margin-right: 10px; }
+  header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 26px; padding: 16px 28px; background: darkgreen; color: mintcream; font-size: 15px; flex-wrap: wrap; }
+  header.scrolled { background: white; color: darkgreen; }
+  header .logo { font-size: 24px; font-weight: bold; cursor: pointer; }
+  header nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  header nav span { cursor: pointer; }
+  header .right { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .btn-call { background: darkorange; color: white; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-call:hover { background: yellow; color: black; }
+  .btn-ghost { background: transparent; border: 1px solid mintcream; color: mintcream; border-radius: 999px; padding: 10px 22px; font-size: 15px; cursor: pointer; }
+  .hero { background: darkgreen; color: mintcream; display: flex; gap: 40px; padding: 60px 28px; align-items: flex-start; flex-wrap: wrap; }
+  .hero .copy { flex: 1; min-width: 300px; }
+  .hero h1 { font-size: 52px; line-height: 1.1; margin-bottom: 20px; }
+  .hero h1 .wa { color: limegreen; }
+  .hero p.lead { font-size: 18px; line-height: 1.6; margin-bottom: 28px; }
+  .hero .cta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .chatwrap { flex: 1; min-width: 320px; position: relative; }
+  .chatwrap .photo { background: seagreen; border-radius: 16px; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: mintcream; font-size: 16px; line-height: 1.5; }
+  .chat { margin-top: -60px; margin-left: 20px; margin-right: 20px; position: relative; }
+  .bubble { background: white; color: black; border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; font-size: 15px; line-height: 1.5; max-width: 340px; box-shadow: 0 2px 8px dimgray; }
+  .bubble.file { background: lightgray; font-weight: bold; }
+  .bubble.option { background: mediumseagreen; color: white; font-weight: bold; cursor: pointer; }
+  /* Loop chat terukur r1: masuk 0.3s ease-out, keluar 0.3s ease-in */
+  @keyframes fadeInChat { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeOutChat { to { opacity: 0; transform: scale(0.9); height: 0; padding: 0; margin: 0; border: none; } }
+  .bubble.fade-in { animation: fadeInChat 0.3s forwards ease-out; }
+  .bubble.fade-out { animation: fadeOutChat 0.3s forwards ease-in; }
+  .partners { padding: 36px 28px; text-align: center; font-size: 15px; color: dimgray; }
+  .partners .logos { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 14px; font-size: 18px; font-weight: bold; color: black; }
+  section.block { padding: 48px 28px; max-width: 1100px; margin: 0 auto; }
+  section.block h2 { font-size: 36px; line-height: 1.2; margin-bottom: 16px; }
+  section.block p { font-size: 17px; line-height: 1.6; margin-bottom: 14px; }
+  .feature { display: flex; gap: 32px; align-items: flex-start; padding: 28px 0; border-top: 1px solid lightgray; flex-wrap: wrap; }
+  .feature .txt { flex: 1; min-width: 280px; }
+  .feature h3 { font-size: 24px; margin-bottom: 10px; }
+  .phone { flex: 0 0 300px; background: whitesmoke; border: 1px solid lightgray; border-radius: 20px; padding: 18px; font-size: 15px; line-height: 1.6; }
+  .phone .msg { background: white; border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+  .phone .row { display: flex; gap: 10px; margin-top: 12px; }
+  .phone .row span { background: mediumseagreen; color: white; border-radius: 999px; padding: 6px 14px; font-weight: bold; }
+  .phone .row span.alt { background: lightgray; color: black; }
+  .stats { display: flex; gap: 40px; flex-wrap: wrap; padding: 20px 0; }
+  .stat b { font-size: 40px; display: block; }
+  .stat span { font-size: 15px; color: dimgray; }
+  blockquote { font-size: 22px; line-height: 1.5; margin: 20px 0; }
+  blockquote footer { font-size: 16px; margin-top: 12px; }
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+  .chips span { border: 1px solid darkgreen; color: darkgreen; border-radius: 999px; padding: 8px 16px; font-size: 15px; }
+  .cta-band { background: darkgreen; color: mintcream; text-align: center; padding: 56px 28px; }
+  .cta-band h2 { font-size: 36px; margin-bottom: 24px; }
+  footer { background: black; color: white; padding: 48px 28px; }
+  footer .cols { display: flex; gap: 48px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  footer .col h4 { font-size: 15px; margin-bottom: 12px; color: lightgray; }
+  footer .col p { font-size: 15px; line-height: 2; }
+  footer .base { max-width: 1100px; margin: 32px auto 0; font-size: 14px; line-height: 1.8; color: lightgray; border-top: 1px solid dimgray; padding-top: 20px; }
+  /* Pricing view */
+  .pricing { padding: 60px 28px; max-width: 900px; margin: 0 auto; text-align: center; }
+  .pricing h1 { font-size: 44px; line-height: 1.2; margin-bottom: 16px; }
+  .pricing p { font-size: 17px; line-height: 1.6; margin-bottom: 14px; }
+  .pricing .card { border: 1px solid lightgray; border-radius: 16px; padding: 28px; margin-top: 28px; text-align: left; }
+  .pricing .card h2 { font-size: 22px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="announce"><b>NEW</b>Booking is now available. Fill your schedule and reduce no-shows on WhatsApp. <span>Learn more →</span></div>
+
+<header id="siteHeader">
+  <span class="logo" id="logoHome">kinetixopsworks.example</span>
+  <nav>
+    <span>Product</span>
+    <span>Solutions</span>
+    <span>Community</span>
+    <span>Resources</span>
+    <span id="pricingLink">Pricing</span>
+  </nav>
+  <div class="right">
+    <span>EN</span>
+    <span>Log in</span>
+    <button class="btn-call">Book a Call</button>
+  </div>
+</header>
+
+<main>
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="copy">
+        <h1>KinetixOps Works <span class="wa">WhatsApp</span> into your Health App</h1>
+        <p class="lead">Automate scheduling, deliver telehealth, provide instant 24/7 AI support, and manage the complete treatment journey; all through the messaging platform your patients already use every day.</p>
+        <div class="cta">
+          <button class="btn-call">Book a Call</button>
+          <button class="btn-ghost">Take a tour</button>
+        </div>
+      </div>
+      <div class="chatwrap">
+        <div class="photo">[GAMBAR foto pasien dan dokter di hero]</div>
+        <div class="chat" id="chat"></div>
+      </div>
+    </div>
+
+    <div class="partners">
+      In partnership with
+      <div class="logos"><span>Meta</span><span>World Health Organization</span><span>OpenAI</span><span>ARMMAN</span><span>GOVERNO FEDERAL BRASIL</span><span>momconnect</span></div>
+    </div>
+
+    <section class="block">
+      <h2>Every patient touchpoint in one conversation</h2>
+      <div class="feature">
+        <div class="txt">
+          <h3>Cut no-shows by 40%</h3>
+          <p>Automated reminders, easy rescheduling, and prep instructions sent directly to patients' phones</p>
+        </div>
+        <div class="phone">
+          <b>MS Diagnostics</b>
+          <div class="msg">Hi Maria!</div>
+          <div class="msg">Your consultation is tomorrow at 10AM. Need to reschedule?</div>
+          <div class="row"><span>Confirm</span><span class="alt">Reschedule</span></div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="txt">
+          <h3>Save hours daily on admin tasks</h3>
+          <p>Patients book their own appointments 24/7.</p>
+          <p>No more phone tag for reminders or manual scheduling.</p>
+        </div>
+        <div class="phone">
+          <b>Appointments</b>
+          <div class="msg">+100%</div>
+          <div class="msg">New appointment received</div>
+          <div class="msg">Today 10:36 AM</div>
+          <div class="msg">BH Clinics — Dr. Thandi N. — 01:15</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="txt">
+          <h3>Answer queries instantly with AI</h3>
+          <p>AI handles FAQs about hours, services, and basic health questions—escalates when needed.</p>
+          <h3>Double your consultation capacity</h3>
+          <h3>Deliver results securely</h3>
+          <p>Send lab results and prescriptions directly to patients with end-to-end encryption</p>
+          <h3>Improve medication adherence by 20%</h3>
+          <p>Automated medication reminders and check-ins for chronic disease patients</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <blockquote>from 10 min to 9 sec and boosted patient retention by 30% with kinetixopsworks.example”
+        <footer>— Dr. Rob Korom<br>Chief Medical Officer at Penda Health</footer>
+      </blockquote>
+      <div class="stats">
+        <div class="stat"><b>600k</b><span>Annual patients</span></div>
+        <div class="stat"><b>567%</b><span>Improvement in patient engagement</span></div>
+        <div class="stat"><b>65%</b><span>Patient base using WhatsApp</span></div>
+      </div>
+      <p>PENDA HEALTH &nbsp; wecancer</p>
+    </section>
+
+    <section class="block">
+      <h2>Complete patient journey automation</h2>
+      <p>From awareness to ongoing care – engage patients at every touchpoint and improve health outcomes</p>
+      <div class="chips"><span>Awareness and Campaigns</span><span>Appointments &amp; Care</span><span>Diagnosis &amp; Treatment</span><span>Ongoing Monitoring</span></div>
+      <h2>Your entire digital patient journey toolkit</h2>
+      <div class="chips"><span>Mental health</span><span>Telemedicine</span><span>Pandemic support</span><span>Clinic network</span><span>Maternal Health</span></div>
+      <p><b>50+ million</b> people reached with kinetixopsworks.example</p>
+    </section>
+
+    <div class="cta-band">
+      <h2>Make every conversation count</h2>
+      <button class="btn-call">Book a Call</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-pricing">
+    <div class="pricing">
+      <h1>Priced per inbound user. Scales as you grow.</h1>
+      <p>One platform, one price, one partner. No hidden costs, no per-message markups, no surprises.</p>
+      <button class="btn-call">Get a Quote</button>
+      <div class="card">
+        <h2>kinetixopsworks.example PLATFORM</h2>
+        <p>Per inbound user, with volume tiers.</p>
+        <p><b>NO PER-MESSAGE MARKUPS</b></p>
+        <p>Meta and AI provided at cost</p>
+        <p>kinetixopsworks.example Platform</p>
+        <p>Included in your quote</p>
+      </div>
+      <div class="card">
+        <h2>The numbers behind 5 million patients</h2>
+        <p><b>5M+ patients running</b></p>
+        <p>30–40% Fewer no-shows across</p>
+        <p>25–30% Higher patient retention for...</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="cols">
+    <div class="col">
+      <h4>kinetixopsworks.example</h4>
+      <p>kinetixopsworks.example is an official WhatsApp business solution provider<br>WhatsApp<br>Meta</p>
+    </div>
+    <div class="col">
+      <h4>Product</h4>
+      <p>Helpdesk<br>Journeys<br>Playbooks<br>Reminders<br>Insights<br>Calling</p>
+    </div>
+    <div class="col">
+      <h4>Resources</h4>
+      <p>Pricing<br>Support<br>Help centre<br>For developers<br>News<br>Contact us</p>
+    </div>
+    <div class="col">
+      <h4>Legal</h4>
+      <p>Status<br>Trust Center</p>
+    </div>
+    <div class="col">
+      <h4>Community</h4>
+      <p>Accelerators<br>Case studies<br>WhatsApp community</p>
+    </div>
+    <div class="col">
+      <h4>Company</h4>
+      <p>About<br>Careers<br>Socials<br>X<br>LinkedIn<br>Facebook<br>YouTube<br>We are hiring</p>
+    </div>
+  </div>
+  <div class="base">kinetixopsworks.example<br>© 2026 kinetixopsworks.example PBC, Public Benefit Corporation (kinetixopsworks.example)</div>
+</footer>
+
+<script>
+  // Header sticky: latar berubah hijau gelap -> putih saat scroll (r2 BELUM, pergantian instan).
+  var header = document.getElementById("siteHeader");
+  window.addEventListener("scroll", function () {
+    if (window.scrollY > 0) { header.classList.add("scrolled"); }
+    else { header.classList.remove("scrolled"); }
+  }, { passive: true });
+
+  // Loop chat hero (r1 Terverifikasi, nilai terukur dari skrip inline situs):
+  // restart loop 15 detik; bubble masuk 0,3 detik ease-out / keluar 0,3 detik ease-in;
+  // jeda ketik panjang_teks x 15 ms + 300 ms; opsi tiap 150 ms.
+  var chatStates = [
+    [
+      { text: "Hi Amina! ☺️", cls: "" },
+      { text: "Amina Prescription.pdf", cls: "file" },
+      { text: "Great seeing you today! Your prescription from Dr. Randall is attached above.", cls: "" }
+    ],
+    [
+      { text: "Please pick a time below to see Dr. Randall.", cls: "" },
+      { text: "Wednesday, Sep 1st @ 9:00 am", cls: "option" },
+      { text: "Thank you for scheduling, your appointment is confirmed.", cls: "" }
+    ]
+  ];
+  var chatBox = document.getElementById("chat");
+  function typingDelay(text) { return text.length * 15 + 300; }
+  function showState(index, done) {
+    chatBox.innerHTML = "";
+    var delay = 0;
+    chatStates[index].forEach(function (msg, i) {
+      setTimeout(function () {
+        var b = document.createElement("div");
+        b.className = "bubble fade-in " + msg.cls;
+        b.textContent = msg.text;
+        chatBox.appendChild(b);
+        if (i === chatStates[index].length - 1) {
+          setTimeout(function () { fadeOutState(done); }, 1200);
+        }
+      }, delay);
+      delay += typingDelay(msg.text) + (msg.cls === "option" ? 150 : 500);
+    });
+  }
+  function fadeOutState(done) {
+    var bubbles = chatBox.querySelectorAll(".bubble");
+    bubbles.forEach(function (b) { b.classList.remove("fade-in"); b.classList.add("fade-out"); });
+    setTimeout(done, 300);
+  }
+  function runChat() {
+    showState(0, function () {
+      showState(1, function () {
+        // Restart loop 15 detik setelah konfirmasi terakhir.
+        setTimeout(runChat, 15000);
+      });
+    });
+  }
+  runChat();
+
+  // Halaman kedua sebagai view terpisah di file yang sama.
+  var home = document.getElementById("view-home");
+  var pricing = document.getElementById("view-pricing");
+  document.getElementById("pricingLink").addEventListener("click", function () {
+    home.classList.remove("active");
+    pricing.classList.add("active");
+    window.scrollTo(0, 0);
+  });
+  document.getElementById("logoHome").addEventListener("click", function () {
+    pricing.classList.remove("active");
+    home.classList.add("active");
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

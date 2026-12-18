@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kopi Senja Group</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; }
+  a { color: black; text-decoration: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { position: sticky; top: 0; background: white; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; border-bottom: 1px solid lightgrey; }
+  .logo { font-size: 24px; font-weight: bold; letter-spacing: 1px; }
+  .logo i { color: orange; font-style: normal; }
+  header nav { display: flex; gap: 26px; font-size: 14px; }
+  .pill { background: darkgreen; color: white; padding: 10px 20px; border-radius: 999px; font-size: 13px; letter-spacing: 1px; border: none; cursor: pointer; }
+  .hero { min-height: 86vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 50px 30px; position: relative; overflow: hidden; }
+  .hero .shape { position: absolute; width: 420px; height: 420px; background: aliceblue; border-radius: 50%; z-index: 0; }
+  .hero .jar { position: relative; z-index: 1; background: beige; border: 2px solid orange; border-radius: 24px; padding: 40px 30px; max-width: 300px; animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .hero h1 { position: relative; z-index: 1; font-size: 46px; letter-spacing: 2px; line-height: 1.2; margin-top: 30px; }
+  .hero .habit { position: relative; z-index: 1; font-size: 20px; letter-spacing: 2px; margin-top: 12px; }
+  .counter { position: relative; z-index: 1; font-size: 64px; margin-top: 20px; }
+  .counter small { font-size: 20px; color: dimgrey; display: block; }
+  .intro-anim { opacity: 0; transform: translateY(30px); animation: slidein 0.5s ease forwards; }
+  @keyframes slidein { to { opacity: 1; transform: none; } }
+  section { padding: 64px 40px; border-top: 1px solid lightgrey; max-width: 1000px; margin: 0 auto; }
+  section.tint { background: honeydew; max-width: none; }
+  section.tint > .inner { max-width: 1000px; margin: 0 auto; }
+  section.blue { background: aliceblue; max-width: none; }
+  section.blue > .inner { max-width: 1000px; margin: 0 auto; }
+  h2 { font-size: 32px; letter-spacing: 1px; margin-bottom: 20px; }
+  p.body { font-size: 15px; line-height: 1.75; margin-bottom: 14px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+  .stat-card { border: 1px solid lightgrey; padding: 24px; }
+  .stat-card b { display: block; font-size: 26px; margin-bottom: 8px; }
+  .stat-card .c { font-size: 12px; color: dimgrey; }
+  .ing-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .ing-list span { border: 1px solid darkgreen; color: darkgreen; padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+  .carousel-box { border: 1px solid lightgrey; padding: 26px; margin-top: 20px; min-height: 150px; }
+  .carousel-box .num { font-size: 13px; letter-spacing: 2px; color: dimgrey; }
+  .carousel-box h3 { font-size: 20px; margin: 8px 0; }
+  .car-btns { margin-top: 16px; }
+  .car-btns button { background: none; border: 1px solid black; padding: 8px 16px; cursor: pointer; margin-right: 8px; font-size: 13px; }
+  .reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+  .review { border: 1px solid lightgrey; padding: 20px; font-size: 14px; line-height: 1.7; }
+  .review b { display: block; margin-bottom: 8px; }
+  .faq-item { border-bottom: 1px solid lightgrey; padding: 14px 0; }
+  .faq-q { background: none; border: none; font-size: 15px; text-align: left; width: 100%; padding: 0; cursor: pointer; font-weight: bold; }
+  .faq-a { display: none; margin-top: 10px; font-size: 14px; line-height: 1.7; color: dimgrey; }
+  .faq-item.open .faq-a { display: block; }
+  .acc-item { border-bottom: 1px solid lightgrey; padding: 14px 0; }
+  .acc-q { background: none; border: none; font-size: 15px; text-align: left; width: 100%; padding: 0; cursor: pointer; font-weight: bold; }
+  .acc-a { display: none; margin-top: 10px; font-size: 14px; line-height: 1.7; }
+  .acc-item.open .acc-a { display: block; }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+  .person { border: 1px solid lightgrey; padding: 20px; font-size: 14px; line-height: 1.7; }
+  .person b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .gallery3 { display: flex; gap: 12px; margin-top: 16px; }
+  .gallery3 div { flex: 1; background: lightgrey; min-height: 90px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  footer { padding: 50px 40px; border-top: 1px solid lightgrey; font-size: 13px; line-height: 2; }
+  footer .cols { display: flex; gap: 50px; flex-wrap: wrap; }
+  .note { font-size: 12px; color: dimgrey; letter-spacing: 1px; margin-top: 14px; }
+  .science-hero { min-height: 70vh; background: lightsteelblue; display: flex; align-items: center; padding: 60px 40px; position: relative; overflow: hidden; }
+  .science-hero h1 { font-size: 64px; color: white; letter-spacing: 2px; }
+  .science-hero p { color: white; font-size: 18px; margin-top: 16px; max-width: 560px; line-height: 1.6; }
+  .scroll-btn { margin-top: 26px; background: white; border: none; padding: 12px 24px; cursor: pointer; letter-spacing: 3px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Kopi Senja Group<i>.</i></div>
+  <nav>
+    <a href="#" onclick="showView('science');return false;">Science</a>
+    <a href="#" data-dead>Our Story</a>
+    <a href="#" data-dead>Community</a>
+  </nav>
+  <button class="pill" type="button" data-dead-btn>Pre-order Thyroid Hero® ↗</button>
+</header>
+
+<main>
+<div class="view active" id="view-home">
+  <div class="hero">
+    <div class="shape"></div>
+    <div class="jar intro-anim">[3D render placeholder: floating supplement jar — cream/beige label, orange accent]</div>
+    <h1 class="intro-anim">RESTORE YOUR THYROID HEALTH</h1>
+    <p class="habit intro-anim">START YOUR BEST GOOD HABIT</p>
+    <div class="counter intro-anim"><span id="pct">0</span>%<small>counter rolling — final figure not readable in the live capture (extracted as "0")</small></div>
+    <p style="margin-top:24px;"><button class="pill" type="button" data-dead-btn>Pre-order Thyroid Hero® ↗</button></p>
+  </div>
+
+  <section>
+    <h2>You are not alone</h2>
+    <div class="stat-grid">
+      <div class="stat-card"><b>1 in 8</b>Women will develop a thyroid disorder in her lifetime.<span class="c">counter: 0 (as extracted)</span></div>
+      <div class="stat-card"><b>1 in 20</b>Men will develop a thyroid disorder in his lifetime.<span class="c">counter: 0 (as extracted)</span></div>
+      <div class="stat-card"><b>1 in 4</b>People will develop a thyroid disorder in their lifetime.<span class="c">counter: 0 (as extracted)</span></div>
+      <div class="stat-card"><b>2x</b>More likely to be diagnosed if you have a family history of thyroid disease.<span class="c">counter: 0 (as extracted)</span></div>
+      <div class="stat-card"><b>20%</b>Of the population are affected by thyroid disorders.<span class="c">counter: 0 (as extracted)</span></div>
+      <div class="stat-card"><b>100%</b>Of the population are affected by thyroid disorders.<span class="c">counter: 0 (as extracted)</span></div>
+    </div>
+    <p class="note">Note: the "20%" and "100%" cards contradict each other on the live page — both recorded as-is, never resolved.</p>
+  </section>
+
+  <section class="tint"><div class="inner">
+    <h2>THYROID HERO®</h2>
+    <p class="body">A high strength, targeted nutritional supplement that works to restore thyroid health. It combines vitamins and minerals with plant-based ingredients to create a comprehensive formula that supports the body's natural ability to produce thyroid hormones.</p>
+    <h3 style="margin-top:26px;">THE SCIENCE BEHIND THYROID HERO®</h3>
+    <p class="body">Learn more about the product and the science behind it</p>
+    <div class="ing-list">
+      <span>Vitamin B1</span><span>Vitamin B2</span><span>Iodine</span><span>Magnesium Glycinate</span><span>Zinc</span><span>Selenium</span><span>Ashwagandha</span><span>Organic Chaga</span><span>L-Tyrosine</span><span>Beta Carotene</span><span>Iron</span><span>Vitamin D3</span><span>Vitamin B12</span>
+    </div>
+  </div></section>
+
+  <section>
+    <h2>Our Story</h2>
+    <p class="body">Hi, I'm Raluca. I'm the founder of Kopi Senja Group and I suffer from hypothyroidism.</p>
+    <p class="body">I found the solution, and it's time to share it with the world.</p>
+    <p class="body">I'M RALUCA. I'M 34 YEARS OLD AND I'VE BEEN LIVING WITH HYPOTHYROIDISM FOR 18 YEARS.</p>
+    <p class="body">THE FIRST SIGNS OF THYROID PROBLEMS APPEARED WHEN I WAS 16 YEARS OLD. A LOT OF THINGS HAPPENED IN 18 YEARS: I FOUND MYSELF AT A POINT WHERE I WAS STRUGGLING WITH THE SYMPTOMS AND I FELT LIKE I COULDN'T GET OUT OF IT. I WENT TO DOCTORS, LOOKED FOR ALTERNATIVE TREATMENTS, TOOK MANY SUPPLEMENTS, BUT I COULDN'T FIND ANYTHING THAT GAVE ME LASTING RESULTS. UNTIL I UNDERSTOOD: THE PROBLEM WAS THAT THE SUPPLEMENTS I WAS TAKING WERE NOT DESIGNED FOR THYROID HEALTH. THAT'S WHEN I CREATED THYROID HERO®. A PRODUCT THAT RESTORED MY HEALTH AND GAVE ME BACK MY ENERGY AND CONFIDENCE.</p>
+    <p class="body">I'M RALUCA, FOUNDER OF Kopi Senja Group. I'M HAPPY TO SHARE MY STORY WITH YOU.</p>
+    <p class="body">I created Thyroid Hero to restore my own health, now I share it with the world.</p>
+    <p><a href="#" data-dead style="text-decoration:underline;">Get to know us</a></p>
+  </section>
+
+  <section class="blue"><div class="inner">
+    <h2>How our product works</h2>
+    <p class="body">Our formula</p>
+    <p class="body">How do vitamins and minerals support thyroid health?</p>
+    <p class="body">Thyroid Hero works in synergy with the body's own systems.</p>
+    <p class="body">How does our formula support thyroid health?</p>
+    <div class="carousel-box" id="formula-box">
+      <div class="num" id="formula-num">1 / 5</div>
+      <h3 id="formula-title">Iodine</h3>
+      <p class="body" id="formula-text">Iodine is an essential trace element and is a key component of thyroid hormones.</p>
+    </div>
+    <div class="car-btns">
+      <button type="button" onclick="formulaStep(-1)">Previous Slide</button>
+      <button type="button" onclick="formulaStep(1)">Next Slide</button>
+    </div>
+  </div></section>
+
+  <section>
+    <h2>What others say about us</h2>
+    <div class="reviews">
+      <div class="review"><b>Mara</b>"I absolutely love this product. The effects on my energy were felt within a few days, the constant brain fog disappeared and the weight started to come off."</div>
+      <div class="review"><b>Dana</b>"Since starting Thyroid Hero, I feel more like myself again. I have more energy and my brain fog has disappeared. It is the first product that really helped me. I've already ordered 3 bottles."</div>
+      <div class="review"><b>Sofia</b>"My endocrinologist is amazed by my test results. My antibodies are down and my TSH is almost in the normal range!"</div>
+      <div class="review"><b>Denisa</b>"This product changed my life. I have been taking it for 6 months and my quality of life has completely changed. The best investment I have ever made."</div>
+      <div class="review"><b>Alexandra</b>"Thyroid Hero is the first supplement I've ever tried that really works. I recommend it to anyone with thyroid problems."</div>
+      <div class="review"><b>Elena</b>"I feel so much better since I started taking Thyroid Hero. My energy levels are better and I don't feel tired all the time."</div>
+    </div>
+  </section>
+
+  <section class="tint"><div class="inner">
+    <h2>How we can help you</h2>
+    <p class="body">Take your first step towards a better life.</p>
+    <p class="body">What is the first step you should take for a better life?</p>
+    <p class="body">Let's talk about it.</p>
+    <p><button class="pill" type="button" data-dead-btn>Pre-order Thyroid Hero®</button></p>
+    <p class="body" style="margin-top:18px;">Subscribe to our newsletter</p>
+    <p class="body">Subscribe to our newsletter to receive updates on thyroid health, new products and special offers.</p>
+    <form onsubmit="return false;" style="display:flex;gap:10px;max-width:460px;">
+      <input type="email" placeholder="Email" style="flex:1;padding:12px;border:1px solid black;">
+      <button class="pill" type="submit">Subscribe</button>
+    </form>
+  </div></section>
+
+  <section>
+    <h2>FAQ</h2>
+    <div class="faq-item"><button class="faq-q" type="button">What are the benefits of taking Thyroid Hero?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">What makes Thyroid Hero different from other supplements?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">How do I take Thyroid Hero?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">What are the side effects of Thyroid Hero?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">Where do you deliver?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">How long does it take for my order to arrive?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">How do I pay?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">Is Thyroid Hero suitable for vegetarians?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">Is Thyroid Hero safe?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">What is the difference between Thyroid Hero and other supplements?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <div class="faq-item"><button class="faq-q" type="button">How long does it take to see results?</button><div class="faq-a">Answer not opened during observation — not invented here.</div></div>
+    <p style="margin-top:16px;"><a href="#" data-dead style="text-decoration:underline;">Read more</a></p>
+  </section>
+
+  <section>
+    <h2>HELPING YOU</h2>
+    <p class="body">Feel better, consistently.</p>
+    <p class="body">Nutritional Supplementation is the most impactful when used routinely. Subscribing to Kopi Senja Group ensures y[ou]... — truncated in the live extraction; not completed here.</p>
+    <p><a href="#" data-dead style="text-decoration:underline;">Subscribe Now</a> · <a href="#" data-dead style="text-decoration:underline;">Contact Us</a></p>
+  </section>
+</div>
+
+<div class="view" id="view-science">
+  <div class="science-hero">
+    <div>
+      <h1>Science</h1>
+      <p>Your thyroid might be small, but it has a big impact on your body and mind.</p>
+      <button class="scroll-btn" type="button" onclick="document.getElementById('impact').scrollIntoView({behavior:'smooth'})">SCROLL</button>
+    </div>
+  </div>
+
+  <section id="impact">
+    <h2>Impact of the thyroid gland on human health:</h2>
+    <div class="acc-item"><button class="acc-q" type="button">[01] Metabolism Regulation</button><div class="acc-a">The thyroid gland controls the body's metabolic rate. Thyroid hormones, particularly thyroxine (T4)... — first line only; the answer was not opened during observation.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[02] Body Temperature</button><div class="acc-a">Thyroid hormones also influence the body's core temperature regulation. People with thyroid disorder... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[03] Heart Rate and Cardiovascular Health</button><div class="acc-a">The thyroid affects heart rate and rhythm. An overactive thyroid can lead to a rapid heart rate (tac[hycardia]... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[04] Mood and Mental Health</button><div class="acc-a">Thyroid function is closely linked to mood and mental well-being. Hyperthyroidism can cause anxiety,... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[05] Energy Levels</button><div class="acc-a">The thyroid has a substantial impact on energy production within the body. Hyperthyroid individuals... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[06] Cognitive Function</button><div class="acc-a">Thyroid hormones are essential for normal brain function. An imbalance can lead to memory issues, po[or concentration]... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[07] Skin, Hair, and Nails</button><div class="acc-a">Thyroid disorders can manifest in changes to the skin, hair, and nails. Dry skin, brittle nails, and... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[08] Menstrual Cycle and Fertility</button><div class="acc-a">Thyroid imbalances can disrupt the menstrual cycle in women, causing irregular periods and, in sever[e cases]... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[09] Digestive System</button><div class="acc-a">Thyroid function can influence the digestive process. Hypothyroidism may lead to constipation, while... — first line only; not opened.</div></div>
+    <div class="acc-item"><button class="acc-q" type="button">[10] Muscle Strength and Stamina</button><div class="acc-a">Thyroid hormones are essential for maintaining muscle strength and endurance. Imbalances can result... — first line only; not opened.</div></div>
+  </section>
+
+  <section class="blue"><div class="inner">
+    <h2>How we approach thyroid care</h2>
+    <div class="carousel-box" id="approach-box">
+      <div class="num" id="approach-num">1 / 5</div>
+      <h3 id="approach-title">Holistic approach</h3>
+      <p class="body" id="approach-text">We understand that thyroid health is not solely determined by one factor but is influenced by various aspects of our lives. Adopting a holistic, whole-body approach, including managing stress, food intolerances and filing nutrient gaps, can help you return to your healthy self instead of using lifelong band-aid solutions that mask the problem and worsen the thyroid over time.</p>
+    </div>
+    <div class="car-btns">
+      <button type="button" onclick="approachStep(-1)">Previous Slide</button>
+      <button type="button" onclick="approachStep(1)">Next Slide</button>
+    </div>
+  </div></section>
+
+  <section>
+    <h2>Why filling nutrient gaps is so important</h2>
+    <p class="body">[01] While it's possible to get essential nutrients from maintaining a balanced diet, the typical Western...</p>
+    <p class="body">[02] Filling nutrient gaps when you have thyroid problems is a fundamental aspect of managing these condi[tions]...</p>
+    <p class="body">[03] A deficiency in these nutrients can hinder the thyroid's ability to produce and convert hormones pro[perly]...</p>
+    <p class="body">[04] Having the right dose is important for safety and efficacy. Together with expert nutritionists, we h[ave]...</p>
+    <p class="note">Truncated in the live extraction — not completed here.</p>
+  </section>
+
+  <section class="tint"><div class="inner">
+    <h2>Our process</h2>
+    <p class="body">Our products undergo a rigorous research and development process, vetted by our Scientific Community...</p>
+    <p class="body"><b>Step 1: Research</b> — Condition-specific scientific evidence, research and knowledge gathering.</p>
+    <p class="body"><b>Step 2: Analysis</b> — Vitamin, mineral and herbal ingredients suitability analysis, expert panel scoring every ingredient...</p>
+    <p class="body"><b>Step 3: Optimisation</b> — Optimisation of product for potency, bioavailability and synergistic benefits.</p>
+    <p class="body"><b>Step 4: Quality</b> — Direct sourcing of ingredients, farm to capsule, transparency and assured quality.</p>
+    <p class="body"><b>Step 5: Laboratory Testing</b> — Extensive physico chemical and micro-biological laboratory testing, third party audit testing, consu[mer]...</p>
+    <p class="body">Powerful, natural formulas · Sustainable and ethical sourcing · Rigorous testing</p>
+  </div></section>
+
+  <section>
+    <h2>THE SCIENCE BEHIND THYROID HERO</h2>
+    <p class="body">What each ingredient does in the body</p>
+    <div class="carousel-box" id="ing-box">
+      <div class="num" id="ing-num">1 / 13</div>
+      <h3 id="ing-title">Vitamin B1</h3>
+      <p class="body" id="ing-text">Helps restore the stem cells that seal and heal gaps in the gastrointestinal tract (leaky gut). Vita[min B1]...</p>
+    </div>
+    <div class="car-btns">
+      <button type="button" onclick="ingStep(-1)">Previous Slide</button>
+      <button type="button" onclick="ingStep(1)">Next Slide</button>
+    </div>
+  </section>
+
+  <section class="blue"><div class="inner">
+    <h2>Our Scientific Community</h2>
+    <p class="body">Our scientific community comprises renowned experts in various fields, from diagnostics to hormonal...</p>
+    <div class="people">
+      <div class="person"><b>Hannah Brown</b>Registered Nutritional Therapist — BCN College of Nutrition &amp; Health — The Institute For Functional Medicine</div>
+      <div class="person"><b>Dr. Rajna Golubic</b>NIHR Academic Clinical Lecturer in Diabetes And Endocrinology — University of Oxford — University of Cambridge</div>
+      <div class="person"><b>Dr. Melissa Wickremasinghe</b>Consultant and Digital Healthcare Innovator — Imperial College London — St. Marys Hospital</div>
+    </div>
+  </div></section>
+</div>
+</main>
+
+<footer>
+  <div class="cols">
+    <div>
+      <div class="logo">Kopi Senja Group<i>.</i></div>
+      <p>Follow us on Instagram</p>
+      <div class="gallery3"><div>inst_gallery 1</div><div>inst_gallery 2</div><div>inst_gallery 3</div></div>
+    </div>
+    <div>
+      <p>Contact us regarding the latest in thyroid care!</p>
+      <p>Click the 'Contact Us' button to subscribe and discover a wealth of information*</p>
+      <p><a href="#" data-dead style="text-decoration:underline;">Contact Us</a></p>
+    </div>
+    <div>
+      <p><a href="#" onclick="showView('science');return false;">Science</a><br><a href="#" data-dead>Our Story</a><br><a href="#" data-dead>Community</a><br><a href="#" data-dead>Contact Us</a><br><a href="#" data-dead>Instagram</a><br><a href="#" data-dead>Privacy Policy</a><br><a href="#" data-dead>Terms &amp; Conditions</a><br><a href="#" data-dead>Cookie Policy</a></p>
+    </div>
+  </div>
+  <p style="margin-top:24px;">© 2026 Kopi Senja Group Limited. All rights Reserved.</p>
+  <p class="note">No address, phone, or email is shown in the live footer — none added here. No prices on the homepage or the Science page — only "Pre-order Thyroid Hero®" buttons.</p>
+</footer>
+
+<script>
+  // Hero "%" counter rolls digits (1, 2, 8, 9, 0, ...) — final figure not readable, so it keeps rolling.
+  var digits = [1, 2, 8, 9, 0];
+  var di = 0;
+  setInterval(function () {
+    document.getElementById('pct').textContent = digits[di % digits.length];
+    di++;
+  }, 700);
+
+  function showView(name) {
+    document.getElementById('view-home').classList.toggle('active', name === 'home');
+    document.getElementById('view-science').classList.toggle('active', name === 'science');
+    window.scrollTo(0, 0);
+  }
+
+  var formula = [
+    { n: '1 / 5', t: 'Iodine', x: 'Iodine is an essential trace element and is a key component of thyroid hormones.' },
+    { n: '2 / 5', t: 'Selenium', x: 'Selenium is involved in the conversion of T4 to the more active T3.' },
+    { n: '3 / 5', t: 'Zinc', x: 'Zinc is essential for the conversion of T4 to T3, and for the production of thyroid hormones.' },
+    { n: '4 / 5', t: 'Vitamin B12', x: 'Vitamin B12 supports energy levels and reduces fatigue.' },
+    { n: '5 / 5', t: 'Ashwagandha', x: 'Ashwagandha is an adaptogenic herb that helps the body adapt to stress.' }
+  ];
+  var fi = 0;
+  function formulaStep(d) {
+    fi = (fi + d + formula.length) % formula.length;
+    document.getElementById('formula-num').textContent = formula[fi].n;
+    document.getElementById('formula-title').textContent = formula[fi].t;
+    document.getElementById('formula-text').textContent = formula[fi].x;
+  }
+
+  var approach = [
+    { n: '1 / 5', t: 'Holistic approach', x: 'We understand that thyroid health is not solely determined by one factor but is influenced by various aspects of our lives. Adopting a holistic, whole-body approach, including managing stress, food intolerances and filing nutrient gaps, can help you return to your healthy self instead of using lifelong band-aid solutions that mask the problem and worsen the thyroid over time.' },
+    { n: '2 / 5', t: 'Root cause analysis', x: 'A root cause-based approach to thyroid treatment involves identifying and addressing the underlying factors contributing to thyroid dysfunction rather than solely focusing on symptom management or using a one-size-fits-all approach. In some cases, treating the root cause can prevent the development or progression of thyroid issues. For example, managing autoimmune conditions or nutritional deficiencies early on can avoid thyroid problems from worsening.' },
+    { n: '3 / 5', t: 'Recognising uncontrollable factors', x: 'Environmental factors can play a significant role in the increasing prevalence of autoimmune thyroid disorders. Our immune system is in a constant state of attack with more than 250 billion tonnes of toxic chemical substances being emitted into the Earth\'s atmosphere every year. Minimising exposure to toxins, maintaining a balanced diet, managing stress, and promoting overall well-being can help mitigate the impact of these environmental contributors on thyroid health.' },
+    { n: '4 / 5', t: 'Knowledge is power', x: 'Education on thyroid problems is essential for early detection, prevention and improving the overall quality of life for those affected. Through education, individuals can take a proactive role in managing their own health. They can make informed decisions about lifestyle, diet, and treatment options, leading to better self-care. It also plays a significant role reducing stigma, raising awareness, and fostering a more informed and engaged approach to care.' },
+    { n: '5 / 5', t: 'Leading with empathy', x: 'Thyroid conditions aren\'t just medical challenges; they are deeply personal to you and to us, too. At Duyu, we recognise the human side of thyroid issues. We\'re devoted to supporting you with radically empathetic care at every step of your health journey, providing emotional and compassionate support to help manage and overcome these challenges.' }
+  ];
+  var ai = 0;
+  function approachStep(d) {
+    ai = (ai + d + approach.length) % approach.length;
+    document.getElementById('approach-num').textContent = approach[ai].n;
+    document.getElementById('approach-title').textContent = approach[ai].t;
+    document.getElementById('approach-text').textContent = approach[ai].x;
+  }
+
+  var ings = [
+    { t: 'Vitamin B1', x: 'Helps restore the stem cells that seal and heal gaps in the gastrointestinal tract (leaky gut). Vita[min B1]...' },
+    { t: 'Vitamin B2', x: 'Essential for converting thyroid hormones into their active form. Riboflavin supports the enzymes th[at]...' },
+    { t: 'Iodine', x: 'The primary building block of thyroid hormones T3 and T4. Without adequate iodine the thyroid cannot...' },
+    { t: 'Magnesium Glycinate', x: 'Activates over 300 enzymatic reactions, including those that convert inactive T4 into active T3. The...' },
+    { t: 'Zinc', x: 'Required for the production, conversion, and receptor-binding of thyroid hormones. Zinc also modulat[es]...' },
+    { t: 'Selenium', x: 'Powers the selenoprotein enzymes (deiodinases) that convert T4 into active T3. Selenium also protect[s]...' },
+    { t: 'Ashwagandha', x: 'An adaptogenic root that lowers elevated cortisol levels, which otherwise inhibit TSH secretion and...' },
+    { t: 'Organic Chaga', x: 'A medicinal mushroom rich in beta-glucans and antioxidants that modulate immune activity. Chaga help[s]...' },
+    { t: 'L-Tyrosine', x: 'The amino acid backbone of thyroid hormones — T3 and T4 are synthesised by combining tyrosine with i[odine]...' },
+    { t: 'Beta Carotene', x: 'A precursor to Vitamin A that regulates thyroid hormone receptor expression and gene transcription.' },
+    { t: 'Iron', x: 'Iron-dependent thyroid peroxidase (TPO) is the enzyme responsible for iodinating thyroglobulin durin[g]...' },
+    { t: 'Vitamin D3', x: 'Acts as a hormone that binds to receptors on thyroid and immune cells, suppressing the autoimmune at[tack]...' },
+    { t: 'Vitamin B12', x: 'Deficiency is prevalent in hypothyroid patients and amplifies fatigue, brain fog, and nerve dysfunct[ion]...' }
+  ];
+  var ii = 0;
+  function ingStep(d) {
+    ii = (ii + d + ings.length) % ings.length;
+    document.getElementById('ing-num').textContent = (ii + 1) + ' / 13';
+    document.getElementById('ing-title').textContent = ings[ii].t;
+    document.getElementById('ing-text').textContent = ings[ii].x;
+  }
+
+  document.querySelectorAll('.faq-q').forEach(function (btn) {
+    btn.addEventListener('click', function () { btn.parentElement.classList.toggle('open'); });
+  });
+  document.querySelectorAll('.acc-q').forEach(function (btn) {
+    btn.addEventListener('click', function () { btn.parentElement.classList.toggle('open'); });
+  });
+
+  // Dead links/buttons: do nothing (destinations not observed; no purchase attempted).
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dead-btn]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

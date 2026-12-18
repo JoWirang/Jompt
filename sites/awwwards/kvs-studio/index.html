@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin Journal</title>
+<style>
+:root{--o:#ff6a13;--red:#d3141c;--yel:#ffd400;--mono:"Courier New",ui-monospace,monospace;--goth:"Old English Text MT","UnifrakturCook",fantasy}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000 radial-gradient(rgba(255,255,255,.13) .7px,transparent 1.2px) 0 0/9px 9px;color:#fff;font:14px/1.5 var(--mono);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.hl{background:var(--o);color:#000;padding:2px 9px}
+.goth{font:clamp(28px,3.6vw,56px)/1 var(--goth);letter-spacing:.02em}
+.strip{position:fixed;right:0;top:42%;z-index:15;background:var(--red);color:#fff;writing-mode:vertical-rl;padding:10px 6px;font:700 11px system-ui}
+.badge{position:fixed;left:-34px;bottom:22px;z-index:15;background:var(--yel);color:#000;transform:rotate(45deg);padding:4px 40px;font:700 9px/1.2 system-ui;text-align:center}
+.screen{position:fixed;inset:0;z-index:30;background:#000;padding:clamp(14px,3vw,40px);display:none}
+.screen.on{display:block}
+.tv{position:relative;width:100%;height:100%;background:#fff;color:#000;border-radius:6% /9%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tv .dot{position:absolute;left:5%;top:8%;width:12px;height:12px;border-radius:50%;background:#000}
+.tv .pct{position:absolute;left:5%;bottom:7%}
+#junk{font-size:20px;letter-spacing:.2em;max-width:16ch;text-align:center;word-break:break-all}
+.ascii{font:700 clamp(6px,1.3vw,13px)/1.05 var(--mono);white-space:pre;text-align:center}
+.shadow{width:240px;height:30px;border-radius:50%;background:#999;filter:blur(14px);margin:6px 0 30px}
+.hp{position:absolute;left:5%;bottom:7%}
+.hero{min-height:100vh;position:relative;display:grid;grid-template-rows:auto 1fr auto;padding:22px 34px 26px}
+.top{display:grid;grid-template-columns:1fr auto auto auto;gap:26px;align-items:start;position:relative;z-index:2}
+.top p{max-width:26ch}
+.left{position:absolute;left:8px;top:50%;writing-mode:vertical-rl;transform:rotate(180deg)}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:360px}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px;font:11px/1.6 var(--mono)}
+.form{width:min(460px,76vw);aspect-ratio:1.1;clip-path:polygon(50% 0,60% 26%,86% 8%,76% 36%,100% 44%,74% 56%,92% 86%,62% 70%,50% 100%,38% 70%,8% 86%,26% 56%,0 44%,24% 36%,14% 8%,40% 26%);background:linear-gradient(135deg,#f3f3f3,#7a7d82 35%,#e8e8ea 55%,#4a4d52 80%);color:#000;transition:transform .6s}
+.terrain{position:absolute;left:0;right:0;bottom:0;height:34%;background:radial-gradient(var(--red) 2px,transparent 3px) 0 0/10px 10px;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%);display:flex;align-items:flex-end;justify-content:center;color:#ff8a8f;font-size:11px;padding-bottom:8px;transition:opacity .4s}
+.stage.broke .terrain{opacity:.15}.stage.broke .form{transform:scale(1.28)}
+.frag{position:absolute;bottom:8%;color:var(--o);opacity:0}.stage.broke .frag{opacity:1}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:2;padding-left:30px}
+.bottom p{max-width:42ch}
+.bottom .r{text-align:right;display:grid;gap:10px;justify-items:end}
+.enter-a .form{animation:in 1.1s cubic-bezier(.2,.8,.2,1) both}.enter-a .terrain{animation:up 1.1s both}
+@keyframes in{from{transform:scale(.2) rotate(40deg);opacity:0}}
+@keyframes up{from{transform:translateY(100%);opacity:0}}
+.scat{display:inline-block;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s}
+section{padding:80px 34px;border-top:1px solid #222}
+.quick{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 0;border-bottom:1px solid #1c1c1c;color:#bbb;font-size:12px}
+.quick b{color:#fff}
+.big{font:700 clamp(32px,6vw,94px)/1.05 var(--mono);max-width:16ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:26px}
+.list{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:clamp(15px,1.6vw,22px)}
+.founder{white-space:pre-line;font:700 clamp(18px,3vw,44px)/1.25 var(--mono)}
+footer{padding:40px 34px 80px 70px;display:flex;flex-wrap:wrap;gap:18px 36px;border-top:1px solid #222}
+.overlay{position:fixed;inset:0;z-index:25;background:#000;display:none;flex-direction:column;justify-content:center;padding:34px 8vw;gap:28px}
+.overlay.on{display:flex}
+.overlay p{font-size:clamp(28px,5vw,70px)}
+@media(max-width:800px){.top{grid-template-columns:1fr 1fr;gap:14px}.hero{padding:16px 18px 20px}.cols{grid-template-columns:1fr}section{padding:56px 18px}.left{display:none}.bottom .r{justify-items:start;text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="screen" id="loader"><div class="tv"><span class="dot"></span><span id="junk">CON3W#Q</span><span class="pct" id="pct">0 %</span></div></div>
+<div class="screen" id="gate"><div class="tv"><div class="ascii" id="ascii"></div><div class="shadow"></div><button type="button" class="hl" id="enter">CLICK TO ENTER</button><span class="hp">{HEADPHONES RECOMMENDED}</span></div></div>
+<div class="strip">S. / Site of the Day</div>
+<div class="badge">LUMA<br>OF THE DAY</div>
+<main>
+  <div class="hero" id="hero">
+    <span class="left">{Margin Journal}</span>
+    <div class="top"><span class="goth">Margin Journal</span><p data-sc>{PREMIUM DESIGN AND / DEVELOPMENT PARTNER. / DELIVERING EXCELLENCE}</p><span data-s>{VERESK/} {NORVAL}</span><div><span>{SOUND} / <span class="hl">ON</span> / OFF</span><br><button type="button" class="hl" id="contact" data-s style="margin-top:10px">CONTACT</button></div></div>
+    <div class="stage" id="stage"><div class="ph form">3D RENDER PLACEHOLDER<br>silver chrome spiky form<br>over dark molten ground</div><div class="terrain" id="terrain">red dotted terrain</div><span class="frag" aria-hidden="true">#76S3 ! Q&amp;3W</span></div>
+    <div class="bottom"><p data-sc>{EVERY SOLUTION IS CRAFTED WITH PURPOSE, ENSURING EXCEPTIONAL QUALITY AND RESULT}</p><div class="r"><button type="button" class="hl" id="brk" data-s>CLICK TO BREAK</button><span data-s>44.1200°N, 17.8800°E</span></div></div>
+  </div>
+  <section id="quick"></section>
+  <section><h2 class="big">WHAT IF THIS IS THE SIGN TO COLLABORATE</h2><div class="list"><span>{PREMIUM DESIGN AND / DEVELOPMENT PARTNER, / DELIVERING EXCELLENCE}</span><span>{VERESK/ / NORVAL}</span><span>{SOCIALS}</span><span>LKDN</span><span>YT</span><span>IG</span><button type="button" class="hl" data-open data-s>CONTACT</button></div></section>
+  <section><p>{STRAIGHT FROM THE CLIENT}</p><div class="cols"><p>{ADRIAN KOSTA}<br>{MANAGING DIRECTOR, REPORTIX APPLICATIONS}</p><p>{MARIN DOBREV}</p><p>{RENZO BALDINI}</p><p>{HARI KUMAR SEN}</p><p>{KABIR CHANDRA}</p></div></section>
+  <section><p class="founder">AS FOUNDER OF {Margin Journal},
+MARIN LEADS PRODUCT
+DESIGN WITH A FOCUS
+ON STRUCTURE, CLARITY,
+AND PERFORMANCE.
+HIS WORK SPANS AI
+SOLUTIONS,
+SAAS PLATFORMS,
+AND SCALABLE DIGITAL
+SYSTEMS, DELIVERING
+EXPERIENCES THAT ARE AS
+STRATEGIC AS THEY ARE
+REFINED.</p></section>
+  <section><p>{THE WORK WE DO}</p><div class="list" id="work"></div><h2 class="big" style="margin-top:60px">CREATE WHAT OTHERS WON'T DARE TO</h2></section>
+  <section><p>{THOSE WHO CHOSE US}</p><div class="list" id="clients"></div></section>
+</main>
+<footer><span>{MARIN VISUAL SOLUTIONS KFT}</span><span>{VERESK, NORVAL}</span><span>{SOCIALS}</span><span>LKDN</span><span>YT</span><span>IG</span><span>LUMA of the Day</span></footer>
+<div class="overlay" id="overlay" role="dialog" aria-label="Contact"><p>01 LET'S PA…</p><p>02 TELL US…</p><p>03 PLEASE S…</p><button type="button" class="hl" id="close" style="align-self:flex-start">CLOSE</button></div>
+<script>
+(function(){
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var G="ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#!&%?6t";
+  function rnd(n){var s="";for(var i=0;i<n;i++)s+=G[Math.floor(Math.random()*G.length)];return s;}
+  var quick="";
+  for(var i=0;i<10;i++)quick+='<div class="quick"><b>{QUICK}</b><span>{FIGMA}</span><span>{HTML/CSS}</span><span>{FIGJAM}</span><span>{REACT}</span><span>{JAVASCRIPT}</span><span>{TYPESCRIPT}</span><span>{JITTER}</span></div>';
+  document.getElementById("quick").innerHTML=quick+'<p style="margin-top:20px">TAP TO OPEN &nbsp; 001</p>';
+  document.getElementById("work").innerHTML=["WEB DESIGN","DIGITAL PRODUCT DESIGN","CRO AKA CONVERSION RATE OPTIMISATION","MOTION &amp; INTERACTION DESIGN","FRONTEND DEVELOPMENT","BACKEND DEVELOPMENT","WEB APPS","NATIVE APPS","CHROME EXTENSIONS","AI APPS","AI AGENTS"].map(function(w){return "<span>{"+w+"}</span>";}).join("");
+  document.getElementById("clients").innerHTML=["KOKORO","VIVARA","REPORTIX APPLICATIONS","ROWAN KAY","EXPERA","GIFTLY","CHAPTERLY","ALLTEAM","SOLO80","GLIDE NORTH","PAIRWISE","DESIGNPACKS","MAISON33Q","OPPORTUNA","HIREJOB"].map(function(w){return "<span>{"+w+"}</span>";}).join("")+"<span>{&amp;WEAVE}our product :)</span>";
+  var art="",rows=["#                             #","##                           ##"," ###                       ### ","  ####        ###        ####  ","   #####    #######    #####   ","     ######## ### ########     ","       #####  ###  #####       ","  ##     #### ### ####     ##  ","   ####    #########    ####   ","      ######  #####  ######    ","          ####  #  ####        ","             #######           ","               ###             ","                #              "];
+  rows.forEach(function(r){art+=r.replace(/#/g,function(){return G[Math.floor(Math.random()*G.length)];})+"\n";});
+  document.getElementById("ascii").textContent=art;
+  function scramble(el){
+    if(still||el.dataset.busy)return;el.dataset.busy="1";
+    var text=el.dataset.t||(el.dataset.t=el.textContent),k=0;
+    var t=setInterval(function(){
+      k+=Math.max(1,Math.ceil(text.length/16));
+      el.textContent=text.split("").map(function(c,i){return i<k||c===" "?c:G[Math.floor(Math.random()*G.length)];}).join("");
+      if(k>=text.length){clearInterval(t);el.textContent=text;delete el.dataset.busy;}
+    },45);
+  }
+  var labels=[].slice.call(document.querySelectorAll("[data-s]"));
+  labels.forEach(function(el){el.addEventListener("mouseenter",function(){scramble(el);});});
+  if(!still)setInterval(function(){scramble(labels[Math.floor(Math.random()*labels.length)]);},1600);
+  var stage=document.getElementById("stage"),terrain=document.getElementById("terrain");
+  terrain.addEventListener("mouseenter",function(){stage.classList.add("broke");});
+  terrain.addEventListener("click",function(){stage.classList.toggle("broke");});
+  stage.addEventListener("mouseleave",function(){stage.classList.remove("broke");});
+  var overlay=document.getElementById("overlay");
+  document.querySelectorAll("#contact,[data-open]").forEach(function(b){b.onclick=function(){overlay.classList.add("on");};});
+  document.getElementById("close").onclick=function(){overlay.classList.remove("on");};
+  addEventListener("keydown",function(e){if(e.key==="Escape")overlay.classList.remove("on");});
+  var loader=document.getElementById("loader"),gate=document.getElementById("gate"),pct=document.getElementById("pct"),junk=document.getElementById("junk");
+  function scatter(){
+    if(still)return;
+    document.querySelectorAll("[data-sc]").forEach(function(p){
+      p.innerHTML=p.textContent.split(" ").map(function(w){return '<span class="scat" style="transform:translate('+(Math.random()*160-80)+"px,"+(Math.random()*120-60)+'px);opacity:0">'+w+"</span>";}).join(" ");
+      requestAnimationFrame(function(){requestAnimationFrame(function(){p.querySelectorAll(".scat").forEach(function(s){s.style.transform="";s.style.opacity="";});});});
+    });
+  }
+  document.getElementById("enter").onclick=function(){gate.classList.remove("on");document.getElementById("hero").classList.add("enter-a");scatter();labels.forEach(scramble);};
+  var cached=false;try{cached=localStorage.getItem("mj-cache")==="1";localStorage.setItem("mj-cache","1");}catch(e){}
+  if(cached||still){gate.classList.add("on");return;}
+  loader.classList.add("on");
+  var n=0,t=setInterval(function(){
+    n=Math.min(100,n+(n<5?1:n<47?3:4));pct.textContent=n+" %";junk.textContent=rnd(14);
+    if(n===100){clearInterval(t);loader.classList.remove("on");gate.classList.add("on");}
+  },110);
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

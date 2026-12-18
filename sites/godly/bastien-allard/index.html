@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maren Lind Co</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: mistyrose; color: black; font-family: sans-serif; font-size: 15px; line-height: 1.4; }
+  a { color: black; text-decoration: none; cursor: pointer; }
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 24px; z-index: 20; font-size: 15px; }
+  header .mid { text-align: center; }
+  header .right { text-align: right; }
+  header .right a { margin-left: 18px; }
+  header .right .clock { margin-top: 4px; font-size: 14px; }
+  .preview { position: fixed; left: -70px; bottom: -50px; width: 360px; height: 280px; background: gainsboro; border: 1px solid dimgray; z-index: 5; transition: transform 0.5s ease; cursor: pointer; }
+  .preview .panel-in { position: absolute; right: 30px; top: 40px; width: 150px; height: 120px; background: lavenderblush; border: 1px solid dimgray; }
+  .preview .cap { position: absolute; left: 90px; top: 60px; font-size: 20px; line-height: 1.2; }
+  .preview .cap2 { position: absolute; left: 90px; bottom: 30px; font-size: 15px; }
+  .preview.viewing { transform: translateX(-75%); }
+  .preview.gone { display: none; }
+  .viewer-controls { display: none; position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  .viewer-controls.open { display: block; }
+  .viewer-controls button { pointer-events: auto; position: absolute; background: white; color: black; border: 1px solid black; cursor: pointer; font-family: sans-serif; }
+  .viewer-controls .prev { left: 20px; top: 50%; font-size: 22px; padding: 6px 12px; }
+  .viewer-controls .next { right: 20px; top: 50%; font-size: 22px; padding: 6px 12px; }
+  .viewer-controls .close { right: 20px; top: 20px; font-size: 20px; width: 44px; height: 44px; border-radius: 50%; }
+  .para-en { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; width: 340px; font-size: 15px; z-index: 5; }
+  .para-fr { position: fixed; right: 24px; bottom: 90px; width: 340px; font-size: 15px; z-index: 5; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 16px 24px; font-size: 14px; z-index: 20; }
+  .index-panel { position: fixed; left: 0; right: 0; bottom: 0; height: 85vh; background: black; color: white; z-index: 40; transform: translateY(100%); transition: transform 0.5s ease; overflow-y: auto; padding: 30px 24px 60px; }
+  .index-panel.open { transform: translateY(0); }
+  .index-panel h2 { font-size: 20px; font-weight: normal; margin-bottom: 6px; }
+  .index-panel .counter { color: darkgray; font-size: 14px; margin-bottom: 30px; }
+  .entry { border-top: 1px solid dimgray; padding: 22px 0; }
+  .entry .num { color: darkgray; font-size: 14px; }
+  .entry h3 { font-size: 22px; font-weight: normal; margin: 6px 0; }
+  .entry h3 a { color: white; }
+  .entry p { font-size: 15px; max-width: 640px; margin: 8px 0; }
+  .entry .meta { color: darkgray; font-size: 14px; }
+  .entry .meta span { margin-right: 16px; }
+  .entry .video { margin-top: 12px; width: 320px; height: 180px; background: dimgray; color: white; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .notfound { display: none; position: fixed; inset: 0; background: white; color: black; z-index: 50; padding: 20px 24px; font-size: 15px; cursor: pointer; }
+  .notfound.open { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div><a data-dead>Maren Lind Co</a></div>
+  <div class="mid"><a data-dead>hello@marenlindco.example</a></div>
+  <div class="right">
+    <a data-dead>Instagram</a><a data-dead>LinkedIn</a><a data-dead>Savee</a><a id="indexToggle">Index</a>
+    <div class="clock">Montréal <span id="clock">--:--:--</span></div>
+  </div>
+</header>
+
+<div class="preview" id="preview" title="Rock Island Bay">
+  <div class="panel-in"></div>
+  <p class="cap">Rock<br>sland Bay</p>
+  <p class="cap2">Bay 12</p>
+</div>
+
+<div class="viewer-controls" id="viewerControls">
+  <button class="prev" type="button" data-dead>&lt;</button>
+  <button class="next" type="button" data-dead>&gt;</button>
+  <button class="close" type="button" id="viewerClose">X</button>
+</div>
+
+<p class="para-en">Montreal-based Senior Art Director at Locomotive. I believe digital design should be as logical as it is beautiful, as playful as it is precise.</p>
+<p class="para-fr">Directeur artistique senior basé à Montréal, chez Locomotive. Je crois que le design numérique doit être aussi logique que beau, aussi ludique que précis.</p>
+
+<footer>
+  <span>Scroll down to see what's next ↓</span>
+  <span>© 2026 All rights reserved</span>
+</footer>
+
+<section class="index-panel" id="indexPanel">
+  <h2>Selected Works</h2>
+  <p class="counter">000 / 012</p>
+
+  <article class="entry">
+    <p class="num">001</p>
+    <h3><a class="project-link">Wolverine Worldwide</a></h3>
+    <p>Wolverine Worldwide is the company behind Merrell, Saucony, Sperry, and Hush Puppies, with one mission: to build the world's best footwear and apparel brands.</p>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2024</span><span>wolverineworldwide.com</span></p>
+  </article>
+
+  <article class="entry">
+    <p class="num">002</p>
+    <h3><a class="project-link">Desourdy</a></h3>
+    <p>From the heart of the Laurentian forest, Desourdy offers year-round residences where architecture, landscape, and community come together.</p>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2024</span><span>desourdy.com</span></p>
+  </article>
+
+  <article class="entry">
+    <p class="num">003</p>
+    <h3><a class="project-link">Locomotive</a></h3>
+    <p>This website is currently in development.</p>
+    <div class="video">0:00</div>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2024</span><span>locomotive.ca</span></p>
+  </article>
+
+  <article class="entry">
+    <p class="num">004</p>
+    <h3><a class="project-link">2e2 Architecture</a></h3>
+    <p>The brand-new website for 2e2 architecture is a dynamic showcase of their projects, combining rich, immersive visuals with a bold, modern identity that highlights their architectural creativity.</p>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2024</span><span>2e2architecture.com</span></p>
+  </article>
+
+  <article class="entry">
+    <p class="num">005</p>
+    <h3><a class="project-link">Aupale</a></h3>
+    <p>Aupale — a new premium vodka produced in the province of Quebec, the brand's positioning is rooted in the notion of lightness, freshness, and the purity of Quebec's nature.</p>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2024</span><span>aupale.com</span></p>
+  </article>
+
+  <article class="entry">
+    <p class="num">006</p>
+    <h3><a class="project-link">Lambert &amp; Fils</a></h3>
+    <p>We reimagined a brand identity system and website for one of the best architecture firms in Montreal, Canada.</p>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2023</span><span>lambertetfils.com</span></p>
+  </article>
+
+  <article class="entry">
+    <p class="num">007</p>
+    <h3><a class="project-link">Aupale Vodka</a></h3>
+    <p>Aupale Vodka brand new website to come.</p>
+    <p class="meta"><span>Art Direction</span><span>UI Design</span><span>2025</span><span>aupalevodka.com</span></p>
+  </article>
+</section>
+
+<div class="notfound" id="notfound">Page not found.</div>
+
+<script>
+  // Header clock: Montreal local time, fixed UTC-5 offset, ticks every 1 second.
+  function tickClock() {
+    var now = new Date();
+    var utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    var mtl = new Date(utc - 5 * 3600000);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    document.getElementById('clock').textContent =
+      pad(mtl.getHours()) + ':' + pad(mtl.getMinutes()) + ':' + pad(mtl.getSeconds());
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // Index panel toggle.
+  var panel = document.getElementById('indexPanel');
+  document.getElementById('indexToggle').addEventListener('click', function () {
+    panel.classList.toggle('open');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') panel.classList.remove('open');
+  });
+
+  // Image viewer: preview slides left, < > X appear; X closes viewer and preview is gone.
+  var preview = document.getElementById('preview');
+  var controls = document.getElementById('viewerControls');
+  preview.addEventListener('click', function () {
+    preview.classList.add('viewing');
+    controls.classList.add('open');
+  });
+  document.getElementById('viewerClose').addEventListener('click', function () {
+    controls.classList.remove('open');
+    preview.classList.remove('viewing');
+    preview.classList.add('gone');
+  });
+
+  // Project links lead to the "Page not found." placeholder; click it to return.
+  var notfound = document.getElementById('notfound');
+  var links = document.querySelectorAll('.project-link');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      panel.classList.remove('open');
+      notfound.classList.add('open');
+    });
+  }
+  notfound.addEventListener('click', function () {
+    notfound.classList.remove('open');
+  });
+</script>
+</body>
+</html>

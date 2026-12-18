@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lina Bergstrom North — Senior front-end developer · React, TypeScript, WebGL</title>
+<meta name="description" content="Lina Bergstrom North — senior front-end developer portfolio, presented as a retro operating system.">
+<style>
+:root{--papier:#14100A;--bg:#3A3423;--creme:#FFE2B0;--cream:#F2E8C9;--encre:#FFA02E;--amber:#E8821E;--braise:#E0501E;--red:#D94F1E;--rouille:#8C2A18;--grid:#3A2A14;--mono:"DotGothic16","Courier New",monospace;--black:"Jacquard 12","UnifrakturCook","Georgia",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:var(--mono);font-size:14px;line-height:1.7;overflow-x:hidden}
+body.locked{overflow:hidden;height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.view{display:none}.view.on{display:block}
+/* boot */
+#boot{position:fixed;inset:0;z-index:100;background:var(--papier);display:flex;align-items:center;justify-content:center;transition:opacity .44s ease-in}
+#boot.off{opacity:0;pointer-events:none}
+.tube{width:min(640px,90vw);background:var(--bg);padding:34px 30px;border:2px solid var(--grid);box-shadow:inset 0 0 60px rgba(0,0,0,.45);animation:tubeon .78s cubic-bezier(.2,.9,.3,1.15) both;color:var(--cream)}
+@keyframes tubeon{0%{transform:scaleY(.01)}100%{transform:scaleY(1)}}
+.tube h2{font-family:var(--black);font-weight:400;font-size:30px;color:var(--encre);margin-bottom:6px;letter-spacing:.02em}
+.tube p{font-size:12px;letter-spacing:.14em}
+.bar{height:12px;border:1px solid var(--encre);margin:14px 0 6px}
+.bar i{display:block;height:100%;background:var(--encre);width:0}
+.segs{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-bottom:12px}
+.segs b{height:8px;background:var(--grid)}.segs b.on{background:var(--braise)}
+.mem{display:flex;justify-content:space-between;font-size:12px;margin:2px 0;color:var(--creme)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--amber);font-size:11px;letter-spacing:.1em}
+.prompt{margin-top:18px;letter-spacing:.2em;font-size:13px}
+.caret{display:inline-block;width:8px;height:14px;background:var(--encre);vertical-align:-2px;margin-left:6px;animation:blink 1.1s steps(2,end) infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
+/* top bar */
+#top{position:fixed;top:0;left:0;right:0;z-index:50;height:34px;display:flex;align-items:center;gap:20px;padding:0 16px;background:var(--papier);border-bottom:1px solid var(--encre);font-size:12px;color:var(--encre)}
+#top .logo{font-family:var(--black);font-size:22px;color:var(--cream)}
+#top .sp{flex:1}
+#top .av::before{content:"● ";animation:blink 1.2s steps(2,end) infinite}
+/* home */
+#home{height:100vh;padding-top:34px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#4a4230,var(--bg) 70%)}
+#home::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;opacity:.5}
+.name{position:absolute;left:0;right:0;top:20%;text-align:center;z-index:3;pointer-events:none}
+.name small{display:block;color:var(--encre);letter-spacing:.3em;font-size:12px}
+.name span{font-family:var(--black);font-size:clamp(56px,11vw,168px);line-height:1;color:var(--cream);display:block}
+#part{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(420px,70vw);height:min(420px,70vw);z-index:2}
+.h1sr{position:absolute;width:1px;height:1px;overflow:hidden}
+.corner{position:absolute;z-index:4;text-align:left;padding:14px 18px;font-size:12px;letter-spacing:.1em;line-height:1.4;transition:color .1s steps(2,end)}
+.corner b{display:block;font-size:12px;color:var(--amber);transition:color .1s steps(2,end)}
+.corner span{font-family:var(--black);font-size:30px;display:block;color:var(--cream)}
+.corner i{display:inline-block;margin-top:6px;padding:2px 10px;background:var(--encre);color:var(--papier);font-style:normal;font-size:11px;opacity:0;transform:translateY(-6px);transition:opacity .16s steps(3,end),transform .16s steps(3,end)}
+.corner:hover b{color:var(--braise)}.corner:hover span{color:var(--creme)}.corner:hover i{opacity:1;transform:none}
+.c1{left:14px;top:52px}.c2{right:14px;top:52px;text-align:right}.c3{left:14px;bottom:16px}.c4{right:14px;bottom:16px;text-align:right}
+/* profile */
+.page{padding-top:34px;min-height:100vh}
+.crumbs{position:fixed;top:34px;left:0;right:0;z-index:40;display:flex;justify-content:space-between;padding:8px 16px;font-size:11px;letter-spacing:.14em;color:var(--amber);background:rgba(20,16,10,.75)}
+.pwrap{max-width:1000px;margin:0 auto;padding:130px 24px 60px}
+.label{color:var(--encre);letter-spacing:.3em;font-size:12px}
+.pwrap h1{font-family:var(--black);font-weight:400;font-size:clamp(40px,7vw,92px);line-height:1.05;margin:16px 0 60px;color:var(--cream)}
+.pwrap h1 span{display:inline-block;opacity:0;transform:translate(var(--dx),var(--dy));transition:opacity .7s ease,transform .8s cubic-bezier(.2,.9,.3,1)}
+.pwrap h1.in span{opacity:1;transform:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:90px}
+.cols h3{color:var(--encre);font-size:12px;letter-spacing:.3em;margin-bottom:12px}
+.hats-intro{font-family:var(--black);font-size:clamp(34px,5vw,60px);padding:40px 24px 20px;max-width:1000px;margin:0 auto}
+.pin{height:400vh;position:relative}
+.pin .stick{position:sticky;top:34px;height:calc(100vh - 34px);overflow:hidden}
+.track{display:flex;height:100%;will-change:transform}
+.hat{flex:0 0 100vw;display:flex;align-items:center;justify-content:center;gap:60px;padding:40px 8vw;border-right:1px dashed var(--grid)}
+.hat .pt{width:min(300px,34vw);aspect-ratio:3/4;border:1px solid var(--encre);background:repeating-radial-gradient(circle at 50% 38%,var(--encre) 0 1.5px,transparent 2px 7px),var(--papier);position:relative}
+.hat .pt::after{content:attr(data-l);position:absolute;left:8px;bottom:8px;font-size:10px;color:var(--amber);letter-spacing:.14em}
+.hat h4{font-family:var(--black);font-weight:400;font-size:clamp(34px,5vw,64px);line-height:1.05;margin-bottom:12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tags span{border:1px solid var(--encre);padding:2px 10px;font-size:11px;letter-spacing:.1em;color:var(--encre)}
+.hat p{max-width:36ch}
+.how{height:360vh;position:relative;background:var(--papier)}
+.how .stick{position:sticky;top:34px;height:calc(100vh - 34px);display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding:0 6vw}
+.how h2{font-family:var(--black);font-weight:400;font-size:clamp(34px,5vw,64px);line-height:1.05;margin:10px 0 18px}
+.steps{display:flex;gap:10px;margin:18px 0}
+.steps button{border:1px solid var(--encre);padding:4px 12px;font-size:11px;letter-spacing:.1em;color:var(--encre)}
+.steps button.on{background:var(--encre);color:var(--papier)}
+.wf{border:1px solid var(--grid);background:var(--bg)}
+.wf svg{width:100%;display:block}
+.wf text{font-family:var(--mono);font-size:13px;letter-spacing:.1em;fill:var(--cream)}
+.scene-p{display:none}.scene-p.on{display:block;animation:pop .18s steps(3,end)}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+.closing{padding:140px 24px 160px;text-align:center}
+.closing p{font-family:var(--black);font-size:clamp(34px,5.5vw,72px);line-height:1.1;min-height:1.2em}
+.cta{display:inline-block;margin-top:34px;background:var(--encre);color:var(--papier);padding:12px 28px;letter-spacing:.14em;transition:background .1s steps(2,end)}
+.cta:hover{background:var(--braise);color:var(--cream)}
+/* contact */
+.desk{min-height:100vh;padding:110px 20px 60px;background:linear-gradient(rgba(20,16,10,.7),rgba(20,16,10,.7)),var(--bg);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;max-width:1100px;margin:0 auto;align-items:start}
+.win{border:2px solid var(--encre);background:var(--papier)}
+.win .tb{background:var(--encre);color:var(--papier);padding:4px 10px;font-size:12px;letter-spacing:.12em;display:flex;justify-content:space-between}
+.win .tb u{text-decoration:none;border:1px solid var(--papier);padding:0 6px;transition:background .1s ease-out}
+.win .bd{padding:18px}
+.fld{margin-bottom:14px}.fld label{display:block;color:var(--encre);font-size:11px;letter-spacing:.2em;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;background:var(--bg);border:1px solid var(--grid);color:var(--cream);padding:9px 10px;font:inherit}
+.fld textarea{min-height:120px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#8f8466}
+.avail{font-size:12px;color:var(--amber);margin-bottom:14px}
+.anti{border:1px dashed var(--encre);padding:12px;font-size:11px;color:var(--amber);margin-bottom:14px}
+.send{width:100%;background:var(--encre);color:var(--papier);padding:11px;letter-spacing:.2em;opacity:.9}
+.sc li{list-style:none;padding:8px 0;border-bottom:1px solid var(--grid);font-size:12px}
+.sc b{color:var(--encre);display:inline-block;width:90px}
+/* 404 */
+.nf{min-height:100vh;padding:80px 20px 60px;text-align:center;background:var(--papier)}
+.nf .code{color:var(--braise);letter-spacing:.3em;font-size:12px}
+.nf h1{font-family:var(--black);font-weight:400;font-size:clamp(44px,8vw,110px);margin:8px 0 18px}
+.hud{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:center;font-size:12px;color:var(--amber);margin-bottom:12px}
+.hearts{letter-spacing:.2em;color:var(--braise)}
+.game{width:min(560px,92vw);margin:14px auto;border:1px solid var(--encre);aspect-ratio:4/3;background:repeating-linear-gradient(0deg,var(--grid) 0 1px,transparent 1px 28px),var(--bg);position:relative;display:grid;place-items:center}
+.ship{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:44px;height:30px;background:var(--encre);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+.lp{color:var(--cream);font-size:13px;letter-spacing:.2em;animation:blink 1.2s steps(2,end) infinite}
+.ctr{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.ctr button{border:1px solid var(--grid);padding:4px 12px;font-size:12px;color:#8f8466;cursor:not-allowed}
+.nf .ins{max-width:560px;margin:10px auto;font-size:12px;color:var(--creme)}
+.nf footer{margin-top:28px;font-size:12px;color:var(--amber)}
+.nf footer a{text-decoration:underline}
+@media(max-width:900px){.cols,.desk,.how .stick{grid-template-columns:1fr}.hat{flex-direction:column;gap:20px}.corner span{font-size:22px}.name{top:18%}.how .stick{padding:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pwrap h1 span{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="locked">
+<div id="boot" role="dialog" aria-label="Boot screen">
+  <div class="tube">
+    <h2>Lina Bergstrom North OS © MMXXVI</h2>
+    <p>Lina Bergstrom North — Lina Bergstrom North</p>
+    <p class="prompt">PRESS ANY KEY TO ENTER<span class="caret"></span></p>
+    <p style="margin-top:6px">S Sound [ OFF ]</p>
+    <p style="margin-top:14px" id="bootmsg">loading kernel…</p>
+    <div class="bar"><i id="bp"></i></div>
+    <div class="segs" id="segs"></div>
+    <div class="mem"><span>design memory</span><span id="m1">0 years</span></div>
+    <div class="mem"><span>engineering memory</span><span id="m2">0 years</span></div>
+    <p style="margin-top:6px">LOADING <span id="bpct">0</span>%</p>
+    <div class="stat"><span>10 years of designing</span><span>6 years of engineering</span><span>2 worlds connected</span></div>
+  </div>
+</div>
+
+<div id="top">
+  <span class="logo">EN</span><span>[ File ]</span><span>[ Extras ]</span><span>[ System ]</span><span title="Langue / Language">[ EN ]</span>
+  <span class="sp"></span><span class="av">available</span><span id="clock">Fri 27 · 05:38</span>
+</div>
+
+<main>
+<section class="view on" id="v-home">
+  <div id="home">
+    <h1 class="h1sr">Lina Bergstrom North</h1>
+    <div class="name"><small>SENIOR FRONT-END DEVELOPER</small><span>Lina Bergstrom North</span></div>
+    <canvas id="part" width="420" height="420" aria-label="Particle portrait placeholder"></canvas>
+    <a class="corner c1" href="#/projects"><b>01 / projets.vol</b><span>Projects</span><i>ENTER ▸</i></a>
+    <a class="corner c2" href="#/experience"><b>02 / parcours.log</b><span>Experience</span><i>ENTER ▸</i></a>
+    <a class="corner c3" href="#/profile"><b>03 / profil.sys</b><span>Profile</span><i>ENTER ▸</i></a>
+    <a class="corner c4" href="#/contact"><b>04 / contact.app</b><span>Contact</span><i>ENTER ▸</i></a>
+  </div>
+</section>
+
+<section class="view" id="v-profile">
+  <div class="crumbs"><span>~/desktop / profil.sys</span><a href="#/">ESC — back to desktop</a></div>
+  <div class="page">
+    <div class="pwrap">
+      <p class="label">08 / PROFIL.SYS</p>
+      <h1 id="ph1">Trained as a designer, building front-ends for ten years</h1>
+      <div class="cols">
+        <div><h3>TODAY</h3><p>A senior front-end developer freelancing since 2020, currently on the front end of a SaaS lab product and an online print editor. Joins a team or builds the whole interface through to production.</p></div>
+        <div><h3>MY BACKGROUND</h3><p>After five years as a graphic designer, I joined a coding school and started with C and graphics programming using OpenCL and OpenGL. I moved to the web, then to React over three agency years. Today I use React, TypeScript and WebGL on the web and SwiftUI on iOS.</p></div>
+      </div>
+    </div>
+    <p class="hats-intro">The four hats I wear</p>
+    <div class="pin" id="pinH"><div class="stick"><div class="track" id="trackH">
+      <div class="hat"><div class="pt" data-l="PORTRAIT — WITH LAPTOP"></div><div><h4>Front-end developer</h4><div class="tags"><span>REACT</span><span>TYPESCRIPT</span><span>KEYCLOAK</span><span>STORYBOOK</span><span>E2E</span></div><p>At a biotech software lab, led front-end work alongside biologists, built the app in React and TypeScript, handled authentication and E2E tests in CI.</p></div></div>
+      <div class="hat"><div class="pt" data-l="PORTRAIT — BRUSH AND BOOK"></div><div><h4>Interface designer</h4><div class="tags"><span>UI DESIGN</span><span>INFORMATION ARCHITECTURE</span><span>DESIGN SYSTEMS</span><span>PROTOTYPING</span></div><p>Designs interfaces together with their logic, organises information, defines components and plans state and interactions before code.</p></div></div>
+      <div class="hat"><div class="pt" data-l="PORTRAIT — HOODIE"></div><div><h4>Creative developer</h4><div class="tags"><span>THREE.JS</span><span>WEBGL</span><span>GLSL</span><span>GSAP</span></div><p>Creative development for studios and brands, including interactive WebGL experiences.</p></div></div>
+      <div class="hat"><div class="pt" data-l="PORTRAIT — WITH MUG"></div><div><h4>Product maker</h4><div class="tags"><span>IOS APPS</span><span>FROM IDEA TO APP STORE</span></div><p>Builds iOS products end to end: from a concrete problem through scope, design and SwiftUI development to business model, in-app purchases, localisation, store optimisation and publishing.</p></div></div>
+    </div></div></div>
+
+    <div class="how" id="how"><div class="stick">
+      <div>
+        <p class="label">HOW I WORK</p>
+        <h2>AI moves forward. I steer.</h2>
+        <p>AI speeds things up. I set the direction.</p>
+        <div class="steps" id="steps"><button class="on" data-s="0">The method</button><button data-s="1">The agents</button><button data-s="2">The guardrails</button></div>
+        <div class="scene-p on" data-s="0"><h3 style="color:var(--encre);letter-spacing:.2em;font-size:13px">01 BUILD AND REVIEW — I define the scope. I review.</h3><div class="tags"><span>CODING ASSISTANTS</span><span>SKILLS &amp; HOOKS</span><span>MULTI-AGENT PR REVIEW</span><span>ISSUE TRACKER</span></div><p>Uses coding assistants with skills and hooks, sets the scope, reviews every change and merges only after checks pass, with multi-agent reviews on pull requests and specs in the issue tracker.</p></div>
+        <div class="scene-p" data-s="1"><h3 style="color:var(--encre);letter-spacing:.2em;font-size:13px">02 OBSERVE AND PROPOSE — Evidence. Choices.</h3><div class="tags"><span>8 PROFILES</span><span>ROADMAP · CODE HOST · DOCS · ERRORS · ANALYTICS</span><span>SELF-HOSTED</span></div><p>A self-hosted agent system links the roadmap, code host, docs, error tracking, usage data, app store and infrastructure. Eight agents gather evidence, detect incidents and opportunities, and submit attributed proposals that are weighed and prioritised by hand.</p></div>
+        <div class="scene-p" data-s="2"><h3 style="color:var(--encre);letter-spacing:.2em;font-size:13px">03 EXECUTE WITHIN LIMITS — Two paths.</h3><div class="tags"><span>EXPLICIT APPROVAL</span><span>ONE CREDENTIAL PER DOMAIN</span><span>SEPARATE WORKER</span><span>ACTION LOG</span></div><p>Bounded, repetitive, reversible tasks run on their own while sensitive actions wait for explicit approval. Each agent only reaches what it needs, execution is separate from reasoning, every action is logged, and direction, judgement and responsibility stay with the person.</p></div>
+      </div>
+      <div class="wf"><svg viewBox="0 0 520 380" role="img" aria-label="Isometric wireframe board">
+        <g stroke="#E8821E" stroke-width="1" fill="none" opacity=".7" id="grid"></g>
+        <g id="shapes" fill="none" stroke="#F2E8C9" stroke-width="1.6"><path d="M200 190 L260 160 L320 190 L260 220Z"/><path d="M200 190 L200 230 L260 260 L260 220"/><path d="M320 190 L320 230 L260 260"/><path d="M110 250 L150 230 L190 250 L150 270Z" stroke="#E8821E"/><path d="M350 130 L390 110 L430 130 L390 150Z" stroke="#E0501E"/></g>
+        <rect x="236" y="60" width="48" height="60" fill="none" stroke="#FFA02E" stroke-width="1.6"/>
+        <text id="wfl" x="260" y="330" text-anchor="middle">I DEFINE THE PROBLEM</text>
+        <text id="wfs" x="260" y="352" text-anchor="middle" style="fill:#E8821E;font-size:11px">STEP 1 / 3</text>
+      </svg></div>
+    </div></div>
+
+    <div class="closing"><p id="tw"></p><a class="cta" href="#/contact">Let's talk about your project</a></div>
+  </div>
+</section>
+
+<section class="view" id="v-contact">
+  <div class="crumbs"><span>~/desktop / contact.app</span><a href="#/">ESC — close window</a></div>
+  <div class="desk">
+    <div class="win"><div class="tb"><span>contact.app — new message</span><u>x</u></div><div class="bd">
+      <div class="fld"><label>TO</label><div>hello@linabergstromnorth.example</div></div>
+      <p class="avail">Availability to be confirmed together · updated 17 September 2026</p>
+      <div class="fld"><label for="fr">FROM</label><input id="fr" placeholder="hello@linabergstromnorth.example"></div>
+      <div class="fld"><label for="su">SUBJECT</label><input id="su" placeholder="Front-end project / Product / Collaboration"></div>
+      <div class="fld"><label for="pr">PROJECT</label><select id="pr"><option>Type (optional)</option><option>Front-end</option><option>Design</option><option>Creative</option><option>Product</option></select></div>
+      <div class="fld"><label for="tl">TIMELINE</label><select id="tl"><option>Timing (optional)</option><option>As soon as possible</option><option>Within 3 months</option><option>Later</option></select></div>
+      <div class="fld"><label for="ms">MESSAGE</label><textarea id="ms" placeholder="Hi Lina Bergstrom North, We're working on… Our needs, team and timeline…"></textarea></div>
+      <div class="anti">Anti-bot verification</div>
+      <button class="send" type="button" disabled>▸ SEND MESSAGE</button>
+    </div></div>
+    <div class="win"><div class="tb"><span>shortcuts…</span><u>x</u></div><div class="bd"><ul class="sc"><li><b>LinkedIn</b>/in/linabergstromnorth</li><li><b>GitHub</b>github.com/linabergstromnorth</li><li><b>PDF résumé</b>print / save</li></ul></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-404">
+  <div class="nf">
+    <p class="code">ERROR 404 · SECTOR NOT FOUND</p>
+    <h1>This page has disappeared.</h1>
+    <div class="hud"><span>WAVE 01 / 03</span><span class="hearts">♥ ♥ ♥</span><span>SCORE 000000</span><span>Record 000000</span><span>×1 · Combo</span><span>D Double · S Shield · B Bomb</span><span>0 / 6 enemies defeated</span><span>SHOTS 000</span></div>
+    <div class="game"><canvas id="p404" width="240" height="240" style="max-width:60%"></canvas><span class="lp" style="position:absolute;bottom:56px">Loading portrait…</span><span class="ship"></span></div>
+    <p class="ins">Survive three waves, disable the two 4 turrets, then destroy my portrait. You have three lives. Coll…</p>
+    <p class="ins">↑ ↓ ← → or ZQSD / WASD · space to fire<br>Drag in any direction to fly and fire.</p>
+    <div class="ctr"><button disabled>Play</button><button disabled>up</button><button disabled>left</button><button disabled>Fire</button><button disabled>right</button><button disabled>down</button></div>
+    <footer>ls: ~/desktop/pricing: not found · <a href="#/">Desktop ↗</a></footer>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // boot
+  var boot=document.getElementById('boot'),pct=0,done=false;
+  var segs=document.getElementById('segs');for(var i=0;i<20;i++){segs.appendChild(document.createElement('b'))}
+  var msgs=['loading kernel…','mounting volumes…','starting desktop…'];
+  var bt=setInterval(function(){pct=Math.min(100,pct+(reduce?25:3));
+    document.getElementById('bp').style.width=pct+'%';document.getElementById('bpct').textContent=pct;
+    [].forEach.call(segs.children,function(b,k){b.classList.toggle('on',k<pct/5)});
+    document.getElementById('m1').textContent=Math.round(15*pct/100)+' years';
+    document.getElementById('m2').textContent=Math.round(10*pct/100)+' years';
+    document.getElementById('bootmsg').textContent=msgs[Math.min(2,Math.floor(pct/34))];
+    if(pct>=100){clearInterval(bt);done=true}},80);
+  function enter(){if(!boot.classList.contains('off')){boot.classList.add('off');document.body.classList.remove('locked');setTimeout(function(){boot.style.display='none'},460)}}
+  document.addEventListener('keydown',function(e){if(!boot.classList.contains('off')&&(e.key==='Enter'||done))enter()});
+  boot.addEventListener('click',function(){if(done)enter()});
+  // clock
+  function clk(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];var p=function(n){return String(n).padStart(2,'0')};
+    document.getElementById('clock').textContent=D[d.getDay()]+' '+d.getDate()+' · '+p(d.getHours())+':'+p(d.getMinutes())}
+  clk();setInterval(clk,1000);
+  // routing
+  var map={'/':'home','/profile':'profile','/about':'profile','/contact':'contact'};
+  function route(){var h=(location.hash||'#/').slice(1);var k=map[h]||'404';
+    ['home','profile','contact','404'].forEach(function(n){document.getElementById('v-'+n).classList.toggle('on',n===k)});
+    document.title=k==='home'?'Lina Bergstrom North — Senior front-end developer · React, TypeScript, WebGL':k==='profile'?'Profile · Lina Bergstrom North, senior front-end developer':k==='contact'?'Contact — Lina Bergstrom North':'File not found — Lina Bergstrom North';
+    window.scrollTo(0,0);if(k==='profile')merge();}
+  window.addEventListener('hashchange',route);
+  // particle portrait (placeholder silhouette)
+  function makeParticles(cv,n){var W=cv.width,H=cv.height,pts=[];
+    for(var i=0;i<n;i++){var t=Math.random(),x,y;
+      if(t<.25){var a=Math.random()*6.283,r=Math.sqrt(Math.random())*48;x=W*.5+Math.cos(a)*r;y=H*.28+Math.sin(a)*r}
+      else if(t<.7){x=W*.5+(Math.random()-.5)*190*(0.6+(Math.random()*.4));y=H*.5+Math.random()*H*.45}
+      else{x=W*.5+120+(Math.random()-.5)*30;y=H*.12+Math.random()*H*.45+ -Math.abs(Math.sin(i))*20}
+      pts.push({tx:x,ty:y,x:x,y:y,c:Math.random()<.65?'#FFA02E':'#F2E8C9'})}
+    return pts}
+  function draw(cv,pts,scatter){var c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(function(p){var gx=scatter?p.tx+(Math.sin(p.tx)*70):p.tx,gy=scatter?p.ty+(Math.cos(p.ty)*70):p.ty;
+      p.x+=(gx-p.x)*(reduce?1:.06);p.y+=(gy-p.y)*(reduce?1:.06);c.fillStyle=p.c;c.fillRect(p.x,p.y,2.4,2.4)})}
+  var cv=document.getElementById('part'),pts=makeParticles(cv,2600),scatter=false;
+  (function loop(){draw(cv,pts,scatter);requestAnimationFrame(loop)})();
+  var c4=document.getElementById('p404'),p4=makeParticles(c4,1400);(function l4(){draw(c4,p4,true);requestAnimationFrame(l4)})();
+  var orig=document.title;
+  document.addEventListener('visibilitychange',function(){if(document.hidden){orig=document.title;document.title='▮ sleeping — Lina Bergstrom North';scatter=true}else{document.title=orig;setTimeout(function(){scatter=false},reduce?0:300)}});
+  // profile heading merges from scattered letters
+  var h1=document.getElementById('ph1'),txt=h1.textContent;h1.textContent='';
+  txt.split(' ').forEach(function(w){var s=document.createElement('span');s.textContent=w+' ';s.style.setProperty('--dx',(Math.random()*160-80)+'px');s.style.setProperty('--dy',(Math.random()*120-60)+'px');h1.appendChild(s)});
+  function merge(){h1.classList.remove('in');setTimeout(function(){h1.classList.add('in')},60)}
+  // pinned horizontal hats + how-i-work scenes + typewriter
+  var pin=document.getElementById('pinH'),tr=document.getElementById('trackH'),how=document.getElementById('how'),steps=document.getElementById('steps');
+  var labels=['I DEFINE THE PROBLEM','THE AGENTS — EXPLORE, CODE, TEST','ONE CREDENTIAL PER DOMAIN'];
+  var gridG=document.getElementById('grid'),gs='';for(var i=0;i<=10;i++){gs+='<path d="M'+(60+i*40)+' 280 L'+(260+(i-5)*40+0)+' 130"/>'}for(var j=0;j<=6;j++){gs+='<path d="M'+(60+j*0)+' '+(280-j*25)+' L460 '+(280-j*25)+'"/>'}gridG.innerHTML=gs;
+  function setScene(i){[].forEach.call(steps.children,function(b,k){b.classList.toggle('on',k===i)});
+    [].forEach.call(document.querySelectorAll('.scene-p'),function(s,k){s.classList.toggle('on',k===i)});
+    document.getElementById('wfl').textContent=labels[i];document.getElementById('wfs').textContent='STEP '+(i+1)+' / 3'}
+  steps.addEventListener('click',function(e){var b=e.target.closest('button');if(b)setScene(+b.dataset.s)});
+  var tw=document.getElementById('tw'),twFull='A project to design, build or improve?',twDone=false;
+  function typeIt(){if(twDone)return;twDone=true;var i=0;(function k(){tw.textContent=twFull.slice(0,i++);if(i<=twFull.length)setTimeout(k,reduce?0:55)})()}
+  function onScroll(){
+    var r=pin.getBoundingClientRect(),prog=Math.max(0,Math.min(1,-r.top/(pin.offsetHeight-innerHeight)));
+    tr.style.transform='translateX('+(-prog*(tr.scrollWidth-innerWidth))+'px)';
+    var r2=how.getBoundingClientRect(),p2=Math.max(0,Math.min(.999,-r2.top/(how.offsetHeight-innerHeight)));
+    setScene(Math.floor(p2*3));
+    var cl=document.querySelector('.closing').getBoundingClientRect();if(cl.top<innerHeight*.7)typeIt();}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  route();
+})();
+</script>
+</body>
+</html>

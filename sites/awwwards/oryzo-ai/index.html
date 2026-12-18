@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LatticeCore</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: beige; color: black; }
+  a { color: inherit; }
+  .cut { color: dimgrey; font-size: 12px; }
+  /* intro load */
+  #intro { position: fixed; inset: 0; background: darkolivegreen; z-index: 100; display: flex; align-items: center; justify-content: center; transition: opacity 1s; }
+  #intro.done { opacity: 0; pointer-events: none; }
+  #intro .disc { width: 300px; height: 300px; border-radius: 50%; background: tan; border: 3px dashed orange; position: relative; }
+  #intro .disc::before { content: ""; position: absolute; inset: 60px; border-radius: 50%; border: 2px dashed orange; }
+  #intro .disc::after { content: ""; position: absolute; left: -40px; right: -40px; top: 50%; height: 4px; background: orange; }
+  /* header */
+  header.bar { position: sticky; top: 0; background: beige; display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; z-index: 20; border-bottom: 1px solid lightgrey; }
+  header.bar .logo { font-size: 22px; font-weight: bold; letter-spacing: 4px; }
+  header.bar nav a { margin-left: 28px; font-size: 13px; letter-spacing: 2px; text-decoration: none; }
+  header.bar nav a.active { text-decoration: underline dotted; }
+  .model-tab { position: fixed; right: 0; top: 45%; writing-mode: vertical-rl; font-size: 12px; letter-spacing: 3px; background: black; color: beige; padding: 16px 6px; z-index: 20; cursor: pointer; }
+  .scroll-hint { position: fixed; left: 32px; bottom: 24px; font-size: 13px; letter-spacing: 2px; z-index: 20; background: beige; padding: 6px 10px; }
+  .scroll-hint .circ { display: inline-block; border: 1px solid black; border-radius: 50%; width: 22px; height: 22px; text-align: center; line-height: 20px; margin-left: 6px; }
+  /* generic sections */
+  section.block { padding: 90px 32px; max-width: 1100px; margin: 0 auto; }
+  .eyebrow { font-size: 13px; letter-spacing: 3px; color: darkolivegreen; margin-bottom: 18px; }
+  h1 { font-size: 120px; line-height: 0.95; letter-spacing: 2px; }
+  h2 { font-size: 56px; line-height: 1.05; letter-spacing: 1px; margin-bottom: 20px; }
+  h3 { font-size: 28px; margin-bottom: 12px; }
+  p.body { font-size: 16px; line-height: 1.6; max-width: 640px; }
+  p.small { font-size: 13px; letter-spacing: 2px; }
+  .ph { background: lightgrey; border: 1px dashed dimgrey; padding: 40px 20px; text-align: center; font-size: 13px; color: dimgrey; margin: 24px 0; }
+  .caveat { background: lightyellow; border: 1px solid goldenrod; padding: 14px 18px; font-size: 13px; margin-bottom: 20px; }
+  /* hero */
+  .hero { background: beige; padding: 90px 32px 70px; max-width: 1100px; margin: 0 auto; position: relative; }
+  .hero .designer { display: inline-block; border: 1px solid black; padding: 10px 14px; font-size: 12px; letter-spacing: 2px; margin: 24px 0; }
+  .hero .tagline { font-size: 18px; margin-top: 24px; }
+  .play { position: absolute; right: 32px; bottom: 70px; border: 1px solid black; padding: 10px 14px; font-size: 12px; letter-spacing: 2px; background: white; cursor: pointer; }
+  /* coaster */
+  .coaster-wrap { text-align: center; padding: 40px 0; }
+  .coaster { width: 320px; height: 320px; border-radius: 50%; background: tan; border: 3px dashed orange; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 13px; color: saddlebrown; transition: transform 0.1s linear; }
+  .coaster.edge { transform: scaleX(0.12); }
+  /* features */
+  .rainbow { border: 6px solid transparent; border-image: linear-gradient(to right, red, orange, yellow, green, blue, purple) 1; padding: 30px; margin: 24px 0; }
+  /* filmstrip */
+  .film { overflow: hidden; white-space: nowrap; padding: 20px 0; }
+  .film .track { display: inline-flex; gap: 16px; animation: slide 24s linear infinite; }
+  .film .cell { display: inline-block; background: lightgrey; border: 1px dashed dimgrey; padding: 30px 24px; font-size: 13px; color: dimgrey; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  /* magazine */
+  .magazine { background: white; border: 1px solid black; padding: 40px; margin: 24px 0; }
+  .magazine .issue { font-size: 13px; letter-spacing: 3px; margin-bottom: 20px; }
+  .magazine h2 { font-size: 44px; }
+  /* thermo */
+  .thermo { background: darkolivegreen; color: beige; padding: 90px 32px; }
+  .thermo .inner { max-width: 1100px; margin: 0 auto; }
+  .thermo h2 { color: beige; }
+  .formula { font-size: 22px; margin: 20px 0; }
+  /* spec cards */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card { border: 1px solid black; padding: 28px; background: white; position: relative; }
+  .card h3 { font-size: 20px; letter-spacing: 1px; }
+  .card .bignum { font-size: 120px; color: lightgrey; position: absolute; right: 10px; bottom: 0; line-height: 1; z-index: 0; }
+  .card p { position: relative; z-index: 1; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; animation: spin 30s linear infinite; }
+  .pills span { background: black; color: beige; border-radius: 24px; padding: 8px 16px; font-size: 13px; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  /* product */
+  .product { background: olive; color: beige; padding: 90px 32px; }
+  .product .inner { max-width: 1100px; margin: 0 auto; }
+  .product h2 { color: beige; }
+  /* reviews */
+  .reviews { background: saddlebrown; color: beige; padding: 90px 32px; }
+  .reviews .inner { max-width: 1100px; margin: 0 auto; }
+  .reviews h2 { color: beige; }
+  .reviews .labels { font-size: 13px; letter-spacing: 2px; margin-bottom: 24px; }
+  .reviews .labels span { margin-right: 20px; }
+  .review { border-top: 1px solid beige; padding: 24px 0; }
+  .review .score { font-size: 15px; letter-spacing: 1px; margin-bottom: 8px; }
+  .review blockquote { font-size: 20px; line-height: 1.5; margin-bottom: 10px; }
+  .review .who { font-size: 13px; letter-spacing: 2px; }
+  /* footer */
+  footer.site { background: black; color: beige; padding: 80px 32px 40px; }
+  footer.site .inner { max-width: 1100px; margin: 0 auto; }
+  footer.site h2 { color: beige; font-size: 44px; }
+  footer.site a { margin-right: 20px; font-size: 14px; }
+  footer.site .nl { margin: 28px 0; }
+  footer.site input { padding: 10px; font-size: 14px; width: 260px; }
+  footer.site button { padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  footer.site .disc { font-size: 13px; letter-spacing: 1px; margin-top: 30px; color: lightgrey; }
+</style>
+</head>
+<body>
+
+<div id="intro"><div class="disc"></div></div>
+
+<header class="bar">
+  <div class="logo">LatticeCore</div>
+  <nav>
+    <a href="#intro-sec" data-dead>INTRO</a>
+    <a href="#features" data-dead>FEATURES</a>
+    <a href="#reviews" id="nav-product">PRODUCT</a>
+    <a href="#contact" data-dead>CONTACT</a>
+  </nav>
+</header>
+
+<div class="model-tab" data-dead>LatticeCore MODEL</div>
+<div class="scroll-hint">SCROLL TO CONTINUE <span class="circ">↓</span></div>
+
+<section class="hero">
+  <p class="small">MADE FOR MUGS. BUILT FOR TABLES.</p>
+  <h1>LatticeCore</h1>
+  <p class="body">Designed to lift, insulate, and grip in all the right ways. LatticeCore makes the simplest moment feel considered.</p>
+  <p class="designer">DESIGNED BY LUSION, THE AWARD-WINNING DESIGN STUDIO.</p>
+  <p class="tagline">The world&rsquo;s most unnecessarily sophisticated cork coaster.</p>
+  <div class="ph">[foto: tatakan gabus di atas cutting mat hijau di meja kayu, dengan stylus dan craft knife di sampingnya]</div>
+  <button class="play" data-dead>LatticeCore PLAY</button>
+</section>
+
+<section class="block" id="intro-sec">
+  <p class="eyebrow">INTRO</p>
+  <h2>LatticeCore ISN&rsquo;T JUST A COASTER.</h2>
+  <div class="coaster-wrap"><div class="coaster" id="coaster">[cakram gabus besar]</div></div>
+  <p class="body">IT&rsquo;S A 3D MODEL. NOT A COASTER.</p>
+  <p class="small">THE WORLD&rsquo;S FIRST AI-DESIGNED COASTER. OR IS IT THE WORLD&rsquo;S FIRST COASTER-DESIGNED AI? WE DON&rsquo;T KNOW EITHER.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">INTRO</p>
+  <div class="coaster-wrap"><div class="coaster edge">[cakram gabus, edge-on]</div></div>
+  <p class="small">THE WORLD&rsquo;S FIRST AI-DESIGNED COASTER. OR IS IT THE WORLD&rsquo;S FIRST COASTER-DESIGNED AI? WE DON&rsquo;T KNOW EITHER.</p>
+</section>
+
+<section class="block" id="features">
+  <p class="eyebrow">FEATURES</p>
+  <h2>Powered by AI*</h2>
+  <div class="rainbow">
+    <div class="ph">[tangan memegang tatakan di dalam frame bertepi pelangi]</div>
+  </div>
+  <p class="body">LatticeCore is a state-of-the-art model that learns from millions of tables to determine the best place to rest your mug. *No, it isn&rsquo;t. But it&rsquo;s nice to have it on a slide.</p>
+</section>
+
+<section class="block">
+  <h2>Unnecessarily sophisticated</h2>
+  <p class="body">Every curve, every edge, every pixel of LatticeCore was refined to perfection. No one asked for it, but we made it anyway.</p>
+</section>
+
+<section class="block">
+  <h2>Invisible by design</h2>
+  <p class="body">Noticed, but never in the way. LatticeCore blends into your space, staying silent until you need it — then it just works.</p>
+</section>
+
+<section class="block">
+  <h2>So portable, it&rsquo;s wearable</h2>
+  <p class="body">Hang it, clip it, wear it. LatticeCore follows you everywhere, so your mug always has a home.</p>
+  <div class="film"><div class="track">
+    <span class="cell">[foto: tatakan dipakai]</span><span class="cell">[foto: tatakan digantung]</span><span class="cell">[foto: tatakan dipakai]</span><span class="cell">[foto: tatakan digantung]</span>
+  </div></div>
+</section>
+
+<section class="block">
+  <div class="magazine">
+    <p class="issue">ISSUE NO. 00124</p>
+    <p class="small">AI SLOP IDEAS FOR THIS WINTER</p>
+    <h2>We Are So Cooked!</h2>
+    <p class="body">LatticeCore IS TAKING EVERYONE&rsquo;S JOBS... AND REPLACING THEM WITH AI!</p>
+    <p class="small">LatticeCore AN OPEN-WEIGHT MODEL DESIGNED TO BE LIGHTWEIGHT AND EASY TO CARRY.</p>
+  </div>
+</section>
+
+<section class="thermo">
+  <div class="inner">
+    <h2>THERMODYNAMIC STABILITY — HANDLES EXTREMES WITH EASE</h2>
+    <p class="body">From piping-hot mugs to ice-cold drinks - LatticeCore stays perfectly stable. Your coffee table already tapped out three sips ago.</p>
+    <p class="small">THERMAL DIFFUSION MODEL (TDM) — A visualization, not a warranty</p>
+    <p class="formula">p_i(T) = e^(z_i / T) / Σ_j e^(z_j / T)</p>
+    <p class="small">CREATIVE T = 10, BALANCED T = 1, DETERMINISTIC T = 0.1</p>
+  </div>
+</section>
+
+<section class="block">
+  <h2>Now 37.9% More Circular — Perfectly Round, Seriously</h2>
+  <p class="small">RoPE: Roundness Optimization &amp; Perimeter Engineering</p>
+  <p class="body">We spent weeks on a metric that matters to no one — except us. LatticeCore&rsquo;s roundness isn&rsquo;t an accident; it&rsquo;s engineering. If it were any more circular, it would simply roll away.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">FEATURES</p>
+  <div class="cards">
+    <div class="card">
+      <h3>100% PLANT-BASED — VEGAN-FRIENDLY</h3>
+      <p>Pure cork sourced sustainably. Completely vegan - no cows were harmed, but it might be full of &ldquo;bull&hellip;</p>
+    </div>
+    <div class="card">
+      <h3>AVERAGE AGE OF FIRST HARVEST</h3>
+      <p>Cork oaks are typically first harvested at around 25 years, once the bark is thick enough to remove safely.</p>
+      <div class="bignum">25</div>
+    </div>
+    <div class="card">
+      <h3>HARVESTING INTERVAL</h3>
+      <p>After each harvest, the bark takes about 9 years to regrow, making cork a renewable material.</p>
+      <div class="ph">[gambar: log pohon gabus]</div>
+    </div>
+    <div class="card">
+      <h3>POWER DRAW WHILE IN USE</h3>
+      <p>No compute. No tokens. So you can say &ldquo;please&rdquo; and &ldquo;thank you&rdquo; as much as you want, guilt free.</p>
+      <div class="pills"><span>MERCI</span><span>GRAZIE</span><span>多謝</span><span>SALAMAT PO</span><span>ДЯКУЮ</span><span>GRACIAS</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="product" id="product-sec">
+  <div class="inner">
+    <h2>CHOOSE YOU OWN</h2>
+    <h2>PICK YOUR COLOR</h2>
+    <p class="body">THE PERFECT COASTER, THE WAY YOU WANT IT…</p>
+    <p class="body">DESIGNED TO BE STARDOUT</p>
+    <p class="body">&hellip;is the best model out there. Trust me bro.</p>
+    <p class="body">&hellip;present LatticeCore</p>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="inner">
+    <h2>People all around the world love LatticeCore</h2>
+    <p class="body">Do not take our word for it, see what people say after living with LatticeCore.</p>
+    <p class="labels"><span>RATING &amp; REVIEWS</span><span>CUSTOM REVIEWS [ 364 ]</span><span>[ 4.9/5 ]</span><span>LatticeCore IN USE</span></p>
+    <div class="ph">[tatakan pucat di tengah seksi reviews]</div>
+    <div class="review">
+      <p class="score">[ 5/5 ]</p>
+      <blockquote>&ldquo;This is the best coaster that I&rsquo;ve ever used. I can&rsquo;t go to the spacewithout it&rdquo;</blockquote>
+      <p class="who">EDAN K. — NASA ASTRONAUT WANNABE</p>
+    </div>
+    <div class="review">
+      <p class="score">[ 4.5/5 ]</p>
+      <blockquote>&ldquo;My coaster? If you want it, I&rsquo;ll let you have it. Look for it! I left everything I gathered togethe&hellip;&rdquo;</blockquote>
+      <p class="who">GOL D. ROGER — OLD-SCHOOL PIRATE</p>
+    </div>
+    <div class="review">
+      <p class="score">[ 5/5 ]</p>
+      <blockquote>&ldquo;We are so cooked. Hollywood is not ready for a coaster this cinematic.&rdquo;</blockquote>
+      <p class="who">JAMIE R. — AI INFLUENCER, EX-WEB3 INFLUENCER</p>
+    </div>
+    <div class="review">
+      <p class="score">[ 5/5 ]</p>
+      <blockquote>&ldquo;I tried the wearable mode. I achieved&hellip; attention.&rdquo;</blockquote>
+      <p class="who">JULES M. — MINIMALIST</p>
+    </div>
+    <div class="review">
+      <p class="score">[ 5/5 ]</p>
+      <blockquote>&ldquo;My table hasn&rsquo;t been this protected since I stopped trusting gravity.&rdquo;</blockquote>
+      <p class="who">PRIYA K. — FLAT EARTH BELIEVER</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site" id="contact">
+  <div class="inner">
+    <h2>WE CAUGHT YOUR ATTENTION WITH A NON-EXISTENT PRODUCT. IF WE CAN SELL A COASTER, IMAGINE WHAT WE CAN DO FOR YOUR BRAND.</h2>
+    <p><a href="#" data-dead>lusion.co</a><a href="#" data-dead>BUILT BY LUSION WITH LOVE</a></p>
+    <p>SHARE WITH FRIENDS IF YOU LIKE IT <button data-dead>Copy URL</button></p>
+    <div class="nl">
+      <p>SUBSCRIBE TO LUSION&rsquo;S NEWSLETTER:</p>
+      <input type="email" placeholder="Your email" data-dead>
+      <button data-dead>Subscribe to newsletter</button>
+    </div>
+    <p>NEW BUSINESS: hello@latticecore.example</p>
+    <p>GENERAL ENQUIRES: hello@latticecore.example</p>
+    <p><a href="#" data-dead>X</a><a href="#" data-dead>Instagram</a><a href="#" data-dead>Linkedin</a><a href="#" data-dead>Terms &amp; Conditions</a><a href="#" data-dead>Privacy Policy</a></p>
+    <p class="disc">THIS ENTIRE SITE IS A FICTIONAL CREATIVE PROJECT BY LUSION. LatticeCore DOESN&rsquo;T EXIST. NO PRODUCTS ARE FOR</p>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener('load', function () {
+    setTimeout(function () { document.getElementById('intro').classList.add('done'); }, 2000);
+  });
+  var coaster = document.getElementById('coaster');
+  window.addEventListener('scroll', function () {
+    var r = (window.scrollY % 360);
+    coaster.style.transform = 'rotate(' + r + 'deg)';
+  });
+  document.getElementById('nav-product').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('reviews').scrollIntoView();
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

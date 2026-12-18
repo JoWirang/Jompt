@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notion — Workspace home</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    color: #37352F;
+    background: #FFFFFF;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: 240px; flex: 0 0 240px;
+    background: #F7F7F5;
+    padding: 8px 8px 12px;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .ws-switcher {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; margin-bottom: 4px;
+    border-radius: 6px; cursor: default;
+    font-weight: 500; white-space: nowrap; overflow: hidden;
+  }
+  .ws-switcher .ws-avatar {
+    width: 20px; height: 20px; flex: 0 0 20px;
+    border-radius: 4px; background: #37352F; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .ws-switcher .ws-name { overflow: hidden; text-overflow: ellipsis; }
+  .ws-switcher .chev { margin-left: auto; color: #787774; font-size: 11px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 8px; border-radius: 6px; color: #37352F;
+    white-space: nowrap; overflow: hidden; cursor: default;
+  }
+  .nav-item .ico { width: 18px; flex: 0 0 18px; text-align: center; color: #787774; font-size: 14px; }
+  .nav-item .lbl { overflow: hidden; text-overflow: ellipsis; }
+  .nav-item.active { background: #EFEFEF; font-weight: 500; }
+  .nav-group-label {
+    padding: 14px 8px 4px; font-size: 12px; color: #787774; font-weight: 500;
+  }
+  .sidebar-spacer { flex: 1; }
+
+  /* ---------- Main ---------- */
+  .main { flex: 1; overflow-y: auto; background: #FFFFFF; }
+  .content { max-width: 760px; margin: 0 auto; padding: 64px 48px 80px; }
+  h1.greeting { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 24px; }
+
+  /* AI / search box */
+  .ai-box {
+    border: 1px solid #E9E9E8; border-radius: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 18px 18px 12px; margin-bottom: 48px;
+  }
+  .ai-box .ai-input {
+    font-size: 15px; color: #787774; padding: 2px 2px 14px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .ai-box .ai-controls { display: flex; align-items: center; gap: 8px; }
+  .segmented {
+    display: inline-flex; background: #F7F7F5; border-radius: 8px; padding: 2px;
+  }
+  .segmented span {
+    padding: 3px 10px; border-radius: 6px; font-size: 13px; color: #37352F;
+  }
+  .sources {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; color: #37352F; padding: 4px 6px; border-radius: 6px;
+  }
+  .sources .chev { color: #787774; font-size: 10px; }
+  .ai-icons { margin-left: auto; display: flex; align-items: center; gap: 14px; color: #787774; font-size: 15px; }
+  .ai-icons .send {
+    width: 26px; height: 26px; border-radius: 50%; background: #EFEFEF;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; color: #787774;
+  }
+
+  /* Section headings */
+  .section-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  section { margin-bottom: 40px; }
+
+  /* Recently visited carousel */
+  .carousel {
+    display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .carousel::-webkit-scrollbar { display: none; }
+  .rv-card { flex: 0 0 168px; border: 1px solid #E9E9E8; border-radius: 12px; overflow: hidden; background: #fff; }
+  .rv-thumb { height: 84px; position: relative; }
+  .rv-thumb.teal { background: linear-gradient(135deg, #1F6F6B 0%, #2F8F88 45%, #7FBFB4 100%); }
+  .rv-thumb.teal::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(60px 30px at 30% 60%, rgba(255,255,255,0.35), transparent 70%),
+      radial-gradient(80px 26px at 75% 30%, rgba(255,255,255,0.28), transparent 70%),
+      radial-gradient(40px 20px at 55% 85%, rgba(255,255,255,0.22), transparent 70%);
+  }
+  .rv-thumb.hand { background: linear-gradient(135deg, #F6D365 0%, #FDA65D 100%); }
+  .rv-thumb.hand::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 44px;
+    transform: translate(-50%, -50%);
+    background: #FFF7E0; border-radius: 16px 16px 12px 12px;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
+  }
+  .rv-thumb.compass { background: linear-gradient(135deg, #5B7A99 0%, #8FA9C4 55%, #C7D6E4 100%); }
+  .rv-thumb.compass::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px;
+    transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,0.9); border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.25), transparent 60%);
+  }
+  .rv-thumb.doc { background: linear-gradient(135deg, #C0392B 0%, #E74C3C 100%); }
+  .rv-thumb.doc::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 38px;
+    transform: translate(-50%, -50%); background: #fff; border-radius: 3px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+  }
+  .rv-thumb.generic1 { background: linear-gradient(135deg, #E8E8E6 0%, #F7F7F5 100%); }
+  .rv-thumb.generic2 { background: linear-gradient(135deg, #DCE8F5 0%, #F0F5FA 100%); }
+  .rv-label { padding: 10px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Upcoming events */
+  .events-card { border: 1px solid #E9E9E8; border-radius: 12px; padding: 6px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .event-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+  .event-row + .event-row { border-top: 1px solid #F0F0EF; }
+  .event-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #7C5CFC; }
+  .event-date { color: #787774; width: 130px; flex: 0 0 130px; }
+  .event-name { font-weight: 500; }
+
+  /* My tasks */
+  .tasks { border: 1px solid #E9E9E8; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .task-row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+  .task-row + .task-row { border-top: 1px solid #F0F0EF; }
+  .checkbox {
+    width: 16px; height: 16px; flex: 0 0 16px; border-radius: 4px;
+    border: 1.5px solid #C9C9C6; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #fff;
+  }
+  .checkbox.checked { background: #2383E2; border-color: #2383E2; }
+  .task-name { font-weight: 500; }
+  .task-name.done { text-decoration: line-through; color: #787774; }
+  .task-date { color: #787774; margin-left: auto; }
+  .task-tag { color: #787774; background: #F7F7F5; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  .tasks-footer { display: flex; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid #F0F0EF; }
+  .btn-new {
+    background: #2383E2; color: #fff; border: none; border-radius: 8px;
+    padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: default;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="ws-switcher">
+      <span class="ws-avatar">A</span>
+      <span class="ws-name">Alex Smith's Noti…</span>
+      <span class="chev">▾</span>
+    </div>
+
+    <div class="nav-item"><span class="ico">⌕</span><span class="lbl">Search</span></div>
+    <div class="nav-item active"><span class="ico">⌂</span><span class="lbl">Home</span></div>
+    <div class="nav-item"><span class="ico">✉</span><span class="lbl">Inbox</span></div>
+
+    <div class="nav-group-label">Private</div>
+    <div class="nav-item"><span class="ico">▤</span><span class="lbl">SLMobbin Creative Strat…</span></div>
+    <div class="nav-item"><span class="ico">▤</span><span class="lbl">Welcome to Notion!</span></div>
+    <div class="nav-item"><span class="ico">▤</span><span class="lbl">Weekly To-do List</span></div>
+    <div class="nav-item"><span class="ico">▤</span><span class="lbl">Habit Tracker</span></div>
+
+    <div class="nav-group-label">Shared</div>
+    <div class="nav-item"><span class="ico">▤</span><span class="lbl">Start collaborating</span></div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="nav-item"><span class="ico">⚙</span><span class="lbl">Settings</span></div>
+    <div class="nav-item"><span class="ico">▦</span><span class="lbl">Templates</span></div>
+    <div class="nav-item"><span class="ico">🗑</span><span class="lbl">Trash</span></div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <h1 class="greeting">Good evening</h1>
+
+      <div class="ai-box">
+        <div class="ai-input">Ask or find anything from your workspace…</div>
+        <div class="ai-controls">
+          <div class="segmented"><span>Ask</span><span>Research</span><span>Build</span></div>
+          <div class="sources">All sources <span class="chev">▾</span></div>
+          <div class="ai-icons">
+            <span title="Attach">📎</span>
+            <span title="Mention">@</span>
+            <span class="send" title="Send">↑</span>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h2 class="section-title">Recently visited</h2>
+        <div class="carousel">
+          <div class="rv-card"><div class="rv-thumb teal"></div><div class="rv-label">SLMobbin Creative…</div></div>
+          <div class="rv-card"><div class="rv-thumb hand"></div><div class="rv-label">Welcome to Notion!</div></div>
+          <div class="rv-card"><div class="rv-thumb compass"></div><div class="rv-label">Teamspace Home</div></div>
+          <div class="rv-card"><div class="rv-thumb doc"></div><div class="rv-label">Document Hub</div></div>
+          <div class="rv-card"><div class="rv-thumb generic1"></div><div class="rv-label">Teamspace Home</div></div>
+          <div class="rv-card"><div class="rv-thumb generic2"></div><div class="rv-label">Land…</div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Upcoming events</h2>
+        <div class="events-card">
+          <div class="event-row"><span class="event-dot"></span><span class="event-date">Today July 11</span><span class="event-name">Landing page</span></div>
+          <div class="event-row"><span class="event-dot"></span><span class="event-date">Saturday July 12</span><span class="event-name">Flag Banner</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">My tasks</h2>
+        <div class="tasks">
+          <div class="task-row">
+            <span class="checkbox checked">✓</span>
+            <span class="task-name done">Landing page</span>
+            <span class="task-date">July 11, 2025</span>
+            <span class="task-tag">Creative pipeline</span>
+          </div>
+          <div class="task-row">
+            <span class="checkbox"></span>
+            <span class="task-name">Ad Spot</span>
+            <span class="task-date">July 15, 2025</span>
+          </div>
+          <div class="tasks-footer"><button class="btn-new" type="button">New task</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

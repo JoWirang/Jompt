@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atelier Nord Prime — Replica</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; line-height: 1.5; }
+  a { color: white; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  [data-dead] { cursor: default; }
+  header { position: sticky; top: 0; background: black; display: flex; align-items: center; gap: 32px; padding: 16px 32px; z-index: 10; border-bottom: 1px solid dimgrey; }
+  .logo { font-family: serif; font-weight: 300; font-size: 26px; }
+  nav { display: flex; gap: 28px; }
+  nav a { color: lightgrey; }
+  .header-right { margin-left: auto; }
+  .btn-white { background: white; color: black; border: none; border-radius: 999px; padding: 10px 22px; font-weight: 700; }
+  .btn-ghost { background: transparent; color: white; border: 1px solid white; border-radius: 999px; padding: 10px 22px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .fade { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade.in { opacity: 1; transform: none; }
+  .artwork { position: relative; height: 78vh; min-height: 560px; overflow: hidden; }
+  .artwork .layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .artwork .layer.on { opacity: 1; }
+  .artwork .layer.a { background: linear-gradient(135deg, magenta, violet, indigo); }
+  .artwork .layer.b { background: linear-gradient(135deg, darkblue, blue, lightblue); }
+  .artwork .layer.c { background: linear-gradient(135deg, orangered, pink, lavender); }
+  .hero-copy { position: absolute; left: 32px; right: 32px; bottom: 40px; z-index: 2; }
+  .hero-copy h1 { font-family: serif; font-weight: 300; font-size: 64px; line-height: 1.05; max-width: 900px; }
+  .hero-copy p { color: lightgrey; font-size: 19px; margin: 18px 0 24px; max-width: 640px; }
+  .hero-copy .note { color: grey; font-size: 14px; margin-top: 14px; }
+  .ticker { display: flex; gap: 40px; overflow: hidden; white-space: nowrap; padding: 20px 32px; border-top: 1px solid dimgrey; border-bottom: 1px solid dimgrey; color: lightgrey; letter-spacing: 2px; font-size: 14px; }
+  section { padding: 84px 0; }
+  h2 { font-family: serif; font-weight: 300; font-size: 44px; margin-bottom: 16px; }
+  .lede { color: lightgrey; font-size: 18px; max-width: 720px; }
+  .subcap { color: grey; margin-top: 10px; }
+  .link-more { display: inline-block; margin-top: 20px; color: white; text-decoration: underline; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+  .tile { border: 1px solid dimgrey; border-radius: 12px; overflow: hidden; }
+  .tile .shot { height: 180px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; padding: 16px; text-align: center; }
+  .tile .shot.g1 { background: linear-gradient(135deg, magenta, darkblue); }
+  .tile .shot.g2 { background: linear-gradient(135deg, darkgreen, black); }
+  .tile .shot.g3 { background: linear-gradient(135deg, lightblue, lavender); }
+  .tile .shot.g4 { background: linear-gradient(135deg, violet, pink); }
+  .tile .shot.g5 { background: linear-gradient(135deg, magenta, orangered); }
+  .tile .shot.g6 { background: linear-gradient(135deg, indigo, blue); }
+  .tile .shot.g7 { background: linear-gradient(135deg, violet, magenta); }
+  .tile .shot.g8 { background: linear-gradient(135deg, blue, lavender); }
+  .tile .shot.g9 { background: linear-gradient(135deg, pink, yellow, lightgreen); }
+  .tile .body { padding: 18px; }
+  .tile h3 { font-size: 19px; margin-bottom: 6px; }
+  .tile h3 .pro { font-size: 11px; border: 1px solid white; border-radius: 4px; padding: 2px 6px; margin-left: 8px; vertical-align: middle; }
+  .tile p { color: lightgrey; font-size: 15px; }
+  .tile .tags { color: grey; font-size: 13px; margin-top: 10px; }
+  .bullets { margin-top: 28px; }
+  .bullets li { list-style: none; padding: 14px 0; border-top: 1px solid dimgrey; }
+  .bullets li b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .bullets li span { color: lightgrey; }
+  .lab-flow { display: flex; gap: 14px; margin-top: 24px; }
+  .toggle { display: inline-flex; border: 1px solid dimgrey; border-radius: 999px; overflow: hidden; margin: 24px 0; }
+  .toggle span { padding: 10px 22px; }
+  .toggle span.sel { background: white; color: black; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 8px; }
+  .plan { border: 1px solid dimgrey; border-radius: 12px; padding: 28px; }
+  .plan h3 { font-size: 22px; }
+  .plan .price { font-size: 32px; font-weight: 700; margin: 12px 0; }
+  .plan .for { color: lightgrey; margin-bottom: 16px; }
+  .plan ul li { list-style: none; color: lightgrey; padding: 5px 0; }
+  .plan .btn-white, .plan .btn-ghost { margin-top: 20px; display: inline-block; }
+  .pricing-note { color: grey; margin-top: 18px; }
+  .faq { margin-top: 28px; }
+  .faq li { list-style: none; padding: 18px 0; border-top: 1px solid dimgrey; font-size: 18px; }
+  .cta-final { text-align: center; }
+  .cta-final .note { color: grey; margin-top: 14px; }
+  footer { border-top: 1px solid dimgrey; padding: 56px 0 32px; }
+  .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
+  .foot-grid h4 { margin-bottom: 12px; font-size: 15px; }
+  .foot-grid a { display: block; color: lightgrey; padding: 3px 0; }
+  .foot-bottom { color: grey; display: flex; justify-content: space-between; }
+  /* Gallery view (app shell) */
+  .shell { display: flex; min-height: 80vh; }
+  .sidebar { width: 260px; flex: none; border-right: 1px solid dimgrey; padding: 28px 24px; }
+  .sidebar .wordmark { font-family: serif; font-weight: 300; font-size: 34px; margin-bottom: 28px; }
+  .sidebar h5 { color: grey; font-size: 13px; letter-spacing: 1px; margin: 20px 0 8px; }
+  .sidebar a { display: block; color: lightgrey; padding: 5px 0; }
+  .sidebar .side-bottom { margin-top: 40px; }
+  .gallery-main { flex: 1; padding: 40px 32px; }
+  .gallery-main h1 { font-family: serif; font-weight: 300; font-size: 40px; margin-bottom: 10px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 8px; }
+  .filters span { border: 1px solid dimgrey; border-radius: 999px; padding: 7px 16px; color: lightgrey; }
+  .filters span.sel { background: white; color: black; }
+  .loadmore { display: block; margin: 36px auto 0; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#" data-nav="home">Atelier Nord Prime</a>
+  <nav>
+    <a href="#" data-nav="gallery">Inspiration</a>
+    <a href="#" data-dead>Lab</a>
+    <a href="#pricing" data-anchor="pricing">Pricing</a>
+  </nav>
+  <div class="header-right"><button class="btn-white" data-dead>Open studio</button></div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <div class="artwork">
+    <div class="layer a on"></div>
+    <div class="layer b"></div>
+    <div class="layer c"></div>
+    <div class="hero-copy">
+      <h1>The quickest way to make anything look good.</h1>
+      <p>Backgrounds, glass, grain, and gradients — tuned live, exported clean. Built for people who care how things look.</p>
+      <button class="btn-white" data-dead>Open studio — it&#8217;s free</button>
+      <p class="note">No sign-up needed to try</p>
+    </div>
+  </div>
+  <div class="ticker"><span>STUDIO</span><span>LAB</span><span>FLOW</span><span>GRADIENT</span><span>GLASS</span><span>GRAIN</span><span>HALFTONE</span><span>DITHER</span><span>ASCII</span><span>PHOTOGRAPHIC</span></div>
+
+  <section class="wrap fade">
+    <h2>Inspiration, on tap.</h2>
+    <p class="lede">A wall of looks worth stealing. Open one, make it yours, and ship it in minutes.</p>
+    <p class="subcap">Every piece opens in the Studio, where you can tune it live.</p>
+    <a class="link-more" href="#" data-nav="gallery">Browse Inspiration →</a>
+    <div class="tiles">
+      <article class="tile"><div class="shot g1">[artwork: magenta beam behind fluted glass]</div><div class="body"><h3>Ink Facet<span class="pro">PRO</span></h3><p>A magenta beam blooming behind fluted glass, sliced into fine vertical bars against near black.</p><p class="tags">Gradient, Beam, Glass</p></div></article>
+      <article class="tile"><div class="shot g2">[artwork: figure blurred among dark leaves]</div><div class="body"><h3>Undergrowth</h3><p>A figure blurred among dark leaves, soft and nearly out of focus.</p><p class="tags">Grain</p></div></article>
+      <article class="tile"><div class="shot g3">[artwork: cool blue wash with warm bloom]</div><div class="body"><h3>Pewter Fade</h3><p>A wash of cool blue lit by a warm bloom, blurred into a dreamlike square.</p><p class="tags">Grain</p></div></article>
+      <article class="tile"><div class="shot g4">[artwork: violets blurred behind frosted glass]</div><div class="body"><h3>Violets<span class="pro">PRO</span></h3><p>A cluster of violets blurred behind frosted glass, bleeding color through a soft chromatic edge a…</p><p class="tags">Glass, Grain, Aberration</p></div></article>
+      <article class="tile"><div class="shot g5">[artwork: hot magenta burst under frosted glass]</div><div class="body"><h3>Bright Spark</h3><p>A hot magenta burst under frosted glass, softened with grain.</p><p class="tags">Glass, Grain</p></div></article>
+      <article class="tile"><div class="shot g6">[artwork: quiet indigo-to-blue blend]</div><div class="body"><h3>Soft Blend</h3><p>A quiet indigo-to-blue blend with just a whisper of grain.</p><p class="tags">Grain</p></div></article>
+      <article class="tile"><div class="shot g7">[artwork: soft violet glow behind frosted glass]</div><div class="body"><h3>Purple Haze<span class="pro">PRO</span></h3><p>A soft violet glow behind frosted glass, finished with a fine film grain.</p><p class="tags">Glass, Grain</p></div></article>
+      <article class="tile"><div class="shot g8">[artwork: blue ribbed prism glass over spectral gradient]</div><div class="body"><h3>Spectrum Pane<span class="pro">PRO</span></h3><p>Blue ribbed prism glass over a spectral butterfly gradient.</p><p class="tags">Glass, Aberration</p></div></article>
+      <article class="tile"><div class="shot g9">[artwork: soft pastel gradient broken into dot grid]</div><div class="body"><h3>Candy Dither</h3><p>A soft pastel gradient broken into a hard dot grid. Yellow, lilac and mint fade into black through o…</p><p class="tags">Dither</p></div></article>
+    </div>
+  </section>
+
+  <section class="wrap fade">
+    <h2>One studio. Every background you&#8217;ll ever need.</h2>
+    <p class="lede">Stop hunting for the right image. Build the exact background your design needs — then tune it until it feels right.</p>
+    <ul class="bullets">
+      <li><b>Live controls</b><span>Every slider, toggle and color updates instantly. No renders, no waiting.</span></li>
+      <li><b>Real depth</b><span>Layer glass, grain, gradients and light like physical materials.</span></li>
+      <li><b>Export anywhere</b><span>Copy CSS, download PNG, or grab a transparent asset for Figma.</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap fade">
+    <h2>Made to be tuned. Built to be shipped.</h2>
+    <p class="lede">A fast, focused toolset for people who ship. No bloat, no blank canvas anxiety — just beautiful backgrounds, ready in seconds.</p>
+    <a class="link-more" href="#" data-dead>Open studio — it&#8217;s free</a>
+  </section>
+
+  <section class="wrap fade">
+    <p class="lede" style="letter-spacing:2px">LAB</p>
+    <h2>Try it before you commit.</h2>
+    <p class="lede">Every effect in the Lab is free to preview. Tune it, break it, and see what sticks.</p>
+    <div class="lab-flow"><button class="btn-ghost" data-dead>Open Lab</button><button class="btn-white" data-dead>Open studio</button></div>
+  </section>
+
+  <section class="wrap fade">
+    <p class="lede" style="letter-spacing:2px">FLOW</p>
+    <h2>Your backgrounds, organized.</h2>
+    <p class="lede">Save looks, build collections, and keep every background you&#8217;ve made in one place.</p>
+    <a class="link-more" href="#" data-dead>Open studio — it&#8217;s free</a>
+  </section>
+
+  <section class="wrap fade" id="pricing">
+    <h2>Pricing</h2>
+    <p class="lede">Simple pricing, no surprises.</p>
+    <p class="lede">Start free. Upgrade when you need more.</p>
+    <div class="toggle" data-dead><span class="sel">Monthly</span><span>Yearly −20%</span></div>
+    <div class="plans">
+      <div class="plan"><h3>Free</h3><p class="price">$0</p><p class="for">For trying things out.</p><ul><li>12 free exports / month</li><li>Access to all free backgrounds</li><li>Standard export quality</li><li>No credit card required</li></ul><button class="btn-ghost" data-dead>Start free</button></div>
+      <div class="plan"><h3>Pro</h3><p class="price">$12 / month</p><p class="for">Billed monthly, or $9.60 / month billed yearly</p><p class="for">For designers who ship daily.</p><ul><li>Unlimited exports</li><li>Access to all PRO backgrounds</li><li>High-resolution exports up to 4K</li><li>Commercial license</li><li>Priority support</li></ul><button class="btn-white" data-dead>Go Pro</button></div>
+      <div class="plan"><h3>Team</h3><p class="price">$29 / month</p><p class="for">Billed monthly, or $23.20 / month billed yearly</p><p class="for">For teams who share a style.</p><ul><li>Everything in Pro</li><li>5 seats included</li><li>Shared collections &amp; libraries</li><li>Team billing &amp; admin</li><li>Priority support</li></ul><button class="btn-white" data-dead>Go Team</button></div>
+    </div>
+    <p class="pricing-note">Prices in USD. Cancel anytime.</p>
+  </section>
+
+  <section class="wrap fade">
+    <h2>Frequently asked questions</h2>
+    <ul class="faq">
+      <li data-dead>What is Atelier Nord Prime?</li>
+      <li data-dead>Do I need an account to use Atelier Nord Prime?</li>
+      <li data-dead>What can I export?</li>
+      <li data-dead>Can I use Atelier Nord Prime backgrounds commercially?</li>
+      <li data-dead>What is the difference between Studio, Lab, and Flow?</li>
+      <li data-dead>How do I cancel my subscription?</li>
+    </ul>
+  </section>
+
+  <section class="wrap fade cta-final">
+    <h2>Make something beautiful today.</h2>
+    <button class="btn-white" data-dead>Open studio — it&#8217;s free</button>
+    <p class="note">Free to try. No sign-up needed.</p>
+  </section>
+
+  <footer class="wrap">
+    <div class="foot-grid">
+      <div><h4>Product</h4><a href="#" data-dead>Studio</a><a href="#" data-dead>Lab</a><a href="#" data-dead>Flow</a><a href="#" data-nav="gallery">Inspiration</a><a href="#pricing" data-anchor="pricing">Pricing</a></div>
+      <div><h4>Resources</h4><a href="#" data-dead>Documentation</a><a href="#" data-dead>Give Feedback</a></div>
+      <div><h4>Company</h4><a href="#" data-dead>About</a><a href="#" data-dead>Contact</a><a href="#" data-dead>Privacy</a><a href="#" data-dead>Terms</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 Atelier Nord Prime. All rights reserved.</span><span>Made for designers, by designers.</span></div>
+  </footer>
+</main>
+
+<!-- ============ INSPIRATION GALLERY ============ -->
+<main id="view-gallery" class="view">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="wordmark">Atelier Nord Prime</div>
+      <h5>Studios</h5>
+      <a href="#" data-dead>Studio</a>
+      <a href="#" data-dead>Lab</a>
+      <a href="#" data-dead>Flow</a>
+      <h5>Library</h5>
+      <a href="#" data-nav="gallery">Inspiration</a>
+      <a href="#" data-dead>My work</a>
+      <div class="side-bottom">
+        <a href="#" data-dead>Documentation</a>
+        <a href="#" data-dead>Give Feedback</a>
+        <a href="#" data-dead>Collapse</a>
+        <a href="#" data-dead>Sign in</a>
+      </div>
+    </aside>
+    <div class="gallery-main">
+      <h1>Inspiration Gallery</h1>
+      <p class="lede">A curated wall of favourite looks. Open a piece in the studio and make it your own.</p>
+      <div class="filters" data-dead><span class="sel">All</span><span>Gradient</span><span>Photographic</span><span>Halftone</span><span>Dither</span><span>ASCII</span><span>Glass</span><span>Grain</span></div>
+      <div class="tiles">
+        <article class="tile"><div class="shot g1">[artwork: magenta beam behind fluted glass]</div><div class="body"><h3>Ink Facet<span class="pro">PRO</span></h3><p>A magenta beam blooming behind fluted glass, sliced into fine vertical bars against near black.</p><p class="tags">Gradient, Beam, Glass</p></div></article>
+        <article class="tile"><div class="shot g2">[artwork: figure blurred among dark leaves]</div><div class="body"><h3>Undergrowth</h3><p>A figure blurred among dark leaves, soft and nearly out of focus.</p><p class="tags">Grain</p></div></article>
+        <article class="tile"><div class="shot g3">[artwork: cool blue wash with warm bloom]</div><div class="body"><h3>Pewter Fade</h3><p>A wash of cool blue lit by a warm bloom, blurred into a dreamlike square.</p><p class="tags">Grain</p></div></article>
+        <article class="tile"><div class="shot g4">[artwork: violets blurred behind frosted glass]</div><div class="body"><h3>Violets<span class="pro">PRO</span></h3><p>A cluster of violets blurred behind frosted glass, bleeding color through a soft chromatic edge a…</p><p class="tags">Glass, Grain, Aberration</p></div></article>
+        <article class="tile"><div class="shot g5">[artwork: hot magenta burst under frosted glass]</div><div class="body"><h3>Bright Spark</h3><p>A hot magenta burst under frosted glass, softened with grain.</p><p class="tags">Glass, Grain</p></div></article>
+        <article class="tile"><div class="shot g6">[artwork: quiet indigo-to-blue blend]</div><div class="body"><h3>Soft Blend</h3><p>A quiet indigo-to-blue blend with just a whisper of grain.</p><p class="tags">Grain</p></div></article>
+        <article class="tile"><div class="shot g7">[artwork: soft violet glow behind frosted glass]</div><div class="body"><h3>Purple Haze<span class="pro">PRO</span></h3><p>A soft violet glow behind frosted glass, finished with a fine film grain.</p><p class="tags">Glass, Grain</p></div></article>
+        <article class="tile"><div class="shot g8">[artwork: blue ribbed prism glass over spectral gradient]</div><div class="body"><h3>Spectrum Pane<span class="pro">PRO</span></h3><p>Blue ribbed prism glass over a spectral butterfly gradient.</p><p class="tags">Glass, Aberration</p></div></article>
+        <article class="tile"><div class="shot g9">[artwork: soft pastel gradient broken into dot grid]</div><div class="body"><h3>Candy Dither</h3><p>A soft pastel gradient broken into a hard dot grid. Yellow, lilac and mint fade into black through o…</p><p class="tags">Dither</p></div></article>
+      </div>
+      <button class="btn-ghost loadmore" data-dead>Load more</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  var home = document.getElementById('view-home');
+  var gallery = document.getElementById('view-gallery');
+  function show(view) {
+    home.classList.toggle('active', view === 'home');
+    gallery.classList.toggle('active', view === 'gallery');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      show(el.getAttribute('data-nav') === 'gallery' ? 'gallery' : 'home');
+    });
+  });
+  document.querySelectorAll('[data-anchor]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      show('home');
+      var target = document.getElementById(el.getAttribute('data-anchor'));
+      if (target) target.scrollIntoView();
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  var layers = document.querySelectorAll('.artwork .layer');
+  var current = 0;
+  setInterval(function () {
+    layers[current].classList.remove('on');
+    current = (current + 1) % layers.length;
+    layers[current].classList.add('on');
+  }, 4000);
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade').forEach(function (el) { observer.observe(el); });
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Vesper Collective — Front-end Developer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; font-size: 19px; line-height: 1.2; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  [data-dead] { cursor: default; }
+  .accent { color: yellow; }
+
+  /* Wipe intro: 6 yellow bands, then the revealer wipes away (r1 Terverifikasi) */
+  #wipe { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; pointer-events: none; transform-origin: top; }
+  #wipe .band { flex: 1; background: yellow; transform: scaleY(0); transform-origin: top; animation: bandIn 0.4s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+  #wipe .band:nth-child(1) { animation-delay: 0.15s; }
+  #wipe .band:nth-child(2) { animation-delay: 0.23s; }
+  #wipe .band:nth-child(3) { animation-delay: 0.31s; }
+  #wipe .band:nth-child(4) { animation-delay: 0.39s; }
+  #wipe .band:nth-child(5) { animation-delay: 0.47s; }
+  #wipe .band:nth-child(6) { animation-delay: 0.55s; }
+  @keyframes bandIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  #wipe.done { animation: wipeOut 0.9s cubic-bezier(0.87, 0, 0.13, 1) both; }
+  @keyframes wipeOut { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+  #wipe.gone { display: none; }
+
+  /* White cursor follower circle (r2 Terverifikasi) */
+  #cursor { position: fixed; left: 0; top: 0; width: 12rem; height: 12rem; border-radius: 50%; background: white; color: black; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 16px; font-weight: 700; pointer-events: none; z-index: 50; opacity: 0; transition: opacity 0.2s ease-out, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+  #cursor.on { opacity: 1; }
+  #cursor.big { transform: scale(1.5); }
+  @media (max-width: 767px) { #cursor { display: none; } }
+
+  /* Top-right switch */
+  #switch { position: fixed; top: 24px; right: 24px; z-index: 40; width: 6.4rem; height: 6.4rem; border-radius: 50%; border: none; background: white; cursor: pointer; transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  #switch:hover { transform: scale(1.4); box-shadow: 0 0 10rem yellow, 0 0 3rem yellow; transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1); }
+  #switch:active { transform: scale(1.3); transition-duration: 0.2s; }
+
+  .wrap { max-width: 760px; padding: 60px; }
+  header { padding-top: 40px; }
+  h1 { font-size: 96px; font-weight: 900; line-height: 0.85; color: transparent; -webkit-text-stroke: 2px white; }
+  .role { margin-top: 32px; font-size: 28px; font-weight: 700; }
+  .intro { margin-top: 24px; font-size: 28px; line-height: 1.2; max-width: 560px; }
+  .meta { margin-top: 48px; font-size: 20px; line-height: 1.6; color: lightgray; }
+  .meta strong { color: white; font-weight: 700; }
+
+  section { margin-top: 96px; }
+  section h2 { font-size: 20px; font-weight: 700; letter-spacing: 1px; color: lightgray; margin-bottom: 32px; }
+  .row { display: block; padding: 18px 0; border-top: 1px solid dimgray; }
+  .row .name, .row .detail { display: block; }
+  .row .name { font-size: 40px; font-weight: 900; line-height: 1.1; }
+  .row .name .accent { font-weight: 900; }
+  .row .detail { margin-top: 8px; font-size: 18px; color: lightgray; }
+  .frag { margin-top: 8px; font-size: 18px; color: lightgray; font-style: italic; }
+  .recog .name { font-size: 32px; }
+
+  footer { margin-top: 120px; padding-bottom: 60px; font-size: 16px; color: lightgray; line-height: 1.8; }
+
+  /* Light theme (switch click) */
+  body.light { background: white; color: black; }
+  body.light h1 { -webkit-text-stroke: 2px black; }
+  body.light .accent { color: blue; }
+  body.light .meta, body.light .row .detail, body.light .frag, body.light section h2, body.light footer { color: dimgray; }
+  body.light .meta strong { color: black; }
+  body.light .row { border-top-color: silver; }
+  body.light #switch { background: black; }
+  body.light #cursor { background: black; color: white; }
+</style>
+</head>
+<body>
+
+<div id="wipe" aria-hidden="true">
+  <div class="band"></div><div class="band"></div><div class="band"></div>
+  <div class="band"></div><div class="band"></div><div class="band"></div>
+</div>
+
+<div id="cursor" aria-hidden="true"><span id="cursor-label"></span></div>
+<button id="switch" type="button" aria-label="switch"></button>
+
+<div class="wrap">
+  <header>
+    <h1>Studio Vesper Collective</h1>
+    <p class="role">Front-end Developer</p>
+    <p class="intro">Hi, I'm Studio Vesper Collective, a front-end developer from Utrecht, the Netherlands. I love creating accessible, high-performing websites that spark joy for me and my clients. I have been in the industry for over a decade.</p>
+    <div class="meta">
+      <p><strong>Front-end Developer</strong></p>
+      <p>Based in Utrecht</p>
+      <p><span data-dead>GitHub</span></p>
+      <p>Contact? hello@studiovespercollective.example</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>FREELANCE PROJECTS</h2>
+    <a class="row project" href="#">
+      <span class="name">Studio Vesper Collective <span class="accent">○ 2022</span></span>
+      <span class="detail">WordPress, GSAP ○ Ape to Zebra</span>
+    </a>
+    <span class="row project" data-dead>
+      <span class="name">Kaart 1672 <span class="accent">○ 2022</span></span>
+      <span class="detail">Micr.io ○ Defigners</span>
+    </span>
+    <span class="row project" data-dead>
+      <span class="name">Slangen + Koenis <span class="accent">○ 2021</span></span>
+      <span class="detail">WordPress, GSAP ○ Koen de Graaf</span>
+    </span>
+    <span class="row project" data-dead>
+      <span class="name">Witfilm <span class="accent">○ 2020</span></span>
+      <span class="detail">WordPress, GSAP ○ Ape to Zebra</span>
+    </span>
+    <span class="row project" data-dead>
+      <span class="name">Examenklas van 2020 <span class="accent">○ 2020</span></span>
+      <span class="detail">Nuxt.js, GSAP ○ Defigners, NOS</span>
+    </span>
+    <span class="row project" data-dead>
+      <span class="name">Ik zie wat jij niet ziet <span class="accent">○ 2019</span></span>
+      <span class="detail">Vue.js ○ Defigners, NOS</span>
+    </span>
+  </section>
+
+  <section>
+    <h2>EMPLOYED</h2>
+    <span class="row project" data-dead>
+      <span class="name">Defigners <span class="accent">○ 2023 - now</span></span>
+      <span class="detail">React, TypeScript ○ Defigners</span>
+    </span>
+    <span class="row project" data-dead>
+      <span class="name">Zendesk <span class="accent">○ 2021 - 2023</span></span>
+      <span class="detail">React, TypeScript, GraphQL ○ Zendesk</span>
+    </span>
+    <p class="frag">groundbreaking features at Zendesk.</p>
+  </section>
+
+  <section class="recog">
+    <h2>RECOGNITION</h2>
+    <span class="row" data-dead>
+      <span class="name">Awwwards <span class="accent">○ SOTD 3x</span></span>
+    </span>
+    <span class="row" data-dead>
+      <span class="name">FWA <span class="accent">○ FWA 1x</span></span>
+    </span>
+    <span class="row" data-dead>
+      <span class="name">CSSDA <span class="accent">○ WOTD 1x</span></span>
+    </span>
+  </section>
+
+  <footer>
+    <p>Copyright © 2025 - Made with ♥ by Studio Vesper Collective</p>
+    <p>© 2025 studiovespercollective.example</p>
+  </footer>
+</div>
+
+<script>
+  // r1: wipe intro — bands in, then the revealer wipes away
+  var wipe = document.getElementById('wipe');
+  setTimeout(function () { wipe.classList.add('done'); }, 1000);
+  setTimeout(function () { wipe.classList.add('gone'); }, 2000);
+
+  // r2: white circle follows the pointer (rAF lerp 0.01), label Visit / switch
+  var cursor = document.getElementById('cursor');
+  var label = document.getElementById('cursor-label');
+  var mx = 0, my = 0, cx = 0, cy = 0, shown = false;
+  function loop() {
+    cx += (mx - cx) * 0.01;
+    cy += (my - cy) * 0.01;
+    cursor.style.left = (cx - cursor.offsetWidth / 2) + 'px';
+    cursor.style.top = (cy - cursor.offsetHeight / 2) + 'px';
+    requestAnimationFrame(loop);
+  }
+  document.addEventListener('mousemove', function (e) {
+    mx = e.pageX; my = e.pageY;
+    if (!shown) { shown = true; cx = mx; cy = my; cursor.classList.add('on'); requestAnimationFrame(loop); }
+    var t = e.target;
+    var overSwitch = t && t.closest ? t.closest('#switch') : null;
+    var overProject = t && t.closest ? t.closest('.project') : null;
+    if (overSwitch) { label.textContent = 'switch'; cursor.classList.remove('big'); }
+    else if (overProject) { label.textContent = 'Visit'; cursor.classList.add('big'); }
+    else { label.textContent = ''; cursor.classList.remove('big'); }
+  });
+
+  // Switch (r3, terminal-only): click toggles the light theme
+  document.getElementById('switch').addEventListener('click', function () {
+    document.body.classList.toggle('light');
+  });
+</script>
+</body>
+</html>

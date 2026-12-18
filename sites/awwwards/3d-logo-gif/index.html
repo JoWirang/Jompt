@@ -1,0 +1,1840 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velora Craft MAKER — 2D to 3D Logo Rotation</title>
+  <style>
+    :root {
+      --bg: #EAF2FB;
+      --bg-mid: #F4F8FD;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --ink-strong: #000000;
+      --muted: #666A73;
+      --muted-soft: #888888;
+      --accent: #2E6BFF;
+      --accent-2: #1E86E2;
+      --chip: #E8E8E8;
+      --gold: #D4AF37;
+      --silver: #C0C0C0;
+      --charcoal: #2B2B2B;
+      --slate: #4A4A4A;
+      --line: rgba(17, 17, 17, 0.1);
+      --line-blue: rgba(46, 107, 255, 0.45);
+      --display: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+      --ease-io: cubic-bezier(0.16, 1, 0.3, 1);
+      --edge: clamp(20px, 4.5vw, 64px);
+      --max-w: 1240px;
+      --radius-card: 14px;
+      --radius-pill: 99px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #EAF2FB 0%, #F2F7FD 22%, #FFFFFF 52%, #FFFFFF 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .container {
+      width: min(var(--max-w), calc(100% - 2 * var(--edge)));
+      margin-inline: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Preloader (quick non-blocking dissolve) */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #EAF2FB;
+      display: grid;
+      place-items: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.8s var(--ease), visibility 0.8s var(--ease);
+      pointer-events: none;
+    }
+
+    .preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .preloader__mark {
+      width: 44px;
+      height: 44px;
+      animation: markIn 2.2s var(--ease-io) infinite;
+    }
+
+    @keyframes markIn {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 0.85;
+      }
+      50% {
+        transform: scale(1.07) rotate(15deg);
+        opacity: 1;
+      }
+    }
+
+    /* Ambient 3D Asterisk Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 1.2s var(--ease-io);
+    }
+
+    .stage.is-ready {
+      opacity: 1;
+    }
+
+    .asterisk-float {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform;
+      filter: drop-shadow(0 28px 46px rgba(17, 17, 17, 0.14));
+    }
+
+    .asterisk-float svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .asterisk-spin-cw {
+      animation: spin3dCW 18s linear infinite;
+    }
+
+    .asterisk-spin-ccw {
+      animation: spin3dCCW 22s linear infinite;
+    }
+
+    @keyframes spin3dCW {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.03); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes spin3dCCW {
+      0% { transform: rotate(360deg) scale(1); }
+      50% { transform: rotate(180deg) scale(0.97); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .asterisk-hero-left {
+      top: 120px;
+      left: -170px;
+      width: clamp(260px, 28vw, 420px);
+      height: clamp(260px, 28vw, 420px);
+      opacity: 0.94;
+    }
+
+    .asterisk-hero-sub {
+      top: 410px;
+      right: max(-60px, 4vw);
+      width: clamp(140px, 14vw, 210px);
+      height: clamp(140px, 14vw, 210px);
+      opacity: 0.22;
+    }
+
+    /* Section-anchored 3D asterisks that overlap cards like the original */
+    .section-asterisk {
+      position: absolute;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(0 24px 38px rgba(0, 0, 0, 0.18));
+    }
+
+    .section-asterisk--how {
+      top: -48px;
+      left: -38px;
+      width: clamp(140px, 15vw, 215px);
+      height: clamp(140px, 15vw, 215px);
+      opacity: 0.88;
+    }
+
+    .section-asterisk--pricing {
+      top: -54px;
+      left: 44%;
+      transform: translateX(-50%);
+      width: clamp(150px, 15vw, 210px);
+      height: clamp(150px, 15vw, 210px);
+      opacity: 0.9;
+    }
+
+    .section-asterisk--cases {
+      bottom: -44px;
+      right: -28px;
+      width: clamp(160px, 17vw, 240px);
+      height: clamp(160px, 17vw, 240px);
+      opacity: 0.92;
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(234, 242, 251, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(17, 17, 17, 0.06);
+      transition: background-color 0.3s var(--ease);
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .header-inner {
+      width: min(var(--max-w), calc(100% - 2 * var(--edge)));
+      margin-inline: auto;
+      height: 70px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.8vw, 28px);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: color 0.2s var(--ease);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--accent);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+    }
+
+    .brand-mark .mark {
+      width: 24px;
+      height: 24px;
+      display: block;
+      animation: markIn 2.2s var(--ease-io) infinite;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    .navcta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      overflow: hidden;
+      transition: transform 0.25s var(--ease), background-color 0.25s var(--ease);
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    .navcta::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0.55) 70deg, transparent 140deg);
+      animation: navctaOrbit 4.2s linear infinite;
+      z-index: -1;
+      opacity: 0.6;
+    }
+
+    .navcta::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: inherit;
+      background: var(--accent);
+      z-index: -1;
+      transition: background-color 0.25s var(--ease);
+    }
+
+    .navcta:hover {
+      transform: translateY(-1px);
+    }
+
+    .navcta:hover::after {
+      background: var(--accent-2);
+    }
+
+    @keyframes navctaOrbit {
+      to { transform: rotate(360deg); }
+    }
+
+    .lang-indicator {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+    }
+
+    .menu__btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .menu__btn span {
+      display: block;
+      width: 20px;
+      height: 1.5px;
+      background: var(--ink);
+      transition: transform 0.28s var(--ease), opacity 0.18s var(--ease);
+      transform-origin: center;
+    }
+
+    .menu__btn[aria-expanded="true"] span:nth-child(1) {
+      transform: translateY(3.25px) rotate(45deg);
+    }
+
+    .menu__btn[aria-expanded="true"] span:nth-child(2) {
+      transform: translateY(-3.25px) rotate(-45deg);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 1px solid var(--line);
+      padding: 18px var(--edge) 24px;
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .mobile-drawer a {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 0;
+    }
+
+    /* Sections */
+    main {
+      position: relative;
+      z-index: 2;
+    }
+
+    .section {
+      padding-block: clamp(64px, 8vw, 116px);
+      position: relative;
+    }
+
+    .section-heading {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2.4rem, 5.2vw, 4.75rem);
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 0 0 clamp(32px, 4.2vw, 56px);
+      text-align: center;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: clamp(56px, 8vw, 112px);
+      padding-bottom: clamp(72px, 9vw, 128px);
+      text-align: center;
+      position: relative;
+    }
+
+    .hero__title {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(3.9rem, 14.5vw, 13.75rem);
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+      color: var(--ink-strong);
+      margin: 0;
+      user-select: none;
+    }
+
+    .hero__title span {
+      display: block;
+    }
+
+    .hero__sub {
+      max-width: 560px;
+      margin: clamp(28px, 4vw, 46px) auto 0;
+      font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+      line-height: 1.62;
+      color: var(--slate);
+      font-weight: 400;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* Material Scroll Pill Divider */
+    .pill-divider-wrap {
+      padding-block: 14px;
+      position: sticky;
+      top: 70px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .pill-divider {
+      width: min(var(--max-w), calc(100% - 2 * var(--edge)));
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+
+    .pill-divider::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    .pill-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(46, 107, 255, 0.08);
+      transition: transform 0.3s var(--ease), background-color 0.3s var(--ease);
+    }
+
+    .pill-divider-static {
+      width: min(var(--max-w), calc(100% - 2 * var(--edge)));
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding-block: 10px;
+    }
+
+    .pill-divider-static::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.45;
+    }
+
+    /* How It Works */
+    .how-wrap {
+      position: relative;
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(18px, 2.2vw, 28px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .how-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: clamp(26px, 3vw, 38px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(17, 17, 17, 0.04);
+      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+      position: relative;
+      z-index: 2;
+    }
+
+    .how-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(46, 107, 255, 0.32);
+    }
+
+    .how-card__num {
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    .how-card__title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .how-card__desc {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(20px, 2.4vw, 32px);
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: clamp(26px, 3vw, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .feature-card--wide {
+      grid-column: span 2;
+    }
+
+    .feature-card__title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feature-card__tag {
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(46, 107, 255, 0.08);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .feature-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .feature-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--slate);
+    }
+
+    .feature-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Examples */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(18px, 2.2vw, 28px);
+    }
+
+    .example-tile {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--chip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+
+    .example-tile:hover {
+      transform: translateY(-3px);
+      border-color: rgba(46, 107, 255, 0.35);
+    }
+
+    .example-tile--brand {
+      background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #F1F4F8 58%, #E4E9F0 100%);
+    }
+
+    .example-tile--dark {
+      background: radial-gradient(circle at 50% 45%, #24262B 0%, #141518 100%);
+    }
+
+    .example-tile__badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      z-index: 3;
+    }
+
+    .example-tile--dark .example-tile__badge {
+      background: rgba(17, 17, 17, 0.72);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .example-tile__state {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(17, 17, 17, 0.06);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      z-index: 3;
+    }
+
+    .example-tile--dark .example-tile__state {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .example-3d-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .example-3d-brand {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(1.8rem, 3.6vw, 3rem);
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: #111111;
+      text-shadow:
+        1px 1px 0 #3A3A3A,
+        2px 2px 0 #4A4A4A,
+        3px 3px 0 #5C5C5C,
+        4px 4px 0 #6E6E6E,
+        0 18px 30px rgba(0, 0, 0, 0.16);
+      animation: rotateY3D 7s linear infinite;
+      transform-style: preserve-3d;
+    }
+
+    .example-3d-label {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(1.4rem, 2.8vw, 2.35rem);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+      animation: rotateY3D 8.5s linear infinite;
+      transform-style: preserve-3d;
+    }
+
+    .example-tile--dark .example-3d-label {
+      color: #FFFFFF;
+      text-shadow:
+        1px 1px 0 #2E6BFF,
+        2px 2px 0 #1E86E2,
+        0 14px 28px rgba(46, 107, 255, 0.35);
+    }
+
+    .example-svg {
+      width: clamp(86px, 11vw, 132px);
+      height: clamp(86px, 11vw, 132px);
+      animation: rotateY3D 9s linear infinite;
+      transform-style: preserve-3d;
+    }
+
+    @keyframes rotateY3D {
+      0% { transform: rotateY(0deg) rotateX(8deg); }
+      50% { transform: rotateY(180deg) rotateX(-8deg); }
+      100% { transform: rotateY(360deg) rotateX(8deg); }
+    }
+
+    /* Pricing */
+    .pricing-wrap {
+      position: relative;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(20px, 2.6vw, 34px);
+      max-width: 920px;
+      margin-inline: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: clamp(30px, 3.6vw, 44px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 14px 36px rgba(17, 17, 17, 0.04);
+    }
+
+    .pricing-card--pro {
+      border-color: rgba(46, 107, 255, 0.38);
+      box-shadow: 0 18px 42px rgba(46, 107, 255, 0.09);
+    }
+
+    .pricing-card__tier {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.6rem, 2.5vw, 2.1rem);
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pricing-card--pro .pricing-card__tier::after {
+      content: "PRO";
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .pricing-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+
+    .pricing-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--slate);
+    }
+
+    .pricing-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Use Cases */
+    .cases-wrap {
+      position: relative;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(16px, 2vw, 24px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+
+    .case-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(46, 107, 255, 0.35);
+    }
+
+    .case-card__visual {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .case-card__visual--dark {
+      background: radial-gradient(circle at 50% 45%, #232A3B 0%, #0E1117 100%);
+    }
+
+    .case-card__visual--desk {
+      background: linear-gradient(160deg, #F5F7FA 0%, #E5EBF3 100%);
+    }
+
+    .case-card__visual--social {
+      background: linear-gradient(155deg, #2E6BFF 0%, #1E86E2 100%);
+    }
+
+    .case-card__visual--web {
+      background: linear-gradient(160deg, #EAF2FB 0%, #DCE8F8 100%);
+    }
+
+    .case-card__visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .case-card__body {
+      padding: 18px 20px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .case-card__title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 860px;
+      margin-inline: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      transition: border-color 0.25s var(--ease);
+    }
+
+    .faq-item[data-open="true"] {
+      border-color: rgba(46, 107, 255, 0.32);
+    }
+
+    .faq-q {
+      width: 100%;
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-family: var(--display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .faq-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(46, 107, 255, 0.08);
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.25s var(--ease);
+    }
+
+    .faq-item[data-open="true"] .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-a {
+      padding: 0 26px 22px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .faq-item[data-open="false"] .faq-a {
+      display: none;
+    }
+
+    /* Final CTA */
+    .cta-section {
+      padding-block: clamp(72px, 10vw, 136px);
+      text-align: center;
+    }
+
+    .cta-heading {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2.6rem, 6.2vw, 5.5rem);
+      line-height: 1.02;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 0 0 34px;
+    }
+
+    .cta-heading span {
+      display: block;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 38px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 12px 28px rgba(46, 107, 255, 0.28);
+      transition: transform 0.28s var(--ease), background-color 0.28s var(--ease), box-shadow 0.28s var(--ease);
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      background: var(--accent-2);
+      box-shadow: 0 16px 34px rgba(46, 107, 255, 0.36);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding-block: 28px 38px;
+      text-align: center;
+    }
+
+    .footer-copy {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-soft);
+      letter-spacing: 0.02em;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .cases-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .how-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .header-inner {
+        grid-template-columns: auto 1fr auto;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu__btn {
+        display: flex;
+      }
+
+      .brand-mark {
+        justify-self: center;
+      }
+
+      .how-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card--wide {
+        grid-column: span 1;
+      }
+
+      .examples-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-asterisk--how {
+        width: 120px;
+        height: 120px;
+        top: -36px;
+        left: -18px;
+      }
+
+      .section-asterisk--pricing {
+        width: 120px;
+        height: 120px;
+        top: -38px;
+      }
+
+      .section-asterisk--cases {
+        width: 130px;
+        height: 130px;
+        bottom: -24px;
+        right: -12px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .cases-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero__title {
+        font-size: clamp(3.3rem, 16vw, 4.8rem);
+      }
+
+      .asterisk-hero-left {
+        left: -135px;
+        top: 84px;
+        width: 210px;
+        height: 210px;
+      }
+
+      .asterisk-hero-sub {
+        width: 120px;
+        height: 120px;
+        top: 320px;
+        right: -30px;
+      }
+
+      .header-actions {
+        gap: 10px;
+      }
+
+      .navcta {
+        padding: 8px 13px;
+        font-size: 10px;
+      }
+
+      .faq-q {
+        padding: 18px 20px;
+        font-size: 1rem;
+      }
+
+      .faq-a {
+        padding: 0 20px 18px;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .preloader,
+      .stage,
+      .reveal,
+      .how-card,
+      .example-tile,
+      .case-card,
+      .cta-btn,
+      .navcta {
+        transition: none !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+
+      .preloader {
+        display: none;
+      }
+
+      .preloader__mark,
+      .brand-mark .mark,
+      .navcta::before,
+      .asterisk-spin-cw,
+      .asterisk-spin-ccw,
+      .example-3d-brand,
+      .example-3d-label,
+      .example-svg {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Definitions for 3D Asterisks & Material Shaders -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;opacity:0" aria-hidden="true">
+    <defs>
+      <radialGradient id="grad-obsidian" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#585B62" />
+        <stop offset="42%" stop-color="#1E1F22" />
+        <stop offset="85%" stop-color="#0B0C0E" />
+        <stop offset="100%" stop-color="#000000" />
+      </radialGradient>
+      <radialGradient id="grad-graphite" cx="32%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#9A9FA8" />
+        <stop offset="48%" stop-color="#4A4A4A" />
+        <stop offset="100%" stop-color="#1F2024" />
+      </radialGradient>
+      <radialGradient id="grad-gold" cx="32%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#FFF2B2" />
+        <stop offset="38%" stop-color="#D4AF37" />
+        <stop offset="78%" stop-color="#9C7A19" />
+        <stop offset="100%" stop-color="#6B510D" />
+      </radialGradient>
+      <radialGradient id="grad-silver" cx="32%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="42%" stop-color="#C0C0C0" />
+        <stop offset="82%" stop-color="#878C94" />
+        <stop offset="100%" stop-color="#5D626A" />
+      </radialGradient>
+      <linearGradient id="grad-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="35%" stop-color="#B8C4D4" />
+        <stop offset="65%" stop-color="#4A5568" />
+        <stop offset="100%" stop-color="#E2E8F0" />
+      </linearGradient>
+      <linearGradient id="grad-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+        <stop offset="50%" stop-color="#2E6BFF" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#1E86E2" stop-opacity="0.85" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Subtle Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <svg class="preloader__mark" viewBox="0 0 64 64" fill="none">
+      <path d="M32 4V60M7.75 18L56.25 46M56.25 18L7.75 46" stroke="#111111" stroke-width="9" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- Ambient 3D Asterisk Stage -->
+  <div class="stage" id="stage3d" aria-hidden="true">
+    <div class="asterisk-float asterisk-hero-left">
+      <svg class="asterisk-spin-cw" viewBox="0 0 200 200" fill="none">
+        <g transform="translate(100,100)">
+          <rect x="-16" y="-86" width="32" height="172" rx="14" fill="url(#grad-obsidian)" />
+          <rect x="-16" y="-86" width="32" height="172" rx="14" transform="rotate(60)" fill="url(#grad-obsidian)" />
+          <rect x="-16" y="-86" width="32" height="172" rx="14" transform="rotate(120)" fill="url(#grad-obsidian)" />
+          <circle cx="-12" cy="-16" r="14" fill="rgba(255,255,255,0.12)" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="asterisk-float asterisk-hero-sub">
+      <svg class="asterisk-spin-ccw" viewBox="0 0 200 200" fill="none">
+        <g transform="translate(100,100)">
+          <rect x="-17" y="-84" width="34" height="168" rx="15" fill="url(#grad-graphite)" />
+          <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(60)" fill="url(#grad-graphite)" />
+          <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(120)" fill="url(#grad-graphite)" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <button class="menu__btn" id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#about">ABOUT</a></li>
+          <li><a href="#examples">EXAMPLES</a></li>
+          <li><a href="#cases">CASES</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">CONTACT</a></li>
+        </ul>
+      </nav>
+
+      <a href="#top" class="brand-mark" aria-label="Velora Craft Home">
+        <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 6V58M9.5 19L54.5 45M54.5 19L9.5 45" stroke="#111111" stroke-width="8.5" stroke-linecap="round" />
+        </svg>
+      </a>
+
+      <div class="header-actions">
+        <a href="#examples" class="navcta">GENERATOR</a>
+        <span class="lang-indicator" aria-label="Language English">EN</span>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <ul>
+        <li><a href="#about">ABOUT</a></li>
+        <li><a href="#examples">EXAMPLES</a></li>
+        <li><a href="#cases">CASES</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">CONTACT</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="heroHeading">
+      <div class="container">
+        <h1 class="hero__title" id="heroHeading">
+          <span>3D LOGO</span>
+          <span>ROTATION</span>
+        </h1>
+        <p class="hero__sub">
+          2D to 3D logo or text to rotation in seconds. Add quality materials, edit background and export it as image, video or GIF.
+        </p>
+      </div>
+    </section>
+
+    <!-- Scroll-Driven Material Divider -->
+    <div class="pill-divider-wrap" aria-hidden="true">
+      <div class="pill-divider">
+        <span class="pill-badge">MATERIAL</span>
+        <span class="pill-badge" id="scrollMaterialLabel">CONCRETE</span>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <section class="section how-wrap" id="about" aria-labelledby="howHeading">
+      <div class="container">
+        <div class="section-asterisk section-asterisk--how" aria-hidden="true">
+          <svg class="asterisk-spin-cw" viewBox="0 0 200 200" fill="none">
+            <g transform="translate(100,100)">
+              <rect x="-17" y="-84" width="34" height="168" rx="15" fill="url(#grad-obsidian)" />
+              <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(60)" fill="url(#grad-obsidian)" />
+              <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(120)" fill="url(#grad-obsidian)" />
+            </g>
+          </svg>
+        </div>
+
+        <h2 class="section-heading reveal" id="howHeading">HOW IT WORKS</h2>
+
+        <div class="how-grid">
+          <article class="how-card reveal">
+            <span class="how-card__num">01</span>
+            <h3 class="how-card__title">Upload Your Logo</h3>
+            <p class="how-card__desc">Drag or drop your 2D logo to instantly generate a 3D version.</p>
+          </article>
+
+          <article class="how-card reveal">
+            <span class="how-card__num">02</span>
+            <h3 class="how-card__title">Customize and Animate</h3>
+            <p class="how-card__desc">Adjust depth, select materials and add smooth animations.</p>
+          </article>
+
+          <article class="how-card reveal">
+            <span class="how-card__num">03</span>
+            <h3 class="how-card__title">Easy Export</h3>
+            <p class="how-card__desc">Export your design as a GIF, video, image or 3D model.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features" aria-labelledby="featuresHeading" data-material="CONCRETE">
+      <div class="container">
+        <h2 class="section-heading reveal" id="featuresHeading">FEATURES</h2>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <h3 class="feature-card__title">
+              Generator
+              <span class="feature-card__tag">Local Engine</span>
+            </h3>
+            <ul class="feature-list">
+              <li>Upload a JPG with background, SVG or transparent PNG</li>
+              <li>Automatic extrusion, bevel and lighting transformation</li>
+              <li>Live view that updates as you make changes or edits</li>
+              <li>Nothing is uploaded on server, it runs on your device</li>
+            </ul>
+          </article>
+
+          <article class="feature-card reveal">
+            <h3 class="feature-card__title">
+              Materials
+              <span class="feature-card__tag">Surface</span>
+            </h3>
+            <ul class="feature-list">
+              <li>Original colors of the logo are the preselected material</li>
+              <li>Chrome, Gold, Rose, Matte, Glass, Silver, Metal etc.</li>
+              <li>Leather, Rust, Marble, Concrete, Ceramic PRO Materials</li>
+              <li>Every month new materials and fonts are uploaded</li>
+            </ul>
+          </article>
+
+          <article class="feature-card reveal">
+            <h3 class="feature-card__title">
+              Motion
+              <span class="feature-card__tag">Loops</span>
+            </h3>
+            <ul class="feature-list">
+              <li>Rotations (L/R), Vertical Spin, Burst Spin, Wave Spin</li>
+              <li>Seamless, frame perfect loops, animation as a live render</li>
+              <li>Adjustable speed, logo thickness and zoom for size</li>
+            </ul>
+          </article>
+
+          <article class="feature-card reveal">
+            <h3 class="feature-card__title">
+              Export
+              <span class="feature-card__tag">Formats</span>
+            </h3>
+            <ul class="feature-list">
+              <li>Animated GIF and MP4 video infinite loop</li>
+              <li>Static PNG image and GLB export for 3D object</li>
+              <li>Background color or image and transparent options</li>
+              <li>High resolution, ready for web, social and print</li>
+            </ul>
+          </article>
+
+          <article class="feature-card feature-card--wide reveal">
+            <h3 class="feature-card__title">
+              Design
+              <span class="feature-card__tag">Applications</span>
+            </h3>
+            <ul class="feature-list">
+              <li>Interactive 3D logo for any website or social media</li>
+              <li>For clothing brands</li>
+              <li>For streamers or DJs</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examples -->
+    <section class="section" id="examples" aria-labelledby="examplesHeading" data-material="CONCRETE">
+      <div class="container">
+        <h2 class="section-heading reveal" id="examplesHeading">EXAMPLES</h2>
+
+        <div class="examples-grid">
+          <div class="example-tile example-tile--brand reveal" aria-label="Velora Craft 3D logo rotation panel">
+            <span class="example-tile__badge">3D LOGO</span>
+            <div class="example-3d-wrap">
+              <div class="example-3d-brand">Velora Craft</div>
+            </div>
+            <span class="example-tile__state">LOOP RENDER</span>
+          </div>
+
+          <div class="example-tile example-tile--dark reveal" aria-label="Rotation chrome emblem panel">
+            <span class="example-tile__badge">ROTATION</span>
+            <div class="example-3d-wrap">
+              <svg class="example-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <g transform="translate(60,60)">
+                  <rect x="-11" y="-48" width="22" height="96" rx="9" fill="url(#grad-chrome)" />
+                  <rect x="-11" y="-48" width="22" height="96" rx="9" transform="rotate(60)" fill="url(#grad-chrome)" />
+                  <rect x="-11" y="-48" width="22" height="96" rx="9" transform="rotate(120)" fill="url(#grad-chrome)" />
+                </g>
+              </svg>
+            </div>
+            <span class="example-tile__state">CHROME</span>
+          </div>
+
+          <div class="example-tile reveal" aria-label="3D logo concrete bevel panel">
+            <span class="example-tile__badge">3D LOGO</span>
+            <div class="example-3d-wrap">
+              <div class="example-3d-label">3D LOGO</div>
+            </div>
+            <span class="example-tile__state">CONCRETE</span>
+          </div>
+
+          <div class="example-tile example-tile--brand reveal" aria-label="Rotation gold torus panel">
+            <span class="example-tile__badge">ROTATION</span>
+            <div class="example-3d-wrap">
+              <svg class="example-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="36" stroke="url(#grad-gold)" stroke-width="18" />
+                <circle cx="60" cy="60" r="14" fill="#111111" />
+              </svg>
+            </div>
+            <span class="example-tile__state">GOLD</span>
+          </div>
+
+          <div class="example-tile example-tile--dark reveal" aria-label="3D logo glass prism panel">
+            <span class="example-tile__badge">3D LOGO</span>
+            <div class="example-3d-wrap">
+              <svg class="example-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <polygon points="60,12 104,38 104,82 60,108 16,82 16,38" fill="url(#grad-glass)" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" />
+                <polygon points="60,12 104,38 60,60 16,38" fill="#FFFFFF" fill-opacity="0.22" />
+              </svg>
+            </div>
+            <span class="example-tile__state">GLASS</span>
+          </div>
+
+          <div class="example-tile reveal" aria-label="Rotation brushed metal panel">
+            <span class="example-tile__badge">ROTATION</span>
+            <div class="example-3d-wrap">
+              <div class="example-3d-label">ROTATION</div>
+            </div>
+            <span class="example-tile__state">METAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Static Material Divider near Pricing -->
+    <div class="pill-divider-static" aria-hidden="true">
+      <span class="pill-badge">MATERIAL</span>
+      <span class="pill-badge">METAL</span>
+    </div>
+
+    <!-- Pricing -->
+    <section class="section pricing-wrap" id="pricing" aria-labelledby="pricingHeading" data-material="METAL">
+      <div class="container">
+        <div class="section-asterisk section-asterisk--pricing" aria-hidden="true">
+          <svg class="asterisk-spin-ccw" viewBox="0 0 200 200" fill="none">
+            <g transform="translate(100,100)">
+              <rect x="-17" y="-84" width="34" height="168" rx="15" fill="url(#grad-gold)" />
+              <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(60)" fill="url(#grad-gold)" />
+              <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(120)" fill="url(#grad-gold)" />
+            </g>
+          </svg>
+        </div>
+
+        <h2 class="section-heading reveal" id="pricingHeading">PRICING</h2>
+
+        <div class="pricing-grid">
+          <article class="pricing-card reveal">
+            <h3 class="pricing-card__tier">Free</h3>
+            <ul class="pricing-list">
+              <li>2D to 3D logo render in seconds</li>
+              <li>PNG, GIF, MP4 and GLB exports</li>
+              <li>Access to 6 materials</li>
+              <li>Exports with watermark</li>
+            </ul>
+          </article>
+
+          <article class="pricing-card pricing-card--pro reveal">
+            <h3 class="pricing-card__tier">Pro</h3>
+            <ul class="pricing-list">
+              <li>Watermark free exports</li>
+              <li>Access to all materials</li>
+              <li>Access to all animations</li>
+              <li>Unlimited exports</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use Cases -->
+    <section class="section cases-wrap" id="cases" aria-labelledby="casesHeading" data-material="METAL">
+      <div class="container">
+        <div class="section-asterisk section-asterisk--cases" aria-hidden="true">
+          <svg class="asterisk-spin-cw" viewBox="0 0 200 200" fill="none">
+            <g transform="translate(100,100)">
+              <rect x="-17" y="-84" width="34" height="168" rx="15" fill="url(#grad-silver)" />
+              <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(60)" fill="url(#grad-silver)" />
+              <rect x="-17" y="-84" width="34" height="168" rx="15" transform="rotate(120)" fill="url(#grad-silver)" />
+            </g>
+          </svg>
+        </div>
+
+        <h2 class="section-heading reveal" id="casesHeading">USE CASES</h2>
+
+        <div class="cases-grid">
+          <article class="case-card reveal">
+            <div class="case-card__visual case-card__visual--dark">
+              <svg viewBox="0 0 320 240" fill="none" aria-hidden="true">
+                <circle cx="160" cy="120" r="68" fill="#2E6BFF" fill-opacity="0.22" />
+                <polygon points="160,54 214,85 214,149 160,180 106,149 106,85" fill="#182238" stroke="#5D9BFF" stroke-width="2.5" />
+                <polygon points="160,54 214,85 160,116 106,85" fill="#3B82F6" fill-opacity="0.65" />
+                <polygon points="160,116 214,85 214,149 160,180" fill="#1D4ED8" fill-opacity="0.7" />
+                <circle cx="160" cy="116" r="14" fill="#FFFFFF" fill-opacity="0.9" />
+              </svg>
+            </div>
+            <div class="case-card__body">
+              <h3 class="case-card__title">Profile Image</h3>
+            </div>
+          </article>
+
+          <article class="case-card reveal">
+            <div class="case-card__visual case-card__visual--desk">
+              <svg viewBox="0 0 320 240" fill="none" aria-hidden="true">
+                <rect x="44" y="182" width="232" height="14" rx="7" fill="#CBD5E1" />
+                <rect x="66" y="48" width="188" height="126" rx="10" fill="#111111" />
+                <rect x="76" y="58" width="168" height="106" rx="4" fill="#FFFFFF" />
+                <g transform="translate(160,111)">
+                  <rect x="-7" y="-32" width="14" height="64" rx="6" fill="url(#grad-obsidian)" />
+                  <rect x="-7" y="-32" width="14" height="64" rx="6" transform="rotate(60)" fill="url(#grad-obsidian)" />
+                  <rect x="-7" y="-32" width="14" height="64" rx="6" transform="rotate(120)" fill="url(#grad-obsidian)" />
+                </g>
+              </svg>
+            </div>
+            <div class="case-card__body">
+              <h3 class="case-card__title">Presentation</h3>
+            </div>
+          </article>
+
+          <article class="case-card reveal">
+            <div class="case-card__visual case-card__visual--social">
+              <svg viewBox="0 0 320 240" fill="none" aria-hidden="true">
+                <rect x="108" y="28" width="104" height="184" rx="18" fill="#111111" />
+                <rect x="116" y="38" width="88" height="164" rx="12" fill="#EAF2FB" />
+                <rect x="144" y="44" width="32" height="5" rx="2.5" fill="#111111" />
+                <g transform="translate(160,118)">
+                  <rect x="-8" y="-34" width="16" height="68" rx="7" fill="#111111" />
+                  <rect x="-8" y="-34" width="16" height="68" rx="7" transform="rotate(60)" fill="#111111" />
+                  <rect x="-8" y="-34" width="16" height="68" rx="7" transform="rotate(120)" fill="#111111" />
+                </g>
+              </svg>
+            </div>
+            <div class="case-card__body">
+              <h3 class="case-card__title">Social Media</h3>
+            </div>
+          </article>
+
+          <article class="case-card reveal">
+            <div class="case-card__visual case-card__visual--web">
+              <svg viewBox="0 0 320 240" fill="none" aria-hidden="true">
+                <rect x="142" y="166" width="36" height="24" fill="#94A3B8" />
+                <rect x="116" y="188" width="88" height="8" rx="4" fill="#64748B" />
+                <rect x="44" y="36" width="232" height="134" rx="10" fill="#111111" />
+                <rect x="54" y="46" width="212" height="114" rx="4" fill="#FFFFFF" />
+                <rect x="68" y="58" width="184" height="14" rx="4" fill="#EAF2FB" />
+                <g transform="translate(160,114)">
+                  <rect x="-6" y="-26" width="12" height="52" rx="5" fill="#2E6BFF" />
+                  <rect x="-6" y="-26" width="12" height="52" rx="5" transform="rotate(60)" fill="#2E6BFF" />
+                  <rect x="-6" y="-26" width="12" height="52" rx="5" transform="rotate(120)" fill="#2E6BFF" />
+                </g>
+              </svg>
+            </div>
+            <div class="case-card__body">
+              <h3 class="case-card__title">Website</h3>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faqHeading">
+      <div class="container">
+        <h2 class="section-heading reveal" id="faqHeading">FAQ</h2>
+
+        <div class="faq-list">
+          <div class="faq-item reveal" data-open="true">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>What file formats can I export?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              You can export your 3D rotating logo in high-resolution PNG, animated GIF, MP4 infinite-loop video, and GLB 3D object formats ready for web, social, and print.
+            </div>
+          </div>
+
+          <div class="faq-item reveal" data-open="true">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>Do I need design experience?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              No design experience is needed. Upload any 2D logo (JPG, SVG, or transparent PNG) and the generator automatically handles extrusion, bevels, lighting, and smooth motion.
+            </div>
+          </div>
+
+          <div class="faq-item reveal" data-open="true">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>What materials are available?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              Materials include Chrome, Gold, Rose, Matte, Glass, Silver, Metal, gradients, and PRO materials such as Leather, Rust, Marble, Concrete, and Ceramic.
+            </div>
+          </div>
+
+          <div class="faq-item reveal" data-open="true">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>Is there a watermark?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              Free exports include a small watermark. Pro unlocks watermark-free exports, all materials, all animations, and unlimited exports for commercial use.
+            </div>
+          </div>
+
+          <div class="faq-item reveal" data-open="true">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>Do you store my uploaded logos?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              No. Nothing is uploaded to a server—everything runs locally in your browser so your logos never leave your device.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta-section" id="contact" aria-labelledby="ctaHeading">
+      <div class="container">
+        <h2 class="cta-heading reveal" id="ctaHeading">
+          <span>TRANSFORM YOUR</span>
+          <span>LOGO TO 3D</span>
+        </h2>
+        <a href="#examples" class="cta-btn reveal">TRY IT NOW</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-copy">All rights reserved © 2026</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const preloader = document.getElementById('preloader');
+      const stage = document.getElementById('stage3d');
+      const header = document.getElementById('siteHeader');
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      const scrollMaterialLabel = document.getElementById('scrollMaterialLabel');
+
+      // Reveal stage & dismiss preloader cleanly
+      const finishPreload = () => {
+        if (stage) stage.classList.add('is-ready');
+        if (preloader) preloader.classList.add('is-done');
+      };
+
+      if (document.readyState === 'complete') {
+        requestAnimationFrame(finishPreload);
+      } else {
+        window.addEventListener('load', finishPreload, { once: true });
+        setTimeout(finishPreload, 450);
+      }
+
+      // Mobile drawer toggle
+      if (menuBtn && mobileDrawer) {
+        menuBtn.addEventListener('click', () => {
+          const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+          menuBtn.setAttribute('aria-expanded', String(!isOpen));
+          mobileDrawer.classList.toggle('is-open', !isOpen);
+        });
+
+        mobileDrawer.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            menuBtn.setAttribute('aria-expanded', 'false');
+            mobileDrawer.classList.remove('is-open');
+          });
+        });
+      }
+
+      // Scroll-driven header & material pill label ("CONCRETE" near Features -> "METAL" near Pricing)
+      const pricingEl = document.getElementById('pricing');
+      const updateScrollState = () => {
+        if (header) {
+          header.classList.toggle('is-scrolled', window.scrollY > 32);
+        }
+        if (scrollMaterialLabel && pricingEl) {
+          const rect = pricingEl.getBoundingClientRect();
+          const nextLabel = rect.top <= window.innerHeight * 0.65 ? 'METAL' : 'CONCRETE';
+          if (scrollMaterialLabel.textContent !== nextLabel) {
+            scrollMaterialLabel.textContent = nextLabel;
+          }
+        }
+      };
+
+      window.addEventListener('scroll', updateScrollState, { passive: true });
+      updateScrollState();
+
+      // Section scroll reveals
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // FAQ open-by-default interactive toggle
+      document.querySelectorAll('.faq-item').forEach((item) => {
+        const btn = item.querySelector('.faq-q');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const open = item.getAttribute('data-open') === 'true';
+          item.setAttribute('data-open', String(!open));
+          btn.setAttribute('aria-expanded', String(!open));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

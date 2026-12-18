@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hearth & Mill East</title>
+<!-- REPLIKA 1:1 Hearth & Mill East (hearthmilleast.example) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026) + godly-fase-0-batch3-2026-11-22.md §8 (Fase 0).
+     KONFLIK SUMBER: build mengikuti FASE 0 (browser live) — homepage HITAM (bukan putih
+     seperti klaim text fetch Tole), header Shop/About/Cart (0) ADA, press quotes 3
+     (NPR, Bloomberg, TIME). Lihat spesifikasi §12.
+     Semua hex adalah PERKIRAAN VISUAL (tidak ada hex yang dipublikasikan live site).
+     Font "Helvetica Neue" adalah THIRD-PARTY REPORTED (metadata filter galeri Godly),
+     BUKAN dari kode live site.
+     Penanda "[…not recorded…]" = isi tidak tercatat di kedua sumber, bukan karangan.
+     Spesifikasi: ../replika-cards-against-humanity-spesifikasi.md -->
+<style>
+  :root{
+    --black:#000000; /* perkiraan visual — "pure black" dideskripsikan, tanpa hex publik */
+    --white:#ffffff; /* perkiraan visual — "pure white" dideskripsikan, tanpa hex publik */
+    --red:#e30613;   /* perkiraan visual — merah banner Sant-O-Naise */
+    --grey:#1a1a1a;  /* perkiraan visual — permukaan kartu gelap */
+    --muted:#999999; /* perkiraan visual — teks sekunder di hitam */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--black);color:var(--white);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; /* third-party reported */
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  .marker{border:1px dashed #555;border-radius:6px;padding:10px 14px;color:var(--muted);font-size:14px}
+  .marker b{color:var(--white);font-weight:600}
+
+  /* ---------- announcement banner ---------- */
+  .banner{background:var(--red);color:var(--white);text-align:center;
+    font-size:15px;font-weight:700;padding:12px 24px}
+  .banner a{color:inherit;text-decoration:none}
+
+  /* ---------- header ---------- */
+  header{border-bottom:1px solid #222}
+  .nav{max-width:1100px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:32px}
+  nav.main{display:flex;align-items:center;gap:28px}
+  nav.main a, nav.main .drop>span{font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+  nav.main a:hover, nav.main .drop>span:hover{text-decoration:underline}
+  .drop{position:relative}
+  .drop .menu{position:absolute;top:100%;left:-12px;padding:12px 0;background:var(--white);color:var(--black);
+    border-radius:6px;min-width:260px;display:none;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .drop:hover .menu{display:block}
+  .drop .menu p{padding:4px 16px 10px;font-size:14px;font-weight:400}
+  .drop .menu a{display:block;padding:8px 16px;font-size:15px;font-weight:700;color:var(--black)}
+  .drop .menu a:hover{background:#eee}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px}
+  .nav-right a{font-size:15px;font-weight:700;text-decoration:none}
+  .nav-right a:hover{text-decoration:underline}
+
+  /* ---------- hero ---------- */
+  .hero{padding:80px 24px 40px;max-width:1100px;margin:0 auto}
+  .hero h1{font-size:88px;line-height:.95;font-weight:700;letter-spacing:-0.02em;max-width:800px}
+  .quotes{display:flex;gap:20px;flex-wrap:wrap;margin-top:48px}
+  .quote-card{background:var(--white);color:var(--black);border-radius:10px;
+    padding:28px 24px;min-width:220px;flex:1}
+  .quote-card .q{font-size:32px;font-weight:700;line-height:1.1}
+  .quote-card .who{margin-top:24px;font-size:15px;font-weight:700}
+
+  /* ---------- sections ---------- */
+  section{max-width:1100px;margin:0 auto;padding:56px 24px}
+  section h2{font-size:64px;line-height:1;font-weight:700;letter-spacing:-0.02em;margin-bottom:28px}
+  section p{font-size:20px;line-height:1.55;max-width:760px}
+  section p + p{margin-top:16px}
+  hr.sep{border:0;border-top:1px solid #333;margin:0 auto;max-width:1100px}
+
+  /* ---------- buy carousel ---------- */
+  /* Slide duration/easing were NOT measured live (slide endpoints only),
+     so no exact value is claimed; the transform below is a generic slide. */
+  .carousel-viewport{overflow:hidden}
+  .carousel{display:flex;gap:20px;overflow:visible;padding-bottom:8px;
+    transition:transform .4s ease}
+  .carousel-controls{display:flex;gap:12px;margin-top:20px}
+  .carousel-controls button{background:var(--white);color:var(--black);border:0;border-radius:999px;
+    font-family:inherit;font-size:15px;font-weight:700;padding:10px 20px;cursor:pointer}
+  .carousel-controls button:hover{text-decoration:underline}
+  .carousel-controls button:disabled{opacity:.4;cursor:default;text-decoration:none}
+  .product-card{flex:0 0 300px;background:var(--white);color:var(--black);border-radius:10px;padding:28px 24px}
+  .product-card .art{height:180px;border-radius:6px;background:var(--black);color:var(--white);
+    display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;padding:16px;margin-bottom:20px}
+  .product-card h3{font-size:26px;font-weight:700;line-height:1.15}
+  .product-card p{font-size:16px;margin-top:10px;max-width:none}
+
+  /* ---------- steal ---------- */
+  .badge{display:inline-block;background:var(--white);color:var(--black);border-radius:999px;
+    padding:10px 22px;font-size:18px;font-weight:700;margin-top:28px}
+  .download-link{display:inline-block;margin-top:20px;font-size:20px;font-weight:700}
+
+  /* ---------- stunts ---------- */
+  .stunts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .stunt{background:var(--grey);border-radius:10px;overflow:hidden}
+  .stunt .art{height:170px;background:#2a2a2a;color:var(--muted);display:flex;align-items:center;
+    justify-content:center;font-size:14px;text-align:center;padding:16px}
+  .stunt .body{padding:22px}
+  .stunt h3{font-size:24px;font-weight:700;line-height:1.15}
+  .stunt p{font-size:16px;margin-top:8px;color:#ddd;max-width:none}
+
+  /* ---------- newsletter ---------- */
+  .newsletter .nl-text{font-size:22px;line-height:1.55;max-width:760px}
+  .newsletter form{display:inline}
+  .newsletter input[type=email]{background:var(--black);color:var(--white);border:0;border-bottom:2px solid var(--white);
+    font-family:inherit;font-size:22px;padding:4px 2px;width:280px;outline:none}
+  .newsletter input[type=email]::placeholder{color:var(--muted)}
+  .newsletter button{background:var(--white);color:var(--black);border:0;border-radius:999px;
+    font-family:inherit;font-size:16px;font-weight:700;padding:10px 20px;cursor:pointer;margin-left:12px}
+
+  /* ---------- faq (Fase 2 batch 8, §8A #3) ----------
+     Accordion, verified live: click expands the answer and the "+" at the
+     row's right end rotates into a "×"; other rows stay "+" / collapsed.
+     Expansion duration was NOT measured live, so expand/collapse is
+     instant (no height animation claimed). */
+  .faq-item{padding:0;border-top:1px solid #333}
+  .faq-item:last-child{border-bottom:1px solid #333}
+  .faq-q{display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;
+    background:none;border:0;color:var(--white);font-family:inherit;font-size:20px;font-weight:700;
+    text-align:left;padding:28px 0;cursor:pointer}
+  .faq-q:hover{text-decoration:underline}
+  .faq-icon{flex:0 0 auto;font-size:28px;font-weight:400;line-height:1;
+    transition:transform .2s ease}
+  .faq-item.open .faq-icon{transform:rotate(45deg)} /* "+" rotated 45° reads as "×" */
+  .faq-a{padding:0 0 28px}
+  .faq-a[hidden]{display:none}
+  .faq-a p{font-size:18px;max-width:820px}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid #222;margin-top:40px}
+  .foot{max-width:1100px;margin:0 auto;padding:56px 24px 32px;display:grid;
+    grid-template-columns:repeat(4,1fr);gap:32px}
+  .foot h4{font-size:16px;font-weight:700;margin-bottom:14px}
+  .foot ul{list-style:none}
+  .foot li{margin-bottom:8px}
+  .foot a{font-size:15px;text-decoration:none}
+  .foot a:hover{text-decoration:underline}
+  .foot p{font-size:15px;line-height:1.5}
+  .foot input[type=email]{background:var(--black);color:var(--white);border:0;border-bottom:1px solid var(--white);
+    font-family:inherit;font-size:15px;padding:4px 2px;width:100%;outline:none;margin-top:10px}
+  .foot button{background:var(--white);color:var(--black);border:0;border-radius:999px;
+    font-family:inherit;font-size:14px;font-weight:700;padding:8px 18px;cursor:pointer;margin-top:12px}
+  .legal{max-width:1100px;margin:0 auto;padding:0 24px 32px;font-size:14px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+  .legal a{color:var(--muted);text-decoration:none}
+  .legal a:hover{text-decoration:underline}
+  .legal .region{margin-left:auto;color:var(--white);font-weight:700}
+
+  /* ---------- hero card deck (Fase 2 batch 8, §8A #6) ----------
+     Scatter of white/black cards; clicking a card re-deals the deck
+     (new subset, positions, rotations). Re-deal on click ONLY — whether
+     the cards drift continuously was NOT determined live, so no
+     continuous drifting / animation is built. */
+  .hero-deck{position:relative;height:480px;margin-top:56px}
+  .hero-card{position:absolute;width:190px;min-height:230px;border-radius:10px;
+    padding:20px 18px;font-size:20px;font-weight:700;line-height:1.3;text-align:left;
+    cursor:pointer;border:0;font-family:inherit}
+  .hero-card.white{background:var(--white);color:var(--black)}
+  .hero-card.black{background:#111111;color:var(--white);border:1px solid #333}
+  .hero-card:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+
+  /* ---------- cookie-consent dialog (Fase 2 batch 8, §8A #13) ----------
+     Covers the hero on load. No open/close slide/fade was observed live,
+     so show/hide is instant. Only the "Reject All" dismissal was verified
+     live; Accept All / Customize also dismiss the dialog in this build
+     (no preferences panel was observed, so none is built). */
+  .cookie-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;
+    justify-content:center;padding:24px;background:rgba(0,0,0,.7)}
+  .cookie-overlay[hidden]{display:none}
+  .cookie-dialog{background:var(--white);color:var(--black);border-radius:10px;
+    max-width:520px;width:100%;padding:28px}
+  .cookie-dialog p{font-size:18px;line-height:1.5}
+  .cookie-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+  .cookie-actions button{background:var(--black);color:var(--white);border:0;border-radius:999px;
+    font-family:inherit;font-size:15px;font-weight:700;padding:10px 20px;cursor:pointer}
+  .cookie-actions button:hover{text-decoration:underline}
+
+  /* ---------- pitch icons (Fase 2 batch 8, §8A #14) ----------
+     Small black icons scattered around the paragraph at varied rotations.
+     STATIC scatter — no floating/drifting was confirmed live, so no
+     animation is built. Stand-in artwork: the live icons' exact shapes
+     were not recorded. Black icons are only visible on a light
+     background, so this section is light (needs live re-check). */
+  .pitch-section{background:var(--white);color:var(--black)}
+  .pitch-section .pitch{position:relative}
+  .pitch-icon{position:absolute;width:30px;height:30px;pointer-events:none}
+  .pitch-icon svg{display:block;width:100%;height:100%;fill:var(--black)}
+
+  @media (max-width:760px){
+    .hero h1{font-size:52px}
+    section h2{font-size:40px}
+    .stunts{grid-template-columns:1fr}
+    .foot{grid-template-columns:1fr 1fr}
+    .newsletter input[type=email]{width:100%;margin-bottom:12px}
+    .newsletter button{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- Cookie-consent dialog (Fase 2 batch 8, §8A #13) — covers the hero on load.
+     Text beyond "Our site uses cookies…" was not recorded verbatim. -->
+<div class="cookie-overlay" id="cookie-overlay" role="dialog" aria-modal="true" aria-label="Cookie consent">
+  <div class="cookie-dialog">
+    <p>Our site uses cookies…</p>
+    <div class="cookie-actions">
+      <button type="button" data-cookie-dismiss>Accept All</button>
+      <button type="button" data-cookie-dismiss>Reject All</button>
+      <button type="button" data-cookie-dismiss>Customize</button>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement banner -->
+<div class="banner"><a href="#">Sant-O-Naise® is here! Our jolly red egg-noggy spread with 30 cards submerged in every jar!</a></div>
+
+<!-- Header -->
+<header>
+  <div class="nav">
+    <nav class="main">
+      <div class="drop"><span>Shop</span>
+        <div class="menu">
+          <p>A party game for horrible people.</p>
+          <a href="shop.html">Buy Stuff</a>
+          <a href="shop.html">All Products</a>
+          <!-- Expansions / Twists: halaman kategori tidak dibangun pada pass ini (isi tidak tercatat); tautan memakai "#" -->
+          <a href="#">Expansions</a>
+          <a href="#">Twists</a>
+        </div>
+      </div>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="nav-right"><a href="#">Cart (0)</a></div>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>Hearth & Mill East</h1>
+  <!-- Hero card deck (Fase 2 batch 8, §8A #6): cards are dealt by JS from the
+       verbatim pool below; clicking a card re-deals the deck. -->
+  <div class="hero-deck" id="hero-deck" aria-label="Hearth & Mill East cards"></div>
+  <div class="quotes">
+    <div class="quote-card"><div class="q">Bad.</div><div class="who">NPR</div></div>
+    <div class="quote-card"><div class="q">Stupid.</div><div class="who">Bloomberg</div></div>
+    <div class="quote-card"><div class="q">Hysterical.</div><div class="who">TIME</div></div>
+  </div>
+</div>
+
+<!-- Pitch — static icon scatter (Fase 2 batch 8, §8A #14).
+     Icons are stand-in black silhouettes; exact live shapes not recorded.
+     No floating/drifting: none was confirmed live. -->
+<section class="pitch-section">
+  <div class="pitch">
+    <span class="pitch-icon" style="top:-6px;left:2%;transform:rotate(-14deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c3 4 6 7 6 11a6 6 0 1 1-12 0c0-2 1-3.5 2-5 .3 1.5 1 2.5 2 3-.5-2.5 0-6 2-9z"/></svg></span>
+    <span class="pitch-icon" style="top:8%;right:3%;transform:rotate(18deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm-5 9c0-1 1-2 2-2h6c1 0 2 1 2 2l1 8H6l1-8z"/></svg></span>
+    <span class="pitch-icon" style="top:38%;left:-1%;transform:rotate(10deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14c4-1 6-4 7-8l2 3 3-2c1 3 2 5 4 6-2 1-4 0-5-1l-2 2c-2 2-6 2-9 0z"/></svg></span>
+    <span class="pitch-icon" style="top:30%;right:8%;transform:rotate(-20deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4c-4 0-8 3-8 7h16c0-4-4-7-8-7zm-3 9v6h2v-4h2v4h2v-6h-6z"/></svg></span>
+    <span class="pitch-icon" style="bottom:6%;left:10%;transform:rotate(24deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2-1 3-2 4s-1 2-1 4H8c0-2 0-3-1-4s-2-2-2-4a7 7 0 0 1 7-7zm-2 18h4l-1 2h-2l-1-2z"/></svg></span>
+    <span class="pitch-icon" style="bottom:-4px;right:14%;transform:rotate(-8deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 8 8 8 12a8 8 0 1 1-16 0c0-4 4-7 8-12z"/></svg></span>
+    <span class="pitch-icon" style="top:55%;right:-1%;transform:rotate(15deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v3l-2-1-2 1-2-1-2 1-2-1v-3l2-3V3z"/></svg></span>
+    <span class="pitch-icon" style="bottom:22%;left:45%;transform:rotate(-24deg)" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M13 11c3 2 5 5 5 9H7c2-3 4-6 6-9z"/></svg></span>
+    <p>Hearth & Mill East is a fill-in-the-blank party game that turns your awkward personality and lackluster social skills into hours of fun! Wow.</p>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- How it works -->
+<section>
+  <p>The game is simple. Each round, one player asks a question from a black card, and everyone else answers with their funniest white card.</p>
+</section>
+
+<hr class="sep">
+
+<!-- Buy the game. -->
+<section>
+  <h2>Buy the game.</h2>
+  <div class="carousel-viewport">
+  <div class="carousel" id="buy-carousel">
+    <div class="product-card">
+      <div class="art">[Stand-in image — product photo not reproduced]</div>
+      <h3>Family Edition</h3>
+      <p>Play CAH with your kids.</p>
+    </div>
+    <div class="product-card">
+      <div class="art">[Stand-in image — product photo not reproduced]</div>
+      <h3>Culture Wars Pack</h3>
+      <p class="marker"><b>[Description not recorded]</b> — deskripsi Culture Wars Pack tidak tercatat di kedua sumber; nama produk terverifikasi di carousel live 23 Nov 2026.</p>
+    </div>
+    <div class="product-card">
+      <div class="art">[Stand-in image — product photo not reproduced]</div>
+      <h3>Hot Box</h3>
+      <p class="marker"><b>[Description not recorded]</b> — deskripsi Hot Box tidak tercatat di kedua sumber; nama produk terverifikasi di carousel live 23 Nov 2026.</p>
+    </div>
+    <div class="product-card">
+      <div class="art">[Stand-in image — product photo not reproduced]</div>
+      <h3>Ass Pack</h3>
+      <p class="marker"><b>[Description not recorded]</b> — deskripsi Ass Pack tidak tercatat di kedua sumber.</p>
+    </div>
+    <div class="product-card">
+      <div class="art">[Stand-in image — product photo not reproduced]</div>
+      <h3>Weed Pack</h3>
+      <p class="marker"><b>[Description not recorded]</b> — deskripsi Weed Pack tidak tercatat di kedua sumber.</p>
+    </div>
+  </div>
+  </div>
+  <div class="carousel-controls">
+    <button type="button" id="carousel-prev">Previous</button>
+    <button type="button" id="carousel-next">Next</button>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- Steal the game. -->
+<section>
+  <h2>Steal the game.</h2>
+  <p>Since day one, Hearth & Mill East has been available as a free download on our website. You can download the PDFs and printing instructions right here — all you need is a printer, scissors, and a prehensile appendage.</p>
+  <p>Please note: there's no legal way to use these PDFs to make money, so don't ask.</p>
+  <div><span class="badge">Free! Download now!</span></div>
+  <!-- Target file PDF tidak tercatat; tautan memakai "#" -->
+  <div><a class="download-link" href="#">Download Files</a></div>
+</section>
+
+<hr class="sep">
+
+<!-- Stuff we've done. -->
+<section>
+  <h2>Stuff we've done.</h2>
+  <div class="stunts">
+    <div class="stunt">
+      <div class="art">[Stand-in image — stunt photo not reproduced]</div>
+      <div class="body"><h3>Black Friday 2018</h3><p>Holy fuck we had some deals.</p></div>
+    </div>
+    <div class="stunt">
+      <div class="art">[Stand-in image — stunt photo not reproduced]</div>
+      <div class="body"><h3>Science Scholarship</h3><p>A full-tuition scholarship for women.</p></div>
+    </div>
+    <div class="stunt">
+      <div class="art">[Stand-in image — stunt photo not reproduced]</div>
+      <div class="body"><h3>Holiday Hole</h3><p>You paid us to dig a big hole in the ground.</p></div>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- Newsletter -->
+<section class="newsletter">
+  <div class="nl-text">To find out first when we chop up a Picasso, give us your email:
+    <form action="#" method="post" onsubmit="return false;"><input type="email" name="email" placeholder="email" aria-label="Email"></form>
+    We'll only email you like twice a year and we won't share your info with anybody else.
+    <button type="button" onclick="return false;">[button label not recorded]</button>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- FAQ -->
+<section>
+  <h2>Your dumb questions.</h2>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">Where can I buy Hearth & Mill East?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>Our products are available all over the place…</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>We make localized versions of Hearth & Mill East for Canada, Australia, and the UK, plus a whole special 'International Edition' devoid of any exciting country-specific jokes. You can get all of that stuff on our webstore.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>The game is simple. Each round, one player asks a question with a black card, and everyone else answers with their funniest white card. You can read the official rules here.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>Take a deep breath. Contemplate the transience of all things. In your mind's eye, envision the faces of everyone you love and everything you hold dear, and let them go. Then go to our webstore FAQ, and if that doesn't help, send us an email at <a href="mailto:hello@hearthmilleast.example">hello@hearthmilleast.example</a>.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>Yes, and it's mostly fart jokes. You can check out Hearth & Mill East: Family Edition here.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>Absolutely. We rewrite huge swaths of the game every year, swapping in spicy hot jokes to replace lame dated references. For example, we recently replaced 'Hillary Clinton's emails' with 'A time-traveling Chinese general from the Shang Dynasty.' The latest edition is 2.3, and it's almost completely different from the original version of the game.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>You can help us test out new cards at the official Hearth & Mill East Lab. You can also play online at Pretend You're Xyzzy (though we can't promise they'll always have the latest cards and we can't vouch for their user-generated content).</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>Finally, we highly recommend not playing online and instead playing in the real world so you can look your dad in the eye while saying 'pixelated bukkake.'</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>No! We legally own the name 'Hearth & Mill East' as well as the design of our game, the slogan, our logos, and all of our writing.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>No you don't. But you can submit your ideas anonymously here if you want to. We promise never to look at them.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>We're way too busy for bullshit like that. Check out Your Dumb Jokes. It contains 50 blank cards that you can fill with your stupid card ideas. Note: this policy does not apply to Hugh Jackman.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>We did. It's in Maine, and you can learn more here.</p>
+    </div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button" aria-expanded="false"><span class="faq-qtext">[Question not recorded]</span><span class="faq-icon" aria-hidden="true">+</span></button>
+    <div class="faq-a" hidden>
+      <p>We briefly stopped producing our game to fulfill our lifelong dream of launching Original Prongles. But that was a financial catastrophe, so now we're back to making comedy card games.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="foot">
+    <div>
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="shop.html">All Products</a></li>
+        <li><a href="#">Main Games</a></li>
+        <li><a href="#">Expansions</a></li>
+        <li><a href="#">Family</a></li>
+        <li><a href="#">Packs</a></li>
+        <li><a href="#">Other Stuff</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Info</h4>
+      <ul>
+        <li><a href="about.html">About</a></li>
+        <li><a href="#">Support</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Retailers</a></li>
+        <li><a href="#">Steal</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Find Us</h4>
+      <ul>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">TikTok</a></li>
+        <li><a href="#">Bluesky</a></li>
+        <li><a href="#">Amazon</a></li>
+        <li><a href="#">Target</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Email List</h4>
+      <p>Sign up and we'll let you know first when we do anything:</p>
+      <form action="#" method="post" onsubmit="return false;">
+        <input type="email" name="email" placeholder="email" aria-label="Email">
+        <button type="button" onclick="return false;">[button label not recorded]</button>
+      </form>
+    </div>
+  </div>
+  <div class="legal">
+    <a href="#">Terms of Use</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Submission Terms</a>
+    <a href="#" id="cookie-preferences">Cookie Preferences</a>
+    <span>©2026 Hearth & Mill East LLC</span>
+    <span class="region">Indonesia</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- 1. Hero card deck: re-deal on click only (§8A #6) ----
+     Verbatim card pool observed live 23 Nov 2026. Each deal shows a random
+     subset in random positions/rotations. NO continuous drifting: whether
+     the cards drift on their own was NOT determined live. */
+  var DECK = [
+    { text: 'Prescription pain killers.', kind: 'white' },
+    { text: 'Funneling money through a series of shell companies.', kind: 'white' },
+    { text: 'Pulling Grandpa\u2019s pants down\u2026', kind: 'white' },
+    { text: 'Some god damn peace and quiet.', kind: 'white' },
+    { text: 'My gay best friend', kind: 'white' },
+    { text: 'Coming to Broadway', kind: 'black' }
+  ];
+  var heroDeck = document.getElementById('hero-deck');
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function deal() {
+    if (!heroDeck) return;
+    heroDeck.innerHTML = '';
+    var hand = shuffle(DECK).slice(0, 5);
+    hand.forEach(function (card) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'hero-card ' + card.kind;
+      el.textContent = card.text;
+      el.style.left = (Math.random() * 72) + '%';
+      el.style.top = (Math.random() * 42) + '%';
+      el.style.transform = 'rotate(' + (Math.floor(Math.random() * 29) - 14) + 'deg)';
+      el.addEventListener('click', deal); /* clicking a card re-deals the deck */
+      heroDeck.appendChild(el);
+    });
+  }
+  deal();
+
+  /* ---- 2. Cookie-consent dialog (§8A #13) ----
+     Shown on load, covering the hero. Dismissal verified live only for
+     "Reject All"; Accept All / Customize also dismiss here (no preferences
+     panel was observed, so none is built). No open/close animation was
+     observed, so show/hide is instant. */
+  var overlay = document.getElementById('cookie-overlay');
+  function hideCookie() { if (overlay) overlay.hidden = true; }
+  function showCookie() { if (overlay) overlay.hidden = false; }
+  Array.prototype.forEach.call(
+    document.querySelectorAll('[data-cookie-dismiss]'),
+    function (btn) { btn.addEventListener('click', hideCookie); });
+  var prefs = document.getElementById('cookie-preferences');
+  if (prefs) prefs.addEventListener('click', function (e) { e.preventDefault(); showCookie(); });
+
+  /* ---- 3. "Buy the game." carousel (§8A #7) ----
+     Next slides the product row one card to the left (the first card moves
+     out left, Culture Wars Pack / Hot Box / Ass Pack follow into view);
+     Previous slides it back. Slide duration/easing were NOT measured live. */
+  var track = document.getElementById('buy-carousel');
+  var prevBtn = document.getElementById('carousel-prev');
+  var nextBtn = document.getElementById('carousel-next');
+  var index = 0;
+  function step() {
+    if (!track || !track.firstElementChild) return 320;
+    return track.firstElementChild.offsetWidth + 20; /* card width + gap */
+  }
+  function maxIndex() {
+    if (!track) return 0;
+    var viewport = track.parentElement;
+    var visible = Math.max(1, Math.floor(viewport.clientWidth / step()));
+    return Math.max(0, track.children.length - visible);
+  }
+  function updateCarousel() {
+    if (!track) return;
+    index = Math.max(0, Math.min(index, maxIndex()));
+    track.style.transform = 'translateX(' + (-index * step()) + 'px)';
+    if (prevBtn) prevBtn.disabled = (index === 0);
+    if (nextBtn) nextBtn.disabled = (index === maxIndex());
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () { index--; updateCarousel(); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { index++; updateCarousel(); });
+  window.addEventListener('resize', updateCarousel);
+  updateCarousel();
+
+  /* ---- 4. FAQ accordion (§8A #3) ----
+     Click expands the answer; the "+" rotates to "×"; other rows stay
+     "+" / collapsed (single-open). Expansion duration was NOT measured
+     live, so expand/collapse is instant. */
+  var items = document.querySelectorAll('.faq-item');
+  Array.prototype.forEach.call(items, function (item) {
+    var btn = item.querySelector('.faq-q');
+    var ans = item.querySelector('.faq-a');
+    if (!btn || !ans) return;
+    btn.addEventListener('click', function () {
+      var isOpen = item.classList.contains('open');
+      Array.prototype.forEach.call(items, function (other) {
+        other.classList.remove('open');
+        other.querySelector('.faq-a').hidden = true;
+        other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        ans.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

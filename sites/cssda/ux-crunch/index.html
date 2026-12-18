@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Margin Journal Co — Where it all meets.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: ivory; color: black; }
+  a { color: inherit; }
+  .dock-wrap { position: sticky; top: 16px; z-index: 20; display: flex; justify-content: center; padding-top: 16px; }
+  .dock { position: relative; display: flex; background: black; border-radius: 999px; padding: 6px; }
+  .dock__pill { position: absolute; top: 6px; bottom: 6px; left: 6px; width: 70px; background: orangered; border-radius: 999px; transition: right 0.38s cubic-bezier(0.3, 1.25, 0.6, 1), left 0.5s cubic-bezier(0.55, 0, 0.2, 1) 0.09s, opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  .dock a { position: relative; z-index: 1; color: white; text-decoration: none; font-size: 14px; padding: 10px 18px; border-radius: 999px; }
+  main section { max-width: 1080px; margin: 0 auto; padding: 72px 32px; }
+  h1 { font-size: 104px; line-height: 1.1; letter-spacing: -0.04em; font-weight: 500; margin-bottom: 24px; }
+  h1 .accent { color: orangered; }
+  h2 { font-size: 64px; line-height: 1.1; font-weight: 500; margin-bottom: 16px; }
+  h3 { font-size: 24px; margin-bottom: 10px; }
+  p { font-size: 16px; line-height: 1.6; margin-bottom: 16px; }
+  .eyebrow { font-size: 13px; letter-spacing: .15em; font-weight: bold; margin-bottom: 16px; }
+  .hero { text-align: center; position: relative; min-height: 520px; }
+  .hero .shape { width: 280px; height: 280px; margin: 32px auto; position: relative; }
+  .hero .lobe { position: absolute; width: 130px; height: 130px; background: ivory; border: 2px solid black; border-radius: 50%; }
+  .hero .lobe.l1 { left: 0; top: 0; }
+  .hero .lobe.l2 { right: 0; top: 0; }
+  .hero .lobe.l3 { left: 0; bottom: 0; }
+  .hero .lobe.l4 { right: 0; bottom: 0; }
+  .hero .sphere { position: absolute; width: 26px; height: 26px; background: black; border-radius: 50%; }
+  .hero .sphere.s1 { left: 8%; top: 12%; }
+  .hero .sphere.s2 { right: 10%; top: 20%; }
+  .hero .sphere.s3 { left: 16%; bottom: 14%; }
+  .hero .sphere.s4 { right: 14%; bottom: 8%; }
+  .hero .sphere.s5 { left: 42%; top: 4%; }
+  .event-card { border: 1px solid black; border-radius: 32px; padding: 32px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .event-card .left { flex: 1; min-width: 260px; }
+  .event-card .right { flex: 1; min-width: 260px; }
+  .event-card input { width: 100%; padding: 12px; font-size: 15px; border: 1px solid black; border-radius: 999px; font-family: sans-serif; background: white; }
+  .event-card button { margin-top: 12px; padding: 12px 24px; border-radius: 999px; border: none; background: orangered; color: white; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .tba { font-size: 48px; font-weight: 500; }
+  .idea { background: black; color: white; max-width: none; }
+  .idea .inner { max-width: 1080px; margin: 0 auto; padding: 72px 32px; text-align: center; position: relative; }
+  .idea h2 { color: white; }
+  .idea .spiral { font-size: 22px; line-height: 1.7; max-width: 640px; margin: 32px auto; }
+  .idea .photo { width: 220px; height: 220px; margin: 24px auto; border: 1px dashed grey; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: darkgrey; font-size: 14px; text-align: center; padding: 16px; }
+  .values-cards { display: flex; gap: 20px; flex-wrap: wrap; }
+  .values-cards .vcard { flex: 1; min-width: 240px; border-radius: 32px; padding: 28px; }
+  .vcard.yellow { background: gold; }
+  .vcard.blue { background: royalblue; color: white; }
+  .vcard.purple { background: slateblue; color: white; }
+  .archive-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .archive-card { border: 1px solid black; border-radius: 28px; overflow: hidden; cursor: pointer; background: white; }
+  .archive-card .img { height: 170px; background: antiquewhite; display: flex; align-items: center; justify-content: center; color: dimgray; font-size: 14px; text-align: center; padding: 12px; }
+  .archive-card .body { padding: 20px; }
+  .archive-card .detail { display: none; padding: 0 20px 20px; }
+  .archive-card.open .detail { display: block; }
+  .sponsors { display: flex; gap: 32px; flex-wrap: wrap; align-items: center; font-size: 22px; font-weight: bold; }
+  .contact { background: orangered; color: white; max-width: none; }
+  .contact .inner { max-width: 1080px; margin: 0 auto; padding: 72px 32px; }
+  .contact h2 { color: white; }
+  .contact p { color: white; }
+  .contact input { width: 100%; max-width: 480px; padding: 14px; font-size: 15px; border: none; border-radius: 999px; font-family: sans-serif; }
+  footer { background: black; color: white; padding: 56px 32px 32px; }
+  footer .cols { max-width: 1080px; margin: 0 auto; display: flex; gap: 64px; flex-wrap: wrap; }
+  footer h3 { color: white; font-size: 14px; letter-spacing: .1em; margin-bottom: 12px; }
+  footer a { display: block; color: white; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  footer .wordmark { max-width: 1080px; margin: 48px auto 0; font-size: 110px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; word-break: break-all; }
+  .reveal { opacity: 0; filter: blur(12px); transform: translateY(0.2em); }
+  .reveal.visible { opacity: 1; filter: none; transform: none; }
+  .privacy { max-width: 860px; margin: 0 auto; padding: 64px 32px; }
+  .privacy h1 { font-size: 56px; }
+  .privacy h2 { font-size: 28px; margin: 32px 0 12px; }
+  .back { display: inline-block; margin-bottom: 20px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="dock-wrap">
+  <nav class="dock" id="dock">
+    <span class="dock__pill" id="dockPill"></span>
+    <a href="#event" data-section="event">Event</a>
+    <a href="#idea" data-section="idea">Idea</a>
+    <a href="#values" data-section="values">Values</a>
+    <a href="#archive" data-section="archive">Archive</a>
+    <a href="#about" data-section="about">About</a>
+    <a href="#contact" data-section="contact">Contact</a>
+  </nav>
+</div>
+
+<main id="view-home">
+<section class="hero">
+  <p>New event is coming soon</p>
+  <h1>Where it all <span class="accent">meets.</span></h1>
+  <p>UX Margin Journal Co is London's leading event sharing practical insights and honest conversations on UX, product design, research, AI, and digital craft.</p>
+  <div class="shape">
+    <span class="lobe l1"></span><span class="lobe l2"></span><span class="lobe l3"></span><span class="lobe l4"></span>
+    <span class="sphere s1"></span><span class="sphere s2"></span><span class="sphere s3"></span><span class="sphere s4"></span><span class="sphere s5"></span>
+  </div>
+</section>
+
+<section id="event" class="reveal">
+  <p class="eyebrow">Event</p>
+  <div class="event-card">
+    <div class="left">
+      <p class="tba">TBA</p>
+      <p><strong>The next one is in the works.</strong></p>
+      <p>We're lining up the speakers, the venue and the date. Leave your email on the right and you'll be the first to know when tickets go live.</p>
+    </div>
+    <div class="right">
+      <h3>Get notified first</h3>
+      <p>Ticket's available soon</p>
+      <form onsubmit="return false">
+        <input type="email" placeholder="Type in your e-mail address" aria-label="Type in your e-mail address">
+        <button type="submit">Get notified first</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="idea" class="idea reveal">
+  <div class="inner">
+    <p class="eyebrow">(IDEA)</p>
+    <div class="photo">[Gambar] Foto tengah IDEA</div>
+    <p class="spiral">Bringing the best thinkers, speakers and leaders from across design together in intimate meet-up environments.</p>
+  </div>
+</section>
+
+<section id="values" class="reveal">
+  <p class="eyebrow">(VALUES)</p>
+  <h2>What every UX Margin Journal Co is built on.</h2>
+  <div class="values-cards">
+    <div class="vcard yellow"><h3>(PEOPLE)</h3><p>World-class th[inkers]</p></div>
+    <div class="vcard blue"><h3>(PLACE)</h3><p><strong>Premium, and open to all</strong></p><p>Considered venues that feel elevated, yet welcoming and easy to walk into.</p></div>
+    <div class="vcard purple"><h3>(TIME)</h3><p><strong>Designed for dialogue</strong></p><p>Time set aside for questions, open debate and the conversations afterwards.</p></div>
+  </div>
+</section>
+
+<section id="archive" class="reveal">
+  <p class="eyebrow">(ARCHIVE)</p>
+  <h2>Past editions.</h2>
+  <p>Explore past UX Margin Journal Co events and revisit the talks, insights, and discussions shared by our speakers.</p>
+  <div class="archive-cards">
+    <div class="archive-card" onclick="this.classList.toggle('open')">
+      <div class="img">[Gambar] Female Product Lead</div>
+      <div class="body">
+        <h3>Female Product Lead</h3>
+        <p>Wed, 23 Sept 2026 · Lloyds Banking Group</p>
+        <p>Is AI pushing women and underrepresented groups out of tech?</p>
+      </div>
+      <div class="detail">
+        <p>Wed, 23 Sept 2026 · Lloyds Banking Group</p>
+        <p>Is AI pushing women and underrepresented groups out of tech?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="reveal">
+  <p class="eyebrow">(ABOUT)</p>
+  <h2>Small rooms.</h2>
+</section>
+
+<section class="reveal">
+  <div class="sponsors">
+    <span>LLOYDS</span><span>CodeRabbit</span><span>monzo</span><span>FORMAT-3</span><span>Gale &amp; Co.</span>
+  </div>
+</section>
+
+<section id="contact" class="contact reveal">
+  <div class="inner">
+    <p class="eyebrow">(CONTACT)</p>
+    <h2>Don't miss the next one.</h2>
+    <p>We'll let you know when the next event is on, who's speaking, and when we post something new. A few emails a year, nothing more.</p>
+    <form onsubmit="return false">
+      <input type="email" placeholder="Type in your e-mail address" aria-label="Type in your e-mail address">
+    </form>
+  </div>
+</section>
+</main>
+
+<main id="view-privacy" hidden>
+<div class="privacy">
+  <a href="#" class="back" id="privacyBack">&larr; Back to home</a>
+  <h1>Privacy Policy</h1>
+  <p>Last updated: November 2026</p>
+  <p>(01) (02) (03) (04) (05) (06) (07) (08) (09) (10) (11)</p>
+  <p>This Privacy Policy explains how Format-3 Studio Ltd, operating UX Margin Journal Co, collects, uses, and protects your personal data when you use marginjournalco.example or attend UX Margin Journal Co events.</p>
+  <h2>Who We Are</h2>
+  <p>UX Margin Journal Co is operated by: Format-3 Studio Ltd</p>
+  <p>Website: marginjournalco.example</p>
+  <p>Email: hello@marginjournalco.example</p>
+  <h2>Information We Collect</h2>
+  <h2>Information You Provide</h2>
+</div>
+</main>
+
+<footer>
+  <div class="cols">
+    <div>
+      <h3>(USEFUL)</h3>
+      <a href="#about">Format-3</a>
+      <a href="#about">Gale &amp; Co.</a>
+    </div>
+    <div>
+      <h3>(UPDATES)</h3>
+      <a href="#contact">Join our Slack</a>
+      <a href="#contact">LinkedIn</a>
+    </div>
+    <div>
+      <h3>(LEGAL)</h3>
+      <a href="#footer">Terms &amp; Conditions</a>
+      <a href="#footer">Cookies</a>
+      <a href="#" id="privacyLink">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="wordmark">UX Margin Journal Co</div>
+</footer>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var privacy = document.getElementById('view-privacy');
+  document.getElementById('privacyLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    home.hidden = true;
+    privacy.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('privacyBack').addEventListener('click', function (e) {
+    e.preventDefault();
+    privacy.hidden = true;
+    home.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  var pill = document.getElementById('dockPill');
+  var links = document.querySelectorAll('#dock a');
+  var sections = ['event', 'idea', 'values', 'archive', 'about', 'contact'];
+  function spy() {
+    var current = 'event';
+    sections.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= window.innerHeight / 2) { current = id; }
+    });
+    links.forEach(function (a) {
+      if (a.getAttribute('data-section') === current) {
+        pill.style.left = (a.offsetLeft) + 'px';
+        pill.style.width = (a.offsetWidth) + 'px';
+      }
+    });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  window.addEventListener('resize', spy);
+  spy();
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
+})();
+</script>
+</body>
+</html>

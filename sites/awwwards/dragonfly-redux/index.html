@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arjun Mehta — Arjun Mehta Capital</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; background: none; border: none; cursor: pointer; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---------- Corner letters + toolbar ---------- */
+  .corner { position: fixed; z-index: 40; font-family: serif; font-size: 64px; line-height: 1; color: white; cursor: pointer; }
+  .corner.tl { top: 24px; left: 32px; }
+  .corner.tr { top: 24px; right: 32px; }
+  .corner.bl { bottom: 24px; left: 32px; }
+  .corner.br { bottom: 24px; right: 32px; }
+  .plus { position: fixed; z-index: 40; font-size: 20px; color: white; }
+  .plus.pl { top: 30px; left: 110px; }
+  .plus.pr { top: 30px; right: 110px; }
+  #toolbar { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 41;
+    background: dimgrey; color: white; display: none; align-items: center; gap: 10px;
+    padding: 10px 18px; font-size: 12px; letter-spacing: 3px; }
+  #toolbar.show { display: flex; }
+  #toolbar .dots { color: orangered; letter-spacing: 2px; }
+  #toolbar .mark { font-family: serif; font-size: 16px; }
+
+  /* ---------- Homepage layout ---------- */
+  #home-view { background: black; color: white; padding: 0 48px 80px; }
+  .hero { min-height: 100vh; position: relative; }
+  .hero-nav { position: absolute; top: 120px; left: 0; display: flex; flex-direction: column; gap: 12px;
+    font-size: 13px; letter-spacing: 3px; color: white; }
+  .hero-nav a { color: white; }
+  .hero-nav a:hover { color: orangered; }
+  .hero-nav a.dead { color: grey; }
+  section.block { padding: 90px 0 30px; border-top: 1px solid dimgrey; }
+  .sec-label { font-family: monospace; font-size: 13px; letter-spacing: 2px; color: orangered; }
+  .sec-label .num { color: white; }
+  h2.big { font-family: serif; font-size: 64px; line-height: 1.05; font-weight: bold; color: white; margin: 24px 0; }
+  .blur-in { filter: blur(10px); opacity: 0.4; transition: filter 0.6s ease, opacity 0.6s ease; }
+  .blur-in.in-view { filter: blur(0); opacity: 1; }
+  p.body { font-size: 17px; line-height: 1.7; color: grey; max-width: 760px; }
+  p.body.white { color: white; }
+  .ethos { font-family: serif; font-size: 22px; letter-spacing: 4px; color: white; margin: 40px 0 16px; }
+  .since { display: flex; align-items: center; gap: 24px; margin: 48px 0; }
+  .since h2 { font-family: serif; font-size: 84px; color: white; }
+  .img-ph { border: 1px solid dimgrey; background: dimgrey; color: white; display: flex; align-items: center;
+    justify-content: center; text-align: center; font-size: 12px; line-height: 1.6; padding: 16px; }
+
+  /* ---------- Arjun Mehta ---------- */
+  .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 32px 0; }
+  .article-card { border: 1px solid dimgrey; padding: 0 0 20px; cursor: pointer; }
+  .article-card .img-ph { height: 180px; border: none; border-bottom: 1px solid dimgrey;
+    background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 8px 8px; }
+  .article-card h3 { font-family: serif; font-size: 30px; color: white; margin: 18px 18px 10px; line-height: 1.2; }
+  .article-card .tag { font-size: 12px; letter-spacing: 3px; color: orangered; margin: 0 18px 10px; }
+  .article-card p { font-size: 15px; line-height: 1.6; color: grey; margin: 0 18px; }
+  .all-count { font-family: serif; font-size: 28px; color: white; margin: 32px 0 16px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+  .filters button { border: 1px solid dimgrey; color: white; padding: 8px 14px; font-size: 12px; letter-spacing: 2px; }
+  .more-list { display: flex; flex-direction: column; gap: 0; border-top: 1px solid dimgrey; }
+  .more-item { padding: 22px 0; border-bottom: 1px solid dimgrey; }
+  .more-item h3 { font-size: 20px; color: white; letter-spacing: 1px; margin-bottom: 8px; }
+  .more-item p { font-size: 15px; line-height: 1.6; color: grey; }
+  .load-more { margin-top: 28px; border: 1px solid white; color: white; padding: 12px 22px; font-size: 13px; letter-spacing: 3px; }
+
+  /* ---------- Team ---------- */
+  .team-count { font-family: serif; font-size: 120px; color: white; line-height: 1; margin: 16px 0 32px; }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: dimgrey; border: 1px solid dimgrey; }
+  .member { background: black; padding: 20px; }
+  .member .name { font-size: 15px; font-weight: bold; color: white; letter-spacing: 1px; }
+  .member .role { font-size: 13px; color: grey; margin-top: 6px; line-height: 1.5; }
+  .member .bio { margin-top: 12px; font-size: 11px; letter-spacing: 2px; color: orangered; }
+
+  /* ---------- Portfolio ---------- */
+  .spotlight { border-top: 1px solid dimgrey; margin-top: 24px; }
+  .spot-row { display: flex; justify-content: space-between; align-items: center; padding: 22px 8px;
+    border-bottom: 1px solid dimgrey; cursor: pointer; transition: background 0.25s ease; }
+  .spot-row .sname { font-family: serif; font-size: 40px; color: white; }
+  .spot-row .scat { font-size: 13px; letter-spacing: 3px; color: grey; }
+  .spot-row .splus { font-size: 28px; color: white; opacity: 0; }
+  .spot-row:hover { background: orangered; }
+  .spot-row:hover .sname, .spot-row:hover .scat { color: white; }
+  .spot-row:hover .splus { opacity: 1; }
+  .index-list { columns: 3; column-gap: 32px; margin-top: 20px; }
+  .index-letter { font-family: serif; font-size: 22px; color: orangered; margin: 14px 0 6px; break-after: avoid; }
+  .index-name { font-size: 14px; color: grey; line-height: 1.9; break-inside: avoid; }
+
+  /* ---------- Careers + footer ---------- */
+  .career-item { padding: 22px 0; border-bottom: 1px solid dimgrey; font-size: 17px; color: white; letter-spacing: 1px; }
+  .career-item .view { color: orangered; font-size: 13px; letter-spacing: 3px; }
+  footer { border-top: 1px solid dimgrey; margin-top: 80px; padding-top: 40px; display: grid;
+    grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  footer h4 { font-size: 12px; letter-spacing: 3px; color: orangered; margin-bottom: 14px; }
+  footer a, footer p { display: block; font-size: 14px; color: grey; line-height: 2; }
+  footer a.dead { color: dimgrey; }
+
+  /* ---------- Article view ---------- */
+  #article-view { background: white; color: black; min-height: 100vh; padding: 28px 48px 80px; }
+  .art-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid lightgrey; padding-bottom: 18px; }
+  .art-logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .art-logo .sq { width: 26px; height: 26px; background: orangered; }
+  .art-logo .w { font-size: 18px; font-weight: bold; letter-spacing: 3px; color: black; }
+  .art-tools button { border: 1px solid grey; padding: 6px 12px; font-size: 14px; margin-left: 8px; color: black; }
+  .art-meta { margin-top: 48px; font-size: 13px; letter-spacing: 2px; color: grey; }
+  .art-meta span + span { margin-left: 18px; }
+  #article-view h1 { font-family: serif; font-size: 56px; line-height: 1.1; color: black; margin: 22px 0; max-width: 900px; }
+  .art-author { font-size: 15px; letter-spacing: 2px; color: black; margin-bottom: 40px; }
+  .art-author .share { color: grey; margin-left: 24px; }
+  #article-view p { font-size: 18px; line-height: 1.8; color: black; max-width: 760px; margin-bottom: 24px; }
+  #article-view h2 { font-family: serif; font-size: 32px; color: black; margin: 40px 0 16px; max-width: 760px; }
+  .art-foot { border-top: 1px solid lightgrey; margin-top: 64px; padding-top: 28px; }
+  .art-foot p { font-size: 15px; color: grey; letter-spacing: 1px; }
+  .art-foot .links { margin-top: 16px; font-size: 13px; letter-spacing: 2px; color: black; }
+  .art-foot .copy { margin-top: 16px; font-size: 13px; color: grey; }
+</style>
+</head>
+<body>
+
+<div class="corner tl" data-nav="home" title="D F L Y — kembali ke atas">D</div>
+<div class="corner tr" data-nav="home" title="D F L Y — kembali ke atas">F</div>
+<div class="corner bl" data-nav="home" title="D F L Y — kembali ke atas">L</div>
+<div class="corner br" data-nav="home" title="D F L Y — kembali ke atas">Y</div>
+<div class="plus pl">+</div>
+<div class="plus pr">+</div>
+<div id="toolbar"><span class="mark">D</span><span class="dots">● ● ●</span><span>MENU</span></div>
+
+<!-- ============ HOMEPAGE ============ -->
+<main class="view active" id="home-view">
+  <div class="hero">
+    <nav class="hero-nav">
+      <a data-nav="about">ABOUT 02</a>
+      <a data-nav="writing">Arjun Mehta 03</a>
+      <a data-nav="team">TEAM 04</a>
+      <a data-nav="portfolio">PORTFOLIO 05</a>
+      <a data-nav="careers">CAREERS 06</a>
+      <a data-nav="dead">CONTACT 07</a>
+      <a data-nav="dead">TERMS</a>
+      <a data-nav="dead">DISCLOSURES</a>
+    </nav>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="block" id="about">
+    <div class="sec-label"><span class="num">01</span> SEC-01 ABOUT</div>
+    <p class="body white" style="margin-top:32px; font-size:20px;">Eight years in crypto, Arjun Mehta brings access and influence to crypto teams with global aspirations</p>
+    <div class="since">
+      <h2 class="blur-in">SINCE DAY 1</h2>
+      <div class="img-ph" style="width:180px; height:120px;">[gambar kecil — tidak teramati]</div>
+    </div>
+    <div class="ethos">ETHOS</div>
+    <p class="body">We are a team of deeply technical crypto-natives. We invest across stages, from seed to Series B and beyond, with a global mandate and the flexibility to invest across tokens, equity, and everything in between.</p>
+  </section>
+
+  <!-- Arjun Mehta -->
+  <section class="block" id="writing">
+    <div class="sec-label"><span class="num">02</span> SEC-02 Arjun Mehta</div>
+    <div class="featured">
+      <article class="article-card" data-nav="article">
+        <div class="img-ph">[foto artikel — render halftone]</div>
+        <h3>In Defense of Exponentials</h3>
+        <div class="tag">OPINION</div>
+        <p>I used to tell founders, the reaction you are going to get to your launch is not hate, it's indifference. By default, nobody cares…</p>
+      </article>
+      <article class="article-card" data-nav="dead">
+        <div class="img-ph">[foto artikel — render halftone]</div>
+        <h3>Stablecoins and the Collapse of the Legacy Payment Model</h3>
+        <div class="tag">OPINION</div>
+        <p>Stablecoins aren't just an improvement on or connective tissue for existing payment rails, they allow companies to bypass those…</p>
+      </article>
+    </div>
+    <div class="all-count">13 ALL CONTENT</div>
+    <div class="filters">
+      <button type="button">ALL</button>
+      <button type="button">COMMENT-LETTER</button>
+      <button type="button">LEGAL</button>
+      <button type="button">OPINION</button>
+      <button type="button">RECRUITING</button>
+      <button type="button">RESEARCH</button>
+    </div>
+    <div class="more-list">
+      <div class="more-item"><h3>Arjun Mehta'S STATE OF AIRDROPS REPORT 2025</h3><p>We analyzed data from over 12 airdrops (11 geoblocked airdrops and 1 non-geoblocked airdrop as a con</p></div>
+      <div class="more-item"><h3>IN DEFENSE OF EXPONENTIALS</h3></div>
+      <div class="more-item"><h3>THE COMPREHENSIVE GUIDE TO TOKEN COMPENSATION</h3><p>Designing token-based compensation is a hard problem, especially given token liquidity and the volat</p></div>
+      <div class="more-item"><h3>Arjun Mehta'S 2023 CRYPTO COMPENSATION REPORT</h3><p>Crypto moves fast, and industry compensation data is scarce — especially comprehensive analyses. Thi</p></div>
+      <div class="more-item"><h3>STABLECOIN PAYMENTS FROM THE GROUND UP: A $94 BILLION STUDY BY ARTEMIS, CASTLE ISLAND, AND Arjun Mehta</h3><p>Stablecoins have quickly become a credible alternative to traditional payment and settlement network</p></div>
+      <div class="more-item"><h3>(RE) INTRODUCING Arjun Mehta</h3><p>Arjun Mehta includes Arjun Mehta Ventures, Arjun Mehta Liquid, and now Metastable, the oldest crypto hedge</p></div>
+      <div class="more-item"><h3>THE AGENTIC ECONOMY WILL BE MASSIVE. AGENTIC COMMERCE WON'T</h3><p>Whenever an emerging narrative enters the public discourse, the prevailing thesis gets reduced to it</p></div>
+      <div class="more-item"><h3>2024/2025 CRYPTO COMPENSATION REPORT</h3><p>Compensation is one of the most common topics we're asked about by the Arjun Mehta portfolio (and beyo</p></div>
+    </div>
+    <button class="load-more" type="button" data-dead>LOAD MORE</button>
+  </section>
+
+  <!-- TEAM -->
+  <section class="block" id="team">
+    <div class="sec-label"><span class="num">03</span> SEC-03 TEAM</div>
+    <div class="team-count">40</div>
+    <div class="team-grid" id="teamGrid"></div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="block" id="portfolio">
+    <div class="sec-label"><span class="num">04</span> SEC—04 PORTFOLIO</div>
+    <p class="body" style="margin-top:32px;">From protocols to exchanges to apps and beyond, we back teams building generational companies and pr</p>
+    <div class="ethos">TENET</div>
+    <p class="body">We support teams tackling big, wicked problems and pushing the boundaries of the industry. Working o</p>
+    <h2 class="big blur-in" style="margin-top:56px;">09 SPOTLIGHT</h2>
+    <div class="spotlight" id="spotlight"></div>
+    <h2 class="big blur-in" style="margin-top:56px;">122 INDEX</h2>
+    <div class="filters">
+      <button type="button">ALL</button>
+      <button type="button">CEFI</button>
+      <button type="button">DEFI</button>
+      <button type="button">INFRASTRUCTURE</button>
+      <button type="button">L1-L2S</button>
+      <button type="button">NFT</button>
+      <button type="button">STABLECOIN</button>
+    </div>
+    <div class="index-list" id="indexList"></div>
+  </section>
+
+  <!-- CAREERS -->
+  <section class="block" id="careers">
+    <div class="sec-label"><span class="num">05</span> SEC-05 CAREERS</div>
+    <p class="body" style="margin-top:32px;">Arjun Mehta introduces world-class operators to the strongest teams in crypto. If you're ready to tackle crypto's hardest problems, let's build together.</p>
+    <div style="margin-top:32px;">
+      <div class="career-item">01 OPPORTUNITIES AT Arjun Mehta <span class="view">VIEW</span></div>
+      <div class="career-item">02 BROWSE OUR PORTFOLIO JOB BOARD <span class="view">BROWSE</span></div>
+      <div class="career-item">03 JOIN OUR TALENT NETWORK <span class="view">JOIN</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <div><h4>SECTIONS</h4><a data-nav="home">HOME</a><a data-nav="about">ABOUT</a><a data-nav="writing">Arjun Mehta</a><a data-nav="team">TEAM</a><a data-nav="portfolio">PORTFOLIO</a><a data-nav="careers">Careers Section</a></div>
+    <div><h4>CONNECT</h4><a data-nav="dead">CONTACT</a><a data-nav="dead">X</a><a data-nav="dead">LINKEDIN</a><a data-nav="dead">PRESS KIT</a></div>
+    <div><h4>LEGAL</h4><a data-nav="dead">TERMS</a><a data-nav="dead">DISCLOSURES</a></div>
+    <div><h4>INFO</h4><p>Ⓒ Arjun Mehta CAPITAL 2026</p><p>Arjun Mehta is a leading crypto investment fund. We back the best researchers and builders who will push the crypto industry forward. Our thesis is simple: the future belongs to open and decentralized systems.</p></div>
+  </footer>
+</main>
+
+<!-- ============ ARTICLE VIEW ============ -->
+<main class="view" id="article-view">
+  <div class="art-head">
+    <div class="art-logo" data-nav="home" title="Arjun Mehta — kembali ke homepage"><span class="sq"></span><span class="w">Arjun Mehta</span></div>
+    <div class="art-tools"><button type="button" data-dead>Aa</button><button type="button" data-dead>◐</button></div>
+  </div>
+  <div class="art-meta"><span>2025-11-27</span><span>OPINIONS</span><span>12 MIN READ</span></div>
+  <h1>In Defense of Exponentials</h1>
+  <div class="art-author">HASEEB QURESHI <span class="share">SHARE</span></div>
+  <p>I used to tell founders, the reaction you are going to get to your launch is not hate, it's indifference. By default, nobody cares about your new chain.</p>
+  <h2>The Cure is Worse than the Disease</h2>
+  <h2>Feeling the Exponential</h2>
+  <p>Disclosure: These are my own views. Arjun Mehta is an investor in $MON, $MEGA, $ETH, $SOL, $HYPE, $SKY</p>
+  <div class="art-foot">
+    <p>Arjun Mehta IS A LEADING CRYPTO INVESTMENT FUND. WE BACK THE BEST RESEARCHERS AND BUILDERS WHO WILL PU</p>
+    <div class="links">ABOUT US | CONTACT | X (FORMERLY TWITTER) | LINKEDIN | TERMS OF USE | DISCLOSURES</div>
+    <div class="copy">Ⓒ Arjun Mehta DIGITAL MANAGEMENT LLC 2025</div>
+  </div>
+</main>
+
+<script>
+var TEAM = [
+  ["HASEEB QURESHI", "MANAGING PARTNER"],
+  ["BO FENG", "MANAGING PARTNER"],
+  ["TOM SCHMIDT", "GENERAL PARTNER"],
+  ["ROB HADICK", "GENERAL PARTNER"],
+  ["GENGMO QI", "PARTNER"],
+  ["OMAR KANJI", "PARTNER"],
+  ["ELTON CHANG", "JUNIOR PARTNER"],
+  ["CASEY TAYLOR", "PLATFORM PARTNER & GLOBAL HEAD OF FOUNDER SUPPORT"],
+  ["TONY LI", "PORTFOLIO SUPPORT PARTNER - ASIA"],
+  ["AMAL M", "PORTFOLIO SUPPORT"],
+  ["HILDEBERT MOULIÉ", "HEAD OF DATA SCIENCE"],
+  ["JOSHUA LIM", "LIQUID PORTFOLIO ANALYST"],
+  ["HEATHER BAILEY", "HEAD OF EVENTS"],
+  ["LINDSAY LIN", "COO"],
+  ["SYLVIA LIU", "CFO"],
+  ["SCOTT HERSHORIN", "CCO"],
+  ["CHEN YUAN", "GENERAL COUNSEL"],
+  ["BRYAN EDELMAN", "ASSOCIATE GENERAL COUNSEL"],
+  ["PETER SHIN", "ASSOCIATE GENERAL COUNSEL"],
+  ["KELLY JOHNSON", "DIRECTOR OF COMPLIANCE"],
+  ["MATT MOORE", "HEAD OF SECURITY"],
+  ["MICHAL ULMER", "SENIOR INVESTOR RELATIONS ASSOCIATE"],
+  ["MICHAEL DERBIN", "SENIOR PORTFOLIO CONTROLLER"],
+  ["XINYI PAN", "PORTFOLIO CONTROLLER"],
+  ["APRIL LI", "PORTFOLIO CONTROLLER"],
+  ["HANNAH ZENG", "LEGAL OPERATIONS MANAGER"],
+  ["ZOE TANG", "SENIOR FINANCE MANAGER"],
+  ["ELAINE LEONG", "FINANCE MANAGER"],
+  ["DEMETRIOS STELLATOS", "TAX ADVISER"],
+  ["LISA KINARD", "HEAD OF PEOPLE"],
+  ["ZACK SKELLY", "HEAD OF TALENT"],
+  ["CHRIS AHSING", "TALENT PARTNER"],
+  ["RICHARD RODAIROS", "TALENT PARTNER"],
+  ["ALEX HAN", "TALENT PARTNER"],
+  ["ELICIA NG", "SINGAPORE HR & ADMIN MANAGER"],
+  ["NADIA FERRARI", "EXECUTIVE ASSISTANT"],
+  ["DI ZHANG", "EXECUTIVE ASSISTANT"],
+  ["CATHERINE GEBRON", "EXECUTIVE ASSISTANT"],
+  ["DAVID KASTNER", "SENIOR OPERATIONS MANAGER"],
+  ["EILEEN CANGANY", "BUSINESS OPERATIONS ASSOCIATE"],
+  ["PHILLIP BODINE", "SOCIAL MEDIA MANAGER"]
+];
+
+var SPOTLIGHT = [
+  ["BYBIT", "CEFI"],
+  ["NEAR FOUNDATION", "L1/L2S"],
+  ["DUNE ANALYTICS", "INFRASTRUCTURE"],
+  ["ETHENA", "STABLECOIN"],
+  ["AGORA", "STABLECOIN"],
+  ["POLYMARKET", "INFRASTRUCTURE"],
+  ["RAIN", "STABLECOIN"],
+  ["MEGAETH", "L1/L2S"],
+  ["MONAD", "L1/L2S"]
+];
+
+var INDEX = ["1INCH NETWORK", "AEVO", "AFRIEX", "AGORA", "ALLIANCE DAO", "AMBER GROUP", "ANCHORAGE DIGITAL", "ANCIENT8", "ANDRENA", "ANIMOCA BRANDS", "APEX PROTOCOL", "APTOS", "ARCX", "ARTEMIS", "AUGUST", "AURORA", "AVAIL", "AVALANCHE", "AXELAR NETWORK", "BENQI", "BIT", "BITGET", "BLOXROUTE LABS", "BLUR", "BYBIT", "CALDERA", "CELO", "CODEX", "COIN METRICS", "COMMON", "COMMONWARE", "COMPOUND LABS", "CONDUIT", "CONSENSYS", "CONTEXT", "COSMOS", "COZY FINANCE", "CRUSOE", "CRYPTOSLAM", "DEBANK", "DERIVADEX", "DOMINATION FINANCE", "DOUBLEZERO", "DRAKULA", "DUNE ANALYTICS", "DYDX", "EIGENLAYER", "ETHENA", "ETHLAS", "EVERYREALM", "EXO", "FANTASY TOP", "FLASHBOTS", "FLORIDA STREET", "FRAX", "GALACTIC HOLDINGS", "GALXE", "GAUNTLET", "GELATO", "GOLDSKY", "HASHFLOW", "HELLO.TRADE", "HIBACHI", "HOPSCOTCH", "INFSTONES", "INTERNET GAME", "INVERSION", "KAITO", "LI.FINANCE", "LIDO", "LIGHTER", "MAKERDAO", "MATTER LABS", "MEDALLION", "MEGAETH", "MEGAPOT", "MESH", "METAPOOL", "METATHEORY", "MONAD", "MORPH", "MYPRIZE", "NEAR FOUNDATION", "NEXUS", "OASIS LABS", "ONEKEY", "OPTIMISM", "ORA LABS", "ORDERLY", "PARADIGM", "PARCL", "PARTYDAO", "PERPL", "PLEASRDAO", "POLYGON", "POLYMARKET", "PRODIA", "QUANTSTAMP", "RAIN", "RENEGADE", "RHYTHMIC", "ROUTEMESH", "SAFFRON", "SANCTUM", "SHRAPNEL", "SIPHER", "SLINGSHOT DAO", "SOLEND", "STARKWARE", "SYNFUTURES", "TAKER", "THESIS", "TRLAB", "TWO CENTS", "UMA PROTOCOL", "USD.AI", "UTORG", "VARIATIONAL", "VELOCITY", "YEET", "ZA BANK", "ZAR"];
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// Team grid
+var teamGrid = document.getElementById("teamGrid");
+TEAM.forEach(function (m) {
+  var d = el("div", "member");
+  d.appendChild(el("div", "name", m[0]));
+  d.appendChild(el("div", "role", m[1]));
+  var b = el("button", "bio", "SHOW BIO");
+  b.type = "button";
+  b.setAttribute("data-dead", "");
+  d.appendChild(b);
+  teamGrid.appendChild(d);
+});
+
+// Spotlight rows
+var spot = document.getElementById("spotlight");
+SPOTLIGHT.forEach(function (s) {
+  var row = el("div", "spot-row");
+  row.appendChild(el("span", "sname", s[0]));
+  row.appendChild(el("span", "scat", s[1]));
+  row.appendChild(el("span", "splus", "+"));
+  spot.appendChild(row);
+});
+
+// Index, grouped by first letter
+var list = document.getElementById("indexList");
+var lastLetter = "";
+INDEX.forEach(function (name) {
+  var letter = name.charAt(0);
+  if (letter !== lastLetter) {
+    lastLetter = letter;
+    list.appendChild(el("div", "index-letter", letter));
+  }
+  list.appendChild(el("div", "index-name", name));
+});
+
+// Blur -> sharp on scroll
+var io = new IntersectionObserver(function (entries) {
+  entries.forEach(function (e) {
+    if (e.isIntersecting) e.target.classList.add("in-view");
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll(".blur-in").forEach(function (n) { io.observe(n); });
+
+// Toolbar appears on scroll
+var toolbar = document.getElementById("toolbar");
+window.addEventListener("scroll", function () {
+  toolbar.classList.toggle("show", window.scrollY > 100);
+});
+
+// View switching
+function showView(id) {
+  document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-nav]").forEach(function (n) {
+  n.addEventListener("click", function () {
+    var target = n.getAttribute("data-nav");
+    if (target === "article") { showView("article-view"); return; }
+    if (target === "home") { showView("home-view"); return; }
+    if (target === "dead") return;
+    showView("home-view");
+    var sec = document.getElementById(target);
+    if (sec) sec.scrollIntoView();
+  });
+});
+</script>
+</body>
+</html>

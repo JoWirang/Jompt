@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axis Collective Nine</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #050505; }
+  body {
+    background: #050505;
+    color: #fff;
+    font-family: system-ui,sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  a { color: #fff; text-decoration: none; }
+  /* §8A row 6 (verified): hovering "Contact" shows no visible change —
+     so there is deliberately no hover style on the top-bar Contact link. */
+
+  /* ---- Black load screen (§8A row 1, verified) ----
+     No preloader text at all: the page opens to a near-black screen with
+     only the fixed header visible. The first photograph appears only after
+     ~10 s (observed); the photo sequence below is hidden until then. */
+  body:not(.loaded) .photo-seq .photo { opacity: 0; }
+  body.loaded .photo-seq .photo { opacity: 1; }
+
+  /* ---- Top bar ---- */
+  header.topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 24px;
+    font-size: 12px; letter-spacing: .02em;
+    background: linear-gradient(to bottom, rgba(5,5,5,.85), rgba(5,5,5,0));
+  }
+  header.topbar .brand { font-family: ui-serif,serif; font-size: 13px; }
+  header.topbar .brand .parens { font-family: system-ui,sans-serif; }
+  header.topbar nav a, header.topbar nav span { color: #fff; }
+  /* §8A row 5 (verified): the "Index" label is hidden until the top-centre
+     control is hovered. */
+  header.topbar .index-control {
+    background: none; border: none; cursor: pointer;
+    color: #fff; font: inherit; font-size: 12px; padding: 2px 6px;
+  }
+  header.topbar .index-control .index-label { opacity: 0; }
+  header.topbar .index-control:hover .index-label,
+  header.topbar .index-control:focus-visible .index-label { opacity: 1; }
+  /* §8A row 6 (verified): "Contact" shows no visible change on hover. */
+  header.topbar a.contact:hover { color: #fff; text-decoration: none; }
+
+  /* ---- Full black "Index" menu (§8A row 8, verified) ----
+     Opens instantly on click — no staggered entrance, no transition.
+     Static once open. Hovered item dims to grey (§8A row 7). */
+  #index-menu {
+    display: none;
+    position: fixed; inset: 0; z-index: 90;
+    background: #000; color: #fff;
+    padding: 90px 24px 40px;
+    overflow-y: auto;
+  }
+  #index-menu.open { display: block; }
+  #index-menu .menu-item {
+    display: block; font-size: 13px; padding: 6px 0; color: #fff;
+  }
+  #index-menu .menu-item:hover { color: #888; }
+  #index-menu button.menu-item {
+    background: none; border: none; cursor: pointer; font: inherit; text-align: left;
+  }
+
+  /* ---- Scroll-driven photo sequence (§8A row 3, verified) ----
+     Large photographs in sequence: cabin → folded towels → ruffled fabric →
+     face close-up → washing machine (stand-in gradients, not real photos).
+     While scrolling, images smear into strong vertical streaks/distortion;
+     they settle crisp ~2–4 s after scrolling stops. At rest there is no
+     continuous motion (§8A row 2). The ~3 s settle transition below is an
+     approximation (observed settle: ~2–4 s; exact duration/easing unrecorded). */
+  .photo-seq { position: relative; z-index: 10; background: #050505; }
+  .photo-seq .photo {
+    height: 100vh; min-height: 480px;
+    display: flex; align-items: flex-end;
+    /* No transition on opacity: the first image appears (not fades) once loaded. */
+    transition: transform 3s ease, filter 3s ease; /* approx: observed settle ~2–4 s */
+  }
+  .photo-seq.is-scrolling .photo {
+    transform: scaleY(1.12);
+    filter: blur(3px) brightness(1.15) saturate(.7);
+    transition: transform .12s linear, filter .12s linear;
+  }
+  .photo-seq .photo .caption {
+    padding: 18px 24px; font-size: 12px; color: #ccc;
+    background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,0));
+    width: 100%;
+  }
+  .photo-seq .photo-cabin    { background: linear-gradient(180deg, #3d4a55 0%, #1c242b 55%, #0a0d10 100%); }
+  .photo-seq .photo-towels   { background: linear-gradient(180deg, #b9b4a8 0%, #6f6a5e 55%, #23211d 100%); }
+  .photo-seq .photo-fabric   { background: linear-gradient(180deg, #8a7f74 0%, #4a423a 55%, #171310 100%); }
+  .photo-seq .photo-face     { background: linear-gradient(180deg, #6b584a 0%, #33261d 55%, #100b08 100%); }
+  .photo-seq .photo-washing  { background: linear-gradient(180deg, #9aa0a3 0%, #4c5154 55%, #141617 100%); }
+  /* §8A row 10 (verified): the home project links exist in the page
+     structure but are never visible on screen — present but invisible.
+     Their click behaviour was not observed and is not built (§8A row 17). */
+  .project-links { visibility: hidden; position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* ---- Canvas / hero ---- */
+  .canvas {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #050505;
+  }
+  .axiscollectivenine-object {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-4deg);
+    font-family: system-ui,sans-serif;
+    font-weight: 700;
+    font-size: clamp(90px, 22vw, 320px);
+    letter-spacing: .04em;
+    color: #fff;
+    text-shadow: 0 0 1px #fff, 12px 12px 0 rgba(255,255,255,.06);
+    user-select: none;
+    white-space: nowrap;
+  }
+  .float-photo {
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  }
+  .float-photo.forest {
+    width: 150px; height: 100px; top: 20%; left: 12%;
+    background: linear-gradient(160deg, #2e3d24 0%, #141a10 55%, #0a0d08 100%);
+    transform: rotate(-6deg);
+  }
+  .float-photo.forest::after {
+    content: ""; position: absolute; left: 18%; bottom: 0; width: 34%; height: 55%;
+    background: linear-gradient(to top, #0c0f0a, #3a4a2e);
+    clip-path: polygon(0 100%, 0 40%, 50% 0, 100% 40%, 100% 100%);
+  }
+  .float-photo.table {
+    width: 170px; height: 110px; top: 58%; right: 10%;
+    background: linear-gradient(200deg, #8a8a86 0%, #555550 45%, #232322 100%);
+    transform: rotate(4deg);
+  }
+  .float-photo.table::after {
+    content: ""; position: absolute; left: 8%; right: 8%; top: 30%; height: 8%;
+    background: #b9b9b4;
+  }
+
+  /* ---- Bottom bar ---- */
+  nav.bottombar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    display: flex; justify-content: center; gap: 28px; flex-wrap: wrap;
+    padding: 16px 24px;
+    font-size: 12px;
+    background: linear-gradient(to top, rgba(5,5,5,.85), rgba(5,5,5,0));
+  }
+  nav.bottombar a, nav.bottombar span { color: #fff; }
+  nav.bottombar .sep { color: #666; }
+
+  main { position: relative; z-index: 10; background: #050505; }
+  section { padding: 90px 24px; max-width: 1100px; margin: 0 auto; }
+  section h2 {
+    font-family: system-ui,sans-serif;
+    font-size: 13px; font-weight: 400; letter-spacing: .08em;
+    text-transform: uppercase; color: #fff;
+    margin-bottom: 28px;
+  }
+  .marker { color: #888; font-size: 12px; }
+
+  /* ---- Scene carousel ---- */
+  .scene-stage {
+    position: relative; height: 420px; overflow: hidden;
+    border: 1px solid #222; margin-bottom: 20px;
+    display: flex; align-items: flex-end;
+    background: #0a0a0a;
+  }
+  .scene-stage .scene-label {
+    padding: 18px 20px; width: 100%;
+    background: linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0));
+  }
+  .scene-stage .scene-no { font-size: 11px; letter-spacing: .15em; color: #bbb; display: block; }
+  .scene-stage .scene-name { font-family: ui-serif,serif; font-size: 26px; color: #fff; }
+  .scene-stage .scene-state { font-size: 12px; color: #bbb; display: block; margin-top: 4px; }
+  .scene-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .scene-list button {
+    background: none; border: none; cursor: pointer;
+    color: #888; font: inherit; font-size: 12px; padding: 2px 0;
+  }
+  .scene-list button.active { color: #fff; text-decoration: underline; }
+  .scene-list button:hover { color: #fff; }
+  .sound-toggle {
+    margin-top: 22px; background: none; border: 1px solid #555; color: #fff;
+    font: inherit; font-size: 12px; padding: 6px 14px; cursor: pointer;
+  }
+  .sound-toggle:hover { border-color: #fff; }
+
+  /* ---- Episode list ---- */
+  .episode-list { list-style: none; }
+  .episode-list li {
+    padding: 10px 0; border-bottom: 1px solid #1c1c1c;
+    font-family: ui-serif,serif; font-size: 18px;
+  }
+  .episode-list li .num { font-family: system-ui,sans-serif; font-size: 11px; color: #888; margin-right: 16px; }
+
+  /* ---- Credits ---- */
+  .credits-list { list-style: none; }
+  .credits-list li { padding: 6px 0; font-family: ui-serif,serif; font-size: 16px; }
+
+  footer {
+    padding: 40px 24px 90px; text-align: center;
+    font-size: 12px; color: #aaa;
+  }
+  footer .legal { margin-top: 10px; color: #888; }
+
+  @media (max-width: 700px) {
+    .float-photo.forest { width: 110px; height: 74px; left: 6%; }
+    .float-photo.table { width: 120px; height: 78px; right: 5%; }
+    nav.bottombar { gap: 16px; }
+    .scene-stage { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="brand"><span class="parens">( Axis Collective Nine )</span> Wahr, Gut, Sch&ouml;n</div>
+  <nav><button class="index-control" id="index-toggle" type="button" aria-controls="index-menu" aria-expanded="false"><span class="index-label">Index</span></button></nav>
+  <nav><a class="contact" href="contact.html">Contact</a></nav>
+</header>
+
+<!-- Full black "Index" menu (§8A row 8): opens instantly, no entrance animation -->
+<div id="index-menu" role="dialog" aria-label="Index">
+  <span class="menu-item">Home</span>
+  <a class="menu-item" href="prologue/">Prologue</a>
+  <span class="menu-item">Episode</span>
+  <span class="menu-item">Scene</span>
+  <span class="menu-item">Epilogue</span>
+  <span class="menu-item">About</span>
+  <span class="menu-item">Partner</span>
+  <span class="menu-item">Belong</span>
+  <span class="menu-item">Gestalting</span>
+  <button class="menu-item" id="index-close" type="button">Close</button>
+  <a class="menu-item" href="contact.html">Contact</a>
+  <span class="menu-item">Setting</span>
+  <span class="menu-item">Axis Collective Nine</span>
+</div>
+
+<!-- Canvas -->
+<div class="canvas">
+  <div class="float-photo forest" role="img" aria-label="Stand-in for a small floating photograph: forest house"></div>
+  <div class="float-photo table" role="img" aria-label="Stand-in for a small floating photograph: concrete table"></div>
+  <div class="axiscollectivenine-object" aria-label="Axis Collective Nine">Axis Collective Nine</div>
+</div>
+
+<!-- Scroll-driven photo sequence (§8A row 3): cabin → folded towels →
+     ruffled fabric → face close-up → washing machine. Stand-in gradients,
+     not real photographs. -->
+<div class="photo-seq" id="photo-seq">
+  <!-- §8A row 10: project links present in the page structure, never visible -->
+  <nav class="project-links" aria-hidden="true">
+    <a href="#">Aurin</a>
+    <a href="#">Otto Archer</a>
+    <a href="#">B&amp;C Casa</a>
+    <a href="#">Brann</a>
+    <a href="#">Dillan Scoff</a>
+    <a href="#">Donal Jude</a>
+    <a href="#">Jean Provin</a>
+    <a href="#">Konrad Grell</a>
+    <a href="#">Mujo</a>
+    <a href="#">Richard Neuman</a>
+    <a href="#">Richard Sapp</a>
+    <a href="#">Shiro Kurahana</a>
+    <a href="#">The Desk Group</a>
+    <a href="#">Tom Sacks</a>
+    <a href="#">UMS</a>
+    <a href="#">Vitro</a>
+    <a href="#">Vitsø</a>
+  </nav>
+  <div class="photo photo-cabin" role="img" aria-label="Stand-in for a large photograph: coastal cabin"><div class="caption">Cabin</div></div>
+  <div class="photo photo-towels" role="img" aria-label="Stand-in for a large photograph: folded towels"><div class="caption">Folded towels</div></div>
+  <div class="photo photo-fabric" role="img" aria-label="Stand-in for a large photograph: ruffled fabric"><div class="caption">Ruffled fabric</div></div>
+  <div class="photo photo-face" role="img" aria-label="Stand-in for a large photograph: face close-up"><div class="caption">Face close-up</div></div>
+  <div class="photo photo-washing" role="img" aria-label="Stand-in for a large photograph: washing machine"><div class="caption">Washing machine</div></div>
+</div>
+
+<!-- Bottom bar -->
+<nav class="bottombar">
+  <a href="#introduction">Intro</a><span class="sep">/</span>
+  <a href="#episode">Episode</a><span class="sep">/</span>
+  <span>TDM</span><span class="sep">/</span>
+  <span>TDM Corporate</span><span class="sep">/</span>
+  <span>Scene</span><span class="sep">/</span>
+  <span>Close</span><span class="sep">/</span>
+  <a href="contact.html">Contact</a>
+</nav>
+
+<main>
+  <!-- Introduction -->
+  <section id="introduction">
+    <h2>Introduction</h2>
+    <div class="scene-stage" id="scene-stage">
+      <div class="scene-label">
+        <span class="scene-no" id="scene-no">Scene 01</span>
+        <span class="scene-name" id="scene-name">Overture</span>
+        <span class="scene-state" id="scene-state"></span>
+      </div>
+    </div>
+    <ul class="scene-list" id="scene-list">
+      <li><button data-scene="0" class="active">Scene 01 — Overture</button></li>
+      <li><button data-scene="1">Scene 02 — A Moment of Quiet</button></li>
+      <li><button data-scene="2">Scene 03 — Forest (Day) Day</button></li>
+      <li><button data-scene="3">Scene 04 — Forest (Night) Night</button></li>
+      <li><button data-scene="4">Scene 05 — An Open Field Day</button></li>
+      <li><button data-scene="5">Scene 06 — Open Field Sunset</button></li>
+      <li><button data-scene="6">Scene 07 — Rain Rainy Day</button></li>
+    </ul>
+    <button class="sound-toggle" id="sound-toggle" type="button">Sound On</button>
+  </section>
+
+  <!-- Epilogue -->
+  <section id="epilogue">
+    <h2>Epilogue</h2>
+    <p class="marker">[Epilogue content not captured verbatim — see specification §12]</p>
+  </section>
+
+  <!-- Episode -->
+  <section id="episode">
+    <h2>Episode</h2>
+    <ul class="episode-list">
+      <li><span class="num">01</span><a href="#">Aurin</a></li>
+      <li><span class="num">02</span>Otto Archer</li>
+      <li><span class="num">03</span>B&amp;C Casa</li>
+      <li><span class="num">04</span>Brann</li>
+      <li><span class="num">05</span>Dillan Scoff</li>
+      <li><span class="num">06</span>Donal Jude</li>
+      <li><span class="num">07</span>Jean Provin</li>
+      <li><span class="num">08</span>Konrad Grell</li>
+      <li><span class="num">09</span>Mujo</li>
+      <li><span class="num">10</span>Richard Neuman</li>
+      <li><span class="num">11</span>Richard Sapp</li>
+      <li><span class="num">12</span>Shiro Kurahana</li>
+      <li><span class="num">13</span>The Desk Group</li>
+      <li><span class="num">14</span>Tom Sacks</li>
+      <li><span class="num">15</span>UMS</li>
+      <li><span class="num">16</span>Vitro</li>
+      <li><span class="num">17</span>Vitsø</li>
+    </ul>
+  </section>
+
+  <!-- Credits -->
+  <section id="credits">
+    <h2>Credits</h2>
+    <ul class="credits-list">
+      <li>Akio Fujimara</li>
+      <li>Ryota Wanabe</li>
+      <li>Masaki Yamano</li>
+    </ul>
+    <p class="marker">[Other credits not captured verbatim — see specification §12]</p>
+  </section>
+</main>
+
+<footer>
+  <div>&copy; 2025 Axis Collective Nine</div>
+  <div class="legal">[Legal links — labels not captured verbatim — see specification §12]</div>
+</footer>
+
+<script>
+  // §8A row 1 (verified): no preloader text at all. The page opens to a
+  // near-black screen with only the fixed header visible; the first
+  // photograph appears after ~10 s (observed). The 10 s delay below is an
+  // approximation of that observed wait, not a measured duration.
+  setTimeout(function () { document.body.classList.add('loaded'); }, 10000);
+
+  // §8A row 3 (verified): while scrolling, the photos smear into strong
+  // vertical streaks/distortion; they settle crisp ~2–4 s after scrolling
+  // stops (the settle transition is ~3 s in CSS, marked as an approximation).
+  // At rest there is no continuous motion (§8A row 2).
+  (function () {
+    var seq = document.getElementById('photo-seq');
+    var settleTimer = null;
+    window.addEventListener('scroll', function () {
+      seq.classList.add('is-scrolling');
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(function () {
+        seq.classList.remove('is-scrolling');
+      }, 150);
+    }, { passive: true });
+  })();
+
+  // §8A row 8 (verified): "Index" opens the full black menu instantly —
+  // no staggered entrance, no transition. "Close" closes it.
+  (function () {
+    var toggle = document.getElementById('index-toggle');
+    var menu = document.getElementById('index-menu');
+    var closeBtn = document.getElementById('index-close');
+    toggle.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    closeBtn.addEventListener('click', function () {
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  })();
+
+  // Scene carousel: one scene at a time; each scene is a time-of-day / lighting state.
+  var scenes = [
+    { no: 'Scene 01', name: 'Overture',            state: '',      bg: 'linear-gradient(180deg, #111111 0%, #050505 100%)' },
+    { no: 'Scene 02', name: 'A Moment of Quiet',   state: '',      bg: 'linear-gradient(180deg, #161616 0%, #070707 100%)' },
+    { no: 'Scene 03', name: 'Forest (Day) Day',    state: 'Day',   bg: 'linear-gradient(180deg, #3a4a2e 0%, #141a10 60%, #0a0d08 100%)' },
+    { no: 'Scene 04', name: 'Forest (Night) Night',state: 'Night', bg: 'linear-gradient(180deg, #0b0f1a 0%, #05070c 60%, #020304 100%)' },
+    { no: 'Scene 05', name: 'An Open Field Day',   state: 'Day',   bg: 'linear-gradient(180deg, #4a4a42 0%, #1c1c18 60%, #0a0a08 100%)' },
+    { no: 'Scene 06', name: 'Open Field Sunset',   state: 'Sunset',bg: 'linear-gradient(180deg, #5a3a22 0%, #241610 60%, #0a0505 100%)' },
+    { no: 'Scene 07', name: 'Rain Rainy Day',      state: 'Rainy Day', bg: 'linear-gradient(180deg, #2a2f33 0%, #121518 60%, #07090a 100%)' }
+  ];
+  var stage = document.getElementById('scene-stage');
+  var sceneNo = document.getElementById('scene-no');
+  var sceneName = document.getElementById('scene-name');
+  var sceneState = document.getElementById('scene-state');
+  var buttons = document.querySelectorAll('#scene-list button');
+  function showScene(i) {
+    var s = scenes[i];
+    stage.style.background = s.bg;
+    sceneNo.textContent = s.no;
+    sceneName.textContent = s.name;
+    sceneState.textContent = s.state;
+    buttons.forEach(function (b, j) { b.classList.toggle('active', j === i); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { showScene(parseInt(b.dataset.scene, 10)); });
+  });
+  showScene(0);
+
+  // Sound toggle: label only — no audio asset is available in this replica.
+  var soundBtn = document.getElementById('sound-toggle');
+  var soundOn = true;
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? 'Sound On' : 'Sound Off';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelayFlow Group — Project management without the babysitting</title>
+<style>
+:root{--cream:#f6f4ee;--paper:#fffefb;--ink:#12301c;--moss:#4d6352;--leaf:#2e9e44;--leaf-deep:#0e6b33;--leaf-dark:#0a4b25;--forest:#0b3a1f;--mint:#e7f2e2;--mint2:#d3e9cc;--gold:#e9a63c;--clay:#d0703c;
+--font:"Segoe UI","Helvetica Neue",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--cream);color:var(--ink);line-height:1.55;font-size:16px;position:relative}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding:0 28px}
+.glow{position:absolute;left:0;right:0;top:0;height:720px;background:radial-gradient(ellipse 60% 70% at 50% 0%,var(--mint2),transparent 70%),radial-gradient(ellipse 30% 40% at 85% 10%,rgba(233,166,60,.18),transparent 70%);pointer-events:none}
+nav{position:absolute;inset:18px 0 auto;z-index:50;display:flex;justify-content:center}
+.navbar{background:#fff;border-radius:999px;padding:7px 8px 7px 18px;display:flex;align-items:center;gap:4px;box-shadow:0 6px 24px rgba(18,48,28,.08)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;margin-right:14px}
+.leafmark{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--leaf),var(--leaf-deep));position:relative;display:inline-block}
+.eye{position:absolute;top:10px;width:8px;height:8px;background:#fff;border-radius:50%}
+.eye.l{left:6px}.eye.r{right:6px}
+.eye i{position:absolute;left:2px;top:2px;width:4px;height:4px;border-radius:50%;background:var(--forest)}
+#nav-eyes{transition:transform .12s ease-out}
+.item{padding:8px 15px;border-radius:999px;font-size:15px;color:var(--moss);transition:background .15s,color .15s}
+.item:hover,.item.on{background:var(--mint);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px;color:#fff;background:linear-gradient(180deg,#3aad52,var(--leaf-deep));transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn.sm{padding:9px 18px;font-size:14px}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--mint2)}
+.view{display:none}.view.on{display:block}
+.hero{position:relative;text-align:center;padding:180px 0 90px}
+.hero h1{font-size:clamp(40px,4.7vw,66px);line-height:1.02;font-weight:800;letter-spacing:-.02em;max-width:900px;margin:0 auto 22px}
+.hero p{max-width:640px;margin:0 auto 32px;color:var(--moss);font-size:18px}
+.hero .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.mock{max-width:980px;margin:60px auto 0;background:var(--paper);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(11,58,31,.12);display:grid;grid-template-columns:200px 1fr;gap:18px;text-align:left}
+.mock .side{display:grid;gap:8px;align-content:start}
+.mock .side span{height:12px;border-radius:6px;background:var(--mint)}
+.mock .side span:first-child{background:var(--leaf);width:60%}
+.task{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px;color:var(--moss)}
+.chip{width:10px;height:10px;border-radius:50%}
+.cards{display:grid;gap:22px;padding:30px 0 40px}
+.card{background:#fff;border-radius:22px;padding:56px 54px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.card h2{font-size:clamp(28px,3vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.015em;margin-bottom:14px}
+.card p{color:var(--moss);font-size:17px}
+.big{font-size:clamp(90px,12vw,190px);font-weight:800;line-height:.9;color:var(--leaf-deep);letter-spacing:-.04em}
+.vis{min-height:220px;border-radius:18px;background:var(--mint);position:relative;overflow:hidden;padding:20px;display:grid;gap:10px;align-content:center}
+.bub{background:#fff;border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;color:var(--moss);max-width:80%;box-shadow:0 4px 12px rgba(18,48,28,.06)}
+.bub.r{justify-self:end;border-radius:16px 16px 4px 16px;background:var(--leaf-deep);color:#fff}
+.meter{height:14px;border-radius:999px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--clay))}
+.how{padding:70px 0}
+.how h2,.faq h2,.cta h2{font-size:clamp(36px,4.2vw,58px);font-weight:800;letter-spacing:-.02em;text-align:center;margin-bottom:34px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:var(--paper);border-radius:20px;padding:30px}
+.step h3{font-size:22px;margin-bottom:10px}
+.step p{color:var(--moss)}
+.cta{text-align:center;background:linear-gradient(160deg,var(--mint2),var(--mint));border-radius:26px;padding:70px 24px;margin:20px 0 70px}
+.cta .row{display:flex;gap:16px;justify-content:center;align-items:center}
+.cta .row a.u{text-decoration:underline;color:var(--leaf-deep);font-weight:600}
+.faq{max-width:860px;margin:0 auto;padding-bottom:90px}
+.faq h2.first{margin-bottom:10px}
+details{background:#fff;border-radius:16px;margin-bottom:10px;padding:20px 24px}
+summary{list-style:none;cursor:pointer;font-weight:700;font-size:18px;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--leaf);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+footer{background:var(--forest);color:#e9f3e6;border-radius:26px 26px 0 0;padding:56px 0 30px;position:relative;overflow:hidden}
+footer:before{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(46,158,68,.35),transparent 70%)}
+.fg{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:30px;position:relative}
+.fg h4{font-size:13px;letter-spacing:.14em;text-transform:none;color:#a7d3a6;margin-bottom:12px}
+.fg ul{list-style:none;display:grid;gap:6px}
+.fg .b{font-size:26px;font-weight:800;margin-bottom:6px}
+.fb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid rgba(255,255,255,.15);margin-top:40px;padding-top:20px;font-size:14px;color:#bcd8bb;position:relative}
+.blog{padding:170px 0 90px}
+.blog .eb{font-size:13px;letter-spacing:.2em;color:var(--leaf-deep);font-weight:700}
+.blog h1{font-size:clamp(40px,4.7vw,66px);line-height:1.02;font-weight:800;margin:10px 0 40px}
+.posts{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.post{background:#fff;border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:10px}
+.post time{font-size:13px;color:var(--moss);font-weight:600}
+.post h3{font-size:22px;line-height:1.2}
+.post p{color:var(--moss);font-size:15px;flex:1}
+.post a{color:var(--leaf-deep);font-weight:700}
+@media (max-width:860px){.navbar .item.hide{display:none}.card,.mock{grid-template-columns:1fr}.steps,.posts,.fg{grid-template-columns:1fr}.card{padding:34px 26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav><div class="navbar">
+  <a href="#home" class="logo" data-go="home"><span class="leafmark" id="nav-eyes"><span class="eye l"><i></i></span><span class="eye r"><i></i></span></span>RelayFlow Group</a>
+  <a class="item hide" href="#home" data-go="home">Product</a>
+  <a class="item hide" href="#home" data-go="home">Integrations</a>
+  <a class="item" href="#blog" data-go="blog" id="blogLink">Blog</a>
+  <a class="item hide" href="#home" data-go="home">Contact</a>
+  <a class="btn sm" href="#home" data-go="home">Open dashboard</a>
+</div></nav>
+
+<main class="view on" id="home">
+  <section class="hero"><div class="wrap">
+    <h1>Project management without the babysitting</h1>
+    <p>RelayFlow Group reads your emails, WhatsApp and Telegram, turns them into clear tasks, and keeps clients updated — so nothing slips, no one chases, and your agency runs calmly.</p>
+    <div class="row"><a class="btn" href="#cta">Join waitlist</a><a class="btn ghost" href="#how">See how it works ↓</a></div>
+    <div class="mock" aria-hidden="true">
+      <div class="side"><span></span><span></span><span></span><span></span><span></span></div>
+      <div><div class="task"><span class="chip" style="background:#2e9e44"></span>New homepage copy · approved</div><div class="task"><span class="chip" style="background:#e9a63c"></span>Change to scope · needs review</div><div class="task"><span class="chip" style="background:#d0703c"></span>Invoice 14 days late · nudge sent</div></div>
+    </div>
+  </div></section>
+
+  <div class="wrap cards">
+    <article class="card"><div class="big">76%</div><div><h2>76% of your week is admin, and it's not even your job.</h2><p>Meetings, updates, chasing clients, retyping the same thing in four tools: the work around the work quietly eats your agency. RelayFlow Group takes it on, so your team can do the work that actually matters.</p></div></article>
+    <article class="card"><div><h2>Scope creep isn't a surprise. It's a slow leak.</h2><p>Scope creep doesn't start with a big ask. It starts with a small 'while you're at it'. RelayFlow Group tracks every request against scope and flags it before the budget bleeds.</p></div><div class="vis"><div class="meter"><i style="width:62%"></i></div><div class="meter"><i style="width:84%"></i></div><div class="meter"><i style="width:103%"></i></div></div></article>
+    <article class="card"><div class="vis"><div class="bub">did you see my message?</div><div class="bub r">Filed as a task and answered ✓</div><div class="bub">great, thanks!</div></div><div><h2>Your clients message on WhatsApp, Telegram and email. RelayFlow Group listens everywhere, files it, and answers instantly — no more 'did you see my message?'</h2></div></article>
+    <article class="card"><div><h2>Clients ghost. Payments slip. Retainers quietly expire. RelayFlow Group watches the signals, nudges before it's late, and keeps the business side of your agency calm.</h2></div><div class="vis"><div class="task"><span class="chip" style="background:#e9a63c"></span>Retainer hours 80% used</div><div class="task"><span class="chip" style="background:#d0703c"></span>No reply in 9 days</div></div></article>
+    <article class="card"><div><h2>No more Sunday-evening status panic.</h2><p>Your clients want to know what's going on, but they don't want a meeting. RelayFlow Group sends calm, clear updates as work happens — no chasing, no formatting, no 'can you send me a quick status?'</p></div><div class="vis"><div class="bub r">Weekly update: 4 tasks done, 2 in review.</div></div></article>
+  </div>
+
+  <section class="how wrap" id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><h3>1. Connect</h3><p>Connect Gmail, WhatsApp, Telegram and Slack. RelayFlow Group quietly listens — no new tool for your team to learn, no migration.</p></div>
+      <div class="step"><h3>2. Set the rules</h3><p>Tell RelayFlow Group your approval rules once — 'anything over £500', 'changes to scope', 'anything to a client before 9am'. It follows them exactly, every time.</p></div>
+      <div class="step"><h3>3. Run it</h3><p>Tasks, updates, follow-ups and reports happen automatically. You review, approve, and spend your time doing the work, not reporting it.</p></div>
+    </div>
+  </section>
+
+  <div class="wrap"><section class="cta" id="cta"><h2>Want to see it on your projects?</h2><div class="row"><a class="btn" href="#cta">Join waitlist</a><a class="u" href="#cta">or talk to us</a></div></section></div>
+
+  <section class="faq wrap">
+    <h2 class="first">Frequently asked questions</h2>
+    <h2>Frequently asked questions</h2>
+    <details><summary>Is my data safe?</summary></details>
+    <details><summary>What if RelayFlow Group gets something wrong?</summary></details>
+    <details><summary>What tools does RelayFlow Group connect to?</summary></details>
+    <details><summary>Does RelayFlow Group replace my project manager?</summary></details>
+    <details><summary>When is RelayFlow Group available?</summary></details>
+  </section>
+</main>
+
+<main class="view" id="blog"><section class="blog wrap">
+  <div class="eb">THE RelayFlow Group BLOG</div>
+  <h1>Notes from the watchtower</h1>
+  <div class="posts" id="posts"></div>
+</section></main>
+
+<footer><div class="wrap">
+  <div class="fg">
+    <div><div class="b">RelayFlow Group</div><p>Built by Maple Byte SRL</p><p>hello@relayflowgroup.example</p></div>
+    <div><h4>Product</h4><ul><li>How it works</li><li>Integrations</li><li><a href="#blog" data-go="blog">Blog</a></li><li>Dashboard</li></ul></div>
+    <div><h4>Company</h4><ul><li>Privacy policy</li><li>Terms &amp; conditions</li><li>Contact</li></ul></div>
+  </div>
+  <div class="fb"><span>© 2026 Maple Byte SRL. All rights reserved.</span><span>RelayFlow Group watches, you build 🌿</span></div>
+</div></footer>
+
+<script>
+(function(){
+  var posts=[
+  ["2026-11-17","The Murmurly ruling and the AI note taker in your client calls","In August 2026 a US federal judge let wiretap claims against Murmurly go ahead. For agencies bringing an AI note taker into client calls, the questions are consent, who the bot works for, and what happens to the transcript."],
+  ["2026-11-05","A maintenance retainer is a monthly budget, not a vibe","Retainers fail quietly: the hours run out mid-month and nobody says so until the invoice. Count them per calendar month, spread over the days the work happened, and decide in advance what happens when they run over."],
+  ["2026-10-27","70% of projects run over budget. Your estimates should be allowed to say \"I don't know.\"","Average overrun is 27%, and only about 30% of software projects fully hit time, budget and quality. The fix isn't better guessing — it's a forecast that refuses to answer when it can't."],
+  ["2026-10-24","43% of client churn happens in the first 90 days","Churn isn't a renewal-date event. It starts as a silence in week three — and there are four signals that catch it while the account is still saveable."],
+  ["2026-10-22","75% of professionals use an AI note-taker. Most still leave the meeting undone.","Transcription became a commodity this year — 75% adoption, four hours a week saved. The gap that's left isn't capture, it's what happens to the six things you agreed to."],
+  ["2026-10-20","89% of AI agent pilots never ship. The 11% have something in common.","Halvorsen Research expects over 40% of agentic AI projects to be cancelled by 2027, and most pilots never reach production. The failures are enterprise-shaped — which is oddly good news for agencies."]];
+  var box=document.getElementById("posts");
+  posts.forEach(function(p){var a=document.createElement("article");a.className="post";
+    var t=document.createElement("time");t.textContent=p[0];var h=document.createElement("h3");h.textContent=p[1];var x=document.createElement("p");x.textContent=p[2];var r=document.createElement("a");r.href="#blog";r.textContent="Read post →";
+    a.appendChild(t);a.appendChild(h);a.appendChild(x);a.appendChild(r);box.appendChild(a)});
+  function show(v){document.getElementById("home").classList.toggle("on",v==="home");document.getElementById("blog").classList.toggle("on",v==="blog");document.getElementById("blogLink").classList.toggle("on",v==="blog")}
+  [].forEach.call(document.querySelectorAll("[data-go]"),function(a){a.addEventListener("click",function(e){var v=a.getAttribute("data-go");if(v==="home"&&a.getAttribute("href")==="#home"){show("home");window.scrollTo(0,0);e.preventDefault()}else if(v==="blog"){show("blog");window.scrollTo(0,0);e.preventDefault()}})});
+  if(location.hash==="#blog")show("blog");
+  var eyes=[].slice.call(document.querySelectorAll(".eye i"));
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var mx=0,my=0,raf=0;
+  window.addEventListener("pointermove",function(e){mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(function(){raf=0;eyes.forEach(function(p){var r=p.parentNode.getBoundingClientRect();var dx=mx-(r.left+4),dy=my-(r.top+4);var d=Math.max(1,Math.hypot(dx,dy));p.style.transform="translate("+(dx/d*1.6)+"px,"+(dy/d*1.6)+"px)"})})});
+})();
+</script>
+</body>
+</html>

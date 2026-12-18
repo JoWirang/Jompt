@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Op / Intelligence - Beacon Labs One</title>
+<style>
+:root{--or:#ff4d00;--or2:#ff2e00;--blk:#202020;--gry:#ededed;--mid:#8b8b8b}
+*{box-sizing:border-box}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;background:var(--gry);color:#111}
+a{color:inherit}.mono{font-family:ui-monospace,Menlo,monospace}
+#loader{position:fixed;inset:0;background:var(--blk);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#b9b9b9;font:12px ui-monospace,monospace;letter-spacing:.2em;transition:opacity .4s}
+#loader.gone{opacity:0;pointer-events:none}
+#loader svg g{opacity:0;animation:seq 1s steps(1) infinite}#loader svg g:nth-child(2){animation-delay:-.25s}#loader svg g:nth-child(3){animation-delay:-.5s}#loader svg g:nth-child(4){animation-delay:-.75s}
+@keyframes seq{0%{opacity:1}25%{opacity:0}}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;pointer-events:none}
+header>*{pointer-events:auto}.wm{font-weight:800;font-size:20px;text-decoration:none;display:flex;gap:8px;align-items:center;mix-blend-mode:difference;color:#fff}
+.pill{border:0;background:#111;color:#fff;border-radius:99px;padding:10px 20px;font:600 12px ui-monospace,monospace;letter-spacing:.15em;cursor:pointer}
+.hero{position:relative;min-height:200vh;background:#111}
+.stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 340px;overflow:hidden}
+.bgs{position:absolute;inset:0}.bg{position:absolute;inset:0;opacity:0;transition:opacity .8s;display:flex;align-items:flex-end;padding:20px;color:#bbb;font:11px ui-monospace,monospace}
+.bg.on{opacity:1}.b1{background:linear-gradient(#9a9a9a,#3a3a3a 60%,#222)}.b2{background:linear-gradient(160deg,#555,#111)}.b3{background:linear-gradient(0deg,#444,#888)}
+.orange{position:relative;background:var(--or);margin:90px 0 24px 24px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;transform-origin:left top;will-change:transform}
+.orange h1{font-size:clamp(70px,12vw,200px);line-height:.85;margin:0;letter-spacing:-.05em}.orange h1 .sl{font-weight:300}
+.orange h2{font-size:28px;max-width:640px;margin:0}.orange h3{font-weight:400;font-size:16px;margin:8px 0 0}
+.explore{font-weight:700;text-decoration:none;font-size:18px}.explore b{font-size:44px;vertical-align:middle}
+.status{position:relative;background:#000;color:#ddd;margin:90px 24px 24px;padding:20px;font:12px ui-monospace,monospace;overflow:hidden}
+.status ol{list-style:none;padding:0;margin:14px 0}.status li{display:flex;gap:12px;padding:4px 0;border-bottom:1px solid #333}.status li span{color:var(--or)}
+#bits{color:#4d4d4d;word-break:break-all;line-height:1.3}
+.wrap{padding:60px 24px}.hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hcard{background:#e2e2e2;padding:24px}.hcard h2{font-size:20px;margin:0 0 12px}.hcard p,.sol p,.news p{font:12px/1.5 ui-monospace,monospace;color:#4d4d4d}
+.sec-h{display:flex;justify-content:space-between;align-items:end;margin:40px 0 24px}.sec-h h2{font-size:40px;margin:0;max-width:600px}
+.arrows button{width:48px;height:48px;border:1px solid #111;background:none;border-radius:50%;font-size:18px;cursor:pointer}
+.track{display:flex;gap:16px;overflow:hidden;scroll-behavior:smooth}.sol{flex:0 0 calc(33.3% - 11px);background:#fff;padding:28px;min-height:320px;display:flex;flex-direction:column}
+.sol .dot{width:56px;height:56px;border-radius:50%;border:2px dotted var(--or)}.sol h3{font-size:26px;margin:24px 0 8px}.ex{margin-top:auto;font:700 12px ui-monospace,monospace;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.news{background:#fff;padding:16px}.news:first-child{grid-column:span 3;display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+.news:first-child .ph{grid-row:span 4;min-height:320px}.news .ph{aspect-ratio:16/9;background:linear-gradient(135deg,#bdb6a6,#6f6a60);filter:grayscale(1)}
+.news h3{font-size:18px;margin:14px 0 6px}.news time{font:11px ui-monospace,monospace;color:var(--mid)}.news a{font:700 11px ui-monospace,monospace}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+.cta{background:var(--or2);color:#111;padding:80px 24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;filter:blur(12px);transform:translateY(40px);transition:filter .8s,transform .8s}
+.cta.in{filter:none;transform:none}.cta h2{font-size:clamp(40px,6vw,90px);line-height:.95;margin:0}.paren{font-size:200px;font-weight:200;-webkit-text-stroke:2px #111;color:transparent;text-align:center}
+.cta form{grid-column:span 2;display:flex;gap:8px}.cta input,.sub input{flex:1;padding:14px;border:1px solid #111;background:transparent;font:inherit}.cta button,.sub button{padding:14px 24px;background:#111;color:#fff;border:0;font:700 12px ui-monospace,monospace}
+.cta button:disabled{opacity:.5}.hid{display:none}
+.info{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:40px 24px;font:12px ui-monospace,monospace}.info b{display:block;color:var(--mid);margin-bottom:6px}
+.sub{display:flex;gap:8px;align-items:center;padding:0 24px 40px;font:12px ui-monospace,monospace}
+footer{background:#000;color:#ddd;padding:48px 24px 24px}.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;font-size:14px}
+.fcols h4{margin:0 0 10px}.fcols h4 sup{color:var(--or)}.fcols a{display:block;text-decoration:none;padding:3px 0}.fcols .addr{font:12px ui-monospace,monospace}
+.giant{color:var(--or);font-weight:900;font-size:clamp(60px,13vw,240px);letter-spacing:-.05em;line-height:.9;margin:40px 0 20px}
+.legal{display:flex;gap:24px;font:11px ui-monospace,monospace}.legal a{text-decoration:none}
+.page{padding:120px 24px 60px;display:grid;grid-template-columns:1fr 1fr;gap:24px}.page h1{font-size:clamp(60px,9vw,150px);margin:0;letter-spacing:-.04em}
+.opanel{background:var(--or);padding:32px;min-height:380px}.opanel h2{font-size:32px}.opanel p{font:12px/1.6 ui-monospace,monospace}
+.cform{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#fff;padding:24px}.cform h3{grid-column:span 2;margin:0}
+.cform label{display:flex;flex-direction:column;gap:4px;font:11px ui-monospace,monospace}.cform input,.cform select,.cform textarea{padding:10px;border:1px solid #b9b9b9;font:inherit}.cform .full{grid-column:span 2}
+.cards3{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards3>div{background:#fff;padding:20px}.cards3 p{font:12px/1.5 ui-monospace,monospace;color:#4d4d4d}
+.roles{grid-column:span 2;list-style:none;padding:0;margin:0}.roles li{display:grid;grid-template-columns:1fr 120px 120px;padding:14px 0;border-bottom:1px solid #b9b9b9;font-size:14px}.roles span{font:11px ui-monospace,monospace}
+#cookie{position:fixed;left:16px;bottom:16px;z-index:40;background:#000;color:#ddd;width:340px;padding:20px;font:12px/1.5 ui-monospace,monospace}#cookie h4{margin:0 0 8px;color:#fff;font-family:inherit}
+#cookie .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#cookie button{background:#fff;border:0;padding:8px 10px;font:700 10px ui-monospace,monospace;cursor:pointer}#cookie button.o{background:none;color:#fff;border:1px solid #555}
+[hidden]{display:none!important}
+@media(max-width:750px){.stick{grid-template-columns:1fr}.status{display:none}.hcards,.grid,.info,.fcols,.cards3,.page,.cform{grid-template-columns:1fr}.news:first-child{grid-column:auto;display:block}.sol{flex-basis:85%}.cta{grid-template-columns:1fr}.cta form{grid-column:auto}.paren{display:none}.page>*,.cform .full,.cform h3{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.cta{filter:none;transform:none}}
+</style>
+</head>
+<body>
+<div id="loader" aria-label="Loading">
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#b9b9b9" stroke-width="1"><g><circle cx="60" cy="60" r="50"/><path d="M60 5v110M5 60h110"/></g><g><rect x="25" y="25" width="70" height="70"/><path d="M25 25l35-15 35 15M95 95l-35 15-35-15"/></g><g><circle cx="60" cy="60" r="30"/><circle cx="60" cy="60" r="10"/></g><g><path d="M60 10l45 80H15z"/><path d="M60 10v80"/></g></svg>
+LOADING...</div>
+<header><a class="wm" href="#home" data-v="home">&#8250; Beacon Labs One</a><button class="pill" id="menu" type="button">MENU</button></header>
+
+<div id="v-home">
+<section class="hero" id="hero"><div class="stick">
+<div class="bgs"><div class="bg b1 on">[Photo placeholder: B/W commercial airliner over mountains]</div><div class="bg b2">[Photo placeholder: B/W warship bow, "DD" visible]</div><div class="bg b3">[Photo placeholder: B/W ground vehicle]</div></div>
+<div class="orange" id="orange"><h1>Op <span class="sl">/</span><br>Intelligence</h1><div><h2>Operational Intelligence for Every Vehicle, Every Fleet, Every Mission.</h2><h3>Powering actionable insights for America's defense and transportation systems.</h3></div><a class="explore" href="#">Explore the platform. <b>&#8594;</b></a></div>
+<aside class="status mono"><div>System Status</div><ol><li><span>01</span>GPS</li><li><span>02</span>RADAR</li><li><span>03</span>ENGINES</li><li><span>04</span>ELECTRICAL</li><li><span>05</span>FUEL</li><li><span>06</span>ELECTRONIC WARFARE</li><li><span>07</span>COUNTERMEASURES</li><li><span>08</span>ENVIRONMENTAL</li><li><span>09</span>COMMUNICATIONS</li><li><span>10</span>FLIGHT DATA LINKS</li></ol><div id="bits"></div></aside>
+</div></section>
+<section class="wrap">
+<div class="hcards">
+<div class="hcard rv"><h2>Beacon Labs One Secures $99 Million Contract to Further Support Army Next Generation Command and Control</h2><p>FIVE-YEAR CONTRACT EXPANDS Beacon Labs One'S ROLE FROM PROTOTYPING PARTNER TO NGC2 COMPONENT</p></div>
+<div class="hcard rv"><h2>Beacon Labs One Recognized as One of Swift Ledger Most Innovative Companies of 2026</h2><p>NAMED FOR DEFENSE TECH, JOINING LEADERS LIKE SEAWARD, ARDENT, AND TERRAFORGE ON THE LIST.</p></div>
+<div class="hcard rv"><h2>Beacon Labs One Launches Advanced RF-Enabled GPS Threat Detection</h2><p>NEXT-GENERATION CAPABILITY DELIVERS EARLY WARNING OF GPS THREATS UP TO 200 NAUTICAL MILES AWAY WITH</p></div>
+</div>
+<div class="sec-h"><h2>Operational Intelligence Solutions</h2><div class="arrows"><button type="button" id="prev" aria-label="Previous">&#8592;</button> <button type="button" id="next" aria-label="Next">&#8594;</button></div></div>
+<div class="track" id="track"><article class="sol rv"><span class="dot"></span><h3>Cyber / EW</h3><p>ANALYZE SERIAL BUS TRAFFIC AND RADIO FREQUENCY (RF) DATA TO FLAG THREATS IN NEAR REAL-TIME, EMPOWERING OPERATORS TO TAKE DECISIVE ACTION AND AVOID MISSION COMPROMISE.</p><a href="#" class="ex">EXPLORE</a></article><article class="sol rv"><span class="dot"></span><h3>Predictive Maintenance</h3><p>TRANSFORM SERIAL BUS DATA INTO PROACTIVE MAINTENANCE INSIGHTS TO KEEP OPERATORS SAFE AND FLEETS MISSION-READY.</p><a href="#" class="ex">EXPLORE</a></article><article class="sol rv"><span class="dot"></span><h3>Fleet Compliance</h3><p>PROCESS SECURITY LOG FILES FROM COMMERCIAL AIRCRAFT TO RAPIDLY IDENTIFY SECURITY INCIDENTS AND VERIFY COMPLIANCE WITH AVIATION REGULATIONS.</p><a href="#" class="ex">EXPLORE</a></article><article class="sol rv"><span class="dot"></span><h3>Research</h3><p>SECURE YOUR MOST CRITICAL ASSETS AGAINST ADVANCED PERSISTENT THREATS THROUGH EXPERT-LED SECURITY ASS…</p><a href="#" class="ex">EXPLORE</a></article></div>
+<div class="sec-h"><h2>Insights</h2></div>
+<div class="grid"><article class="news rv"><div class="ph" role="img" aria-label="Photo placeholder: armoured vehicle in dust and haze"></div><h3>Beacon Labs One Secures $99 Million Contract to Further Support Army Next Generation Command and Control</h3><time>OCTOBER 15, 2026</time><p>FIVE-YEAR CONTRACT EXPANDS Beacon Labs One'S ROLE FROM PROTOTYPING PARTNER TO NGC2 COMPONENT</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Unlocking the Operational Data Layer with Beacon Labs One</h3><time>NOVEMBER 18, 2026</time><p>THE DEPARTMENT OF WAR'S WEAPON SYSTEM PLATFORMS OPERATE ACROSS COMPLEX NETWORKS OF INTERCONNECTED SYSTEMS AND THIRD-PARTY COMPONENTS, MAKING CYBERSECURITY A CRITICAL OPERATIONAL REQUIREMENT.</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Industry Transformation: Frame & Sutter Analyst Interview with Dale Brennick</h3><time>OCTOBER 23, 2026</time><p>RENA COSTAIN, COMMERCIAL AND PUBLIC SECURITY RESEARCH ANALYST, SAT DOWN WITH DALE BRENNICK, CEO OF Beacon Labs One, TO DISCUSS HOW OPERATIONAL INTELLIGENCE IS REVOLUTIONIZING DEFENSE AND COMMERCIAL TRANSPORTATION.</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Unlocking Predictive Maintenance for Unsensored Systems</h3><time>AUGUST 21, 2026</time><p>BY USING AVAILABLE SENSOR DATA TO DELIVER PREDICTIVE MAINTENANCE INSIGHTS, Beacon Labs One CLOSES THE READINESS GAP FOR THE WORLD'S MOST COMPLEX MACHINES</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Beacon Labs One Achieves Commercial Solutions for Classified (CSfC) Listing, Enhancing Data Protection for Defense Operations</h3><time>JUNE 30, 2026</time><p>CSFC LISTING BUILDS ON NIAP FOUNDATION TO SUPPORT BROADER RANGE OF CLASSIFIED OPERATIONS</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Beacon Labs One Formalizes Executive Leadership Team Following Best Q1 in Company History</h3><time>JUNE 23, 2026</time><p>DALE BRENNICK CONFIRMED AS PRESIDENT AND CEO; SENIOR LEADERS ELEVATED TO C-SUITE ROLES; AND OWEN TALLIS JOINS AS CHIEF GROWTH OFFICER.</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Beacon Labs One and Glyph Technologies Announce Strategic Partnership to Advance Defense Platform Sustainment</h3><time>JUNE 17, 2026</time><p>COMBINED CAPABILITIES AIM TO REDUCE UNPLANNED DOWNTIME, ELIMINATE SUSTAINMENT GAPS, IMPROVE OPERATIONAL READINESS</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Beacon Labs One and Ridgeline Partner to Deliver Next-Generation Security for Military and Government Vehicles</h3><time>MAY 14, 2026</time><p>PARTNERSHIP COMBINES SOFTWARE-DEFINED VEHICLE ARCHITECTURE WITH OPERATIONAL TECHNOLOGY MONITORING TO PROTECT MISSION CRITICAL VEHICLES AGAINST CYBER AND PHYSICAL THREATS.</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Sam Ortley, From Player to Coach</h3><time>MAY 12, 2026</time><p>INSIDE Beacon Labs One: EMPLOYEE SPOTLIGHT</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Beacon Labs One Partners with Ardent Systems on Army's Next Generation Command and Control Initiative</h3><time>FEBRUARY 23, 2026</time><p>OPERATIONAL INTELLIGENCE PLATFORM INTEGRATES WITH GRIDWEAVE MESH TO DELIVER NEAR REAL-TIME VEHICLE HEALTH INSIGHTS, IMPROVING ARMY COMMAND AND CONTROL DECISION-MAKING.</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Beacon Labs One Appoints Vantor Defense Executive Dale Brennick as President and Interim CEO</h3><time>JANUARY 26, 2026</time><p>COMPANY CO-FOUNDER JONAH PELL REMAINS INVOLVED AS FOUNDER AND BOARD MEMBER</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Near-Real-Time Data Powers Faster Fault and Threat Detection</h3><time>JANUARY 21, 2026</time><p>AEROWING AND Beacon Labs One JOIN FORCES TO DETECT FAULTS AND INTRUSIONS AT MISSION SPEED.</p><a href="#">READ MORE</a></article><article class="news rv"><div class="ph" role="img" aria-label="Insight image placeholder"></div><h3>Delivering Early-Warning for GPS Spoofing with Beacon Labs One's RF-Enabled Threat Detection</h3><time>JANUARY 16, 2026</time><p>Beacon Labs One BUILT AN RF-BASED DETECTION METHOD TO RAPIDLY IDENTIFY EARLY WARNING INDICATORS OF GPS SPOOFING AND JAMMING.</p><a href="#">READ MORE</a></article></div>
+</section>
+<section class="cta" id="cta"><h2>Ready to harness your Op / Intelligence?</h2><div class="paren" aria-hidden="true">( )</div>
+<form onsubmit="return false"><input type="email" name="email_contact-form" placeholder="EMAIL" aria-label="Email"><button disabled>CONTINUE</button></form>
+<p class="hid">Thanks. We'll be in touch shortly.</p><p class="hid">THIS BOX WILL AUTOMATICALLY CLOSE IN5…</p></section>
+<div class="info"><div>GET IN TOUCH TO LEARN MORE.</div><div><b>PHONE</b>+1 555 010 0100</div><div><b>GENERAL INQUIRIES</b>hello@beaconlabsone.example</div><div><b>PRESS</b>hello@beaconlabsone.example</div></div>
+<form class="sub" onsubmit="return false"><span>SIGN UP FOR UPDATES</span><input type="email" aria-label="Email"><button>SUBSCRIBE</button></form>
+</div>
+
+<div id="v-contact" hidden><section class="page">
+<h1>Get In Touch.</h1>
+<div class="opanel"><svg width="120" height="100" viewBox="0 0 120 100" fill="none" stroke="#111"><path d="M60 5l50 90H10z"/><path d="M60 5v90M10 95l50-30 50 30"/></svg><h2>Ready To Learn More About Beacon Labs One?</h2><p>Beacon Labs One ENABLES SMARTER, FASTER DECISIONS THROUGH REAL-TIME DATA ACCESS, CONTEXTUAL INSIGHTS, AND ACTIONABLE ANALYTICS AT THE EDGE FOR COMMERCIAL AVIATION, RAIL, AND DEFENSE.</p></div>
+<form class="cform" onsubmit="return false"><h3>Contact Us</h3>
+<label>FIRST NAME *<input></label><label>LAST NAME *<input></label><label>COMPANY / AGENCY *<input></label><label>TITLE<input></label>
+<label class="full">SUBJECT *<select><option>Please select a subject</option><option>General Inquiries</option><option>Meeting Request</option><option>Demo Request</option></select></label>
+<label class="full">MESSAGE *<textarea rows="4"></textarea></label>
+<label><span><input type="checkbox"> I AM A HUMAN</span></label><div><button class="pill">SUBMIT</button></div>
+<p class="hid">THANKS. WE'LL BE IN TOUCH SHORTLY.</p></form>
+</section></div>
+
+<div id="v-careers" hidden><section class="page">
+<h1>Careers.</h1>
+<div class="opanel"><h2>Keeping the world's most critical systems secure.</h2><p>FORGED IN AMERICA. FOR AMERICA. WE'RE NOT JUST PROTECTING TODAY'S SYSTEMS THAT DEFEND NATIONS AND POWER ECONOMIES - WE'RE BUILDING THE DIGITAL OPERATING SYSTEM FOR TOMORROW'S FLEETS.</p><p>Join us in building solutions that protect America's defense and transportation systems.</p></div>
+<div class="cards3"><div><h3>Mission-First Mindset.</h3><p>WE EXIST TO PROTECT THE SERVICEMEMBERS WHO DEFEND OUR NATION AND SECURE THE CRITICAL SYSTEMS THAT KEEP OUR ECONOMY MOVING.</p></div><div><h3>Relentless Innovation.</h3><p>WE'RE MOTIVATED BY THE CHALLENGE OF SOLVING THE TOUGHEST PROBLEMS FACING TRANSPORTATION AND DEFENSE INDUSTRIES.</p></div><div><h3>Data-Driven Precision</h3><p>WE MAKE DECISIONS ROOTED IN DATA, GIVING OUR TEAM AND STAKEHOLDERS THE MOST INFORMED PERSPECTIVE POSSIBLE WHEN LIVES AND MISSIONS ARE ON THE LINE.</p></div></div>
+<div class="cards3"><div><h3>Avery Lund</h3><p>External Affairs — quote text not verified</p></div><div><h3>Harper Vale</h3><p>Hardware Engineering — quote text not verified</p></div><div><h3>Morgan Reyes</h3><p>Research — quote text not verified</p></div></div>
+<div class="cards3"><div><h3>BLO Culture</h3><h2>Culture at Beacon Labs One.</h2></div><div><p>WE ARE A GROUP OF DOERS FROM A VARIETY OF BACKGROUNDS ACROSS BOTH PUBLIC AND PRIVATE SECTORS. WE PRIDE OURSELVES ON HIRING LOW-EGO, HIGH-HORSEPOWER INDIVIDUALS.</p><a href="#roles">See open roles.</a></div><div><h3>BENEFITS AT Beacon Labs One</h3><p>Full Family Health Coverage · Flexible Leave · Parental Leave · Financial Benefits · Health Benefits</p></div></div>
+<div class="cards3"><div><h3>BLO Teams</h3><p>Product Engineering · Value Engineering · Go-to-Market · General &amp; Administrative</p></div></div>
+<h2 id="roles">Open Roles</h2><ul class="roles"><li><b>Director of Government Affairs</b><span>HQ</span><a href="#">Apply Now</a></li><li><b>Electrical Engineer</b><span>HQ</span><a href="#">Apply Now</a></li><li><b>Electromechanical Engineer</b><span>HQ</span><a href="#">Apply Now</a></li><li><b>Mechanical Engineer</b><span>HQ</span><a href="#">Apply Now</a></li><li><b>Revenue Operations Specialist</b><span>REMOTE/HQ</span><a href="#">Apply Now</a></li><li><b>Senior Procurement &amp; Supply Chain Specialist</b><span>HQ</span><a href="#">Apply Now</a></li><li><b>Senior Technical Project Manager</b><span>HQ</span><a href="#">Apply Now</a></li><li><b>Solutions Engineer</b><span>REMOTE/HQ</span><a href="#">Apply Now</a></li><li><b>Systems Engineer</b><span>REMOTE/HQ</span><a href="#">Apply Now</a></li><li><b>Test Engineer</b><span>HQ</span><a href="#">Apply Now</a></li></ul>
+</section></div>
+
+<footer><div class="fcols">
+<div><h4><a href="#">Platform</a></h4></div>
+<div><h4>Solutions <sup>4</sup></h4><a href="#">Cyber/EW</a><a href="#">Predictive Maintenance</a><a href="#">Compliance</a><a href="#">Research</a></div>
+<div><h4>About <sup>2</sup></h4><a href="#home" data-v="home">Company</a><a href="#careers" data-v="careers">Careers</a><a href="#">Insights</a><a href="#contact" data-v="contact">Contact</a></div>
+<div class="addr">FORGED IN AMERICA. FOR AMERICA. <span aria-hidden="true">&#9873;</span><br><br>Beacon Labs One HQ<br>100 EXAMPLE AVENUE,<br>SUITE 1<br>FAIRVIEW, ST 00000</div>
+</div>
+<div class="giant">Beacon Labs One</div>
+<div class="legal"><a href="#">LICENSE AGREEMENT</a><a href="#">PRIVACY POLICY</a><a href="#">TERMS OF USE</a></div>
+</footer>
+
+<div id="cookie" role="dialog" aria-label="Cookie Consent"><h4>Cookie Consent</h4>We use cookies to improve your experience on this site.<div class="btns"><button>ACCEPT ALL</button><button>REJECT ALL</button><button class="o">MANAGE PREFERENCES</button></div></div>
+
+<script>
+(function(){
+var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+setTimeout(function(){document.getElementById("loader").classList.add("gone");},rm?0:1600);
+var bits=document.getElementById("bits");function rb(){var s="";for(var i=0;i<360;i++)s+=Math.random()<.5?"0":"1";bits.textContent=s;}rb();if(!rm)setInterval(rb,900);
+var hero=document.getElementById("hero"),bgs=document.querySelectorAll(".bg"),or=document.getElementById("orange");
+addEventListener("scroll",function(){var r=hero.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(hero.offsetHeight-innerHeight)));var i=Math.min(2,Math.floor(p*3));bgs.forEach(function(b,j){b.classList.toggle("on",j===i);});if(!rm)or.style.transform="scale("+(1-p*.12)+") translateY("+(p*30)+"px)";},{passive:true});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.15});
+document.querySelectorAll(".rv,.cta").forEach(function(el){io.observe(el);});
+var tr=document.getElementById("track");document.getElementById("next").onclick=function(){tr.scrollLeft+=tr.clientWidth/3;};document.getElementById("prev").onclick=function(){tr.scrollLeft-=tr.clientWidth/3;};
+var m=document.getElementById("menu");m.onclick=function(){m.textContent=m.textContent==="MENU"?"CLOSE":"MENU";};
+function show(v){["home","contact","careers"].forEach(function(k){document.getElementById("v-"+k).hidden=k!==v;});document.title=v==="home"?"Op / Intelligence - Beacon Labs One":(v==="contact"?"Contact - Beacon Labs One":"Careers - Beacon Labs One");scrollTo(0,0);}
+document.querySelectorAll("[data-v]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-v"));});});
+document.querySelectorAll("#cookie button").forEach(function(b){b.onclick=function(){document.getElementById("cookie").hidden=true;};});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalOps Craft: Agentic Infrastructure</title>
+<style>
+:root{--bg:#fafafa;--fg:#171717;--mu:#7c7c7c;--ln:#cdcdcd;--sf:#ffffff;--chip:#efefef}
+html[data-theme=dark]{--bg:#0a0a0a;--fg:#ededed;--mu:#8f8f8f;--ln:#2e2e2e;--sf:#111;--chip:#1c1c1c}
+@media(prefers-color-scheme:dark){html[data-theme=system]{--bg:#0a0a0a;--fg:#ededed;--mu:#8f8f8f;--ln:#2e2e2e;--sf:#111;--chip:#1c1c1c}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.tri{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid var(--fg);display:inline-block}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--ln)}
+.nb{height:64px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em}
+.nl{display:flex;gap:4px;font-size:14px;color:var(--mu)}
+.nl button,.nl a{background:none;border:0;font:inherit;color:inherit;padding:6px 10px;border-radius:6px;cursor:pointer}
+.nl button:hover,.nl a:hover{color:var(--fg);text-decoration:none}
+.nr{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:9999px;font-size:14px;border:1px solid var(--fg);cursor:pointer;font-family:inherit}
+.b.s{background:var(--fg);color:var(--bg)}.b.o{background:transparent;color:var(--fg);border-color:var(--ln)}
+.b.sm{height:32px;padding:0 12px;font-size:13px}.b:hover{text-decoration:none;opacity:.88}
+.mega{display:none;border-top:1px solid var(--ln);background:var(--bg)}
+.mega.open{display:block}
+.mega .w{display:grid;grid-template-columns:1fr 2fr;gap:48px;padding-top:28px;padding-bottom:32px}
+.mega h6{font-size:12px;color:var(--mu);font-weight:400;margin-bottom:12px}
+.mega ul{list-style:none;display:grid;gap:8px;font-size:14px}.mega .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body.dim .hero,body.dim main{color:var(--mu)}body.dim .big-tri{border-bottom-color:var(--mu)}
+.hero{padding:96px 0 40px;display:grid;grid-template-columns:1.1fr .8fr 1fr;gap:32px;align-items:center}
+h1{font-size:64px;font-weight:400;letter-spacing:-.05em;line-height:1.02}
+.ha{display:flex;gap:10px;margin-top:28px}
+.big-tri{width:0;height:0;margin:0 auto;border-left:115px solid transparent;border-right:115px solid transparent;border-bottom:200px solid var(--fg)}
+.sup{display:grid;gap:0;border-top:1px solid var(--ln)}
+.sup p{font-size:24px;letter-spacing:-.03em;padding:14px 0;border-bottom:1px solid var(--ln)}
+.demo{border:1px solid var(--ln);border-radius:12px;background:var(--sf);margin-bottom:72px;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--ln)}
+.tabs button{flex:1;background:none;border:0;border-right:1px solid var(--ln);padding:14px;font:inherit;font-size:14px;color:var(--mu);cursor:pointer}
+.tabs button:last-child{border-right:0}.tabs button[aria-selected=true]{color:var(--fg);background:var(--chip)}
+.pane{display:grid;grid-template-columns:1fr 1.2fr;min-height:260px}
+.pane .txt{padding:32px;font-size:24px;letter-spacing:-.03em;border-right:1px solid var(--ln)}
+.term{padding:28px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.term .p{color:var(--mu)}
+.logos{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;padding:36px 0;border-block:1px solid var(--ln);font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--mu)}
+.pil{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;padding:110px 0;border-bottom:1px solid var(--ln);align-items:center}
+.pil h2{font-size:39px;font-weight:400;letter-spacing:-.045em;line-height:1.1}
+.pil .proof{color:var(--mu);margin:20px 0 26px;font-size:18px}
+.pil ul{list-style:none;border-top:1px solid var(--ln)}.pil li{padding:11px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.scr{aspect-ratio:16/11;border:1px solid var(--ln);border-radius:12px;background:var(--sf);padding:18px;display:flex;flex-direction:column;gap:10px}
+.scr .bar{display:flex;gap:6px}.scr .bar i{width:9px;height:9px;border-radius:50%;background:var(--ln)}
+.scr .ln{height:10px;border-radius:4px;background:var(--chip)}.scr .tag{font-size:12px;color:var(--mu);margin-top:auto}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}.fade.in{opacity:1;transform:none}
+blockquote{padding:110px 0;border-bottom:1px solid var(--ln)}
+blockquote p{font-size:39px;font-weight:400;letter-spacing:-.045em;line-height:1.15;max-width:900px}
+blockquote footer{margin-top:24px;color:var(--mu);font-size:15px;background:none;border:0;padding:0}
+.close{padding:110px 0;font-size:31px;letter-spacing:-.04em;line-height:1.25;max-width:960px}
+.ft{border-top:1px solid var(--ln);padding:56px 0 40px;font-size:13px}
+.fg{display:grid;grid-template-columns:repeat(6,1fr);gap:24px}
+.fg h4{font-weight:500;margin-bottom:12px}.fg ul{list-style:none;display:grid;gap:8px;color:var(--mu)}
+.fb{margin-top:48px;display:flex;justify-content:space-between;align-items:center}
+.tt{display:flex;border:1px solid var(--ln);border-radius:9999px;padding:2px}
+.tt button{background:none;border:0;padding:5px 12px;border-radius:9999px;font:inherit;font-size:12px;color:var(--mu);cursor:pointer}
+.tt button[aria-pressed=true]{background:var(--chip);color:var(--fg)}
+.view{display:none}.view.on{display:block}
+.ph{padding:110px 0 60px}.ph h1{font-size:50px}.ph p{color:var(--mu);font-size:20px;margin-top:16px;max-width:680px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ln);border-radius:12px;margin-bottom:110px;overflow:hidden}
+.plans div{padding:32px;border-right:1px solid var(--ln)}.plans div:last-child{border:0}
+.plans h3{font-weight:500;font-size:20px}.plans .pr{font-size:31px;letter-spacing:-.04em;margin:12px 0}.plans li{list-style:none;color:var(--mu);font-size:14px;padding:4px 0}
+.note{border:1px dashed var(--ln);border-radius:12px;padding:28px;color:var(--mu);margin-bottom:110px;font-size:14px}
+@media(max-width:900px){.nl{display:none}.hero,.pil,.pane,.mega .w{grid-template-columns:1fr}.fg{grid-template-columns:repeat(2,1fr)}.plans{grid-template-columns:1fr}.plans div{border-right:0;border-bottom:1px solid var(--ln)}h1{font-size:44px}.nr .b.o{display:none}}
+@media(prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="w nb">
+<a class="brand" href="#/"><span class="tri"></span>SignalOps Craft</a>
+<nav class="nl"><button id="pbtn" aria-expanded="false">Products</button><button id="rbtn" aria-expanded="false">Resources</button><a href="#/enterprise">Enterprise</a><a href="#/pricing">Pricing</a></nav>
+<div class="nr"><a href="#" class="b o sm">Log in</a><a href="#" class="b o sm">Sign up</a><a href="#/enterprise" class="b s sm">Talk to an Expert</a></div>
+</div>
+<div class="mega" id="pm"><div class="w">
+<div><h6>Platform Capabilities</h6><ul><li>For coding agents</li><li>To ship apps and agents</li><li>Automated by agents</li></ul></div>
+<div><h6>Products</h6><ul class="cols"><li>AI SDK</li><li>Agent Skills</li><li>Sandbox</li><li>Workflows</li><li>Fluid Compute</li><li>AI Gateway</li><li>Observability</li><li>Security</li><li>Storage</li></ul></div>
+</div></div>
+<div class="mega" id="rm"><div class="w">
+<div><h6>Resources</h6></div>
+<div><ul class="cols"><li>Docs</li><li>Guides</li><li>Customers</li><li>Blog</li><li>Changelog</li><li>Pricing</li><li>Careers</li><li>Partners</li><li>Contact</li><li>Community</li><li>Status</li><li>Support</li></ul></div>
+</div></div>
+</header>
+
+<div class="view on" id="v-home"><main class="w">
+<section class="hero">
+<div><h1>Agentic Infrastructure</h1><div class="ha"><a href="#" class="b s">Deploy now</a><a href="#/enterprise" class="b o">Talk to Sales</a></div></div>
+<div><div class="big-tri" aria-hidden="true"></div></div>
+<div class="sup"><p>For coding agents</p><p>To ship apps and agents</p><p>Automated by agents</p></div>
+</section>
+<section class="demo">
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-i="0">For coding agents</button><button role="tab" aria-selected="false" data-i="1">For AI apps</button><button role="tab" aria-selected="false" data-i="2">For AI teams</button></div>
+<div class="pane"><div class="txt" id="ptxt">For coding agents</div><div class="term mono" id="term"></div></div>
+</section>
+<div class="logos"><span>Metaverse Co</span><span>DashDrop</span><span>OpenMind Labs</span><span>OrbitX</span><span>The Climate Desk</span><span>Pollmarket</span></div>
+<section class="pil"><div class="fade"><h2>Build agents on infrastructure that thinks like them</h2><p class="proof">Notara powers millions of agent conversations daily on SignalOps Craft.</p><ul><li>Durable Orchestration</li><li>Sandboxed Environments</li><li>AI Model Gateway</li><li>Fluid Compute</li></ul></div>
+<div class="scr fade"><div class="bar"><i></i><i></i><i></i></div><div class="ln" style="width:60%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:72%"></div><div class="ln" style="width:40%"></div><span class="tag">Notara workspace — stand-in panel</span></div></section>
+<section class="pil"><div class="fade"><h2>Ship apps that scale from zero to millions instantly</h2><p class="proof">Zapline serves over 100 million monthly requests on SignalOps Craft.</p><ul><li>Global Delivery</li><li>Deployment Environments</li><li>Serverless Functions</li><li>Web Application Firewall</li></ul></div>
+<div class="scr fade"><div class="bar"><i></i><i></i><i></i></div><div class="ln" style="width:45%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:66%"></div><div class="ln" style="width:78%"></div><span class="tag">Zapline automation editor — stand-in panel</span></div></section>
+<section class="pil"><div class="fade"><h2>Host platforms that serve every customer</h2><p class="proof">Mintwell powers documentation for over 20,000 companies with SignalOps Craft.</p><ul><li>Tenant Isolation</li><li>Domain Management</li><li>Custom SSL Certificates</li><li>Preview URLs</li></ul></div>
+<div class="scr fade"><div class="bar"><i></i><i></i><i></i></div><div class="ln" style="width:70%"></div><div class="ln" style="width:50%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:58%"></div><span class="tag">Mintwell docs site — stand-in panel</span></div></section>
+<blockquote class="fade"><p>“Our developers are happier, we get to market faster. SignalOps Craft lets us move with confidence.”</p><footer>Jonas Limner, Software Engineering Manager, Sonara</footer></blockquote>
+<p class="close fade">SignalOps Craft is the agentic infrastructure company. As the team behind Nodeframe, AI SDK and eve, SignalOps Craft is the platform where humans and AI agents build, deploy and run software together. SignalOps Craft is trusted by Metaverse Co, OpenMind Labs, Rampart, and millions of developers worldwide to ship what's next.</p>
+</main></div>
+
+<div class="view" id="v-pricing"><main class="w">
+<section class="ph"><h1>Pricing that scales with your team</h1><p>Pay only for what you use, with a plan for every stage of your business.</p></section>
+<div class="plans"><div><h3>Hobby</h3><p class="pr">Free</p><ul><li>For personal, non-commercial use</li></ul></div>
+<div><h3>Pro</h3><p class="pr">$20/month</p><ul><li>Per deploying seat</li><li>$20 usage credit</li><li>14-day trial</li></ul></div>
+<div><h3>Enterprise</h3><p class="pr">Custom</p><ul><li>Custom pricing</li></ul><a href="#/enterprise" class="b o sm" style="margin-top:16px">Talk to Sales</a></div></div>
+</main></div>
+
+<div class="view" id="v-enterprise"><main class="w">
+<section class="ph"><h1>Enterprise-grade infrastructure for the AI era</h1><p>Ship faster, stay secure, and scale to millions with dedicated support, advanced security, and the fastest infrastructure on the internet.</p></section>
+<div class="note">Further enterprise content was not recorded.</div>
+</main></div>
+
+<footer class="ft"><div class="w">
+<div class="fg">
+<div><h4>Resources</h4><ul><li>Docs</li><li>Guides</li><li>Customers</li><li>Blog</li><li>Changelog</li><li><a href="#/pricing">Pricing</a></li><li>Careers</li><li>Partners</li><li>Contact</li><li>Community</li><li>Status</li><li>Support</li></ul></div>
+<div><h4>Solutions</h4><ul><li>AI Agents</li><li>AI Apps</li><li><a href="#/enterprise">Enterprise</a></li><li>Startups</li><li>Financial Services</li><li>Ecommerce</li></ul></div>
+<div><h4>Products</h4><ul><li>AI Gateway</li><li>AI Cloud</li><li>Sandboxes</li><li>Sketchpad</li><li>Fluid compute</li><li>AI SDK</li><li>Rolling releases</li><li>Analytics</li><li>Observability</li><li>Security</li><li>Storage</li><li>Edge Network</li><li>Previews</li><li>Marketplace</li><li>Templates</li></ul></div>
+<div><h4>Company</h4><ul><li>About</li><li>Open Source</li><li>Customer Stories</li><li>Investor Relations</li></ul></div>
+<div><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Cookies</li><li>DPA</li><li>Subprocessors</li><li>EULA</li><li>Responsible Disclosure</li><li>Code of Conduct</li></ul></div>
+<div><h4>Explore More</h4><ul><li>Nodeframe</li><li>Relaypack</li><li>Sveltrix</li><li>Nuxa</li><li>Astrion</li><li>Reactor</li></ul></div>
+</div>
+<div class="fb"><span class="tri"></span><a href="#">Log in</a><div class="tt" role="group" aria-label="Theme"><button data-t="system" aria-pressed="true">System</button><button data-t="light" aria-pressed="false">Light</button><button data-t="dark" aria-pressed="false">Dark</button></div></div>
+</div></footer>
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,root=document.documentElement;root.dataset.theme='system';
+document.querySelectorAll('.tt button').forEach(function(b){b.onclick=function(){root.dataset.theme=b.dataset.t;document.querySelectorAll('.tt button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+function menu(btn,id,other,otherBtn){btn.onclick=function(){var m=document.getElementById(id),o=document.getElementById(other);o.classList.remove('open');otherBtn.setAttribute('aria-expanded','false');var on=m.classList.toggle('open');btn.setAttribute('aria-expanded',on);document.body.classList.toggle('dim',on&&id==='pm')}}
+var pb=document.getElementById('pbtn'),rb=document.getElementById('rbtn');menu(pb,'pm','rm',rb);menu(rb,'rm','pm',pb);
+var panes=[["For coding agents","$ signalops deploy\n> Building project…\n> Deployed to production\n✓ Ready in 14s"],["To ship apps and agents in Sandboxed VMs, with durable backends, powered by 400+ models","$ signalops sandbox create\n> Sandboxed VM provisioned\n> Durable backend attached\n✓ Agent running"],["For AI teams","$ signalops env pull\n> Preview URL assigned\n> Team notified\n✓ Ready"]];
+var term=document.getElementById('term'),txt=document.getElementById('ptxt'),timer;
+function show(i){clearInterval(timer);txt.textContent=panes[i][0];var s=panes[i][1];if(rm){term.textContent=s;return}var n=0;term.textContent='';timer=setInterval(function(){n+=2;term.textContent=s.slice(0,n);if(n>=s.length)clearInterval(timer)},30)}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});show(+b.dataset.i)}});
+show(0);
+function route(){var h=location.hash.replace('#/','');var v=h==='pricing'?'pricing':h==='enterprise'?'enterprise':'home';document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});if(h)scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+var f=document.querySelectorAll('.fade');
+if(rm||!('IntersectionObserver' in window)){f.forEach(function(e){e.classList.add('in')})}else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});f.forEach(function(e){io.observe(e)})}
+})();
+</script>
+</body>
+</html>

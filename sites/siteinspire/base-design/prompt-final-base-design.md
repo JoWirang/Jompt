@@ -1,0 +1,63 @@
+# PROMPT FINAL — base-design (#904, SiteInspire, batch 181)
+
+Replika 1:1 homepage Halftone Studio West (https://halftonestudiowest.example → https://halftonestudiowest.example) + 5 sub-halaman (/about, /contact live; /pricing, /blog, /careers 404 kustom), dari laporan inspeksi visual batch 181 dan nilai CSS terukur inspeksi terminal. Bahasa Inggris. Semua copy dari teks laporan; yang tidak tercatat ditulis "tidak tercatat" / panel catatan. Tidak ada harga di situs ini. Tidak ada testimoni. PENTING: homepage adalah indeks proyek dengan grid DIACAK tiap load — bangun urutan 48 kartu pasca-reload sebagai varian utama + catat shuffle + proyek ekstra first-load di spesifikasi §12; H1 "Projects" structure-only; H1 /about "About" structure-only; headline /about menyebut lima studio padahal enam tautan studio terdaftar.
+
+## INSPEKSI TERMINAL — NILAI CSS TERUKUR
+- Sumber: https://halftonestudiowest.example — dicek terminal 28 Nov 2026, homepage 1.052.753 byte (HTTP 200), 5 file CSS eksternal (Next.js), total 84.434 karakter + 1 blok &lt;style&gt; inline (2.858 karakter).
+- Font: baseGrotesk (file woff2 bernama hash: 1dwxi5vxakdkp.woff2, 32lwv857fv774.woff2).
+- Warna token: tidak tercatat (tidak ada token warna bernama di CSS yang dicek; --color-black dipakai di CSS).
+- Durasi & easing: --micro-duration:150ms (inline di elemen root) + --easing:ease-out; marquee scroll var(--marquee-duration,20s) linear infinite (default 20s; --marquee-duration tidak diset di halaman yang dicek); input shake .7s cubic-bezier(.36,.07,.19,.97) both; NothingFound fly var(--lane-duration) var(--lane-delay) infinite both (nilai tidak diset — durasi tidak tercatat; easing di @halftonestudiowest: cubic-bezier(.33,1,.68,1) di 0%, linear di 34%, cubic-bezier(.32,0,.67,0) di 52%). Transisi opacity/background-color/width/padding-top/transform/color memakai var(--micro-duration) var(--easing).
+- Keyframes: Input shake, Marquee scroll, NothingFound fly.
+- Layout & mobile: breakpoint 1024px ×136, 1920px; --header-s 6rem / --header-l 5.6rem; --bottom-panel-s 6rem / --bottom-panel-l 5.6rem.
+- H1 mentah: 0; 0 &lt;video&gt;; 0 &lt;iframe&gt;; 0 &lt;img&gt; di HTML mentah; 0 USD.
+- Yang BELUM TERAMATI: nilai --marquee-duration (hanya default 20s), --lane-duration / --lane-delay; token warna bernama.
+- Folder cek sudah dihapus; HTML/CSS mentah tidak di-commit.
+
+## Gaya umum
+- Latar putih, teks hitam #000, font baseGrotesk; panel gambar abu-abu #e8e8e8; bottom bar putih ber-border atas hitam, fixed di bawah; cookie banner putih ber-border hitam di kiri bawah.
+
+## GENERATION PROMPT
+Build a pixel-faithful static replica of the Halftone Studio West homepage (halftonestudiowest.example) plus 5 sub-pages, from the inspection report. English copy only, taken from the report text. Do NOT invent copy.
+
+HOMEPAGE (index.html, title "Projects | Halftone Studio West"):
+- Header (sticky): logo text "Base" + nav PROJECTS / INDEX / ABOUT / CONTACT / PRESS / JOBS / INSTAGRAM / LINKEDIN + buttons "Open search" / "Open menu" / "Toggle theme" + disabled search field with placeholder "Looking for something?".
+- H1 "Projects" + note panel (structure-only: it does not appear as visible heading text; the visible top shows the "Base" logo, navigation and the controls "PROJECTS" and "INDEX").
+- Note panel (the project grid is shuffled on load: the set and order changed on reload, and some projects recur as separate entries; the 48 cards below are the post-reload order, built as the main variant; the first-load extras are recorded in the specification §12).
+- 48 project cards in the post-reload order, each a labelled image panel (most card images stayed as blank light-grey rectangles; only roughly the first two rows rendered photographs) + H3 name + tagline: "VISA" — "Everywhere in the world. Everywhere in our lives."; "BVN" — "Celebrating 100 years of collective creativity"; "CH&Acirc;TEAU DE GRANDSON" — "A thousand-year-old castle refuses to leave history in the past"; "MOCA LA" — "Geometry becomes navigation. Identity becomes interface."; "THE HYUNDAI DEPARTMENT STORE" — "Browsing as leisure, shopping as joy."; "RAY&rsquo;S WATERFRONT" — "A new chapter for a local Alaskan legend"; "ALLIANCE GRAPHIQUE INTERNATIONALE" — "A global design gathering. A city alive. Vietnam, unfolding."; "PROFECTUM" — "Rooted in relationships. Built to grow together."; "DASHPASS BY DOORDASH" — "More to see. More to try. More of more."; "ART GALLERY OF SOUTH AUSTRALIA" — "Curatorial condition as message"; "CLOSE COMPANY" — "Furniture with character. Made to be lived with, not just looked at."; "JARDIN BOTANIQUE DE GEN&Egrave;VE" — "Connecting beauty, research, and the future of biodiversity."; "ABEL" — "Born from nature. Enhanced by biotechnology."; "KANAL-CENTRE POMPIDOU" — "A museum of multitudes, flowing and overflowing into Brussels &ndash; and beyond"; "GRAND PALAIS" — "Paris reclaims its grand stage for culture."; "STUDIO MUSEUM IN HARLEM" — "A digital companion to Tom Lloyd's rhythm and invention"; "WENDY ANDRADE" — "A digital sea where image and poetry move in one current"; "THE HUNTINGTON" — "One of one. Rooted in California. Framed for a wider world."; "ROOSTER BEERS" — "Vietnam's local beer that crowed louder than craft."; "UNIQLO" — "Where Japanese simplicity meets Vietnamese energy"; "4P&rsquo;S" — "From restaurant to movement, serving happiness, one smile at a time."; "FLANDERS DISTRICT OF CREATIVITY" — "Giving Flanders' design the freedom &ndash; and the authority &ndash; to speak"; "ART GEN&Egrave;VE" — "The biggest of the smallest art fairs"; "ART GALLERY OF SOUTH AUSTRALIA" (second entry) — "Weaving together 150 years of textile tradition with tech"; "NTGENT" — "A theatre identity that invites imagination"; "12" — "From concept to cup, elevating matcha with 360&deg; mastery"; "TH&Eacute;&Acirc;TRE DU CH&Acirc;TELET" — "Heads from here, bodies from there. Showtime everywhere."; "LE REFUGE / HET OPVANGHUIS" — "Giving voice to a shelter that's raising the roof for queer youth"; "BELLEROSE" — "A Belgian fashion icon depuis l'&eacute;t&eacute; 1989"; "SWISS CENTER FOR DESIGN AND HEALTH" — "Crafting the space where design advances health"; "INSTITUT FRAN&Ccedil;AIS DE LA MODE" — "Merging two prestigious schools into a world-class institution"; "BONG&Eacute;NIE" — "Fashion with a blue point of view"; "TH&Eacute;&Acirc;TRE DU CH&Acirc;TELET" (second entry) — "A campaign that dances on its head all over Paris"; "DELTALIGHT" — "The first identity that reacts to light"; "LA MONNAIE OPERA" — "An AI endless zoom offers a hopeful glimpse of the future"; "DOWNTOWN STUDIO" — "Embracing low-tech flair to craft the AV space of tomorrow"; "PHILLIPS" — "Modernizing collecting experiences with imagination, expertise + relevance"; "R.S.C. ANDERLECHT" — "Rallying fans behind Belgium's premier football club"; "CAUDALIE" — "A facelift for France's pioneer natural skincare brand"; "ART GALLERY OF SOUTH AUSTRALIA" (third entry) — "Connecting the intimate and vast, physical and psychic"; "HANBURY" — "Delivering ideas with stretch"; "MURRAY&rsquo;S CHEESE" — "Cheese pairs best with people"; "CASTELFALFI" — "A world apart in the heart of Tuscany"; "STUDIO MUSEUM IN HARLEM" (second entry) — "A digital museum meeting ground where the voices of Black art come alive"; "QOQA" — "Rebranding the coolest Swiss bargain-hunting platform"; "CHOREUS" — "Building blocks of artist representation"; "SAL DE MENORCA" — "More than salt, the soul of Menorca"; "MURRAY&rsquo;S CHEESE" (second entry) — "Crafting an e-commerce experience that's perfectly catered to your tastes".
+- Note panel (duplicates in this post-reload order: ART GALLERY OF SOUTH AUSTRALIA &times;3, TH&Eacute;&Acirc;TRE DU CH&Acirc;TELET &times;2, STUDIO MUSEUM IN HARLEM &times;2, MURRAY&rsquo;S CHEESE &times;2; there are no years and no categories anywhere on the homepage grid; the homepage has no conventional footer: scrolling to the very bottom reached the last project card, then blank white space; only the sticky bottom bar remained).
+- Sticky bottom bar (fixed): buttons "FILTER" / "+" / "&minus;" + H2 "NOW".
+- Cookie banner (fixed bottom-left): "By using this site, you agree to our cookie policy." + buttons "I agree" / "I don't agree" + link "Privacy Policy" + note panel (present on the first homepage load, fixed at bottom left, stayed in place through the whole scroll, not dismissed; after the single homepage reload the banner did not reappear at the top).
+
+404 PAGES (pricing.html, blog.html, careers.html — same template, title "Halftone Studio West"):
+- H1 "THERE IS NOTHING HERE. THE PAGE YOU ARE LOOKING FOR DOESN'T EXIST." + link "RETURN TO HOMEPAGE" + note panel (no intro copy, no prices, no images on this custom 404 page; the site's navigation term is "JOBS", not "CAREERS") + sticky bottom bar.
+
+ABOUT (about.html, title "About | Halftone Studio West"):
+- H1 "About" + note panel (structure-only, not visible as heading text).
+- Display headline "ONE NETWORK. FIVE STUDIOS. A COMPANY OF CULTURES. WE TURN CULTURAL COLLISIONS INTO CLARITY &mdash; AND CLARITY INTO BRANDS THAT ENDURE." + summarised intro paragraph (the studio thrives on difference, with a shared methodology across studios; brands are treated as living cultures, and clients work directly with the makers without middle layers) + note panel (six studio links are listed although the headline says five studios) + links NEW YORK / BRUSSELS / GENEVA / MELBOURNE / DIGITAL / SAIGON (pointing to contact.html).
+- Labelled image panel (a large blank image frame sits below the headline; 0 images decoded at the top).
+- H2 "MEET THE BASERS" + note panel (the "MEET THE BASERS" staff section is not testimonials; its staff names are not reproduced here, per the inspection report).
+- Footer: "&copy;Halftone Studio West 2026" + link "PRIVACY AND TERMS" + note panel (the /about footer shows only "©Halftone Studio West 2026" and "PRIVACY AND TERMS", with no email, address or phone).
+
+CONTACT (contact.html, title "Contact | Halftone Studio West"):
+- H1 "TOUCH BASE" + "There's a Base near you." + "Probably closer than you think."
+- 6 studio cards: NEW YORK — "13 S WILLIAM ST. NEW YORK, NY 10004" — hello@halftonestudiowest.example — +1 212 625 9293; BRUSSELS — "CH. DE FOREST 62/5 1060 BRUSSELS, BELGIUM" — hello@halftonestudiowest.example — +32 2 219 00 82; GENEVA — "RUE DE MONTHOUX 12, 1201 GENEVA, SWITZERLAND" — hello@halftonestudiowest.example — +41 22 321 64 04; MELBOURNE — "333 LENNOX ST RICHMOND VIC 3121" — hello@halftonestudiowest.example — +61 3 9427 0125; DIGITAL — hello@halftonestudiowest.example — +1 212 625 9293; SAIGON — "47B PHAM NGOC THACH XUAN HOA WARD HCMC, VIETNAM" — hello@halftonestudiowest.example — +84 28 3822 9559 (each with a labelled image panel: blank light-grey rectangle at the top sample, for NEW YORK / BRUSSELS / GENEVA / MELBOURNE).
+- H2 "GLOBAL" + hello@halftonestudiowest.example.
+- Subscribe area: "Subscribe" email field + "SUBSCRIBE" button + "I confirm that Halftone Studio West can send me emails and keep me up-to-date with their latest news. For more" + link "Privacy and terms".
+- Sticky bottom bar.
+
+H1 counts: index 1, pricing 1, about 1, blog 1, contact 1, careers 1.
+
+## §8A DURASI & EASING (ANIMASI TERUKUR)
+| No | Elemen | Durasi | Easing | Status |
+| 1 | Transisi mikro (opacity) | 150ms (terukur di CSS) | ease-out (terukur di CSS) | Terverifikasi |
+| 2 | Marquee scroll | 20s linear infinite — default fallback di CSS (terukur di CSS) | linear (terukur di CSS) | Terverifikasi |
+| 3 | Input shake | .7s both (terukur di CSS) | cubic-bezier(.36,.07,.19,.97) (terukur di CSS) | Terverifikasi |
+| 4 | NothingFound fly (404) | tidak tercatat (var --lane-duration tidak diset di CSS/halaman yang dicek) | cubic-bezier(.33,1,.68,1) / linear / cubic-bezier(.32,0,.67,0) (terukur di @halftonestudiowest) | Terverifikasi |
+| 5 | Transisi width | 150ms (terukur di CSS) | ease-out (terukur di CSS) | Terverifikasi |
+| 6 | Transisi transform | 150ms (terukur di CSS) | ease-out (terukur di CSS) | Terverifikasi |
+| 7 | 0 &lt;video&gt; di HTML mentah | 0 &lt;video&gt; di HTML mentah (terverifikasi terminal) | tidak tercatat | Terverifikasi |
+| 8 | 0 &lt;iframe&gt; di HTML mentah | 0 &lt;iframe&gt; di HTML mentah (terverifikasi terminal) | tidak tercatat | Terverifikasi |
+| 9 | 0 &lt;img&gt; di HTML mentah | 0 &lt;img&gt; di HTML mentah (terverifikasi terminal) | tidak tercatat | Terverifikasi |
+| 10 | 0 &lt;h1&gt; di HTML mentah | 0 &lt;h1&gt; di HTML mentah (terverifikasi terminal) | tidak tercatat | Terverifikasi |
+
+§8A counts: 10 baris (10V/0B/0X); sel Durasi/Easing terisi: 13. H1 counts: 1/1/1/1/1/1 (index/pricing/about/blog/contact/careers).

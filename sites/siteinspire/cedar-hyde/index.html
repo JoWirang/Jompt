@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kanso Objects Lab &amp; Kanso Objects Lab Kanso Objects Lab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: serif; background: beige; color: saddlebrown; }
+  a { color: inherit; text-decoration: none; }
+  a[data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 30px; }
+  header nav a { margin-right: 18px; font-size: 12px; letter-spacing: 2px; font-family: sans-serif; }
+  .wordmark { text-align: center; font-size: 22px; letter-spacing: 3px; line-height: 1.3; }
+  .wordmark small { display: block; font-size: 12px; letter-spacing: 5px; }
+  header .right a { margin-left: 18px; font-size: 12px; letter-spacing: 2px; font-family: sans-serif; }
+  .hero { position: relative; background: tan; min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
+  .hero h1 { font-size: 42px; font-weight: normal; line-height: 1.3; max-width: 700px; }
+  .hero .cta { margin-top: 22px; font-size: 13px; letter-spacing: 2px; font-family: sans-serif; text-decoration: underline; }
+  .hero .dots { margin-top: 26px; font-size: 13px; color: dimgrey; }
+  .hero .dots button { padding: 4px 10px; margin: 0 3px; border: 1px solid saddlebrown; background: beige; border-radius: 12px; cursor: pointer; font-size: 12px; }
+  .hero .slide-note { font-size: 12px; color: dimgrey; margin-top: 12px; }
+  section { max-width: 1200px; margin: 0 auto; padding: 36px 30px; }
+  .brandlink { font-size: 13px; letter-spacing: 2px; font-family: sans-serif; margin: 8px 0 18px 0; }
+  .brandlink a { margin-right: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .product { background: white; border: 1px solid tan; border-radius: 6px; overflow: hidden; }
+  .product .pmedia { height: 170px; background: linen; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; }
+  .product .pmedia p { font-size: 12px; line-height: 1.6; color: dimgrey; }
+  .product .pbody { padding: 14px; font-family: sans-serif; }
+  .product h3 { font-size: 14px; font-weight: normal; line-height: 1.5; }
+  .product .brand { font-size: 12px; color: dimgrey; margin: 4px 0; }
+  .product .price { font-size: 13px; }
+  .product .tag { font-size: 11px; letter-spacing: 1px; color: darkred; }
+  .product .add { display: inline-block; margin-top: 10px; padding: 7px 12px; border: 1px solid saddlebrown; border-radius: 4px; font-size: 12px; cursor: pointer; background: beige; }
+  .loyalty { border: 1px solid saddlebrown; border-radius: 8px; text-align: center; padding: 30px 20px; margin: 20px auto; max-width: 1200px; }
+  .loyalty h2 { font-size: 24px; letter-spacing: 3px; font-weight: normal; margin-bottom: 10px; }
+  .loyalty p { font-size: 15px; line-height: 1.7; margin-bottom: 14px; font-family: sans-serif; }
+  footer { background: linen; padding: 44px 30px 30px 30px; }
+  footer h2 { font-size: 24px; font-weight: normal; margin-bottom: 10px; }
+  footer p { font-size: 14px; line-height: 1.7; max-width: 640px; margin-bottom: 20px; font-family: sans-serif; }
+  footer .foot-cols { display: flex; gap: 70px; flex-wrap: wrap; margin: 20px 0; }
+  footer .foot-cols h3 { font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; font-family: sans-serif; }
+  footer .foot-cols a { display: block; font-size: 14px; line-height: 2.1; font-family: sans-serif; }
+  footer .social { font-size: 14px; font-family: sans-serif; margin-top: 16px; }
+  .note { font-size: 13px; line-height: 1.7; color: dimgrey; background: whitesmoke; border: 1px solid tan; border-radius: 8px; padding: 14px 16px; margin-top: 18px; font-family: sans-serif; }
+  .scrolltop { position: fixed; right: 20px; bottom: 20px; padding: 10px 14px; border: 1px solid saddlebrown; background: beige; border-radius: 50%; cursor: pointer; font-size: 14px; z-index: 40; }
+  /* Product view */
+  .product-page { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; max-width: 1100px; margin: 0 auto; padding: 30px; }
+  .gallery .big { height: 420px; background: linen; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; border: 1px solid tan; }
+  .gallery .big p { font-size: 13px; line-height: 1.7; color: dimgrey; }
+  .thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .thumbs span { width: 56px; height: 56px; background: linen; border: 1px solid tan; display: flex; align-items: center; justify-content: center; font-size: 11px; color: dimgrey; }
+  .gallery .nav { margin-top: 10px; font-size: 13px; font-family: sans-serif; }
+  .detail h2 { font-size: 13px; letter-spacing: 1px; color: dimgrey; font-family: sans-serif; font-weight: normal; }
+  .detail h1 { font-size: 30px; font-weight: normal; margin: 6px 0 14px 0; }
+  .detail p { font-size: 14px; line-height: 1.7; margin-bottom: 10px; font-family: sans-serif; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .swatches button { padding: 8px 12px; border: 1px solid saddlebrown; background: beige; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: sans-serif; }
+  .swatches button.selected { background: saddlebrown; color: white; }
+  .qty { display: inline-flex; align-items: center; gap: 10px; border: 1px solid saddlebrown; border-radius: 4px; padding: 6px 12px; font-family: sans-serif; }
+  .qty button { background: none; border: none; cursor: pointer; font-size: 16px; }
+  .addcart { display: inline-block; margin-top: 14px; padding: 12px 26px; background: saddlebrown; color: white; border-radius: 4px; font-size: 14px; cursor: pointer; font-family: sans-serif; }
+  .tabs { margin-top: 22px; font-size: 13px; letter-spacing: 1px; font-family: sans-serif; border-bottom: 1px solid tan; padding-bottom: 8px; }
+  @media (max-width: 800px) { .product-page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<main id="view-home" class="view active">
+  <header>
+    <nav><a href="#" data-dead>WOMEN</a><a href="#" data-dead>HOME</a><a href="#" data-dead>DESIGNERS</a></nav>
+    <div class="wordmark">Kanso Objects Lab &amp; Kanso Objects Lab<small>Kanso Objects Lab</small></div>
+    <div class="right"><a href="#" data-dead>ACCOUNT</a><a href="#" data-dead>SEARCH</a><a href="#" data-dead>CART 0</a></div>
+  </header>
+
+  <div class="hero" id="hero">
+    <h1 id="hero-headline">Feeling thankful for the warm glow of family and friends</h1>
+    <p class="cta"><a href="#" data-dead>SET YOUR HOLIDAY TABLE</a></p>
+    <p class="slide-note">Foto placeholder — tata meja dengan placemat anyaman, piring keramik, dan serbet pink bergaris (hero slideshow, 4 slide di struktur halaman)</p>
+    <div class="dots">
+      <button data-slide="1">1</button><button data-slide="2">2</button><button data-slide="3">3</button><button data-slide="4">4</button>
+    </div>
+    <p class="slide-note" id="slide-note">Slide 1 of 4</p>
+  </div>
+
+  <section>
+    <div class="grid">
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Medium Plato, Muskhane</p></div><div class="pbody"><h3>Medium Plato</h3><p class="brand">Muskhane</p><p class="price">$ 32.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Pottery Vase Cover, Muskhane</p></div><div class="pbody"><h3>Pottery Vase Cover</h3><p class="brand">Muskhane</p><p class="price">$ 75.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+    </div>
+    <p class="brandlink"><a href="#" data-dead>MUSKHANE</a><a href="#" data-dead>SHOP SWEATERS</a></p>
+
+    <div class="grid">
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Bel Sweater in Apple Red</p></div><div class="pbody"><h3>Bel Sweater in Apple Red</h3><p class="brand">Shaina Mote</p><p class="price">$ 328.00</p><p class="tag">New</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — The Draped Turtleneck in Black</p></div><div class="pbody"><h3>The Draped Turtleneck in Black</h3><p class="brand">Jamie Haller</p><p class="price">$ 175.00</p><p class="tag">New</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Lazlo Sweater in Ocean</p></div><div class="pbody"><h3>Lazlo Sweater in Ocean</h3><p class="brand">Shaina Mote</p><p class="price">$ 324.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Brisa Top in Ocean</p></div><div class="pbody"><h3>Brisa Top in Ocean</h3><p class="brand">Shaina Mote</p><p class="price">$ 286.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Seamless Cashmere Parka in Charcoal</p></div><div class="pbody"><h3>Seamless Cashmere Parka in Charcoal</h3><p class="brand">Evam Eva</p><p class="price">$ 725.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Seamless Cashmere Parka in Mocha</p></div><div class="pbody"><h3>Seamless Cashmere Parka in Mocha</h3><p class="brand">Evam Eva</p><p class="price">$ 725.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Seamless Cashmere Parka in Light Gray</p></div><div class="pbody"><h3>Seamless Cashmere Parka in Light Gray</h3><p class="brand">Evam Eva</p><p class="price">$ 725.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Low Gauge Pullover</p></div><div class="pbody"><h3>Low Gauge Pullover</h3><p class="brand">Evam Eva</p><p class="price">$ 450.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Bel Sweater in Mud</p></div><div class="pbody"><h3>Bel Sweater in Mud</h3><p class="brand">Shaina Mote</p><p class="price">$ 328.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Roll Vest</p></div><div class="pbody"><h3>Roll Vest</h3><p class="brand">Shaina Mote</p><p class="price">$ 298.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Preppie V-Neck Relaxed Long Sweater</p></div><div class="pbody"><h3>Preppie V-Neck Relaxed Long Sweater</h3><p class="brand">Galadriel Mattei</p><p class="price">$ 560.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Uprooted Crew Neck Relaxed Sweater</p></div><div class="pbody"><h3>Uprooted Crew Neck Relaxed Sweater</h3><p class="brand">Galadriel Mattei</p><p class="price">$ 560.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Used Ankle Cut 13.5 oz Selvedge Denim in Dark Vintage</p></div><div class="pbody"><h3>Used Ankle Cut 13.5 oz Selvedge Denim in Dark Vintage</h3><p class="brand">Chimala</p><p class="price">$ 640.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Unisex 11 oz Selvedge Denim Chore Jacket</p></div><div class="pbody"><h3>Unisex 11 oz Selvedge Denim Chore Jacket</h3><p class="brand">Chimala</p><p class="price">$ 698.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+    </div>
+    <p class="brandlink"><a href="#" data-dead>CHIMALA</a><a href="#" data-dead>BACK IN STOCK / VIRGINIA SIN</a></p>
+
+    <div class="grid">
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Round Quadrille Placemat</p></div><div class="pbody"><h3>Round Quadrille Placemat</h3><p class="brand">Charvet Editions</p><p class="price">$ 35.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Country Tea Towel</p></div><div class="pbody"><h3>Country Tea Towel</h3><p class="brand">Charvet Editions</p><p class="price">$ 59.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Doudou Tea Towel</p></div><div class="pbody"><h3>Doudou Tea Towel</h3><p class="brand">Charvet Editions</p><p class="price">$ 59.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Rivoli Napkin</p></div><div class="pbody"><h3>Rivoli Napkin</h3><p class="brand">Charvet Editions</p><p class="price">$ 52.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Quadrille Placemat</p></div><div class="pbody"><h3>Quadrille Placemat</h3><p class="brand">Charvet Editions</p><p class="price">$ 35.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Artisan Felt Placemat</p></div><div class="pbody"><h3>Artisan Felt Placemat</h3><p class="brand">Farmhouse Pottery</p><p class="price">$ 15.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Rythmo Napkin</p></div><div class="pbody"><h3>Rythmo Napkin</h3><p class="brand">Charvet Editions</p><p class="price">$ 35.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Rythmo Tablecloth in Lin/Rouge</p></div><div class="pbody"><h3>Rythmo Tablecloth in Lin/Rouge</h3><p class="brand">Charvet Editions</p><p class="price">From $ 350.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Rythmo Tablecloth in Lin/Noir</p></div><div class="pbody"><h3>Rythmo Tablecloth in Lin/Noir</h3><p class="brand">Charvet Editions</p><p class="price">From $ 350.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Two-Tone Pastille in Blush-Caramel</p></div><div class="pbody"><h3>Two-Tone Pastille in Blush-Caramel</h3><p class="brand">Muskhane</p><p class="price">From $ 18.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Rivoli Tablecloth</p></div><div class="pbody"><h3>Rivoli Tablecloth</h3><p class="brand">Charvet Editions</p><p class="price">From $ 399.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Phenix Tea Towel</p></div><div class="pbody"><h3>Phenix Tea Towel</h3><p class="brand">Charvet Editions</p><p class="price">$ 45.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+    </div>
+  </section>
+
+  <div class="loyalty">
+    <h2>LOYALTY REWARDS</h2>
+    <p>Earn points for every purchase and receive store credit, plus extra VIP perks.</p>
+    <p><a href="#" data-dead>LEARN MORE</a></p>
+  </div>
+
+  <footer>
+    <h2>A Modern Day Kanso Objects Lab</h2>
+    <p>A Modern Day Kanso Objects Lab that specializes in the Art of Fine Living. From thoughtfully made women's apparel to one-of-a-kind home decor, we curate timeless pieces that bring beauty, craftsmanship, and character into every corner of your life.</p>
+    <div class="foot-cols">
+      <div><h3>Company</h3><a href="#" data-dead>Visit Us</a><a href="#" data-dead>About Us</a><a href="#" data-dead>Journal</a></div>
+      <div><h3>Help</h3><a href="#" data-dead>Customer Service</a><a href="#" data-dead>Loyalty Rewards</a><a href="#" data-dead>Returns Policy</a><a href="#" data-dead>Shipping</a><a href="#" data-dead>Gift Cards</a><a href="#" data-dead>Terms &amp; Conditions</a><a href="#" data-dead>Your privacy choices</a></div>
+    </div>
+    <p class="social">Instagram · Facebook · Pinterest · YouTube &nbsp;·&nbsp; <a href="#" data-dead>Follow on Shop</a></p>
+    <p class="note">Catatan: tidak ada baris copyright yang terlihat di teks footer yang diekstrak — tidak dikarang di sini. Widget chat / loyalty bundar kecil sebagian terlihat di tengah bawah pada tampilan footer.</p>
+    <p style="margin-top:16px;"><a href="#" data-view="candles">Lihat halaman produk: Column Candles →</a></p>
+  </footer>
+  <button class="scrolltop" id="scroll-top" aria-label="Scroll to top">↑</button>
+</main>
+
+<!-- ============ COLUMN CANDLES VIEW ============ -->
+<main id="view-candles" class="view">
+  <header>
+    <nav><a href="#" data-dead>WOMEN</a><a href="#" data-dead>HOME</a><a href="#" data-dead>DESIGNERS</a></nav>
+    <div class="wordmark">Kanso Objects Lab &amp; Kanso Objects Lab<small>Kanso Objects Lab</small></div>
+    <div class="right"><a href="#" data-dead>ACCOUNT</a><a href="#" data-dead>SEARCH</a><a href="#" data-dead>CART 0</a></div>
+  </header>
+
+  <div class="product-page">
+    <div class="gallery">
+      <div class="big"><p>Foto placeholder — dua lilin kolom krem diikat pita cokelat di permukaan kayu</p></div>
+      <div class="thumbs"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+      <p class="nav"><a href="#" data-dead>Previous</a> &nbsp;·&nbsp; <a href="#" data-dead>Next</a></p>
+    </div>
+    <div class="detail">
+      <h2>Greentree Home</h2>
+      <h1>Column Candles</h1>
+      <p>Regular price<br><strong>$ 38.00</strong></p>
+      <p>Shipping calculated at checkout.</p>
+      <p>Zero interest<br>2 payments of $19.00 with shop</p>
+      <div class="swatches">
+        <button class="selected">CREAM</button><button>ANTIQUE</button><button>BAMBOO</button><button>ESPRESSO</button><button>MOONDUST</button><button>BLUE SLATE</button><button>NATURAL</button>
+      </div>
+      <p class="note">Catatan ketersediaan (diskrepansi, dicatat kedua sumber): katalog toko melaporkan semua warna tersedia $38.00, sementara label radio di halaman live berbunyi "CREAM VARIANT SOLD OUT OR UNAVAILABLE", "ANTIQUE VARIANT SOLD OUT OR UNAVAILABLE", dst. untuk ketujuh warna. Tombol tetap tampak bisa dipilih di screenshot dan tidak ada pembelian yang dicoba.</p>
+      <p><span class="qty"><button id="qty-minus" aria-label="Decrease quantity">−</button><span id="qty">1</span><button id="qty-plus" aria-label="Increase quantity">+</button></span></p>
+      <p><a href="#" data-dead class="addcart">ADD TO CART</a></p>
+      <p class="tabs">DESCRIPTION &nbsp;·&nbsp; DETAILS</p>
+      <p style="margin-top:14px;">Nine-inch Column Candles signify the strength and stability of loving relationships. These large, striking candles are hand-poured and completed in New York with 100% North American beeswax.</p>
+      <p style="margin-top:16px;"><strong>Pairs well with</strong><br>Small Spindle Candle Holder<br>$ 230.00</p>
+      <p style="margin-top:16px;"><strong>DESIGNER PROFILE</strong><br>Greentree Home</p>
+      <p>Based in the Catskills of New York State, Greentree Home produces a collection of contemporary 100% [beeswax candles — text truncated in extraction, not invented]</p>
+      <p><a href="#" data-dead>SHOP THE COLLECTION</a></p>
+    </div>
+  </div>
+
+  <section>
+    <h2 style="font-size:20px; margin-bottom:16px;">RELATED ITEMS</h2>
+    <div class="grid">
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Tea Light Candles</p></div><div class="pbody"><h3>Tea Light Candles</h3><p class="brand">Greentree Home</p><p class="price">$ 32.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Votive Candles</p></div><div class="pbody"><h3>Votive Candles</h3><p class="brand">Greentree Home</p><p class="price">$ 28.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Cone Taper Candles</p></div><div class="pbody"><h3>Cone Taper Candles</h3><p class="brand">Greentree Home</p><p class="price">$ 37.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+      <div class="product"><div class="pmedia"><p>Foto placeholder — Everyday Taper Candles</p></div><div class="pbody"><h3>Everyday Taper Candles</h3><p class="brand">Greentree Home</p><p class="price">$ 18.00</p><a href="#" data-dead class="add">Quick add / ADD TO CART</a></div></div>
+    </div>
+    <p style="margin-top:24px;"><a href="#" data-view="home">← Back to homepage</a></p>
+  </section>
+</main>
+
+<script>
+  // View switching (homepage <-> column candles product page). The product
+  // view carries the tab title "Greentree Home Column Candle – Kanso Objects Lab", as observed.
+  document.querySelectorAll('[data-view]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + a.getAttribute('data-view')).classList.add('active');
+      document.title = (a.getAttribute('data-view') === 'candles') ? 'Greentree Home Column Candle – Kanso Objects Lab' : 'Kanso Objects Lab';
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+  // Hero slideshow: hanya isi slide 1 yang tercapture ("Feeling thankful for the
+  // warm glow of family and friends"); isi slide 2-4 TIDAK tercapture, jadi
+  // tombol slide 2-4 hanya menandai BELUM TERAMATI dan tidak mengganti headline.
+  var note = document.getElementById('slide-note');
+  document.querySelectorAll('[data-slide]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = b.getAttribute('data-slide');
+      if (n === '1') {
+        note.textContent = 'Slide 1 of 4';
+      } else {
+        note.textContent = 'Slide ' + n + ' of 4 — isi tidak tercapture (BELUM TERAMATI)';
+      }
+    });
+  });
+  // Colour swatches: CREAM selected by default (as observed).
+  document.querySelectorAll('.swatches button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.swatches button').forEach(function (x) { x.classList.remove('selected'); });
+      b.classList.add('selected');
+    });
+  });
+  // Quantity stepper.
+  var qty = 1;
+  document.getElementById('qty-minus').addEventListener('click', function () {
+    if (qty > 1) { qty -= 1; document.getElementById('qty').textContent = qty; }
+  });
+  document.getElementById('qty-plus').addEventListener('click', function () {
+    qty += 1; document.getElementById('qty').textContent = qty;
+  });
+  // Scroll to top.
+  document.getElementById('scroll-top').addEventListener('click', function () {
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

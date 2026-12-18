@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video calling with remote control | VoxelForge Group</title>
+<!--
+  REPLIKA 1:1 — VoxelForge Group (https://voxelforgegroup.example/) — Moy v2 format.
+  Built ONLY from replika-pairio-spesifikasi.md (Tole Fase 1 notes + Fase 0 browser observation, 22 Nov 2026).
+  COLOURS: no hex is published for this site. The coral accent below (~#D9553F) is a VISUAL ESTIMATE,
+  not a stylesheet value; the "restrained coral accent / clean white editorial layout / understated serif"
+  character is third-party reported (One Page Love gallery description).
+  No tracking, no external requests, no fonts loaded from outside. Self-contained.
+-->
+<style>
+  :root{
+    --bg:#ffffff;            /* white — gallery description (third-party reported) */
+    --ink:#1a1a1a;           /* near-black text — VISUAL ESTIMATE */
+    --muted:#5c5c5c;         /* secondary text — VISUAL ESTIMATE */
+    --line:#e5e2de;          /* hairline divider — VISUAL ESTIMATE */
+    --coral:#d9553f;         /* restrained coral accent — VISUAL ESTIMATE, not a published hex */
+    --panel:#f7f5f2;         /* light panel — VISUAL ESTIMATE */
+    --serif:Georgia,"Times New Roman",serif;   /* understated serif — no font name published */
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--coral);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 16px}
+  h1{font-size:52px;letter-spacing:-.01em}
+  h2{font-size:36px}
+  h3{font-size:24px}
+  p{margin:0 0 16px}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+  section{padding:72px 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:0}
+  /* Header */
+  /* Header sticky + backdrop blur — TERVERIFIKASI live 23 Nov 2026 (§8A baris 9):
+     header stays on top and blurs the demo window scrolling beneath it. */
+  header.site{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  header.site .wrap{display:flex;align-items:center;gap:32px;padding-top:18px;padding-bottom:18px}
+  .logo{font-family:var(--serif);font-size:24px;color:var(--ink)}
+  .logo:hover{text-decoration:none}
+  nav.main{display:flex;gap:24px;flex:1}
+  nav.main a{color:var(--ink);font-size:15px}
+  nav.main a:hover{color:var(--coral);text-decoration:none}
+  .nav-right{display:flex;gap:20px;align-items:center}
+  .nav-right a{color:var(--ink);font-size:15px}
+  .btn{display:inline-block;background:var(--coral);color:#fff;padding:12px 24px;border-radius:8px;font-size:16px;border:0;cursor:pointer;font-family:var(--sans)}
+  .btn:hover{text-decoration:none;opacity:.92}
+  .btn.small{padding:8px 16px;font-size:15px}
+  /* Hero */
+  .hero{text-align:center;padding:96px 0 72px}
+  .hero .sub{font-size:19px;color:var(--muted);max-width:680px;margin:0 auto 48px}
+  .demo-label{font-family:var(--serif);font-size:22px;margin-bottom:24px}
+  /* Demo step strip — TERVERIFIKASI live 23 Nov 2026 (§8A baris 11):
+     horizontal strip that scrolls so the active step sits in the centre; active step
+     black with a hand-drawn blue scribble underline and a thin red progress bar that
+     fills during the step (~5.5 s); inactive steps grey. All six step texts stay in
+     the strip as static text. */
+  .demo{text-align:left}
+  .steps{list-style:none;margin:0 0 20px;padding:0 0 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .steps::-webkit-scrollbar{display:none}
+  .steps li{flex:0 0 auto}
+  .steps button{position:relative;display:block;background:none;border:0;padding:10px 14px 16px;font-family:var(--sans);font-size:15px;line-height:1.45;color:#8a8a8a;cursor:pointer;text-align:left;white-space:nowrap}
+  .steps button .n{color:#a8a8a8;font-size:13px;display:block;margin-bottom:2px}
+  .steps button[aria-pressed="true"]{color:var(--ink)}
+  .steps button[aria-pressed="true"] .n{color:var(--muted)}
+  .steps button .scribble{position:absolute;left:12px;right:12px;bottom:8px;height:8px;display:none}
+  .steps button[aria-pressed="true"] .scribble{display:block}
+  .steps button .prog{position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--line)}
+  .steps button .prog i{display:block;height:100%;width:0;background:var(--coral)}
+  .steps button[aria-pressed="true"] .prog i{animation:progfill 5.5s linear forwards}
+  @keyframes progfill{from{width:0}to{width:100%}}
+  /* Simulated macOS desktop — TERVERIFIKASI live 23 Nov 2026 (§8A baris 1):
+     gradient wallpaper, menu bar with live clock, Dock, VoxelForge Group call window.
+     The inner stage pans/zooms between views on step change (<~1 s, §8A baris 12). */
+  .call-window{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+  .call-window .chrome{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .dot{width:12px;height:12px;border-radius:50%;background:#ddd;display:inline-block}
+  .call-window .chrome span.title{font-size:13px;color:var(--muted);margin-left:8px}
+  .call-window .chrome .call-timer{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .desktop{background:linear-gradient(135deg,#7fb0e8,#c9a7e8 55%,#f2c9a0);padding:12px 14px 8px} /* wallpaper gradient — VISUAL ESTIMATE stand-in */
+  .menubar{display:flex;justify-content:space-between;font-size:12px;color:#fff;padding:2px 6px 10px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .viewport{overflow:hidden;border-radius:8px}
+  .stage{display:flex;transition:transform .8s ease}
+  .view{flex:0 0 100%;min-height:260px;background:#f4f2ef;padding:20px;position:relative}
+  .view-label{font-size:13px;color:var(--muted);margin:0 0 16px}
+  .call-tile{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;max-width:340px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px;flex:0 0 auto}
+  .call-tile .who{display:block;font-size:16px}
+  .call-tile .state{display:block;font-size:14px;color:var(--muted)}
+  .editor-bar{display:flex;gap:8px;margin-bottom:12px}
+  .scribble-btn{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:var(--muted)}
+  .scribble-btn.on{border-color:var(--coral);color:var(--coral);box-shadow:0 0 0 2px rgba(217,85,63,.18)} /* highlight moves to the relevant control on step change (§8A baris 12) */
+  .editor-body{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:150px;padding:16px}
+  .editor-body .blank{height:12px;background:#eee;border-radius:6px;margin-bottom:10px}
+  .editor-body .blank.short{width:55%}
+  .code-line{margin:4px 0 0;font-size:14px}
+  .code-line code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f4f2ef;padding:2px 6px;border-radius:4px}
+  .draw-mark{position:absolute;right:24px;top:20px}
+  .join-card{position:absolute;left:20px;bottom:20px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 4px 16px rgba(0,0,0,.10);max-width:300px}
+  .join-card p{margin:0 0 10px;font-size:15px}
+  .join-card .accept,.join-card .decline{display:inline-block;font-size:13px;border-radius:6px;padding:6px 12px;margin-right:8px}
+  .join-card .accept{background:var(--coral);color:#fff}
+  .join-card .decline{border:1px solid var(--line);color:var(--muted)}
+  .join-tile{position:absolute;right:20px;bottom:20px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px}
+  .join-tile .who{display:block;font-size:15px}
+  .join-tile .state{display:block;font-size:13px;color:var(--muted)}
+  .view-done{display:flex;align-items:center;justify-content:center;text-align:center}
+  .view-done p{font-family:var(--serif);font-size:30px;margin:0}
+  .dock{display:flex;justify-content:center;gap:10px;padding:10px 0 2px}
+  .dock span{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.6);display:block}
+  .call-window .caption{padding:16px;font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+  /* Features with scroll-spy mini-nav — TERVERIFIKASI live 23 Nov 2026 (§8A baris 13):
+     left mini-nav stays sticky; active item black with a red bar on the left, the rest grey. */
+  .features-layout{display:grid;grid-template-columns:200px 1fr;gap:48px;margin-top:40px;align-items:start}
+  .feature-nav{position:sticky;top:84px;display:flex;flex-direction:column;gap:4px}
+  .feature-nav a{color:#8a8a8a;font-size:15px;padding:8px 0 8px 14px;border-left:3px solid transparent}
+  .feature-nav a:hover{text-decoration:none;color:var(--ink)}
+  .feature-nav a.active{color:var(--ink);border-left-color:var(--coral)}
+  .features{display:grid;grid-template-columns:1fr;gap:48px}
+  .feature{scroll-margin-top:96px}
+  /* "Sophie's screen" vs "What you see" — TERVERIFIKASI live 23 Nov 2026 (§8A baris 13):
+     both show the identical billing dashboard (€12,480, +8.2%). */
+  .screen-compare{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
+  .screen-panel{margin:0;border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--panel)}
+  .screen-panel figcaption{font-size:14px;color:var(--muted);margin-bottom:16px}
+  .screen-panel .bill-amount{font-family:var(--serif);font-size:40px;margin:0}
+  .screen-panel .bill-delta{color:var(--coral);font-size:15px;margin:8px 0 0}
+  .feature h3{font-size:24px}
+  .feature p{color:var(--muted)}
+  /* Free plan list */
+  .plan-list{list-style:none;margin:32px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px 48px}
+  .plan-list li strong{font-weight:600}
+  .plan-list li{font-size:15px;color:var(--muted)}
+  .plan-list li strong{color:var(--ink)}
+  .cta-note{color:var(--muted);font-size:15px;margin-top:16px}
+  /* Comparison */
+  .table-wrap{overflow-x:auto;margin-top:32px} /* horizontal-scroll wrapper is a technical fallback, NOT an observed behaviour */
+  table.compare{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+  table.compare th,table.compare td{border-bottom:1px solid var(--line);padding:12px 12px;text-align:left;vertical-align:top}
+  table.compare th{font-family:var(--serif);font-weight:400;font-size:18px}
+  table.compare th:first-child,table.compare td:first-child{padding-left:0}
+  table.compare td.check{color:var(--coral);font-weight:700}
+  table.compare td.nv{color:var(--muted);font-size:13px}
+  .compare-links{margin-top:24px;font-size:15px}
+  /* FAQ */
+  .faq-item{border-bottom:1px solid var(--line);padding:24px 0}
+  .faq-item:first-of-type{border-top:1px solid var(--line)}
+  .faq-item h3{font-size:22px;margin-bottom:8px}
+  .faq-item p{color:var(--muted);margin:0}
+  /* Closing */
+  .closing{text-align:center}
+  .closing .note{color:var(--muted)}
+  /* Footer */
+  footer.site{border-top:1px solid var(--line);padding:56px 0 32px}
+  .foot-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:40px}
+  .foot-cols h4{font-family:var(--sans);font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
+  .foot-cols ul{list-style:none;margin:0;padding:0}
+  .foot-cols li{margin-bottom:8px}
+  .foot-cols a{color:var(--ink);font-size:15px}
+  .foot-bottom{border-top:1px solid var(--line);padding-top:24px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px}
+  .foot-bottom a{color:var(--muted)}
+  .foot-lines{margin-top:24px;font-size:14px;color:var(--muted)}
+  .foot-lines p{margin:0 0 4px}
+  /* Cookie dialog */
+  .cookie{position:fixed;left:24px;bottom:24px;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 8px 32px rgba(0,0,0,.12);padding:20px 22px;z-index:50}
+  .cookie[hidden]{display:none}
+  .cookie h2{font-size:20px;margin-bottom:8px}
+  .cookie p{font-size:14px;color:var(--muted)}
+  .cookie .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .cookie button{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer;font-family:var(--sans)}
+  .cookie button.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+  .cookie .prefs-note{font-size:13px;color:var(--muted);margin-top:12px}
+  .placeholder{border:1px dashed var(--line);border-radius:8px;padding:16px;color:var(--muted);font-size:14px}
+  @media (max-width:760px){
+    h1{font-size:36px}
+    h2{font-size:28px}
+    .features-layout{grid-template-columns:1fr}
+    .feature-nav{position:static;flex-direction:row;flex-wrap:wrap}
+    .screen-compare{grid-template-columns:1fr}
+    .features,.plan-list{grid-template-columns:1fr}
+    .foot-cols{grid-template-columns:1fr 1fr}
+    header.site .wrap{flex-wrap:wrap;gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html">VoxelForge Group</a>
+    <nav class="main" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="about.html">About us</a>
+    </nav>
+    <div class="nav-right">
+      <!-- Sign in: account gate, not entered during observation; no sign-in page built -->
+      <a href="#">Sign in</a>
+      <!-- Download destination URL not recorded -->
+      <a href="#">Download</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <h1>Video calling with remote control.</h1>
+      <p class="sub">VoxelForge Group is a native Mac app for remote work, built for people who make things. Give a demo, shape a design, or debug code together — with pixel-perfect screen sharing and remote control.</p>
+
+      <p class="demo-label">VoxelForge Group: one click to call. No link, no invite.</p>
+
+      <!-- Demo story — scripted clickable simulation, NOT a video file (§8A baris 1, 11, 12).
+           Auto-advances ~5.5 s per step through the 5 action steps, then stops at the
+           terminal end state "Done in one call" — the demo does NOT loop (loop unobserved,
+           §8A baris 15). Clicking a step jumps straight to its end state. -->
+      <div class="demo">
+        <ol class="steps" id="demoSteps">
+          <li><button type="button" data-step="1" aria-pressed="true"><span class="n">Step 1</span>You call a teammate<svg class="scribble" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 20 2, 40 7, 60 4 S 100 3, 118 5" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"/></svg><span class="prog"><i></i></span></button></li>
+          <li><button type="button" data-step="2" aria-pressed="false"><span class="n">Step 2</span>She shares her screen<svg class="scribble" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 20 2, 40 7, 60 4 S 100 3, 118 5" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"/></svg><span class="prog"><i></i></span></button></li>
+          <li><button type="button" data-step="3" aria-pressed="false"><span class="n">Step 3</span>You draw on her screen<svg class="scribble" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 20 2, 40 7, 60 4 S 100 3, 118 5" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"/></svg><span class="prog"><i></i></span></button></li>
+          <li><button type="button" data-step="4" aria-pressed="false"><span class="n">Step 4</span>Another teammate joins<svg class="scribble" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 20 2, 40 7, 60 4 S 100 3, 118 5" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"/></svg><span class="prog"><i></i></span></button></li>
+          <li><button type="button" data-step="5" aria-pressed="false"><span class="n">Step 5</span>He takes control and fixes the price<svg class="scribble" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 20 2, 40 7, 60 4 S 100 3, 118 5" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"/></svg><span class="prog"><i></i></span></button></li>
+          <li><button type="button" data-step="6" aria-pressed="false"><span class="n">Step 6</span>Done in one call<svg class="scribble" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 20 2, 40 7, 60 4 S 100 3, 118 5" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linecap="round"/></svg><span class="prog"><i></i></span></button></li>
+        </ol>
+        <!-- Simulated call window: macOS desktop stand-in rebuilt from the recorded observations only.
+             Names, timer values and the code line below are the observed ones (Sophie, Thomas,
+             call timer 0:15 / 0:23, `user.invoices.create!(amount:15)`); the exact shared-screen
+             contents beyond those were not recorded. The drawing mark on step 3 is a generic
+             stand-in for the observed drawing action, not the original stroke. -->
+        <div class="call-window" aria-live="polite">
+          <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">VoxelForge Group call — simulated</span><span class="call-timer" id="callTimer"></span></div>
+          <div class="desktop">
+            <div class="menubar"><span>VoxelForge Group</span><span id="menuClock"></span></div>
+            <div class="viewport">
+              <div class="stage" id="demoStage">
+                <div class="view view-contacts">
+                  <p class="view-label">Contacts</p>
+                  <div class="call-tile"><span class="avatar">S</span><span><span class="who">Sophie</span><span class="state">Calling&hellip;</span></span></div>
+                </div>
+                <div class="view view-editor">
+                  <div class="editor-bar"><span class="scribble-btn" id="scribbleBtn">Scribble (or hold &#8997;)</span></div>
+                  <div class="editor-body">
+                    <div class="blank"></div><div class="blank short"></div><div class="blank"></div>
+                    <p class="code-line" id="codeLine" hidden><code>user.invoices.create!(amount:15)</code></p>
+                    <svg class="draw-mark" id="drawMark" width="90" height="70" viewBox="0 0 90 70" aria-hidden="true" hidden><ellipse cx="45" cy="32" rx="34" ry="22" fill="none" stroke="#2f6fed" stroke-width="3"/><path d="M70 52 L82 62 M82 62 L74 62 M82 62 L82 54" fill="none" stroke="#2f6fed" stroke-width="3" stroke-linecap="round"/></svg>
+                  </div>
+                </div>
+                <div class="view view-join">
+                  <div class="editor-bar"><span class="scribble-btn">Scribble (or hold &#8997;)</span></div>
+                  <div class="editor-body">
+                    <div class="blank"></div><div class="blank short"></div>
+                  </div>
+                  <div class="join-card"><p>Thomas wants to connect</p><span class="accept">Accept</span><span class="decline">Decline</span></div>
+                  <div class="join-tile"><span class="who">Thomas</span><span class="state">Joined</span></div>
+                </div>
+                <div class="view view-done">
+                  <p>Done in one call</p>
+                </div>
+              </div>
+            </div>
+            <div class="dock" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <p class="caption" id="screenCaption">Step 1 — You call a teammate</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POSITIONING / FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <h2>For those who work &amp; build together while others are still in meetings.</h2>
+      <!-- Scroll-spy feature nav — TERVERIFIKASI live 23 Nov 2026 (§8A baris 13) -->
+      <div class="features-layout">
+      <nav class="feature-nav" aria-label="Features">
+        <a href="#feat-pixel" data-feat="feat-pixel" class="active">Pixel-perfect</a>
+        <a href="#feat-drawing" data-feat="feat-drawing">Drawing</a>
+        <a href="#feat-remote" data-feat="feat-remote">Remote control</a>
+        <a href="#feat-hidden" data-feat="feat-hidden">Hidden apps</a>
+      </nav>
+      <div class="features">
+        <div class="feature" id="feat-pixel">
+          <h3>See their screen exactly as they see it. Pixel-perfect.</h3>
+          <p>The only way to work together, even if it is for hours, is if it feels like you&rsquo;re looking at your own screen. VoxelForge Group keeps every character crisp, every detail intact. Not a compressed preview, the real thing.</p>
+        </div>
+        <div class="feature" id="feat-drawing">
+          <h3>Draw on each other&rsquo;s screen.</h3>
+          <p>&ldquo;No, not that button. The other one. Below the header. No, further down.&rdquo; Sound familiar? Just circle it. Draw an arrow. Instant clarity, zero back-and-forth.</p>
+        </div>
+        <div class="feature" id="feat-remote">
+          <h3>Hand over the keyboard.</h3>
+          <p>Explaining takes longer than doing. So don&rsquo;t. Hand over control and let your teammate, customer, or partner work in your application, click through your computer. Take back control anytime.</p>
+        </div>
+        <div class="feature" id="feat-hidden">
+          <h3>Hide apps while you share.</h3>
+          <p>Sharing your screen shouldn&rsquo;t mean sharing everything. VoxelForge Group&rsquo;s App Mask hides messages, email, Slack, passwords, anything you don&rsquo;t want others to see.</p>
+        </div>
+      </div>
+      </div>
+      <!-- "Sophie's screen" vs "What you see" — TERVERIFIKASI live 23 Nov 2026 (§8A baris 13):
+           both show the identical billing dashboard (€12,480, +8.2%). -->
+      <div class="screen-compare">
+        <figure class="screen-panel"><figcaption>Sophie&rsquo;s screen</figcaption><p class="bill-amount">&euro;12,480</p><p class="bill-delta">+8.2%</p></figure>
+        <figure class="screen-panel"><figcaption>What you see</figcaption><p class="bill-amount">&euro;12,480</p><p class="bill-delta">+8.2%</p></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section>
+    <div class="wrap">
+      <h2>VoxelForge Group is in Google Calendar. For the calls you plan ahead.</h2>
+      <p>Pick VoxelForge Group in an event&rsquo;s video conferencing, where you would pick Google Meet or Zoom. Everyone you invite gets a link, and joins from the VoxelForge Group Mac app or from their browser.</p>
+      <!-- "Google Workspace Marketplace" badge/button observed (Fase 0); exact placement not recorded — placed here as an approximation -->
+      <p><a class="btn small" href="#">Google Workspace Marketplace</a></p>
+    </div>
+  </section>
+
+  <!-- PRICING / FREE PLAN -->
+  <section id="pricing">
+    <div class="wrap">
+      <h2>The free plan: 10 hours every month.</h2>
+      <p>Every feature included. No card required.</p>
+      <p>The free plan stays free. Upgrading is your call.</p>
+      <ul class="plan-list">
+        <li><strong>Unlimited contacts</strong> — Add as many contacts as you like. No limits, no tiers.</li>
+        <li><strong>Screen sharing &amp; drawing</strong> — Pixel-perfect screen sharing with live drawing in real time.</li>
+        <li><strong>Built-in video &amp; voice</strong> — See each other while you share. No separate call needed.</li>
+        <li><strong>App hiding</strong> — Hide messages, email, or any app from your shared screen.</li>
+        <li><strong>End-to-end encrypted</strong> — Your screen data never touches our servers unencrypted.</li>
+        <li><strong>Permission-based access</strong> — No one sees or controls your screen without your say.</li>
+        <li><strong>Native Mac app</strong> — Lightweight and battery-friendly.</li>
+        <li><strong>Hosted in the EU</strong> — Your data stays in Europe. GDPR-compliant by design.</li>
+      </ul>
+      <!-- Download destination URL not recorded -->
+      <p><a class="btn" href="#">Download for macOS</a></p>
+      <p class="cta-note">Free to start. No credit card. Want unlimited hours? Pro is $15/month.</p>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section>
+    <div class="wrap">
+      <h2>Why switch from Zoom, Meet, Teams, or Tuple</h2>
+      <h3>Because collaboration is more than looking at each others&rsquo; screen.</h3>
+      <p>We&rsquo;ve all been there, looking at a blurry screen share while saying &ldquo;no, the other button... a bit lower&rdquo; for the third time. VoxelForge Group turns &ldquo;screen sharing&rdquo; into &ldquo;shared workstations.&rdquo; With crystal-clear resolution and zero lag, it feels like your colleague&rsquo;s or customer&rsquo;s monitor is plugged into your own computer. Draw on the screen to point things out, or take the wheel and control the programs in the screen yourself. Showing is always faster than explaining.</p>
+      <h3>Because one click to call is all it should take. No calendar invite needed.</h3>
+      <p>You know the drill. Schedule a Google Meet, copy the link, paste it in WhatsApp or Slack, wait for others to join, share your screen. By the time you&rsquo;re actually collaborating, the moment&rsquo;s passed. With VoxelForge Group you click a name to call, and you&rsquo;re in. Video connected, screen shared, ready to work. No link, no waiting room.</p>
+
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Feature</th><th scope="col">VoxelForge Group</th><th scope="col">Zoom</th><th scope="col">Google Meet</th><th scope="col">Teams</th><th scope="col">Tuple</th></tr>
+          </thead>
+          <tbody>
+            <!-- VoxelForge Group checkmarks follow the page's own copy (each feature is stated verbatim in the features / free-plan / FAQ sections).
+                 Competitor per-cell values were NOT verified (checkmarks did not survive the text fetch) — shown as "not verified", not invented. -->
+            <tr><td>Pixel-perfect screen quality</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>Draw on shared screen</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>Remote keyboard &amp; mouse</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>Hide apps while sharing</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>One-click calling</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>Built-in video &amp; voice</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>Native Mac app</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>End-to-end encrypted</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>EU hosted</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+            <tr><td>Affordable pricing</td><td class="check">&#10003;</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td><td class="nv">not verified</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Compare pages not built on this pass (content not recorded) -->
+      <p class="compare-links">Read each comparison in full: <a href="#">VoxelForge Group vs Zoom</a>, <a href="#">VoxelForge Group vs Google Meet</a>, <a href="#">VoxelForge Group vs Microsoft Teams</a>, <a href="#">VoxelForge Group vs Tuple</a> and <a href="#">VoxelForge Group vs CoScreen</a>.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="wrap">
+      <h2>You might be wondering.</h2>
+      <!-- FAQ interaction model (accordion vs all visible) NOT verified — all answers shown statically, readable without JS. -->
+      <div class="faq-item">
+        <h3>How is this different from Zoom or Google Meet?</h3>
+        <p>Zoom and Google Meet were designed for meetings: presentations, status updates, talking heads. VoxelForge Group was designed for collaborating. Your screen always stays sharp enough to see and read everything, your teammates can take control of a program on your computer or draw on your screen to communicate visually. And no scheduling needed: click a name to call. For the calls you do plan, VoxelForge Group is in Google Calendar.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is it secure?</h3>
+        <p>Yes. Security and privacy are at the core of everything we build. All video, audio, and data are end-to-end encrypted. Only you and the person you&rsquo;re sharing with can see your screen. On top of that, you can hide specific apps from capture entirely, so sensitive information never leaves your machine. You&rsquo;re always in control.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can my teammate control apps on my screen?</h3>
+        <p>Yes, while you share your screen. Your contacts can take over right away. Anyone else, such as someone who joins through a meeting link, asks first, and you choose Allow or Deny. You take control back anytime. When active, others in the call use their own keyboard and mouse to work in a program on your screen, including all keyboard shortcuts.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does it work on slow connections?</h3>
+        <p>Yes. VoxelForge Group adapts quality automatically based on your network. On fast connections you get full resolution; on slower ones it gracefully reduces quality while keeping things responsive. It stays usable when Wi-Fi doesn&rsquo;t cooperate. And you can always turn off your cameras to save bandwidth.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I hide apps while sharing?</h3>
+        <p>Yes. &ldquo;App Mask&rdquo; lets you exclude specific applications from your shared screen instantly. Hide email, Messages, Slack, passwords, or anything else you don&rsquo;t want your teammate or client to see.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does it include video &amp; voice chat?</h3>
+        <p>Yes. Video and voice are built right in: no need to start a separate call or switch to another app. No Zoom, no Google Meet, no Slack huddle. Just talk while you look at the same screen.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What Mac do I need?</h3>
+        <p>Any Mac running macOS Sequoia (15.0) or later. VoxelForge Group is a native Mac app that&rsquo;s lightweight on resources: no spinning fans, no battery drain, no browser tabs eating your RAM.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is there a free plan?</h3>
+        <p>Yes, and it stays free. You get every feature (screen sharing, drawing, voice, remote control) and 10 hours of call time every month. No credit card, no trial that runs out. Need more? Pro is $15/month for unlimited hours.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do the 10 free hours work?</h3>
+        <p>The clock runs on the time you spend in calls, whether you started them or joined. Hitting the limit never cuts a call short. You just can&rsquo;t start a new one until the first of next month. Upgrade to Pro any time and the limit is gone.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I use it for client work or with my parents?</h3>
+        <p>Absolutely. Agencies and freelancers use VoxelForge Group to demo work, get real-time client feedback, and cut revision cycles. Children use it with their parents to help them with email, banking, and other things on their computer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <div class="wrap">
+      <h2>Less meetings. More making.</h2>
+      <p>The best collaboration doesn&rsquo;t happen in a conference room. It happens at the same screen.</p>
+      <p class="note">Free plan included. Works on any Mac.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <h4>Use Cases</h4>
+        <ul>
+          <li><a href="demos.html">Demos</a></li>
+          <li><a href="shaping.html">Shaping</a></li>
+          <li><a href="debugging.html">Debugging</a></li>
+          <li><a href="code-review.html">Code Review</a></li>
+          <li><a href="pair-programming.html">Pair Programming</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Built For</h4>
+        <ul>
+          <!-- Built For pages not built on this pass (content/URLs not recorded) -->
+          <li><a href="#">Startups</a></li>
+          <li><a href="#">Developers</a></li>
+          <li><a href="#">Designers</a></li>
+          <li><a href="#">Freelancers</a></li>
+          <li><a href="#">Product Teams</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Compare</h4>
+        <ul>
+          <!-- Compare pages not built on this pass (content not recorded) -->
+          <li><a href="#">vs Google Meet</a></li>
+          <li><a href="#">vs Teams</a></li>
+          <li><a href="#">vs Zoom</a></li>
+          <li><a href="#">vs Tuple</a></li>
+          <li><a href="#">vs CoScreen</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About Us</a></li>
+          <!-- Help Center, Blog, Jobs, Affiliates, Media Kit not built on this pass (content/URLs not recorded) -->
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Jobs</a></li>
+          <li><a href="#">Affiliates</a></li>
+          <li><a href="#">Media Kit</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <!-- Terms / Privacy pages not built on this pass (content not recorded) -->
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+      <a href="#" id="cookieSettings">Cookie settings</a>
+      <a href="mailto:hello@voxelforgegroup.example">hello@voxelforgegroup.example</a>
+      <a href="#">LinkedIn</a>
+    </div>
+    <div class="foot-lines">
+      <p>Amsterdam, The Netherlands</p>
+      <p>Designed, built &amp; hosted in the European Union.</p>
+      <p>We use VoxelForge Group every day to build it, and we think you&rsquo;ll love it too.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Cookie consent dialog — observed on load (Fase 0). No tracking logic; buttons only dismiss. -->
+<div class="cookie" id="cookieDialog" role="dialog" aria-label="Cookie consent">
+  <h2>We value your privacy</h2>
+  <div class="row">
+    <button type="button" class="primary" data-cookie="accept">Accept analytics</button>
+    <button type="button" data-cookie="reject">Reject</button>
+    <button type="button" data-cookie="manage">Manage preferences</button>
+  </div>
+  <p class="prefs-note" id="prefsNote" hidden>[Cookie preference options not recorded — no further content observed.]</p>
+</div>
+
+<script>
+(function(){
+  // Demo: self-playing scripted simulation (§8A baris 1, 11, 12).
+  // Auto-advances ~5.5 s per step through the 5 action steps, then stops at step 6
+  // "Done in one call" — the demo does NOT loop (loop unobserved, §8A baris 15).
+  // Clicking a step jumps straight to that step's end state and restarts the timer.
+  var STEP_MS=5500;
+  var steps=[
+    "You call a teammate",
+    "She shares her screen",
+    "You draw on her screen",
+    "Another teammate joins",
+    "He takes control and fixes the price",
+    "Done in one call"
+  ];
+  var btns=document.querySelectorAll("#demoSteps button");
+  var stage=document.getElementById("demoStage");
+  var timerEl=document.getElementById("callTimer");
+  var cap=document.getElementById("screenCaption");
+  var codeLine=document.getElementById("codeLine");
+  var drawMark=document.getElementById("drawMark");
+  var scribbleBtn=document.getElementById("scribbleBtn");
+  // Pan/zoom target per step: stage view index (0 contacts, 1 editor, 2 join, 3 done)
+  // and zoom level; the .stage CSS transition (0.8 s) makes the pan/zoom <~1 s.
+  var views=[0,1,1,2,1,3];
+  var zooms=[1,1.02,1.06,1,1.08,1];
+  // Call timer values actually observed: 0:15 at step 1, 0:23 at step 5.
+  // No intermediate values were recorded, so none are shown on other steps.
+  var callTimers=["0:15","","","","0:23",""];
+  var timer=null;
+  function show(i){
+    clearTimeout(timer);
+    btns.forEach(function(x){x.setAttribute("aria-pressed","false");});
+    var b=btns[i];
+    b.setAttribute("aria-pressed","true");
+    // Restart the red progress-bar fill (re-trigger the CSS animation).
+    var bar=b.querySelector(".prog i");
+    bar.style.animation="none"; void bar.offsetWidth; bar.style.animation="";
+    // Scroll the strip so the active step sits in the centre (no page scroll).
+    b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+    stage.style.transform="translateX("+(-25*views[i])+"%) scale("+zooms[i]+")";
+    // Step-specific end states (observed only — no typing animation: §8A baris 14 BELUM TERAMATI).
+    codeLine.hidden=(i!==4);          // step 5 end state: `user.invoices.create!(amount:15)`
+    drawMark.hidden=(i!==2);          // step 3: drawing visible on the shared screen
+    scribbleBtn.classList.toggle("on",i===2); // step 3: highlight moves to the Scribble control
+    timerEl.textContent=callTimers[i];
+    cap.textContent="Step "+(i+1)+" — "+steps[i];
+    if(i<steps.length-1){ timer=setTimeout(function(){ show(i+1); },STEP_MS); }
+  }
+  btns.forEach(function(b){
+    b.addEventListener("click",function(){
+      show(parseInt(b.getAttribute("data-step"),10)-1);
+    });
+  });
+  show(0);
+  // Live menu-bar clock in the simulated desktop (observed: "Mon Nov 23 5:52 AM").
+  var clock=document.getElementById("menuClock");
+  var days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function tickClock(){
+    var d=new Date(),h=d.getHours(),ap=h>=12?"PM":"AM";
+    h=h%12||12;
+    clock.textContent=days[d.getDay()]+" "+months[d.getMonth()]+" "+d.getDate()+" "+h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap;
+  }
+  tickClock(); setInterval(tickClock,1000);
+  // Scroll-spy feature nav (§8A baris 13): active item black + red left bar.
+  var navLinks=document.querySelectorAll(".feature-nav a");
+  var blocks=document.querySelectorAll(".feature");
+  function setActive(id){
+    navLinks.forEach(function(a){a.classList.toggle("active",a.getAttribute("data-feat")===id);});
+  }
+  if("IntersectionObserver" in window){
+    var spy=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ setActive(en.target.id); } });
+    },{rootMargin:"-40% 0px -55% 0px"});
+    blocks.forEach(function(b){spy.observe(b);});
+  }
+  // Cookie dialog: dismiss only. No tracking, nothing is sent anywhere.
+  var dlg=document.getElementById("cookieDialog");
+  var note=document.getElementById("prefsNote");
+  dlg.querySelectorAll("[data-cookie]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(b.getAttribute("data-cookie")==="manage"){
+        // Preference panel content was not recorded — show the marker, do not invent options.
+        note.hidden=false;
+        return;
+      }
+      dlg.hidden=true;
+    });
+  });
+  document.getElementById("cookieSettings").addEventListener("click",function(e){
+    e.preventDefault();
+    note.hidden=true;
+    dlg.hidden=false;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kern &amp; Measure Studio — Your idea into the MVP</title>
+<style>
+:root{--ink:#151c23;--ink2:#2f3a46;--mut:#637283;--mut2:#99a5b2;--line:#ced3da;--green:#16a34a;--yellow:#facc14;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;color:var(--ink);background:#eceef0;background-image:radial-gradient(rgba(11,15,19,.05) 1px,transparent 1px);background-size:4px 4px;overflow-x:hidden}
+a{color:inherit}
+.hero{position:relative;height:100vh;min-height:640px;overflow:hidden}
+.it{position:absolute;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(11,15,19,.14);padding:14px;font-size:12px;transition:transform .6s ease-out}
+.mono{font-family:var(--mono)}
+.tree{top:-20px;left:-30px;width:250px;transform:rotate(-8deg);line-height:1.7}
+.tree span{display:block;padding-left:calc(var(--d,0)*12px);color:var(--ink2)}
+.term{top:-10px;left:34%;width:520px;background:#0b0f13;color:#c7f0c9;transform:rotate(3deg);white-space:nowrap;overflow:hidden}
+.pay{top:20px;right:-40px;width:300px;transform:rotate(7deg);border-radius:4px;clip-path:polygon(0 0,100% 0,100% 88%,92% 92%,84% 87%,74% 93%,64% 88%,52% 94%,40% 88%,28% 93%,16% 88%,6% 93%,0 88%)}
+.pay .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+.pill-g{background:#dcfce7;color:var(--green);border-radius:999px;padding:2px 8px;font-weight:600}
+.cable{position:absolute;right:120px;top:-40px;width:8px;height:90px;background:#fff;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .3s ease-in-out .1s}
+.cable:hover{transform:translateY(32px)}
+.kb{bottom:120px;left:-20px;transform:rotate(6deg);display:flex;gap:6px;background:#2f3a46;padding:12px}
+.kb b{width:38px;height:38px;border-radius:7px;background:#f4f5f7;display:grid;place-items:center;font-size:13px;font-weight:600}
+.task{bottom:-30px;left:60px;width:460px;transform:rotate(-4deg);white-space:nowrap;overflow:hidden}
+.task div{padding:6px 0;border-bottom:1px solid #eee;color:var(--ink2)}
+.cal{bottom:140px;right:30px;width:230px;transform:rotate(-6deg)}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center}
+.mail{bottom:-40px;right:-30px;width:360px;transform:rotate(5deg);display:grid;grid-template-columns:110px 1fr;gap:12px}
+.mail ul{list-style:none;line-height:1.8;color:var(--mut)}
+.mail .sso{border:1px solid var(--line);border-radius:6px;padding:5px;margin-top:5px;text-align:center}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 20px}
+.center>*{pointer-events:auto}
+.nav{display:flex;gap:4px;background:rgba(11,15,19,.06);padding:4px;border-radius:999px;margin-bottom:34px}
+.nav a{text-decoration:none;padding:7px 16px;border-radius:999px;font-size:14px;transition:all 75ms ease-out}
+.nav a.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.nav a:not(.on):hover{background:rgba(11,15,19,.08)}
+h1{font-size:clamp(30px,3.6vw,52px);line-height:1.1;letter-spacing:-.03em;max-width:15em;font-weight:800;background:rgba(236,238,240,.8);border-radius:20px;padding:6px 12px}
+.hand{font-family:"Comic Sans MS","Bradley Hand","Segoe Print",cursive;font-weight:700;letter-spacing:0}
+.ctas{display:flex;gap:18px;align-items:center;margin-top:26px;font-size:17px;background:rgba(236,238,240,.8);border-radius:12px;padding:6px 12px}
+.ctas a{text-underline-offset:4px;transition:all .1s ease-out;display:inline-flex;gap:6px;align-items:center}
+.tag{background:#111;color:#fff;border-radius:5px;padding:1px 6px;font-size:12px;text-decoration:none}
+.price-tag{background:var(--yellow);border-radius:4px 10px 10px 4px;padding:1px 8px;font-size:12px;font-weight:700}
+.down{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px;z-index:3}
+.sticky{position:fixed;top:16px;left:50%;z-index:30;background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;text-decoration:none;font-weight:600;display:flex;gap:8px;align-items:center;transform:translate(-50%,-8rem);opacity:0;transition:all .6s cubic-bezier(.4,0,.2,1) .15s}
+.sticky.on{transform:translate(-50%,0);opacity:1}
+.col{max-width:680px;margin:0 auto;padding:0 20px}
+section{padding:80px 0}
+h2{font-size:2.5rem;letter-spacing:-.03em;line-height:1.05;margin-bottom:22px}
+.dashed{border:2px dashed var(--mut2);border-radius:1.375rem;padding:28px;font-size:1.125rem;text-align:center;color:var(--ink2)}
+.steps{display:grid;gap:12px}
+.steps p{background:#fff;border-radius:1.125rem;padding:20px;color:var(--ink2)}
+.steps b{color:var(--ink)}
+.works{position:relative;height:340px;margin-top:20px}
+.works div{position:absolute;inset:30px 40px;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.works div:nth-child(1){transform:rotate(-6deg);background:#fef9c3}.works div:nth-child(2){transform:rotate(4deg);background:#dbeafe}.works div:nth-child(3){transform:rotate(-1deg)}
+.wpill{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:8px 18px;z-index:2;font-size:14px}
+.tcard{background:#fff;border-radius:1.5rem;padding:26px;margin-bottom:14px}
+.tcard small{color:var(--mut);display:block;margin-bottom:10px;font-weight:600}
+.tshort{display:grid;gap:10px}
+.tshort p{background:rgba(255,255,255,.7);border-radius:1.125rem;padding:16px;color:var(--ink2)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.plan{background:#fff;border-radius:1.5rem;padding:26px}
+.plan .amt{font-size:2rem;font-weight:800;margin:6px 0 10px}
+.plan p{color:var(--mut);font-size:.875rem;margin-bottom:14px}
+.plan ul{list-style:none;display:grid;gap:6px;font-size:.875rem}
+.plan li::before{content:"✓ ";color:var(--green)}
+.faq{display:grid;gap:8px}
+.faq div{background:#fff;border-radius:.875rem;padding:16px 18px;display:flex;justify-content:space-between;gap:12px}
+.faq span{color:var(--mut)}
+.editor{background:#fff;border-radius:.75rem;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden}
+.editor .bar{background:#f3f4f6;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.editor .bar i{width:10px;height:10px;border-radius:50%;background:#dc2626;display:inline-block}.editor .bar i+i{background:#f59e0b}.editor .bar i+i+i{background:var(--green)}
+.editor p{font-family:var(--mono);font-size:.8125rem;line-height:1.7;padding:16px 20px 0;color:var(--ink2)}
+.editor p:last-child{padding-bottom:20px}
+.talk{text-align:center;font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-top:50px}
+.band{position:relative;height:360px;overflow:hidden}
+.band .it.tree{top:30px;left:5%;transform:rotate(9deg)}.band .it.pay{top:60px;right:8%;transform:rotate(-5deg)}.band .it.cal{bottom:20px;right:auto;left:38%;transform:rotate(12deg)}
+footer{display:flex;justify-content:space-between;padding:26px 4vw;font-size:.875rem;color:var(--mut)}
+footer nav{display:flex;gap:14px}
+.blog{display:none;max-width:680px;margin:0 auto;padding:80px 20px;min-height:100vh}
+.blog .logo{display:inline-block;border:2px dashed var(--mut2);border-radius:14px;padding:8px 14px;font-weight:800;margin-bottom:30px;text-decoration:none}
+.blog a.row{display:flex;justify-content:space-between;background:#fff;border-radius:1rem;padding:16px 20px;margin-bottom:10px;text-decoration:none;white-space:nowrap;overflow:hidden}
+body.isblog .site{display:none}body.isblog .blog{display:block}body.isblog .sticky{display:none}
+:focus-visible{outline:2px solid rgba(59,130,246,.8);outline-offset:3px}
+@media(max-width:768px){.term,.task,.mail{display:none}.plans{grid-template-columns:1fr}.tree{width:180px}.pay{width:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="sticky" id="sticky" href="#pricing"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16v12H8l-4 4z"/></svg>Book a call</a>
+<div class="site">
+<header class="hero" aria-label="Hero">
+  <div class="it tree mono" aria-hidden="true"><span>public</span><span style="--d:1">assets</span><span style="--d:2">fonts</span><span style="--d:3">sans.woff2</span><span style="--d:3">mono.woff2</span><span style="--d:2">img</span><span style="--d:1">robots.txt</span><span style="--d:1">sitemap.xml</span><span>types</span><span>.gitignore</span><span>app.config.js</span><span>package.json</span><span>styles.config.ts</span></div>
+  <div class="it term mono" aria-hidden="true">remote: Resolving deltas: 100% (2/2), completed with 2 local objects.<br>To https:&#47;&#47;kernmeasurestudio.example<br>&nbsp;&nbsp;&nbsp;dfcaf81..76bc70f&nbsp; main -&gt; main</div>
+  <div class="it pay" aria-hidden="true"><div class="cable"></div><div class="row"><b>$9.00 USD</b><span class="pill-g">Succeeded</span></div><div class="row"><b>$9.00 USD</b><span class="pill-g">Succeeded</span></div><div class="row"><b>$9.00 USD</b><span class="pill-g">Succeeded</span></div></div>
+  <div class="it kb" aria-hidden="true"><b>Q</b><b>W</b><b>E</b><b>R</b><b>T</b><b>Y</b></div>
+  <div class="it task" aria-hidden="true"><div style="color:var(--mut)">Search tasks &nbsp; Category &nbsp; Team</div><div><b>ID</b> &nbsp; <b>Task</b></div><div>AB325281 Marketing Strategy for the new product launch, includi…</div><div>AC247836 Support ★ Write a new FAQ, user guides, troublesho…</div><div>AB624725 Development Implement new features and functionalit…</div></div>
+  <div class="it cal" aria-hidden="true"><b>May 2024</b><div class="g mono"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span><span>29</span><span>30</span><span>1</span><span>2</span><span>3…</span></div></div>
+  <div class="it mail" aria-hidden="true"><ul><li><b style="color:var(--ink)">Opal Reyes</b></li><li>Inbox</li><li>Drafts</li><li>Sent</li><li>Junk</li><li>Trash</li><li>Newsletters</li><li>Promos</li></ul><div><b>Create an account</b><p style="color:var(--mut);margin:4px 0">Get access to all features of the free plan.</p><div class="sso">Glide</div><div class="sso">Linkwork</div><p style="text-align:center;margin:6px 0;font-size:10px;color:var(--mut)">OR CONTINUE WITH</p><div class="sso" style="text-align:left">Email<br><span style="color:var(--mut)">…@kernmeasurestudio.example</span></div></div></div>
+  <div class="center">
+    <nav class="nav" aria-label="Main"><a class="on" href="#">Home</a><a href="#blog">Blog</a><a href="#">Glossary</a><a href="#">Tools</a></nav>
+    <h1><span class="hand">Kern &amp; Measure Studio</span> turns your idea into the MVP. Fast, affordable, and stress-free.</h1>
+    <div class="ctas"><a href="#pricing">Book a call <span class="tag">Sched</span></a><a href="#pricing">or see pricing <span class="price-tag">$3,999</span></a></div>
+  </div>
+  <button class="down" id="down" type="button" aria-label="Scroll down">↓</button>
+</header>
+
+<main class="col">
+  <section><p class="dashed">Integrated with payment gateways, authentication systems, databases, and email marketing platforms.</p></section>
+  <section>
+    <h2>How?</h2>
+    <div class="steps">
+      <p><b>1. Book a free 30-minute call:</b> We'll discuss your idea, goals, and timeline.</p>
+      <p><b>2. Get a detailed estimate:</b> You'll receive a written estimate with the project details.</p>
+      <p><b>3. Start building your product:</b> We take it from there and send you weekly progress updates.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Here's what we've built lately.</h2>
+    <div class="works" aria-label="Recent work screenshots (placeholders)"><span class="wpill">Watch works</span><div></div><div></div><div></div></div>
+  </section>
+  <section>
+    <h2>And what clients say.</h2>
+    <div class="tcard"><small>Mira Lessing, MailPicker</small><p>Corin was a huge help in building our embedding tool for software discounts. He made sense of our half-formed ideas, turning them into something that actually worked.</p></div>
+    <div class="tshort">
+      <p><b>Andrew</b> — Corin understood exactly what I was looking for and delivered beyond expectations.</p>
+      <p><b>John K.</b> — Our startup needed a quick MVP, and Kern &amp; Measure Studio delivered fast. Their communication and process made everything seamless.</p>
+      <p><b>Matthew</b> — They took my rough idea and turned it into a fully working product in weeks. Highly recommended!</p>
+    </div>
+  </section>
+  <section id="pricing">
+    <p style="color:var(--mut);font-weight:600;margin-bottom:6px">Pricing</p>
+    <h2>MVP starts at $3,999/m.</h2>
+    <div class="plans">
+      <div class="plan"><b>Monthly</b><p class="amt">$3,999/m</p><p>Flexible plan, pay only when we work on your product. Pause or cancel anytime.</p><ul><li>Weekly updates</li><li>60 hours allocation</li><li>Unlimited requests</li><li>Post-launch support</li></ul></div>
+      <div class="plan"><b>Single project</b><p class="amt">$9,999+</p><p>Fixed deliverables, clear milestones, and a defined scope.</p><ul><li>Fixed deliverables</li><li>Fixed milestones</li><li>1–2 months to complete</li><li>All in monthly</li></ul></div>
+    </div>
+  </section>
+  <section>
+    <h2>Questions? Check these.</h2>
+    <div class="faq">
+      <div>Can my idea be implemented as an MVP?<span>+</span></div><div>What type of products do you make?<span>+</span></div><div>How long will it take?<span>+</span></div><div>Can you implement my design?<span>+</span></div><div>I don't have a design. What to do?<span>+</span></div><div>What if I don't need a landing page or blog?<span>+</span></div><div>Can I request changes once you start working?<span>+</span></div><div>What do I need to provide to you?<span>+</span></div><div>How do you hand it off to me?<span>+</span></div><div>Can you help me with further development?<span>+</span></div><div>What tech stack do you use?<span>+</span></div><div>Do you offer refunds?<span>+</span></div>
+    </div>
+  </section>
+  <section>
+    <div class="editor"><div class="bar"><i></i><i></i><i></i>&nbsp;about_the_founder.txt</div>
+      <p>Hello, I'm Corin. I went from being a 9-5 developer to launching my own products. The first two were quite successful, generating both income and happy users. Amazing feeling.</p>
+      <p>Seeing others having great ideas but can't bring them to life, motivated me to start Kern &amp; Measure Studio.</p>
+      <p>You have an idea, we have coding skills. We build MVPs with just the right features for smooth performance and user love.</p></div>
+    <p class="talk">Ready to kick-start your product? <a href="#pricing">Let's talk</a>.</p>
+  </section>
+</main>
+<div class="band" aria-hidden="true">
+  <div class="it tree mono"><span>public</span><span style="--d:1">assets</span><span style="--d:2">fonts</span><span style="--d:1">robots.txt</span><span>package.json</span></div>
+  <div class="it pay"><div class="row"><b>$9.00 USD</b><span class="pill-g">Succeeded</span></div><div class="row"><b>$9.00 USD</b><span class="pill-g">Succeeded</span></div></div>
+  <div class="it cal"><b>May 2024</b><div class="g mono"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div></div>
+</div>
+<footer><span>Kern &amp; Measure Studio © 2026.</span><nav><a href="#">Tools</a><a href="#blog">Blog</a><a href="#">Glossary</a></nav></footer>
+</div>
+
+<div class="blog">
+  <a class="logo" href="#">Ref.</a>
+  <h2>Practical guides for building and growing apps</h2>
+  <a class="row" href="#blog">Top 5 AI music generators to turn your ideas into so…<span>&gt;</span></a>
+  <a class="row" href="#blog">How I automate ASO with AI: Keyword research to A…<span>&gt;</span></a>
+  <a class="row" href="#blog">How to check if your SaaS idea is worth building in…<span>&gt;</span></a>
+  <a class="row" href="#blog">How to validate your startup idea in 7 days (witho…<span>&gt;</span></a>
+</div>
+<script>
+(function(){
+  var s=document.getElementById('sticky');
+  function onScroll(){s.classList.toggle('on',scrollY>50)}
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  document.getElementById('down').addEventListener('click',function(){scrollTo({top:51,behavior:'smooth'})});
+  function route(){document.body.classList.toggle('isblog',location.hash==='#blog');if(location.hash==='#blog')scrollTo(0,0)}
+  addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

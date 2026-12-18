@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearLedger Nine — Your ClearLedger Nine finally has a ClearLedger Nine.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: aliceblue; color: navy; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { background: white; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .logo { font-size: 20px; font-weight: 900; }
+  .logo .plane { color: royalblue; }
+  nav { display: flex; gap: 24px; font-size: 15px; align-items: center; flex-wrap: wrap; }
+  nav span { cursor: pointer; }
+  .btn-login { background: white; color: navy; border: 1px solid navy; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: bold; cursor: pointer; font-family: sans-serif; }
+  .btn-start { background: royalblue; color: white; border: none; border-radius: 999px; padding: 10px 20px; font-size: 14px; font-weight: bold; cursor: pointer; font-family: sans-serif; }
+  .pill-new { max-width: 1100px; margin: 24px auto 0; padding: 0 32px; }
+  .pill-new span { display: inline-block; background: white; border: 1px solid lightgray; border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+  .pill-new b { background: royalblue; color: white; border-radius: 999px; padding: 2px 8px; margin-right: 8px; }
+  .hero { display: flex; gap: 40px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; padding: 48px 32px; align-items: center; }
+  .hero-copy { flex: 1 1 420px; }
+  .hero-copy h1 { font-size: 56px; line-height: 1.05; font-weight: 900; }
+  .hero-copy .sub { font-size: 18px; line-height: 1.6; margin-top: 20px; color: dimgray; }
+  .hero-copy .proof { margin-top: 20px; font-size: 15px; line-height: 2; color: dimgray; }
+  .phone { flex: 1 1 320px; max-width: 360px; margin: 0 auto; background: white; border: 2px solid lightgray; border-radius: 36px; padding: 24px; }
+  .phone .status { text-align: center; font-size: 13px; color: dimgray; }
+  .phone .app { font-weight: 900; margin-top: 8px; }
+  .phone .tabs { font-size: 13px; color: dimgray; margin-top: 8px; }
+  .phone .amount { font-size: 30px; font-weight: 900; margin-top: 16px; }
+  .phone .over { color: red; font-weight: bold; }
+  .phone .under { color: green; font-weight: bold; }
+  .phone .linewrap { height: 8px; background: whitesmoke; border-radius: 999px; margin-top: 16px; overflow: hidden; }
+  .phone .line { height: 8px; width: 0; background: green; border-radius: 999px; }
+  .phone .bubble { background: aliceblue; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 14px; line-height: 1.5; }
+  .phone .fixes { margin-top: 16px; font-size: 14px; color: dimgray; }
+  .rings { display: flex; gap: 16px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; padding: 0 32px 48px; }
+  .ring { background: white; border: 1px solid lightgray; border-radius: 16px; padding: 16px 20px; font-size: 15px; }
+  .ring b { display: block; font-size: 18px; margin-top: 4px; }
+  .ring .ov { color: red; }
+  .ring .lf { color: green; }
+  section { padding: 64px 32px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .wrap h2 { font-size: 40px; font-weight: 900; line-height: 1.15; }
+  .wrap .lede { font-size: 18px; line-height: 1.6; margin-top: 16px; color: dimgray; max-width: 640px; }
+  .bankstrip { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .bank { background: white; border: 1px solid lightgray; border-radius: 12px; padding: 14px 20px; font-size: 15px; font-weight: bold; }
+  .feature { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 48px; align-items: flex-start; }
+  .feature .fcopy { flex: 1 1 320px; }
+  .feature .fcopy h3 { font-size: 24px; }
+  .feature .fcopy p { margin-top: 10px; font-size: 16px; line-height: 1.6; color: dimgray; }
+  .feature .fcard { flex: 1 1 320px; background: white; border: 1px solid lightgray; border-radius: 16px; padding: 20px; font-size: 15px; line-height: 1.7; }
+  .feature .fcard .blue { background: royalblue; color: white; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .feature .fcard .white { background: whitesmoke; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .p-icons { display: flex; gap: 12px; margin-top: 24px; }
+  .p-icon { background: white; border: 2px solid lightgray; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: bold; cursor: pointer; font-family: sans-serif; }
+  .p-icon.active { border-color: royalblue; color: royalblue; }
+  .p-card { background: white; border: 1px solid lightgray; border-radius: 16px; padding: 24px; margin-top: 20px; max-width: 560px; }
+  .p-card .pname { font-size: 13px; letter-spacing: 1px; color: dimgray; font-weight: bold; }
+  .p-card .ptone { font-size: 15px; font-weight: bold; margin-top: 6px; }
+  .p-card .pquote { font-size: 18px; line-height: 1.5; margin-top: 10px; }
+  .tabs { display: flex; gap: 8px; margin-top: 32px; flex-wrap: wrap; }
+  .tab { background: white; border: 1px solid lightgray; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: bold; cursor: pointer; font-family: sans-serif; position: relative; overflow: hidden; }
+  .tab.active { background: navy; color: white; border-color: navy; }
+  .tab .prog { display: block; height: 3px; background: royalblue; width: 0; margin-top: 6px; border-radius: 999px; }
+  .tab.active .prog.run { animation: prog 6s linear forwards; }
+  @keyframes prog { from { width: 0; } to { width: 100%; } }
+  .tabpanel { background: white; border: 1px solid lightgray; border-radius: 16px; padding: 28px; margin-top: 20px; font-size: 16px; line-height: 1.7; }
+  .tabpanel h3 { font-size: 24px; margin-bottom: 8px; }
+  .tabpanel .big { font-size: 32px; font-weight: 900; margin-top: 12px; }
+  .tabpanel .movers { margin-top: 12px; line-height: 2; }
+  .cards { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .card { flex: 1 1 280px; background: white; border: 1px solid lightgray; border-radius: 16px; padding: 24px; font-size: 15px; line-height: 1.7; }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .privacy { background: navy; color: white; }
+  .privacy .strip { font-size: 22px; font-weight: 900; letter-spacing: 1px; white-space: nowrap; overflow: hidden; padding-bottom: 32px; }
+  .privacy h2 { color: white; }
+  .privacy .lede { color: lightgray; }
+  .privacy .cols { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 32px; }
+  .privacy .cols div { font-size: 16px; line-height: 2; }
+  .reviews-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .review { flex: 1 1 300px; background: white; border: 1px solid lightgray; border-radius: 16px; padding: 24px; font-size: 15px; line-height: 1.7; }
+  .review h3 { font-size: 17px; margin-bottom: 8px; }
+  .review .who { margin-top: 12px; color: dimgray; font-size: 13px; }
+  .press { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 24px; font-size: 20px; font-weight: 900; color: dimgray; }
+  .pricing-card { background: white; border: 1px solid lightgray; border-radius: 20px; padding: 32px; margin-top: 32px; max-width: 560px; font-size: 16px; line-height: 2; }
+  .pricing-card .price { font-size: 48px; font-weight: 900; }
+  .pricing-card .tag { display: inline-block; background: gold; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+  footer { background: white; padding: 48px 32px; font-size: 15px; line-height: 2.1; }
+  footer .cols { display: flex; gap: 48px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  footer .fine { max-width: 1100px; margin: 32px auto 0; color: dimgray; font-size: 14px; line-height: 1.8; }
+  .board { background: navy; color: white; border-radius: 16px; padding: 28px; margin-top: 24px; }
+  .board h3 { font-size: 18px; letter-spacing: 1px; }
+  .board .live { color: lightgreen; font-weight: bold; }
+  .board .flap { background: dimgray; border-radius: 8px; padding: 16px; margin-top: 16px; text-align: center; color: white; font-size: 15px; }
+  .board p { margin-top: 12px; line-height: 1.6; color: lightgray; }
+  .post { background: white; border: 1px solid lightgray; border-radius: 16px; padding: 24px; margin-top: 20px; font-size: 15px; line-height: 1.7; }
+  .post .meta { font-size: 13px; color: dimgray; letter-spacing: 1px; }
+  .post h3 { font-size: 20px; margin: 8px 0; }
+  .back { display: inline-block; margin: 24px 32px 0; font-size: 15px; font-weight: bold; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="view-home" class="view active">
+<header>
+  <div class="logo"><span class="plane">✈</span> ClearLedger Nine</div>
+  <nav>
+    <span>Product ∨</span>
+    <span onclick="document.getElementById('sec-reviews').scrollIntoView()">Reviews</span>
+    <span onclick="document.getElementById('sec-pricing').scrollIntoView()">Pricing</span>
+    <span onclick="showView('view-dispatch')">What's new</span>
+    <button class="btn-login">Log in</button>
+    <button class="btn-start">Get started</button>
+  </nav>
+</header>
+
+<div class="pill-new"><span><b>New</b> Meet your ClearLedger Nine assistant &gt;</span></div>
+
+<div class="hero">
+  <div class="hero-copy">
+    <h1>Your ClearLedger Nine finally has a ClearLedger Nine.</h1>
+    <p class="sub">The finance app that coordinates your spending, saving, and investing, and sets you up for what comes next.</p>
+    <p class="proof">Apple Design Awards Finalist<br>iPhone, Mac, iPad, and Web<br>4.8 stars, 31,000+ ratings</p>
+    <p><button class="btn-start" style="margin-top:20px">Get started</button></p>
+  </div>
+  <div class="phone">
+    <div class="status">9:41</div>
+    <div class="app">ClearLedger Nine</div>
+    <div class="tabs">Investments&nbsp;&nbsp;Dashboard&nbsp;&nbsp;Transactions</div>
+    <div class="amount"><span id="phone-left">$2,272 left</span> out of $5,400 budgeted</div>
+    <div id="phone-over" class="over">$130 over</div>
+    <div class="linewrap"><div class="line" id="phone-line"></div></div>
+    <div class="bubble">I recommend shifting your food budget. You've been spending more on Restaurants and less on Groceries the past 3 months.</div>
+    <div class="fixes" id="phone-fixes">2 transactions could use a quick fix.</div>
+  </div>
+</div>
+
+<div class="rings">
+  <div class="ring">🍔 Burger <b class="ov">$110 over</b></div>
+  <div class="ring">🍔 Burger <b class="ov">$20 over</b></div>
+  <div class="ring">🍔 Burger <b class="lf">$67 left</b></div>
+  <div class="ring">🍔 Burger <b class="lf">$41 left</b></div>
+  <div class="ring">🥑 Avocado <b class="lf">$183 left</b></div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Works with 16,000+ institutions</h2>
+    <div class="bankstrip">
+      <div class="bank">Chase</div>
+      <div class="bank">Amex</div>
+      <div class="bank">Apple</div>
+      <div class="bank">Bank of America</div>
+      <div class="bank">Robinhood</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Meet your ClearLedger Nine assistant.</h2>
+    <p class="lede">Proactive, intelligent, and built for you.</p>
+
+    <div class="feature">
+      <div class="fcopy">
+        <h3>Transactions</h3>
+        <p>No more messy transactions.</p>
+        <p>Bank data often arrives messy: wrong transaction categories, unmatched refunds. Your ClearLedger Nine assistant cleans it all up for you.</p>
+      </div>
+      <div class="fcard">
+        <p>➤ Transaction fixes</p>
+        <p>2 transactions could use a quick fix.</p>
+        <p>🛍 Target Online Shopping $169.90 / Match as refund of Dec 23</p>
+        <p>🚕 Uber Eats $34.91 / Transportation → Restaurants</p>
+        <p>Dismiss&nbsp;&nbsp;Fix both</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="fcopy">
+        <h3>Instructions</h3>
+        <p>Takes care of the details.</p>
+        <p>Give your ClearLedger Nine assistant tasks, like tagging transactions for a trip. They'll continue to run in the background, even when you're away.</p>
+      </div>
+      <div class="fcard">
+        <div class="blue">Going on vacation to Chile Oct 1-10. Can you tag my expenses as Chile 2026?</div>
+        <div class="white">I'll set up an instruction. How does this look?</div>
+        <p>New instruction</p>
+        <p>Tag relevant charges as Chile 2026 until Oct 10</p>
+        <p>Confirm</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="fcopy">
+        <h3>Suggestions</h3>
+        <p>Spots trends, suggests fixes.</p>
+        <p>Your ClearLedger Nine assistant notices when your spending shifts, and suggests changes to keep your budget up to date.</p>
+      </div>
+      <div class="fcard">
+        <p>You've been taking the train recently. Gas is down $190 a month, Transit is up $95.</p>
+        <p>Gas&nbsp;&nbsp;Transit&nbsp;&nbsp;JAN FEB MAR APR MAY JUN&nbsp;&nbsp;$300 $200 $100 $0</p>
+        <p>Here is the change I suggest. Your total budget will decrease by $130.</p>
+        <p>Budget suggestions</p>
+        <p>Gas $250 → $50 decrease</p>
+        <p>Transit $50 → $120 increase</p>
+        <p>Rebalance</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="fcopy">
+        <h3>Conversations</h3>
+        <p>A thought partner for your ClearLedger Nine.</p>
+        <p>Because your ClearLedger Nine assistant sees your whole financial picture, it can talk through scenarios and weigh trade-offs with you.</p>
+      </div>
+      <div class="fcard">
+        <p>I've got about $12,000 sitting in checking. Anything I should know?</p>
+        <p>That's $9,000 above your usual buffer, and you have $4,500 of IRA room left this year.</p>
+        <p>Current pace&nbsp;&nbsp;Add to IRA&nbsp;&nbsp;40 45 50 55 60 65&nbsp;&nbsp;$1M $750K $500K $250K</p>
+        <p>If you contribute $4,500 more every year, you could reach $1M by 67 instead of 71.</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="fcopy">
+        <h3>Context</h3>
+        <p>Ask without explaining.</p>
+        <p>Tap the ClearLedger Nine button from any transaction, account, or category to ask about it. What's this charge? Why did my bill increase?</p>
+      </div>
+      <div class="fcard">
+        <p>Con Edison&nbsp;&nbsp;$214.71</p>
+        <p>CATEGORY&nbsp;&nbsp;🔌 BILLS</p>
+        <p>Apple Card 4232</p>
+        <p>Explain the increase</p>
+        <p>July was 6°F hotter than last year in New York, which usually means more AC. That likely explains most of the $58 jump from June.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Pick your assistant's personality.</h2>
+    <p class="lede">ClearLedger Nine is personal. Choose the voice that fits you.</p>
+    <div class="p-icons">
+      <button class="p-icon active" id="icon-assistant" data-p="0">Assistant</button>
+      <button class="p-icon" id="icon-zen" data-p="1">Zen</button>
+      <button class="p-icon" id="icon-bestie" data-p="2">Bestie</button>
+    </div>
+    <div class="p-card">
+      <div class="pname" id="p-name">ClearLedger Nine Assistant</div>
+      <div class="ptone" id="p-tone">ENCOURAGING &amp; SUPPORTIVE</div>
+      <div class="pquote" id="p-quote">Dining went over, but your overall budget is still in good shape.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>All your ClearLedger Nine, in one place.</h2>
+    <p class="lede">Track spending, budgets, investments, net worth, and more.</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="0">Investments<span class="prog run" id="tab-prog"></span></button>
+      <button class="tab" data-tab="1">Net worth<span class="prog" id="tab-prog-1"></span></button>
+      <button class="tab" data-tab="2">Subscriptions<span class="prog" id="tab-prog-2"></span></button>
+    </div>
+    <div class="tabpanel" id="panel-0">
+      <h3>Grow your wealth, track your progress.</h3>
+      <p>Stocks, crypto, retirement accounts. Follow every holding and see how your portfolio is moving.</p>
+      <p>Investments&nbsp;&nbsp;↗ 27%</p>
+      <p class="big">$67,392</p>
+      <p>total balance&nbsp;&nbsp;1W 1M 3M YTD 1Y ALL</p>
+      <p class="movers">Your top movers for today&nbsp;&nbsp;LAST<br>MSFT Microsoft<br>GOOG Alphabet<br>TSLA Tesla<br>NVDA Nvidia<br>AMZN Amazon</p>
+    </div>
+    <div class="tabpanel" id="panel-1" style="display:none">
+      <h3>Know your net worth, every day.</h3>
+      <p>Checking, savings, credit cards and investments, added up in one place. No need to jump between five different apps to see your net worth.</p>
+    </div>
+    <div class="tabpanel" id="panel-2" style="display:none">
+      <h3>Subscriptions</h3>
+      <p>Subscriptions panel — content not observed in the screenshot.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p>Coming this fall</p>
+    <h2>Your household, one view.</h2>
+    <p class="lede">Share ClearLedger Nine with a partner for a complete picture of your ClearLedger Nine.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Join Zoe's household</h3>
+        <p>You'll see a unified view of your and Zoe's ClearLedger Nine – all under one shared subscription.</p>
+        <p>ACCEPT INVITE</p>
+      </div>
+      <div class="card">
+        <h3>Manage ClearLedger Nine as a team.</h3>
+        <p>Have up to 3 people on your account. They get full access to ClearLedger Nine at no extra cost.</p>
+        <p>Assets $24,632.46&nbsp;&nbsp;Debt $3,692.41</p>
+        <p>Credit cards</p>
+        <p>Ultimate Rewards ZOE 3926 BALANCE $1,482.30 UTILIZED 7.23%</p>
+        <p>Apple Card ALEX 4232 BALANCE $2,221.26 UTILIZED 0.54%</p>
+      </div>
+      <div class="card">
+        <h3>Grow your wealth together.</h3>
+        <p>View personal and joint accounts side-by-side to track your combined net worth.</p>
+        <p>Restaurants ×&nbsp;&nbsp;Zoe ×</p>
+        <p>TOTAL SPENT $123.87&nbsp;&nbsp;TOTAL INCOME $43.12&nbsp;&nbsp;NET -$80.75</p>
+        <p>WED, JUL 15&nbsp;&nbsp;Radio Bakery RESTAURANTS Z $31.91</p>
+      </div>
+      <div class="card">
+        <h3>Simplify your check-ins.</h3>
+        <p>See who spent what at a glance, so you can focus on decisions, not details.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>A few more things.</h2>
+    <p class="lede">Small but mighty features keep your ClearLedger Nine running smoothly.</p>
+    <div class="cards">
+      <div class="card"><h3>Get your first budget based on your real spending.</h3><p>TOTAL BUDGET $4,800 /mo<br>AVG SPEND $4,662<br>INCOME $5,000</p></div>
+      <div class="card"><h3>Your ClearLedger Nine assistant never acts without your approval.</h3><p>I suggest moving $50 from Shopping to Dining out.<br>Dismiss&nbsp;&nbsp;Approved</p></div>
+      <div class="card"><h3>Make every category your own with colors and emojis.</h3></div>
+      <div class="card"><h3>Compare your holdings against the market.</h3><p>Your holdings +14.2%<br>S&amp;P 500 +9.8%</p></div>
+      <div class="card"><h3>Alerts for low balances, big expenses, and more.</h3><p>ClearLedger Nine now Low balance Checking is at $212, under your $500 alert.</p></div>
+      <div class="card"><h3>See what each Amazon charge was for.</h3><p>AMAZON —#KTPL-2K7HY10 Amazon $84.27 Desk lamp $52.79 USB-C cables ×2 $18.99</p></div>
+      <div class="card"><h3>All your Venmo transactions, with the name and the note.</h3></div>
+      <div class="card"><h3>Apple Card and Savings updated in real time.</h3><p>Apple Card $1,248.32<br>Apple Savings $4,206.18</p></div>
+      <div class="card"><h3>Support from a real person, right in the app.</h3><p>My card isn't syncing<br>I took a look and refreshed the connection on my end.<br>Oh amazing, thank you!</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="privacy">
+  <div class="wrap">
+    <div class="strip">PRIVACY&lt;&lt;&lt;2026&lt;&lt;&lt;clearledgernine.example&lt;&lt;&lt;PRIVACY&lt;&lt;&lt;2026&lt;&lt;&lt;clearledgernine.example&lt;&lt;&lt;</div>
+    <h2>Privacy first.</h2>
+    <p class="lede">We never sell your financial data, train external AI models on it, or show you ads. You pay for ClearLedger Nine, that's our business model. Learn more.</p>
+    <div class="cols">
+      <div>YOUR DATA IS<br><b>Yours</b><br>Encrypted at rest and in transit</div>
+      <div>YOUR FINANCIAL DATA IS<br><b>Not sold</b><br><b>Not used for ads</b><br><b>Not used to train external AI models</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-reviews">
+  <div class="wrap">
+    <h2>4.8 ★★★★★ from 31,000 ratings.</h2>
+    <p class="lede">Here's what App Store reviewers say about ClearLedger Nine.</p>
+    <p style="margin-top:16px">"What's on my Phone 2026!" — Marques Brownlee, @mkbhd</p>
+    <div class="reviews-grid">
+      <div class="review"><h3>The best budgeting app</h3><p>I love everything about this app. The visualizations, the automatic categorization of expenses, and now with the new AI assistant, the great advice on improvements I can make to my budget/spending. Highly recommend!</p><p class="who">JUELLM · AUG 2026</p></div>
+      <div class="review"><h3>Everything I want for personal finances</h3><p>So many apps try to do too much. I just want to review my transactions, keep an eye on my investments, and be alerted if anything is off. The tagging system and change alerts of ClearLedger Nine are great. And the apps are clean and modern, a joy to use.</p><p class="who">OD. P · SEP 2026</p></div>
+      <div class="review"><h3>Can't imagine life without it</h3><p>I am not a rich man so I have to monitor my family's spending. This does a PERFECT job in helping me know where we are spending our ClearLedger Nine and how much we can spend. Thank you, ClearLedger Nine.</p><p class="who">SEDIMENTS · MAY 2026</p></div>
+      <div class="review"><h3>Best of all</h3><p>I'm a cfo. I've tried every app to make my personal finances clear and simple to track. I have a rental property business as well. ClearLedger Nine makes it all so easy and clear. It's the best I've ever used for personal financial budgeting and tracking.</p></div>
+      <div class="review"><h3>Small business expenses</h3><p>I have been using ClearLedger Nine to track our small business expenses and it is a total game changer. The app is easy, intuitive and so incredibly helpful. Categorizing bsns expenses throughout the year will make filing my taxes a breeze. Highly recommend.</p><p class="who">VICKIK4 · DEC 2025</p></div>
+    </div>
+    <h2 style="margin-top:64px;font-size:28px">As featured in</h2>
+    <div class="press"><span>The New York Times</span><span>TC</span><span>THE VERGE</span><span>Forbes</span><span>nerdwallet</span></div>
+  </div>
+</section>
+
+<section id="sec-pricing">
+  <div class="wrap">
+    <h2>One simple plan.</h2>
+    <p class="lede">No tiers, no add-ons, no AI credits. Everyone gets the full ClearLedger Nine experience.</p>
+    <div class="pricing-card">
+      <p>Yearly&nbsp;&nbsp;/&nbsp;&nbsp;Monthly</p>
+      <p><span class="tag">MOST POPULAR</span><span class="tag">LIMITED TIME OFFER</span></p>
+      <p><span class="price">$9</span> per month</p>
+      <p>$109 billed yearly, instead of $119.</p>
+      <p>Connect to 16,000+ banks ............ INCLUDED<br>
+      Your ClearLedger Nine assistant ............ INCLUDED<br>
+      iPhone, iPad, Mac, and Web ............ INCLUDED<br>
+      Support from real humans ............ INCLUDED<br>
+      Invite your partner ............ COMING THIS FALL</p>
+      <p><button class="btn-start">Get started</button></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="cols">
+    <div><strong>Product</strong><br>ClearLedger Nine assistant<br>Personalities<br>Spend, save, invest<br>Households<br>Privacy<br>Reviews<br>Pricing<br>Download</div>
+    <div><strong>Company</strong><br>About<br>Careers<br>FAQ</div>
+    <div><strong>Resources</strong><br>Help Center<br><span onclick="showView('view-dispatch')" style="cursor:pointer">What's new</span><br>Connector<br>Privacy &amp; Security<br>Country Leaderboard<br>ClearLedger Nine for Employees</div>
+    <div><strong>Social</strong><br>Developer Spotlight<br>Partnerships<br>Instagram · LinkedIn · YouTube · X · TikTok</div>
+  </div>
+  <div class="fine">© Copyright 2026 ClearLedger Nine, Inc.<br>Apple Card is issued by Goldman Sachs Bank USA, Salt Lake City Branch.<br>Your privacy choices&nbsp;&nbsp;California Privacy Notice&nbsp;&nbsp;Privacy Policy&nbsp;&nbsp;Terms</div>
+</footer>
+</div>
+
+<div id="view-dispatch" class="view">
+  <span class="back" onclick="showView('view-home')">← Back to homepage</span>
+  <section>
+    <div class="wrap">
+      <h2>Dispatch</h2>
+      <p class="lede">Discover the latest updates and changes in our product.</p>
+      <div class="board">
+        <h3>WHAT WE'RE BUILDING</h3>
+        <p><span class="live">● LIVE</span></p>
+        <div class="flap">Split-flap letter tiles mid-scramble — not quoted as text</div>
+        <p>Your personal AI agent, built to go beyond chat.</p>
+        <p>Share ClearLedger Nine with your partner or family. A multi-login experience with account and transaction ownership.</p>
+        <p>A first version of ClearLedger Nine for Apple’s foldable device, with more to come.</p>
+      </div>
+      <h2 style="margin-top:48px;font-size:28px">Updates</h2>
+      <div class="post">
+        <div class="meta">FEATURE&nbsp;&nbsp;NOV 03 2026</div>
+        <h3>ClearLedger Nine Connector</h3>
+        <p>Our approach to AI is simple: add it only where it’s useful, and never at the cost of your privacy or control. That’s why we’ve been thoughtful about how we bring AI to your finances. The new ClearLedger Nine Assistant lets you ask questions about your finances right inside ClearLedger Nine. Now, you can also securely link your data to the external AI tools you already use. Built on the Model Context Protocol (MCP), this connector…</p>
+        <p>Read the full post &gt;</p>
+      </div>
+      <div class="post">
+        <div class="meta">FEATURE&nbsp;&nbsp;OCT 27 2026</div>
+        <h3>Meet your ClearLedger Nine Assistant</h3>
+        <p>Our AI assistant can now understand and interpret your complete financial picture, from accounts and transactions, budgets, subscriptions, and goals.</p>
+      </div>
+      <div class="post">
+        <div class="meta">ENHANCEMENT&nbsp;&nbsp;OCT 08 2026</div>
+        <h3>Multi-Select Transaction Summary</h3>
+        <p>When multiple transactions are selected, ClearLedger Nine now shows their combined totals, with per-account breakdowns and a total balance, as well as details of their categories.</p>
+      </div>
+      <div class="post">
+        <div class="meta">ENHANCEMENT&nbsp;&nbsp;SEP 22 2026</div>
+        <h3>Transaction Summary &amp; Improvements</h3>
+        <p>Now, when you select one or more transactions, you’ll see an overview of the transactions you’ve selected.</p>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="fine">© Copyright 2026 ClearLedger Nine, Inc.</div>
+  </footer>
+</div>
+
+<script>
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === id); });
+    window.scrollTo(0, 0);
+  }
+
+  /* Hero phone cycle (§8A r1 fill: draw line 1,7 detik, tahan 5 detik, rewind 0,7 detik, ulang) */
+  var phoneStates = [
+    { left: "$2,272 left", over: "$130 over", overClass: "over", fixes: "2 transactions could use a quick fix." },
+    { left: "$3,900 left", over: "$8 under", overClass: "under", fixes: "1 transaction could use a quick fix." }
+  ];
+  var phoneIdx = 0;
+  var phoneLine = document.getElementById('phone-line');
+  function setPhoneState(i) {
+    var s = phoneStates[i];
+    document.getElementById('phone-left').textContent = s.left;
+    var o = document.getElementById('phone-over');
+    o.textContent = s.over;
+    o.className = s.overClass;
+    document.getElementById('phone-fixes').textContent = s.fixes;
+  }
+  function phoneCycle() {
+    phoneLine.style.transition = 'none';
+    phoneLine.style.width = '0';
+    void phoneLine.offsetWidth;
+    phoneLine.style.transition = 'width 1.7s linear';
+    phoneLine.style.width = '100%';
+    setTimeout(function () {
+      phoneLine.style.transition = 'width 0.7s linear';
+      phoneLine.style.width = '0';
+      setTimeout(function () {
+        phoneIdx = (phoneIdx + 1) % phoneStates.length;
+        setPhoneState(phoneIdx);
+        phoneCycle();
+      }, 700 + 770);
+    }, 1700 + 5000);
+  }
+  setPhoneState(0);
+  phoneCycle();
+
+  /* Personality auto-cycle (§8A r2 fill: 4 detik/personality) */
+  var personalities = [
+    { name: "ClearLedger Nine Assistant", tone: "ENCOURAGING & SUPPORTIVE", quote: "Dining went over, but your overall budget is still in good shape." },
+    { name: "ClearLedger Nine Zen", tone: "MINDFUL & JUDGMENT-FREE", quote: "A quieter month. Dining rose a little; everything else kept its rhythm." },
+    { name: "ClearLedger Nine Bestie", tone: "UPBEAT & KEEPS IT LIGHT", quote: "dining was up a bit, but honestly? you still saved. good month." }
+  ];
+  var pIdx = 0;
+  var pTimer = null;
+  var pPaused = false;
+  function setPersonality(i) {
+    pIdx = i;
+    document.getElementById('p-name').textContent = personalities[i].name;
+    document.getElementById('p-tone').textContent = personalities[i].tone;
+    document.getElementById('p-quote').textContent = personalities[i].quote;
+    document.querySelectorAll('.p-icon').forEach(function (b, j) { b.classList.toggle('active', j === i); });
+  }
+  function startPersonalityTimer() {
+    stopPersonalityTimer();
+    pTimer = setInterval(function () {
+      if (!pPaused) setPersonality((pIdx + 1) % personalities.length);
+    }, 4000);
+  }
+  function stopPersonalityTimer() { if (pTimer) { clearInterval(pTimer); pTimer = null; } }
+  document.querySelectorAll('.p-icon').forEach(function (b) {
+    var i = parseInt(b.getAttribute('data-p'), 10);
+    b.addEventListener('mouseenter', function () { pPaused = true; setPersonality(i); });
+    b.addEventListener('mouseleave', function () { pPaused = false; });
+    b.addEventListener('focus', function () { pPaused = true; setPersonality(i); });
+    b.addEventListener('blur', function () { pPaused = false; });
+    b.addEventListener('click', function () { setPersonality(i); });
+  });
+  startPersonalityTimer();
+
+  /* Core-features tabs (§8A r3 fill: auto-advance 6 detik, progress bar 6 detik linear) */
+  var tabIdx = 0;
+  var tabTimer = null;
+  function setTab(i) {
+    tabIdx = i;
+    document.querySelectorAll('.tab').forEach(function (t, j) {
+      t.classList.toggle('active', j === i);
+      var prog = t.querySelector('.prog');
+      prog.classList.remove('run');
+      if (j === i) { void prog.offsetWidth; prog.classList.add('run'); }
+    });
+    [0, 1, 2].forEach(function (j) {
+      document.getElementById('panel-' + j).style.display = j === i ? 'block' : 'none';
+    });
+  }
+  function startTabTimer() {
+    stopTabTimer();
+    tabTimer = setInterval(function () { setTab((tabIdx + 1) % 3); }, 6000);
+  }
+  function stopTabTimer() { if (tabTimer) { clearInterval(tabTimer); tabTimer = null; } }
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      setTab(parseInt(t.getAttribute('data-tab'), 10));
+      startTabTimer();
+    });
+  });
+  setTab(0);
+  startTabTimer();
+</script>
+</body>
+</html>

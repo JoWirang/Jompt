@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talks &amp; Fireside | Cinder Works 50</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; font-size: 15px; line-height: 1.55; }
+  .dots { background-image: radial-gradient(dimgray 1px, transparent 1px); background-size: 22px 22px; }
+  a { color: white; }
+  button { font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  /* loading */
+  #loader { position: fixed; inset: 0; background: black; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  #loader .bar-outer { width: 320px; height: 6px; background: dimgray; }
+  #loader .bar-inner { height: 6px; width: 0%; background: palegreen; }
+  #loader .pct { color: palegreen; font-family: monospace; font-size: 14px; }
+  /* header */
+  header { border-bottom: 1px solid dimgray; }
+  header .wrap { display: flex; align-items: baseline; gap: 28px; padding-top: 22px; padding-bottom: 22px; flex-wrap: wrap; }
+  .wordmark { font-family: serif; font-size: 30px; font-weight: bold; letter-spacing: 1px; }
+  nav a { text-decoration: none; font-size: 14px; margin-right: 22px; }
+  nav a.active { text-decoration: underline; }
+  .dateplace { margin-left: auto; font-size: 13px; color: lightgray; text-align: right; }
+  .btn-full { background: gray; color: white; border: 0; padding: 10px 18px; font-size: 14px; }
+  /* hero */
+  .hero { padding: 70px 0 50px; }
+  .lime-block { background: palegreen; height: 92px; margin-bottom: 14px; display: flex; align-items: center; padding: 0 18px; color: black; font-family: monospace; font-size: 12px; }
+  .lime-block.small { height: 56px; }
+  .hero p.lede { font-size: 19px; max-width: 720px; margin: 26px 0 22px; }
+  .hero-labels { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 34px; }
+  .hero-labels span { border: 1px solid dimgray; color: lightgray; font-family: monospace; font-size: 11px; padding: 6px 10px; }
+  /* sections */
+  section { padding: 56px 0; border-top: 1px solid dimgray; }
+  .kicker { font-family: monospace; font-size: 12px; color: palegreen; letter-spacing: 2px; margin-bottom: 14px; }
+  h1, h2 { font-family: serif; font-weight: bold; }
+  h2 { font-size: 34px; line-height: 1.15; margin-bottom: 18px; }
+  h3 { font-family: serif; font-size: 22px; margin: 26px 0 10px; }
+  p { color: lightgray; max-width: 720px; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 10px; margin: 18px 0; }
+  .tabs button { background: transparent; color: white; border: 1px solid dimgray; padding: 8px 16px; font-size: 13px; }
+  .tabs button.active { background: white; color: black; }
+  .btn { background: transparent; color: white; border: 1px solid white; padding: 10px 18px; font-size: 13px; }
+  table.schedule { border-collapse: collapse; width: 100%; max-width: 760px; }
+  table.schedule td { border-bottom: 1px solid dimgray; padding: 10px 8px; vertical-align: top; }
+  table.schedule td.time { font-family: monospace; color: palegreen; white-space: nowrap; width: 90px; }
+  .speakers { display: flex; flex-wrap: wrap; gap: 14px; }
+  .speaker { border: 1px solid dimgray; padding: 14px; width: 200px; }
+  .speaker .photo { height: 120px; background: dimgray; color: black; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 12px; margin-bottom: 10px; }
+  .pass { border: 1px solid dimgray; padding: 22px; margin-top: 18px; max-width: 760px; }
+  .pass .price { font-family: serif; font-size: 26px; margin: 8px 0; }
+  .pass ul { list-style: none; }
+  .pass li { color: lightgray; padding: 5px 0; border-bottom: 1px solid dimgray; }
+  .faq-q { font-family: serif; font-size: 19px; padding: 14px 0; border-bottom: 1px solid dimgray; max-width: 760px; }
+  .faq-a { color: lightgray; padding: 10px 0 16px; max-width: 760px; border-bottom: 1px solid dimgray; }
+  .closing { text-align: left; }
+  .closing h2 { font-size: 40px; }
+  footer { border-top: 1px solid dimgray; padding: 34px 0 44px; color: lightgray; font-size: 13px; }
+  footer .flinks { display: flex; gap: 22px; flex-wrap: wrap; margin: 14px 0; }
+  footer a { color: lightgray; text-decoration: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .opt { border: 1px solid dimgray; padding: 16px; margin: 10px 0; max-width: 760px; }
+  .opt b { color: white; }
+  .opt p { margin: 4px 0 0; }
+  .steps { list-style: none; max-width: 760px; }
+  .steps li { padding: 12px 0; border-bottom: 1px solid dimgray; }
+  .steps b { color: white; }
+  .rules { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .rules button { background: transparent; color: white; border: 1px solid palegreen; padding: 10px 16px; font-size: 13px; }
+  .judge { max-width: 760px; }
+  .judge p { margin-bottom: 14px; }
+  .judge b { color: white; }
+  .tier { border: 1px solid dimgray; padding: 18px; margin: 12px 0; max-width: 760px; }
+  .tier b { color: white; font-family: serif; font-size: 19px; }
+  .note { font-size: 12px; color: gray; }
+</style>
+</head>
+<body class="dots">
+
+<div id="loader" role="status">
+  <div class="bar-outer"><div class="bar-inner" id="loadbar"></div></div>
+  <div class="pct" id="loadpct">0%</div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="wordmark">Cinder Works 50&trade;</div>
+    <nav>
+      <a href="#" id="nav-talks" class="active" data-view-link="talks">Talks &amp; Fireside</a>
+      <a href="#" id="nav-hack" data-view-link="hackathon">The Hackathon</a>
+    </nav>
+    <div class="dateplace">18-19 September 2026 / Parkview, Woodstock, Cape Town<br><button class="btn-full" data-dead>Hackathon is full</button></div>
+  </div>
+</header>
+
+<!-- ============ VIEW: TALKS (homepage) ============ -->
+<main id="view-talks" class="view active">
+  <div class="wrap hero">
+    <div class="lime-block" aria-label="Hero heading, wording not readable on the live site">[hero heading — wording not readable on the live site]</div>
+    <div class="lime-block small" aria-label="Hero heading, wording not readable on the live site">[hero heading — wording not readable on the live site]</div>
+    <p class="lede">Cape Town&rsquo;s most interesting designers, developers and founders, given a brief on a Friday morning and 24 hours to ship something real. R50,000 to the team that does it best.</p>
+    <button class="btn-full" data-dead>Hackathon is full</button>
+    <div class="hero-labels">
+      <span>IMG.PNG</span><span>LOADING</span><span>KNOT.OBJ</span><span>SCAN.RAW</span><span>GRID.SYS</span><span>FIELD.GLSL</span><span>CTRL.SYS</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">01 THE TALKS</div>
+      <h2>NINE SESSIONS ACROSS TWO DAYS</h2>
+      <p>Not a conference. Not a panel. Nine conversations, one room, and a lot of questions from the people building the work.</p>
+      <p>One room. Nine sessions. Two days of thinking, arguing and building — with the people who actually do the work.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>SCHEDULE</h2>
+      <div class="tabs">
+        <button class="active" data-dead>FRI 18 SEP</button>
+        <button data-dead>SAT 19 SEP</button>
+        <button class="btn" data-dead style="margin-left:auto">DOWNLOAD PDF</button>
+      </div>
+      <table class="schedule">
+        <tr><td class="time">09:45</td><td>S1 — Design Is Not a Department (Ntsiki)</td></tr>
+        <tr><td class="time">10:30</td><td>S2 — The First Five Minutes: How to get hired</td></tr>
+        <tr><td class="time">11:30</td><td>S3 —</td></tr>
+        <tr><td class="time">12:30</td><td>LUNCH</td></tr>
+        <tr><td class="time">13:30</td><td>S4 — The Quiet Power of Systems</td></tr>
+        <tr><td class="time">14:30</td><td>S5 — What No One Tells You About Design Systems</td></tr>
+        <tr><td class="time">15:30</td><td>S6 — Design, Data &amp; Decisions</td></tr>
+        <tr><td class="time">16:30</td><td>S7 —</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>THE SPEAKERS</h2>
+      <div class="speakers">
+        <div class="speaker"><div class="photo">LOADING</div><button class="btn" data-dead>Fred Roed</button></div>
+        <div class="speaker"><div class="photo">LOADING</div><button class="btn" data-dead>Daniel Courtenay</button></div>
+        <div class="speaker"><div class="photo">LOADING</div><button class="btn" data-dead>Dean Broadley</button></div>
+        <div class="speaker"><div class="photo">LOADING</div><button class="btn" data-dead>Phumi K&ouml;rber</button></div>
+        <div class="speaker"><div class="photo">LOADING</div><button class="btn" data-dead>Grant Campbell</button></div>
+        <div class="speaker"><div class="photo">LOADING</div><button class="btn" data-dead>Howie Kahn</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>GET YOUR ATTENDEE PASS</h2>
+      <div class="pass">
+        <div class="price">Free</div>
+        <p>There&rsquo;s a lighter pass for people who want the room, the speakers and the network without the 24 hou</p>
+        <ul>
+          <li>Limited — the studio seats 60</li>
+          <li>All ten talks, firesides and workshops</li>
+          <li>Front row for Saturday&rsquo;s finals and awards</li>
+          <li>Kauai on site both days</li>
+          <li>The 10-year party, with Pizza Shed and Zuney Wagyu Burgers</li>
+        </ul>
+        <br><button class="btn" data-dead>GET YOUR PASS</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <div class="faq-q" data-dead>[01] What is Cinder Works 50?</div>
+      <div class="faq-q" data-dead>[02] When is Cinder Works 50 taking place?</div>
+      <div class="faq-a">&hellip; Cinder Works 50 takes place on 18–19 September 2026. The hackathon is now full, but the talks and firesides are still open.</div>
+      <div class="faq-q" data-dead>[03] Where will the event take place?</div>
+      <div class="faq-q" data-dead>[04] Who can apply?</div>
+      <div class="faq-q" data-dead>[05] What does it cost?</div>
+      <div class="faq-a">It&rsquo;s free to apply. If your application is successful, you pay a participation fee of R500 per perso</div>
+      <div class="faq-q" data-dead>[06] What is the prize?</div>
+      <div class="faq-a">One prize of R50,000, awarded to the winning team — there is no second or third cash prize.</div>
+      <div class="faq-q" data-dead>[07] How are projects judged?</div>
+      <div class="faq-q" data-dead>[08] Who owns what we build?</div>
+      <div class="faq-a">You do. Teams retain full ownership of everything they create at Cinder Works 50.</div>
+      <div class="faq-q" data-dead>[09] Do I need previous hackathon experience?</div>
+      <div class="faq-q" data-dead>[10] Can I apply on my own?</div>
+      <div class="faq-a">Yes. Individual applications are welcome.</div>
+      <br><button class="btn" data-dead>Show more</button>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Bring your team to the table.</h2>
+      <p>The hackathon is full. The talks and firesides are still open.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ VIEW: HACKATHON ============ -->
+<main id="view-hackathon" class="view">
+  <div class="wrap hero">
+    <div class="lime-block" aria-label="Hero heading, wording not readable on the live site">[hero heading — wording not readable on the live site]</div>
+    <p class="lede">Cape Town&rsquo;s most interesting designers, developers and founders, given a brief on a Friday morning and 24 hours to ship something real. R50,000 to the team that does it best.</p>
+    <p>No one gets the challenge in advance. It will sit at the intersection of AI and digital product. Think</p>
+    <p>At 9am on Friday, the brief will be revealed live to every team at the same time. From there, you&rsquo;ll</p>
+    <p>No pre-built project work. Bring your own tools, tech stack and general component libraries, but not</p>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>HOW ARE YOU JOINING?</h2>
+      <p>100 seats. 16 to 20 teams. One brief, revealed at 09:00 on the Friday. R500 per person.</p>
+      <div class="opt" data-dead><b>On my own</b><p>We&rsquo;ll place you in a team. Most people come this way.</p></div>
+      <div class="opt" data-dead><b>I&rsquo;m starting a team</b><p>Five seats, yours to fill. Bring 2 to 4 others.</p></div>
+      <div class="opt" data-dead><b>I&rsquo;ve got a team code</b><p>Someone&rsquo;s already started a team and sent you a code.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <ol class="steps">
+        <li><b>Apply</b> — Apply as an individual or as part of a team</li>
+        <li><b>Pay Your Entry Fee</b> — R500 per person, paid on the spot by card</li>
+        <li><b>Secure Your Spot</b> — Your place is confirmed the moment your payment reflects</li>
+        <li><b>Get Ready to Build</b> — Final teams and event details will be confirmed before the hackathon</li>
+      </ol>
+      <div class="rules">
+        <button data-dead>01. EVERYONE STARTS FROM ZERO</button>
+        <button data-dead>02. BUILD A WORKING PROTOTYPE</button>
+        <button data-dead>03. PITCH IT IN FIVE MINUTES</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap judge">
+      <h2>JUDGING</h2>
+      <p>The judges aren&rsquo;t looking for the most polished idea on paper. They&rsquo;re looking for a real problem, a</p>
+      <p><b>Does it work?</b> — A rough thing that runs beats a beautiful thing that doesn&rsquo;t.</p>
+      <p><b>Is the problem real?</b> — Evidence that someone actually has this problem, not a hypothetical.</p>
+      <p><b>How does it look?</b> — Interface, interaction, engineering. This is a room full of people who can tell.</p>
+      <p><b>How is it presented?</b> — Five minutes to make a room of practitioners believe it. Clarity beats polish.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h3>Friday</h3>
+      <table class="schedule">
+        <tr><td class="time">08:00</td><td>Registration &amp; Check-in</td></tr>
+        <tr><td class="time">08:45</td><td>Welcome &amp; Opening</td></tr>
+        <tr><td class="time">09:00</td><td>Challenge Brief</td></tr>
+        <tr><td class="time">10:00</td><td>Build Sprint 1</td></tr>
+        <tr><td class="time">12:00</td><td>Lunch</td></tr>
+        <tr><td class="time">12:30</td><td>Build Sprint 2</td></tr>
+        <tr><td class="time">15:00</td><td>Break</td></tr>
+        <tr><td class="time">15:15</td><td>Build Sprint 3</td></tr>
+        <tr><td class="time">16:45</td><td>Day 1 Checkpoint &amp; Submission</td></tr>
+        <tr><td class="time">17:00</td><td>Networking &amp; Dinner</td></tr>
+        <tr><td class="time">18:00</td><td>Late Evening Sprint</td></tr>
+      </table>
+      <h3>Saturday</h3>
+      <table class="schedule">
+        <tr><td class="time">08:30</td><td>Doors Open</td></tr>
+        <tr><td class="time">09:00</td><td>Welcome Back &amp; Final Brief</td></tr>
+        <tr><td class="time">09:30</td><td>Build Sprint 4</td></tr>
+        <tr><td class="time">11:30</td><td>Submission Window (closes 11:59)</td></tr>
+        <tr><td class="time">12:00</td><td>Lunch</td></tr>
+        <tr><td class="time">13:00</td><td>Hackathon finalist presentations and awards</td></tr>
+        <tr><td class="time">16:30</td><td>Cocktail Hour</td></tr>
+        <tr><td class="time">18:00</td><td>Afterparty</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>PRIZES</h2>
+      <div class="tier"><b>One winning team</b><p>R50,000 cash, split as you like. Sponsor tool credits. A working session with the MakeReign founders</p></div>
+      <div class="tier"><b>Five finalists</b><p>Sponsor tool credits and the founders&rsquo; session. Your pitch filmed and cut for you to use.</p></div>
+      <div class="tier"><b>All Twenty Teams</b><p>All approved applicants receive full IP, all talks and workshops, all meals, and the party.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="pass">
+        <div class="price">R500/ person</div>
+        <p>Flat rate, no increase</p>
+        <ul>
+          <li>24-hour build, judged live on Saturday</li>
+          <li>Shot at the R50,000 - no strings, you keep your IP</li>
+          <li>Every talk, fireside and workshop - the whole Attendee Pass, included</li>
+          <li>Snacks and coffee through the build, plus Kauai on site</li>
+          <li>The 10-year MakeReign party, with Pizza Shed and Zuney Wagyu Burgers</li>
+        </ul>
+      </div>
+      <div class="pass">
+        <div class="price">Free</div>
+        <p>There&rsquo;s a lighter pass for people who want the room, the speakers and the network without the 24 hou</p>
+        <ul>
+          <li>Limited — the studio seats 60</li>
+          <li>All ten talks, firesides and workshops</li>
+          <li>Front row for Saturday&rsquo;s finals and awards</li>
+          <li>Kauai on site both days</li>
+          <li>The 10-year party, with Pizza Shed and Zuney Wagyu Burgers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p>A prototype you own outright</p>
+      <p>Mentors on the floor, not on a stage</p>
+      <p>A weekend inside a curated room — 100 people, selected for range.</p>
+      <p>Proof you can ship under pressure</p>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Bring your team to the table.</h2>
+      <p>The hackathon is full. The talks and firesides are still open.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="#" data-dead>[01] Hackathon is full</a>
+      <a href="#" data-dead>[02] Get In Touch</a>
+      <a href="#" data-dead>[03] Get Involved</a>
+    </div>
+    <p>Move ideas into practice</p>
+    <div class="flinks">
+      <a href="#" data-dead>COOKIE POLICY</a>
+      <a href="#" data-dead>PARTICIPATION TERMS</a>
+      <a href="#" data-dead>WEBSITE TERMS</a>
+      <a href="#" data-dead>PRIVACY POLICY</a>
+    </div>
+    <p>&copy; 2026 Cinder Works 50. ALL RIGHTS RESERVED.</p>
+    <p>HOSTED BY MakeReign</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Loading screen: percentage counts up with the lime progress bar (observed: 31% on first load, 100% on reload).
+  var loader = document.getElementById('loader');
+  var bar = document.getElementById('loadbar');
+  var pct = document.getElementById('loadpct');
+  var n = 0;
+  var target = 100;
+  var step = function () {
+    n += 1;
+    if (n > target) n = target;
+    bar.style.width = n + '%';
+    pct.textContent = n + '%';
+    if (n < target) { setTimeout(step, 12); }
+    else { setTimeout(function () { loader.style.display = 'none'; }, 200); }
+  };
+  setTimeout(step, 100);
+
+  // View switching (nav). Only the two observed views exist.
+  var talks = document.getElementById('view-talks');
+  var hack = document.getElementById('view-hackathon');
+  var navTalks = document.getElementById('nav-talks');
+  var navHack = document.getElementById('nav-hack');
+  function show(which) {
+    if (which === 'hackathon') {
+      talks.classList.remove('active'); hack.classList.add('active');
+      navTalks.classList.remove('active'); navHack.classList.add('active');
+    } else {
+      hack.classList.remove('active'); talks.classList.add('active');
+      navHack.classList.remove('active'); navTalks.classList.add('active');
+    }
+    window.scrollTo(0, 0);
+  }
+  navTalks.addEventListener('click', function (e) { e.preventDefault(); show('talks'); });
+  navHack.addEventListener('click', function (e) { e.preventDefault(); show('hackathon'); });
+
+  // Everything marked data-dead has no observed click effect: do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+})();
+</script>
+</body>
+</html>

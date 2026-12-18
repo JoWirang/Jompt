@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Press North</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; font-size: 16px; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---- Intro splash (§8A r1, nilai terukur) ---- */
+  #splash {
+    position: fixed; inset: 0; z-index: 50;
+    background: lightpink;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 1; transform: translateY(0);
+    transition: background-color 0.5s, opacity 0.5s, transform 0.5s;
+  }
+  #splash .splash-name { font-size: 9vw; font-weight: bold; color: lightblue; text-align: center; line-height: 1; }
+  body.postload #splash { opacity: 0; transform: translateY(-10vw); pointer-events: none; }
+
+  /* ---- Top bar ---- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 28px; color: hotpink; font-size: 20px;
+  }
+  header button { background: none; border: none; color: hotpink; font-size: 20px; font-family: sans-serif; cursor: pointer; }
+
+  /* ---- Hero kolase ---- */
+  .hero { position: relative; min-height: 100vh; overflow: hidden; padding-top: 80px; background: white; }
+  .giant-name {
+    font-size: 11vw; font-weight: bold; line-height: 0.95; text-align: center;
+    color: lightblue;
+    transition: color 0.5s;
+    word-break: break-word;
+  }
+  body.postload .giant-name { color: hotpink; }
+  .collage { position: relative; max-width: 1200px; margin: -6vw auto 0; padding: 0 24px 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .photo {
+    aspect-ratio: 3 / 4; background: lightgrey; border-radius: 5px;
+    display: flex; align-items: flex-end; justify-content: center;
+    color: dimgrey; font-size: 13px; padding: 10px; text-align: center;
+    opacity: 0; transform: scale(0.8);
+    transition: opacity 0.5s, transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .photo .media { opacity: 0; transition: opacity 0.5s; transition-delay: 0.5s; }
+  body.postload .photo { opacity: 1; transform: scale(1); }
+  body.postload .photo .media { opacity: 1; }
+
+  /* ---- Bio + kontak (cokelat gelap, statis — r2 BELUM, bukan transisi scroll) ---- */
+  .dark { background: saddlebrown; color: hotpink; }
+  .bio { padding: 120px 28px; }
+  .bio h1 { font-size: 5vw; line-height: 1.25; font-weight: bold; max-width: 1100px; margin: 0 auto; }
+  .bio h1 sup { font-size: 0.4em; }
+  .contact { padding: 60px 28px 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1200px; margin: 0 auto; }
+  .contact h2 { font-size: 16px; margin-bottom: 8px; }
+  .contact p { font-size: 15px; color: pink; }
+  .backtotop { text-align: center; padding: 30px 28px 60px; color: pink; font-size: 18px; }
+  .backtotop a { cursor: pointer; }
+
+  /* ---- Menu overlay (dibuka instan — r3 BELUM, tanpa slide/fade teramati) ---- */
+  #menu-overlay {
+    position: fixed; inset: 0; z-index: 40; background: hotpink; color: white;
+    display: none; padding: 20px 28px;
+  }
+  #menu-overlay.open { display: block; }
+  #menu-overlay .menu-top { display: flex; justify-content: space-between; font-size: 20px; margin-bottom: 60px; }
+  #menu-overlay .menu-top button { background: none; border: none; color: white; font-size: 20px; font-family: sans-serif; cursor: pointer; }
+  #menu-overlay ul { list-style: none; }
+  #menu-overlay li { font-size: 9vw; line-height: 1.15; font-weight: bold; cursor: pointer; }
+  #menu-overlay li sup { font-size: 0.35em; }
+  #menu-overlay .menu-foot { margin-top: 40px; font-size: 18px; }
+
+  /* ---- Portraits view: grid foto saja, tanpa heading ---- */
+  .portraits { padding: 100px 28px 80px; background: white; }
+  .portraits .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1200px; margin: 0 auto; }
+  .portraits .shot {
+    aspect-ratio: 3 / 4; background: lightgrey; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    color: dimgrey; font-size: 15px; font-weight: bold; text-align: center; padding: 12px;
+  }
+  .portraits .back { display: block; text-align: center; margin-top: 50px; color: hotpink; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Splash intro: tampil 3 detik, lalu keluar 0,5 detik (§8A r1) -->
+<div id="splash"><div class="splash-name">Cinder Press North</div></div>
+
+<header>
+  <span>D — L</span>
+  <button id="menu-btn">Menu</button>
+</header>
+
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <div class="giant-name">Cinder Press North Cinder Press North Cinder Press North</div>
+    <div class="collage">
+      <div class="photo"><span class="media">Foto kolase 1</span></div>
+      <div class="photo"><span class="media">Foto kolase 2</span></div>
+      <div class="photo"><span class="media">Foto kolase 3</span></div>
+      <div class="photo"><span class="media">Foto kolase 4</span></div>
+      <div class="photo"><span class="media">Foto kolase 5</span></div>
+      <div class="photo"><span class="media">Foto kolase 6</span></div>
+      <div class="photo"><span class="media">Foto kolase 7</span></div>
+      <div class="photo"><span class="media">Foto kolase 8</span></div>
+    </div>
+  </section>
+
+  <section class="dark bio">
+    <h1><span>Cinder Press North</span><sup>1</sup> is a film director and photographer whose work covers two decades of documenting music, art, fashion, and celebrity.</h1>
+  </section>
+
+  <section class="dark contact">
+    <div>
+      <h2>Studio:</h2>
+      <p>Ella Ross</p>
+      <p>hello@cinderpressnorth.example</p>
+      <p>(323) 447-8689</p>
+    </div>
+    <div>
+      <h2>Syndication:</h2>
+      <p>AUGUST</p>
+      <p>hello@cinderpressnorth.example</p>
+      <p>(212) 777 0088</p>
+    </div>
+    <div>
+      <h2>Social:</h2>
+      <p>Instagram</p>
+    </div>
+    <div>
+      <h2>Agent:</h2>
+      <p>EXPOSURE NY</p>
+      <p>Stacy Fischer</p>
+      <p>hello@cinderpressnorth.example</p>
+      <p>212-475-5565</p>
+      <p>Brian Brewer</p>
+      <p>hello@cinderpressnorth.example</p>
+    </div>
+  </section>
+
+  <section class="dark backtotop">
+    <p>Index</p>
+    <p>—</p>
+    <p><a id="to-top">Back to top</a></p>
+  </section>
+</div>
+
+<!-- ============ VIEW: PORTRAITS ============ -->
+<div class="view" id="view-portraits">
+  <section class="portraits">
+    <div class="grid">
+      <div class="shot">PAPER</div>
+      <div class="shot">MAISIE WILLIAMS</div>
+      <div class="shot">HOTEL CHEL…</div>
+      <div class="shot">STYLE</div>
+      <div class="shot">MARINA ABRAMOVIĆ</div>
+      <div class="shot">THE ARTIST AT 80</div>
+      <div class="shot">THE ART ISSUE</div>
+    </div>
+    <a class="back" data-view="home">← Back to homepage</a>
+  </section>
+</div>
+
+<!-- ============ MENU OVERLAY ============ -->
+<div id="menu-overlay">
+  <div class="menu-top">
+    <span>D — L</span>
+    <button id="menu-close">Close</button>
+  </div>
+  <ul>
+    <li data-view="portraits">Portraits<sup>123</sup></li>
+    <li>Projects<sup>53</sup></li>
+    <li>Commissions<sup>55</sup></li>
+    <li>Film<sup>26</sup></li>
+    <li>Diary<sup>301</sup></li>
+    <li>Books</li>
+  </ul>
+  <p class="menu-foot">Instagram — 2026©</p>
+  <p class="menu-foot">About</p>
+</div>
+
+<script>
+  // §8A r1 (nilai terukur terminal): splash tampil 3 detik, lalu keluar 0,5 detik;
+  // nama ganti warna 0,5 detik; kolase fade + scale 0,5 detik (media delay 0,5 detik).
+  // Timeline GSAP kolase mulai 4 detik — drift kolase (30/40 detik) adalah nilai
+  // terminal di luar §8A dan TIDAK dibangun.
+  setTimeout(function () {
+    document.body.classList.add('postload');
+  }, 3000);
+
+  // View switching homepage <-> Portraits.
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    document.getElementById('menu-overlay').classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () { showView(el.getAttribute('data-view')); });
+  });
+
+  // Menu overlay: dibuka instan, tanpa slide/fade (§8A r3 BELUM — dialog tanpa
+  // slide/fade teramati di screenshot).
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('menu-overlay').classList.add('open');
+  });
+  document.getElementById('menu-close').addEventListener('click', function () {
+    document.getElementById('menu-overlay').classList.remove('open');
+  });
+
+  document.getElementById('to-top').addEventListener('click', function () {
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GridRunner North — Home Page</title>
+<!--
+  REPLIKA 1:1 — GridRunner North (SATU screen aplikasi, BUKAN website)
+  ScreenVault: the ScreenVault capture
+  Snapshot: 22 Nov 2026. Semua hex adalah PERKIRAAN VISUAL (ScreenVault tidak
+  mempublikasikan hex/nama font). Foto "Birthday" adalah stand-in gradien
+  (foto asli berhak cipta). Dua label tengah bar oranye bawah BELUM
+  TERVERIFIKASI (tertutup overlay "See similar" milik ScreenVault) — ikonnya
+  tampil tanpa label, jangan ditebak. Jumlah "RR" dan satu nama di baris
+  "RR" di-grey-out di capture — dirender sebagai bar abu polos.
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #FFFFFF; }
+  body {
+    font-family: system-ui, sans-serif;
+    color: #111111;
+    -webkit-font-smoothing: antialiased;
+  }
+  .screen {
+    max-width: 390px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px;
+  }
+
+  /* ---- Status bar ---- */
+  .statusbar {
+    padding: 16px 4px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* ---- Sections ---- */
+  section { margin-top: 26px; }
+  h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  /* ---- Now ---- */
+  .now-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    text-align: center;
+  }
+  .now-item { display: flex; flex-direction: column; align-items: center; width: 140px; }
+  .circle {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .circle-rr { background: #FDE9DC; color: #F26A1B; font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  .circle-split { background: #E9E7F2; }
+  .amount-bar {
+    width: 84px; height: 12px;
+    background: #D9D9D9;
+    border-radius: 6px;
+    margin-top: 14px;
+  }
+  .now-label { font-size: 13px; color: #8A8A8A; margin-top: 8px; }
+  .now-label.dark { color: #111111; }
+
+  /* ---- Latest ---- */
+  .latest-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+  }
+  .latest-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 2px;
+  }
+  .latest-row + .latest-row { border-top: 1px solid #EFEFEF; }
+  .avatar-rr {
+    width: 44px; height: 44px; flex: 0 0 44px;
+    border-radius: 50%;
+    background: #FDE9DC; color: #F26A1B;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .avatar-sam {
+    width: 44px; height: 44px; flex: 0 0 44px;
+    border-radius: 10px;
+    background: #F4F4F4;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .latest-text { flex: 1; min-width: 0; }
+  .latest-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .name-bar {
+    width: 110px; height: 12px;
+    background: #D9D9D9;
+    border-radius: 6px;
+    margin: 2px 0;
+  }
+  .latest-sub { font-size: 13px; color: #8A8A8A; margin-top: 2px; }
+  .pill-amount {
+    background: #F0F0F0;
+    color: #111111;
+    font-size: 13px; font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .chevron { color: #C7C7C7; flex: 0 0 auto; }
+
+  /* ---- Wish list ---- */
+  .wish-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 4px;
+    cursor: grab;
+  }
+  .wish-row::-webkit-scrollbar { display: none; }
+  .wish-tile {
+    flex: 0 0 104px;
+    height: 104px;
+    background: #FFFFFF;
+    border: 1px solid #EDEDED;
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+  }
+  .wish-tile span { font-size: 13px; font-weight: 600; color: #6A3FA0; }
+  .wish-photo {
+    flex: 0 0 104px;
+    height: 104px;
+    border-radius: 16px;
+    /* Stand-in foto "Birthday" (foto asli berhak cipta): gradien hangat */
+    background: linear-gradient(135deg, #F7B733 0%, #FC4A6B 55%, #8E44AD 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .wish-photo::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 78% 22%, rgba(255,255,255,.55) 0 14px, transparent 15px),
+      radial-gradient(circle at 22% 70%, rgba(255,255,255,.35) 0 22px, transparent 23px);
+  }
+  .wish-photo span {
+    position: absolute; left: 12px; bottom: 10px;
+    color: #FFFFFF; font-size: 14px; font-weight: 700;
+    text-shadow: 0 1px 6px rgba(0,0,0,.35);
+    z-index: 1;
+  }
+
+  /* ---- Bottom orange action bar ---- */
+  .actionbar {
+    margin-top: auto;
+    margin-bottom: 24px;
+    background: #FF5B24;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 14px 10px 12px;
+  }
+  .action {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 5px;
+    color: #FFFFFF;
+    min-width: 56px;
+  }
+  .action span { font-size: 12px; font-weight: 600; line-height: 1; }
+  .action .no-label { height: 12px; }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+  <div class="screen">
+
+    <!-- Status bar -->
+    <div class="statusbar">09:41</div>
+
+    <!-- Now -->
+    <section aria-label="Now">
+      <h2>Now</h2>
+      <div class="now-row">
+        <div class="now-item">
+          <div class="circle circle-rr">RR</div>
+          <!-- Jumlah di-grey-out di capture: nilai tidak terbaca -->
+          <div class="amount-bar" aria-label="amount not readable in capture"></div>
+          <div class="now-label">owes you</div>
+        </div>
+        <div class="now-item">
+          <div class="circle circle-split">
+            <!-- Ikon split (bentuk Y) ungu gelap -->
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <path d="M22 8 L22 26" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M22 26 L10 38" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M22 26 L34 38" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M13 10 L22 20 L31 10" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="now-label dark" style="margin-top:14px;">Split an amount</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest -->
+    <section aria-label="Latest">
+      <h2>Latest</h2>
+      <div class="latest-card">
+        <div class="latest-row">
+          <div class="avatar-rr">RR</div>
+          <div class="latest-text">
+            <!-- Nama di-grey-out di capture: tidak terbaca -->
+            <div class="name-bar" aria-label="name not readable in capture"></div>
+            <div class="latest-sub">sorry wrong person &middot; Today</div>
+          </div>
+          <svg class="chevron" width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true">
+            <path d="M1 1 L8 8 L1 15" stroke="#C7C7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="latest-row">
+          <div class="avatar-sam">
+            <!-- Logo "TOV" / salib biru (stand-in gambar logo) -->
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+              <path d="M11 2 h4 v9 h9 v4 h-9 v9 h-4 v-9 H2 v-4 h9 z" fill="#2B5EA7"/>
+            </svg>
+          </div>
+          <div class="latest-text">
+            <div class="latest-name">TOV</div>
+            <div class="latest-sub">Paid &middot; Today</div>
+          </div>
+          <div class="pill-amount">1 &euro;</div>
+          <svg class="chevron" width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true">
+            <path d="M1 1 L8 8 L1 15" stroke="#C7C7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wish list -->
+    <section aria-label="Wish list">
+      <h2>Wish list</h2>
+      <div class="wish-row" id="wishRow">
+        <div class="wish-tile">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5 L14.6 8.6 L21.2 9.3 L16.5 13.7 L17.8 20.2 L12 16.9 L6.2 20.2 L7.5 13.7 L2.8 9.3 L9.4 8.6 Z" stroke="#6A3FA0" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span>Add wish</span>
+        </div>
+        <div class="wish-tile">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="8" width="18" height="4" stroke="#6A3FA0" stroke-width="1.8"/>
+            <path d="M5 12 v9 h14 v-9 M12 8 v13 M12 8 C12 8 9 8 8 6.5 C7 5 8 3.5 9.5 3.5 C11.5 3.5 12 8 12 8 Z M12 8 C12 8 15 8 16 6.5 C17 5 16 3.5 14.5 3.5 C12.5 3.5 12 8 12 8 Z" stroke="#6A3FA0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <span>Wish lists</span>
+        </div>
+        <div class="wish-photo">
+          <span>Birthday</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom orange action bar -->
+    <div style="height:26px"></div>
+    <nav class="actionbar" aria-label="Actions">
+      <div class="action">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 19 V5 M5 12 L12 5 L19 12" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Send</span>
+      </div>
+      <div class="action">
+        <!-- Label BELUM TERVERIFIKASI (tertutup overlay "See similar" milik ScreenVault) -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5 V19 M5 12 L12 19 L19 12" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="no-label" aria-label="label not verified"></span>
+      </div>
+      <div class="action">
+        <!-- Label BELUM TERVERIFIKASI (tertutup overlay "See similar" milik ScreenVault) -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 8 V4 h4 M16 4 h4 v4 M20 16 v4 h-4 M8 20 H4 v-4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="9" y="9" width="6" height="6" rx="1" stroke="#FFFFFF" stroke-width="2"/>
+        </svg>
+        <span class="no-label" aria-label="label not verified"></span>
+      </div>
+      <div class="action">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="7" height="7" rx="1" stroke="#FFFFFF" stroke-width="2"/>
+          <rect x="13" y="4" width="7" height="7" rx="1" stroke="#FFFFFF" stroke-width="2"/>
+          <rect x="4" y="13" width="7" height="7" rx="1" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M13 13 h3 v3 h-3 z M20 13 v.01 M13 20 v.01 M20 20 v.01 M17 17 v.01" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>Show QR</span>
+      </div>
+    </nav>
+
+  </div>
+
+<script>
+  // Tidak ada perilaku interaktif yang teramati dari capture statis ScreenVault,
+  // jadi tidak ada handler aksi yang dipasang. Satu-satunya JS: drag-to-scroll
+  // pada baris Wish list (model carousel yang teramati — kartu "Birthday"
+  // terpotong di tepi kanan).
+  (function () {
+    var row = document.getElementById('wishRow');
+    var down = false, startX = 0, startScroll = 0;
+    row.addEventListener('pointerdown', function (e) {
+      down = true; startX = e.clientX; startScroll = row.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      row.scrollLeft = startScroll - (e.clientX - startX);
+    });
+    window.addEventListener('pointerup', function () { down = false; });
+  })();
+</script>
+</body>
+</html>

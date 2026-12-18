@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Craft Cohort Lab</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--e:cubic-bezier(.645,.045,.355,1)}
+body{background:#fff;color:#141414;font-family:Georgia,"Times New Roman",serif;font-weight:300}
+.app{opacity:.12;transition:opacity 1s var(--e)}
+.app.in{opacity:1}
+aside{position:fixed;left:0;top:0;bottom:0;width:26vw;padding:32px;display:flex;flex-direction:column;justify-content:space-between;z-index:3}
+aside nav a{display:block;font-size:calc(1.48vw + 21px);line-height:1.25;cursor:pointer;color:inherit;text-decoration:none}
+aside nav a.cur{padding-left:24px;font-weight:600}
+.logo{font-size:calc(2vw + 22px);line-height:1;cursor:pointer}
+.view{transition:opacity .3s}
+.view.off{display:none}
+#home{height:300vh}
+.stage{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+.blob{position:absolute;left:38vw;top:50%;width:28vw;height:28vw;background:#141414;transform:translate(-50%,-50%);border-radius:50%;animation:morph 14s ease-in-out infinite alternate}
+@keyframes morph{0%{border-radius:50%;transform:translate(-50%,-50%)}35%{border-radius:58% 42% 50% 50%/62% 58% 42% 38%;transform:translate(-48%,-52%)}70%{border-radius:40% 60% 45% 55%/45% 40% 60% 55%;transform:translate(-52%,-49%)}100%{border-radius:55% 45% 60% 40%/50% 60% 40% 50%;transform:translate(-50%,-51%)}}
+.heads{position:absolute;right:4vw;width:calc(50vw - 3rem);max-width:600px;height:40vh;overflow:hidden;font-size:calc(1.48vw + 21px);line-height:1.2}
+.heads p{position:absolute;inset:0;transition:transform 1s var(--e),opacity 1s var(--e)}
+.heads p.b{transform:translateY(100%);opacity:0}
+.heads.sw p.a{transform:translateY(-100%);opacity:0}.heads.sw p.b{transform:none;opacity:1}
+#wine{margin-left:30vw;padding:40px 4vw 80px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px;font-size:15px}
+.pill{padding:8px 16px;border-radius:30px}
+.pill.on{background:#141414;color:#fff}
+#wine h2{font-weight:400;font-size:40px;margin:32px 0 16px}
+.row{display:grid;grid-template-columns:1.2fr 2fr 60px;gap:16px;padding:12px 0;border-bottom:1px solid #f2f2f2;font-size:18px}
+.row span:last-child{text-align:right}
+.row span:nth-child(2){color:#2e2e2e}
+@media(max-width:720px){aside{position:static;width:auto}.blob{left:50%;width:60vw;height:60vw}.heads{right:5vw;left:5vw;width:auto;top:65vh}#wine{margin-left:0}.row{grid-template-columns:1fr 40px}.row span:nth-child(2){grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.app{opacity:1}}
+</style></head><body>
+<div class="app" id="app">
+<aside><nav><a data-v="home">About</a><a data-v="wine">Wine</a><a>Dine</a><a>Book</a><a>Gallery</a><a>Vouchers</a><a>Private Parties</a><a>Granello</a></nav><div class="logo" data-v="home">A Craft Cohort Lab</div></aside>
+<main>
+<section class="view" id="home"><div class="stage"><div class="blob"></div>
+<div class="heads" id="heads"><p class="a">A little vineria packed full of all sorts of exciting Italian wines in the heart of Elmbrook.</p><p class="b">Italian sourced wines and seasonal food that makes the wine shine.</p></div></div></section>
+<section class="view off" id="wine">
+<div class="pills"><span class="pill on">Sparkling</span><span class="pill">Calabrian White</span><span class="pill">Other White from the South</span><span class="pill">White from the North</span></div>
+<h2>Sparkling</h2><div id="sp"></div><h2>Calabrian White</h2><div id="cw"></div></section>
+</main></div>
+<script>
+var S=[["Prosecco","La Vera, Prosecco, Veneto","36"],["Giorno Colfondo | ORG","Giorno, Glera, Veneto","42"],["Andiera Rosato Frizzante | BD FIVI","Rocca di Carlento, Barbera, Piemonte","45"],["Amico Frizz | BD FIVI","Castello di Stellano, Riesling, Lombardia","48"],["Bi Fri | FIVI","Podere il Salvento, Sauvignon Blanc/Trebbiano Modenese, Emilia-Romagna","50"],["Foddreé | BD","Fabio Ferrante, Cataratto, Sicily","52"],["Cichin | FIVI","Podere il Salvento, Lambrusco Benetti, Emilia-Romagna","55"],["Oi Zibibbo (Metodo Classico) | BD","Marco Romeo, Zibibbo, Calabria","72"]],
+C=[["Cala | ORG","Tenuta del Conforte for GRANELLO, Greco Bianco/Trebbiano, Calabria","36"],["Ciro Bianco | ORG","Fezzana, Greco Bianco, Calabria","38"],["Ciro Bianco | FIVI","Coste di Franza, Greco Bianco, Calabria","39"],["Zaleuco | FIVI","Le Morelle, Mantonico, Calabria","45"],["Ansonica | ORG","Cataldo Calavetta, Ansonica, Calabria","45"]];
+function fill(id,a){var el=document.getElementById(id);a.forEach(function(r){var d=document.createElement('div');d.className='row';r.forEach(function(t){var s=document.createElement('span');s.textContent=t;d.appendChild(s)});el.appendChild(d)})}
+fill('sp',S);fill('cw',C);
+requestAnimationFrame(function(){requestAnimationFrame(function(){document.getElementById('app').classList.add('in')})});
+var h=document.getElementById('heads');addEventListener('scroll',function(){h.classList.toggle('sw',scrollY>innerHeight*.4)},{passive:true});
+document.querySelectorAll('[data-v]').forEach(function(a){a.onclick=function(){var w=a.dataset.v==='wine';document.getElementById('home').classList.toggle('off',w);document.getElementById('wine').classList.toggle('off',!w);document.querySelector('aside nav a[data-v="wine"]').classList.toggle('cur',w);scrollTo(0,0)}});
+</script></body></html>

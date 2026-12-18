@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halcyon Co 36.js</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  header { display: flex; align-items: center; gap: 28px; padding: 16px 28px; font-size: 14px; }
+  header .logo { font-size: 20px; font-weight: bold; cursor: pointer; }
+  header nav { display: flex; gap: 24px; margin-left: 32px; }
+  header nav a { color: white; text-decoration: none; font-size: 14px; cursor: pointer; }
+  header .sponsor { margin-left: auto; background: red; color: white; border-radius: 6px; padding: 8px 16px; font-size: 14px; text-decoration: none; }
+  .hero { text-align: center; padding: 72px 24px 64px; }
+  .hero h1 { font-weight: 300; font-size: 64px; line-height: 1.1; margin-bottom: 20px; }
+  .hero .tagline { font-size: 20px; font-weight: 300; color: lightgray; margin-bottom: 32px; }
+  .hero .npm { display: inline-block; font-family: monospace; font-size: 16px; border: 1px solid gray; border-radius: 6px; padding: 12px 20px; margin-bottom: 24px; }
+  .hero .learn { display: block; font-size: 14px; color: white; text-decoration: none; }
+  .dial { position: relative; width: 320px; height: 320px; margin: 48px auto 0; border-radius: 50%; background: conic-gradient(red, orange, yellow, green, blue, violet, red); padding: 10px; }
+  .dial .inner { position: relative; width: 100%; height: 100%; background: black; border-radius: 50%; overflow: hidden; }
+  .dial .shape { position: absolute; top: 50%; left: 50%; width: 90px; height: 90px; background: red; transform: translate(-50%, -50%); }
+  .dial .shape.leaf { border-radius: 100% 0 100% 0; }
+  .dial .shape.diamond { transform: translate(-50%, -50%) rotate(45deg); }
+  .dial .shape.heart { border-radius: 50% 50% 0 0; width: 80px; height: 80px; }
+  .dial .shape.blob { border-radius: 50% 40% 60% 45%; }
+  .dial .dots { position: absolute; top: 0; left: 0; width: 100%; height: 100%; font-size: 22px; color: red; text-align: center; line-height: 300px; }
+  .sponsored-by { text-align: right; padding: 0 28px 24px; font-size: 13px; color: gray; }
+  .toolbox { background: black; color: white; padding: 120px 24px; text-align: center; min-height: 120vh; }
+  .toolbox.light { background: gainsboro; color: black; }
+  .toolbox h2 { font-weight: 300; font-size: 48px; margin-bottom: 20px; }
+  .toolbox p { font-size: 18px; font-weight: 300; max-width: 640px; margin: 0 auto 48px; line-height: 1.5; }
+  .toolbox .lens { width: 220px; height: 220px; margin: 0 auto; border-radius: 50%; background: dimgray; border: 2px solid white; }
+  .toolbox.light .lens { background: white; border: 2px dashed black; border-radius: 8px; }
+  .progress { position: fixed; right: 24px; bottom: 24px; display: flex; gap: 6px; z-index: 40; }
+  .progress span { width: 28px; height: 6px; background: gray; }
+  .progress span.done { background: red; }
+  .api { padding: 120px 24px; text-align: center; }
+  .api h2 { font-weight: 300; font-size: 48px; margin-bottom: 16px; }
+  .api p { font-size: 18px; font-weight: 300; color: lightgray; margin-bottom: 40px; }
+  .api .demo { display: flex; gap: 48px; max-width: 900px; margin: 0 auto; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .api .dial-small { position: relative; width: 220px; height: 220px; border-radius: 50%; border: 2px solid gray; }
+  .api .square { position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; background: red; margin: -28px 0 0 -28px; }
+  .api pre { font-family: monospace; font-size: 15px; text-align: left; background: dimgray; color: white; padding: 24px 28px; border-radius: 8px; line-height: 1.6; }
+  .api .features { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 48px; font-size: 14px; }
+  .api .features span { border: 1px solid gray; border-radius: 9999px; padding: 10px 18px; }
+  .start { padding: 96px 24px; text-align: center; }
+  .start p { font-size: 20px; font-weight: 300; margin-bottom: 40px; }
+  .start .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
+  .start .tile { border: 1px solid gray; border-radius: 8px; padding: 28px 12px; font-size: 15px; }
+  footer { border-top: 1px solid gray; padding: 48px 28px; font-size: 14px; }
+  footer .cols { display: flex; gap: 64px; flex-wrap: wrap; margin-bottom: 32px; }
+  footer .cols h3 { font-size: 14px; margin-bottom: 12px; color: lightgray; }
+  footer .cols p { margin-bottom: 8px; }
+  footer .ad { border: 1px dashed gray; padding: 20px; text-align: center; margin-bottom: 32px; font-size: 15px; }
+  footer .copy { color: gray; margin-bottom: 8px; }
+  footer .loop { font-size: 14px; }
+  #view-docs { padding: 48px 28px 96px; }
+  #view-docs h1 { color: red; font-weight: 300; font-size: 56px; margin-bottom: 20px; }
+  #view-docs .sponsors-note { font-size: 16px; color: lightgray; margin-bottom: 32px; line-height: 1.5; max-width: 700px; }
+  #view-docs .layout { display: flex; gap: 48px; }
+  #view-docs .docnav { min-width: 200px; }
+  #view-docs .docnav p { font-size: 14px; margin-bottom: 10px; color: lightgray; }
+  #view-docs .docnav .search { border: 1px solid gray; border-radius: 6px; padding: 10px 14px; font-size: 14px; margin-bottom: 20px; }
+  #view-docs .docmain { flex: 1; }
+  #view-docs .docmain h2 { font-weight: 300; font-size: 28px; margin-bottom: 16px; }
+  #view-docs .docmain p { font-size: 16px; line-height: 1.6; color: lightgray; margin-bottom: 16px; }
+  #view-docs .version { display: inline-block; border: 1px solid gray; border-radius: 6px; padding: 8px 14px; font-family: monospace; font-size: 14px; margin-bottom: 24px; }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo-home">Halcyon Co 36.js</div>
+  <nav>
+    <a id="link-docs">DOCS</a>
+    <a>EASINGS</a>
+    <a>LEARN</a>
+  </nav>
+  <a class="sponsor">SPONSOR</a>
+</header>
+
+<main id="view-home">
+<section class="hero">
+  <h1>All-in-one animation engine.</h1>
+  <p class="tagline">A fast and flexible JavaScript library to animate the web</p>
+  <span class="npm">npm i Halcyon Co 36</span>
+  <a class="learn">LEARN MORE ↓</a>
+  <div class="dial">
+    <div class="inner">
+      <div class="shape leaf" id="dial-shape"></div>
+      <div class="dots" id="dial-dots">• • •</div>
+    </div>
+  </div>
+</section>
+<p class="sponsored-by">Sponsored by</p>
+
+<section class="toolbox" id="toolbox">
+  <h2>The complete animator's toolbox</h2>
+  <p>Break free from browser limitations and animate anything on the web with a single API.</p>
+  <div class="lens" id="lens"></div>
+</section>
+
+<div class="progress" id="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+<section class="api">
+  <h2>Intuitive API</h2>
+  <p>Animate faster with an easy-to-use, yet powerful animation API.</p>
+  <div class="demo">
+    <div class="dial-small"><div class="square" id="red-square"></div></div>
+    <pre>animate('.square', {
+  rotate: 90,
+  loop: true,
+  ease: 'inOutExpo',
+});</pre>
+  </div>
+  <div class="features">
+    <span>PER PROPERTY PARAMETERS</span>
+    <span>FLEXIBLE KEYFRAMES SYSTEM</span>
+    <span>BUILT-IN EASINGS</span>
+  </div>
+</section>
+
+<section class="start">
+  <p>Get started quickly with our in-depth documentation.</p>
+  <div class="tiles">
+    <div class="tile">GETTING STARTED</div>
+    <div class="tile">TIMER</div>
+    <div class="tile">ANIMATION</div>
+    <div class="tile">TIMELINE</div>
+    <div class="tile">ANIMATABLE</div>
+    <div class="tile">DRAGGABLE</div>
+    <div class="tile">SCOPE</div>
+    <div class="tile">SCROLL</div>
+    <div class="tile">SVG</div>
+    <div class="tile">UTILS</div>
+    <div class="tile">EASINGS</div>
+    <div class="tile">WAAPI</div>
+  </div>
+</section>
+
+<footer>
+  <div class="ad">$300 Free Credits to Build on Nimbus Cloud</div>
+  <div class="cols">
+    <div>
+      <h3>SPONSORS</h3>
+      <p>BECOME A SPONSOR</p>
+    </div>
+    <div>
+      <h3>SITE</h3>
+      <p>DOCS</p>
+      <p>EASINGS</p>
+      <p>LEARN</p>
+    </div>
+    <div>
+      <h3>SOCIALS</h3>
+      <p>X / TWITTER</p>
+      <p>BLUESKY</p>
+      <p>GITHUB</p>
+      <p>CODEPEN</p>
+    </div>
+  </div>
+  <p class="copy">Halcyon Co 36.js © 2026 MARLOW ADEYEMI</p>
+  <p class="loop">STAY IN THE LOOP</p>
+</footer>
+</main>
+
+<main id="view-docs" hidden>
+  <h1>Documentation</h1>
+  <p class="sponsors-note">This documentation is brought to you with the help of our incredible sponsors.</p>
+  <span class="version">4.5.0</span>
+  <div class="layout">
+    <div class="docnav">
+      <div class="search">SEARCH</div>
+      <p>GETTING STARTED</p>
+      <p>TIMER</p>
+      <p>ANIMATION</p>
+      <p>TIMELINE</p>
+      <p>ANIMATABLE</p>
+      <p>DRAGGABLE</p>
+      <p>LAYOUT</p>
+      <p>SCOPE</p>
+      <p>EVENTS</p>
+      <p>SVG</p>
+      <p>TEXT NEW</p>
+      <p>UTILITIES</p>
+      <p>EASINGS</p>
+      <p>WAAPI</p>
+      <p>ENGINE</p>
+      <p>ADAPTERS NEW</p>
+    </div>
+    <div class="docmain">
+      <h2>Platinum sponsors</h2>
+      <p>Become a sponsor</p>
+      <h2>Silver sponsors</h2>
+      <p>Testwell</p>
+      <p>You can support the project and promote your product or service specifically to Halcyon Co 36.js's audience of web developers by becoming a sponsor on Patronhub.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var docs = document.getElementById('view-docs');
+  var progress = document.getElementById('progress');
+  function show(name) {
+    home.hidden = (name !== 'home');
+    docs.hidden = (name !== 'docs');
+    progress.style.display = (name === 'home') ? 'flex' : 'none';
+    if (name === 'home') { window.scrollTo(0, 0); }
+  }
+  document.getElementById('link-docs').addEventListener('click', function () { show('docs'); });
+  document.getElementById('logo-home').addEventListener('click', function () { show('home'); });
+  var shape = document.getElementById('dial-shape');
+  var dots = document.getElementById('dial-dots');
+  var forms = ['leaf', 'diamond', 'heart', 'blob', ''];
+  var dotsText = ['• • •', '•   •', '• • • •', '• •', '• • • • •'];
+  var step = 0;
+  setInterval(function () {
+    step = (step + 1) % forms.length;
+    shape.className = 'shape ' + forms[step];
+    dots.textContent = dotsText[step];
+  }, 2000);
+  var square = document.getElementById('red-square');
+  var angle = 0;
+  setInterval(function () {
+    angle = (angle + 90) % 360;
+    square.style.transform = 'rotate(' + angle + 'deg)';
+  }, 2000);
+  var toolbox = document.getElementById('toolbox');
+  var lens = document.getElementById('lens');
+  var bars = document.querySelectorAll('#progress span');
+  function onScroll() {
+    var r = toolbox.getBoundingClientRect();
+    var total = window.innerHeight + r.height;
+    var passed = window.innerHeight - r.top;
+    var f = Math.max(0, Math.min(1, passed / total));
+    var stage = Math.min(4, Math.floor(f * 5));
+    bars.forEach(function (b, i) { b.classList.toggle('done', i <= stage); });
+    if (f > 0.55) {
+      toolbox.classList.add('light');
+    } else {
+      toolbox.classList.remove('light');
+    }
+    lens.style.transform = 'rotate(' + Math.round(f * 360) + 'deg)';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

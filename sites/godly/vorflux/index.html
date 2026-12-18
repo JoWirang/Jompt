@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncHarbor 20. Build a self-driving company.</title>
+<style>
+:root{--mint:#aef0d9;--mints:#b3f5e2;--teal:#087f72;--green:#36d67e;--red:#ff4056;--blue:#6980ff;--logo:#efefeb;--k:#0a0a0a;--k2:#121212;--ink:#242424;--mu:#6b6b6b;--ln:#e6e6e2;--eo:cubic-bezier(.215,.61,.355,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit;text-decoration:none;transition:color .15s ease}
+.mono,.lbl,.btn,nav a{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.04em}
+.wrap{width:min(100% - 2*clamp(20px,5.5556vw,80px),1280px);margin:0 auto}
+.tk{background:var(--mints);color:var(--k);overflow:hidden;font-size:12px;height:34px;display:flex;align-items:center}
+.tk div{display:flex;gap:48px;white-space:nowrap;animation:tk 40s linear infinite;padding-left:24px}
+.tk:hover div,.tk:focus-within div{animation-play-state:paused}
+@keyframes tk{to{transform:translateX(-50%)}}
+header{position:sticky;top:0;z-index:20;height:64px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+header .wrap{display:flex;align-items:center;height:64px;gap:32px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.02em}
+.logo i{width:22px;height:22px;border-radius:6px;background:var(--k);position:relative}.logo i:after{content:"";position:absolute;inset:6px;border-radius:2px;background:var(--mint)}
+nav{display:flex;gap:24px;font-size:12px;color:var(--mu)}nav a:hover{color:var(--k)}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:6px;font-size:12px;border:1px solid var(--k);background:var(--k);color:#fff;cursor:pointer;transition:background-color .15s ease}
+.btn.m{background:var(--mints);border-color:var(--mints);color:var(--k)}.btn.o{background:transparent;color:var(--k);border-color:var(--ln)}
+.btn:hover{opacity:.9}header .btn{margin-left:auto}
+.lbl{font-size:12px;color:var(--teal);margin-bottom:16px;display:block}
+h1,.h1{font-weight:500;font-size:clamp(40px,4.4444vw,64px);line-height:.9375;letter-spacing:-.03em;max-width:733px}
+h2{font-weight:500;font-size:clamp(30px,3.2vw,46px);line-height:1;letter-spacing:-.03em;max-width:760px}
+.lead{color:var(--mu);font-size:18px;max-width:600px;margin:20px 0 28px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{padding:110px 0;border-bottom:1px solid var(--ln)}
+.hero{padding:96px 0 0;border:0}
+.mock{background:var(--k2);border-radius:14px;padding:24px;color:#ddd;margin-top:64px;box-shadow:0 40px 80px -40px rgba(0,0,0,.45)}
+.mock .tt{font-size:22px;color:#fff;margin-bottom:18px}
+.tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tpl div{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:10px;padding:16px;font-size:14px}
+.tpl div span{display:block;height:8px;border-radius:4px;background:#2c2c2c;margin-top:10px;width:70%}
+.logos{display:flex;flex-wrap:wrap;gap:28px 48px;margin-top:28px;font-weight:700;letter-spacing:.08em;color:#9a9a96;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;margin-top:48px}
+.chat{background:var(--logo);border-radius:14px;padding:24px;display:grid;gap:12px}
+.msg{background:#fff;border-radius:10px;padding:12px 14px;font-size:14px;display:flex;gap:10px}.msg b{width:28px;height:28px;border-radius:6px;background:var(--k);flex:none}.msg.b b{background:var(--teal)}
+.msg p span{display:block;height:7px;border-radius:4px;background:#e4e4df;margin-top:7px}
+.pts{display:grid;gap:22px}.pts h3{font-size:18px;font-weight:600}.pts p{color:var(--mu)}
+.tabs{display:flex;gap:6px;margin:36px 0 20px}
+.tabs button{font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:12px;text-transform:uppercase;padding:9px 16px;border-radius:6px;border:1px solid var(--ln);background:#fff;cursor:pointer;transition:color .15s ease,background .15s ease}
+.tabs button[aria-selected=true]{background:var(--k);color:#fff;border-color:var(--k)}
+.panel{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;border:1px solid var(--ln);border-radius:14px;padding:36px}
+.panel[hidden]{display:none}
+.panel .n{font-family:ui-monospace,Menlo,monospace;color:var(--teal)}.panel h3{font-size:28px;font-weight:500;margin:8px 0}.panel p{color:var(--mu)}
+.ill{background:var(--logo);border-radius:10px;padding:22px;display:grid;gap:10px;min-height:220px;position:relative}
+.ill .ph{display:grid;gap:10px;transition:opacity .35s}.ill .ph em{font-style:normal;font-size:11px;border:1px solid #bdbdb6;border-radius:4px;padding:2px 6px;width:max-content;color:#8a8a84;font-family:ui-monospace,Menlo,monospace}
+.ill .ph i{height:12px;border-radius:4px;background:#d8d8d2}
+.ill .plan{position:absolute;inset:22px;background:#fff;border-radius:8px;padding:18px;font-size:13px;opacity:0;transition:opacity .35s}
+.ill.on .ph{opacity:0}.ill.on .plan{opacity:1;animation:min .5s var(--eo) .15s backwards}
+@keyframes min{from{transform:translateY(10px);opacity:0}}
+.caret{display:inline-block;width:7px;height:14px;background:var(--k);vertical-align:middle;animation:car .8s step-end infinite}@keyframes car{50%{opacity:0}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.card{border:1px solid var(--ln);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.card h3{font-size:18px;font-weight:600}.card p{color:var(--mu);font-size:15px}.card a{margin-top:auto;font-size:12px;color:var(--teal)}
+.risk{display:grid;gap:10px}.risk div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:16px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+blockquote{font-size:28px;letter-spacing:-.02em;line-height:1.2;margin:28px 0 12px;max-width:760px}
+.who{color:var(--mu);font-size:14px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.apps div{background:var(--logo);border-radius:14px;padding:28px;display:grid;gap:14px}.apps h3{font-weight:600}
+.free{background:var(--k);color:#fff;border:0}.free .lbl{color:var(--mint)}.free .card{border-color:#2a2a2a}.free .card p{color:#9a9a96}
+.final{text-align:center;border:0}.final .h1{margin:0 auto}.final .row{justify-content:center;margin-top:28px}
+footer{background:var(--k);color:#bcbcb6;padding:72px 0 32px;font-size:14px}
+.fg{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:32px}
+footer h4{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#fff;margin-bottom:14px;font-weight:400}
+footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:#fff}
+.fb{margin-top:56px;border-top:1px solid #222;padding-top:22px;font-size:12px}
+.view{display:none}.view.on{display:block}
+.pt{display:grid;grid-template-columns:160px repeat(3,1fr);border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin:48px 0 28px}
+.pt div{padding:20px;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);font-size:15px}.pt .h{font-weight:600}.pt .h small{display:block;font-weight:400;color:var(--mu)}
+dialog{border:0;border-radius:14px;padding:36px;max-width:440px;width:90%}dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog h3{font-size:24px;font-weight:500;margin-bottom:12px}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--eo),transform .6s var(--eo)}.rv.in{opacity:1;transform:none}
+@media(max-width:1100px){nav{display:none}.cards,.apps,.tpl{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.two,.panel,.cards,.apps,.tpl,.fg{grid-template-columns:1fr}.pt{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.tk div,.caret{animation:none}.rv{opacity:1;transform:none;transition:none}.ill.on .plan{animation:none}}
+</style>
+</head>
+<body>
+<div class="tk mono" aria-label="Announcement"><div id="tk"></div></div>
+<header><div class="wrap">
+<a href="#/" class="logo"><i></i>SyncHarbor 20</a>
+<nav><a href="#">Product ▾</a><a href="#/pricing">Pricing</a><a href="#">Enterprise</a><a href="#">Manifesto</a><a href="#">Docs</a></nav>
+<a href="#" class="btn m">Sign up now</a>
+</div></header>
+
+<div class="view on" id="v-home"><main>
+<section class="hero"><div class="wrap">
+<span class="lbl">SyncHarbor 20 2.0</span>
+<h1>Build a self-driving company.</h1>
+<p class="lead">24x7 coworkers that live in Huddle. Give AutoBots ongoing responsibilities while you set direction and do the creative work.</p>
+<div class="row"><a href="#" class="btn m">Sign up now</a><a href="#" class="btn o">Talk to us</a><button class="btn o js-dl">Desktop app</button></div>
+<div class="mock rv"><div class="tt">Hire an AutoBot</div><div class="tpl" id="tpl"></div></div>
+</div></section>
+<section><div class="wrap"><p class="mono" style="font-size:12px;color:var(--mu)">Teams building on SyncHarbor 20</p>
+<div class="logos"><span>GIGAMOTE</span><span>BINLAB</span><span>DEEPRECALL</span><span>OCTAFORCE</span><span>AURELO</span><span>MERGELY</span><span>RQ7</span><span>MATHRIX</span><span>ROVENA</span><span>LEDGERBOOK</span></div></div></section>
+<section><div class="wrap"><span class="lbl">AutoBots</span><h2>Hire an AI employee with common sense</h2>
+<div class="two">
+<div class="chat rv"><div class="msg"><b></b><p>#latency-investigator<span style="width:180px"></span></p></div><div class="msg b"><b></b><p>AutoBot<span style="width:220px"></span><span style="width:150px"></span></p></div><div class="msg"><b></b><p>Approve<span style="width:120px"></span></p></div></div>
+<div class="pts rv">
+<div><h3>A goal and tools</h3><p>Give it a KPI and role, and it connects to the data sources it needs</p></div>
+<div><h3>A budget</h3><p>Provide a daily spend with specific models per task</p></div>
+<div><h3>A home in Huddle</h3><p>Run it in its own channel, where it brings decisions to you.</p></div>
+<div><h3>Works on high priority items</h3><p>It decides where to make the most impact</p></div>
+<div><h3>It manages its own work</h3><p>It works on your selected project 24x7 and brings you in only when it needs your guidance or approva…</p></div>
+<a href="#" class="btn" style="width:max-content">Hire your first AutoBot</a>
+</div></div></div></section>
+<section><div class="wrap"><h2>Each AutoBot thinks like a senior employee</h2>
+<p class="lead">For every job, an AutoBot plans, designs, builds, tests and reviews it.</p>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-p="0">Plan</button><button role="tab" aria-selected="false" data-p="1">Design</button><button role="tab" aria-selected="false" data-p="2">Build</button><button role="tab" aria-selected="false" data-p="3">Test</button></div>
+<div class="panel" data-panel="0"><div><span class="n">01</span><h3>Turn your goal into a clear plan</h3><p>Turns a request into a scoped plan…</p></div>
+<div class="ill" id="ill"><div class="ph"><em>APPROACH</em><i style="width:80%"></i><i style="width:60%"></i><em>STEPS</em><i style="width:90%"></i><i style="width:50%"></i></div>
+<div class="plan mono">› Plan<span class="caret"></span><br><br>1. Scope the request<br>2. Map affected files<br>3. Draft the approach</div></div></div>
+<div class="panel" data-panel="1" hidden><div><span class="n">02</span><h3>Design</h3></div></div>
+<div class="panel" data-panel="2" hidden><div><span class="n">03</span><h3>Build</h3></div></div>
+<div class="panel" data-panel="3" hidden><div><span class="n">04</span><h3>Test</h3></div></div>
+<a href="#" class="btn" style="margin-top:28px">Sign up now</a>
+</div></section>
+<section><div class="wrap"><div class="two" style="margin:0">
+<div><span class="lbl">PR reviews</span><h2>Know which PRs need your eyes</h2><p class="lead">SyncHarbor 20 reviews every PR, scores its merge risk and points at the lines that need attention.</p><a href="#" class="btn o">See PR reviews</a></div>
+<div class="risk rv"><div><span><i class="dot" style="background:var(--green)"></i>PR opened by a teammate</span><span class="mono" style="font-size:12px">Low risk</span></div><div><span><i class="dot" style="background:var(--red)"></i>PR created by SyncHarbor 20</span><span class="mono" style="font-size:12px">Review lines</span></div></div>
+</div></div></section>
+<section><div class="wrap"><div class="two" style="margin:0">
+<div><span class="lbl">Scheduled sessions</span><h2>Put recurring work on a schedule or a trigger</h2><p class="lead">Run a task every Monday at 10:30, or whenever a CI run fails.</p><a href="#" class="btn o">See automations</a></div>
+<div class="risk rv"><div><span><i class="dot" style="background:var(--blue)"></i>Scheduled work</span><span class="mono" style="font-size:12px">Mon 10:30</span></div><div><span><i class="dot" style="background:var(--red)"></i>Event-triggered work</span><span class="mono" style="font-size:12px">CI failed</span></div></div>
+</div></div></section>
+<section><div class="wrap"><span class="lbl">Platform</span><h2>Your setup, models and tools carry into every session</h2>
+<div class="cards">
+<div class="card rv"><h3>Memory and Context</h3><p>Setup knowledge carries into every later session.</p><a href="#" class="mono">Learn more</a></div>
+<div class="card rv"><h3>Cloud Execution</h3><p>Each session runs your repos and services on its own cloud machine.</p><a href="#" class="mono">Learn more</a></div>
+<div class="card rv"><h3>Desktop and Access</h3><p>Check cloud work from the desktop app.</p><a href="#" class="mono">Learn more</a></div>
+<div class="card rv"><h3>Multiplayer Collaboration</h3><p>Share, assign and hand off work across the team.</p><a href="#" class="mono">Learn more</a></div>
+<div class="card rv"><h3>Models and Harnesses</h3><p>Pick a model family for each role, and bring a Quill or Cipher plan.</p><a href="#" class="mono">Learn more</a></div>
+<div class="card rv"><h3>Skills and Integrations</h3><p>Bring your skills, instructions and connected tools into every session.</p></div>
+</div></div></section>
+<section><div class="wrap"><span class="lbl">Customer story</span><h2>A customer's Huddle request became a shipped feature</h2>
+<div class="two"><div class="chat rv"><p class="mono" style="font-size:12px">The request</p><div class="msg"><b></b><p>Contract colours + logo placement<span style="width:160px"></span></p></div><p class="mono" style="font-size:12px">The result</p><div class="msg b"><b></b><p>Shipped and reviewed<span style="width:200px"></span></p></div></div>
+<div class="rv"><blockquote>“I think like everything, I usually try to do through SyncHarbor 20, if possible.”</blockquote><p class="who">Jalen Tor — Co-Founder &amp; CTO, BinLab</p><a href="#" class="btn o" style="margin-top:24px">Watch the story</a></div></div></div></section>
+<section><div class="wrap"><h2>Start on desktop, check in from your phone</h2><p class="lead">SyncHarbor 20 runs in the cloud, so sessions keep going after you close your laptop.</p>
+<div class="apps"><div class="rv"><h3>Desktop App</h3><button class="btn js-dl" style="width:max-content">Get the desktop app</button></div><div class="rv"><h3>Web App</h3><a href="#" class="mono" style="font-size:12px;color:var(--teal)">Open the web app</a></div><div class="rv"><h3>Mobile App</h3><a href="#" class="mono" style="font-size:12px;color:var(--teal)">Open on mobile</a></div></div></div></section>
+<section class="free"><div class="wrap"><h2>“Practically free”</h2><p class="lead" style="color:#9a9a96">Bring your own subscription and pay for machine hours plus model tokens only when…</p>
+<p class="mono" style="font-size:12px;color:var(--mint)">Bring your own subscription · Quill · Cipher</p>
+<div class="cards"><div class="card"><h3>Your own keys</h3><p>Pay the model provider directly.</p></div><div class="card"><h3>SyncHarbor 20 credits</h3><p>Tokens billed as you use them.</p></div><div class="card"><h3>Machine time</h3><p>Billed by the hour, by machine size.</p></div></div>
+<div class="row" style="margin-top:28px"><a href="#/pricing" class="btn m">See pricing</a><a href="#" class="btn o" style="color:#fff;border-color:#333">Talk to us</a></div></div></section>
+<section class="final"><div class="wrap"><span class="lbl">Your next step</span><p class="h1">Build a self-driving company.</p><p class="lead" style="margin:20px auto 0">Connect a repo, hire your first AutoBot, give it one responsibility and see what it ships.</p>
+<div class="row"><a href="#" class="btn m">Sign up now</a><a href="#" class="btn o">Talk to us</a><button class="btn o js-dl">Desktop app</button></div></div></section>
+</main></div>
+
+<div class="view" id="v-pricing"><main><section style="border:0"><div class="wrap">
+<span class="lbl">Pricing</span><h1>Pay only for what you use</h1><p class="lead">Machine hours plus model tokens, from prepaid credits. Cover the tokens one of three ways.</p>
+<div class="pt"><div></div><div class="h">Bring your own keys<small>Your Helix, Corvid or Lumen keys</small></div><div class="h">SyncHarbor 20 tokens<small>Every model we run, no keys to manage.</small></div><div class="h">Quill or Cipher plan<small>Use the plan you already pay for.</small></div>
+<div class="mono">Models</div><div></div><div></div><div></div>
+<div class="mono">Token cost</div><div></div><div></div><div></div>
+<div class="mono">Compute</div><div>Billed by the hour, by machine size.</div><div>Billed by the hour, by machine size.</div><div>Billed by the hour, by machine size.</div></div>
+<div class="row"><a href="#" class="btn m">Sign up now</a><a href="#" class="btn o">Talk to us</a></div>
+</div></section></main></div>
+
+<footer><div class="wrap">
+<div class="fg"><div><h4>PRODUCT</h4><ul><li><a href="#">Platform</a></li><li><a href="#">AutoBots</a></li><li><a href="#">PR reviews</a></li><li><a href="#">Desktop App</a></li></ul></div>
+<div><h4>COMPANY</h4><ul><li><a href="#">Customers</a></li><li><a href="#/pricing">Pricing</a></li><li><a href="#">Manifesto</a></li><li><a href="#">Talk to us</a></li></ul></div>
+<div><h4>RESOURCES</h4><ul><li><a href="#">Documentation</a></li><li><a href="#">Support</a></li><li><a href="#">Privacy</a></li><li><a href="#">Trust Center</a></li><li><a href="#">Terms</a></li></ul></div>
+<div><p style="font-size:22px;color:#fff;letter-spacing:-.02em">24x7 coworkers that live in Huddle.</p></div></div>
+<div class="fb">© 2026 SyncHarbor 20</div></div></footer>
+
+<dialog id="dl"><h3>Get the desktop app</h3><p style="color:var(--mu);margin-bottom:22px">Run SyncHarbor 20 sessions from your desktop.</p><div class="row"><a href="#" class="btn">Download</a><button class="btn o" id="dlx">Close</button></div></dialog>
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var seg=["SyncHarbor 20 2.0 IS NOW HERE. INTRODUCING AUTOBOTS, 24/7 COWORKERS THAT LIVE IN HUDDLE.","WATCH OUR FILM →","BOOK A FREE AUTOPILOT CAR RIDE IN BAYPORT.","OPEN THE APP →"],h='';
+seg.concat(seg,seg,seg).forEach(function(s){h+='<span>'+s+'</span>'});document.getElementById('tk').innerHTML=h;
+var t=["Custom AutoBot","On-call Assistant","Security Engineer","Build Engineer","Docs Writer","Latency Investigator","Migration Monitor","Rulekeeper","Marketing Analyst"],x='';
+t.forEach(function(n){x+='<div>'+n+'<span></span></div>'});document.getElementById('tpl').innerHTML=x;
+var tabs=document.querySelectorAll('.tabs button');tabs.forEach(function(b){b.onclick=function(){tabs.forEach(function(y){y.setAttribute('aria-selected',y===b)});document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.p})}});
+var d=document.getElementById('dl');document.querySelectorAll('.js-dl').forEach(function(b){b.onclick=function(){d.showModal()}});document.getElementById('dlx').onclick=function(){d.close()};
+function route(){var p=location.hash==='#/pricing';document.getElementById('v-home').classList.toggle('on',!p);document.getElementById('v-pricing').classList.toggle('on',p);scrollTo(0,0)}
+addEventListener('hashchange',route);if(location.hash==='#/pricing')route();
+var ill=document.getElementById('ill'),els=document.querySelectorAll('.rv');
+if(rm||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});ill.classList.add('on');return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)});
+var io2=new IntersectionObserver(function(es){if(es[0].isIntersecting){setTimeout(function(){ill.classList.add('on')},700);io2.disconnect()}},{threshold:.4});io2.observe(ill);
+})();
+</script>
+</body>
+</html>

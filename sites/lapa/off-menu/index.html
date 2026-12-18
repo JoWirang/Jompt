@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule & Space House</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: royalblue;
+    color: white;
+    font-family: sans-serif;
+  }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+  /* Header */
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 4vw;
+  }
+  .site-nav .wordmark { font-size: 22px; font-weight: bold; }
+  .site-nav nav { display: flex; gap: 28px; align-items: center; font-size: 13px; letter-spacing: 0.08em; }
+  .pill {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+  }
+  .pill.white { background: white; color: royalblue; }
+  .pill.outline { border: 1px solid white; color: white; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 120px 20px 140px;
+    overflow: hidden;
+  }
+  .shape { position: absolute; pointer-events: none; }
+  .shape.cream { width: 300px; height: 300px; background: ivory; border-radius: 50% 40% 60% 45%; top: -90px; right: -70px; opacity: 0.9; }
+  .shape.dark { width: 260px; height: 260px; background: navy; border-radius: 45% 55% 40% 60%; bottom: -80px; left: -60px; }
+  .shape.blue { width: 90px; height: 90px; background: dodgerblue; border-radius: 50%; top: 38%; right: 6%; }
+  .hero h1 {
+    position: relative;
+    font-size: clamp(64px, 9vw, 150px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .hero .sub { position: relative; margin-top: 28px; font-size: clamp(20px, 2.2vw, 30px); }
+  .hero .intro {
+    position: relative;
+    margin: 18px auto 0;
+    max-width: 640px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: ivory;
+  }
+  .hero .buttons { position: relative; margin-top: 36px; display: flex; gap: 16px; justify-content: center; }
+
+  /* Logo strip */
+  .trusted {
+    background: royalblue;
+    text-align: center;
+    padding: 40px 4vw 70px;
+  }
+  .trusted p { font-size: 13px; letter-spacing: 0.2em; margin-bottom: 28px; }
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 56px;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+  }
+  .logos span { opacity: 0; transition: opacity 0.5s ease; }
+  .logos.in span { opacity: 1; }
+
+  /* Statement */
+  .statement {
+    background: black;
+    padding: 140px 6vw;
+    text-align: center;
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .statement .portrait {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 1px dashed grey;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: grey;
+    margin-bottom: 36px;
+  }
+  #scroll-text {
+    font-size: clamp(36px, 5.5vw, 84px);
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 1100px;
+  }
+  #scroll-text .ch { opacity: 0.2; color: white; white-space: pre; }
+  .statement .attr { margin-top: 36px; font-size: 16px; color: grey; }
+
+  /* What we do */
+  .services { background: black; padding: 80px 4vw; }
+  .services h2 { font-size: clamp(40px, 5vw, 72px); font-weight: 800; margin-bottom: 48px; }
+  .services-wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; }
+  .service {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 16px;
+    padding: 26px 0;
+    border-top: 1px solid dimgrey;
+  }
+  .service .num { font-size: 14px; color: grey; letter-spacing: 0.1em; }
+  .service h3 { font-size: 28px; font-weight: 800; }
+  .service p { margin-top: 6px; font-size: 16px; color: lightgrey; }
+  .services .sticky-img {
+    position: sticky;
+    top: 40px;
+    height: 420px;
+    border: 1px dashed grey;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: grey; text-align: center; padding: 12px;
+  }
+
+  /* Case studies */
+  .cases { background: black; padding: 80px 4vw; }
+  .cases h2 { font-size: clamp(40px, 5vw, 72px); font-weight: 800; margin-bottom: 48px; }
+  .case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .case { border: 1px solid dimgrey; }
+  .case .thumb {
+    height: 220px;
+    background: white;
+    color: grey;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; text-align: center; padding: 12px;
+  }
+  .case h3 { padding: 18px 16px 4px; font-size: 24px; }
+  .case .read { display: inline-block; padding: 0 16px 18px; font-size: 13px; font-weight: bold; letter-spacing: 0.1em; }
+  .cases .all { display: inline-block; margin-top: 36px; border: 1px solid white; padding: 14px 26px; font-size: 13px; font-weight: bold; letter-spacing: 0.1em; }
+
+  /* Testimonial */
+  .testimonial { background: black; padding: 100px 6vw; text-align: center; }
+  .testimonial blockquote {
+    max-width: 800px;
+    margin: 0 auto;
+    font-size: clamp(22px, 2.6vw, 34px);
+    line-height: 1.4;
+  }
+  .testimonial .who { margin-top: 24px; font-size: 15px; color: grey; }
+
+  /* Process */
+  .process { background: black; padding: 80px 4vw; }
+  .process h2 { font-size: clamp(40px, 5vw, 72px); font-weight: 800; margin-bottom: 48px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .step { border-top: 1px solid dimgrey; padding-top: 20px; }
+  .step .n { font-size: 15px; color: grey; letter-spacing: 0.1em; }
+  .step h3 { margin-top: 10px; font-size: 26px; }
+  .process .labels { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 15px; color: lightgrey; }
+
+  /* FAQ */
+  .faq { background: black; padding: 80px 4vw; }
+  .faq h2 { font-size: clamp(40px, 5vw, 72px); font-weight: 800; margin-bottom: 48px; }
+  .faq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .faq-card { border: 1px solid dimgrey; padding: 28px 22px; min-height: 160px; }
+  .faq-card h3 { font-size: 20px; line-height: 1.4; }
+
+  /* Final CTA */
+  .final-cta { text-align: center; padding: 120px 20px; }
+  .final-cta h2 { font-size: clamp(56px, 8vw, 130px); font-weight: 800; line-height: 1; }
+  .final-cta p { margin-top: 28px; font-size: 18px; line-height: 1.6; color: ivory; }
+  .final-cta .buttons { margin-top: 36px; display: flex; gap: 16px; justify-content: center; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid white;
+    padding: 48px 4vw;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+  footer nav { display: flex; flex-wrap: wrap; gap: 24px; }
+  footer .tagline { max-width: 420px; line-height: 1.6; color: ivory; }
+
+  /* About view */
+  .about { display: none; background: black; min-height: 100vh; }
+  body.about-view .home-view { display: none; }
+  body.about-view .about { display: block; }
+  .about .top-logo { text-align: center; padding: 28px 0 0; font-size: 22px; font-weight: bold; }
+  .about-hero { text-align: center; padding: 140px 20px; }
+  .about-hero h1 { font-size: clamp(56px, 8vw, 130px); font-weight: 800; }
+  .about-mission {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    font-size: clamp(20px, 2.4vw, 30px);
+    line-height: 1.5;
+    text-align: center;
+  }
+  .about-mission .pill { margin-top: 36px; }
+  .about .powers { text-align: center; padding: 0 20px 100px; font-size: 14px; letter-spacing: 0.2em; color: grey; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<main class="home-view">
+  <header class="site-nav">
+    <a class="wordmark" href="#" data-go="home">Rule & Space House</a>
+    <nav>
+      <a href="#cases">CASE STUDIES</a>
+      <a href="#" data-go="about">ABOUT</a>
+      <a href="#">BLOG</a>
+      <a class="pill white" href="#final-cta">GET IN TOUCH</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="shape cream" aria-hidden="true"></div>
+    <div class="shape dark" aria-hidden="true"></div>
+    <div class="shape blue" aria-hidden="true"></div>
+    <h1>Be opinionated</h1>
+    <p class="sub">We help companies find their edge and say it loud.</p>
+    <p class="intro">Rule & Space House is a brand strategy and design studio for people who think different. We’re not for everyone. We’re for the ones who mean it.</p>
+    <div class="buttons">
+      <a class="pill white" href="#final-cta">GET IN TOUCH</a>
+      <a class="pill outline" href="#cases">VIEW CASE STUDIES</a>
+    </div>
+  </section>
+
+  <section class="trusted">
+    <p>TRUSTED BY FOUNDERS AT</p>
+    <div class="logos" id="logos">
+      <span>ens</span>
+      <span>Wischoff Ventures</span>
+      <span>Rho</span>
+      <span>Paradigm</span>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="portrait">[GAMBAR]</div>
+    <p id="scroll-text">We help you say the thing your customer is already thinking, just out loud.</p>
+    <p class="attr">— Elan Miller, Founder</p>
+  </section>
+
+  <section class="services">
+    <h2>What we do</h2>
+    <div class="services-wrap">
+      <div>
+        <div class="service"><span class="num">01</span><div><h3>Brand Strategy</h3><p>Name it before anyone else does.</p></div></div>
+        <div class="service"><span class="num">02</span><div><h3>Brand Identity</h3><p>A look they won’t forget.</p></div></div>
+        <div class="service"><span class="num">03</span><div><h3>Web Design</h3><p>A site that sells while you sleep.</p></div></div>
+        <div class="service"><span class="num">04</span><div><h3>Pitch Decks</h3><p>Every slide argues for you.</p></div></div>
+        <div class="service"><span class="num">05</span><div><h3>Messaging</h3><p>Say it like you mean it.</p></div></div>
+        <div class="service"><span class="num">06</span><div><h3>Brand Systems</h3><p>Built to scale.</p></div></div>
+        <div class="service"><span class="num">07</span><div><h3>Naming</h3><p>Own the word, own the category.</p></div></div>
+        <div class="service"><span class="num">08</span><div><h3>Launch</h3><p>Ship it. Loudly.</p></div></div>
+      </div>
+      <div class="sticky-img">[GAMBAR] Services image</div>
+    </div>
+  </section>
+
+  <section class="cases" id="cases">
+    <h2>Case Studies</h2>
+    <div class="case-grid">
+      <div class="case"><div class="thumb">[GAMBAR] Nayms</div><h3>Nayms</h3><a class="read" href="#">READ THE CASE STUDY</a></div>
+      <div class="case"><div class="thumb">[GAMBAR] Rho</div><h3>Rho</h3><a class="read" href="#">READ THE CASE STUDY</a></div>
+      <div class="case"><div class="thumb">[GAMBAR] Paradigm</div><h3>Paradigm</h3><a class="read" href="#">READ THE CASE STUDY</a></div>
+      <div class="case"><div class="thumb">[GAMBAR] Afore</div><h3>Afore</h3><a class="read" href="#">READ THE CASE STUDY</a></div>
+      <div class="case"><div class="thumb">[GAMBAR] Lendflow</div><h3>Lendflow</h3><a class="read" href="#">READ THE CASE STUDY</a></div>
+      <div class="case"><div class="thumb">[GAMBAR] Wischoff Ventures</div><h3>Wischoff Ventures</h3><a class="read" href="#">READ THE CASE STUDY</a></div>
+    </div>
+    <a class="all" href="#">READ ALL CASE STUDIES</a>
+  </section>
+
+  <section class="testimonial">
+    <blockquote>Elan has a unique ability to capture the spirit of a company and turn it into a brand that moves people.</blockquote>
+    <p class="who">Sara, CEO at Nayms</p>
+  </section>
+
+  <section class="process">
+    <h2>Process</h2>
+    <div class="steps">
+      <div class="step"><span class="n">01.</span><h3>Discover</h3></div>
+      <div class="step"><span class="n">02.</span><h3>Strategize</h3></div>
+      <div class="step"><span class="n">03.</span><h3>Build</h3></div>
+      <div class="step"><span class="n">04.</span><h3>Launch</h3></div>
+    </div>
+    <div class="labels">
+      <span>Brand Strategy</span>
+      <span>Messaging</span>
+      <span>Website</span>
+      <span>Identity</span>
+      <span>Launch</span>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>FAQ’s</h2>
+    <div class="faq-grid">
+      <div class="faq-card"><h3>What’s the difference between strategy and design?</h3></div>
+      <div class="faq-card"><h3>What does a brand strategy include?</h3></div>
+      <div class="faq-card"><h3>How long does a project take?</h3></div>
+      <div class="faq-card"><h3>How much does a project cost?</h3></div>
+    </div>
+  </section>
+
+  <section class="final-cta" id="final-cta">
+    <h2>Be opinionated.</h2>
+    <p>Rule & Space House is a brand strategy and design studio for people who think different.<br>Let’s build a brand people can’t ignore.</p>
+    <div class="buttons">
+      <a class="pill white" href="#">GET IN TOUCH</a>
+      <a class="pill outline" href="#">BOOK A CALL</a>
+    </div>
+  </section>
+
+  <footer>
+    <p class="tagline">Be opinionated.<br>Rule & Space House is a brand strategy and design studio for people who think different.<br>Let’s build a brand people can’t ignore.</p>
+    <nav>
+      <a href="#">Email</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">X</a>
+      <a href="#">Substack</a>
+      <a href="#">RSS</a>
+    </nav>
+  </footer>
+</main>
+
+<!-- ============ ABOUT ============ -->
+<main class="about">
+  <p class="top-logo">Rule & Space House</p>
+  <div class="about-hero">
+    <h1>The best story wins</h1>
+  </div>
+  <div class="about-mission">
+    <p>Our mission is to turn great companies into brands people love. The kind that grow through word of mouth.</p>
+    <a class="pill white" href="#">GET IN TOUCH</a>
+  </div>
+  <p class="powers">OUR SUPERPOWERS</p>
+</main>
+
+<script>
+  // Scroll word-brightening (measured from inline GSAP in the original HTML):
+  // letters start at opacity 0.2, ease "none", stagger 0.02s per letter,
+  // ScrollTrigger scrub 1.2, start "top 80%", end "bottom 20%".
+  var stmt = document.getElementById('scroll-text');
+  var text = stmt.textContent;
+  stmt.textContent = '';
+  var letters = [];
+  for (var i = 0; i < text.length; i++) {
+    var s = document.createElement('span');
+    s.className = 'ch';
+    s.textContent = text[i];
+    stmt.appendChild(s);
+    letters.push(s);
+  }
+  function updateBright() {
+    var r = stmt.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var p = (vh * 0.8 - r.top) / ((vh * 0.8 - vh * 0.2) + r.height);
+    p = Math.max(0, Math.min(1, p));
+    var n = letters.length;
+    for (var i = 0; i < n; i++) {
+      var local = Math.max(0, Math.min(1, p * n - i));
+      letters[i].style.opacity = (0.2 + 0.8 * local).toFixed(3);
+    }
+  }
+  window.addEventListener('scroll', updateBright, { passive: true });
+  window.addEventListener('resize', updateBright);
+  updateBright();
+
+  // Logo strip stagger fade-in (verified; duration not recorded)
+  var logos = document.getElementById('logos');
+  var logoSpans = logos.querySelectorAll('span');
+  logoSpans.forEach(function (el, i) {
+    el.style.transitionDelay = (i * 0.08) + 's';
+  });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        logos.classList.add('in');
+        io.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  io.observe(logos);
+
+  // Home / About view switching (single-file replica of the two observed pages)
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (el.getAttribute('data-go') === 'about') {
+        document.body.classList.add('about-view');
+      } else {
+        document.body.classList.remove('about-view');
+      }
+      window.scrollTo(0, 0);
+      updateBright();
+    });
+  });
+</script>
+</body>
+</html>

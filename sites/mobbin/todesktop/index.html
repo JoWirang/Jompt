@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncHarbor 35 — Release, Secure and Scale your Voltframe App</title>
+<meta name="description" content="Effortless deployment, robust security and seamless auto-updates.">
+<style>
+:root{
+  --bg:#0a0a0f; --glow1:#2a1a5e; --glow2:#1e3a8a; --panel:#c7d8f5; --ink:#ffffff; --muted:#9aa0b0;
+  --blue:#2563eb; --blue-h:#1d4ed8; --btn2:#1f2937; --btn2-h:#283447; --vf1:#47848f; --vf2:#2f7fb8;
+  --term:#111827; --termbar:#1f2937; --line:rgba(255,255,255,.08);
+  --sans:system-ui,sans-serif;
+  --mono:ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.hero{position:relative;overflow:hidden;min-height:100vh;padding:0 24px 0;isolation:isolate}
+/* faint diagonal lines */
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:repeating-linear-gradient(115deg,transparent 0 118px,var(--line) 118px 119px);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.25) 70%,transparent);
+          mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.25) 70%,transparent)}
+/* purple/blue glow at the bottom */
+.hero::after{content:"";position:absolute;left:50%;bottom:-260px;width:1300px;height:720px;transform:translateX(-50%);z-index:-1;
+  background:radial-gradient(closest-side,rgba(42,26,94,.95),rgba(30,58,138,.55) 55%,transparent 100%);filter:blur(10px)}
+header{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand small{font-weight:500;color:var(--muted);font-size:14px}
+nav ul{list-style:none;display:flex;gap:30px;align-items:center;font-size:14.5px;color:#d4d7df}
+nav a{transition:color .15s ease}
+nav a:hover,nav a:focus-visible{color:#fff}
+.caret{display:inline-block;margin-left:5px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+.login{display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:14px;font-weight:500;transition:background .15s ease}
+.login:hover{background:rgba(255,255,255,.12)}
+.content{max-width:1080px;margin:0 auto;text-align:center;padding-top:72px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);font-size:11.5px;font-weight:600;letter-spacing:.12em;color:#cfd3dc;text-transform:uppercase}
+h1{margin:26px auto 0;max-width:900px;font-size:clamp(38px,6.2vw,72px);line-height:1.06;letter-spacing:-.035em;font-weight:700}
+h1 .icon{display:inline-block;width:.82em;height:.82em;vertical-align:-.1em;margin:0 .06em}
+.sub{margin:22px auto 0;max-width:620px;font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:var(--muted)}
+.ctas{display:flex;justify-content:center;gap:12px;margin-top:34px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:10px;font-size:15px;font-weight:600;transition:background .15s ease,transform .15s ease}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 24px -10px rgba(37,99,235,.8)}
+.btn-primary:hover{background:var(--blue-h)}
+.btn-secondary{background:var(--btn2);color:#e5e7eb;border:1px solid rgba(255,255,255,.08)}
+.btn-secondary:hover{background:var(--btn2-h)}
+.btn:focus-visible,.login:focus-visible,nav a:focus-visible{outline:2px solid #93b4ff;outline-offset:3px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:72px auto 0;max-width:960px;text-align:left}
+.feature{padding-left:18px;border-left:1px solid rgba(255,255,255,.12)}
+.feature h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.feature p{margin-top:8px;font-size:14px;line-height:1.55;color:var(--muted)}
+.stage{position:relative;max-width:1000px;margin:64px auto 0;padding:44px 44px 0;border-radius:18px 18px 0 0;
+  background:linear-gradient(180deg,var(--panel),#b4c8ee);box-shadow:0 -1px 0 rgba(255,255,255,.4) inset}
+.term{border-radius:10px 10px 0 0;overflow:hidden;background:var(--term);box-shadow:0 30px 60px -20px rgba(10,10,15,.65);text-align:left}
+.bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:var(--termbar);border-bottom:1px solid rgba(255,255,255,.06)}
+.dot{width:12px;height:12px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.bar .title{flex:1;text-align:center;margin-right:60px;font-size:13px;color:#aeb4c2;font-weight:500}
+.body{font-family:var(--mono);font-size:13.5px;line-height:1.8;color:#d1d5db;padding:16px 20px 42px;min-height:220px}
+.meta{display:flex;justify-content:flex-end;color:#7c8496;font-size:12.5px}
+.prompt{color:#7dd3a8}
+.ph{display:inline-block;height:10px;border-radius:3px;background:rgba(255,255,255,.08);vertical-align:middle}
+.cursor{display:inline-block;width:8px;height:15px;background:#d1d5db;vertical-align:-2px;margin-left:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:860px){
+  nav ul{gap:18px}
+  nav li.hide-sm{display:none}
+  .features{grid-template-columns:1fr;gap:22px;max-width:520px}
+  .stage{padding:24px 16px 0}
+}
+@media (max-width:560px){
+  header{flex-wrap:wrap}
+  nav{order:3;width:100%}
+  nav ul{justify-content:flex-start;gap:16px;overflow-x:auto}
+  .content{padding-top:40px}
+  .bar .title{margin-right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<section class="hero" aria-labelledby="hero-title">
+  <header>
+    <a class="brand" href="#" aria-label="SyncHarbor 35 for Voltframe home">
+      <!-- stand-in logo mark -->
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="7" fill="#ffffff"/>
+        <path d="M8 10h12M8 14h8M8 18h12" stroke="#0a0a0f" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span>SyncHarbor 35 <small>for Voltframe</small></span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#" aria-haspopup="true" aria-expanded="false" id="products">Products<span class="caret" aria-hidden="true"></span></a></li>
+        <li><a href="#">Docs</a></li>
+        <li class="hide-sm"><a href="#">Changelog</a></li>
+        <li class="hide-sm"><a href="#">Blog</a></li>
+      </ul>
+    </nav>
+    <a class="login" href="#">Log in</a>
+  </header>
+
+  <div class="content">
+    <span class="badge"><span aria-hidden="true">⚡</span> END-TO-END VOLTFRAME</span>
+    <h1 id="hero-title">Release, Secure and Scale your Voltframe
+      <svg class="icon" viewBox="0 0 40 40" role="img" aria-label="Voltframe icon">
+        <g fill="none" stroke="#47848f" stroke-width="2.4">
+          <ellipse cx="20" cy="20" rx="17" ry="6.6"/>
+          <ellipse cx="20" cy="20" rx="17" ry="6.6" transform="rotate(60 20 20)" stroke="#2f7fb8"/>
+          <ellipse cx="20" cy="20" rx="17" ry="6.6" transform="rotate(120 20 20)"/>
+        </g>
+        <circle cx="20" cy="20" r="3.4" fill="#2f7fb8"/>
+      </svg>
+      App</h1>
+    <p class="sub">Effortless deployment, robust security and seamless auto-updates.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="#">Start free trial ›</a>
+      <a class="btn btn-secondary" href="#">Read docs</a>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <h2>Upload your app</h2>
+        <p>Prepare to supercharge your Voltframe app.</p>
+      </div>
+      <div class="feature">
+        <h2>Bulletproof your App</h2>
+        <p>Vulnerabilities identified, best practices suggested.</p>
+      </div>
+      <div class="feature">
+        <h2>Ensure smooth distribution</h2>
+        <p>Keep your customers current with reliable updates.</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="term" role="img" aria-label="Static Terminal window mockup">
+        <div class="bar">
+          <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+          <span class="title">Terminal</span>
+        </div>
+        <div class="body" aria-hidden="true">
+          <div class="meta">Thu 9 May 15:09</div>
+          <div><span class="prompt">alex@syncharbor35…</span> <span class="ph" style="width:180px"></span></div>
+          <div><span class="ph" style="width:120px"></span> …tframe-app</div>
+          <div><span class="ph" style="width:260px"></span></div>
+          <div><span class="ph" style="width:210px"></span></div>
+          <div><span class="ph" style="width:150px"></span><span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+// "Products" dropdown contents were not recorded: toggle only the indicator state.
+(function(){
+  var p=document.getElementById('products');
+  p.addEventListener('click',function(e){
+    e.preventDefault();
+    p.setAttribute('aria-expanded',p.getAttribute('aria-expanded')==='true'?'false':'true');
+  });
+})();
+</script>
+</body>
+</html>

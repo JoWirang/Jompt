@@ -1,0 +1,2651 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Klara Holm House — Web &amp; Interactive Designer, Tokyo</title>
+  <style>
+    :root {
+      --bg: #F2EFE9;
+      --surface: #ECEAE4;
+      --ink: #111111;
+      --ink-deep: #121212;
+      --muted: #6B6B6B;
+      --border: rgba(17, 17, 17, 0.14);
+      --border-light: rgba(255, 255, 255, 0.18);
+      --navy: #0E1B33;
+      --black: #000000;
+      --white: #FFFFFF;
+      --dream-world: #2A1A4A;
+      --dream-indigo: #231A58;
+      --dream-pink: #FF9EE8;
+      --dream-violet: #B98CFF;
+      --dream-cyan: #7DF9FF;
+      --dream-gold: #FFE38F;
+      --ease: cubic-bezier(.19, 1, .22, 1);
+      --ease-soft: cubic-bezier(.22, 1, .36, 1);
+      --ease-io: cubic-bezier(.4, 0, .2, 1);
+      --gutter: clamp(20px, 4vw, 56px);
+      --font-sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, "Noto Sans JP", system-ui, sans-serif;
+      --font-serif: "Instrument Serif", "Times New Roman", Georgia, "Noto Sans JP", serif;
+      --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--black);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.is-locked {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* Subtle film grain overlay */
+    .grain-layer {
+      position: fixed;
+      inset: -20%;
+      width: 140%;
+      height: 140%;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.7) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+      animation: a7grain 900ms steps(5) infinite;
+    }
+
+    @keyframes a7grain {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5%, 1%); }
+      50% { transform: translate(1%, -1.5%); }
+      75% { transform: translate(-1%, -1%); }
+      100% { transform: translate(1.5%, 1.5%); }
+    }
+
+    /* Pixelated shard cursor follower */
+    .a7-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 22px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 120;
+      transform: translate3d(-100px, -100px, 0);
+      transition: transform 90ms linear, opacity 250ms var(--ease);
+      opacity: 0;
+      mix-blend-mode: difference;
+    }
+
+    .a7-cursor.is-visible {
+      opacity: 0.92;
+    }
+
+    .a7-cursor[data-mode="dream"]::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid var(--dream-cyan);
+      animation: a7rip 2.4s cubic-bezier(.2, .7, .3, 1) 300ms infinite;
+    }
+
+    @keyframes a7rip {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .a7-cursor { display: none; }
+    }
+
+    /* ============================
+       1. LOADER (Black + 3-digit counter, NO %, NO logo)
+       ============================ */
+    .loader-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--black);
+      color: var(--white);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: var(--gutter);
+      transition: opacity 550ms var(--ease), visibility 550ms var(--ease);
+    }
+
+    .loader-screen.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-counter {
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.4vw, 20px);
+      letter-spacing: 0.14em;
+      font-variant-numeric: tabular-nums;
+      color: var(--white);
+    }
+
+    /* ============================
+       2. ENTRY GATE
+       ============================ */
+    .gate-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 190;
+      background: var(--black);
+      color: var(--white);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: var(--gutter);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 650ms var(--ease), visibility 650ms var(--ease);
+    }
+
+    .gate-screen.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .gate-top, .gate-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .gate-bottom {
+      align-items: flex-end;
+    }
+
+    .gate-center {
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .gate-enter-btn {
+      font-family: var(--font-mono);
+      font-size: clamp(15px, 1.5vw, 20px);
+      letter-spacing: 0.24em;
+      color: var(--white);
+      padding: 18px 34px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.02);
+      transition: background 300ms var(--ease), border-color 300ms var(--ease), transform 500ms var(--ease);
+    }
+
+    .gate-enter-btn:hover,
+    .gate-enter-btn:focus-visible {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+      outline: none;
+    }
+
+    .gate-sound-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      padding-bottom: 2px;
+      transition: color 250ms var(--ease), border-color 250ms var(--ease);
+    }
+
+    .gate-sound-btn:hover,
+    .gate-sound-btn:focus-visible {
+      color: var(--white);
+      border-color: var(--white);
+      outline: none;
+    }
+
+    /* ============================
+       3. FIXED TOP NAV & FIXED BOTTOM TOGGLE
+       ============================ */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px var(--gutter);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      mix-blend-mode: difference;
+      color: var(--white);
+      pointer-events: none;
+    }
+
+    .site-nav > * {
+      pointer-events: auto;
+    }
+
+    .nav-brand {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 2.2vw, 32px);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-link, .nav-sound {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      transition: opacity 250ms var(--ease);
+    }
+
+    .nav-link:hover, .nav-sound:hover {
+      opacity: 0.65;
+    }
+
+    .snd-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: awSndIn 900ms var(--ease-soft);
+    }
+
+    .nav-sound[data-sound="on"] .snd-dot {
+      animation: a12DotBreath 3.6s var(--ease-io) infinite;
+    }
+
+    .nav-sound[data-sound="off"] .snd-dot {
+      opacity: 0.35;
+      animation: none;
+    }
+
+    @keyframes awSndIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes a12DotBreath {
+      0%, 100% { transform: scale(0.85); opacity: 0.55; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* Fixed bottom-centre WAKE / DREAM toggle */
+    .mode-toggle-wrap {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 160;
+      animation: dsTglIn 700ms var(--ease);
+    }
+
+    @keyframes dsTglIn {
+      from { transform: translate(-50%, 18px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(17, 17, 17, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .mode-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      transition: background 300ms var(--ease), color 300ms var(--ease);
+    }
+
+    .mode-btn.is-active[data-mode-btn="wake"] {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .mode-btn.is-active[data-mode-btn="dream"] {
+      background: var(--dream-indigo);
+      color: var(--dream-cyan);
+      box-shadow: 0 0 18px rgba(125, 249, 255, 0.25);
+    }
+
+    /* ============================
+       SHARED LAYOUT & SCROLL REVEAL
+       ============================ */
+    .container {
+      width: 100%;
+      padding-inline: var(--gutter);
+    }
+
+    .sec-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: inline-block;
+    }
+
+    [data-rv] {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 1.2s var(--ease), transform 1.2s var(--ease);
+    }
+
+    [data-rv].in {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .a12-pcap {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      transition: opacity 700ms var(--ease) 70ms, transform 700ms var(--ease) 70ms;
+    }
+
+    .a12-pcap.in {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ============================
+       FLOATING AMBIENT 3D GLASS SHARD
+       ============================ */
+    .shard-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      will-change: transform;
+      transition: transform 0.6s var(--ease);
+    }
+
+    .shard-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: a12DotSpin 26s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes a12DotSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ============================
+       HERO SECTION
+       ============================ */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+      align-items: center;
+      gap: clamp(24px, 4vw, 56px);
+      padding: clamp(104px, 14vh, 140px) var(--gutter) clamp(90px, 12vh, 120px);
+      overflow: hidden;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(20px, 3vh, 32px);
+    }
+
+    .hero-h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(32px, 5.2vw, 76px);
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      max-width: 16ch;
+    }
+
+    .hero-h1 .fx-c {
+      display: inline-block;
+      transition: transform 900ms var(--ease), opacity 900ms var(--ease);
+      transition-delay: calc(var(--k, 0) * 14ms);
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px 32px;
+      margin-top: 8px;
+    }
+
+    .scroll-explore-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 13px 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      transition: background 350ms var(--ease), color 350ms var(--ease), border-color 350ms var(--ease);
+    }
+
+    .scroll-explore-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .mouse-pill {
+      width: 12px;
+      height: 18px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .mouse-pill::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+      transform: translateX(-50%);
+      animation: a12Mouse 1.9s cubic-bezier(.45, 0, .3, 1) infinite;
+    }
+
+    @keyframes a12Mouse {
+      0% { transform: translate(-50%, 0); opacity: 1; }
+      75% { transform: translate(-50%, 6px); opacity: 0; }
+      100% { transform: translate(-50%, 0); opacity: 0; }
+    }
+
+    .x-ext-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3px;
+      transition: border-color 300ms var(--ease), opacity 300ms var(--ease);
+    }
+
+    .x-ext-link:hover {
+      border-color: var(--ink);
+    }
+
+    .hero-visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: clamp(300px, 54vh, 560px);
+    }
+
+    .hero-shard-wrap {
+      width: min(100%, 480px);
+      aspect-ratio: 1 / 1;
+    }
+
+    /* ============================
+       (01) ABOUT
+       ============================ */
+    .about-section {
+      padding: clamp(88px, 13vh, 160px) var(--gutter);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .about-headline {
+      margin: 24px 0 36px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(26px, 3.8vw, 56px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .about-headline .memory-word {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      text-transform: lowercase;
+      font-size: 1.12em;
+    }
+
+    .about-paras {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 40px;
+      max-width: 780px;
+    }
+
+    .about-p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .about-p-jp {
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--muted);
+    }
+
+    .about-shard-col {
+      display: grid;
+      place-items: center;
+      padding-top: 16px;
+    }
+
+    .about-shard-wrap {
+      width: min(100%, 340px);
+      aspect-ratio: 1 / 1;
+    }
+
+    /* ============================
+       (02) DISCIPLINES
+       ============================ */
+    .disciplines-section {
+      padding: clamp(72px, 10vh, 128px) var(--gutter);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .disciplines-list {
+      margin: 32px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .discipline-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      padding: clamp(18px, 2.5vw, 28px) 0;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(16px, 2.15vw, 30px);
+      letter-spacing: -0.01em;
+      transition: padding-left 450ms var(--ease), border-color 450ms var(--ease);
+    }
+
+    .discipline-row:hover {
+      padding-left: 12px;
+      border-color: var(--ink);
+    }
+
+    .discipline-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-right: 14px;
+    }
+
+    /* ============================
+       (03) SELECTED WORKS (Scroll-pinned horizontal carousel)
+       ============================ */
+    .works-section {
+      position: relative;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      /* Tall scroll runway for pinned horizontal progression */
+      height: 290vh;
+    }
+
+    .works-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 84px var(--gutter) 96px;
+      overflow: hidden;
+    }
+
+    .works-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(20px, 3vh, 36px);
+    }
+
+    .works-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .works-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .works-track {
+      display: flex;
+      gap: clamp(20px, 3vw, 40px);
+      will-change: transform;
+      transition: transform 90ms linear;
+    }
+
+    .work-card {
+      flex: 0 0 min(78vw, 760px);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      min-height: clamp(320px, 50vh, 460px);
+    }
+
+    .work-visual {
+      position: relative;
+      background: var(--black);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .work-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .work-body {
+      padding: clamp(22px, 3vw, 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .work-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .work-title {
+      margin: 10px 0 8px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(24px, 3vw, 40px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .work-year {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .work-roles {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .work-open-btn {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 12px 18px;
+      border: 1px solid var(--ink);
+      background: transparent;
+      transition: background 300ms var(--ease), color 300ms var(--ease);
+    }
+
+    .work-open-btn:hover,
+    .work-open-btn:focus-visible {
+      background: var(--ink);
+      color: var(--bg);
+      outline: none;
+    }
+
+    .works-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: clamp(18px, 2.5vh, 28px);
+      flex-wrap: wrap;
+    }
+
+    .retro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 9px 14px;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    /* ============================
+       (05) AWARDS (Dark Navy #0E1B33)
+       ============================ */
+    .awards-section {
+      background: var(--navy);
+      color: var(--white);
+      padding: clamp(96px, 14vh, 168px) var(--gutter);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .awards-section .sec-tag {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .awards-layout {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+      gap: clamp(36px, 6vw, 84px);
+      align-items: start;
+    }
+
+    .awards-shard-box {
+      position: sticky;
+      top: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .awards-orbit-stage {
+      position: relative;
+      width: min(100%, 340px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .awards-number {
+      position: relative;
+      z-index: 3;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(64px, 7vw, 108px);
+      letter-spacing: -0.04em;
+      color: var(--white);
+      text-shadow: 0 4px 32px rgba(125, 249, 255, 0.22);
+      pointer-events: none;
+    }
+
+    .awards-count-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .awards-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .award-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 8px;
+    }
+
+    .award-group-title {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(20px, 2.2vw, 28px);
+    }
+
+    .award-group-year {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .award-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .award-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 15px;
+    }
+
+    .award-org {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+      text-align: right;
+    }
+
+    /* ============================
+       (06) CONTACT / FOOTER
+       ============================ */
+    .contact-section {
+      background: var(--bg);
+      color: var(--ink);
+      padding: clamp(96px, 14vh, 160px) var(--gutter) 110px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .say-hello {
+      margin: 20px 0 36px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(54px, 10.4vw, 156px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .contact-primary-link {
+      font-size: clamp(20px, 2.5vw, 34px);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      transition: border-color 400ms var(--ease);
+    }
+
+    .contact-primary-link:hover {
+      border-color: var(--ink);
+    }
+
+    .contact-meta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .dream-cta-link {
+      color: var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 3px;
+    }
+
+    .contact-shard-wrap {
+      width: min(100%, 240px);
+      aspect-ratio: 1 / 1;
+      justify-self: end;
+    }
+
+    .footer-bottom {
+      margin-top: clamp(64px, 10vh, 108px);
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .back-top-btn {
+      color: var(--ink);
+    }
+
+    /* ============================
+       (04) DREAM MODE OVERLAY ("LIBER SOMNII")
+       ============================ */
+    .dream-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--black);
+      color: var(--white);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .dream-overlay.is-open {
+      display: flex;
+    }
+
+    .dream-sky {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(185, 140, 255, 0.22), transparent 52%),
+        radial-gradient(circle at 78% 70%, rgba(125, 249, 255, 0.16), transparent 50%),
+        linear-gradient(160deg, #06040e 0%, #150e2c 55%, #070512 100%);
+      background-size: 130% 130%;
+      animation: a12sky 24s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes a12sky {
+      0% { background-position: 0% 20%; }
+      100% { background-position: 100% 80%; }
+    }
+
+    .dream-book-view {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 88px var(--gutter) 110px;
+      overflow-y: auto;
+    }
+
+    .dream-book-view.is-hidden {
+      display: none;
+    }
+
+    .dream-book-shell {
+      width: min(100%, 880px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .dream-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 5vw, 62px);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-align: center;
+    }
+
+    .dream-book {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid rgba(185, 140, 255, 0.34);
+      background: linear-gradient(135deg, rgba(35, 26, 88, 0.85), rgba(14, 10, 32, 0.94));
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      transform: perspective(1200px) rotateX(2deg);
+    }
+
+    .book-page {
+      padding: clamp(24px, 3.5vw, 42px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .book-page-left {
+      border-right: 1px solid rgba(185, 140, 255, 0.22);
+    }
+
+    .book-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dream-violet);
+    }
+
+    .book-rule-title {
+      margin: 8px 0 4px;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .book-rule-jp {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.56);
+      margin-bottom: 14px;
+    }
+
+    .book-rule-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .book-rules-index {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .book-rules-index li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.62);
+      cursor: pointer;
+      transition: border-color 250ms var(--ease), color 250ms var(--ease);
+    }
+
+    .book-rules-index li.is-current {
+      border-color: rgba(125, 249, 255, 0.45);
+      color: var(--dream-cyan);
+      background: rgba(125, 249, 255, 0.06);
+    }
+
+    .book-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .dream-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 13px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: var(--white);
+      transition: background 280ms var(--ease), color 280ms var(--ease), border-color 280ms var(--ease);
+    }
+
+    .dream-btn:hover {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .dream-btn-start {
+      border-color: var(--dream-cyan);
+      color: var(--dream-cyan);
+    }
+
+    .dream-btn-start:hover {
+      background: var(--dream-cyan);
+      color: var(--black);
+    }
+
+    /* Dream Game World */
+    .dream-game-view {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: none;
+      background: radial-gradient(circle at 50% 45%, #372363 0%, var(--dream-world) 48%, #120b24 100%);
+    }
+
+    .dream-game-view.is-active {
+      display: block;
+    }
+
+    #dreamGameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dream-hud {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 84px var(--gutter) 96px;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .dream-hud-top, .dream-hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .dream-hud-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .dream-life {
+      color: var(--dream-pink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dream-life.is-low {
+      animation: dsLifeLow 1.1s ease-in-out infinite;
+    }
+
+    @keyframes dsLifeLow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .dream-hud-btn {
+      pointer-events: auto;
+      padding: 7px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    /* ============================
+       CASE STUDY DIALOG (Same URL overlay)
+       ============================ */
+    .case-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    .case-dialog-backdrop.is-open {
+      display: flex;
+      animation: ds-odc-in 500ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    @keyframes ds-odc-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .case-dialog {
+      width: min(100%, 980px);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0D0D0F;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: clamp(24px, 4vw, 48px);
+      position: relative;
+      animation: ds-odc-tx 450ms cubic-bezier(.2, .8, .2, 1) 80ms both;
+    }
+
+    @keyframes ds-odc-tx {
+      from { opacity: 0; transform: translate3d(0, 18px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .case-dialog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .case-close-btn {
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+
+    .case-close-btn:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .case-title {
+      margin: 22px 0 20px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(32px, 5vw, 60px);
+      letter-spacing: -0.025em;
+    }
+
+    .case-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 24px;
+      padding: 20px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 28px;
+    }
+
+    .case-meta-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.52);
+      margin-bottom: 6px;
+    }
+
+    .case-meta-value {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--white);
+    }
+
+    .case-visual-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--black);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .case-visual-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .case-dialog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .case-live-link {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.36);
+      padding-bottom: 3px;
+    }
+
+    .case-next-btn {
+      padding: 12px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      transition: background 280ms var(--ease), color 280ms var(--ease);
+    }
+
+    .case-next-btn:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    /* ============================
+       RESPONSIVE (768px & 390px)
+       ============================ */
+    @media (max-width: 1024px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding-top: 112px;
+      }
+
+      .hero-visual {
+        min-height: 300px;
+      }
+
+      .about-grid,
+      .awards-layout,
+      .contact-top-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .awards-shard-box {
+        position: static;
+      }
+
+      .contact-shard-wrap {
+        justify-self: start;
+      }
+
+      .work-card {
+        flex: 0 0 86vw;
+        grid-template-columns: 1fr;
+      }
+
+      .work-visual {
+        min-height: 200px;
+      }
+    }
+
+    @media (max-width: 759px) {
+      .site-nav {
+        padding: 16px var(--gutter);
+      }
+
+      .nav-links {
+        gap: 10px 14px;
+        font-size: 10px;
+      }
+
+      .about-paras,
+      .dream-book,
+      .case-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .book-page-left {
+        border-right: 0;
+        border-bottom: 1px solid rgba(185, 140, 255, 0.22);
+      }
+
+      /* On narrow mobile, allow natural readable stack inside Works while preserving counter */
+      .works-section {
+        height: auto;
+        padding: 72px var(--gutter) 88px;
+      }
+
+      .works-sticky {
+        position: static;
+        height: auto;
+        padding: 0;
+      }
+
+      .works-track {
+        flex-direction: column;
+        transform: none !important;
+      }
+
+      .work-card {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+    }
+
+    /* ============================
+       REDUCED MOTION
+       ============================ */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .grain-layer,
+      .orbit-ring,
+      .mouse-pill::after,
+      .snd-dot,
+      .dream-sky,
+      .dream-life.is-low,
+      .a7-cursor[data-mode="dream"]::after {
+        animation: none !important;
+      }
+
+      [data-rv],
+      .a12-pcap,
+      .hero-h1 .fx-c {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      .works-section {
+        height: auto;
+        padding: 72px var(--gutter) 88px;
+      }
+
+      .works-sticky {
+        position: static;
+        height: auto;
+        padding: 0;
+      }
+
+      .works-track {
+        flex-direction: column;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="is-locked">
+  <!-- Subtle ambient grain -->
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <!-- Pixelated shard cursor follower -->
+  <div class="a7-cursor" id="pixelCursor" data-mode="wake" aria-hidden="true">
+    <svg viewBox="0 0 22 28" width="22" height="28" fill="none">
+      <rect x="9" y="1" width="4" height="4" fill="#FFFFFF" />
+      <rect x="6" y="5" width="4" height="4" fill="#FFFFFF" />
+      <rect x="10" y="5" width="6" height="4" fill="#E8E4DB" />
+      <rect x="3" y="9" width="7" height="5" fill="#FFFFFF" />
+      <rect x="10" y="9" width="8" height="5" fill="#D5D0C6" />
+      <rect x="2" y="14" width="9" height="5" fill="#FFFFFF" />
+      <rect x="11" y="14" width="6" height="5" fill="#B8B3A8" />
+      <rect x="6" y="19" width="7" height="4" fill="#FFFFFF" />
+      <rect x="9" y="23" width="4" height="4" fill="#E8E4DB" />
+    </svg>
+  </div>
+
+  <!-- 1. LOADER (Black screen + three-digit counter WITHOUT %) -->
+  <div class="loader-screen" id="loaderScreen" aria-label="Loading">
+    <div class="loader-counter" id="loaderCounter">000</div>
+  </div>
+
+  <!-- 2. ENTRY GATE -->
+  <div class="gate-screen" id="gateScreen" role="dialog" aria-modal="true" aria-label="Entry gate">
+    <div class="gate-top">
+      <span>Klara Holm House — Web &amp; Interactive Designer</span>
+      <span>WAKING THE WORLD</span>
+    </div>
+    <div class="gate-center">
+      <button type="button" class="gate-enter-btn" id="gateEnterBtn">[ ENTER ]</button>
+    </div>
+    <div class="gate-bottom">
+      <span>BGM “Nocturne in E-flat major, Op. 9, No. 2” — Frédéric Chopin</span>
+      <button type="button" class="gate-sound-btn" id="gateSoundBtn">Sound on — turn it off</button>
+      <span>©2026</span>
+    </div>
+  </div>
+
+  <!-- 3. FIXED NAV -->
+  <header class="site-nav">
+    <a href="#top" class="nav-brand">Klara Holm House</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#work" class="nav-link">WORK</a>
+      <a href="#about" class="nav-link">ABOUT</a>
+      <button type="button" class="nav-sound" id="navSoundBtn" data-sound="on" aria-pressed="true">
+        <span class="snd-dot" aria-hidden="true"></span>
+        <span id="navSoundLabel">SOUND ON</span>
+      </button>
+      <a href="#contact" class="nav-link">CONTACT</a>
+    </nav>
+  </header>
+
+  <!-- FIXED BOTTOM-CENTRE WAKE / DREAM TOGGLE -->
+  <div class="mode-toggle-wrap">
+    <div class="mode-toggle" role="group" aria-label="Mode toggle">
+      <button type="button" class="mode-btn is-active" data-mode-btn="wake" id="wakeToggleBtn">WAKE</button>
+      <button type="button" class="mode-btn" data-mode-btn="dream" id="dreamToggleBtn">DREAM</button>
+    </div>
+  </div>
+
+  <main id="wakeRoot">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <span class="sec-tag">WEB &amp; INTERACTIVE DESIGNER — TOKYO</span>
+        <h1 class="hero-h1" id="heroH1" aria-label="Sites for waking. Worlds for dreaming. Klara Holm House, web and interactive designer, Tokyo.">
+          Sites for waking. Worlds for dreaming. Klara Holm House, web and interactive designer, Tokyo.
+        </h1>
+        <div class="hero-meta-row">
+          <span>WEB · MOTION</span>
+          <span>INTERACTION · 3D · UI/UX</span>
+        </div>
+        <div class="hero-actions">
+          <a href="#about" class="scroll-explore-btn">
+            <span class="mouse-pill" aria-hidden="true"></span>
+            <span>SCROLL TO EXPLORE</span>
+          </a>
+          <a href="https://klaraholmhouse.example" target="_blank" rel="noopener noreferrer" class="x-ext-link">X ↗</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="shard-stage hero-shard-wrap" data-shard-scroll="0.14">
+          <canvas class="shard-canvas" data-shard-canvas="hero" width="520" height="520" aria-hidden="true"></canvas>
+          <svg class="orbit-ring" viewBox="0 0 360 360" aria-hidden="true">
+            <defs>
+              <path id="heroOrbitPath" d="M 180,180 m -152,0 a 152,152 0 1,1 304,0 a 152,152 0 1,1 -304,0" />
+            </defs>
+            <text fill="#6B6B6B" font-family="DM Mono, monospace" font-size="9.5" letter-spacing="4.2">
+              <textPath href="#heroOrbitPath">SITES FOR WAKING · WORLDS FOR DREAMING · KLARA HOLM HOUSE · TOKYO · </textPath>
+            </text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- (01) ABOUT -->
+    <section class="about-section" id="about">
+      <div class="about-grid">
+        <div>
+          <span class="sec-tag" data-rv>(01) ABOUT</span>
+          <h2 class="about-headline" data-rv>
+            I DESIGN AND BUILD WEBSITES THAT STAY WITH YOU LIKE A <span class="memory-word">memory</span> — WHERE WEB, 3D, MOTION AND INTERACTION BECOME ONE EXPERIENCE.
+          </h2>
+          <div class="about-paras a12-pcap" data-rv>
+            <p class="about-p">
+              I work across the digital fields of web design, UI/UX, 3D, interaction, and motion…
+            </p>
+            <p class="about-p about-p-jp" lang="ja">
+              ウェブデザイン、UI/UX、3D、インタラクション、モーションのデジタル領域を横断して制作しています。
+            </p>
+          </div>
+        </div>
+        <div class="about-shard-col">
+          <div class="shard-stage about-shard-wrap" data-shard-scroll="-0.18">
+            <canvas class="shard-canvas" data-shard-canvas="about" width="380" height="380" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (02) DISCIPLINES -->
+    <section class="disciplines-section" id="disciplines">
+      <span class="sec-tag" data-rv>(02) DISCIPLINES</span>
+      <ul class="disciplines-list" data-rv>
+        <li class="discipline-row">
+          <span><span class="discipline-num">(01)</span>WEB DESIGN — SITES PEOPLE REMEMBER</span>
+        </li>
+        <li class="discipline-row">
+          <span><span class="discipline-num">(02)</span>UI/UX — CLARITY YOU CAN FEEL</span>
+        </li>
+        <li class="discipline-row">
+          <span><span class="discipline-num">(03)</span>3D — SPACE, LIGHT AND MATERIAL</span>
+        </li>
+        <li class="discipline-row">
+          <span><span class="discipline-num">(04)</span>INTERACTION — THINGS THAT ANSWER BACK</span>
+        </li>
+        <li class="discipline-row">
+          <span><span class="discipline-num">(05)</span>MOTION — TIME AS A DESIGN TOOL</span>
+        </li>
+        <li class="discipline-row">
+          <span><span class="discipline-num">(06)</span>LOGO &amp; GRAPHIC — MARKS THAT HOLD A WORLD</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- (03) SELECTED WORKS -->
+    <section class="works-section" id="work">
+      <div class="works-sticky">
+        <div class="works-header">
+          <span class="sec-tag">(03) SELECTED WORKS</span>
+          <div class="works-counter" id="worksCounter">01 / 03</div>
+        </div>
+
+        <div class="works-viewport">
+          <div class="works-track" id="worksTrack">
+            <!-- Card 1: PORTFOLIO V2 -->
+            <article class="work-card" data-work-index="0">
+              <div class="work-visual" aria-hidden="true">
+                <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="pv2bg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#0E1B33" />
+                      <stop offset="55%" stop-color="#1D163A" />
+                      <stop offset="100%" stop-color="#000000" />
+                    </linearGradient>
+                    <linearGradient id="pv2shard" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                      <stop offset="50%" stop-color="#7DF9FF" stop-opacity="0.45" />
+                      <stop offset="100%" stop-color="#B98CFF" stop-opacity="0.25" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="420" height="420" fill="url(#pv2bg)" />
+                  <circle cx="210" cy="210" r="142" stroke="rgba(255,255,255,0.14)" fill="none" />
+                  <circle cx="210" cy="210" r="98" stroke="rgba(125,249,255,0.22)" stroke-dasharray="4 6" fill="none" />
+                  <polygon points="210,58 296,174 246,356 154,322 128,158" fill="url(#pv2shard)" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" />
+                  <polygon points="210,58 296,174 210,218" fill="rgba(255,255,255,0.26)" />
+                  <polygon points="210,58 128,158 210,218" fill="rgba(255,255,255,0.10)" />
+                  <polygon points="154,322 246,356 210,218" fill="rgba(185,140,255,0.24)" />
+                  <text x="26" y="388" fill="rgba(255,255,255,0.52)" font-family="DM Mono, monospace" font-size="11" letter-spacing="2">01 / 03 · 2026</text>
+                </svg>
+              </div>
+              <div class="work-body">
+                <div>
+                  <span class="work-eyebrow">OPEN THE MEMORY</span>
+                  <h3 class="work-title">PORTFOLIO V2</h3>
+                  <div class="work-year">2026</div>
+                  <p class="work-roles">Web Design / 3D / Motion / Interaction / Game Design / Development</p>
+                </div>
+                <button type="button" class="work-open-btn" data-open-case="v2">Open Portfolio v2</button>
+              </div>
+            </article>
+
+            <!-- Card 2: INCEPTURE -->
+            <article class="work-card" data-work-index="1">
+              <div class="work-visual" aria-hidden="true">
+                <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="420" height="420" fill="#050507" />
+                  <g stroke="rgba(255,255,255,0.25)" stroke-width="1">
+                    <line x1="210" y1="210" x2="210" y2="30" />
+                    <line x1="210" y1="210" x2="365" y2="95" />
+                    <line x1="210" y1="210" x2="386" y2="230" />
+                    <line x1="210" y1="210" x2="320" y2="366" />
+                    <line x1="210" y1="210" x2="155" y2="380" />
+                    <line x1="210" y1="210" x2="48" y2="310" />
+                    <line x1="210" y1="210" x2="38" y2="152" />
+                    <line x1="210" y1="210" x2="112" y2="54" />
+                  </g>
+                  <circle cx="210" cy="210" r="68" fill="none" stroke="rgba(255,255,255,0.55)" />
+                  <circle cx="210" cy="210" r="8" fill="#FFFFFF" />
+                  <text x="210" y="216" text-anchor="middle" fill="#FFFFFF" font-family="Inter Tight, sans-serif" font-weight="500" font-size="22" letter-spacing="7">INCEPTURE</text>
+                  <text x="26" y="388" fill="rgba(255,255,255,0.52)" font-family="DM Mono, monospace" font-size="11" letter-spacing="2">02 / 03 · 2025</text>
+                </svg>
+              </div>
+              <div class="work-body">
+                <div>
+                  <span class="work-eyebrow">OPEN THE MEMORY</span>
+                  <h3 class="work-title">INCEPTURE</h3>
+                  <div class="work-year">2025</div>
+                  <p class="work-roles">Web Design / 3D / Motion / Interaction / Development</p>
+                </div>
+                <button type="button" class="work-open-btn" data-open-case="incepture">Open Incepture</button>
+              </div>
+            </article>
+
+            <!-- Card 3: PORTFOLIO V1 -->
+            <article class="work-card" data-work-index="2">
+              <div class="work-visual" aria-hidden="true">
+                <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="420" height="420" fill="#0B0B0D" />
+                  <rect x="44" y="44" width="332" height="332" fill="none" stroke="rgba(255,255,255,0.16)" />
+                  <g stroke="rgba(255,255,255,0.18)">
+                    <line x1="44" y1="210" x2="376" y2="210" />
+                    <line x1="210" y1="44" x2="210" y2="376" />
+                  </g>
+                  <polygon points="210,92 316,210 210,328 104,210" fill="none" stroke="#FFFFFF" stroke-width="1.2" />
+                  <text x="210" y="216" text-anchor="middle" fill="#FFFFFF" font-family="DM Mono, monospace" font-size="15" letter-spacing="4">PORTFOLIO V1</text>
+                  <text x="26" y="388" fill="rgba(255,255,255,0.52)" font-family="DM Mono, monospace" font-size="11" letter-spacing="2">03 / 03 · 2025</text>
+                </svg>
+              </div>
+              <div class="work-body">
+                <div>
+                  <span class="work-eyebrow">OPEN THE MEMORY</span>
+                  <h3 class="work-title">PORTFOLIO V1</h3>
+                  <div class="work-year">2025</div>
+                  <p class="work-roles">Web Design / Logo Design / Graphic Design / Development</p>
+                </div>
+                <button type="button" class="work-open-btn" data-open-case="v1">Open Portfolio v1</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="works-footer-bar">
+          <button type="button" class="retro-btn" disabled aria-disabled="true" title="Unavailable in Wake view">
+            <svg viewBox="0 0 14 16" width="14" height="16" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="0" width="4" height="4" />
+              <rect x="2" y="4" width="10" height="4" />
+              <rect x="0" y="8" width="14" height="4" />
+              <rect x="4" y="12" width="6" height="4" />
+            </svg>
+            <span>Play Retro, an 8-bit version of the dream</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- (05) AWARDS -->
+    <section class="awards-section" id="awards">
+      <span class="sec-tag" data-rv>(05) AWARDS</span>
+      <div class="awards-layout">
+        <div class="awards-shard-box" data-rv>
+          <div class="awards-orbit-stage shard-stage" data-shard-scroll="0.12">
+            <canvas class="shard-canvas" data-shard-canvas="awards" width="360" height="360" aria-hidden="true"></canvas>
+            <div class="awards-number">15</div>
+            <svg class="orbit-ring" viewBox="0 0 360 360" aria-hidden="true">
+              <defs>
+                <path id="awardsOrbitPath" d="M 180,180 m -148,0 a 148,148 0 1,1 296,0 a 148,148 0 1,1 -296,0" />
+              </defs>
+              <text fill="rgba(255,255,255,0.75)" font-family="DM Mono, monospace" font-size="10.2" letter-spacing="4.6">
+                <textPath href="#awardsOrbitPath">THE FWA · CSS WINNER · MUZLI · CSS DESIGN AWARDS · THE FWA · CSS WINNER · </textPath>
+              </text>
+            </svg>
+          </div>
+          <div class="awards-count-label">15 awards</div>
+        </div>
+
+        <div class="awards-groups" data-rv>
+          <!-- 2026 Portfolio v2 -->
+          <div>
+            <div class="award-group-head">
+              <h2 class="award-group-title">Portfolio v2</h2>
+              <span class="award-group-year">2026</span>
+            </div>
+            <ul class="award-items">
+              <li class="award-item"><span>FWA of the Day</span><span class="award-org">The FWA</span></li>
+              <li class="award-item"><span>Site of the Month</span><span class="award-org">CSS Winner</span></li>
+              <li class="award-item"><span>Site of the Day</span><span class="award-org">CSS Winner</span></li>
+              <li class="award-item"><span>Muzli Picks Honor</span><span class="award-org">Muzli</span></li>
+            </ul>
+          </div>
+
+          <!-- 2025 INCEPTURE -->
+          <div>
+            <div class="award-group-head">
+              <h2 class="award-group-title">INCEPTURE</h2>
+              <span class="award-group-year">2025</span>
+            </div>
+            <ul class="award-items">
+              <li class="award-item"><span>FWA of the Day</span><span class="award-org">The FWA</span></li>
+              <li class="award-item"><span>Special Kudos</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Best UI Design</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Best UX Design</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Best Innovation</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Site of the Day</span><span class="award-org">CSS Winner</span></li>
+            </ul>
+          </div>
+
+          <!-- 2025 Portfolio v1 -->
+          <div>
+            <div class="award-group-head">
+              <h2 class="award-group-title">Portfolio v1</h2>
+              <span class="award-group-year">2025</span>
+            </div>
+            <ul class="award-items">
+              <li class="award-item"><span>Special Kudos</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Best UI Design</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Best UX Design</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Best Innovation</span><span class="award-org">CSS Design Awards</span></li>
+              <li class="award-item"><span>Site of the Day</span><span class="award-org">CSS Winner</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (06) CONTACT / FOOTER -->
+    <footer class="contact-section" id="contact">
+      <span class="sec-tag" data-rv>(06) CONTACT</span>
+      <div class="contact-top-grid">
+        <div>
+          <h2 class="say-hello" data-rv>SAY HELLO.</h2>
+          <div class="contact-links" data-rv>
+            <a href="mailto:hello@klaraholmhouse.example" class="contact-primary-link">Send an email ↗</a>
+            <div class="contact-meta-links">
+              <a href="https://klaraholmhouse.example" target="_blank" rel="noopener noreferrer">ELSEWHERE — X ↗</a>
+              <button type="button" class="dream-cta-link" id="contactDreamBtn">STILL AWAKE? — ENTER THE DREAM →</button>
+            </div>
+          </div>
+        </div>
+        <div class="shard-stage contact-shard-wrap" data-shard-scroll="-0.1">
+          <canvas class="shard-canvas" data-shard-canvas="contact" width="260" height="260" aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Klara Holm House</span>
+        <a href="#top" class="back-top-btn">BACK TO TOP ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- (04) DREAM MODE OVERLAY ("LIBER SOMNII") -->
+  <section class="dream-overlay" id="dreamOverlay" aria-label="Dream mode — LIBER SOMNII" aria-hidden="true">
+    <div class="dream-sky" aria-hidden="true"></div>
+
+    <!-- Book intro view -->
+    <div class="dream-book-view" id="dreamBookView">
+      <div class="dream-book-shell">
+        <span class="sec-tag" style="color: var(--dream-violet);">(04) DREAM MODE</span>
+        <h2 class="dream-title">LIBER SOMNII</h2>
+
+        <div class="dream-book">
+          <div class="book-page book-page-left">
+            <div>
+              <div class="book-kicker">How to play</div>
+              <h3 class="book-rule-title" id="ruleTitle">Move</h3>
+              <div class="book-rule-jp" id="ruleJp" lang="ja">移動</div>
+              <p class="book-rule-desc" id="ruleDesc">Use WASD or the mouse. Nightmares cost life; at zero, you wake.</p>
+            </div>
+            <div class="book-kicker" id="ruleIndexLabel">RULE 01 / 07</div>
+          </div>
+
+          <div class="book-page">
+            <div>
+              <div class="book-kicker" style="margin-bottom: 14px;">SEVEN RULES</div>
+              <ul class="book-rules-index" id="bookRulesIndex">
+                <li class="is-current" data-rule-idx="0"><span>01. Move</span><span lang="ja">移動</span></li>
+                <li data-rule-idx="1"><span>02. Attack</span><span lang="ja">攻撃</span></li>
+                <li data-rule-idx="2"><span>03. Gather</span><span lang="ja">収集</span></li>
+                <li data-rule-idx="3"><span>04. Grow</span><span lang="ja">成長</span></li>
+                <li data-rule-idx="4"><span>05. Fuse</span><span lang="ja">融合</span></li>
+                <li data-rule-idx="5"><span>06. Overdrive</span><span lang="ja">オーバードライブ</span></li>
+                <li data-rule-idx="6"><span>07. Reclaim</span><span lang="ja">奪還</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="book-actions">
+          <button type="button" class="dream-btn" id="turnPageBtn">TURN THE PAGE →</button>
+          <button type="button" class="dream-btn dream-btn-start" id="startDreamBtn">START [ESC]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dream Game World + HUD -->
+    <div class="dream-game-view" id="dreamGameView">
+      <canvas id="dreamGameCanvas"></canvas>
+      <div class="dream-hud">
+        <div class="dream-hud-top">
+          <div class="dream-hud-group">
+            <span>LEVEL · 1</span>
+            <span class="dream-life" id="dreamLifeValue">100</span>
+            <span id="dreamTimerValue">00:00</span>
+          </div>
+          <div class="dream-hud-group">
+            <span id="dreamMemoriesValue">Memories 0 of 3</span>
+            <button type="button" class="dream-hud-btn" id="dreamPauseBtn">Pause</button>
+            <button type="button" class="dream-hud-btn" id="dreamSoundBtn">Sound off</button>
+          </div>
+        </div>
+        <div class="dream-hud-bottom">
+          <span>MOVE / CLICK / SPACE OVERDRIVE</span>
+          <span style="color: rgba(255,255,255,0.58);">CLICK WAKE BELOW TO RETURN</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE-STUDY DIALOG (Same URL overlay) -->
+  <div class="case-dialog-backdrop" id="caseBackdrop" role="dialog" aria-modal="true" aria-labelledby="caseTitle">
+    <div class="case-dialog">
+      <div class="case-dialog-top">
+        <span id="caseTag">(CASE STUDY) 03/03</span>
+        <button type="button" class="case-close-btn" id="caseCloseBtn">CLOSE [ESC]</button>
+      </div>
+
+      <h2 class="case-title" id="caseTitle">PORTFOLIO V1</h2>
+
+      <div class="case-meta-grid">
+        <div>
+          <span class="case-meta-label">BUILT WITH</span>
+          <span class="case-meta-value" id="caseBuiltWith">Framer · React</span>
+        </div>
+        <div>
+          <span class="case-meta-label">YEAR</span>
+          <span class="case-meta-value" id="caseYear">2025</span>
+        </div>
+        <div>
+          <span class="case-meta-label">ROLE</span>
+          <span class="case-meta-value" id="caseRole">Web Design / Logo Design / Graphic Design / Development</span>
+        </div>
+      </div>
+
+      <div class="case-visual-stage" id="caseVisualStage" aria-hidden="true"></div>
+
+      <div class="case-dialog-foot">
+        <a href="https://klaraholmhouse.example" target="_blank" rel="noopener noreferrer" class="case-live-link" id="caseLiveLink">klaraholmhouse.example ↗</a>
+        <button type="button" class="case-next-btn" id="caseNextBtn">NEXT PROJECT 01/03 Portfolio V2</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ===========================
+         1. LOADER & ENTRY GATE
+         =========================== */
+      const loaderScreen = document.getElementById('loaderScreen');
+      const loaderCounter = document.getElementById('loaderCounter');
+      const gateScreen = document.getElementById('gateScreen');
+      const gateEnterBtn = document.getElementById('gateEnterBtn');
+      const gateSoundBtn = document.getElementById('gateSoundBtn');
+      const navSoundBtn = document.getElementById('navSoundBtn');
+      const navSoundLabel = document.getElementById('navSoundLabel');
+      const dreamSoundBtn = document.getElementById('dreamSoundBtn');
+
+      let soundOn = true;
+
+      function syncSoundUI() {
+        navSoundBtn.setAttribute('data-sound', soundOn ? 'on' : 'off');
+        navSoundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        navSoundLabel.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+        gateSoundBtn.textContent = soundOn ? 'Sound on — turn it off' : 'Sound off — turn it on';
+        dreamSoundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+      }
+
+      gateSoundBtn.addEventListener('click', function () {
+        soundOn = !soundOn;
+        syncSoundUI();
+      });
+
+      navSoundBtn.addEventListener('click', function () {
+        soundOn = !soundOn;
+        syncSoundUI();
+      });
+
+      dreamSoundBtn.addEventListener('click', function () {
+        soundOn = !soundOn;
+        syncSoundUI();
+      });
+
+      function finishLoader() {
+        loaderCounter.textContent = '100';
+        loaderScreen.classList.add('is-done');
+        gateScreen.classList.add('is-active');
+      }
+
+      if (reducedMotion) {
+        finishLoader();
+      } else {
+        const steps = ['012', '034', '057', '078', '088', '089', '090', '096', '100'];
+        let stepIdx = 0;
+        const timer = setInterval(function () {
+          loaderCounter.textContent = steps[stepIdx];
+          stepIdx += 1;
+          if (stepIdx >= steps.length) {
+            clearInterval(timer);
+            setTimeout(finishLoader, 180);
+          }
+        }, 115);
+      }
+
+      gateEnterBtn.addEventListener('click', function () {
+        gateScreen.classList.remove('is-active');
+        document.body.classList.remove('is-locked');
+        syncSoundUI();
+        revealVisible();
+      });
+
+      /* ===========================
+         2. H1 PER-CHARACTER REVEAL SPAN
+         =========================== */
+      const heroH1 = document.getElementById('heroH1');
+      if (heroH1 && !reducedMotion) {
+        const raw = heroH1.textContent.trim();
+        heroH1.textContent = '';
+        const words = raw.split(' ');
+        let charIndex = 0;
+        words.forEach(function (word, wIdx) {
+          const wSpan = document.createElement('span');
+          wSpan.style.display = 'inline-block';
+          wSpan.style.whiteSpace = 'nowrap';
+          for (let i = 0; i < word.length; i += 1) {
+            const c = document.createElement('span');
+            c.className = 'fx-c';
+            c.style.setProperty('--k', String(charIndex));
+            c.textContent = word[i];
+            wSpan.appendChild(c);
+            charIndex += 1;
+          }
+          heroH1.appendChild(wSpan);
+          if (wIdx < words.length - 1) {
+            heroH1.appendChild(document.createTextNode(' '));
+          }
+        });
+      }
+
+      /* ===========================
+         3. SCROLL REVEAL (IntersectionObserver)
+         =========================== */
+      const revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-rv]'));
+      function revealVisible() {
+        const vh = window.innerHeight || 900;
+        revealEls.forEach(function (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.92) {
+            el.classList.add('in');
+          }
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(function (el) { io.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('in'); });
+      }
+
+      /* ===========================
+         4. PIXELATED SHARD CURSOR FOLLOWER
+         =========================== */
+      const pixelCursor = document.getElementById('pixelCursor');
+      window.addEventListener('pointermove', function (e) {
+        if (!pixelCursor) return;
+        pixelCursor.classList.add('is-visible');
+        pixelCursor.style.transform = 'translate3d(' + (e.clientX + 12) + 'px, ' + (e.clientY + 12) + 'px, 0)';
+      }, { passive: true });
+
+      /* ===========================
+         5. 3D GLASS/ICE SHARD CANVAS RENDERER
+         =========================== */
+      const shardCanvases = Array.prototype.slice.call(document.querySelectorAll('[data-shard-canvas]'));
+
+      function drawGlassShard(canvas, t, variant) {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.36;
+
+        // 3D crystal vertices
+        const yaw = t * 0.55;
+        const pitch = Math.sin(t * 0.4) * 0.35 + 0.25;
+        const floatY = Math.sin(t * 1.1) * (radius * 0.06);
+
+        const pts3D = [
+          [0, -1.32, 0],
+          [0.72, -0.34, 0.48],
+          [0.86, 0.26, -0.35],
+          [0.05, 1.24, 0.16],
+          [-0.78, 0.44, 0.42],
+          [-0.72, -0.46, -0.46],
+          [0.0, -0.1, 0.72]
+        ];
+
+        const projected = pts3D.map(function (p) {
+          const x1 = p[0] * Math.cos(yaw) - p[2] * Math.sin(yaw);
+          const z1 = p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw);
+          const y2 = p[1] * Math.cos(pitch) - z1 * Math.sin(pitch);
+          const z2 = p[1] * Math.sin(pitch) + z1 * Math.cos(pitch);
+          const scale = 2.6 / (3.1 - z2);
+          return {
+            x: cx + x1 * radius * scale,
+            y: cy + floatY + y2 * radius * scale,
+            z: z2
+          };
+        });
+
+        const faces = [
+          [0, 1, 6], [0, 6, 4], [0, 5, 4], [0, 2, 1], [0, 5, 2],
+          [3, 6, 1], [3, 4, 6], [3, 1, 2], [3, 2, 5], [3, 5, 4]
+        ];
+
+        // Sort back-to-front
+        const sortedFaces = faces.map(function (f, idx) {
+          const avgZ = (projected[f[0]].z + projected[f[1]].z + projected[f[2]].z) / 3;
+          return { f: f, z: avgZ, idx: idx };
+        }).sort(function (a, b) { return a.z - b.z; });
+
+        const isDark = variant === 'awards';
+
+        sortedFaces.forEach(function (item) {
+          const a = projected[item.f[0]];
+          const b = projected[item.f[1]];
+          const c = projected[item.f[2]];
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(c.x, c.y);
+          ctx.closePath();
+
+          const grad = ctx.createLinearGradient(a.x, a.y, c.x, c.y);
+          if (isDark) {
+            grad.addColorStop(0, 'rgba(255, 255, 255, ' + (0.14 + (item.idx % 3) * 0.08) + ')');
+            grad.addColorStop(0.6, 'rgba(125, 249, 255, 0.14)');
+            grad.addColorStop(1, 'rgba(185, 140, 255, 0.18)');
+          } else {
+            grad.addColorStop(0, 'rgba(255, 255, 255, ' + (0.48 + (item.idx % 3) * 0.12) + ')');
+            grad.addColorStop(0.55, 'rgba(220, 232, 245, 0.34)');
+            grad.addColorStop(1, 'rgba(14, 27, 51, 0.12)');
+          }
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.42)' : 'rgba(17, 17, 17, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+      }
+
+      let shardStart = performance.now();
+      function tickShards(now) {
+        const t = reducedMotion ? 0.6 : (now - shardStart) * 0.001;
+        shardCanvases.forEach(function (cv) {
+          drawGlassShard(cv, t, cv.getAttribute('data-shard-canvas'));
+        });
+        if (!reducedMotion) {
+          requestAnimationFrame(tickShards);
+        }
+      }
+      requestAnimationFrame(tickShards);
+
+      /* ===========================
+         6. WORKS PINNED HORIZONTAL CAROUSEL & SHARD SCROLL PARALLAX
+         =========================== */
+      const worksSection = document.getElementById('work');
+      const worksTrack = document.getElementById('worksTrack');
+      const worksCounter = document.getElementById('worksCounter');
+      const shardStages = Array.prototype.slice.call(document.querySelectorAll('[data-shard-scroll]'));
+
+      function updateScrollEffects() {
+        const sy = window.scrollY || window.pageYOffset;
+
+        // Scroll-linked shard float
+        if (!reducedMotion) {
+          shardStages.forEach(function (el) {
+            const factor = parseFloat(el.getAttribute('data-shard-scroll')) || 0;
+            const rect = el.getBoundingClientRect();
+            const offset = (rect.top - window.innerHeight * 0.5) * factor;
+            el.style.transform = 'translate3d(0, ' + offset.toFixed(1) + 'px, 0)';
+          });
+        }
+
+        // Works horizontal carousel
+        if (worksSection && worksTrack && window.innerWidth >= 760 && !reducedMotion) {
+          const rect = worksSection.getBoundingClientRect();
+          const maxScroll = Math.max(1, worksSection.offsetHeight - window.innerHeight);
+          const progress = Math.min(1, Math.max(0, -rect.top / maxScroll));
+          const maxShift = Math.max(0, worksTrack.scrollWidth - worksTrack.parentElement.clientWidth);
+          worksTrack.style.transform = 'translate3d(' + (-progress * maxShift).toFixed(1) + 'px, 0, 0)';
+
+          const idx = progress < 0.34 ? 1 : progress < 0.72 ? 2 : 3;
+          worksCounter.textContent = '0' + idx + ' / 03';
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      window.addEventListener('resize', updateScrollEffects);
+      updateScrollEffects();
+
+      /* ===========================
+         7. CASE-STUDY DIALOG
+         =========================== */
+      const caseBackdrop = document.getElementById('caseBackdrop');
+      const caseCloseBtn = document.getElementById('caseCloseBtn');
+      const caseTag = document.getElementById('caseTag');
+      const caseTitle = document.getElementById('caseTitle');
+      const caseBuiltWith = document.getElementById('caseBuiltWith');
+      const caseYear = document.getElementById('caseYear');
+      const caseRole = document.getElementById('caseRole');
+      const caseVisualStage = document.getElementById('caseVisualStage');
+      const caseNextBtn = document.getElementById('caseNextBtn');
+
+      const CASES = {
+        v2: {
+          tag: '(CASE STUDY) 01/03',
+          title: 'PORTFOLIO V2',
+          builtWith: 'WebGL · Interactive System (extended details unverified)',
+          year: '2026',
+          role: 'Web Design / 3D / Motion / Interaction / Game Design / Development',
+          nextKey: 'incepture',
+          nextLabel: 'NEXT PROJECT 02/03 INCEPTURE',
+          svg: '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#0A0E1B"/><circle cx="400" cy="225" r="150" stroke="rgba(125,249,255,0.35)" fill="none"/><polygon points="400,60 510,210 430,390 310,330 290,175" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="1.4"/><text x="400" y="232" text-anchor="middle" fill="#FFFFFF" font-family="Inter Tight, sans-serif" font-size="34" letter-spacing="8">PORTFOLIO V2</text></svg>'
+        },
+        incepture: {
+          tag: '(CASE STUDY) 02/03',
+          title: 'INCEPTURE',
+          builtWith: 'Interactive Web · 3D (extended details unverified)',
+          year: '2025',
+          role: 'Web Design / 3D / Motion / Interaction / Development',
+          nextKey: 'v1',
+          nextLabel: 'NEXT PROJECT 03/03 Portfolio V1',
+          svg: '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#050507"/><g stroke="rgba(255,255,255,0.22)"><line x1="400" y1="225" x2="120" y2="40"/><line x1="400" y1="225" x2="680" y2="60"/><line x1="400" y1="225" x2="720" y2="390"/><line x1="400" y1="225" x2="80" y2="370"/></g><text x="400" y="234" text-anchor="middle" fill="#FFFFFF" font-family="Inter Tight, sans-serif" font-size="40" letter-spacing="12">INCEPTURE</text></svg>'
+        },
+        v1: {
+          tag: '(CASE STUDY) 03/03',
+          title: 'PORTFOLIO V1',
+          builtWith: 'Framer · React',
+          year: '2025',
+          role: 'Web Design / Logo Design / Graphic Design / Development',
+          nextKey: 'v2',
+          nextLabel: 'NEXT PROJECT 01/03 Portfolio V2',
+          svg: '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#000000"/><g stroke="rgba(255,255,255,0.2)"><line x1="400" y1="225" x2="400" y2="10"/><line x1="400" y1="225" x2="780" y2="120"/><line x1="400" y1="225" x2="760" y2="380"/><line x1="400" y1="225" x2="400" y2="440"/><line x1="400" y1="225" x2="40" y2="380"/><line x1="400" y1="225" x2="20" y2="120"/></g><circle cx="400" cy="225" r="124" stroke="rgba(255,255,255,0.35)" fill="none"/><text x="400" y="234" text-anchor="middle" fill="#FFFFFF" font-family="Inter Tight, sans-serif" font-weight="500" font-size="38" letter-spacing="11">INCEPTURE</text><text x="40" y="418" fill="rgba(255,255,255,0.5)" font-family="DM Mono, monospace" font-size="12" letter-spacing="3">01 · PORTFOLIO V1 LIVE ARCHIVE</text></svg>'
+        }
+      };
+
+      let currentCaseKey = 'v1';
+
+      function openCaseDialog(key) {
+        const data = CASES[key] || CASES.v1;
+        currentCaseKey = key;
+        caseTag.textContent = data.tag;
+        caseTitle.textContent = data.title;
+        caseBuiltWith.textContent = data.builtWith;
+        caseYear.textContent = data.year;
+        caseRole.textContent = data.role;
+        caseVisualStage.innerHTML = data.svg;
+        caseNextBtn.textContent = data.nextLabel;
+        caseBackdrop.classList.add('is-open');
+        document.body.classList.add('is-locked');
+      }
+
+      function closeCaseDialog() {
+        caseBackdrop.classList.remove('is-open');
+        if (!dreamOverlay.classList.contains('is-open')) {
+          document.body.classList.remove('is-locked');
+        }
+      }
+
+      document.querySelectorAll('[data-open-case]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openCaseDialog(btn.getAttribute('data-open-case'));
+        });
+      });
+
+      caseCloseBtn.addEventListener('click', closeCaseDialog);
+      caseBackdrop.addEventListener('click', function (e) {
+        if (e.target === caseBackdrop) closeCaseDialog();
+      });
+      caseNextBtn.addEventListener('click', function () {
+        const nextKey = (CASES[currentCaseKey] && CASES[currentCaseKey].nextKey) || 'v2';
+        openCaseDialog(nextKey);
+      });
+
+      /* ===========================
+         8. DREAM MODE ("LIBER SOMNII" + GAME SIMULATION)
+         =========================== */
+      const dreamOverlay = document.getElementById('dreamOverlay');
+      const wakeToggleBtn = document.getElementById('wakeToggleBtn');
+      const dreamToggleBtn = document.getElementById('dreamToggleBtn');
+      const contactDreamBtn = document.getElementById('contactDreamBtn');
+      const dreamBookView = document.getElementById('dreamBookView');
+      const dreamGameView = document.getElementById('dreamGameView');
+      const turnPageBtn = document.getElementById('turnPageBtn');
+      const startDreamBtn = document.getElementById('startDreamBtn');
+      const bookRulesIndex = document.getElementById('bookRulesIndex');
+      const ruleTitle = document.getElementById('ruleTitle');
+      const ruleJp = document.getElementById('ruleJp');
+      const ruleDesc = document.getElementById('ruleDesc');
+      const ruleIndexLabel = document.getElementById('ruleIndexLabel');
+      const dreamPauseBtn = document.getElementById('dreamPauseBtn');
+      const dreamTimerValue = document.getElementById('dreamTimerValue');
+      const dreamLifeValue = document.getElementById('dreamLifeValue');
+      const dreamMemoriesValue = document.getElementById('dreamMemoriesValue');
+      const dreamCanvas = document.getElementById('dreamGameCanvas');
+
+      const DREAM_RULES = [
+        { title: 'Move', jp: '移動', desc: 'Use WASD or the mouse. Nightmares cost life; at zero, you wake.' },
+        { title: 'Attack', jp: '攻撃', desc: 'Click to release light pulses into encroaching nightmares.' },
+        { title: 'Gather', jp: '収集', desc: 'Collect drifting fragments scattered across the dream field.' },
+        { title: 'Grow', jp: '成長', desc: 'Expand your radiance as fragments accumulate.' },
+        { title: 'Fuse', jp: '融合', desc: 'Bind collected shards together to stabilise your form.' },
+        { title: 'Overdrive', jp: 'オーバードライブ', desc: 'Press Space to trigger Overdrive and clear nearby threats.' },
+        { title: 'Reclaim', jp: '奪還', desc: 'Recover the three lost memories within the dream.' }
+      ];
+
+      let ruleIdx = 0;
+      let dreamState = 'closed'; // 'closed' | 'book' | 'game'
+      let gamePaused = false;
+      let gameSeconds = 0;
+      let gameLife = 100;
+      let gameMemories = 0;
+      let gameTimerId = null;
+      let gameRafId = null;
+      let playerPos = { x: 0.5, y: 0.5 };
+      let targetPos = { x: 0.5, y: 0.5 };
+
+      function renderRule(idx) {
+        ruleIdx = (idx + DREAM_RULES.length) % DREAM_RULES.length;
+        const r = DREAM_RULES[ruleIdx];
+        ruleTitle.textContent = r.title;
+        ruleJp.textContent = r.jp;
+        ruleDesc.textContent = r.desc;
+        ruleIndexLabel.textContent = 'RULE 0' + (ruleIdx + 1) + ' / 07';
+        bookRulesIndex.querySelectorAll('li').forEach(function (li, i) {
+          li.classList.toggle('is-current', i === ruleIdx);
+        });
+      }
+
+      turnPageBtn.addEventListener('click', function () {
+        renderRule(ruleIdx + 1);
+      });
+
+      bookRulesIndex.querySelectorAll('li').forEach(function (li) {
+        li.addEventListener('click', function () {
+          renderRule(parseInt(li.getAttribute('data-rule-idx'), 10) || 0);
+        });
+      });
+
+      function openDreamMode() {
+        dreamState = 'book';
+        dreamOverlay.classList.add('is-open');
+        dreamOverlay.setAttribute('aria-hidden', 'false');
+        dreamBookView.classList.remove('is-hidden');
+        dreamGameView.classList.remove('is-active');
+        wakeToggleBtn.classList.remove('is-active');
+        dreamToggleBtn.classList.add('is-active');
+        pixelCursor.setAttribute('data-mode', 'dream');
+        document.body.classList.add('is-locked');
+        renderRule(0);
+      }
+
+      function exitToWake() {
+        dreamState = 'closed';
+        dreamOverlay.classList.remove('is-open');
+        dreamOverlay.setAttribute('aria-hidden', 'true');
+        dreamGameView.classList.remove('is-active');
+        dreamToggleBtn.classList.remove('is-active');
+        wakeToggleBtn.classList.add('is-active');
+        pixelCursor.setAttribute('data-mode', 'wake');
+        if (!caseBackdrop.classList.contains('is-open')) {
+          document.body.classList.remove('is-locked');
+        }
+        clearInterval(gameTimerId);
+        cancelAnimationFrame(gameRafId);
+      }
+
+      function startDreamGame() {
+        dreamState = 'game';
+        gamePaused = false;
+        gameSeconds = 0;
+        gameLife = 100;
+        gameMemories = 0;
+        dreamPauseBtn.textContent = 'Pause';
+        dreamTimerValue.textContent = '00:00';
+        dreamLifeValue.textContent = '100';
+        dreamLifeValue.classList.remove('is-low');
+        dreamMemoriesValue.textContent = 'Memories 0 of 3';
+        dreamBookView.classList.add('is-hidden');
+        dreamGameView.classList.add('is-active');
+
+        clearInterval(gameTimerId);
+        gameTimerId = setInterval(function () {
+          if (!gamePaused && dreamState === 'game') {
+            gameSeconds += 1;
+            const mm = String(Math.floor(gameSeconds / 60)).padStart(2, '0');
+            const ss = String(gameSeconds % 60).padStart(2, '0');
+            dreamTimerValue.textContent = mm + ':' + ss;
+          }
+        }, 1000);
+
+        runDreamCanvas();
+      }
+
+      const dreamNodes = [
+        { x: 0.25, y: 0.34, collected: false },
+        { x: 0.74, y: 0.32, collected: false },
+        { x: 0.62, y: 0.72, collected: false }
+      ];
+
+      function runDreamCanvas() {
+        cancelAnimationFrame(gameRafId);
+        const ctx = dreamCanvas.getContext('2d');
+        if (!ctx) return;
+
+        function resize() {
+          dreamCanvas.width = window.innerWidth;
+          dreamCanvas.height = window.innerHeight;
+        }
+        resize();
+
+        function frame(now) {
+          if (dreamState !== 'game') return;
+          const w = dreamCanvas.width;
+          const h = dreamCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          if (!gamePaused) {
+            playerPos.x += (targetPos.x - playerPos.x) * 0.08;
+            playerPos.y += (targetPos.y - playerPos.y) * 0.08;
+          }
+
+          // Luminous radial field
+          const px = playerPos.x * w;
+          const py = playerPos.y * h;
+          const glow = ctx.createRadialGradient(px, py, 4, px, py, 120);
+          glow.addColorStop(0, 'rgba(125, 249, 255, 0.75)');
+          glow.addColorStop(0.45, 'rgba(185, 140, 255, 0.28)');
+          glow.addColorStop(1, 'rgba(42, 26, 74, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(px, py, 120, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glowing figure core
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(px, py, 8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Drifting memory shards
+          dreamNodes.forEach(function (node, i) {
+            if (node.collected) return;
+            const nx = node.x * w + Math.sin(now * 0.001 + i) * 14;
+            const ny = node.y * h + Math.cos(now * 0.0012 + i) * 14;
+            const dist = Math.hypot(px - nx, py - ny);
+            if (dist < 32 && !gamePaused) {
+              node.collected = true;
+              gameMemories += 1;
+              dreamMemoriesValue.textContent = 'Memories ' + gameMemories + ' of 3';
+            }
+            ctx.save();
+            ctx.translate(nx, ny);
+            ctx.rotate(now * 0.001 + i);
+            ctx.strokeStyle = '#FFE38F';
+            ctx.fillStyle = 'rgba(255, 227, 143, 0.25)';
+            ctx.beginPath();
+            ctx.moveTo(0, -14);
+            ctx.lineTo(10, 0);
+            ctx.lineTo(0, 14);
+            ctx.lineTo(-10, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          if (!reducedMotion) {
+            gameRafId = requestAnimationFrame(frame);
+          }
+        }
+        gameRafId = requestAnimationFrame(frame);
+      }
+
+      dreamCanvas.addEventListener('pointermove', function (e) {
+        if (dreamState !== 'game' || gamePaused) return;
+        targetPos.x = e.clientX / Math.max(1, window.innerWidth);
+        targetPos.y = e.clientY / Math.max(1, window.innerHeight);
+      });
+
+      dreamPauseBtn.addEventListener('click', function () {
+        gamePaused = !gamePaused;
+        dreamPauseBtn.textContent = gamePaused ? 'Resume' : 'Pause';
+      });
+
+      dreamToggleBtn.addEventListener('click', openDreamMode);
+      contactDreamBtn.addEventListener('click', openDreamMode);
+      wakeToggleBtn.addEventListener('click', exitToWake);
+      startDreamBtn.addEventListener('click', startDreamGame);
+
+      /* ===========================
+         9. KEYBOARD BEHAVIOUR (Escape in Case Study vs Dream Overlay)
+         =========================== */
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (caseBackdrop.classList.contains('is-open')) {
+            e.preventDefault();
+            closeCaseDialog();
+            return;
+          }
+          // Observed behaviour: pressing Esc on the Dream book overlay STARTS the game
+          if (dreamState === 'book') {
+            e.preventDefault();
+            startDreamGame();
+            return;
+          }
+          if (dreamState === 'game') {
+            e.preventDefault();
+            gamePaused = !gamePaused;
+            dreamPauseBtn.textContent = gamePaused ? 'Resume' : 'Pause';
+          }
+        }
+        if (dreamState === 'game' && !gamePaused) {
+          const step = 0.04;
+          if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') targetPos.y = Math.max(0.08, targetPos.y - step);
+          if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') targetPos.y = Math.min(0.92, targetPos.y + step);
+          if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') targetPos.x = Math.max(0.08, targetPos.x - step);
+          if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') targetPos.x = Math.min(0.92, targetPos.x + step);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

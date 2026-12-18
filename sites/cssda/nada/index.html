@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primer Lab — Primer Lab is the voice of the dealer.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+  [data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .ad-band { position: sticky; top: 0; z-index: 60; background: red; color: white; text-align: center; padding: 12px 24px; }
+  .ad-band strong { font-size: 17px; }
+  .ad-band span { font-size: 15px; margin-left: 12px; }
+  .ad-band a { font-size: 14px; font-weight: 700; margin-left: 12px; text-decoration: underline; }
+  header.site-header { position: sticky; top: 46px; z-index: 60; background: white; border-bottom: 1px solid lightgray; }
+  .topbar { max-width: 1200px; margin: 0 auto; padding: 10px 32px 0; text-align: right; }
+  .topbar a { font-size: 14px; font-weight: 700; }
+  nav.main-nav { max-width: 1200px; margin: 0 auto; padding: 12px 32px 16px; display: flex; gap: 28px; align-items: center; }
+  .logo { font-size: 28px; font-weight: 900; color: red; margin-right: 16px; }
+  .nav-item { position: relative; padding: 8px 0; }
+  .nav-item > a { font-size: 15px; font-weight: 700; }
+  .dropdown { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid lightgray; min-width: 220px; padding: 8px 0; }
+  .nav-item:hover .dropdown { display: block; }
+  .dropdown a { display: block; padding: 10px 20px; font-size: 14px; }
+  .dropdown a:hover { background: whitesmoke; }
+  .hero { background: darkblue; color: white; padding: 96px 32px; }
+  .hero-inner { max-width: 1200px; margin: 0 auto; }
+  .hero-photo { background: midnightblue; color: white; min-height: 120px; display: flex; align-items: center; justify-content: center; font-size: 15px; margin-bottom: 32px; }
+  .hero .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: 1px; color: white; }
+  .hero h1 { margin-top: 16px; font-size: 56px; font-weight: 900; line-height: 1.1; max-width: 800px; }
+  .hero .sub { margin-top: 20px; font-size: 19px; line-height: 1.55; max-width: 640px; }
+  .btn-red { background: red; color: white; border: none; border-radius: 4px; padding: 14px 26px; font-size: 15px; font-weight: 700; margin-top: 28px; }
+  .btn-red:hover { background: darkred; }
+  .show-band { background: darkblue; color: white; padding: 48px 32px; }
+  .show-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+  .show-inner h2 { font-size: 32px; font-weight: 900; }
+  .show-inner p { font-size: 17px; margin-top: 8px; }
+  .show-inner .btn-red { margin-top: 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  section.block { padding: 56px 0; }
+  section.block h2 { font-size: 36px; font-weight: 900; line-height: 1.15; }
+  .red-label { color: red; font-size: 14px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+  .events { background: darkblue; color: white; padding: 56px 32px; }
+  .events-inner { max-width: 1200px; margin: 0 auto; }
+  .events-inner h2 { font-size: 32px; font-weight: 900; }
+  .event-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+  .event-card { background: white; color: black; border-radius: 10px; padding: 24px; }
+  .event-card h3 { font-size: 19px; font-weight: 900; line-height: 1.35; }
+  .event-card p { margin-top: 10px; font-size: 15px; }
+  .news-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+  .news-card { background: white; border: 1px solid lightgray; border-radius: 10px; overflow: hidden; }
+  .news-photo { min-height: 150px; background: slategray; color: white; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .news-card h3 { padding: 18px 18px 20px; font-size: 18px; font-weight: 900; line-height: 1.4; }
+  .section-pale { background: whitesmoke; }
+  section.block p.body { margin-top: 16px; font-size: 17px; line-height: 1.65; max-width: 720px; }
+  section.block h3 { margin-top: 8px; font-size: 24px; font-weight: 900; }
+  .btn-outline-red { background: white; color: red; border: 1px solid red; border-radius: 4px; padding: 12px 22px; font-size: 15px; font-weight: 700; margin-top: 24px; }
+  .btn-outline-red:hover { background: red; color: white; }
+  footer.site-footer { background: darkblue; min-height: 120px; }
+  .about-hero { background: darkblue; color: white; padding: 96px 32px; }
+  .about-hero-inner { max-width: 1200px; margin: 0 auto; }
+  .about-photo { background: steelblue; color: white; min-height: 120px; display: flex; align-items: center; justify-content: center; font-size: 15px; margin-bottom: 32px; }
+  .about-hero h1 { font-size: 52px; font-weight: 900; }
+  .about-hero p { margin-top: 20px; font-size: 19px; line-height: 1.65; max-width: 760px; }
+</style>
+</head>
+<body>
+
+<div class="ad-band">
+  <strong>TOMORROW'S DMS, TODAY</strong>
+  <span>Your Entire Dealership | One Proven Platform</span>
+  <a data-dead>Learn More</a>
+</div>
+
+<header class="site-header">
+  <div class="topbar"><a data-view-link="about">ABOUT</a></div>
+  <nav class="main-nav">
+    <a class="logo" data-view-link="home">Primer Lab</a>
+    <span class="nav-item"><a data-dead>ADVOCACY</a></span>
+    <span class="nav-item"><a data-dead>EDUCATION</a></span>
+    <span class="nav-item"><a data-dead>EVENTS</a></span>
+    <span class="nav-item"><a data-dead>NEWS/DATA</a></span>
+    <span class="nav-item"><a data-dead>MEMBERSHIP</a></span>
+    <span class="nav-item"><a data-dead>FOUNDATION</a></span>
+  </nav>
+</header>
+
+<div class="view active" data-view="home">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-photo">[GAMBAR]</div>
+      <p class="eyebrow">ADVOCACY. EDUCATION. EVENTS.</p>
+      <h1>Primer Lab is the voice of the dealer.</h1>
+      <p class="sub">We fiercely advocate for new-car and -truck dealers, providing unrivaled education and networking opportunities.</p>
+      <button class="btn-red" type="button" data-dead>BECOME A MEMBER</button>
+    </div>
+  </section>
+
+  <section class="show-band">
+    <div class="show-inner">
+      <div>
+        <h2>THE Primer Lab SHOW 2027</h2>
+        <p>FEB. 3-6, 2027 &bull; LAS VEGAS</p>
+      </div>
+      <button class="btn-red" type="button" data-dead>REGISTER NOW</button>
+    </div>
+  </section>
+
+  <section class="events">
+    <div class="events-inner">
+      <h2>UPCOMING EVENTS</h2>
+      <div class="event-grid">
+        <article class="event-card">
+          <h3>THE Primer Lab SHOW 2027</h3>
+          <p>FEB. 3-6, 2027 &bull; LAS VEGAS, NV</p>
+        </article>
+        <article class="event-card">
+          <h3>Primer Lab CONVENTION &mdash; WASHINGTON, D.C.</h3>
+        </article>
+        <article class="event-card">
+          <h3>Primer Lab WEBINAR SERIES: AI IN THE DEALERSHIP</h3>
+          <p>DEC. 10, 2025 &bull; 1 PM ET</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="block">
+      <p class="red-label">PROFESSIONAL DEVELOPMENT</p>
+      <h2>RESOURCES FOR DEALERS</h2>
+      <button class="btn-outline-red" type="button" data-dead>EXPLORE RESOURCES</button>
+    </section>
+
+    <section class="block">
+      <p class="red-label">THE VOICE OF THE DEALER</p>
+      <h3>Explore our advocacy work</h3>
+      <p class="body">Learn about how Primer Lab represents dealers before Congress and federal agencies on issues that matter most to the industry &mdash; from EV mandates to franchise laws.</p>
+      <button class="btn-outline-red" type="button" data-dead>EXPLORE ADVOCACY</button>
+    </section>
+
+    <section class="block">
+      <p class="red-label">LEADERSHIP DEVELOPMENT</p>
+      <h3>Explore the Primer Lab Academy</h3>
+      <p class="body">The Primer Lab Academy is the industry's premier leadership development program, helping dealership leaders build skills to lead with confidence and drive growth.</p>
+      <button class="btn-outline-red" type="button" data-dead>EXPLORE THE ACADEMY</button>
+    </section>
+
+    <section class="block">
+      <p class="red-label">Primer Lab RESEARCH</p>
+      <h3>Explore Primer Lab Research</h3>
+      <p class="body">Data-driven insights and analysis that help dealers navigate the evolving auto retail landscape &mdash; from economic indicators to sales trends and consumer behavior.</p>
+      <button class="btn-outline-red" type="button" data-dead>EXPLORE RESEARCH</button>
+    </section>
+
+    <section class="block">
+      <p class="red-label">LATEST NEWS</p>
+      <div class="news-row">
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>What High-Performing Dealerships Are Doing Differently With AI</h3></article>
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>$40,000 for St. Jude in Honor of Colleague's Daughter</h3></article>
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>Veteran to Dealer Principal</h3></article>
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>Omar Rodriguez: From Marine Corps Veteran to Dealer Principal</h3></article>
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>Advocacy and Service: A Profile of Rick DeSilva Jr., Liberty Subaru (N.J.)</h3></article>
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>Growing Together: A Profile of John Mitchell Jr.</h3></article>
+        <article class="news-card"><div class="news-photo">[GAMBAR]</div><h3>Primer Lab Chairman Rob Cochran &mdash; October 2026 Letter to Directors and ATAEs</h3></article>
+      </div>
+    </section>
+  </div>
+
+  <footer class="site-footer"></footer>
+</div>
+
+<div class="view" data-view="about">
+  <section class="about-hero">
+    <div class="about-hero-inner">
+      <div class="about-photo">[GAMBAR]</div>
+      <h1>About Primer Lab</h1>
+      <p>For more than 100 years, the National Automobile Dealers Association (Primer Lab) has been the national voice of franchised new-car dealerships, their employees and their customers.</p>
+      <p>Founded in 1917 when 30 dealers went to Washington, D.C., to successfully oppose a luxury tax on vehicles, Primer Lab continues to work on behalf of its 16,000+ members with all branches of government, car and truck manufacturers, the media and the public.</p>
+      <button class="btn-red" type="button" data-dead>BECOME A MEMBER</button>
+    </div>
+  </section>
+  <footer class="site-footer"></footer>
+</div>
+
+<script>
+  var links = document.querySelectorAll('[data-view-link]');
+  links.forEach(function (link) {
+    link.addEventListener('click', function () {
+      var target = link.getAttribute('data-view-link');
+      document.querySelectorAll('.view').forEach(function (view) {
+        view.classList.toggle('active', view.getAttribute('data-view') === target);
+      });
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

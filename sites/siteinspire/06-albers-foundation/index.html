@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oakhaven Studio One Foundation</title>
+<style>
+  :root{ --ink:#111111; --muted:#555555; --line:#dddddd; --oakhaven-yellow:#f2c200; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:#ffffff; color:var(--ink); font-family:system-ui,sans-serif; font-size:16px; line-height:1.5; }
+  a{ color:inherit; }
+  .serif{ font-family:serif; font-weight:400; }
+  header{ display:flex; align-items:center; justify-content:space-between; padding:20px 32px; }
+  .wordmark{ font-family:serif; font-size:22px; line-height:1.2; text-decoration:none; max-width:320px; }
+  .header-actions{ display:flex; gap:12px; align-items:center; }
+  .circle-btn{ width:48px; height:48px; border:1px solid var(--ink); border-radius:50%; background:#fff; cursor:pointer; font-size:13px; font-family:inherit; }
+  .circle-btn.menu-btn{ width:auto; padding:0 18px; border-radius:24px; }
+  main{ padding:0 32px; }
+  section{ padding:56px 0; border-top:1px solid var(--line); }
+  section:first-child{ border-top:none; }
+  h2{ font-family:serif; font-weight:400; font-size:34px; line-height:1.2; margin-bottom:16px; }
+  p{ margin-bottom:12px; max-width:640px; }
+  .small{ font-size:14px; color:var(--muted); }
+  .learn{ display:inline-block; margin-top:8px; }
+  /* Hero */
+  .hero-line{ font-family:serif; font-size:56px; line-height:1.1; margin-bottom:16px; }
+  .hero-gallery{ display:flex; gap:24px; overflow-x:auto; padding:24px 0 8px; }
+  .hero-gallery figure{ flex:0 0 420px; }
+  .hero-gallery figcaption{ font-size:14px; margin-top:10px; }
+  .art{ width:100%; height:300px; display:block; }
+  /* Category links */
+  .cat-list{ list-style:none; display:flex; flex-wrap:wrap; gap:8px 24px; font-size:15px; }
+  /* Bios */
+  .bios{ display:flex; gap:48px; flex-wrap:wrap; }
+  .bios article{ flex:1 1 300px; }
+  .bios h3{ font-family:serif; font-weight:400; font-size:26px; margin-bottom:10px; }
+  /* Carousels */
+  .carousel{ position:relative; }
+  .carousel-viewport{ overflow:hidden; }
+  .carousel-track{ display:flex; gap:24px; transition:transform 1s ease; }
+  .slide{ flex:0 0 360px; max-width:calc(100vw - 80px); padding:8px 0; }
+  .slide h3{ font-family:serif; font-weight:400; font-size:26px; margin-bottom:6px; }
+  .carousel-controls{ display:flex; gap:12px; margin-top:12px; }
+  .carousel-controls button{ background:#fff; border:1px solid var(--ink); padding:8px 16px; font-size:14px; font-family:inherit; cursor:pointer; }
+  .book-grid-note{ font-size:14px; color:var(--muted); }
+  /* Exhibitions / collaborators cards */
+  .slide .meta{ font-size:14px; color:var(--muted); }
+  /* Newsletter */
+  .newsletter-form{ display:flex; gap:8px; margin-top:12px; max-width:480px; }
+  .newsletter-form input[type="email"]{ flex:1; border:1px solid var(--ink); padding:10px 12px; font-size:15px; font-family:inherit; }
+  .newsletter-form button{ border:1px solid var(--ink); background:var(--ink); color:#fff; padding:10px 18px; font-size:15px; font-family:inherit; cursor:pointer; }
+  .social-links{ margin-top:16px; font-size:15px; }
+  .social-links a{ margin-right:16px; }
+  /* Mission */
+  .mission-list{ display:flex; gap:48px; flex-wrap:wrap; }
+  .mission-list article{ flex:1 1 260px; }
+  .mission-list h3{ font-family:serif; font-weight:400; font-size:24px; margin-bottom:10px; }
+  /* Footer */
+  footer{ border-top:1px solid var(--line); padding:40px 32px; }
+  footer nav{ margin:20px 0; }
+  footer nav a{ margin-right:20px; }
+  /* Overlays */
+  .overlay{ display:none; position:fixed; inset:0; background:#fff; z-index:50; overflow:auto; padding:32px; }
+  .overlay.open{ display:block; }
+  .overlay .close{ position:absolute; top:20px; right:32px; border:1px solid var(--ink); background:#fff; border-radius:50%; width:48px; height:48px; cursor:pointer; font-size:16px; }
+  .overlay h2{ font-size:30px; }
+  .overlay ul{ list-style:none; margin-top:24px; }
+  .overlay li{ margin-bottom:10px; }
+  .overlay .group{ font-family:serif; font-size:22px; margin-top:24px; }
+  .overlay input[type="search"]{ width:100%; max-width:560px; border:none; border-bottom:1px solid var(--ink); padding:12px 4px; font-size:24px; font-family:serif; margin-top:24px; }
+  /* Menu overlay (§8A rows 7, 12): fullscreen white overlay, live nav list + large artwork */
+  .menu-overlay .close{ width:auto; padding:0 18px; border-radius:24px; font-size:14px; }
+  .menu-layout{ display:flex; gap:48px; flex-wrap:wrap; margin-top:24px; }
+  .menu-nav{ flex:1 1 300px; }
+  .menu-nav ul{ margin-top:0; }
+  .menu-nav li{ margin-bottom:14px; }
+  .menu-nav a{ font-family:serif; font-size:28px; text-decoration:none; }
+  .menu-art{ flex:1 1 320px; }
+  .menu-art svg{ width:100%; height:auto; display:block; }
+  .menu-art figcaption{ font-size:14px; margin-top:10px; }
+  .note{ font-size:13px; color:var(--muted); }
+  @media (max-width:700px){
+    header, main, footer{ padding-left:16px; padding-right:16px; }
+    .hero-line{ font-size:36px; }
+    .hero-gallery figure{ flex-basis:300px; }
+    .wordmark{ font-size:18px; max-width:220px; }
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="index.html">Oakhaven Studio One Foundation</a>
+  <div class="header-actions">
+    <button class="circle-btn" id="searchBtn" type="button" aria-label="Search">&#9906;</button>
+    <button class="circle-btn menu-btn" id="menuBtn" type="button">Menu</button>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section aria-label="Introduction">
+    <p class="hero-line">We exist to open eyes.</p>
+    <p><a class="learn" href="oakhavens/biography.html">&#8594; Learn more</a></p>
+    <div class="hero-gallery">
+      <figure>
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="Stand-in for Study for Tribute to the Square: Lone Light, 1962 — nested yellow squares"><rect width="420" height="300" fill="#f2c200"/><rect x="60" y="40" width="300" height="220" fill="#e8a800"/><rect x="120" y="80" width="180" height="140" fill="#f7d54d"/><rect x="170" y="115" width="80" height="70" fill="#fff3b0"/></svg>
+        <figcaption>Jonas Oakhaven, Study for Tribute to the Square: Lone Light, 1962</figcaption>
+      </figure>
+      <figure>
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="Stand-in for Red Wander I, 1969 — red meandering lines"><rect width="420" height="300" fill="#f5efe2"/><path d="M0 60 H140 V120 H280 V60 H420 M0 180 H100 V240 H240 V180 H420" fill="none" stroke="#b3271e" stroke-width="14"/><path d="M0 90 H170 V150 H310 V90" fill="none" stroke="#7a1f18" stroke-width="6"/></svg>
+        <figcaption>Annika Oakhaven, Red Wander I, 1969</figcaption>
+      </figure>
+      <figure>
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="Stand-in for Wallhanging, 1925 — woven textile stripes in yellow, green and grey"><rect width="420" height="300" fill="#e8e2d2"/><g><rect x="0" y="0" width="420" height="34" fill="#f2c200"/><rect x="0" y="34" width="420" height="22" fill="#5a6b3f"/><rect x="0" y="56" width="420" height="34" fill="#c9c2ae"/><rect x="0" y="90" width="420" height="22" fill="#f2c200"/><rect x="0" y="112" width="420" height="34" fill="#5a6b3f"/><rect x="0" y="146" width="420" height="22" fill="#8a8578"/><rect x="0" y="168" width="420" height="34" fill="#f2c200"/><rect x="0" y="202" width="420" height="22" fill="#5a6b3f"/><rect x="0" y="224" width="420" height="34" fill="#c9c2ae"/><rect x="0" y="258" width="420" height="42" fill="#f2c200"/></g></svg>
+        <figcaption>Annika Oakhaven, Wallhanging, 1925</figcaption>
+      </figure>
+      <figure>
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="Stand-in for Structural Cluster F-32 Perion, 1954 — geometric line construction in grey"><rect width="420" height="300" fill="#f4f4f2"/><g stroke="#555555" stroke-width="2" fill="none"><path d="M60 240 L210 60 L360 240 L60 240"/><path d="M60 240 L360 120 L210 60"/><path d="M120 180 L300 180 L210 260 L120 180"/><path d="M210 60 L210 260"/></g></svg>
+        <figcaption>Jonas Oakhaven, Structural Cluster F-32 Perion, 1954</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Art -->
+  <section>
+    <h2>Art</h2>
+    <p>View works of art by Jonas &amp; Annika Oakhaven Oakhaven Studio One</p>
+    <ul class="cat-list">
+      <li><a href="art/highlights.html">Textiles</a></li>
+      <li><a href="art/highlights.html">Architecture</a></li>
+      <li><a href="art/highlights.html">Design</a></li>
+      <li><a href="art/highlights.html">Drawings</a></li>
+      <li><a href="art/highlights.html">Leaf Studies</a></li>
+      <li><a href="art/highlights.html">Glass</a></li>
+      <li><a href="art/highlights.html">Jewelry</a></li>
+      <li><a href="art/highlights.html">Photographs</a></li>
+      <li><a href="art/highlights.html">Wallhangings</a></li>
+      <li><a href="art/highlights.html">Weavings</a></li>
+      <li><a href="art/highlights.html">Paintings</a></li>
+    </ul>
+  </section>
+
+  <!-- The Oakhavens -->
+  <section>
+    <h2>The Oakhavens</h2>
+    <div class="bios">
+      <article>
+        <h3>Annika Oakhaven</h3>
+        <p>widely considered to be the foremost textile designer of the 20th century&hellip;</p>
+        <a class="learn" href="oakhavens/biography.html">Learn more</a>
+      </article>
+      <article>
+        <h3>Jonas Oakhaven</h3>
+        <p>one of the foremost art teachers of the&hellip;</p>
+        <a class="learn" href="oakhavens/biography.html">Learn more</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section>
+    <h2>News</h2>
+    <div class="carousel" data-carousel>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <div class="slide"><h3>The Inaugural Nathaniel Fenwick Ward Prize Winners</h3><p class="meta">Aug 2026</p></div>
+          <div class="slide"><h3>Avenue Atelier silkscreen collaboration</h3><p class="meta">May 2026</p><p class="note">[Story title not recorded verbatim in observation — described in the research as "the Avenue Atelier silkscreen collaboration (May 2026)".]</p></div>
+          <div class="slide"><h3>New book: 'Annika Oakhaven: A Life'</h3><p class="meta">Apr 2026</p></div>
+          <div class="slide"><h3>Announcing The Nathaniel Fenwick Ward Prize</h3><p class="meta">Apr 2026</p></div>
+          <div class="slide"><h3>Dellaro – Weaving Annika Oakhaven</h3><p class="meta">Apr 2025</p></div>
+          <div class="slide"><h3>Lorvane x Annika Oakhaven presented at Northmere Fashion Week</h3><p class="meta">Mar 2025</p></div>
+          <div class="slide"><h3>Search Sketch celebrates Annika Oakhaven</h3><p class="meta">Nov 2024</p></div>
+          <div class="slide"><h3>[Story 8 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+          <div class="slide"><h3>[Story 9 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+          <div class="slide"><h3>[Story 10 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+          <div class="slide"><h3>[Story 11 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+          <div class="slide"><h3>[Story 12 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+          <div class="slide"><h3>[Story 13 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+          <div class="slide"><h3>[Story 14 of 14 — title not recorded in observation]</h3><p class="meta">May 2022 – Aug 2026</p></div>
+        </div>
+      </div>
+      <div class="carousel-controls">
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next slide</button>
+      </div>
+    </div>
+    <p><a class="learn" href="#">View all stories</a></p>
+  </section>
+
+  <!-- Newsletter -->
+  <section>
+    <h2>Newsletter</h2>
+    <p>Sign up for our newsletter for updates on events, exhibitions and more</p>
+    <form class="newsletter-form" action="#" method="post">
+      <input type="email" name="email" required aria-label="Email">
+      <button type="submit">Submit</button>
+    </form>
+    <p class="social-links"><a href="#">Facebook</a><a href="#">Instagram</a></p>
+  </section>
+
+  <!-- Exhibitions -->
+  <section>
+    <h2>Exhibitions</h2>
+    <div class="carousel" data-carousel>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <div class="slide"><h3>Jonas Oakhaven: Meditations</h3><p class="meta">Villa Pianto, Varenna Alta, Westmark, 9 Apr 2026–10 Jan 2027</p></div>
+          <div class="slide"><h3>Migrating Modernism: The Architecture of Harald Seddon</h3><p class="meta">Chanwick Museum, The University of Southmere, 18 Jul 2026–31 Jan 2027</p></div>
+          <div class="slide"><h3>(Almost) Every Year: Sixty Years of Printmaking at Gemma Print Works</h3><p class="meta">Port Calden, 10 Sep 2026–8 Jan 2027</p></div>
+        </div>
+      </div>
+      <div class="carousel-controls">
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next slide</button>
+      </div>
+    </div>
+    <p><a class="learn" href="#">View all</a></p>
+  </section>
+
+  <!-- Bookstore -->
+  <section>
+    <h2>Bookstore</h2>
+    <p>There are numerous books by and about Jonas and Annika Oakhaven Oakhaven Studio One.</p>
+    <div class="carousel" data-carousel>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <div class="slide"><h3>Annika Oakhaven: A Life</h3><p class="meta">Nathaniel Fenwick Ward</p></div>
+          <div class="slide"><h3>Annika Oakhaven: Constructing Textiles</h3></div>
+          <div class="slide"><h3>Search Versus Re-Search</h3><p class="meta">Jonas Oakhaven</p></div>
+          <div class="slide"><h3>On Weaving</h3><p class="meta">Annika Oakhaven</p></div>
+          <div class="slide"><h3>Poems and Drawings</h3><p class="meta">Jonas Oakhaven</p></div>
+          <div class="slide"><h3>You can go anywhere: Oakhaven Studio One Foundation at 50</h3><p class="meta">&Eacute;douard Detaille &amp; Willem Van Rooden</p></div>
+        </div>
+      </div>
+      <div class="carousel-controls">
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next slide</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who we are -->
+  <section>
+    <h2>Who we are</h2>
+    <p>From our main campus in Bellbrook, Eastmere to the sites where we operate in Sahelia, we serve as a&hellip;</p>
+    <a class="learn" href="#">Learn more</a>
+    <p>Our main headquarters is on a wooded site in rural Eastmere where we house art, archives, and a l&hellip;</p>
+  </section>
+
+  <!-- Oakhaven Studio One by Design -->
+  <section>
+    <h2>Oakhaven Studio One by Design</h2>
+    <p>Our licensed collaborators include some of the world's most innovative brands.</p>
+    <div class="carousel" data-carousel>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <div class="slide"><h3>Dellaro – Weaving Annika Oakhaven</h3></div>
+          <div class="slide"><h3>Jonas Oakhaven x Mosaica</h3><p class="meta">ceramic tiles, "Tribute to the Square"</p></div>
+          <div class="slide"><h3>Lorvane x Annika Oakhaven</h3></div>
+          <div class="slide"><h3>Avenue Atelier</h3><p class="meta">four silkscreen prints</p></div>
+          <div class="slide"><h3>The Odd Shop</h3><p class="meta">eight posters</p></div>
+          <div class="slide"><h3>Museum of Modern Form, Valmarin</h3></div>
+          <div class="slide"><h3>Platform</h3></div>
+          <div class="slide"><h3>Herm&egrave;s</h3><p class="meta">six limited-edition scarves</p></div>
+          <div class="slide"><h3>Corwin Farrow Cloth</h3><p class="meta">upholstery and wallpaper</p></div>
+        </div>
+      </div>
+      <div class="carousel-controls">
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next slide</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Learning -->
+  <section>
+    <h2>Learning</h2>
+    <p>We adhere to the Oakhavens' belief that artistic creation should be a matter of search rather than re-search.</p>
+    <h3 class="serif">Workshops</h3>
+    <p>short educational videos on colour, weaving and more</p>
+    <h3 class="serif">Residencies</h3>
+    <div class="carousel" data-carousel>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <div class="slide"><h3>Bellbrook, Eastmere</h3></div>
+          <div class="slide"><h3>Carrick Moor, Westisle</h3></div>
+          <div class="slide"><h3>Thread, Sinara, Sahelia</h3></div>
+        </div>
+      </div>
+      <div class="carousel-controls">
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next slide</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Mission -->
+  <section>
+    <h2>Our Mission</h2>
+    <div class="mission-list">
+      <article>
+        <h3>Authentication</h3>
+        <p>As we create catalogues raisonn&eacute;s of work by both artists, we assure that only authentic artworks ar&hellip;</p>
+        <a class="learn" href="#">Learn more</a>
+      </article>
+      <article>
+        <h3>Archives</h3>
+        <a class="learn" href="#">Learn more</a>
+      </article>
+      <article>
+        <h3>Bookstore</h3>
+        <a class="learn" href="#">Learn more</a>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <form class="newsletter-form" action="#" method="post">
+    <input type="email" name="email" required aria-label="Email">
+    <button type="submit">Submit</button>
+  </form>
+  <p class="social-links">Follow/ <a href="#">Fb</a><a href="#">Ig</a><a href="#">Tw</a></p>
+  <nav>
+    <a href="oakhavens/biography.html">The Oakhavens</a>
+    <a href="art/highlights.html">Works of Art</a>
+    <a href="#">Foundation</a>
+    <a href="#">Contact</a>
+    <a href="#">Bookstore</a>
+    <a href="#">Rights</a>
+  </nav>
+  <p class="small">&copy; 2026 The Jonas and Annika Oakhaven Oakhaven Studio One Foundation. All rights reserved.</p>
+</footer>
+
+<!-- Menu overlay -->
+<div class="overlay menu-overlay" id="menuOverlay" role="dialog" aria-label="Menu">
+  <button class="close" type="button" data-close>Close</button>
+  <h2>Menu</h2>
+  <div class="menu-layout">
+    <nav class="menu-nav" aria-label="Menu">
+      <ul>
+        <li><a href="#">Oakhaven Studio One</a></li>
+        <li><a href="#">Jonas Oakhaven</a></li>
+        <li><a href="#">Annika Oakhaven</a></li>
+        <li><a href="#">Exhibitions</a></li>
+        <li><a href="#">News</a></li>
+        <li><a href="#">Events</a></li>
+        <li><a href="#">Shop</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Visit</a></li>
+      </ul>
+    </nav>
+    <figure class="menu-art">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Stand-in for Study for Tribute to the Square: Lone Light, 1962 — nested yellow squares"><rect width="420" height="300" fill="#f2c200"/><rect x="60" y="40" width="300" height="220" fill="#e8a800"/><rect x="120" y="80" width="180" height="140" fill="#f7d54d"/><rect x="170" y="115" width="80" height="70" fill="#fff3b0"/></svg>
+      <figcaption>Jonas Oakhaven, Study for Tribute to the Square: Lone Light, 1962</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- Search overlay -->
+<div class="overlay" id="searchOverlay" role="dialog" aria-label="Search">
+  <button class="close" type="button" data-close aria-label="Close">&times;</button>
+  <h2>Search</h2>
+  <input type="search" name="q" aria-label="Search">
+</div>
+
+<script>
+  // Carousels (§8A rows 1, 5): "Next" shifts the track left by ~1 card;
+  // the track settles in ~1s (observed settle ~1–2 s; easing not recorded).
+  // No scroll reveal, no artwork hover change, no load animation (§8A rows 16–18).
+  document.querySelectorAll('[data-carousel]').forEach(function(car){
+    var track = car.querySelector('.carousel-track');
+    var slides = track.children.length, i = 0;
+    function step(){ var first = track.children[0]; if(!first) return 0; var gap = parseInt(window.getComputedStyle(track).gap, 10); return first.offsetWidth + (isNaN(gap) ? 24 : gap); }
+    function go(n){ i = (n + slides) % slides; track.style.transform = 'translateX(' + (-i * step()) + 'px)'; }
+    car.querySelector('[data-prev]').addEventListener('click', function(){ go(i - 1); });
+    car.querySelector('[data-next]').addEventListener('click', function(){ go(i + 1); });
+    window.addEventListener('resize', function(){ track.style.transform = 'translateX(' + (-i * step()) + 'px)'; });
+  });
+  // Overlays
+  var menu = document.getElementById('menuOverlay');
+  var search = document.getElementById('searchOverlay');
+  document.getElementById('menuBtn').addEventListener('click', function(){ menu.classList.add('open'); });
+  document.getElementById('searchBtn').addEventListener('click', function(){ search.classList.add('open'); });
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.addEventListener('click', function(){ b.closest('.overlay').classList.remove('open'); });
+  });
+  // Newsletter forms: no submission was observed; do not submit anywhere.
+  document.querySelectorAll('.newsletter-form').forEach(function(f){
+    f.addEventListener('submit', function(e){ e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

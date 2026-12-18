@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalBoard Collective — mobile Updated Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e8edf2; }
+  body {
+    font-family: system-ui, sans-serif;
+    color: #111111;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .screen {
+    width: 390px;
+    max-width: 100%;
+    min-height: 844px;
+    background: #edf1f5; /* pale grey-blue, visual estimate */
+    position: relative;
+    padding: 14px 20px 0 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* 7.1 Status bar */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    position: relative;
+  }
+  .statusbar .time { font-size: 15px; font-weight: 600; color: #111; }
+  .statusbar .plata-pill {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff6a00; /* bright orange, visual estimate */
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+  .statusbar .spacer { width: 44px; }
+  /* 7.2 Greeting row */
+  .greeting {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c9a98c, #8d6e63 55%, #5d4037);
+    flex-shrink: 0;
+  }
+  .greeting-text { line-height: 1.25; }
+  .name-blur {
+    display: inline-block;
+    width: 110px; height: 13px;
+    border-radius: 6px;
+    background: #c9ced6;
+    filter: blur(2px);
+    vertical-align: middle;
+  }
+  .plus-badge {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6a00, #ff4d8d);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  .welcome { font-size: 13px; color: #8a8f98; margin-top: 2px; }
+  /* 7.3 Headline */
+  .headline {
+    margin-top: 26px;
+    font-size: 34px;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+  }
+  .headline .grad {
+    background: linear-gradient(90deg, #ff7a00, #ff4d8d 55%, #8b5cf6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* 7.4 Tiles */
+  .tiles { display: flex; gap: 12px; margin-top: 24px; }
+  .tile {
+    flex: 1;
+    background: #fff;
+    border-radius: 18px;
+    padding: 16px 16px 14px 16px;
+    box-shadow: 0 2px 10px rgba(20, 40, 80, 0.06);
+  }
+  .tile .tile-title { font-size: 17px; font-weight: 700; }
+  .tile .tile-title.grad {
+    background: linear-gradient(90deg, #ff7a00, #ff4d8d 55%, #8b5cf6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .tile .tile-sub { font-size: 13px; color: #8a8f98; margin-top: 3px; }
+  .cashback-icons {
+    display: flex; gap: 12px; margin-top: 14px; align-items: center;
+    font-size: 18px;
+  }
+  .cashback-icons .ic-pct { color: #ff6a00; font-weight: 800; }
+  .cashback-icons .ic-plane { color: #3b82f6; }
+  .cashback-icons .ic-music { color: #ff4d8d; }
+  .cashback-icons .ic-food { color: #f59e0b; }
+  /* 7.5 Transactions card */
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-top: 14px;
+    box-shadow: 0 2px 10px rgba(20, 40, 80, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card .card-label { font-size: 15px; font-weight: 600; }
+  .card .card-value { font-size: 14px; color: #8a8f98; margin-top: 4px; }
+  .orb {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #3b82f6, #8b5cf6 45%, #ef4444);
+    flex-shrink: 0;
+  }
+  /* 7.6 Credit card */
+  .credit { display: block; }
+  .credit-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .credit-amount { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+  .credit-due { font-size: 14px; color: #8a8f98; }
+  .credit-avail { font-size: 14px; color: #55595f; margin-top: 6px; }
+  .cards-row { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+  .mini-card {
+    width: 74px; height: 48px;
+    border-radius: 8px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .mini-card.grey { background: linear-gradient(135deg, #b9bec4, #8a9096); }
+  .mini-card.mint { background: linear-gradient(135deg, #c8f0e0, #fadce8 70%, #f3c6e0); }
+  .mini-card .mc {
+    position: absolute; right: 7px; bottom: 6px;
+    display: flex;
+  }
+  .mini-card .mc i {
+    width: 13px; height: 13px; border-radius: 50%;
+    display: block;
+  }
+  .mini-card .mc i:first-child { background: #eb001b; opacity: .85; }
+  .mini-card .mc i:last-child { background: #f79e1b; opacity: .85; margin-left: -5px; }
+  .add-card {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    border: 1.5px dashed #c9ced6;
+    color: #8a8f98;
+    font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .paydates {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f4f6f8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+  }
+  .paydates span { font-size: 14px; color: #55595f; }
+  .paydates a { font-size: 14px; color: #7c3aed; text-decoration: none; font-weight: 600; }
+  /* 7.7 Tab bar */
+  .tabbar-wrap { margin-top: auto; padding-top: 30px; position: relative; }
+  .fab {
+    position: absolute;
+    left: 50%; top: -2px;
+    transform: translateX(-50%);
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(20, 40, 80, 0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: #111;
+    z-index: 2;
+  }
+  .tabbar {
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -2px 12px rgba(20, 40, 80, 0.06);
+    display: flex;
+    justify-content: space-around;
+    padding: 14px 6px 26px 6px;
+    margin: 0 -20px;
+  }
+  .tabbar span { font-size: 12px; color: #55595f; font-weight: 500; }
+  .tabbar span.active { color: #ff6a00; font-weight: 700; }
+  .tabbar span.center-gap { width: 44px; }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="screen">
+  <!-- 7.1 Status bar -->
+  <div class="statusbar">
+    <span class="time">9:41</span>
+    <span class="plata-pill">SignalBoard Collective</span>
+    <span class="spacer"></span>
+  </div>
+
+  <!-- 7.2 Greeting row -->
+  <div class="greeting">
+    <div class="avatar" role="img" aria-label="Photo avatar (stand-in silhouette)"></div>
+    <div class="greeting-text">
+      <span class="name-blur" aria-label="User name blurred in the capture"></span><span class="plus-badge">+</span>
+      <div class="welcome">Welcome to SignalBoard Collective</div>
+    </div>
+  </div>
+
+  <!-- 7.3 Headline -->
+  <h1 class="headline">USE YOUR CARD<br><span class="grad">TO GET CASHBACK&gt;</span></h1>
+
+  <!-- 7.4 Tiles -->
+  <div class="tiles">
+    <div class="tile">
+      <div class="tile-title grad">Cashback</div>
+      <div class="cashback-icons">
+        <span class="ic-pct">%</span>
+        <span class="ic-plane">&#9992;</span>
+        <span class="ic-music">&#9834;</span>
+        <span class="ic-food">&#127860;</span>
+      </div>
+    </div>
+    <div class="tile">
+      <div class="tile-title">MSI</div>
+      <div class="tile-sub">109 partners</div>
+    </div>
+  </div>
+
+  <!-- 7.5 Transactions card -->
+  <div class="card">
+    <div>
+      <div class="card-label">Transactions</div>
+      <div class="card-value">$70 Spent in June</div>
+    </div>
+    <div class="orb" role="img" aria-label="Blue-red gradient orb"></div>
+  </div>
+
+  <!-- 7.6 Credit card -->
+  <div class="card credit">
+    <div class="credit-top">
+      <span class="credit-amount">$3,470</span>
+      <span class="credit-due">Nothing due</span>
+    </div>
+    <div class="credit-avail">Available in SignalBoard Collective Crédito</div>
+    <div class="cards-row">
+      <div class="mini-card grey"><span class="mc"><i></i><i></i></span></div>
+      <div class="mini-card mint"><span class="mc"><i></i><i></i></span></div>
+      <div class="add-card">+</div>
+    </div>
+    <div class="paydates">
+      <span>Payment dates</span>
+      <a href="#">Show</a>
+    </div>
+  </div>
+
+  <!-- 7.7 Tab bar -->
+  <div class="tabbar-wrap">
+    <div class="fab" aria-label="Sparkle button">&#10022;</div>
+    <div class="tabbar">
+      <span class="active">Home</span>
+      <span>Payments</span>
+      <span class="center-gap"></span>
+      <span>Invest</span>
+      <span>Support</span>
+      <span>Invite $200</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

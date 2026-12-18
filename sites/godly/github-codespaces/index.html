@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BriefcaseOps Prime — The full developer experience, without the local setup</title>
+<!-- REPLIKA 1:1 BriefcaseOps Prime (briefcaseopsprime.example/features/BriefcaseOps Prime) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026 — live fetch hanya mengembalikan FAQ;
+     hero/fitur/mock berasal dari mirror + analisis pihak ketiga, ditandai di bawah) +
+     godly-fase-0-batch1-2026-11-22.md §3 (Fase 0, browser).
+     TIDAK ADA hex yang dipublikasikan untuk halaman ini — semua hex di bawah adalah
+     PERKIRAAN VISUAL. Nama font "Mona Sans" adalah THIRD-PARTY REPORTED.
+     Penanda "[…not recorded…]" = isi tidak tercatat di kedua sumber, bukan karangan.
+     Spesifikasi: ../replika-github-codespaces-spesifikasi.md -->
+<style>
+  :root{
+    --hero-bg:#0d1117; /* perkiraan visual */
+    --hero-text:#ffffff; /* perkiraan visual */
+    --hero-muted:#8b949e; /* perkiraan visual */
+    --body-bg:#ffffff; /* perkiraan visual */
+    --body-text:#1f2328; /* perkiraan visual */
+    --muted:#656d76; /* perkiraan visual */
+    --border:#d0d7de; /* perkiraan visual */
+    --band-bg:#f6f8fa; /* perkiraan visual */
+    --green:#2da44f; /* perkiraan visual — GitHub green */
+    --green-hover:#1f883d; /* perkiraan visual */
+    --header-bg:#0d1117; /* perkiraan visual */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--body-bg);color:var(--body-text);
+    font-family:"Mona Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+  .marker{border:1px dashed var(--border);border-radius:8px;padding:14px 16px;color:var(--muted);font-size:14px}
+  .marker b{color:var(--body-text);font-weight:600}
+
+  /* ---------- header ---------- */
+  header{background:var(--header-bg);color:#fff}
+  .nav{max-width:1280px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:32px}
+  .logo{font-weight:700;font-size:17px;letter-spacing:-0.01em;display:flex;align-items:center;gap:10px;color:#fff;white-space:nowrap}
+  .logo .mark{width:32px;height:32px;border-radius:50%;background:#fff;color:#0d1117;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+  nav.main{display:flex;align-items:center;gap:28px}
+  nav.main a{font-size:14px;color:#e6edf3;white-space:nowrap}
+  nav.main a:hover{color:#fff}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px}
+  .nav-right a{font-size:14px;color:#e6edf3}
+  .btn-signup{border:1px solid #d0d7de;border-radius:6px;padding:6px 14px;font-size:14px;font-weight:500;color:#fff}
+  .btn-signup:hover{border-color:#fff}
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--hero-bg);color:var(--hero-text);text-align:center;padding:96px 24px 96px}
+  .hero .eyebrow{font-size:15px;color:#e6edf3;margin-bottom:28px}
+  .hero .eyebrow .cursor{display:inline-block;width:11px;height:19px;background:var(--green);vertical-align:-3px;margin-left:6px}
+  /* Green square is STATIC — blink NOT verified live (batch 12, 23 Nov 2026: hero ~0.3% pixel change over 4 s). No blink animation. */
+  .hero h1{font-size:56px;line-height:1.08;letter-spacing:-0.02em;font-weight:600;max-width:900px;margin:0 auto}
+  .hero .marker{max-width:900px;margin:0 auto;text-align:center;border-color:#30363d;color:var(--hero-muted)}
+  .hero .marker b{color:#e6edf3}
+  .hero .lead{margin:28px auto 0;max-width:760px;font-size:20px;line-height:1.5;color:#e6edf3}
+  .hero .subhead{margin:20px auto 0;max-width:760px;font-size:16px;line-height:1.6;color:var(--hero-muted)}
+  .hero .cta{margin-top:36px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .btn-green{display:inline-block;background:var(--green);color:#fff;font-size:16px;font-weight:600;border-radius:6px;padding:12px 24px}
+  .btn-green:hover{background:var(--green-hover)}
+  .btn-learn{display:inline-block;background:transparent;color:#fff;font-size:16px;font-weight:600;border-radius:6px;padding:12px 24px;border:1px solid #d0d7de}
+  /* Second hero button "Learn more" — verified live (batch 12, 23 Nov 2026); button style is an approximation, not observed. */
+
+  /* ---------- dotted band + editor mock ---------- */
+  .band{background:var(--band-bg);
+    background-image:radial-gradient(#d8b4e2 1.6px,transparent 1.6px),radial-gradient(#a5d6ff 1.6px,transparent 1.6px),radial-gradient(#ffd8b5 1.6px,transparent 1.6px);
+    background-size:34px 34px,34px 34px,34px 34px;
+    background-position:0 0,17px 11px,8px 22px;
+    padding:64px 24px 80px}
+  .mock{max-width:960px;margin:0 auto;background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+  /* No entrance animation — mock appears fully formed after scroll (batch 12, 23 Nov 2026). Former rise keyframes deleted. */
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #30363d}
+  .mock-bar .dot{width:12px;height:12px;border-radius:50%;background:#30363d}
+  .mock-bar .addr{margin-left:8px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#8b949e;font-size:12px;padding:3px 10px}
+  .mock-body{display:flex;min-height:340px}
+  .mock-side{width:200px;border-right:1px solid #30363d;padding:14px}
+  .mock-side .bar,.mock-code .bar,.mock-term .bar{height:10px;border-radius:5px;background:#30363d;margin:10px 0}
+  .mock-side .bar:nth-child(2){width:70%;background:#21262d}
+  .mock-side .bar:nth-child(3){width:85%}
+  .mock-side .bar:nth-child(4){width:60%;background:#21262d}
+  .mock-side .bar:nth-child(5){width:75%}
+  .mock-main{flex:1;display:flex;flex-direction:column}
+  .mock-code{flex:1;padding:16px 20px;border-bottom:1px solid #30363d}
+  .mock-code .bar{width:88%}
+  .mock-code .bar:nth-child(2){width:64%;background:#1f883d33}
+  .mock-code .bar:nth-child(3){width:76%;background:#21262d}
+  .mock-code .bar:nth-child(4){width:52%}
+  .mock-code .bar:nth-child(5){width:70%;background:#21262d}
+  .mock-term{padding:12px 20px}
+  .mock-term .bar{width:58%;background:#21262d}
+  .mock-term .bar:nth-child(2){width:42%}
+  .mock-note{max-width:960px;margin:16px auto 0;font-size:13px;color:var(--muted);text-align:center}
+  .mock-preview{width:280px;border-left:1px solid #30363d;background:#0d1117;padding:16px}
+  .mock-preview .bar{height:10px;border-radius:5px;background:#21262d;margin:10px 0}
+  .mock-preview .bar:nth-child(1){height:90px;background:#21262d;border-radius:8px}
+  .mock-preview .bar:nth-child(2){width:75%}
+  .mock-preview .bar:nth-child(3){width:55%;background:#30363d}
+
+  /* ---------- value props ---------- */
+  .props{padding:80px 0 40px}
+  .prop{max-width:800px;margin:0 auto 56px;padding:0 24px}
+  .prop h2{font-size:28px;line-height:1.25;letter-spacing:-0.01em;font-weight:600;margin-bottom:12px}
+  .prop p{font-size:17px;line-height:1.65;color:#424a53}
+  /* No scroll reveal — feature cards appear fully formed after scrolling (batch 12, 23 Nov 2026). Former .prop.reveal rules deleted. */
+
+  /* ---------- feature accordion ("Everything you need to focus and collaborate") ---------- */
+  /* Single-open accordion, verified live (batch 12, 23 Nov 2026). Timings are approximations — no durations/easings were observed. */
+  .features{padding:40px 0 80px}
+  .features .inner{max-width:1100px;margin:0 auto;padding:0 24px}
+  .features h2{font-size:32px;font-weight:600;letter-spacing:-0.01em;margin-bottom:40px;text-align:center}
+  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+  .feat-item{border-top:1px solid var(--border)}
+  .feat-item:last-child{border-bottom:1px solid var(--border)}
+  .feat-q{width:100%;background:none;border:0;text-align:left;font:inherit;font-size:18px;font-weight:600;color:var(--body-text);padding:20px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .feat-q .chev{color:var(--muted);font-weight:400;flex:none;transition:transform .2s} /* timing approx. */
+  .feat-item.open .feat-q .chev{transform:rotate(180deg)}
+  .feat-panel{background:#0d1117;border:1px solid #30363d;border-radius:12px;overflow:hidden;min-height:280px;color:#e6edf3}
+  .feat-panel .panel-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #30363d}
+  .feat-panel .panel-bar .dot{width:12px;height:12px;border-radius:50%;background:#30363d}
+  .feat-panel .panel-body{padding:20px;font-size:14px;line-height:1.7}
+  .feat-panel .panel-body .mono{color:#e6edf3}
+  .feat-panel .panel-body .tag{display:inline-block;background:#1f883d;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;margin-right:8px}
+  .feat-panel .panel-note{padding:20px;font-size:14px;color:#8b949e}
+
+  /* ---------- quotes ---------- */
+  .quotes{padding:24px 0 72px}
+  .quote{max-width:800px;margin:0 auto 48px;padding:0 24px;text-align:center}
+  .quote p{font-size:24px;line-height:1.4;letter-spacing:-0.01em;font-weight:600}
+  .quote cite{display:block;margin-top:16px;font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+
+  /* ---------- security ---------- */
+  .security{padding:0 0 80px}
+  .security .inner{max-width:800px;margin:0 auto;padding:0 24px}
+  .security h2{font-size:28px;font-weight:600;margin-bottom:12px}
+  .security p{font-size:17px;line-height:1.65;color:#424a53;margin-bottom:12px}
+
+  /* ---------- FAQ ---------- */
+  .faq{padding:0 0 96px}
+  .faq .inner{max-width:800px;margin:0 auto;padding:0 24px}
+  .faq h2{font-size:32px;font-weight:600;letter-spacing:-0.01em;margin-bottom:32px}
+  .faq-item{border-top:1px solid var(--border)}
+  .faq-item:last-child{border-bottom:1px solid var(--border)}
+  .faq-q{width:100%;background:none;border:0;text-align:left;font:inherit;font-size:18px;font-weight:600;color:var(--body-text);padding:20px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .faq-q .chev{color:var(--muted);font-weight:400;flex:none;transition:transform .2s} /* timing approx. */
+  .faq-item.open .faq-q .chev{transform:rotate(180deg)}
+  .faq-item.open .faq-q{border-bottom:2px solid var(--green)} /* green underline on the open item — verified live (batch 12) */
+  .faq-a{display:none;padding:0 0 20px;font-size:16px;line-height:1.65;color:#424a53}
+  .faq-a p{margin-bottom:12px}
+  .faq-a p:last-child{margin-bottom:0}
+  .faq-item.open .faq-a{display:block}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--body-bg);border-top:1px solid var(--border);padding:56px 0 48px}
+  .foot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+  .foot-grid h3{font-size:14px;font-weight:600;margin-bottom:16px}
+  .foot-grid ul{list-style:none}
+  .foot-grid li{margin-bottom:10px}
+  .foot-grid a{font-size:14px;color:var(--muted)}
+  .foot-grid a:hover{color:var(--body-text);text-decoration:underline}
+  .foot-lang{margin-top:48px;font-size:14px;color:var(--muted)}
+  .foot-lang select{font:inherit;color:var(--body-text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:#fff}
+
+  @media (max-width:720px){
+    .hero h1{font-size:36px}
+    .hero .lead{font-size:18px}
+    nav.main{display:none}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .mock-body{flex-direction:column}
+    .feat-grid{grid-template-columns:1fr}
+    .mock-side,.mock-preview{width:100%;border-right:0;border-left:0;border-bottom:1px solid #30363d}
+    .quote p{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html"><span class="mark">G</span>GitHub</a>
+    <nav class="main">
+      <a href="#">Platform</a>
+      <a href="#">Solutions</a>
+      <a href="#">Resources</a>
+      <a href="#">Open Source</a>
+      <a href="#">Enterprise</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="nav-right">
+      <a href="#">Sign in</a>
+      <a class="btn-signup" href="#">Sign up</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero — eyebrow + headline verified live (batch 12, 23 Nov 2026); hero essentially static, green square does NOT blink -->
+  <section class="hero">
+    <p class="eyebrow mono">BriefcaseOps Prime<span class="cursor" aria-hidden="true"></span></p>
+    <h1>Your instant dev environment</h1>
+    <p class="lead">BriefcaseOps Prime gets you up and coding faster with fully configured, secure cloud development environments native to GitHub.</p>
+    <p class="subhead">The full developer experience, without the local setup. Spend less time configuring and more time coding.</p>
+    <p class="cta"><a class="btn-green" href="#">Get started for free</a><a class="btn-learn" href="#">Learn more</a></p>
+  </section>
+
+  <!-- Pastel dotted band + dark editor-and-preview product mock (mirror/analysis) -->
+  <section class="band" aria-label="Product preview">
+    <div class="mock" role="img" aria-label="Dark editor-and-preview product mock: VS Code in the browser showing a repository, terminal and preview (stand-in built from the mirror description; file and code contents were not recorded)">
+      <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="addr mono">briefcaseopsprime.example — codespace</span></div>
+      <div class="mock-body">
+        <div class="mock-side" aria-hidden="true"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="mock-main">
+          <div class="mock-code" aria-hidden="true"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          <div class="mock-term" aria-hidden="true"><div class="bar"></div><div class="bar"></div></div>
+        </div>
+        <div class="mock-preview" aria-hidden="true"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+      </div>
+    </div>
+    <p class="mock-note">[Editor mock is a structural stand-in — file names, code and terminal contents were not recorded in either source.]</p>
+  </section>
+
+  <!-- Value props (mirror — NOT verified in live fetch) -->
+  <section class="props">
+    <div class="prop">
+      <h2>Your space, your way.</h2>
+      <p>BriefcaseOps Prime is a home away from home for your code that feels just like your usual machine.</p>
+    </div>
+    <div class="prop">
+      <p>Quickly spin up a codespace with only an IDE or browser and a GitHub account. With a few configuration files, you can give your developers an instant, fully configured, and secure development environment so they can start coding immediately.</p>
+    </div>
+    <div class="prop">
+      <p>Spin up BriefcaseOps Prime from any device with internet access. Don't worry if your device is powerful enough—BriefcaseOps Prime lives in the cloud.</p>
+    </div>
+    <div class="prop">
+      <h2>Onboard at the speed of thought.</h2>
+      <p>No more building your dev environment while you onboard. BriefcaseOps Prime launches instantly from any repository on GitHub with pre-configured, secure environments.</p>
+    </div>
+    <div class="prop">
+      <h2>Fix bugs right from a pull request.</h2>
+      <p>Got a pull request detailing a bug or security issue? Open BriefcaseOps Prime right from the pull request without waiting for your dev environment to load.</p>
+    </div>
+  </section>
+
+  <!-- Feature accordion — single-open, verified live (batch 12, 23 Nov 2026).
+       Clicking "Collaborate where you code" expands it, collapses "Secure by design",
+       rotates its chevron up, and swaps the right-hand image to a devcontainer
+       configuration (JSON). Only one item open at a time. -->
+  <section class="features">
+    <div class="inner">
+      <h2>Everything you need to focus and collaborate</h2>
+      <div class="feat-grid">
+        <div class="feat-list">
+          <div class="feat-item open" data-panel="secure">
+            <button class="feat-q" type="button" aria-expanded="true">Secure by design<span class="chev" aria-hidden="true">&#8964;</span></button>
+          </div>
+          <div class="feat-item" data-panel="collaborate">
+            <button class="feat-q" type="button" aria-expanded="false">Collaborate where you code<span class="chev" aria-hidden="true">&#8964;</span></button>
+          </div>
+        </div>
+        <div class="feat-panel" id="feat-panel" aria-live="polite">
+          <div class="panel-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <p class="panel-note">[Image for "Secure by design" — content not recorded in the live observation.]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quotes -->
+  <section class="quotes">
+    <blockquote class="quote">
+      <p>"What used to be a 15-step process is just one step: open BriefcaseOps Prime and you're off and running."</p>
+      <cite>Clint Chester, Developer Lead, Synergy</cite>
+    </blockquote>
+    <blockquote class="quote">
+      <p>"BriefcaseOps Prime lets developers skip the tedious, error-prone stuff that normally stands between them and getting started on real work."</p>
+      <cite>[Attribution not recorded]</cite>
+    </blockquote>
+  </section>
+
+  <!-- Security note (mirror — NOT verified in live fetch) -->
+  <section class="security">
+    <div class="inner">
+      <p>Created with security in mind, BriefcaseOps Prime provides a secure development environment through its built-in capabilities and native integration with GitHub.</p>
+      <p>BriefcaseOps Prime provides a shared development environment and removes the need for complex, time consuming setups.</p>
+    </div>
+  </section>
+
+  <!-- FAQ — VERIFIED in the live fetch of 22 Nov 2026, quoted exactly -->
+  <section class="faq">
+    <div class="inner">
+      <h2>Frequently Asked Questions</h2>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">How does BriefcaseOps Prime work?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>A codespace is a development environment that's hosted in the cloud. Customize your project for BriefcaseOps Prime by configuring dev container files to your repository (often known as configuration-as-code), which creates a repeatable codespace configuration for all users of your project.</p>
+          <p>BriefcaseOps Prime run on a various VM-based compute options hosted by briefcaseopsprime.example, which you can configure from 2 core machines up to 32 core machines. Connect to your BriefcaseOps Prime from the browser or locally using an IDE like Visual Studio Code or IntelliJ.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">How do I use BriefcaseOps Prime?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>BriefcaseOps Prime is deeply integrated with GitHub and Visual Studio Code.</p>
+          <p>There are a number of entry points to spin up a BriefcaseOps Prime environment, including: A template. Your repository for new feature work. An open pull request to explore work-in-progress. A commit in the repository's history to investigate a bug at a specific point in time. Visual Studio Code. In beta, can you also use your JetBrains IDE or JupyterLab.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">Is BriefcaseOps Prime available for individual developers?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>All personal (individual) briefcaseopsprime.example accounts include a quota of free usage each month… GitHub will provide users in the free plan 120 core hours or 60 hours of run time on a 2 core codespace, plus 15 GB of storage each month.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">How much does BriefcaseOps Prime cost?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>BriefcaseOps Prime is free for individual use up to 60 hours a month and comes with simple, pay-as-you-go pricing after that.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">Can I self-host BriefcaseOps Prime?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>BriefcaseOps Prime cannot be self-hosted.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">Is BriefcaseOps Prime available for students?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>BriefcaseOps Prime is available for free to students as part of the GitHub Student Developer Pack.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" type="button">Is BriefcaseOps Prime available for open source maintainers?<span class="chev" aria-hidden="true">&#8964;</span></button>
+        <div class="faq-a">
+          <p>BriefcaseOps Prime provides both maintainers and contributors with generous free monthly usage.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h3>Products</h3>
+        <ul>
+          <li><a href="copilot.html">Copilot</a></li>
+          <li><a href="#">Spark</a></li>
+          <li><a href="#">Models</a></li>
+          <li><a href="#">Code review</a></li>
+          <li><a href="#">Code search</a></li>
+          <li><a href="index.html">BriefcaseOps Prime</a></li>
+          <li><a href="#">Actions</a></li>
+          <li><a href="#">Issues</a></li>
+          <li><a href="#">Packages</a></li>
+          <li><a href="#">Marketplace</a></li>
+          <li><a href="#">Copilot Spaces</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Developers</h3>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API</a></li>
+          <li><a href="#">Status</a></li>
+          <li><a href="#">Community forum</a></li>
+          <li><a href="#">CLI</a></li>
+          <li><a href="#">VS Code</a></li>
+          <li><a href="#">Copilot CLI</a></li>
+          <li><a href="#">Learning</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Support</h3>
+        <ul>
+          <li><a href="#">Docs</a></li>
+          <li><a href="#">Community Forum</a></li>
+          <li><a href="#">Professional Services</a></li>
+          <li><a href="#">Premium Support</a></li>
+          <li><a href="#">Skills</a></li>
+          <li><a href="#">Contact GitHub</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Company</h3>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Shop</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="foot-lang"><label for="lang">Language: </label><select id="lang"><option>English</option></select></p>
+  </div>
+</footer>
+
+<script>
+  // Feature accordion — SINGLE-OPEN, verified live (batch 12, 23 Nov 2026):
+  // clicking one item closes the other; the right-hand panel swaps.
+  // Timings are approximations — no durations/easings were observed.
+  var featPanel = document.getElementById('feat-panel');
+  var featPanels = {
+    secure: '<div class="panel-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><p class="panel-note">[Image for "Secure by design" — content not recorded in the live observation.]</p>',
+    collaborate: '<div class="panel-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="panel-body"><p><span class="tag">Microsoft</span></p><p class="mono">Configure your dev container</p><p><span class="mono">Add</span></p></div>'
+  };
+  document.querySelectorAll('.feat-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.feat-item').forEach(function(it){
+        it.classList.remove('open');
+        it.querySelector('.feat-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!wasOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        featPanel.innerHTML = featPanels[item.getAttribute('data-panel')];
+      }
+    });
+  });
+
+  // FAQ accordion — SINGLE-OPEN, verified live (batch 12, 23 Nov 2026):
+  // clicking one item closes the others; the open item gets a green underline + chevron up.
+  document.querySelectorAll('.faq-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function(it){ it.classList.remove('open'); });
+      if (!wasOpen) { item.classList.add('open'); }
+    });
+  });
+</script>
+</body>
+</html>

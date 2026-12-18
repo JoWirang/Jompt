@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivulet Ceramics</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; background: ivory; color: red; margin: 0; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  /* intro counter */
+  #intro { position: fixed; inset: 0; background: ivory; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #intro .count { font-size: 120px; font-weight: bold; line-height: 1; }
+  #intro .dot { width: 18px; height: 18px; border-radius: 50%; background: red; margin-top: 24px; }
+  #intro.done { display: none; }
+  /* top bar */
+  header { display: flex; align-items: center; gap: 32px; padding: 20px 0; }
+  header .logo { font-size: 28px; font-weight: bold; }
+  header nav a { font-size: 16px; }
+  header nav a:hover { border-bottom: 2px solid red; }
+  header .bag { margin-left: auto; font-size: 16px; }
+  .themes { display: flex; gap: 10px; align-items: center; }
+  .themes button { width: 18px; height: 18px; border-radius: 50%; padding: 0; cursor: pointer; }
+  .themes .t-dark { background: black; border: 1px solid black; }
+  .themes .t-light { background: white; border: 1px solid red; }
+  .themes .t-red { background: red; border: 1px solid red; }
+  /* hero */
+  .hero { text-align: center; padding: 40px 0 20px; }
+  .hero h1 { font-size: 150px; font-weight: bold; line-height: 0.9; margin: 0; letter-spacing: -4px; }
+  .hero h1 .plus { font-size: 48px; vertical-align: top; }
+  .hero.assemble span { display: inline-block; }
+  /* shop grid */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 32px 0; }
+  .tile { position: relative; cursor: pointer; }
+  .tile .photo { background: red; color: white; height: 300px; display: flex; align-items: center; justify-content: center; font-size: 14px; text-align: center; padding: 12px; }
+  .tile .photo.pale { background: lightgray; color: dimgray; }
+  .tile h3 { font-size: 18px; margin: 12px 0 4px; }
+  .tile p { font-size: 16px; margin: 0; }
+  .badge { position: fixed; width: 92px; height: 92px; border-radius: 50%; background: red; color: white; display: none; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; pointer-events: none; z-index: 50; text-align: center; }
+  .reveal { opacity: 0; }
+  .reveal.in { opacity: 1; }
+  /* mid text */
+  .mid { text-align: center; padding: 48px 0; }
+  .mid p { font-size: 28px; font-weight: bold; margin: 8px 0; }
+  .mid .copy { font-size: 16px; font-weight: normal; max-width: 640px; margin: 24px auto 0; line-height: 1.6; }
+  /* footer */
+  footer { border-top: 1px solid red; padding: 32px 0; margin-top: 32px; }
+  footer .brand { font-size: 24px; font-weight: bold; }
+  footer p { font-size: 15px; line-height: 1.6; }
+  footer .links a { display: inline-block; margin: 0 12px 8px 0; font-size: 15px; }
+  footer .menu-label { font-size: 13px; margin-top: 16px; }
+  /* transition panel */
+  #transition { position: fixed; inset: 0; background: red; color: white; z-index: 90; display: none; align-items: center; justify-content: center; overflow: hidden; }
+  #transition .scramble { font-size: 120px; font-weight: bold; letter-spacing: -6px; white-space: nowrap; }
+  /* product view */
+  #view-product { display: none; }
+  #view-product .back { display: inline-block; margin: 24px 0; font-size: 16px; }
+  #view-product h2 { font-size: 48px; margin: 8px 0; }
+  #view-product .price { font-size: 24px; margin: 8px 0 24px; }
+  #view-product .desc { font-size: 17px; line-height: 1.6; max-width: 560px; }
+  .prod-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+  .prod-photos .photo { height: 380px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; }
+  .prod-photos .p1 { background: lightgray; color: dimgray; }
+  .prod-photos .p1.scrolled { background: red; color: white; }
+  .prod-photos .p2 { background: red; color: white; }
+  .opt-label { font-size: 15px; margin: 20px 0 8px; }
+  .sizes { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sizes button { background: ivory; color: red; border: 1px solid red; padding: 10px 16px; font-size: 15px; cursor: pointer; }
+  .sizes button.selected { background: red; color: white; }
+  .qty { display: inline-flex; align-items: center; gap: 12px; font-size: 18px; margin: 8px 0; }
+  .addbag { display: block; margin: 20px 0; background: red; color: white; border: none; padding: 14px 28px; font-size: 16px; cursor: pointer; }
+  .addbag:disabled { opacity: 0.55; cursor: default; }
+  .addbag-note { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <div class="count" id="counter">000</div>
+  <div class="dot"></div>
+</div>
+
+<div id="transition" aria-hidden="true"><div class="scramble">O__TFiT</div></div>
+
+<div class="badge" id="badge">VIEW MORE</div>
+
+<div id="view-home">
+  <div class="wrap">
+    <header>
+      <a class="logo" data-dead>Rivulet Ceramics®</a>
+      <nav><a data-dead>Shop</a></nav>
+      <span class="bag">Bag ( 0 )</span>
+      <span class="themes">
+        <button class="t-dark" data-dead title="Switch to dark theme" aria-label="Switch to dark theme"></button>
+        <button class="t-light" data-dead title="Switch to light theme" aria-label="Switch to light theme"></button>
+        <button class="t-red" data-dead title="Switch to red theme" aria-label="Switch to red theme"></button>
+      </span>
+    </header>
+
+    <section class="hero" id="hero">
+      <h1><span>O</span><span>U</span><span>T</span><span>F</span><span>I</span><span>T</span><span>®</span><span class="plus">++</span></h1>
+    </section>
+
+    <main class="grid" id="grid">
+      <div class="tile reveal" data-product="off-by-design">
+        <div class="photo">[product photo]</div>
+        <h3>Off by Design</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="tote-ally-fine">
+        <div class="photo pale">[product photo]</div>
+        <h3>Tote-ally Fine</h3><p>$27.50</p>
+      </div>
+      <div class="tile reveal" data-product="not-for-sale">
+        <div class="photo">[product photo]</div>
+        <h3>Not for Sale</h3><p>$31.50</p>
+      </div>
+      <div class="tile reveal" data-product="not-your-type">
+        <div class="photo pale">[product photo]</div>
+        <h3>Not Your Type</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="time-off">
+        <div class="photo">[product photo]</div>
+        <h3>Time Off</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="pixel-perfect">
+        <div class="photo pale">[product photo]</div>
+        <h3>Pixel Perfect</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="syntax-error">
+        <div class="photo">[product photo]</div>
+        <h3>Syntax Error</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="pixel-ish">
+        <div class="photo pale">[product photo]</div>
+        <h3>Pixel (ish)</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="overthinker">
+        <div class="photo">[product photo]</div>
+        <h3>Overthinker</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="design-is-dead">
+        <div class="photo pale">[product photo]</div>
+        <h3>Design is Dead</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="mood-online">
+        <div class="photo">[product photo]</div>
+        <h3>Mood: Online</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="mood-offline">
+        <div class="photo pale">[product photo]</div>
+        <h3>Mood: Offline</h3><p>$36.50</p>
+      </div>
+      <div class="tile reveal" data-product="404-energy">
+        <div class="photo">[product photo]</div>
+        <h3>404 Energy</h3><p>$36.50</p>
+      </div>
+    </main>
+
+    <section class="mid reveal">
+      <p>Made to be worn.</p>
+      <p>Or judged. Or both.</p>
+      <p>©26</p>
+      <p class="copy">Created by the ++Rivulet Ceramics team, this store and signature collection celebrates our collective creativity, curiosity and love for the craft.</p>
+    </section>
+
+    <footer class="reveal">
+      <div class="brand">++Rivulet Ceramics</div>
+      <p>All rights reserved ©2026</p>
+      <p>Libertad 2529<br>Office 102<br>Montevideo, Uruguay</p>
+      <div class="links">
+        <a data-dead>Privacy Policy</a>
+        <a data-dead>Dribbble</a>
+        <a data-dead>Instagram</a>
+        <a data-dead>LinkedIn</a>
+        <a data-dead>Twitter (X)</a>
+        <a data-dead>Work</a>
+        <a data-dead>Services</a>
+        <a data-dead>About</a>
+        <a data-dead>Careers</a>
+        <a data-dead>Let’s talk</a>
+      </div>
+      <p class="menu-label">MENU</p>
+      <p><a data-dead>VISIT ++ WEBSITE</a> &nbsp; <a data-dead>View all products</a></p>
+    </footer>
+  </div>
+</div>
+
+<div id="view-product">
+  <div class="wrap">
+    <a class="back" id="back-to-shop">← Return to Shop</a>
+    <div class="prod-photos">
+      <div class="photo p1" id="photo1">[product photo 1]</div>
+      <div class="photo p2">[product photo 2 — back of a black shirt on a red background, “; time™ (off)”, small tattoo on the wearer’s neck]</div>
+    </div>
+    <h2>Off by Design</h2>
+    <p class="price">$36.50</p>
+    <p class="desc">A soft reminder that not everything needs to be bold and urgent. Syntax break approved.</p>
+    <p class="opt-label">Color</p>
+    <p>Black</p>
+    <p class="opt-label">Size</p>
+    <div class="sizes" id="sizes">
+      <button type="button">M</button>
+      <button type="button">L</button>
+      <button type="button">XL</button>
+      <button type="button">2XL</button>
+      <button type="button">S</button>
+    </div>
+    <p class="opt-label">Quantity</p>
+    <p class="qty"><span>−</span><span>1</span><span>+</span></p>
+    <button class="addbag" id="addbag" disabled>Add to Bag ↗</button>
+    <p class="addbag-note" id="addbag-note">Please select an option</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Intro counter 000 -> 100 (placeholder interval; the real duration was not recorded)
+  var counter = document.getElementById('counter');
+  var intro = document.getElementById('intro');
+  var n = 0;
+  var timer = setInterval(function () {
+    n += 1;
+    counter.textContent = String(n).padStart(3, '0');
+    if (n >= 100) {
+      clearInterval(timer);
+      intro.classList.add('done');
+      document.getElementById('hero').classList.add('assemble');
+    }
+  }, 15);
+
+  // VIEW MORE badge follows the cursor over product tiles
+  var badge = document.getElementById('badge');
+  document.querySelectorAll('.tile').forEach(function (tile) {
+    tile.addEventListener('mousemove', function (e) {
+      badge.style.display = 'flex';
+      badge.style.left = (e.clientX - 46) + 'px';
+      badge.style.top = (e.clientY - 46) + 'px';
+    });
+    tile.addEventListener('mouseleave', function () {
+      badge.style.display = 'none';
+    });
+  });
+
+  // Scroll fade/slide-in for grid, mid text and footer
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
+
+  // Product click: red transition panel, then the product view (only Off by Design was observed)
+  var transition = document.getElementById('transition');
+  var home = document.getElementById('view-home');
+  var product = document.getElementById('view-product');
+  document.querySelector('.tile[data-product="off-by-design"]').addEventListener('click', function () {
+    transition.style.display = 'flex';
+    setTimeout(function () {
+      transition.style.display = 'none';
+      home.style.display = 'none';
+      product.style.display = 'block';
+      window.scrollTo(0, 0);
+    }, 600);
+  });
+  document.getElementById('back-to-shop').addEventListener('click', function () {
+    transition.style.display = 'flex';
+    setTimeout(function () {
+      transition.style.display = 'none';
+      product.style.display = 'none';
+      home.style.display = 'block';
+      window.scrollTo(0, 0);
+    }, 600);
+  });
+
+  // First product photo: pale grey in the first view, red photograph on scroll
+  var photo1 = document.getElementById('photo1');
+  var photoObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { photo1.classList.add('scrolled'); }
+    });
+  }, { threshold: 0.5 });
+  photoObserver.observe(photo1);
+
+  // Size selection enables Add to Bag; clicking Add to Bag does nothing (not tested on the live site)
+  var addbag = document.getElementById('addbag');
+  var note = document.getElementById('addbag-note');
+  document.querySelectorAll('#sizes button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#sizes button').forEach(function (b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      addbag.disabled = false;
+      note.textContent = '';
+    });
+  });
+})();
+</script>
+</body>
+</html>

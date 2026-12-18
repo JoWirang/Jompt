@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedar Wallet — Ethereum Wallet</title>
+<meta name="description" content="Cedar Wallet is a self-custody wallet for Ethereum.">
+<meta property="og:title" content="Cedar Wallet — Ethereum Wallet">
+<meta property="og:description" content="A self-custody wallet for Ethereum.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; }
+  a { color: black; }
+  header { position: sticky; top: 0; background: white; display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; border-bottom: 1px solid lightgrey; z-index: 5; }
+  header .brand { font-size: 22px; font-weight: 800; }
+  header nav a, header nav button { margin: 0 12px; text-decoration: none; font-size: 15px; border: 0; background: transparent; cursor: pointer; }
+  .pill-login { background: whitesmoke; border:0; border-radius: 999px; padding: 8px 18px; text-decoration: none; font-size: 15px; }
+  .pill-start { background: black; color: white; border:0; border-radius: 999px; padding: 8px 18px; text-decoration: none; font-size: 15px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+  .hero { text-align: center; padding: 72px 0 48px; }
+  .hero h1 { font-size: 56px; line-height: 1.1; font-weight: 800; }
+  .hero p { font-size: 19px; line-height: 1.55; max-width: 620px; margin: 20px auto; }
+  .store-btns a, .store-btns button { display: inline-block; background: black; color: white; border: 0; border-radius: 8px; padding: 12px 20px; margin: 8px; text-decoration: none; font-size: 15px; cursor: pointer; }
+  .phone-stage { position: relative; width: 300px; height: 560px; margin: 40px auto 0; }
+  .phone { width: 260px; height: 540px; margin: 0 auto; background: white; border: 10px solid lightgrey; border-radius: 36px; }
+  .dot { position: absolute; width: 34px; height: 34px; border-radius: 50%; }
+  .dot.r { background: red; top: 40px; left: 0; }
+  .dot.b { background: dodgerblue; top: 140px; right: 0; }
+  .dot.p { background: hotpink; bottom: 120px; left: 10px; }
+  .dot.g { background: mediumseagreen; bottom: 40px; right: 16px; }
+  section { padding: 48px 0; border-top: 1px solid whitesmoke; }
+  section h2 { font-size: 34px; line-height: 1.2; font-weight: 800; margin-bottom: 14px; }
+  section h3 { font-size: 22px; margin: 28px 0 8px; }
+  section p { font-size: 17px; line-height: 1.6; max-width: 720px; }
+  section p + p { margin-top: 10px; }
+  .t-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .t-card { border: 1px solid lightgrey; border-radius: 16px; padding: 18px; }
+  .t-card .who { font-weight: 700; font-size: 15px; }
+  .t-card .handle { color: dimgrey; font-size: 14px; }
+  .t-card p { font-size: 15px; margin-top: 8px; }
+  .cta { text-align: center; padding: 64px 0; }
+  .cta h2 { font-size: 34px; font-weight: 800; margin-bottom: 12px; }
+  .qr { width: 140px; height: 140px; background: lightgrey; margin: 20px auto; }
+  footer { padding: 48px 0 32px; font-size: 15px; line-height: 2; border-top: 1px solid lightgrey; }
+  footer a { margin-right: 16px; }
+  .blog-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 24px; }
+  .filters span { display: inline-block; border: 1px solid black; border-radius: 999px; padding: 6px 16px; margin-right: 8px; font-size: 14px; }
+  @media (max-width: 700px) {
+    header { flex-wrap: wrap; gap: 12px; padding: 14px 18px; }
+    header .brand { font-size: 20px; }
+    header nav { order: 3; width: 100%; display: flex; justify-content: center; flex-wrap: wrap; }
+    header nav a, header nav button { margin: 5px 8px; }
+    .wrap { padding-left: 18px; padding-right: 18px; }
+    .hero { padding-top: 54px; }
+    .hero h1 { font-size: clamp(38px, 10vw, 56px); }
+    .hero p { font-size: 17px; }
+    .phone-stage { width: min(300px, 100%); height: 500px; }
+    .phone { width: min(260px, 88%); height: 480px; }
+    section h2 { font-size: clamp(27px, 7vw, 34px); }
+    .t-rows { grid-template-columns: 1fr; }
+    .blog-grid { grid-template-columns: 1fr; }
+    .store-btns button { margin: 6px 3px; padding: 11px 13px; }
+  }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible,a:focus-visible { outline: 2px solid #333; outline-offset: 3px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Cedar Wallet</span>
+  <nav>
+    <button type="button" disabled>Developers</button>
+    <button type="button" disabled>Resources</button>
+    <button type="button" disabled>Social</button>
+  </nav>
+  <span>
+    <button class="pill-login" type="button" disabled>Log In</button>
+    <button class="pill-start" type="button" disabled>Get Started</button>
+  </span>
+</header>
+
+<div class="wrap" id="view-home">
+  <div class="hero">
+    <h1>A wallet for Ethereum</h1>
+    <p>A self-custody wallet for Ethereum.</p>
+    <div class="store-btns">
+      <button type="button" disabled>iOS App Store</button>
+      <button type="button" disabled>Google Play</button>
+    </div>
+    <div class="phone-stage">
+      <span class="dot r" aria-hidden="true"></span><span class="dot b" aria-hidden="true"></span><span class="dot p" aria-hidden="true"></span><span class="dot g" aria-hidden="true"></span>
+      <div class="phone"></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>A wallet you'll love to use</h2>
+    <p>Cedar Wallet is a self-custody wallet for managing Ethereum assets, sending money to contacts, and exploring apps.</p>
+    <p><button type="button" disabled>Read about Cedar Wallet Accounts</button></p>
+    <h3>Meet your Cedar Wallet account</h3>
+    <p>This is your digital identity for an Ethereum account and profile.</p>
+    <h3>Manage all your crypto</h3>
+    <p>Manage digital assets from one place.</p>
+  </section>
+
+  <section>
+    <h2>Meet your new financial home</h2>
+    <p>Send, receive, store, and manage digital assets in one place.</p>
+    <h3>A simpler way to use crypto</h3>
+    <p>Use an interface designed for a range of experience levels.</p>
+    <h3>A friendly face for crypto</h3>
+    <p>A wallet interface for everyday use.</p>
+  </section>
+
+  <section>
+    <h2>Send money to any human, not a hex address</h2>
+    <p>Send money to a contact instead of typing a wallet address.</p>
+    <h3>Add anyone with a username</h3>
+    <p>Add contacts with a username instead of an address.</p>
+  </section>
+
+  <section>
+    <h2>Send money as easily as a text</h2>
+    <p>Send an asset to a saved contact.</p>
+  </section>
+
+  <section>
+    <h2>Your money, your crypto, your rules</h2>
+    <p>A self-custody wallet gives you control of your assets and private keys.</p>
+    <h3>Built to last</h3>
+    <p>Built on open standards.</p>
+  </section>
+
+  <section>
+    <h2>Account security and recovery</h2>
+    <p>General information about wallet access and recovery options.</p>
+    <h3>Account access</h3>
+    <p>Review wallet account settings.</p>
+    <h3>Recovery options</h3>
+    <p>Account recovery with trusted contacts.</p>
+    <h3>Account recovery</h3>
+    <p>Keep recovery options connected to trusted contacts.</p>
+  </section>
+
+  <section>
+    <h2>Wallet features</h2>
+    <div class="t-rows" id="trows"></div>
+  </section>
+
+  <div class="cta">
+    <h2>Download options</h2>
+    <p>Choose a mobile platform.</p>
+    <div class="qr" role="img" aria-label="Non-scannable download placeholder"></div>
+    <div class="store-btns">
+      <button type="button" disabled>Download for iOS</button>
+      <button type="button" disabled>Download for Android</button>
+    </div>
+  </div>
+
+  <section>
+    <h2>Details</h2>
+    <p>Wallet details and account features.</p>
+    <h3>What is a self-custody wallet?</h3>
+    <p>A wallet where the owner controls the private keys and assets.</p>
+    <h3>What is an Ethereum account?</h3>
+    <p>A digital account used to hold and manage Ethereum assets.</p>
+  </section>
+
+  <section>
+    <h2>Security</h2>
+    <p>Account security and recovery information.</p>
+    <h3>Account controls</h3>
+    <p>Security practices and account controls.</p>
+    <h3>Technical design</h3>
+    <p>Read about wallet settings and controls.</p>
+    <h3>Account recovery</h3>
+    <p>Review account recovery options.</p>
+    <h3>A new way to get onchain</h3>
+    <p>Wallet tools for interacting with Ethereum apps and assets.</p>
+    <h3>Buy, sell, and trade</h3>
+    <p>Buy, sell, and trade crypto assets.</p>
+    <h3>Bridge, swap, and send</h3>
+    <p>Bridge, swap, and send crypto assets.</p>
+    <h3>Explore the new internet</h3>
+    <p>Explore apps and experiences on Ethereum.</p>
+    <h3>Get started today</h3>
+    <p>Choose a mobile platform to get started.</p>
+    <p><button type="button" disabled>Start your journey</button> · <button type="button" disabled>Get the app</button></p>
+    <h3>Account control</h3>
+    <h3>Say goodbye to seed phrases</h3>
+    <p>Account access without a seed phrase.</p>
+    <h3>Recovery options</h3>
+    <p>Review account recovery options.</p>
+    <h3>Your crypto, your rules</h3>
+    <p>Control access to your crypto assets.</p>
+    <h3>A new way to get onchain</h3>
+    <p>Explore Ethereum apps and services.</p>
+  </section>
+
+  <section>
+    <h2>Wallet questions</h2>
+    <p>Common questions about self-custody wallets and Ethereum.</p>
+    <h3>How do I get started?</h3>
+    <p>Choose a mobile platform to get started.</p>
+    <h3>What is a self-custody wallet?</h3>
+    <p>A self-custody wallet lets you control the private keys and assets.</p>
+    <h3>What is a seed phrase?</h3>
+    <p>A seed phrase is a set of words used to recover some crypto wallets.</p>
+    <h3>What is Ethereum?</h3>
+    <p>Ethereum is a decentralized platform that runs smart contracts.</p>
+    <h3>What is an Ethereum account?</h3>
+    <p>An account used to hold and manage Ethereum assets.</p>
+    <h3>How do I recover my account?</h3>
+    <p>Recovery options depend on the wallet's account setup.</p>
+    <h3>How do I get started?</h3>
+    <p>Check the wallet provider's current setup instructions.</p>
+  </section>
+
+  <footer>
+    <p><strong>Cedar Wallet</strong></p>
+    <p>A self-custody wallet for Ethereum.</p>
+    <p>Developers: documentation and technical resources</p>
+    <p>Resources: <button type="button" id="blog-link">Open Blog</button></p>
+    <p>Legal</p>
+    <p>© 2026</p>
+    <p>Cedar Wallet</p>
+  </footer>
+</div>
+
+<div class="wrap hidden" id="view-blog">
+  <section style="border-top:none">
+    <h2 style="font-size:48px">Blog</h2>
+    <p>Cedar Wallet articles</p>
+    <div class="filters" style="margin-top:20px">
+      <span>All</span><span>News</span><span>Wallet</span>
+    </div>
+    <div class="blog-grid" id="bloggrid"></div>
+  </section>
+  <footer>
+    <p><strong>Cedar Wallet</strong></p>
+    <p>A self-custody wallet for Ethereum.</p>
+    <p>Developers: documentation and technical resources</p>
+    <p>Resources: <button type="button" id="blog-link-2">Open Blog</button></p>
+    <p>Legal</p>
+    <p>© 2026</p>
+    <p>Cedar Wallet</p>
+    <p><button type="button" id="home-link">Back to homepage</button></p>
+  </footer>
+</div>
+
+<script>
+  var featureCards = [
+    ["Wallet feature", "Ethereum accounts", "A digital identity for an Ethereum account and profile."],
+    ["Wallet feature", "Asset management", "Manage digital assets from one place."],
+    ["Wallet feature", "Contact usernames", "Add contacts with a username instead of an address."],
+    ["Wallet feature", "Sending", "Send an asset to a saved contact."],
+    ["Wallet feature", "Self-custody", "Keep control of wallet keys and assets."],
+    ["Wallet feature", "Recovery", "Recovery options can include trusted contacts."],
+    ["Wallet feature", "Open standards", "Wallet setup based on open standards."],
+    ["Wallet feature", "Ethereum", "Explore apps and experiences on Ethereum."]
+  ];
+  var tr = document.getElementById('trows');
+  featureCards.forEach(function (t) {
+    var d = document.createElement('div');
+    d.className = 't-card';
+    var w = document.createElement('div'); w.className = 'who'; w.textContent = t[0]; d.appendChild(w);
+    var h = document.createElement('div'); h.className = 'handle'; h.textContent = t[1]; d.appendChild(h);
+    var p = document.createElement('p'); p.textContent = t[2]; d.appendChild(p);
+    tr.appendChild(d);
+  });
+
+  function showBlog(e) { if (e) e.preventDefault(); document.getElementById('view-home').classList.add('hidden'); document.getElementById('view-blog').classList.remove('hidden'); window.scrollTo(0, 0); }
+  function showHome(e) { if (e) e.preventDefault(); document.getElementById('view-blog').classList.add('hidden'); document.getElementById('view-home').classList.remove('hidden'); window.scrollTo(0, 0); }
+  document.getElementById('blog-link').addEventListener('click', showBlog);
+  document.getElementById('blog-link-2').addEventListener('click', showBlog);
+  document.getElementById('home-link').addEventListener('click', showHome);
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

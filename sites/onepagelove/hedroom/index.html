@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignalOps Studio</title>
+<!-- REPLIKA 1:1 SignalOps Studio (signalopsstudio.example) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026 — LIVE NOT VERIFIED, fetch 429)
+     + onepagelove-fase-0-batch-2026-11-22.md bagian 7 (Fase 0, browser live,
+     22 Nov 2026, 21:20–21:27 WIB) + inspeksi animasi pilot 22 Nov 2026
+     (§8A spesifikasi — sumber kebenaran untuk gerakan).
+     TIDAK ADA hex atau nama font yang dipublikasikan untuk situs ini — nilai
+     #ffffff / #111111 di bawah ini adalah PERKIRAAN VISUAL dari screenshot
+     Fase 0, bukan nilai dari stylesheet.
+     Perilaku yang dibangun di sini HANYA yang terverifikasi di §8A baris 1–8:
+     drift + morph pola pixel, muncul ~6 detik setelah load, indikator scroll,
+     hover kursor bundar + label, klik MOTE002 → stream playback, timer,
+     tutup stream → fade-in ~2–4 detik + artifact kembali lebih besar.
+     Klaim scroll-triggered reveal DIBANTAH pilot (scroll tidak menghasilkan
+     perubahan) — TIDAK ada scroll reveal di build ini; halaman adalah ruangan
+     fixed full-viewport tanpa scroll.
+     Spesifikasi: ../replika-hedroom-spesifikasi.md -->
+<style>
+  :root{
+    --canvas:#ffffff; /* perkiraan visual — latar putih teramati di Fase 0 */
+    --text:#111111;   /* perkiraan visual — teks gelap di atas putih */
+    --muted:#666666;  /* perkiraan visual */
+    --border:#e5e5e5; /* perkiraan visual */
+    --disc-size:380px; /* §8A baris 8: disc ~380 px saat load pertama */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--canvas);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    overflow:hidden} /* ruangan fixed full-viewport — scroll tidak mengubah apa pun (pilot §8A baris 9–10 dibantah) */
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+
+  /* ---------- room ---------- */
+  .room{position:fixed;inset:0;background:var(--canvas);transition:background-color .6s ease}
+  .room.playing{background:#000}
+
+  /* ---------- header ---------- */
+  header{position:absolute;top:0;left:0;right:0;z-index:30;transition:opacity 3s ease}
+  .nav{max-width:1280px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center}
+  .logo{font-weight:500;font-size:17px;letter-spacing:0.02em}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:28px}
+  .nav-right a{font-size:15px}
+  .nav-right a:hover{text-decoration:underline}
+  .room.playing header{opacity:0;pointer-events:none}
+
+  /* ---------- scroll prompt / hover label (bottom-left) ---------- */
+  .prompt{position:absolute;left:24px;bottom:24px;z-index:30;font-size:15px;letter-spacing:0.02em;transition:opacity 3s ease}
+  .prompt .arrow{display:block;margin-top:14px;font-size:20px;line-height:1}
+  .room.playing .prompt{opacity:0;pointer-events:none}
+
+  /* ---------- intro paragraph — tersembunyi saat load pertama (pilot:
+       paragraf baru terlihat setelah tutup stream); fade-in ~2–4 detik (§8A baris 8) ---------- */
+  .intro{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);
+    width:min(720px,calc(100% - 48px));z-index:20;text-align:left;
+    opacity:0;pointer-events:none;transition:opacity 3s ease}
+  .intro p{font-size:17px;line-height:1.7}
+  .room.returned .intro{opacity:1;pointer-events:auto}
+  .room.playing .intro{opacity:0;pointer-events:none}
+
+  /* ---------- artifacts ---------- */
+  .artifacts{position:absolute;inset:0;z-index:10}
+  .artifact{position:absolute;border:0;background:transparent;padding:0;cursor:none;
+    opacity:0;transform:scale(.6);transition:opacity .8s ease,transform .8s ease}
+  .artifacts.visible .artifact{opacity:1;transform:scale(1)}
+  /* drift pelan beberapa px (§8A baris 1) — durasi/easing tidak tercatat, dipakai lambat */
+  .artifact .shape{display:block;animation:drift 11s ease-in-out infinite alternate}
+  .artifact:nth-child(2) .shape{animation-duration:14s}
+  .artifact:nth-child(3) .shape{animation-duration:9s}
+  @keyframes drift{
+    from{transform:translate(0,0)}
+    to{transform:translate(6px,-8px)}
+  }
+  /* orb hijau-kuning (kiri) */
+  .orb{left:12%;top:38%;width:150px;height:150px}
+  .orb .shape{width:100%;height:100%;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#e8ff7a 0%,#a8e63f 35%,#4caf50 70%,#2e7d32 100%);
+    box-shadow:0 0 60px 18px rgba(180,255,80,.55)}
+  /* trapezoid biru (kanan atas tengah) */
+  .trapezoid{left:62%;top:16%;width:170px;height:120px}
+  .trapezoid .shape{width:100%;height:100%;background:#3b6fe0;
+    clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
+    box-shadow:0 0 40px rgba(59,111,224,.4)}
+  /* disc pixel abu-abu (tengah bawah) — MOTE002 */
+  .disc{left:50%;top:56%;width:var(--disc-size);height:var(--disc-size);
+    margin-left:calc(var(--disc-size) / -2);margin-top:calc(var(--disc-size) / -2)}
+  .disc .shape{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;
+    background:#d9d9d9;box-shadow:0 0 0 1px #c9c9c9}
+  .disc .pixels{position:absolute;inset:0;display:grid;
+    grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr)}
+  .disc .pixels i{display:block}
+  /* artifact lain (11 label Fase 0) — titik-titik kecil di ruangan, sesuai
+     dua dot kecil yang terlihat di tengah saat load (pilot) */
+  .dot-art{width:10px;height:10px}
+  .dot-art .shape{width:10px;height:10px;border-radius:50%;background:#111;animation-duration:16s}
+  .dot-art[data-n="1"]{left:46%;top:48%}
+  .dot-art[data-n="2"]{left:54%;top:52%}
+  .dot-art[data-n="3"]{left:24%;top:22%}
+  .dot-art[data-n="4"]{left:82%;top:30%}
+  .dot-art[data-n="5"]{left:30%;top:72%}
+  .dot-art[data-n="6"]{left:74%;top:66%}
+  .dot-art[data-n="7"]{left:44%;top:16%}
+  .dot-art[data-n="8"]{left:58%;top:80%}
+  .dot-art[data-n="9"]{left:88%;top:52%}
+  .dot-art[data-n="10"]{left:16%;top:58%}
+  .dot-art[data-n="11"]{left:68%;top:44%}
+
+  /* artifact kembali lebih besar setelah tutup stream (§8A baris 8:
+     disc ~440 px vs ~380 px saat load pertama) */
+  .room.returned{--disc-size:440px}
+  .room.returned .orb{width:172px;height:172px}
+  .room.returned .trapezoid{width:196px;height:138px}
+
+  /* ---------- custom cursor: bundar putih ~100 px saat hover artifact (§8A baris 5) ---------- */
+  .cursor{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;
+    border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.18);
+    box-shadow:0 0 0 1px rgba(255,255,255,.6),0 4px 24px rgba(0,0,0,.18);
+    pointer-events:none;z-index:60;opacity:0;transition:opacity .15s ease}
+  .cursor.on{opacity:1}
+  .room.playing .cursor{background:#fff}
+
+  /* ---------- indikator scroll kanan bawah (§8A baris 4) ---------- */
+  .scroll-indicator{position:absolute;right:24px;bottom:24px;z-index:30;width:40px;height:120px;
+    display:flex;flex-direction:column;align-items:center;transition:opacity .6s ease}
+  .scroll-indicator .line{position:relative;width:2px;height:64px;
+    background-image:linear-gradient(#111 33%,transparent 0);background-size:2px 6px}
+  .scroll-indicator .line i{position:absolute;left:50%;width:6px;height:6px;margin-left:-3px;
+    border-radius:50%;background:#111;animation:travel 3s ease-in-out infinite}
+  .scroll-indicator .line i:nth-child(2){animation-delay:1.5s}
+  @keyframes travel{
+    0%{top:0;opacity:0}
+    25%{opacity:1}
+    75%{opacity:1}
+    100%{top:58px;opacity:0}
+  }
+  .scroll-indicator .pill{width:22px;height:34px;border:1.5px solid #111;border-radius:999px;
+    margin-top:10px;position:relative}
+  .scroll-indicator .pill i{position:absolute;left:50%;width:5px;height:5px;margin-left:-2.5px;
+    border-radius:50%;background:#111;animation:pilldot 3s ease-in-out infinite}
+  .scroll-indicator .pill i:nth-child(2){animation-delay:1.5s}
+  @keyframes pilldot{
+    0%{top:5px;opacity:0}
+    30%{opacity:1}
+    70%{opacity:1}
+    100%{top:23px;opacity:0}
+  }
+  .room.playing .scroll-indicator{opacity:0}
+
+  /* ---------- stream playback (§8A baris 6–7) ---------- */
+  .stream{display:none}
+  .room.playing .stream{display:block}
+  /* disc membesar ke ~580 px di tengah; orb pindah ke pojok kiri atas dan membesar;
+     artifact lain keluar dari frame */
+  .room.playing{--disc-size:580px}
+  .room.playing .disc{left:50%;top:50%;z-index:15}
+  .room.playing .orb{left:24px;top:88px;width:220px;height:220px;opacity:1;transform:scale(1);z-index:15}
+  .room.playing .trapezoid,
+  .room.playing .dot-art{opacity:0;pointer-events:none;transform:translateY(120vh)}
+  /* kotak putih kecil melayang di sekitar disc saat playback (§8A baris 7) */
+  .float-squares{position:absolute;inset:0;z-index:14;pointer-events:none;display:none}
+  .room.playing .float-squares{display:block}
+  .float-squares i{position:absolute;width:8px;height:8px;background:#fff;opacity:.85;
+    animation:floatsq 7s ease-in-out infinite alternate}
+  .float-squares i:nth-child(1){left:calc(50% - 320px);top:30%}
+  .float-squares i:nth-child(2){left:calc(50% + 300px);top:38%;animation-duration:9s}
+  .float-squares i:nth-child(3){left:calc(50% - 280px);top:64%;animation-duration:6s}
+  .float-squares i:nth-child(4){left:calc(50% + 260px);top:70%;animation-duration:8s}
+  @keyframes floatsq{
+    from{transform:translate(0,0)}
+    to{transform:translate(14px,-18px)}
+  }
+  .playback-bar{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);z-index:40;
+    display:flex;align-items:center;gap:18px;color:#fff;font-size:15px;white-space:nowrap}
+  .playback-bar .ctrl{appearance:none;background:transparent;border:1px solid rgba(255,255,255,.6);
+    color:#fff;border-radius:999px;padding:6px 16px;font-size:14px;cursor:pointer}
+  .playback-bar .ctrl:hover{border-color:#fff}
+  .stream-close{position:absolute;top:20px;right:24px;z-index:40;appearance:none;background:transparent;
+    border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:8px}
+  .stream-close:hover{opacity:.7}
+
+  @media (max-width:640px){
+    .nav{padding:0 16px}
+    .intro p{font-size:16px}
+    .intro{bottom:120px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .artifact .shape,.scroll-indicator .line i,.scroll-indicator .pill i,.float-squares i{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="room" id="room">
+  <header id="siteHeader">
+    <div class="nav">
+      <a class="logo" href="index.html">SignalOps Studio&trade;</a>
+      <div class="nav-right">
+        <a href="login.html?mode=login">Login</a>
+        <a href="login.html?mode=join">Join</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Ruangan putih fixed full-viewport. Saat load: header + "Scroll to
+         Explore" + dua dot kecil di tengah; setelah ~6 detik artifact muncul
+         (§8A baris 3). TIDAK ADA H1 di homepage (Fase 0). -->
+    <div class="artifacts" id="artifacts" aria-label="Artifacts">
+      <button type="button" class="artifact orb" data-label="September" aria-label="September">
+        <span class="shape" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="artifact trapezoid" data-label="Is it True?" aria-label="Is it True?">
+        <span class="shape" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="artifact disc" id="discBtn" data-label="mike MOTE002" aria-label="MOTE002">
+        <span class="shape" aria-hidden="true"><span class="pixels" id="discPixels"></span></span>
+      </button>
+      <button type="button" class="artifact dot-art" data-n="1" data-label="MOTE106" aria-label="MOTE106"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="2" data-label="MOTE087" aria-label="MOTE087"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="3" data-label="1" aria-label="1"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="4" data-label="Padded" aria-label="Padded"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="5" data-label="Apollo" aria-label="Apollo"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="6" data-label="Snap" aria-label="Snap"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="7" data-label="Attraction" aria-label="Attraction"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="8" data-label="2" aria-label="2"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="9" data-label="WOOD" aria-label="WOOD"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="10" data-label="Futura" aria-label="Futura"><span class="shape" aria-hidden="true"></span></button>
+      <button type="button" class="artifact dot-art" data-n="11" data-label="Only You" aria-label="Only You"><span class="shape" aria-hidden="true"></span></button>
+    </div>
+
+    <div class="float-squares" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <!-- Paragraf intro — verbatim dari Fase 0 (§7.4). Tersembunyi saat load
+         pertama; fade-in ~2–4 detik setelah tutup stream (§8A baris 8). -->
+    <section class="intro" aria-label="Introduction">
+      <p>Welcome to the home of artists who think in sounds, textures, and systems. In the SignalOps Studio, each artist grows one living world, collecting pieces that talk to each other. The rooms change as the music changes, the works, artifacts, people, and sounds are connected in a living ecosystem. SignalOps Studio is an artist-first space that turns albums into worlds, not files. There are two ways in: as an artist, to build your world; and as a listener, to wander it. Every artifact inside SignalOps Studio points back to its source and its community. Every sound, image, and voice belongs to a room that continues to grow. What you'll find inside is never finished, and never closed.</p>
+    </section>
+
+    <p class="prompt" id="prompt">Scroll to Explore<span class="arrow" aria-hidden="true">&darr;</span></p>
+
+    <!-- Indikator scroll kanan bawah (§8A baris 4): garis vertikal bertitik di
+         atas outline pill dengan dua dot yang bergerak/memudar -->
+    <div class="scroll-indicator" aria-hidden="true">
+      <div class="line"><i></i><i></i></div>
+      <div class="pill"><i></i><i></i></div>
+    </div>
+
+    <!-- Stream playback (§8A baris 6–7) — hanya setelah klik MOTE002 -->
+    <div class="stream" id="stream">
+      <button type="button" class="stream-close" id="streamClose" aria-label="Close">✕</button>
+      <div class="playback-bar">
+        <span aria-hidden="true">&#9632;</span>
+        <button type="button" class="ctrl" id="pauseBtn">&#10074;&#10074;</button>
+        <span id="streamTitle">MOTE002</span>
+        <span id="streamTimer">00:00</span>
+        <button type="button" class="ctrl" id="stopBtn">Stop</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Kursor bundar putih ~100 px saat hover artifact (§8A baris 5) -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<!-- TIDAK ADA footer di homepage (Fase 0) — sengaja tidak dibangun. -->
+
+<script>
+  (function () {
+    var room = document.getElementById('room');
+    var artifacts = document.getElementById('artifacts');
+    var prompt = document.getElementById('prompt');
+    var cursor = document.getElementById('cursor');
+    var discBtn = document.getElementById('discBtn');
+    var discPixels = document.getElementById('discPixels');
+    var streamClose = document.getElementById('streamClose');
+    var pauseBtn = document.getElementById('pauseBtn');
+    var stopBtn = document.getElementById('stopBtn');
+    var streamTimer = document.getElementById('streamTimer');
+    var promptDefault = prompt.innerHTML;
+
+    /* --- §8A baris 2: pola pixel disc berubah / flicker (kotak abu-abu
+           tersusun ulang, pola silang terbentuk kemudian) --- */
+    var cells = [];
+    var shades = ['#c4c4c4', '#cfcfcf', '#b8b8b8', '#d9d9d9', '#a9a9a9', '#e2e2e2'];
+    var i;
+    for (i = 0; i < 144; i++) {
+      var cell = document.createElement('i');
+      cell.style.background = shades[Math.floor(Math.random() * shades.length)];
+      discPixels.appendChild(cell);
+      cells.push(cell);
+    }
+    function morphPixels(cross) {
+      for (var k = 0; k < cells.length; k++) {
+        var row = Math.floor(k / 12), col = k % 12;
+        var onCross = (row === col) || (row + col === 11);
+        cells[k].style.background = (cross && onCross)
+          ? '#8f8f8f'
+          : shades[Math.floor(Math.random() * shades.length)];
+      }
+    }
+    var morphTick = 0;
+    setInterval(function () {
+      morphTick++;
+      morphPixels(morphTick % 5 === 0); /* pola silang terbentuk berkala */
+    }, 900);
+
+    /* --- §8A baris 3: artifact muncul ~6 detik setelah load --- */
+    setTimeout(function () { artifacts.classList.add('visible'); }, 6000);
+
+    /* --- §8A baris 5: hover artifact → kursor bundar putih ~100 px +
+           label kiri bawah (menggantikan "Scroll to Explore") --- */
+    var hoverLabel = null;
+    document.addEventListener('mousemove', function (e) {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    var buttons = artifacts.querySelectorAll('.artifact:not([hidden])');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('mouseenter', function () {
+        cursor.classList.add('on');
+        hoverLabel = btn.getAttribute('data-label');
+        prompt.textContent = hoverLabel;
+      });
+      btn.addEventListener('mouseleave', function () {
+        cursor.classList.remove('on');
+        hoverLabel = null;
+        prompt.innerHTML = promptDefault;
+      });
+    });
+
+    /* --- §8A baris 6–7: klik MOTE002 → stream playback --- */
+    var timerId = null;
+    var seconds = 0;
+    var paused = false;
+    function fmt(s) {
+      var m = Math.floor(s / 60), sec = s % 60;
+      return (m < 10 ? '0' + m : m) + ':' + (sec < 10 ? '0' + sec : sec);
+    }
+    function startTimer() {
+      stopTimer();
+      timerId = setInterval(function () {
+        if (!paused) { seconds++; streamTimer.textContent = fmt(seconds); }
+      }, 1000);
+    }
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+    discBtn.addEventListener('click', function () {
+      room.classList.add('playing');
+      room.classList.remove('returned');
+      seconds = 0; paused = false;
+      streamTimer.textContent = '00:00';
+      pauseBtn.innerHTML = '&#10074;&#10074;';
+      cursor.classList.remove('on');
+      startTimer(); /* timer maju 00:00 → 00:08 dst. selama playback */
+    });
+
+    pauseBtn.addEventListener('click', function () {
+      paused = !paused;
+      pauseBtn.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+    });
+    stopBtn.addEventListener('click', function () {
+      seconds = 0; streamTimer.textContent = '00:00'; paused = true;
+      pauseBtn.innerHTML = '&#9654;';
+    });
+
+    /* --- §8A baris 8: tutup stream → ruangan kembali putih; header +
+           paragraf intro fade-in ~2–4 detik; artifact kembali lebih besar
+           (disc ~440 px vs ~380 px) --- */
+    streamClose.addEventListener('click', function () {
+      stopTimer();
+      room.classList.remove('playing');
+      room.classList.add('returned'); /* fade-in 3s via CSS + disc 440px */
+    });
+
+    /* TIDAK ADA scroll-triggered reveal: scroll/PageDown/drag tidak
+       menghasilkan perubahan di live site (pilot) — sengaja tidak ada
+       scroll listener di build ini. */
+  })();
+</script>
+</body>
+</html>

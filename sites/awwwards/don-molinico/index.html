@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeline Two | Nuestra historia</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: beige; color: black; font-family: sans-serif; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Splash intro: layar merah penuh dengan logo emas, menyusut lalu hilang */
+  #splash { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; background: darkred; color: gold; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 100; transition: opacity 1s ease, transform 1s ease; }
+  #splash.gone { opacity: 0; transform: scale(0.35); pointer-events: none; }
+  #splash .splash-logo { font-family: serif; font-style: italic; font-size: 64px; line-height: 1.1; }
+  #splash .splash-side { font-size: 14px; letter-spacing: 4px; margin-top: 12px; }
+  #splash .splash-crown { font-size: 40px; }
+
+  header { background: beige; border-bottom: 2px solid darkred; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; position: sticky; top: 0; z-index: 10; }
+  header nav { display: flex; gap: 22px; font-weight: bold; font-size: 14px; }
+  header nav button { font-weight: bold; font-size: 14px; }
+  .logo-box { background: darkred; color: gold; text-align: center; padding: 8px 18px; line-height: 1.2; }
+  .logo-box .crown { font-size: 20px; }
+  .logo-box .logo-name { font-family: serif; font-style: italic; font-size: 26px; }
+  .logo-box .logo-side { font-size: 11px; letter-spacing: 3px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .hero { position: relative; overflow: hidden; background: darkred; min-height: 88vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .hero-photo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: brown; color: beige; display: flex; align-items: center; justify-content: center; font-size: 15px; padding: 20px; }
+  .hero-inner { position: relative; z-index: 2; color: beige; padding: 40px 20px; }
+  .hero-title { font-size: 84px; line-height: 0.95; font-weight: 900; letter-spacing: -1px; transition: transform 0.2s linear; }
+  .hero-side { position: absolute; top: 50%; font-size: 12px; letter-spacing: 4px; color: beige; z-index: 2; }
+  .hero-side.left { left: 18px; transform: rotate(180deg); writing-mode: vertical-rl; }
+  .hero-side.right { right: 18px; writing-mode: vertical-rl; }
+  .hero-btns { margin-top: 28px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .arrow-btn { border: 2px solid beige; color: beige; padding: 12px 22px; font-weight: bold; font-size: 14px; }
+  .hero-years { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 28px; color: beige; font-size: 22px; font-weight: bold; z-index: 2; }
+
+  section { padding: 64px 24px; max-width: 1100px; margin: 0 auto; }
+  .giant { font-size: 72px; line-height: 0.95; font-weight: 900; color: darkred; }
+  .side-labels { font-size: 12px; letter-spacing: 4px; color: darkred; margin: 12px 0; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  .photos-row { display: flex; gap: 18px; flex-wrap: wrap; margin: 24px 0; }
+  .photo-ph { background: grey; color: white; min-height: 220px; flex: 1 1 260px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; }
+  .photo-ph.tilt-a { transform: rotate(-3deg); }
+  .photo-ph.tilt-b { transform: rotate(2deg); }
+  .photo-ph.tilt-c { transform: rotate(-1deg); }
+
+  .big-para { font-size: 22px; line-height: 1.5; font-weight: bold; color: darkred; margin: 24px 0; }
+  .ribbon-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 18px 0; }
+  .ribbon-btn { background: darkred; color: beige; padding: 14px 26px; font-weight: bold; font-size: 15px; clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); }
+  .dark-btn { background: darkred; color: beige; padding: 14px 26px; font-weight: bold; font-size: 15px; }
+
+  .tabs { display: flex; gap: 26px; justify-content: center; font-weight: bold; font-size: 18px; margin: 20px 0 6px; flex-wrap: wrap; }
+  .tabs button { font-weight: bold; font-size: 18px; padding-bottom: 6px; border-bottom: 3px solid transparent; }
+  .tabs button.active { border-bottom: 3px solid darkred; color: darkred; }
+  .crown-sep { text-align: center; color: gold; font-size: 26px; margin: 4px 0 18px; }
+  .pack-stage { position: relative; text-align: center; padding: 30px 10px; background: white; border: 2px solid darkred; overflow: hidden; }
+  .pack-bg { position: absolute; left: 0; top: 50%; width: 100%; transform: translateY(-50%); font-size: 64px; font-weight: 900; color: darkred; opacity: 0.18; white-space: nowrap; }
+  .pack { position: relative; z-index: 2; margin: 0 auto; width: 220px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; border: 3px solid darkred; background: beige; }
+  .pack.tin { border-radius: 50%; width: 280px; min-height: 200px; background: darkred; color: beige; border-color: darkred; }
+  .pack .pack-label { font-weight: bold; font-size: 14px; line-height: 1.5; }
+  .fillings { position: relative; z-index: 2; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 20px; font-weight: bold; font-size: 18px; color: darkred; }
+  .selector-sub { text-align: center; font-size: 15px; margin-top: 8px; }
+  .selector-title { text-align: center; }
+  .banner-red { background: darkred; color: beige; text-align: center; font-size: 30px; font-weight: 900; padding: 18px; margin: 28px 0; }
+  .center { text-align: center; }
+  .stats { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; margin: 22px 0; font-weight: bold; font-size: 20px; color: darkred; }
+  .award { margin: 14px 0; font-size: 18px; }
+  .award b { color: darkred; }
+
+  footer { background: darkred; color: beige; padding: 48px 24px; }
+  footer .foot-inner { max-width: 1100px; margin: 0 auto; }
+  footer h3 { font-size: 22px; margin-bottom: 10px; }
+  footer p, footer li { font-size: 14px; line-height: 1.7; }
+  footer ul { list-style: none; margin: 10px 0; }
+  footer .foot-links { display: flex; gap: 22px; flex-wrap: wrap; margin: 14px 0; font-weight: bold; }
+  footer .eu-text { font-size: 12px; margin-top: 24px; border-top: 1px solid beige; padding-top: 16px; }
+
+  #cookie-btn { position: fixed; right: 16px; bottom: 16px; z-index: 20; background: green; color: white; border: 2px solid white; border-radius: 50%; width: 52px; height: 52px; font-size: 22px; }
+  .note-ph { font-size: 13px; color: grey; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-crown">♛</div>
+  <div class="splash-logo">Ridgeline Two</div>
+  <div class="splash-side">DESDE 1987 — NUEVA TRADICIÓN</div>
+</div>
+
+<header>
+  <nav>
+    <button data-nav="home">INICIO</button>
+    <button data-nav="products">PRODUCTOS</button>
+    <button data-nav="about">NUESTRA HISTORIA</button>
+    <button data-dead>CONTACTICO</button>
+  </nav>
+  <div class="logo-box">
+    <div class="crown">♛</div>
+    <div class="logo-side">DESDE 1987</div>
+    <div class="logo-name">Ridgeline Two</div>
+    <div class="logo-side">NUEVA TRADICIÓN</div>
+  </div>
+</header>
+
+<!-- ============ HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+
+  <div class="hero">
+    <div class="hero-photo">[Foto: paprika isi di atas piring]</div>
+    <div class="hero-side left">DESDE 1987 — NUEVA TRADICIÓN</div>
+    <div class="hero-side right">DESDE 1987 — NUEVA TRADICIÓN</div>
+    <div class="hero-inner">
+      <h1 class="hero-title" id="hero-title">DESDE NAVARRA<br>A TODA ESPAÑA</h1>
+      <div class="hero-btns">
+        <button class="arrow-btn" data-nav="about">DESCUBRE NUESTRA HISTORIA ↓</button>
+        <button class="arrow-btn" data-dead>LA IMPORTANCIA DEL SABOR →</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="reveal">
+    <div class="photos-row">
+      <div class="photo-ph tilt-a">[Foto makanan 1: paprika isi]</div>
+      <div class="photo-ph tilt-b">[Foto makanan 2: paprika isi]</div>
+      <div class="photo-ph tilt-c">[Foto makanan 3: paprika isi]</div>
+    </div>
+    <h2 class="giant">PRUEBA EL SABOR</h2>
+    <p class="side-labels">DESDE 1987 — NUEVA TRADICIÓN</p>
+  </section>
+
+  <section class="reveal">
+    <p class="big-para">VEN A PROBAR NUESTROS PIMIENTOS DEL PIQUILLO RELLENOS Y DESCUBRE EL MEJOR SABOR. UNA GAMA DE PRODUCTOS DELICIOSOS Y LISTOS PARA CONSUMIR. NO PIERDAS LA OPORTUNIDAD DE CHUPARTE LOS DEDOS.</p>
+    <div class="ribbon-row">
+      <button class="ribbon-btn" data-dead>VEN A PROBAR</button>
+      <button class="ribbon-btn" data-dead>PUNTOS DE VENTA</button>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="photo-ph" style="min-height:300px">[Foto: paprika di dalam wajan]</div>
+    <h2 class="giant" style="margin-top:24px">EL SABOR ES LO IMPORTANTE</h2>
+    <p class="side-labels">DESDE 1987 — NUEVA TRADICIÓN</p>
+    <button class="dark-btn" data-dead style="margin-top:12px">SABER MÁS</button>
+  </section>
+
+  <section class="reveal" id="products">
+    <h2 class="giant selector-title">NUESTROS PRODUCTOS</h2>
+    <p class="selector-sub">CONOCE NUESTRA GAMA DE PRODUCTOS</p>
+    <div class="tabs" id="tabs">
+      <button data-format="FRASCO" class="active">FRASCO</button>
+      <button data-format="LATA">LATA</button>
+      <button data-format="BOLSA">BOLSA</button>
+      <button data-format="PANDERETA">PANDERETA</button>
+    </div>
+    <div class="crown-sep">♛</div>
+    <div class="pack-stage">
+      <div class="pack-bg">PIMIENTOS DEL PIQUILLO</div>
+      <div class="pack" id="pack">
+        <div class="pack-label">Ridgeline Two</div>
+        <div class="pack-label">TERNERA Y CERDO</div>
+        <div class="pack-label">2 UNIDADES DE PIMIENTOS DEL PIQUILLO RELLENOS</div>
+        <div class="pack-label">DESDE 1987</div>
+        <div class="pack-label">NUEVA TRADICIÓN</div>
+        <div class="note-ph" id="pack-kind">[Frasco — jar]</div>
+      </div>
+      <div class="fillings" id="fillings">
+        <span>SALMON</span><span>ATUN</span><span>QUINOA</span><span>CARNE</span>
+      </div>
+    </div>
+    <p class="center" style="margin-top:26px;font-weight:bold;font-size:20px;color:darkred">14 VARIEDADES Y FORMATOS</p>
+    <div class="banner-red">CONSERVAS ARTESANAS</div>
+    <div class="center"><button class="dark-btn" data-nav="about">NUESTRA HISTORIA</button></div>
+    <p class="side-labels center">DESDE 1987 — NUEVA TRADICIÓN</p>
+    <p class="center" style="margin-top:10px">UNA GAMA DE PRODUCTOS DELICIOSOS Y LISTOS PARA CONSUMIR</p>
+  </section>
+
+  <section class="reveal">
+    <h2 class="giant">RECONOCIMIENTOS</h2>
+    <p style="font-size:20px;margin-top:10px">NUESTRO SABOR, RECONOCIDO.</p>
+    <div class="award"><b>PREMIO A LA MEJOR IDEA 2022</b><br>FIESTA DEL PIMIENTO DEL PIQUILLO DE LODOSA</div>
+    <div class="award"><b>PREMIO GOURMET</b><br>SABOR A VICTORIA</div>
+    <div class="award">LOS ÚNICOS CON 3 ESTRELLAS EN SABOR SUPERIOR TASTE AWARD 2022, 2023 Y 2024</div>
+    <div class="stats">
+      <span>14 VARIEDADES Y FORMATOS</span>
+      <span>+25 PAÍSES</span>
+      <span>+35 AÑOS DE EXPERIENCIA</span>
+      <span>MÁS DE 30 AÑOS</span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <h3>SÍGUENOS EN NUESTRAS REDES SOCIALES</h3>
+      <p>@ridgelinetwo</p>
+      <div class="foot-links">
+        <a href="#" data-dead>INSTAGRAM</a>
+      </div>
+      <div class="foot-links">
+        <button data-nav="about">NUESTRA HISTORIA</button>
+        <button data-nav="products">PRODUCTOS</button>
+        <button data-dead>CONTACTICO</button>
+        <button data-dead>DERECHOS ARSOL</button>
+        <button data-dead>AVISO LEGAL</button>
+        <button data-dead>COOKIES</button>
+        <button data-dead>POLÍTICA DE COOKIES</button>
+      </div>
+      <ul>
+        <li>AVDA DE LA ESTACIÓN N° 34 • 31340 MARCILLA</li>
+        <li>FINCA DE LAS HERAS S/N • TUDELA</li>
+        <li>VIRU EUROPA</li>
+      </ul>
+      <p class="eu-text">Ridgeline Two HA SIDO BENEFICIARIO DEL FONDO EUROPEO DE DESARROLLO REGIONAL CUYO OBJETIVO ES MEJORAR LA COMPETITIVIDAD DE LAS PYMES Y GRACIAS AL CUAL HA PUESTO EN MARCHA UN PLAN DE INTERNACIONALIZACIÓN CON EL OBJETIVO DE MEJORAR SU POSICIONAMIENTO COMPETITIVO EN EL EXTERIOR DURANTE EL AÑO 2024. PARA ELLO HA CONTADO CON EL APOYO DEL PROGRAMA XPANDE DE LA CÁMARA DE COMERCIO DE NAVARRA. UNA MANERA DE HACER EUROPA</p>
+      <p class="eu-text">COFINANCIADO POR EL FONDO EUROPEO DE DESARROLLO REGIONAL — FEDER</p>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ HALAMAN /about/ — NUESTRA HISTORIA ============ -->
+<main id="view-about" class="view">
+
+  <div class="hero">
+    <div class="hero-photo">[Foto: tangan memegang paprika merah di tanaman]</div>
+    <div class="hero-inner">
+      <h1 class="hero-title">INNOVACIÓN EN EL<br>CORAZÓN DE LA<br>TRADICIÓN</h1>
+    </div>
+    <div class="hero-years"><span>1987</span><span>2024</span></div>
+  </div>
+
+  <section class="reveal">
+    <p class="big-para">ESTE ES EL COMIENZO DE LA HISTORIA DE Ridgeline Two. UNA HISTORIA QUE SE REMONTA A 1987, CUANDO EN EL CORAZÓN DE LA RIBERA DE NAVARRA, UN GRUPO DE VECINOS SE UNIERON PARA CREAR UNA CONSERVA DE PIMIENTO DEL PIQUILLO ÚNICA.</p>
+    <p class="big-para">Ridgeline Two NACE CON EL PROPÓSITO DE COMBINAR TRADICIÓN E INNOVACIÓN PARA LLEVAR A TU MESA UNA CONSERVA DIFERENTE.</p>
+    <h2 class="giant" style="margin-top:28px">LA TRADICIÓN COMO BANDERA</h2>
+    <h2 class="giant" style="margin-top:14px">LA INNOVACIÓN COMO CAMINO</h2>
+  </section>
+
+  <section class="reveal">
+    <div class="award">LOS ÚNICOS CON 3 ESTRELLAS EN SABOR SUPERIOR TASTE AWARD 2022, 2023 Y 2024</div>
+    <div class="award"><b>PREMIO A LA MEJOR IDEA 2022</b><br>FIESTA DEL PIMIENTO DEL PIQUILLO DE LODOSA</div>
+    <div class="award"><b>PREMIO GOURMET</b><br>SABOR A VICTORIA</div>
+    <p style="margin-top:18px;font-weight:bold;font-size:20px;color:darkred">NUESTRA HISTORIA</p>
+    <div class="stats">
+      <span>MÁS DE 30 AÑOS</span>
+      <span>DESDE 1987</span>
+    </div>
+    <p class="side-labels">DESDE 1987 — NUEVA TRADICIÓN</p>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <h3>SÍGUENOS EN NUESTRAS REDES SOCIALES</h3>
+      <p>@ridgelinetwo</p>
+      <div class="foot-links">
+        <a href="#" data-dead>INSTAGRAM</a>
+      </div>
+      <div class="foot-links">
+        <button data-nav="about">NUESTRA HISTORIA</button>
+        <button data-nav="products">PRODUCTOS</button>
+        <button data-dead>CONTACTICO</button>
+        <button data-dead>DERECHOS ARSOL</button>
+        <button data-dead>AVISO LEGAL</button>
+        <button data-dead>COOKIES</button>
+        <button data-dead>POLÍTICA DE COOKIES</button>
+      </div>
+      <ul>
+        <li>AVDA DE LA ESTACIÓN N° 34 • 31340 MARCILLA</li>
+        <li>FINCA DE LAS HERAS S/N • TUDELA</li>
+        <li>VIRU EUROPA</li>
+      </ul>
+      <p class="eu-text">Ridgeline Two HA SIDO BENEFICIARIO DEL FONDO EUROPEO DE DESARROLLO REGIONAL CUYO OBJETIVO ES MEJORAR LA COMPETITIVIDAD DE LAS PYMES Y GRACIAS AL CUAL HA PUESTO EN MARCHA UN PLAN DE INTERNACIONALIZACIÓN CON EL OBJETIVO DE MEJORAR SU POSICIONAMIENTO COMPETITIVO EN EL EXTERIOR DURANTE EL AÑO 2024. PARA ELLO HA CONTADO CON EL APOYO DEL PROGRAMA XPANDE DE LA CÁMARA DE COMERCIO DE NAVARRA. UNA MANERA DE HACER EUROPA</p>
+      <p class="eu-text">COFINANCIADO POR EL FONDO EUROPEO DE DESARROLLO REGIONAL — FEDER</p>
+    </div>
+  </footer>
+</main>
+
+<button id="cookie-btn" title="Cookie" aria-label="Cookie" style="font-size:11px">Cookie</button>
+
+<script>
+(function () {
+  // Splash intro: menyusut lalu hilang (dipercepat dari ~6-8 detik asli)
+  var splash = document.getElementById('splash');
+  setTimeout(function () { splash.classList.add('gone'); }, 2500);
+
+  // Ganti view homepage / about
+  var homeView = document.getElementById('view-home');
+  var aboutView = document.getElementById('view-about');
+  function showView(name) {
+    if (name === 'about') {
+      homeView.classList.remove('active');
+      aboutView.classList.add('active');
+    } else {
+      aboutView.classList.remove('active');
+      homeView.classList.add('active');
+    }
+    window.scrollTo(0, 0);
+    observeReveals();
+  }
+  var navBtns = document.querySelectorAll('[data-nav]');
+  for (var i = 0; i < navBtns.length; i++) {
+    navBtns[i].addEventListener('click', function () {
+      var target = this.getAttribute('data-nav');
+      if (target === 'products') {
+        showView('home');
+        setTimeout(function () {
+          var el = document.getElementById('products');
+          if (el) el.scrollIntoView();
+        }, 50);
+      } else {
+        showView(target);
+      }
+    });
+  }
+  // Tautan yang tujuannya tidak teramati: tidak melakukan apa-apa
+  var dead = document.querySelectorAll('[data-dead]');
+  for (var j = 0; j < dead.length; j++) {
+    dead[j].addEventListener('click', function (e) { e.preventDefault(); });
+  }
+
+  // Tab format: FRASCO / LATA berganti kemasan + isian; BOLSA / PANDERETA tidak teramati
+  var fillings = {
+    'FRASCO': ['SALMON', 'ATUN', 'QUINOA', 'CARNE'],
+    'LATA': ['MERLUZA', 'BACALAO', 'CARNE']
+  };
+  var pack = document.getElementById('pack');
+  var packKind = document.getElementById('pack-kind');
+  var fillEl = document.getElementById('fillings');
+  var tabBtns = document.querySelectorAll('#tabs button');
+  for (var k = 0; k < tabBtns.length; k++) {
+    tabBtns[k].addEventListener('click', function () {
+      var fmt = this.getAttribute('data-format');
+      if (!fillings[fmt]) { return; }
+      for (var m = 0; m < tabBtns.length; m++) { tabBtns[m].classList.remove('active'); }
+      this.classList.add('active');
+      if (fmt === 'LATA') {
+        pack.classList.add('tin');
+        packKind.textContent = '[Lata — kaleng oval merah]';
+      } else {
+        pack.classList.remove('tin');
+        packKind.textContent = '[Frasco — jar]';
+      }
+      var html = '';
+      var list = fillings[fmt];
+      for (var n = 0; n < list.length; n++) { html += '<span>' + list[n] + '</span>'; }
+      fillEl.innerHTML = html;
+    });
+  }
+
+  // Fade/slide masuk saat section memasuki viewport
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.15 });
+  function observeReveals() {
+    var items = document.querySelectorAll('.reveal:not(.visible)');
+    for (var q = 0; q < items.length; q++) { observer.observe(items[q]); }
+  }
+  observeReveals();
+
+  // Hero: headline membesar + terpotong saat scroll (parallax foto)
+  var heroTitle = document.getElementById('hero-title');
+  window.addEventListener('scroll', function () {
+    if (!homeView.classList.contains('active')) { return; }
+    var y = window.scrollY || 0;
+    var s = 1 + Math.min(y / 4000, 0.15);
+    heroTitle.style.transform = 'scale(' + s + ')';
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

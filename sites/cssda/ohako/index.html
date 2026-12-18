@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadsheet Press</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a { color: inherit; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; position: sticky; top: 0; background: black; z-index: 10; }
+  .logo { font-size: 22px; font-weight: bold; letter-spacing: .05em; }
+  nav { display: flex; gap: 20px; align-items: center; }
+  nav a { color: white; text-decoration: none; font-size: 15px; }
+  .btn-start { display: inline-block; background: lime; color: black; border: none; border-radius: 8px; padding: 12px 28px; font-size: 16px; font-weight: bold; cursor: pointer; text-decoration: none; font-family: sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 24px 64px; }
+  section { padding: 56px 0; }
+  .hero { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; text-align: center; border-radius: 16px; padding: 48px 24px; transition: background-color 650ms cubic-bezier(.65,.05,.2,1); }
+  .hero .date { font-size: 15px; letter-spacing: .1em; margin-bottom: 24px; }
+  .hero h1 { font-size: 48px; line-height: 1.1; margin-bottom: 16px; }
+  .hero h1 .hl-purple { background: mediumorchid; color: black; padding: 0 8px; }
+  .hero h1 .hl-blue { background: deepskyblue; color: black; padding: 0 8px; }
+  .hero .char-name { font-size: 64px; font-weight: bold; margin: 16px 0 8px; }
+  .hero .char-type { font-size: 18px; letter-spacing: .15em; }
+  .hero .sub { font-size: 17px; line-height: 1.6; max-width: 560px; margin: 24px auto; }
+  .hero .profile-label { font-size: 15px; letter-spacing: .2em; }
+  .carousel-fade { animation: ohako-fade-in .6s ease-out both; }
+  @keyframes ohako-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .progress-wrap { max-width: 480px; margin: 32px auto 0; font-size: 13px; color: gainsboro; text-align: left; }
+  .progress-bar { height: 6px; background: black; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; width: 0%; background: lime; }
+  h2 { font-size: 36px; margin-bottom: 12px; }
+  .section-sub { font-size: 16px; color: gainsboro; margin-bottom: 32px; }
+  .char-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .char-card { border: 1px solid black; border-radius: 16px; padding: 24px 16px; text-align: center; opacity: 0; transform: translateY(20px); transition: opacity .6s ease-out, transform .6s ease-out; }
+  .char-card.visible { opacity: 1; transform: none; }
+  .char-card .ph { border: 1px dashed dimgrey; border-radius: 12px; padding: 32px 8px; font-size: 13px; color: gainsboro; margin-bottom: 16px; }
+  .char-card h3 { font-size: 20px; margin-bottom: 6px; }
+  .char-card .code { font-size: 14px; color: mediumpurple; letter-spacing: .1em; }
+  .steps { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  .step { flex: 0 0 320px; border: 1px solid black; border-radius: 16px; padding: 28px 24px; }
+  .step .num { font-size: 40px; color: lime; display: block; margin-bottom: 12px; }
+  .step h3 { font-size: 22px; margin-bottom: 12px; }
+  .step p { font-size: 15px; line-height: 1.6; color: gainsboro; }
+  .slider-card { border: 1px solid black; border-radius: 16px; padding: 28px 24px; margin-bottom: 20px; }
+  .slider-card h3 { font-size: 20px; letter-spacing: .1em; margin-bottom: 8px; }
+  .slider-card .desc { font-size: 15px; color: gainsboro; margin-bottom: 20px; }
+  .slider-row { display: flex; align-items: center; gap: 16px; }
+  .slider-row .end { font-size: 15px; width: 60px; text-align: center; }
+  .slider-row .end .letter { display: block; font-size: 20px; font-weight: bold; }
+  .bar { flex: 1; height: 10px; background: black; border-radius: 5px; overflow: hidden; }
+  .bar .fill { height: 100%; width: 40%; background: lime; }
+  .slider-card .value { font-size: 20px; font-weight: bold; margin-top: 12px; }
+  footer { border-top: 1px solid black; padding: 48px 0 32px; }
+  footer .giant { font-size: 96px; font-weight: bold; letter-spacing: .02em; line-height: 1; margin: 24px 0; }
+  footer .clock { font-size: 16px; margin-bottom: 24px; }
+  footer .links { display: flex; gap: 24px; flex-wrap: wrap; font-size: 15px; margin-bottom: 16px; }
+  footer .links a { text-decoration: none; }
+  #view-characters h1 { font-size: 48px; margin-bottom: 16px; }
+  .group { margin-bottom: 40px; }
+  .group h2 { font-size: 28px; }
+  .group h2 span { color: mediumpurple; }
+  .group .char-grid { margin-top: 16px; }
+  .group .char-card { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NO18™</div>
+  <nav>
+    <a href="#">JA</a><a href="#">EN</a><a href="#">KO</a><a href="#">ZH</a>
+    <a href="#" class="btn-start">Start</a>
+  </nav>
+</header>
+
+<main id="view-home">
+<section class="hero" id="hero">
+  <p class="profile-label">Broadsheet Press</p>
+  <p class="date" id="heroDate"></p>
+  <div id="heroSlide" class="carousel-fade">
+    <div class="char-name" id="heroName">The Observer</div>
+    <div class="char-type" id="heroType">TYPE / MCST</div>
+  </div>
+  <p class="sub">We turn the songs and artists you love into one of 16 music types.</p>
+  <h1><span class="hl-purple">Your taste in music,</span> <span class="hl-blue">sorted into 16 types</span></h1>
+  <p><a href="#" class="btn-start">Start</a></p>
+  <div class="progress-wrap">
+    <span>Time until the next type</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</section>
+
+<section id="characters">
+  <div class="char-grid">
+    <article class="char-card"><div class="ph">[Gambar] The Shimmer</div><h3>The Shimmer</h3><p class="code">BCDT</p></article>
+    <article class="char-card"><div class="ph">[Gambar] The Observer</div><h3>The Observer</h3><p class="code">MCST</p></article>
+    <article class="char-card"><div class="ph">[Gambar] The Socialite</div><h3>The Socialite</h3><p class="code">BEDA</p></article>
+    <article class="char-card"><div class="ph">[Gambar] The Night Owl</div><h3>The Night Owl</h3><p class="code">MEDT</p></article>
+    <article class="char-card"><div class="ph">[Gambar] The Late-Nighter</div><h3>The Late-Nighter</h3><p class="code">MCDT</p></article>
+    <article class="char-card"><div class="ph">[Gambar] The Introspective</div><h3>The Introspective</h3><p class="code">MCSA</p></article>
+  </div>
+  <p style="margin-top:24px"><a href="#" id="allCharsLink">See all characters</a></p>
+</section>
+
+<section id="howtoplay">
+  <h2>HOW TO PLAY</h2>
+  <p class="section-sub">Three steps to play</p>
+  <div class="steps">
+    <article class="step">
+      <span class="num">01</span>
+      <h3>Search for songs and artists you love</h3>
+      <p>Press "Start" and type a name. Search by artist or by song.</p>
+    </article>
+    <article class="step">
+      <span class="num">02</span>
+      <h3>Pick songs and run the analysis</h3>
+      <p>Pick five or more songs or a playlist</p>
+    </article>
+    <article class="step">
+      <span class="num">03</span>
+      <h3>Meet your type, the card</h3>
+    </article>
+  </div>
+</section>
+
+<section id="howtoread">
+  <h2>HOW TO READ THE CODE</h2>
+  <p class="section-sub">Four axes, four letters</p>
+  <p class="section-sub">Move the handle to see what kind of songs listeners at each end tend to play.</p>
+  <article class="slider-card">
+    <h3>DANCEABILITY</h3>
+    <p class="desc">You tend to play songs to sit with and listen closely.</p>
+    <div class="slider-row">
+      <span class="end"><span class="letter">S</span>Still</span>
+      <div class="bar"><div class="fill"></div></div>
+    </div>
+    <p class="value">40%</p>
+  </article>
+  <article class="slider-card">
+    <h3>ACOUSTICNESS</h3>
+    <p class="desc">You tend to play acoustic songs that let live instruments ring.</p>
+    <div class="slider-row">
+      <span class="end"><span class="letter">A</span>Acoustic</span>
+      <div class="bar"><div class="fill"></div></div>
+    </div>
+    <p class="value">40%</p>
+  </article>
+</section>
+
+<footer>
+  <p>Music Profile by Broadsheet Press</p>
+  <p class="clock" id="footerClock"></p>
+  <div class="links">
+    <a href="#">Home</a><a href="#" id="footerCharsLink">Characters</a><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Credits</a>
+  </div>
+  <p>© 2026 Broadsheet Press</p>
+  <div class="giant">NO18™</div>
+</footer>
+</main>
+
+<main id="view-characters" hidden>
+<section>
+  <h1>Characters</h1>
+  <p class="section-sub">The 16 types split into four groups by the first two letters of the code (MC / BC / ME / BE), then by the last two. Pick a type to see how its code reads and the songs it tends to play.</p>
+  <div class="group">
+    <h2>MC · <span>The Whisper</span></h2>
+    <div class="char-grid">
+      <article class="char-card"><div class="ph">[Gambar] The Observer</div><h3>The Observer</h3><p class="code">MCST</p></article>
+      <article class="char-card"><div class="ph">[Gambar] The Late–Nighter</div><h3>The Late–Nighter</h3><p class="code">MCDT</p></article>
+      <article class="char-card"><div class="ph">[Gambar] The Introspective</div><h3>The Introspective</h3><p class="code">MCSA</p></article>
+      <article class="char-card"><div class="ph">[Gambar] The Grown-up</div><h3>The Grown-up</h3><p class="code">MCDA</p></article>
+    </div>
+  </div>
+  <div class="group">
+    <h2>BC · <span>The Hum</span></h2>
+    <div class="char-grid">
+      <article class="char-card"><div class="ph">[Gambar] The Daydreamer</div><h3>The Daydreamer</h3><p class="code">BCST</p></article>
+      <article class="char-card"><div class="ph">[Gambar] The Shimmer</div><h3>The Shimmer</h3><p class="code">BCDT</p></article>
+      <article class="char-card"><div class="ph">[Gambar] The Storyteller</div><h3>The Storyteller</h3><p class="code">BCSA</p></article>
+      <article class="char-card"><div class="ph">[Gambar] The Weekender</div><h3>The Weekender</h3><p class="code">BCDA</p></article>
+    </div>
+  </div>
+  <div class="group">
+    <h2>ME · <span>The Growl</span></h2>
+    <div class="char-grid">
+      <article class="char-card"><div class="ph">[Gambar] The Connoisseur</div><h3>The Connoisseur</h3></article>
+      <article class="char-card"><div class="ph">[Gambar] The Night Owl</div><h3>The Night Owl</h3></article>
+      <article class="char-card"><div class="ph">[Gambar] The Sentimentalist</div><h3>The Sentimentalist</h3></article>
+      <article class="char-card"><div class="ph">[Gambar] The Passionate</div><h3>The Passionate</h3></article>
+    </div>
+  </div>
+  <p><a href="#" id="homeLink">Back to home</a></p>
+  <footer>
+    <p>Music Profile by Broadsheet Press</p>
+    <p class="clock" id="footerClock2"></p>
+    <div class="links"><a href="#" class="home-link2">Home</a><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Credits</a></div>
+    <p>© 2026 Broadsheet Press</p>
+    <div class="giant">NO18™</div>
+  </footer>
+</section>
+</main>
+
+<script>
+(function () {
+  var home = document.getElementById('view-home');
+  var chars = document.getElementById('view-characters');
+  function showChars(e) {
+    if (e) e.preventDefault();
+    home.hidden = true; chars.hidden = false; window.scrollTo(0, 0);
+  }
+  function showHome(e) {
+    if (e) e.preventDefault();
+    chars.hidden = true; home.hidden = false; window.scrollTo(0, 0);
+  }
+  document.getElementById('allCharsLink').addEventListener('click', showChars);
+  document.getElementById('footerCharsLink').addEventListener('click', showChars);
+  document.getElementById('homeLink').addEventListener('click', showHome);
+  document.querySelectorAll('.home-link2').forEach(function (a) { a.addEventListener('click', showHome); });
+  var slides = [
+    { name: 'The Observer', type: 'TYPE / MCST', bg: 'mediumorchid' },
+    { name: 'The Socialite', type: 'TYPE / BEDA', bg: 'deepskyblue' },
+    { name: 'The Late-Nighter', type: 'TYPE / MCDT', bg: 'mediumpurple' },
+    { name: 'The Neon Kid', type: '', bg: 'lime' },
+    { name: 'The Concertgoer', type: '', bg: 'hotpink' },
+    { name: 'The Storyteller', type: '', bg: 'gold' }
+  ];
+  var hero = document.getElementById('hero');
+  var heroSlide = document.getElementById('heroSlide');
+  var heroName = document.getElementById('heroName');
+  var heroType = document.getElementById('heroType');
+  var progressFill = document.getElementById('progressFill');
+  var idx = 0;
+  var ROTATION_MS = 8000;
+  function renderSlide() {
+    var s = slides[idx];
+    heroName.textContent = s.name;
+    heroType.textContent = s.type;
+    hero.style.backgroundColor = s.bg;
+    heroSlide.classList.remove('carousel-fade');
+    void heroSlide.offsetWidth;
+    heroSlide.classList.add('carousel-fade');
+  }
+  var elapsed = 0;
+  setInterval(function () {
+    elapsed += 100;
+    if (elapsed >= ROTATION_MS) {
+      elapsed = 0;
+      idx = (idx + 1) % slides.length;
+      renderSlide();
+    }
+    progressFill.style.width = (elapsed / ROTATION_MS * 100) + '%';
+  }, 100);
+  function tickClock() {
+    var now = new Date();
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    var label = months[now.getMonth()] + '.' + now.getDate() + ',' + now.getFullYear() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    var c1 = document.getElementById('footerClock');
+    var c2 = document.getElementById('footerClock2');
+    if (c1) c1.textContent = label;
+    if (c2) c2.textContent = label;
+    var days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    var monthsFull = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+    document.getElementById('heroDate').textContent = days[now.getDay()] + ', ' + monthsFull[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { if (entry.isIntersecting) { entry.target.classList.add('visible'); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('#view-home .char-card').forEach(function (el) { observer.observe(el); });
+})();
+</script>
+</body>
+</html>

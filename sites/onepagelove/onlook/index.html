@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulsePlay 35 — Ring in your menu bar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  .menubar { display: flex; justify-content: space-between; align-items: center; padding: 8px 18px; font-size: 14px; background: black; color: white; border-bottom: 1px solid dimgray; position: sticky; top: 0; z-index: 10; }
+  .menubar .left span, .menubar .right span { margin-right: 16px; }
+  .menubar .right span:last-child { margin-right: 0; }
+  .menubar .clock { font-variant-numeric: tabular-nums; }
+  .hero { text-align: center; padding: 40px 20px 60px; }
+  .artwork { max-width: 1100px; height: 320px; margin: 0 auto 40px; background: dimgray; color: white; display: flex; align-items: center; justify-content: center; font-size: 15px; text-align: center; padding: 20px; border-radius: 16px; }
+  .hero h1 { font-size: 80px; font-weight: 600; line-height: 1.1; color: lightgray; opacity: 0.85; }
+  .fade { opacity: 0; transform: translateY(12px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .fade.visible { opacity: 1; transform: none; }
+  section { max-width: 1216px; margin: 0 auto; padding: 70px 24px; }
+  section h2 { font-size: 48px; font-weight: 600; line-height: 1.15; margin-bottom: 18px; }
+  section p.lead { font-size: 20px; color: gray; line-height: 1.5; max-width: 640px; }
+  .mockup { background: dimgray; border-radius: 20px; padding: 28px; margin-top: 36px; }
+  .mockup .mockhead { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 20px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .tile { background: gray; border-radius: 12px; min-height: 170px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; color: white; font-size: 15px; }
+  .tile .ph { color: lightgray; font-size: 13px; }
+  .features { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+  .feature .mark { color: yellow; font-size: 22px; }
+  .feature h3 { font-size: 22px; margin: 12px 0 8px; }
+  .feature p { font-size: 16px; color: gray; line-height: 1.55; }
+  .activity { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .logcard { background: dimgray; border-radius: 20px; padding: 28px; }
+  .logcard h3 { font-size: 22px; margin-bottom: 16px; }
+  .logcard .row { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid gray; color: lightgray; font-size: 15px; }
+  .doorbell { background: gray; border-radius: 20px; min-height: 300px; display: flex; align-items: center; justify-content: center; color: white; font-size: 15px; text-align: center; padding: 20px; }
+  .faq { max-width: 800px; }
+  .faq h2 { margin-bottom: 24px; }
+  .faq button { display: block; width: 100%; text-align: left; font-size: 18px; padding: 16px 20px; border-radius: 12px; color: white; }
+  footer { max-width: 1216px; margin: 0 auto; padding: 40px 24px 60px; color: gray; font-size: 14px; line-height: 1.6; }
+  footer .links { color: lightgray; margin-bottom: 16px; }
+  footer .links button { color: lightgray; font-size: 14px; margin-right: 8px; }
+  .privacy { display: none; max-width: 680px; margin: 0 auto; padding: 60px 24px 80px; color: lightgray; }
+  .privacy.open { display: block; animation: privacyIn 0.9s ease-out 0.25s both; }
+  @keyframes privacyIn { from { opacity: 0; } to { opacity: 1; } }
+  .privacy h1 { font-size: 36px; color: white; margin: 20px 0 8px; }
+  .privacy h2 { font-size: 22px; color: white; margin: 32px 0 10px; }
+  .privacy p { font-size: 16px; line-height: 1.65; margin-bottom: 14px; }
+  .privacy .back { color: lightgray; font-size: 15px; text-decoration: underline; }
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 48px; }
+    section h2 { font-size: 32px; }
+    .features, .activity, .tiles { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="homeView">
+  <div class="menubar">
+    <div class="left"><span>🍎</span><span><strong>PulsePlay 35</strong></span><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <div class="right"><span>🔋</span><span>📶</span><span class="clock" id="clock">Sat 28 Nov 03:54</span></div>
+  </div>
+
+  <div class="hero">
+    <div class="artwork">[Foto: artwork pita sutra biru, ungu, oranye, dan pink]</div>
+    <h1>Ring in your menu bar</h1>
+  </div>
+
+  <section class="fade">
+    <h2>At home on your Mac.</h2>
+    <p class="lead">Live views, motion alerts, and instant replay<br>right in your menu bar.</p>
+    <div class="mockup">
+      <div class="mockhead"><span>Ring Cameras&nbsp;&nbsp;3</span><span>▦&nbsp;&nbsp;⚙</span></div>
+      <div class="tiles">
+        <div class="tile"><span>Front door</span><span class="ph">[Foto: interior pintu depan]</span></div>
+        <div class="tile"><span>Back Door</span><span class="ph">[Foto: taman pintu belakang]</span></div>
+        <div class="tile"><span>&nbsp;</span><span class="ph">[Foto kamera]</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <div class="features">
+      <div class="feature"><div class="mark">◆</div><h3>Every camera, one click</h3><p>Your cameras and doorbells, always one click away from your menu bar, in a single view.</p></div>
+      <div class="feature"><div class="mark">◆</div><h3>Never miss a thing</h3><p>Live View, motion and doorbell events show up in your menu bar the moment they happen.</p></div>
+      <div class="feature"><div class="mark">◆</div><h3>Two-way talk</h3><p>Greet visitors, delivery drivers and the postman from your Mac — in a single tap.</p></div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <div class="activity">
+      <div class="logcard">
+        <h3>Activity log</h3>
+        <div class="row"><span>Front Door</span><span>Jun 14, 2026 at 14:0</span></div>
+        <div class="row"><span>Motion detected</span><span>2PM</span></div>
+        <div class="row"><span>0:00</span><span>0:30</span></div>
+        <div class="row"><span>&nbsp;</span><span>3PM</span></div>
+      </div>
+      <div class="doorbell">[Foto: render produk doorbell Ring silver]</div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>Nothing leaves your Mac</h2>
+    <p class="lead">Your credentials and live video are processed on your Mac and never sent to any third-party server. Not even ours.</p>
+  </section>
+
+  <section class="fade faq">
+    <h2>Frequently asked questions.</h2>
+    <button type="button">What is PulsePlay 35?</button>
+    <button type="button">Is PulsePlay 35 an official Ring app?</button>
+    <button type="button">What do I need to use PulsePlay 35?</button>
+    <button type="button">Is my Ring account safe with PulsePlay 35?</button>
+    <button type="button">Can I watch recorded clips?</button>
+    <button type="button">Will it work with my Ring cameras?</button>
+    <button type="button">What happens if Ring changes something?</button>
+  </section>
+
+  <footer>
+    <div class="links">© 2026 · <button type="button">Download</button> · <button type="button" id="openPrivacy">Privacy</button> · <button type="button">Follow</button></div>
+    <p>PulsePlay 35 is an independent app for your Ring cameras, built by Wireframe Design Studio and not affiliated with Ring. It is not endorsed, sponsored, or associated with Ring LLC or Amazon in any way.</p>
+  </footer>
+</div>
+
+<div class="privacy" id="privacyView">
+  <button class="back" type="button" id="backHome">← Back home</button>
+  <h1>Privacy Policy</h1>
+  <p>Effective date: 11 June 2026</p>
+  <p>PulsePlay 35 is a Mac menu bar app that lets you view your Ring cameras. It is built so that your data stays yours.</p>
+  <h2>The short version</h2>
+  <p>We don't collect, store, or sell any of your data. We have no servers.</p>
+  <p>Your Ring credentials go directly from your Mac to Ring — never to us.</p>
+  <p>Your camera video never leaves your Mac (other than coming from Ring).</p>
+  <p>There are no analytics, no tracking, no ads, and no third-party SDKs.</p>
+  <h2>Signing in to Ring</h2>
+  <p>When you sign in, your Ring email, password, and two-factor code are sent directly from your Mac to Ring's official service. Ring never shares your password with PulsePlay 35.</p>
+  <p>After sign-in, Ring issues a session token that lets the app access your cameras without your password. This token is stored on your Mac in a file readable only by your macOS user account. Signing out of PulsePlay 35 deletes the token from your Mac and ends the session.</p>
+  <h2>Camera video and snapshots</h2>
+  <p>Live video and snapshot images are delivered from Ring's service to your Mac and shown in the app. While you watch a live stream, a few seconds of video are buffered temporarily on your Mac; this buffer is deleted when the stream stops and cleared again whenever the app starts. Snapshots are kept in memory only. PulsePlay 35 never uploads, shares, or transmits your video anywhere.</p>
+  <h2>Motion and doorbell events</h2>
+  <p>To show notifications and the recent-activity list, the app keeps a small event history (which camera, what time) in a protected file on your Mac. It never leaves your Mac, and it is deleted when you sign out.</p>
+  <h2>Diagnostics</h2>
+  <p>The app writes a technical log file on your Mac to help troubleshoot problems (for example, connection errors). It does not contain your password or video. It stays on your Mac unless you choose to send it to us when asking for help.</p>
+  <h2>What we receive</h2>
+  <p>Nothing, automatically. The only time we receive anything from you is if you email us (hello@pulseplay35.example) — in which case we see whatever you choose to send, and use it only to help you.</p>
+  <h2>Ring</h2>
+  <p>PulsePlay 35 talks to Ring's official cloud service to access your cameras, so Ring's own collection and storage of your camera data continues to be governed by Ring's privacy notice. PulsePlay 35 is an independent app and is not affiliated with, endorsed by, or sponsored by Ring LLC or Amazon.com, Inc.</p>
+  <h2>Children</h2>
+  <p>PulsePlay 35 is not directed at children and does not knowingly process children's data.</p>
+  <h2>Changes</h2>
+  <p>If a future version of PulsePlay 35 ever changes what data is handled (for example, adding an automatic update checker), we will update this page and note the change in the app's release notes before that version ships.</p>
+</div>
+
+<script>
+  // Live menu-bar clock: ticks every 1 second; the colon blinks each tick.
+  var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var colonOn = true;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var d = new Date();
+    var colon = colonOn ? ':' : '\u2008';
+    colonOn = !colonOn;
+    document.getElementById('clock').textContent =
+      days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' +
+      pad(d.getHours()) + colon + pad(d.getMinutes());
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Scroll fade-in for sections.
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade').forEach(function (el) { io.observe(el); });
+
+  // Privacy view.
+  document.getElementById('openPrivacy').addEventListener('click', function () {
+    document.getElementById('homeView').style.display = 'none';
+    var pv = document.getElementById('privacyView');
+    pv.classList.remove('open');
+    void pv.offsetWidth;
+    pv.classList.add('open');
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('backHome').addEventListener('click', function () {
+    document.getElementById('privacyView').classList.remove('open');
+    document.getElementById('homeView').style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

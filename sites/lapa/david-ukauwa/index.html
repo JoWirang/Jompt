@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monolith Atelier Two · Design Engineer</title>
+<style>
+  :root{--bg:#ffffff;--ink:#111111;--muted:#6b6b6b;--line:#e5e5e5;--soft:#f7f7f7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  header{padding:28px 0;border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between}
+  .brand{font-size:20px;font-weight:600}
+  nav{display:flex;flex-wrap:wrap;gap:20px;align-items:baseline}
+  nav a{font-size:15px}
+  .jinx{border:1px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:14px;background:#fff;cursor:pointer;font-family:inherit}
+  .jinx:hover{background:var(--soft)}
+  main section{padding:64px 0;border-bottom:1px solid var(--line)}
+  h1{font-size:52px;line-height:1.08;font-weight:600;letter-spacing:-0.02em;max-width:16ch}
+  .caret{display:inline-block;width:3px;height:1em;background:var(--ink);vertical-align:-0.12em;margin-left:2px;animation:blink 0.9s steps(1) infinite}
+  .caret.done{animation:none;opacity:1}
+  @keyframes blink{50%{opacity:0}}
+  #typewriter2{display:block}
+  /* §8A #2 (verified live 23 Nov 2026): blank load state — light-grey page, thin vertical line centre. */
+  #loader{position:fixed;inset:0;background:#e9e9e9;z-index:100;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
+  #loader.hide{opacity:0;pointer-events:none}
+  .loader-line{width:1px;height:120px;background:#9a9a9a}
+  /* §8A #5 (verified live): small dark oval with blue glow, clipped at top-right edge — STATIC, no animation. */
+  .glow-oval{position:fixed;top:-70px;right:-90px;width:220px;height:140px;background:#1a1a2e;border-radius:50%;box-shadow:0 0 60px 20px rgba(59,130,246,.55);z-index:5;pointer-events:none}
+  /* §8A #6 (verified live): left/top navigation stays pinned on scroll. */
+  header{position:sticky;top:0;background:var(--bg);z-index:50}
+  /* §8A #7 (verified live): "Work" grey -> black/bold on hover. Timing is an approximation (not recorded). */
+  .nav-work{color:var(--muted);transition:color .2s ease}
+  .nav-work:hover{color:#111;font-weight:700;text-decoration:none}
+  .subhead{margin-top:20px;font-size:19px;color:var(--ink);max-width:56ch}
+  h2{font-size:28px;font-weight:600;letter-spacing:-0.01em;margin-bottom:8px}
+  .lede{color:var(--muted);margin-bottom:28px}
+  .cards{display:grid;gap:40px}
+  .card{display:block}
+  .card:hover{text-decoration:none}
+  .card:hover .pitch{text-decoration:underline}
+  .thumb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#dfe8ff,#f3e8ff 45%,#ffe9d6);aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;color:#555;font-size:14px;margin-bottom:16px}
+  .thumb.alt2{background:linear-gradient(135deg,#d9f2e4,#eaf7ff 50%,#fff3c4)}
+  .thumb.alt3{background:linear-gradient(135deg,#ffe3e3,#fff6db 55%,#e3f0ff)}
+  .pitch{font-size:21px;font-weight:600;line-height:1.3}
+  .meta{color:var(--muted);font-size:14px;margin-top:6px}
+  .tags{color:var(--muted);font-size:14px;margin-top:4px}
+  .morelink{display:inline-block;margin-top:32px;font-size:16px;font-weight:600}
+  .about p{font-size:19px;max-width:62ch}
+  .sig{font-family:"Segoe Script","Bradley Hand",cursive;font-size:26px;margin-top:24px}
+  .gh-graph{display:flex;gap:3px;overflow-x:auto;padding:8px 0}
+  .gh-col{display:flex;flex-direction:column;gap:3px}
+  .gh-cell{width:11px;height:11px;border-radius:2px;background:#ebedf0}
+  .gh-cell.l1{background:#9be9a8}.gh-cell.l2{background:#40c463}.gh-cell.l3{background:#30a14e}.gh-cell.l4{background:#216e39}
+  .months{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;max-width:640px}
+  .rows{list-style:none}
+  .rows li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+  .rows li span:first-child{font-weight:600}
+  .rows li span:last-child{color:var(--muted);font-size:14px}
+  .services{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .services li{border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px}
+  .dribbble{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+  .shot{aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:#555}
+  .shot:nth-child(3n+1){background:linear-gradient(135deg,#ffe0ec,#e0ecff)}
+  .shot:nth-child(3n+2){background:linear-gradient(135deg,#e0f7e9,#fff7d6)}
+  .shot:nth-child(3n){background:linear-gradient(135deg,#e6e0ff,#ffe8d6)}
+  .pong-wrap{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--soft)}
+  .pong-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .pong-head .note{font-size:13px;color:var(--muted)}
+  #pong{display:block;width:100%;max-width:640px;height:320px;background:#111;border-radius:8px;margin:0 auto}
+  .playbtn{display:block;margin:16px auto 0;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 28px;font-size:15px;cursor:pointer;font-family:inherit}
+  .playbtn:hover{opacity:.85}
+  .pong-btns{display:flex;gap:12px;justify-content:center;margin-top:16px}
+  .pong-btns .playbtn{margin:0}
+  .playbtn:disabled{opacity:.45;cursor:default}
+  .score{text-align:center;font-size:14px;color:var(--muted);margin-top:10px}
+  .track{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .track .num{color:var(--muted);font-size:13px;width:20px}
+  .track .cover{width:44px;height:44px;border-radius:6px;background:linear-gradient(135deg,#dfe8ff,#ffe9d6);flex:none}
+  .track .t{font-size:15px}
+  .track .t small{display:block;color:var(--muted);font-size:13px}
+  .marker{color:var(--muted);font-size:13px}
+  footer{padding:48px 0 64px}
+  footer .cols{font-size:16px}
+  footer nav{margin:16px 0}
+  footer .socials{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}
+  footer .copy{color:var(--muted);font-size:14px;margin-top:24px}
+  @media (max-width:640px){
+    h1{font-size:36px}
+    .dribbble{grid-template-columns:repeat(2,1fr)}
+    main section{padding:44px 0}
+  }
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"><span class="loader-line"></span></div>
+<div class="glow-oval" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">Monolith Atelier Two · Design Engineer</a>
+    <nav>
+      <a class="nav-work" href="index.html#work">Work</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="#">Read my book</a>
+      <button class="jinx" type="button" title="Ask Jinx — AI assistant (behaviour not observed; static button in this replica)">Ask Jinx</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="wrap">
+      <h1><span id="typewriter"></span><span id="typewriter2"></span><span class="caret" id="caret" aria-hidden="true"></span></h1>
+      <p class="subhead">I&rsquo;m Monolith Atelier Two &mdash; a design engineer who thrives where design meets code. Currently designing at Grip and building Genie Studio, while making the web a more delightful place.</p>
+    </div>
+  </section>
+
+  <section aria-label="Pong game">
+    <div class="wrap">
+      <div class="pong-wrap">
+        <div class="pong-head">
+          <h2>PONG &middot; MOVE YOUR CURSOR TO PLAY</h2>
+          <span class="note">8-bit music</span>
+        </div>
+        <canvas id="pong" width="640" height="320"></canvas>
+        <div class="pong-btns">
+          <button class="playbtn" id="playBtn" type="button">Play</button>
+          <button class="playbtn" id="pauseBtn" type="button" disabled>Pause</button>
+        </div>
+        <p class="score" id="score">YOU 0 &middot; CPU 0</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <h2>Latest work / projects</h2>
+      <div class="cards">
+        <a class="card" href="work-grip.html">
+          <div class="thumb">Grip — app / dashboard visual (stand-in)</div>
+          <p class="pitch">Grip — Making business relationships happen at the world&rsquo;s biggest events.</p>
+          <p class="meta">Product Design · Mobile · Design Systems, 2023 to now</p>
+          <p class="tags">Grip mobile app and organiser dashboard, Meeting scheduler, Native integrations wizard</p>
+        </a>
+        <a class="card" href="work.html">
+          <div class="thumb alt2">Genie Studio — app visual (stand-in)</div>
+          <p class="pitch">Genie Studio — Visuals true to your brand, without starting from scratch.</p>
+          <p class="meta">Co-founder · Product · Design · Front-end, 2025 to now</p>
+          <p class="tags">Making a wish, Select an Area, Styles from a brand guideline</p>
+        </a>
+        <a class="card" href="work.html">
+          <div class="thumb alt3">Grain — app visual (stand-in)</div>
+          <p class="pitch">Grain — Turning everyday conversations into insight teams can act on.</p>
+          <p class="meta">Design Strategy · UX · Visual, 2023</p>
+          <p class="tags">Automated insights, Deal &amp; coaching view</p>
+        </a>
+        <a class="card" href="work.html">
+          <div class="thumb">SalonCentric — brand visual (stand-in)</div>
+          <p class="pitch">SalonCentric — A digital home for the professionals behind the chair.</p>
+          <p class="meta">UX · Research · Visual, 2021</p>
+          <p class="tags">L&rsquo;Or&eacute;al · SalonCentric</p>
+        </a>
+        <a class="card" href="work.html">
+          <div class="thumb alt2">California Pizza Kitchen — brand visual (stand-in)</div>
+          <p class="pitch">California Pizza Kitchen — Bottling California sunshine into a brand refresh.</p>
+          <p class="meta">UX · Visual Design, 2020</p>
+        </a>
+      </div>
+      <a class="morelink" href="work.html">See all work &rarr;</a>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap">
+      <h2>About</h2>
+      <p>A design engineer with a deep passion for blending design and code, I&rsquo;ve spent 10 years across agencies, startups, and product teams &mdash; building web experiences, design systems, and products people love. Along the way, I&rsquo;ve led design teams, engineered interfaces for major brands, and shipped products used by millions.</p>
+      <p class="sig">Cheers, Monolith Atelier Two</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>&hellip;and I build in the open, too.</h2>
+      <p class="lede">591 contributions in the last year · davee02</p>
+      <div class="gh-graph" id="ghGraph" aria-label="GitHub contribution graph, snapshot 22 November 2026"></div>
+      <div class="months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+      <p class="marker">Snapshot 22 Nov 2026 — contributions are not live data.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Where I&rsquo;ve been</h2>
+      <ul class="rows">
+        <li><span>Genie Studio — Co-Founder &amp; Product Designer</span><span>2025 to now</span></li>
+        <li><span>Grip — Senior Design Engineer</span><span>2023 to now</span></li>
+        <li><span>Grain — Product Designer</span><span>2022 to 2023</span></li>
+        <li><span>PingPong — Product Designer</span><span>2020 to 2022</span></li>
+        <li><span>YML — Product Designer</span><span>2019 to 2020</span></li>
+        <li><span>Hotels.ng — Designer</span><span>2017 to 2018</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Awards I&rsquo;ve picked up along the way</h2>
+      <ul class="rows">
+        <li><span>Honorable Mention — Awwwards · Genie Studio</span><span>Oct 2025</span></li>
+        <li><span>Honorable Mention — Awwwards · Monolith Atelier Two of Design</span><span>Oct 2024</span></li>
+        <li><span>Site of the Day — CSS Winner</span><span>Oct 2024</span></li>
+        <li><span>Website of the Day — CSS Design Awards</span><span>Oct 2024</span></li>
+        <li><span>Innovation Design Award — CSS Design Awards Community</span><span>Sep 2024</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>I&rsquo;ve got your back with&hellip;</h2>
+      <p class="lede">Craft that makes products feel considered, from the first pixel to the shipped code.</p>
+      <div class="dribbble" aria-label="Dribbble explorations (stand-in images)">
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+        <div class="shot">Dribbble shot (stand-in)</div>
+      </div>
+      <ul class="services">
+        <li>Product design</li>
+        <li>Websites / Apps</li>
+        <li>Design systems</li>
+        <li>Prototyping</li>
+        <li>Motion</li>
+        <li>Front-end</li>
+        <li>Figma</li>
+        <li>Brand &amp; identity</li>
+        <li>Storytelling</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-label="Spotify — Last played">
+    <div class="wrap">
+      <h2>Last played</h2>
+      <p class="lede">Spotify — snapshot 22 Nov 2026. Song titles were not recorded in observation; the five most recent tracks are shown as placeholders, not live data.</p>
+      <div class="track"><span class="num">1</span><span class="cover"></span><span class="t">[Song title not recorded]<small>Artist not recorded</small></span></div>
+      <div class="track"><span class="num">2</span><span class="cover"></span><span class="t">[Song title not recorded]<small>Artist not recorded</small></span></div>
+      <div class="track"><span class="num">3</span><span class="cover"></span><span class="t">[Song title not recorded]<small>Artist not recorded</small></span></div>
+      <div class="track"><span class="num">4</span><span class="cover"></span><span class="t">[Song title not recorded]<small>Artist not recorded</small></span></div>
+      <div class="track"><span class="num">5</span><span class="cover"></span><span class="t">[Song title not recorded]<small>Artist not recorded</small></span></div>
+    </div>
+  </section>
+</main>
+<footer id="contact">
+  <div class="wrap cols">
+    <p><strong>Monolith Atelier Two — Design Engineer</strong></p>
+    <nav>
+      <a href="index.html#work">Work</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="work.html">All work</a>
+      <a href="#">Read my book</a>
+    </nav>
+    <p><a href="mailto:hello@monolithateliertwo.example">hello@monolithateliertwo.example</a></p>
+    <div class="socials">
+      <a href="#">GitHub</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">X</a>
+      <a href="#">Dribbble</a>
+      <a href="#">Spotify</a>
+      <a href="#">YouTube</a>
+    </div>
+    <p class="copy">&copy; 2026 Monolith Atelier Two. All rights reserved.</p>
+  </div>
+</footer>
+<script>
+// Typewriter hero — §8A #1/#2 (verified live 23 Nov 2026): blank light-grey load state
+// first, then line 1 typed, then "Then I build them."; ends on the full verbatim hero.
+// Timings are APPROXIMATIONS (live: first line typed ~5s after load, full hero ~10s;
+// exact durations were not recorded). Caret stops blinking once typing ends —
+// §8A #4: no continuous motion after the intro.
+(function(){
+  var line1 = "I design products you feel something about,";
+  var line2 = "Then I build them.";
+  var el = document.getElementById("typewriter");
+  var el2 = document.getElementById("typewriter2");
+  var caret = document.getElementById("caret");
+  var loader = document.getElementById("loader");
+  function hideLoader(){ if (loader) { loader.classList.add("hide"); setTimeout(function(){ loader.style.display = "none"; }, 450); } }
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.textContent = line1; el2.textContent = line2; caret.classList.add("done"); hideLoader(); return;
+  }
+  function typeInto(target, text, rate, done){
+    var i = 0;
+    var t = setInterval(function(){
+      i++;
+      target.textContent = text.slice(0, i);
+      if (i >= text.length) { clearInterval(t); done(); }
+    }, rate);
+  }
+  setTimeout(function(){
+    hideLoader();
+    typeInto(el, line1, 100, function(){
+      setTimeout(function(){
+        typeInto(el2, line2, 110, function(){ caret.classList.add("done"); });
+      }, 900);
+    });
+  }, 1500);
+})();
+// GitHub contribution graph (snapshot rendering; deterministic pattern).
+(function(){
+  var g = document.getElementById("ghGraph");
+  var seed = 42;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  for (var c = 0; c < 52; c++) {
+    var col = document.createElement("div");
+    col.className = "gh-col";
+    for (var r = 0; r < 7; r++) {
+      var cell = document.createElement("div");
+      cell.className = "gh-cell";
+      var v = rnd();
+      if (v > 0.92) cell.classList.add("l4");
+      else if (v > 0.8) cell.classList.add("l3");
+      else if (v > 0.6) cell.classList.add("l2");
+      else if (v > 0.35) cell.classList.add("l1");
+      col.appendChild(cell);
+    }
+    g.appendChild(col);
+  }
+})();
+// Playable Pong — §8A #3 (verified live 23 Nov 2026): "Play" starts the game;
+// "PONG · MOVE YOUR CURSOR TO PLAY", "YOU 0 · CPU 0", "Pause" button, ball moves,
+// left paddle follows cursor height. No audio wired (8-bit music behaviour unverified).
+// Score/win rules were not recorded live — simple stand-in: first to 5 ends the game.
+(function(){
+  var canvas = document.getElementById("pong");
+  var ctx = canvas.getContext("2d");
+  var btn = document.getElementById("playBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var scoreEl = document.getElementById("score");
+  var W = canvas.width, H = canvas.height;
+  var paddleH = 64, paddleW = 10;
+  var playerY = H/2 - paddleH/2, aiY = H/2 - paddleH/2;
+  var ball = {x: W/2, y: H/2, vx: 0, vy: 0, r: 7};
+  var you = 0, cpu = 0, playing = false, paused = false, raf = null;
+  function showScore(){ scoreEl.textContent = "YOU " + you + " · CPU " + cpu; }
+  function draw(){
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#333"; ctx.setLineDash([6, 8]);
+    ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(12, playerY, paddleW, paddleH);
+    ctx.fillRect(W - 22, aiY, paddleW, paddleH);
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "28px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(you + " : " + cpu, W/2, 40);
+  }
+  function resetBall(dir){
+    ball.x = W/2; ball.y = H/2;
+    ball.vx = 4 * dir; ball.vy = (Math.random() > 0.5 ? 1 : -1) * 3;
+  }
+  function step(){
+    if (!playing) return;
+    ball.x += ball.vx; ball.y += ball.vy;
+    if (ball.y - ball.r < 0 || ball.y + ball.r > H) ball.vy = -ball.vy;
+    if (ball.x - ball.r < 22 + paddleW && ball.y > playerY && ball.y < playerY + paddleH) { ball.vx = Math.abs(ball.vx); ball.x = 22 + paddleW + ball.r; }
+    if (ball.x + ball.r > W - 22 - paddleW && ball.y > aiY && ball.y < aiY + paddleH) { ball.vx = -Math.abs(ball.vx); ball.x = W - 22 - paddleW - ball.r; }
+    var aiTarget = ball.y - paddleH/2;
+    aiY += Math.max(-3, Math.min(3, aiTarget - aiY));
+    if (ball.x < 0) { cpu++; showScore(); resetBall(1); }
+    else if (ball.x > W) { you++; showScore(); resetBall(-1); }
+    else { draw(); raf = requestAnimationFrame(step); return; }
+    if (you >= 5 || cpu >= 5) { playing = false; paused = false; btn.disabled = false; btn.textContent = "Play"; pauseBtn.disabled = true; pauseBtn.textContent = "Pause"; }
+    draw();
+    if (playing) raf = requestAnimationFrame(step);
+  }
+  btn.addEventListener("click", function(){
+    if (playing) return;
+    you = 0; cpu = 0; playing = true; paused = false;
+    btn.disabled = true; btn.textContent = "Play";
+    pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+    showScore();
+    resetBall(1);
+    raf = requestAnimationFrame(step);
+  });
+  pauseBtn.addEventListener("click", function(){
+    if (!playing) return;
+    if (paused) { paused = false; pauseBtn.textContent = "Pause"; raf = requestAnimationFrame(step); }
+    else { paused = true; pauseBtn.textContent = "Resume"; if (raf) cancelAnimationFrame(raf); raf = null; }
+  });
+  canvas.addEventListener("mousemove", function(e){
+    var rect = canvas.getBoundingClientRect();
+    playerY = Math.max(0, Math.min(H - paddleH, (e.clientY - rect.top) * (H / rect.height) - paddleH/2));
+    if (!playing) draw();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowUp") { playerY = Math.max(0, playerY - 18); if (!playing) draw(); }
+    if (e.key === "ArrowDown") { playerY = Math.min(H - paddleH, playerY + 18); if (!playing) draw(); }
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

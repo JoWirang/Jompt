@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beacon Labs 26 - Football Live Scores</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+  header { position: sticky; top: 0; background: white; border-bottom: 1px solid lightgrey; z-index: 10; }
+  .header-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 10px 16px; }
+  .logo { font-size: 28px; font-weight: bold; color: darkgreen; letter-spacing: 1px; }
+  .search { flex: 1; max-width: 420px; display: flex; align-items: center; gap: 8px; background: whitesmoke; border-radius: 20px; padding: 8px 14px; color: dimgray; }
+  .search kbd { margin-left: auto; background: lightgrey; border-radius: 4px; padding: 2px 6px; font-size: 12px; }
+  .navlink { font-weight: bold; background: none; border: none; font-size: 15px; padding: 6px 8px; }
+  .navlink:hover { background: whitesmoke; border-radius: 8px; }
+  .store { font-size: 12px; border: 1px solid lightgrey; border-radius: 8px; padding: 6px 8px; background: white; }
+  .menu-btn { background: none; border: none; font-size: 22px; padding: 4px 8px; }
+  .about-wrap { position: relative; }
+  .dropdown { display: none; position: absolute; top: 38px; left: 0; background: white; border: 1px solid lightgrey; border-radius: 12px; min-width: 180px; padding: 6px; }
+  .dropdown.open { display: block; }
+  .dropdown a { display: block; padding: 10px 12px; border-radius: 8px; }
+  .dropdown a:hover { background: whitesmoke; }
+  .ad-slot { max-width: 1280px; margin: 12px auto; background: whitesmoke; border: 1px dashed darkgray; border-radius: 12px; color: dimgray; text-align: center; padding: 28px 12px; font-size: 14px; }
+  .layout { max-width: 1280px; margin: 0 auto; display: flex; gap: 20px; padding: 0 16px 40px; align-items: flex-start; }
+  .col-left { width: 220px; flex-shrink: 0; }
+  .col-mid { flex: 1; min-width: 0; }
+  .col-right { width: 300px; flex-shrink: 0; }
+  h2 { font-size: 16px; margin: 16px 0 8px; }
+  .league-list { list-style: none; }
+  .league-list li { padding: 9px 10px; border-radius: 8px; font-size: 15px; }
+  .league-list li:hover { background: whitesmoke; }
+  .tabs { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
+  .tab { border: 1px solid lightgrey; background: white; border-radius: 20px; padding: 7px 14px; font-size: 14px; }
+  .tab.active { background: black; color: white; border-color: black; }
+  .group { font-size: 14px; font-weight: bold; color: dimgray; margin: 20px 0 6px; }
+  .match { display: flex; align-items: center; gap: 10px; background: whitesmoke; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: 15px; }
+  .match:hover { background: lightgrey; }
+  .badge { width: 26px; height: 26px; border-radius: 4px; color: white; font-size: 10px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .team { flex: 1; }
+  .score { font-weight: bold; white-space: nowrap; }
+  .time { color: dimgray; white-space: nowrap; }
+  .minute { color: green; font-weight: bold; white-space: nowrap; }
+  .ft { color: dimgray; font-weight: bold; white-space: nowrap; }
+  .next-day { font-size: 12px; color: dimgray; }
+  .news-item { padding: 12px 4px; border-bottom: 1px solid lightgrey; }
+  .news-item h3 { font-size: 15px; line-height: 1.4; margin-bottom: 6px; }
+  .news-item p { font-size: 13px; color: dimgray; }
+  .see-more { display: block; text-align: center; padding: 12px; font-weight: bold; }
+  footer { border-top: 1px solid lightgrey; padding: 32px 16px; max-width: 1280px; margin: 0 auto; }
+  footer p.tagline { font-size: 18px; font-weight: bold; margin-bottom: 16px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: dimgray; margin-bottom: 16px; }
+  .foot-links a:hover { color: black; }
+  footer .copy { font-size: 13px; color: dimgray; margin-top: 16px; }
+  footer .legal { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: dimgray; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .about-hero { min-height: 70vh; background: white; display: flex; align-items: center; justify-content: center; }
+  .down-arrow { width: 56px; height: 56px; border-radius: 50%; border: none; background: lightgrey; color: dimgray; font-size: 26px; }
+  .about-body { max-width: 760px; margin: 0 auto; padding: 40px 16px 60px; }
+  .about-body p { font-size: 18px; line-height: 1.7; margin-bottom: 28px; }
+  .about-body h2 { font-size: 24px; margin: 40px 0 16px; }
+  .about-body .big { font-size: 28px; font-weight: bold; margin: 48px 0 12px; }
+  .press-logos { background: whitesmoke; border: 1px dashed darkgray; border-radius: 12px; color: dimgray; text-align: center; padding: 24px 12px; margin-bottom: 28px; }
+  .back { display: inline-block; margin: 16px; font-weight: bold; }
+  .download-btn { display: inline-block; background: black; color: white; border-radius: 20px; padding: 12px 22px; font-weight: bold; margin: 8px 0 28px; }
+</style>
+</head>
+<body>
+
+<!-- ============ VIEW 1: HOMEPAGE ============ -->
+<div id="view-home" class="view active">
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="return false">Beacon Labs 26</a>
+    <div class="search">Search <kbd>Ctrl K</kbd></div>
+    <button class="navlink" type="button" onclick="return false">News</button>
+    <div class="about-wrap">
+      <button class="navlink" type="button" id="about-btn">About</button>
+      <div class="dropdown" id="about-menu">
+        <a href="#" onclick="showAbout(); return false;">Company</a>
+        <a href="#" onclick="return false;">Careers</a>
+        <a href="#" onclick="return false;">Advertise with us</a>
+      </div>
+    </div>
+    <button class="menu-btn" type="button" aria-label="Menu" onclick="return false">☰</button>
+    <button class="store" type="button" onclick="return false">[App Store]</button>
+    <button class="store" type="button" onclick="return false">[Google Play]</button>
+  </div>
+</header>
+
+<div class="ad-slot">[SLOT IKLAN]</div>
+
+<div class="layout">
+  <aside class="col-left">
+    <h2>Top leagues</h2>
+    <ul class="league-list">
+      <li>Premier League</li>
+      <li>Champions League</li>
+      <li>LaLiga</li>
+      <li>Saudi Pro League</li>
+      <li>Serie A</li>
+      <li>FIFA World Cup</li>
+      <li>Bundesliga</li>
+      <li>Europa League</li>
+      <li>Ligue 1</li>
+      <li>AFC Champions League Elite</li>
+      <li>All leagues</li>
+    </ul>
+  </aside>
+
+  <main class="col-mid">
+    <div class="tabs">
+      <button class="tab active" type="button">Today</button>
+      <button class="tab" type="button">Live</button>
+      <button class="tab" type="button">On TV</button>
+      <button class="tab" type="button">By time</button>
+      <button class="tab" type="button">Filter</button>
+    </div>
+
+    <p class="group">England - Premier League</p>
+    <div class="match"><span class="badge" style="background: royalblue;">EVE</span><span class="team">Everton</span><span class="time">3:00 PM</span><span class="team" style="text-align:right;">Liverpool</span><span class="badge" style="background: crimson;">LIV</span></div>
+    <div class="match"><span class="badge" style="background: dodgerblue;">BHA</span><span class="team">Brighton</span><span class="time">5:05 PM</span><span class="team" style="text-align:right;">Newcastle</span><span class="badge" style="background: black;">NEW</span></div>
+    <div class="match"><span class="badge" style="background: royalblue;">CRY</span><span class="team">Crystal Palace</span><span class="time">5:05 PM</span><span class="team" style="text-align:right;">Hull</span><span class="badge" style="background: orange;">HUL</span></div>
+    <div class="match"><span class="badge" style="background: black;">FUL</span><span class="team">Fulham</span><span class="time">5:05 PM</span><span class="team" style="text-align:right;">Bournemouth</span><span class="badge" style="background: crimson;">BOU</span></div>
+    <div class="match"><span class="badge" style="background: crimson;">SUN</span><span class="team">Sunderland</span><span class="time">5:05 PM</span><span class="team" style="text-align:right;">Tottenham</span><span class="badge" style="background: navy;">TOT</span></div>
+    <div class="match"><span class="badge" style="background: crimson;">ARS</span><span class="team">Arsenal</span><span class="time">7:30 PM</span><span class="team" style="text-align:right;">Man City</span><span class="badge" style="background: dodgerblue;">MCI</span></div>
+
+    <p class="group">Spain - LaLiga</p>
+    <div class="match"><span class="badge" style="background: orange;">VAL</span><span class="team">Valencia</span><span class="time">4:00 PM</span><span class="team" style="text-align:right;">Osasuna</span><span class="badge" style="background: crimson;">OSA</span></div>
+    <div class="match"><span class="badge" style="background: dodgerblue;">DEP</span><span class="team">Deportivo A Coru&ntilde;a</span><span class="time">6:15 PM</span><span class="team" style="text-align:right;">Barcelona</span><span class="badge" style="background: crimson;">BAR</span></div>
+    <div class="match"><span class="badge" style="background: dodgerblue;">CEL</span><span class="team">Celta Vigo</span><span class="time">8:30 PM</span><span class="team" style="text-align:right;">Villarreal</span><span class="badge" style="background: gold; color: black;">VIL</span></div>
+    <div class="match"><span class="badge" style="background: royalblue;">RSO</span><span class="team">Real Sociedad</span><span class="time">11:00 PM</span><span class="team" style="text-align:right;">Sevilla</span><span class="badge" style="background: crimson;">SEV</span></div>
+
+    <p class="group">Italy - Serie A</p>
+    <div class="match"><span class="badge" style="background: black;">UDI</span><span class="team">Udinese</span><span class="time">2:30 PM</span><span class="team" style="text-align:right;">Fiorentina</span><span class="badge" style="background: purple;">FIO</span></div>
+    <div class="match"><span class="badge" style="background: dodgerblue;">SAS</span><span class="team">Sassuolo</span><span class="time">5:00 PM</span><span class="team" style="text-align:right;">Napoli</span><span class="badge" style="background: royalblue;">NAP</span></div>
+    <div class="match"><span class="badge" style="background: darkred;">ROM</span><span class="team">Roma</span><span class="time">8:00 PM</span><span class="team" style="text-align:right;">Monza</span><span class="badge" style="background: crimson;">MON</span></div>
+    <div class="match"><span class="badge" style="background: royalblue;">COM</span><span class="team">Como</span><span class="time">10:45 PM</span><span class="team" style="text-align:right;">Juventus</span><span class="badge" style="background: black;">JUV</span></div>
+
+    <p class="group">Germany - Bundesliga</p>
+    <div class="match"><span class="badge" style="background: black;">FRE</span><span class="team">Freiburg</span><span class="time">5:30 PM</span><span class="team" style="text-align:right;">RB Leipzig</span><span class="badge" style="background: crimson;">RBL</span></div>
+    <div class="match"><span class="badge" style="background: royalblue;">HOF</span><span class="team">Hoffenheim</span><span class="time">7:30 PM</span><span class="team" style="text-align:right;">Augsburg</span><span class="badge" style="background: crimson;">AUG</span></div>
+    <div class="match"><span class="badge" style="background: gold; color: black;">DOR</span><span class="team">Dortmund</span><span class="time">9:30 PM</span><span class="team" style="text-align:right;">Leverkusen</span><span class="badge" style="background: crimson;">LEV</span></div>
+
+    <p class="group">France - Ligue 1</p>
+    <div class="match"><span class="badge" style="background: royalblue;">AUX</span><span class="team">Auxerre</span><span class="time">5:00 PM</span><span class="team" style="text-align:right;">Marseille</span><span class="badge" style="background: dodgerblue;">MAR</span></div>
+    <div class="match"><span class="badge" style="background: purple;">TOU</span><span class="team">Toulouse</span><span class="time">7:15 PM</span><span class="team" style="text-align:right;">Rennes</span><span class="badge" style="background: crimson;">REN</span></div>
+    <div class="match"><span class="badge" style="background: royalblue;">LYO</span><span class="team">Lyon</span><span class="time">10:45 PM</span><span class="team" style="text-align:right;">Monaco</span><span class="badge" style="background: crimson;">MCO</span></div>
+
+    <p class="group">United States - Major League Soccer Round of 16</p>
+    <div class="match"><span class="badge" style="background: navy;">PHI</span><span class="team">Philadelphia</span><span class="score">1 - 0</span><span class="team" style="text-align:right;">New England</span><span class="badge" style="background: navy;">NER</span><span class="ft">FT</span></div>
+    <div class="match"><span class="badge" style="background: orange;">CIN</span><span class="team">Cincinnati</span><span class="score">0 - 0</span><span class="team" style="text-align:right;">Nashville SC</span><span class="badge" style="background: gold; color: black;">NSH</span><span class="minute" data-live="cincinnati">80'</span></div>
+    <div class="match"><span class="badge" style="background: black;">LAFC</span><span class="team">LAFC</span><span class="time">4:30 AM</span><span class="team" style="text-align:right;">St. Louis City</span><span class="badge" style="background: crimson;">STL</span></div>
+    <div class="match"><span class="badge" style="background: green;">POR</span><span class="team">Portland</span><span class="time">6:45 AM</span><span class="team" style="text-align:right;">Dallas</span><span class="badge" style="background: crimson;">DAL</span></div>
+
+    <p class="group">Argentina - Liga Profesional - Clausura - Quarter-finals</p>
+    <div class="match"><span class="badge" style="background: royalblue;">VEL</span><span class="team">V&eacute;lez Sarsfield</span><span class="score">1 - 1</span><span class="team" style="text-align:right;">Independiente</span><span class="badge" style="background: crimson;">IND</span><span class="minute" data-live="velez">108'</span></div>
+    <div class="match"><span class="badge" style="background: crimson;">INS</span><span class="team">Instituto</span><span class="score">0 - 1</span><span class="team" style="text-align:right;">River Plate</span><span class="badge" style="background: white; color: black; border: 1px solid lightgrey;">RIV</span><span class="minute" data-live="instituto">19'</span></div>
+    <div class="match"><span class="badge" style="background: dodgerblue;">ROS</span><span class="team">Rosario Central</span><span class="time">11:00 PM</span><span class="team" style="text-align:right;">Barracas Central</span><span class="badge" style="background: crimson;">BAR</span></div>
+    <div class="match"><span class="badge" style="background: royalblue;">BOC</span><span class="team">Boca Juniors</span><span class="time">2:30 AM <span class="next-day">+1 day</span></span><span class="team" style="text-align:right;">Gimnasia LP</span><span class="badge" style="background: navy;">GIM</span></div>
+
+    <p class="group">Wales - Cymru Premier</p>
+    <div class="match"><span class="badge" style="background: green;">TNS</span><span class="team">New Saints</span><span class="time">3:30 PM</span><span class="team" style="text-align:right;">Cardiff Metropolitan</span><span class="badge" style="background: crimson;">CMU</span></div>
+  </main>
+
+  <aside class="col-right">
+    <h2>News</h2>
+    <div class="news-item">
+      <h3>Real Madrid 1-2 Alaves: Bellingham sent off in shock LaLiga defeat</h3>
+      <p>Beacon Labs 26 &middot; 3 hr. ago</p>
+    </div>
+    <div class="news-item">
+      <h3>Supercomputer Predicts Man Utd Final League Finish After Brentford Battering</h3>
+      <p>SI &middot; 3 hr. ago</p>
+    </div>
+    <div class="news-item">
+      <h3>Transfer Rumors: Man Utd's Three-Way Fight for Paz; Real Madrid Eye Mega Cherki Bid</h3>
+      <p>SI &middot; 1 hr. ago</p>
+    </div>
+    <div class="news-item">
+      <h3>Four Takeaways As Man Utd Sink to 96-Year Low Against Brentford</h3>
+      <p>SI &middot; 5 hr. ago</p>
+    </div>
+    <div class="news-item">
+      <h3>10 Damning Statistics From Man Utd's Historic Woes in 2026&ndash;27 Campaign</h3>
+      <p>SI &middot; 4 hr. ago</p>
+    </div>
+    <a class="see-more" href="#" onclick="return false">See more</a>
+    <div class="ad-slot">[SLOT IKLAN]</div>
+  </aside>
+</div>
+
+<footer>
+  <p class="tagline">Beacon Labs 26 is the essential football app.</p>
+  <div class="foot-links">
+    <a href="#" onclick="return false">Matches</a>
+    <a href="#" onclick="return false">News</a>
+    <a href="#" onclick="return false">Advent Calendar</a>
+    <a href="#" onclick="return false">Transfer Center</a>
+    <a href="#" onclick="return false">Rumors</a>
+    <a href="#" onclick="return false">TV schedules</a>
+    <a href="#" onclick="return false">About</a>
+    <a href="#" onclick="return false">Careers</a>
+    <a href="#" onclick="return false">Advertise with us</a>
+    <a href="#" onclick="return false">Lineup Builder</a>
+    <a href="#" onclick="return false">FAQ</a>
+    <a href="#" onclick="return false">FIFA Rankings Men</a>
+    <a href="#" onclick="return false">FIFA Rankings Women</a>
+    <a href="#" onclick="return false">Predictor</a>
+    <a href="#" onclick="return false">Newsletter</a>
+  </div>
+  <div class="foot-links">
+    <a href="#" onclick="return false">Get the app</a>
+  </div>
+  <div class="legal">
+    <a href="#" onclick="return false">Terms of use</a>
+    <a href="#" onclick="return false">Cookie policy</a>
+    <a href="#" onclick="return false">Privacy policy</a>
+    <a href="#" onclick="return false">Transparency act statement</a>
+  </div>
+  <p class="copy">Follow us</p>
+  <p class="copy">&copy; Copyright2026FotMob</p>
+</footer>
+</div>
+
+<!-- ============ VIEW 2: /aboutUs/company ============ -->
+<div id="view-about" class="view">
+  <a class="back" href="#" onclick="showHome(); return false;">&larr; Back to Beacon Labs 26</a>
+  <div class="about-hero">
+    <button class="down-arrow" type="button" aria-label="Scroll down" onclick="document.getElementById('about-content').scrollIntoView()">↓</button>
+  </div>
+  <div class="about-body" id="about-content">
+    <p>Since the beginning, we've been all about football. For us, it's not just about showing the scores&mdash;it's about giving fans the best possible experience. We aim to be a companion for fans, so that they're not just getting results, but they're also getting a deeper understanding of the game.</p>
+    <h2>The team behind the app are&hellip;</h2>
+    <p>Our team consists of people from around the world, all with a passion for football. We're a diverse group, with different backgrounds and experiences, but we all share a common goal: to make Beacon Labs 26 the best football app in the world.</p>
+    <h2>Recognized by the biggest in the game.</h2>
+    <div class="press-logos">[GAMBAR &mdash; logo media]</div>
+    <p class="big">The world's biggest football app</p>
+    <p>Football fans all over the world rely on Beacon Labs 26. Download the app and join us!</p>
+    <a class="download-btn" href="#" onclick="return false">Download the app</a>
+    <p>Do you want to get in touch with Beacon Labs 26? Please, write to us at hello@beaconlabs26.example</p>
+  </div>
+</div>
+
+<script>
+  // About dropdown: opens on click only (hover does nothing, as observed)
+  var aboutBtn = document.getElementById('about-btn');
+  var aboutMenu = document.getElementById('about-menu');
+  aboutBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    aboutMenu.classList.toggle('open');
+  });
+  document.addEventListener('click', function () {
+    aboutMenu.classList.remove('open');
+  });
+
+  // View toggle: homepage <-> /aboutUs/company
+  function showAbout() {
+    aboutMenu.classList.remove('open');
+    document.getElementById('view-home').classList.remove('active');
+    document.getElementById('view-about').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function showHome() {
+    document.getElementById('view-about').classList.remove('active');
+    document.getElementById('view-home').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // Live minutes: tick every 60 seconds from the last observed values
+  // Velez 108', Cincinnati 80', Instituto 19' (observed 29 Nov 2026 ~01:19 +03)
+  var liveMinutes = { velez: 108, cincinnati: 80, instituto: 19 };
+  setInterval(function () {
+    Object.keys(liveMinutes).forEach(function (key) {
+      liveMinutes[key] += 1;
+      var el = document.querySelector('[data-live="' + key + '"]');
+      if (el) { el.textContent = liveMinutes[key] + "'"; }
+    });
+  }, 60000);
+</script>
+</body>
+</html>

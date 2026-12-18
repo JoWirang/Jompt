@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch Press Craft</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; line-height: 1.5; overflow-x: hidden; }
+  button { font-family: sans-serif; cursor: pointer; }
+  a { color: black; text-decoration: none; }
+  input { font-family: sans-serif; }
+
+  /* Top sale strip: bright blue, static (marquee motion NOT verified) */
+  .sale-strip { background: royalblue; color: white; text-align: center; padding: 10px 16px; font-size: 15px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; overflow: hidden; }
+
+  /* Rounded white header */
+  header { background: white; max-width: 1100px; margin: 16px auto 0; border: 1px solid lightgrey; border-radius: 9999px; display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; }
+  .logo { width: 44px; height: 44px; background: black; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  nav button { background: none; border: none; font-size: 15px; padding: 8px 12px; color: black; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 56px 20px; }
+
+  /* Hero */
+  .hero { position: relative; background: white; text-align: left; padding: 72px 20px 56px; max-width: 1100px; margin: 0 auto; }
+  .hero h1 { font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: 0; }
+  /* Hero word entrance: measured 400ms, cubic-bezier(0.34,1.56,0.64,1), staggered delays 400/600/800ms; words start faded + tilted/rotated */
+  .hero h1 .word { display: inline-block; opacity: 0; transform: translateY(0.25em) rotate(6deg); animation: tIn 400ms cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  .hero h1 .anim1 { animation-delay: 400ms; }
+  .hero h1 .anim2 { animation-delay: 600ms; }
+  .hero h1 .anim3 { animation-delay: 800ms; }
+  @keyframes tIn { to { opacity: 1; transform: translateY(0) rotate(0deg); } }
+  .hero .sub { font-size: 19px; color: dimgrey; max-width: 640px; margin: 20px 0 28px; }
+  .hero .sub strong { color: black; }
+  .hero .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-blue { background: royalblue; color: white; border: none; border-radius: 9999px; padding: 14px 26px; font-size: 15px; font-weight: 700; }
+  .btn-grey { background: dimgrey; color: white; border: none; border-radius: 9999px; padding: 14px 26px; font-size: 15px; font-weight: 700; }
+  /* Hover on hero buttons: no visible change (as observed) */
+
+  /* Colourful hero shapes: static */
+  .shape { position: absolute; }
+  .shape.pentagon { width: 70px; height: 70px; background: gold; clip-path: polygon(50% 0%, 100% 38%, 81% 100%, 19% 100%, 0% 38%); right: 12%; top: 56px; }
+  .shape.triangle-green { width: 64px; height: 56px; background: forestgreen; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); right: 4%; top: 200px; }
+  .shape.circle-red { width: 56px; height: 56px; background: red; border-radius: 50%; right: 22%; bottom: 40px; }
+  .shape.star-pink { width: 64px; height: 64px; background: pink; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); left: 2%; top: 220px; }
+  .shape.circle-blue { width: 70px; height: 70px; background: lightblue; border-radius: 50%; left: 6%; bottom: 30px; }
+  .shape.triangle-red { width: 54px; height: 48px; background: red; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); right: 30%; top: 40px; }
+
+  h2 { font-size: 34px; font-weight: 800; margin-bottom: 12px; }
+  h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  p { margin-bottom: 12px; }
+  .link-arrow { font-weight: 700; }
+
+  .employer-logos { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; margin-top: 20px; font-size: 20px; font-weight: 700; color: dimgrey; }
+
+  .video-ph { background: aliceblue; border-radius: 16px; min-height: 320px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 18px; font-weight: 700; margin-top: 20px; text-align: center; padding: 24px; }
+
+  /* Course cards: green frame, colourful placeholder image */
+  .course-grid { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+  .course { flex: 1 1 260px; border: 2px solid forestgreen; border-radius: 16px; overflow: hidden; background: white; }
+  .course .thumb { height: 150px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 16px; padding: 16px; text-align: center; }
+  .course .thumb.c1 { background: red; }
+  .course .thumb.c2 { background: royalblue; }
+  .course .thumb.c3 { background: gold; color: black; }
+  .course .thumb.c4 { background: mediumpurple; }
+  .course .thumb.c5 { background: forestgreen; }
+  .course .body { padding: 20px; }
+  .course .body p { color: dimgrey; font-size: 15px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .badges span { background: whitesmoke; border: 1px solid lightgrey; border-radius: 9999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+
+  .split { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .yellow-band { background: gold; }
+  .pale-band { background: aliceblue; }
+
+  .quotes { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+  .quotes blockquote { flex: 1 1 280px; background: whitesmoke; border-radius: 12px; padding: 24px; }
+  .quotes blockquote p { font-size: 17px; font-weight: 700; }
+  .quotes blockquote footer { font-size: 14px; color: dimgrey; }
+
+  .steps { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+  .step { flex: 1 1 260px; background: white; border: 1px solid lightgrey; border-radius: 12px; padding: 24px; }
+  .step .num { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+
+  .view-hidden { display: none; }
+
+  /* Catalog view */
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 32px; }
+  .chips span { background: whitesmoke; border: 1px solid lightgrey; border-radius: 9999px; padding: 8px 16px; font-size: 14px; font-weight: 700; }
+  .catalog-head { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .search { width: 100%; max-width: 320px; padding: 12px 16px; border: 1px solid lightgrey; border-radius: 9999px; font-size: 15px; }
+  .filters { display: flex; gap: 32px; flex-wrap: wrap; margin: 24px 0; }
+  .filters h4 { font-size: 13px; letter-spacing: 2px; margin-bottom: 8px; }
+  .filters button { background: whitesmoke; border: 1px solid lightgrey; border-radius: 9999px; padding: 6px 14px; font-size: 14px; margin: 0 6px 6px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="home-view">
+
+  <div class="sale-strip">GET 50% OFF ALL COURSES AND WORKSHOPS! &nbsp;·&nbsp; GET 50% OFF ALL COURSES AND WORKSHOPS! &nbsp;·&nbsp; GET 50% OFF ALL COURSES AND WORKSHOPS!</div>
+
+  <header>
+    <div class="logo">Hi</div>
+    <nav>
+      <button type="button" data-view="catalog">Catalog</button>
+      <button type="button">About</button>
+      <button type="button">Cart</button>
+      <button type="button">Sign in</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="shape pentagon"></div>
+    <div class="shape triangle-green"></div>
+    <div class="shape circle-red"></div>
+    <div class="shape star-pink"></div>
+    <div class="shape circle-blue"></div>
+    <div class="shape triangle-red"></div>
+    <h1><span class="word anim1">Curate</span> <span class="word anim2">your</span> <span class="word anim2">own</span> <span class="word anim3">creative</span> <span class="word anim3">career</span></h1>
+    <p class="sub">Join Dispatch Press Craft with <strong>50,000+ learners</strong> worldwide and gain technical skills through our practical courses</p>
+    <div class="cta-row">
+      <button type="button" class="btn-blue" data-view="catalog">See our catalog</button>
+      <button type="button" class="btn-grey">Try our free course</button>
+    </div>
+  </section>
+
+  <main>
+    <section class="wrap">
+      <h2>Our students work at the best</h2>
+      <div class="employer-logos">
+        <span>shopify</span><span>Apple</span><span>Google</span><span>Meta</span><span>Microsoft</span><span>Spotify</span><span>The New York Times</span><span>Snapchat</span>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Student work</h2>
+      <p>Discover how our students have applied their new skills to real-world projects</p>
+      <button type="button" class="btn-grey">View student work →</button>
+      <div class="video-ph">Student work video</div>
+    </section>
+
+    <section class="wrap">
+      <div class="split">
+        <h2>Most popular</h2>
+        <button type="button" class="link-arrow">See all content →</button>
+      </div>
+      <div class="course-grid">
+        <article class="course">
+          <div class="thumb c1">Plan, Design + Code Your First Website</div>
+          <div class="body">
+            <h3>Plan, Design + Code Your First Website</h3>
+            <p>Gain a whole range of new creative and digital skills so that you can design and build your first website from start to finish – all for free!</p>
+            <div class="badges"><span>FREE</span><span>BEGINNER</span><span>COURSE</span></div>
+          </div>
+        </article>
+        <article class="course">
+          <div class="thumb c2">Visual Design + Branding</div>
+          <div class="body">
+            <h3>Visual Design + Branding</h3>
+            <p>Gain practical foundations in responsive web design, from layouts and visual hierarchy to branding, color, type and so much more.</p>
+            <div class="badges"><span>BEGINNER</span><span>COURSE</span><span>-50%</span></div>
+          </div>
+        </article>
+        <article class="course">
+          <div class="thumb c3">Foundation HTML, CSS + Javascript</div>
+          <div class="body">
+            <h3>Foundation HTML, CSS + Javascript</h3>
+            <p>Want to learn how to code? This is the perfect place to learn how to confidently make your own websites from scratch.</p>
+            <div class="badges"><span>BEGINNER</span><span>COURSE</span><span>-50%</span></div>
+          </div>
+        </article>
+        <article class="course">
+          <div class="thumb c4">Digital Project Management</div>
+          <div class="body">
+            <h3>Digital Project Management</h3>
+            <p>Smooth processes and happy human relationships are key to managing effectively. Learn better ways to work with complexity so you can run projects like a pro.</p>
+            <div class="badges"><span>BEGINNER</span><span>COURSE</span><span>-50%</span></div>
+          </div>
+        </article>
+        <article class="course">
+          <div class="thumb c5">Intro to User Interface Design</div>
+          <div class="body">
+            <h3>Intro to User Interface Design</h3>
+            <p>Build scalable design systems and bring wireframes to life through UI best practices, styles, components and more.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap pale-band">
+      <h2>Course or workshop?</h2>
+      <p><strong>Take a course</strong> or a workshop?</p>
+      <button type="button" class="link-arrow">Learn more →</button>
+    </section>
+
+    <section class="wrap">
+      <h2>Our learners love us</h2>
+      <p>Hear what our students have to say about their learning experience with Dispatch Press Craft</p>
+      <button type="button" class="link-arrow">Explore all stories →</button>
+      <div class="quotes">
+        <blockquote>
+          <p>I was able to land my first design role</p>
+          <footer>I completed the Figma course and the UX course and the next thing I knew I was working in the field and it's been great, honestly.</footer>
+        </blockquote>
+        <blockquote>
+          <p>Dispatch Press Craft has really helped me take my career to the next level. The courses are really well-structured and the community is amazing.</p>
+        </blockquote>
+        <blockquote>
+          <p>I learned so much in such a short amount of time. The courses are really well-structured and the community is amazing.</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="wrap yellow-band">
+      <h2>Love or hate this effect?</h2>
+      <p>Try Dispatch Press Craft's newest creative coding course and get hands-on with the fun side of code: Experimental Javascript</p>
+      <button type="button" class="btn-grey">Try it out →</button>
+    </section>
+
+    <section class="wrap">
+      <h2>Get started within seconds</h2>
+      <p>Create an account in less than 60 seconds and you will be ready to start your creative learning journey. It's that easy.</p>
+      <div class="steps">
+        <div class="step">
+          <p class="num">1</p>
+          <h3>Sign up</h3>
+          <p>Create an account, pick a course and check out securely in a few simple steps</p>
+        </div>
+        <div class="step">
+          <p class="num">2</p>
+          <h3>Start learning</h3>
+          <p>Get instant access to your course materials, including videos and course files</p>
+        </div>
+        <div class="step">
+          <p class="num">3</p>
+          <h3>Become an expert</h3>
+          <p>Complete your course at your own pace and earn your certificate</p>
+        </div>
+      </div>
+      <button type="button" class="btn-blue" style="margin-top: 24px;">Try our free course →</button>
+    </section>
+  </main>
+
+</div>
+
+<!-- ============ CATALOG VIEW (second page) ============ -->
+<div id="catalog-view" class="view-hidden">
+
+  <div class="sale-strip">GET 50% OFF ALL COURSES AND WORKSHOPS! &nbsp;·&nbsp; GET 50% OFF ALL COURSES AND WORKSHOPS! &nbsp;·&nbsp; GET 50% OFF ALL COURSES AND WORKSHOPS!</div>
+
+  <header>
+    <div class="logo">Hi</div>
+    <nav>
+      <button type="button" data-view="catalog">Catalog</button>
+      <button type="button">About</button>
+      <button type="button">Cart</button>
+      <button type="button">Sign in</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h1 style="font-size: 48px; font-weight: 800; line-height: 1.1;">Your creative learning journey starts here</h1>
+    <p style="margin-top: 12px;">Get started within seconds, with 35+ self-paced courses and workshops covering the most in-demand digital skills</p>
+    <div class="chips">
+      <span>On-demand</span><span>1:1 feedback</span><span>Certification</span>
+    </div>
+
+    <div class="catalog-head">
+      <h2 style="margin-bottom: 0;">Most popular</h2>
+      <p style="margin-bottom: 0;"><strong>Courses + Workshops</strong> — 38</p>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <input class="search" type="text" placeholder="Search..." aria-label="Search">
+    </div>
+
+    <div class="filters">
+      <div>
+        <h4>DIFFICULTY LEVEL</h4>
+        <button type="button">Beginner</button>
+        <button type="button">Intermediate</button>
+        <button type="button">Advanced</button>
+      </div>
+      <div>
+        <h4>SUBJECTS</h4>
+        <button type="button">Design</button>
+        <button type="button">Code</button>
+      </div>
+    </div>
+
+    <div class="course-grid">
+      <article class="course">
+        <div class="thumb c1">Plan, Design + Code Your First Website</div>
+        <div class="body">
+          <h3>Plan, Design + Code Your First Website</h3>
+          <p>Gain a whole range of new creative and digital skills so that you can design and build your first website from start to finish – all for free!</p>
+          <div class="badges"><span>FREE</span><span>BEGINNER</span><span>COURSE</span></div>
+        </div>
+      </article>
+      <article class="course">
+        <div class="thumb c2">Visual Design + Branding</div>
+        <div class="body">
+          <h3>Visual Design + Branding</h3>
+          <p>Gain practical foundations in responsive web design, from layouts and visual hierarchy to branding, color, type and so much more.</p>
+          <div class="badges"><span>-50%</span></div>
+        </div>
+      </article>
+      <article class="course">
+        <div class="thumb c3">Foundation HTML, CSS + Javascript</div>
+        <div class="body">
+          <h3>Foundation HTML, CSS + Javascript</h3>
+          <p>Want to learn how to code? This is the perfect place to learn how to confidently make your own websites from scratch.</p>
+        </div>
+      </article>
+      <article class="course">
+        <div class="thumb c4">Digital Project Management</div>
+        <div class="body">
+          <h3>Digital Project Management</h3>
+          <p>Smooth processes and happy human relationships are key to managing effectively. Learn better ways to work with complexity so you can run projects like a pro.</p>
+        </div>
+      </article>
+      <article class="course">
+        <div class="thumb c5">Intro to User Interface Design</div>
+        <div class="body">
+          <h3>Intro to User Interface Design</h3>
+          <p>Build scalable design systems and bring wireframes to life through UI best practices, styles, components and more.</p>
+        </div>
+      </article>
+      <article class="course">
+        <div class="thumb c1">Create a pro-level 3D site, using Three.js, Motion One + GLSL shaders</div>
+        <div class="body">
+          <h3>Create a pro-level 3D site, using Three.js, Motion One + GLSL shaders</h3>
+          <p>Discover how to create your very own professional-level 3D website with cutting-edge techniques.</p>
+          <div class="badges"><span>FREE</span><span>WORKSHOP</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  var homeView = document.querySelector('#home-view');
+  var catalogView = document.querySelector('#catalog-view');
+  var toCatalog = document.querySelectorAll('[data-view="catalog"]');
+  for (var i = 0; i < toCatalog.length; i++) {
+    toCatalog[i].addEventListener('click', function () {
+      homeView.classList.add('view-hidden');
+      catalogView.classList.remove('view-hidden');
+      window.scrollTo(0, 0);
+    });
+  }
+  var logos = document.querySelectorAll('.logo');
+  for (var j = 0; j < logos.length; j++) {
+    logos[j].addEventListener('click', function () {
+      catalogView.classList.add('view-hidden');
+      homeView.classList.remove('view-hidden');
+      window.scrollTo(0, 0);
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Laporan Beda — AIR Studios (gabungan No. 365)
+
+Perbandingan antara situs asli (laporan inspeksi batch 33 + inspeksi terminal) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Header | Wordmark "AIR" kiri atas, ikon spirograph kecil berbentuk lingkaran kanan atas | Sama; ikon spirograph kecil berupa cincin ganda | Tidak |
+| 2 | Homepage | Menu | Delapan tautan di atas spirograph: "STUDIOS", "ENGINEERS", "MASTERING", "COMPOSERS", "PROJECTS", "HISTORY", "SCHOLARSHIP", "CONTACT" | Sama, verbatim, di tengah di atas spirograph | Tidak |
+| 3 | Homepage | Spirograph | Grafis wireframe besar berputar/mengubah bentuk terus-menerus; pola duri berbeda di tiap tangkapan layar (cincin padat, duri panjang, cincin lebar, busur putus-putus samar) | Grafis wireframe (canvas/JS) yang berputar/mengubah bentuk terus-menerus; periode tidak tercatat | Tidak — periode siklus tidak terukur di situs asli; build memakai siklus berkelanjutan tanpa durasi terukur yang dinyatakan |
+| 4 | Homepage | Latar | Seluruh latar bersiklus warna: cokelat gelap → merah terang → merah muda pucat/salmon → hijau zaitun gelap → hijau limau | Latar bersiklus warna yang sama secara berkelanjutan; periode tidak tercatat | Tidak — periode siklus tidak terukur di situs asli; build memakai siklus berkelanjutan tanpa durasi terukur yang dinyatakan |
+| 5 | Homepage | Hover menu | Tautan yang di-hover berubah menjadi putih — perubahan warna instan tanpa gerakan | Sama: berubah putih secara instan, tanpa transisi | Tidak |
+| 6 | Homepage | Footer | "AIR" / "—" / "Associated" / "Independent" / "Recording" / "—" / "Lyndhurst Hall" / "Lyndhurst Road" / "Hampstead" / "London NW3 5NG" / "—" / "hello@echoshift.example" / "+44 (0)20 7794 0660" / "—" / "Instagram" / "Twitter" / "Facebook" / menu diulang / "Terms and Conditions" / "Privacy Policy" / "Terms of Use" / "Cookie Policy" / "AIR Studios (Lyndhurst) Ltd" / "Registered Office: Albany House" / "Claremont Lane, Esher" / "Surrey KT10 9FQ" / "Registered in England and Wales" / "No. 2534012." / "VAT No GB311795995" / "Copyright © 2019 AIR Studios" / "(Lyndhurst) Ltd" | Sama, verbatim; footer tergulir masuk ke pandangan | Tidak |
+| 7 | Homepage | Banner cookie | "We use cookies to ensure that we give you the best experience on our website. If you continue to use this site we will assume that you are happy with it. Privacy policy" / "Ok" / "Privacy policy"; ikut tergulir keluar dari pandangan | Tidak ada di build (teks hanya §12) | Tidak |
+| 8 | History | Isi | Teks lengkap verbatim: intro "Sir George Martin", era 1965 Associated Independent Recordings, 1970 AIR Studios Oxford Circus, 1979 AIR Montserrat, 1992 AIR Studios Lyndhurst, tombol "Previous"/"Next", "Social Media" dengan caption terpotong, "Load More…", "Follow on Instagram", footer sama; foto hitam-putih Sir George Martin di piano; siklus warna latar berlanjut (header merah saat ditangkap) | Sama, sebagai tampilan kedua di file yang sama (klik "HISTORY" menampilkannya); foto diganti blok placeholder netral; caption tetap terpotong; siklus warna latar berlanjut di tampilan ini; "Previous"/"Next" tautan data-dead | Tidak |
+| 9 | Semua | Animasi | §8A 2/4: spirograph berputar/morph Terverifikasi tidak tercatat; siklus warna latar Terverifikasi tidak tercatat; hover menu putih instan BELUM; scroll footer BELUM | Spirograph + siklus warna dibangun sebagai gerakan berkelanjutan tanpa durasi terukur; hover dan scroll tampil instan/statis | Tidak |
+| 10 | Semua | Nilai CSS terminal | `transition:opacity 0.5s ease` (tersering tema), `transition:background-color 0.75s linear`, animasi loading `stretch 1s` pada `#loading` | Tidak dipakai untuk spirograph atau siklus warna — bukan milik kedua animasi itu; browser tidak melihat layar loading | Tidak |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Periode/durasi spirograph dan siklus warna latar: tidak terukur dari tangkapan layar diam di situs asli — build memakai siklus berkelanjutan yang periodenya tidak tercatat; nilai CSS opacity .5s dan loading stretch 1s dari inspeksi terminal bukan milik kedua animasi ini dan tidak dipakai untuk keduanya.
+- Foto hitam-putih Sir George Martin di piano: build memakai blok placeholder netral — tidak ada aset eksternal dan tidak ada gambar yang dipakai di build.
+- Caption media sosial di halaman History terpotong seperti yang ditampilkan — tidak dilengkapi.
+- Tombol "Previous"/"Next" untuk bagian-bagian era tidak diklik di sesi observasi — di build keduanya tautan data-dead.
+- Tautan menu selain "HISTORY" adalah tautan data-dead di build; hanya "HISTORY" yang menampilkan tampilan halaman History.

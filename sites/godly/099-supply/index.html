@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morrow Objects Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: monospace; background: white; color: black; font-size: 12px; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: white; border-bottom: 1px solid lightgray; }
+  header .pills { display: flex; gap: 6px; }
+  header .pills a { border: 1px solid black; border-radius: 999px; padding: 5px 12px; color: black; text-decoration: none; font-size: 11px; background: white; }
+  header .wordmark { font-size: 18px; font-weight: bold; }
+  header .right { display: flex; align-items: center; gap: 10px; }
+  header .round { width: 26px; height: 26px; border-radius: 50%; border: 1px solid black; background: white; cursor: pointer; }
+  header .info { background: none; border: none; font-family: monospace; font-size: 12px; cursor: pointer; }
+  .view { display: none; padding-top: 53px; }
+  .view.on { display: block; }
+  section { padding: 32px 16px 8px; }
+  section h2 { font-size: 12px; letter-spacing: 1px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .card { border: 1px solid lightgray; border-radius: 8px; overflow: hidden; background: white; }
+  .card .thumb { background: lightgray; aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; color: dimgray; font-size: 12px; text-align: center; padding: 10px; }
+  .card .thumb .num { font-size: 26px; color: black; margin-top: 6px; }
+  .card .thumb.dark { background: dimgray; color: white; }
+  .card .thumb.dark .num { color: white; }
+  .card .cap { padding: 8px 10px; border-top: 1px solid lightgray; }
+  .card .cap .code { font-weight: bold; }
+  .card .cap .name { color: dimgray; }
+  .pillbtn { background: black; color: white; border: none; border-radius: 999px; padding: 6px 14px; font-family: monospace; font-size: 11px; cursor: pointer; }
+  .toggle { width: 44px; height: 24px; border-radius: 999px; background: black; position: relative; margin: 0 auto; }
+  .toggle::after { content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: white; }
+  .showmore .thumb { overflow: hidden; }
+  .showmore .body { max-height: 5.8em; overflow: hidden; }
+  .showmore:hover .body { max-height: 11.6em; }
+  .showmore .body p { margin: 0 0 6px; }
+  .showmore .more { color: black; font-weight: bold; }
+  .showmore:hover .more { display: none; }
+  .showmore .less { display: none; color: black; font-weight: bold; }
+  .showmore:hover .less { display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  table th, table td { border: 1px solid lightgray; padding: 6px 8px; text-align: left; }
+  .ring { width: 48px; height: 48px; border-radius: 50%; border: 4px solid lightgray; border-top-color: black; margin: 0 auto; }
+  .clock { width: 48px; height: 48px; border-radius: 50%; border: 2px solid black; margin: 0 auto; position: relative; }
+  .clock::before { content: ""; position: absolute; left: 50%; top: 8px; width: 2px; height: 14px; background: black; margin-left: -1px; }
+  .clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 18px; background: black; margin-left: -1px; transform-origin: top center; transform: rotate(120deg); }
+  .modalbox { text-align: left; padding: 12px; }
+  .modalbox .big { font-size: 16px; margin: 0 0 6px; }
+  .modalbox p { margin: 0 0 10px; color: dimgray; }
+  .modalbox .row { display: flex; gap: 8px; }
+  .modalbox .row button { background: white; border: 1px solid black; border-radius: 999px; padding: 5px 12px; font-family: monospace; font-size: 11px; cursor: pointer; }
+  .gridloader { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 12px; }
+  .gridloader div { background: gainsboro; aspect-ratio: 1; }
+  .second { padding: 24px 16px; }
+  .second .crumbs { display: flex; justify-content: space-between; margin-bottom: 24px; }
+  .second h2 { font-size: 14px; margin: 0 0 8px; }
+  .second .meta { display: flex; gap: 16px; color: dimgray; margin-bottom: 16px; }
+  .second .unavail { font-weight: bold; margin: 0 0 16px; }
+  .second .preview { display: flex; gap: 12px; }
+  .second .thumbs { display: flex; flex-direction: column; gap: 8px; }
+  .second .thumbs div { width: 72px; height: 54px; background: lightgray; display: flex; align-items: center; justify-content: center; color: dimgray; font-size: 11px; }
+  .second .thumbs div.dark { background: dimgray; color: white; }
+  .second .panel { flex: 1; background: white; border: 1px solid lightgray; min-height: 320px; }
+  .backlink { background: none; border: none; font-family: monospace; font-size: 12px; cursor: pointer; padding: 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="pills">
+    <a href="#mockups">MOCKUPS</a>
+    <a href="#models">MODELS</a>
+    <a href="#components">COMPONENTS</a>
+  </span>
+  <span class="wordmark">Morrow Objects Studio</span>
+  <span class="right"><button class="round" data-dead aria-label="toggle"></button><button class="info" data-dead>INFO</button><span>©</span></span>
+</header>
+
+<main id="view-home" class="view on">
+  <section id="mockups">
+    <h2>PSD MOCKUPS</h2>
+    <div class="grid" id="grid-mockups"></div>
+  </section>
+  <section id="models">
+    <h2>3D MODELS</h2>
+    <div class="grid" id="grid-models"></div>
+  </section>
+  <section id="components">
+    <h2>FRAMER COMPONENTS</h2>
+    <div class="grid" id="grid-components"></div>
+  </section>
+</main>
+
+<main id="view-product" class="view">
+  <section class="second">
+    <div class="crumbs">
+      <button class="backlink" id="back-home">HOME</button>
+      <span>Morrow Objects Studio</span>
+      <span>INFO</span>
+    </div>
+    <h2>PREVIEW: M 015 PRO DISPLAY</h2>
+    <div class="meta"><span>MODEL</span><span>PSD</span></div>
+    <p class="unavail">PSD NO LONGER AVAILABLE</p>
+    <div class="preview">
+      <div class="thumbs">
+        <div class="dark">015</div>
+        <div>015</div>
+        <div class="dark">015</div>
+        <div>015</div>
+      </div>
+      <div class="panel"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+function card(code, name, num, dark) {
+  var c = document.createElement("article");
+  c.className = "card";
+  var th = document.createElement("div");
+  th.className = "thumb" + (dark ? " dark" : "");
+  th.textContent = "[GAMBAR] " + name;
+  if (num) {
+    var n = document.createElement("span");
+    n.className = "num";
+    n.textContent = num;
+    th.appendChild(n);
+  }
+  var cap = document.createElement("div");
+  cap.className = "cap";
+  var cd = document.createElement("div");
+  cd.className = "code";
+  cd.textContent = code;
+  var nm = document.createElement("div");
+  nm.className = "name";
+  nm.textContent = name;
+  cap.appendChild(cd);
+  cap.appendChild(nm);
+  c.appendChild(th);
+  c.appendChild(cap);
+  return c;
+}
+var mockups = [
+["M 015","PRO DISPLAY","015"],["M 030","PAPER CUP","030"],["M 029","DRINK CARTON","029"],
+["M 028","DEVICE CROPS","028"],["M 027","T-SHIRT","027"],["M 024","BEANIE","024"],
+["M 022","IPAD PRO","022"],["M 021","HOODIE","021"],["M 020","APPLE WATCH","00 / 20"],
+["M 019","TRUCK","019"],["M 018","CAP","018"],["M 011","BUSINESS CARD","011"],
+["M 005","IPHONE","005"],["M 002","MACBOOK PRO","002"],["M 000","SPRAY CAN","000"]
+];
+var models = [
+["M 005","IPHONE"],["M 030","PAPER CUP"],["M 029","DRINK CARTON"],
+["M 021","HOODIE"],["M 020","APPLE WATCH"],["M 018","CAP"],
+["M 015","PRO DISPLAY"],["M 011","BUSINESS CARD"],["M 002","MACBOOK PRO"]
+];
+var gm = document.getElementById("grid-mockups");
+mockups.forEach(function(m) { gm.appendChild(card(m[0], m[1], m[2], false)); });
+var gd = document.getElementById("grid-models");
+models.forEach(function(m) { gd.appendChild(card(m[0], m[1], "", true)); });
+
+var gc = document.getElementById("grid-components");
+function compCard(code, name, inner) {
+  var c = document.createElement("article");
+  c.className = "card";
+  var th = document.createElement("div");
+  th.className = "thumb";
+  th.appendChild(inner);
+  var cap = document.createElement("div");
+  cap.className = "cap";
+  var cd = document.createElement("div");
+  cd.className = "code";
+  cd.textContent = code;
+  var nm = document.createElement("div");
+  nm.className = "name";
+  nm.textContent = name;
+  cap.appendChild(cd);
+  cap.appendChild(nm);
+  c.appendChild(th);
+  c.appendChild(cap);
+  return c;
+}
+function txt(t) { var s = document.createElement("span"); s.textContent = t; return s; }
+
+/* C 000 THEME TOGGLE */
+var tgl = document.createElement("div");
+tgl.className = "toggle";
+gc.appendChild(compCard("C 000", "THEME TOGGLE", tgl));
+
+/* C 014 GRID LOADER */
+var gl = document.createElement("div");
+gl.className = "gridloader";
+for (var i = 0; i < 12; i++) { gl.appendChild(document.createElement("div")); }
+gc.appendChild(compCard("C 014", "GRID LOADER", gl));
+
+/* C 013 FORM BUILDER */
+gc.appendChild(compCard("C 013", "FORM BUILDER", txt("[GAMBAR] FORM BUILDER")));
+
+/* C 012 DIGITAL TABLET */
+gc.appendChild(compCard("C 012", "DIGITAL TABLET", txt("[GAMBAR] DIGITAL TABLET")));
+
+/* C 011 SHOW MORE */
+var sm = document.createElement("article");
+sm.className = "card showmore";
+var smTh = document.createElement("div");
+smTh.className = "thumb";
+smTh.style.justifyContent = "flex-start";
+smTh.style.textAlign = "left";
+var smBody = document.createElement("div");
+smBody.className = "body";
+var smP = document.createElement("p");
+smP.textContent = "Morrow Objects Studio offers an exclusive collection of digital design assets to help you prototype, present, and ship";
+var smEnd = document.createElement("p");
+smEnd.textContent = "…with confidence, saving time for freelancers and teams.";
+var smMore = document.createElement("span");
+smMore.className = "more";
+smMore.textContent = "Read More";
+var smLess = document.createElement("span");
+smLess.className = "less";
+smLess.textContent = "Read Less";
+smBody.appendChild(smP);
+smBody.appendChild(smEnd);
+smBody.appendChild(smMore);
+smBody.appendChild(smLess);
+smTh.appendChild(smBody);
+var smCap = document.createElement("div");
+smCap.className = "cap";
+var smCd = document.createElement("div");
+smCd.className = "code";
+smCd.textContent = "C 011";
+var smNm = document.createElement("div");
+smNm.className = "name";
+smNm.textContent = "SHOW MORE";
+smCap.appendChild(smCd);
+smCap.appendChild(smNm);
+sm.appendChild(smTh);
+sm.appendChild(smCap);
+gc.appendChild(sm);
+
+/* C 010 TABLE */
+var tbl = document.createElement("table");
+tbl.innerHTML = "<tr><th>COMPANY</th><th>FOUNDED</th></tr><tr><td>Morrow Objects Studio</td><td>Nov 2022</td></tr><tr><td>Framer</td><td>Jan 2013</td></tr><tr><td>Apple</td><td>Apr 1976</td></tr>";
+gc.appendChild(compCard("C 010", "TABLE", tbl));
+
+/* C 009 COMPARE SLIDER */
+gc.appendChild(compCard("C 009", "COMPARE SLIDER", txt("[GAMBAR] COMPARE SLIDER")));
+
+/* C 008 TEXT SCRAMBLE */
+gc.appendChild(compCard("C 008", "TEXT SCRAMBLE", txt("SCRAMBLE")));
+
+/* C 007 STUDIO DISPLAY */
+gc.appendChild(compCard("C 007", "STUDIO DISPLAY", txt("[GAMBAR] STUDIO DISPLAY")));
+
+/* C 006 MODAL */
+var mb = document.createElement("div");
+mb.className = "modalbox";
+var mbH = document.createElement("p");
+mbH.className = "big";
+mbH.textContent = "Less is more";
+var mbP = document.createElement("p");
+mbP.textContent = "White and black, outside and inside,";
+var mbRow = document.createElement("div");
+mbRow.className = "row";
+var bClose = document.createElement("button");
+bClose.textContent = "Close";
+var bBuy = document.createElement("button");
+bBuy.textContent = "Buy";
+mbRow.appendChild(bClose);
+mbRow.appendChild(bBuy);
+var mbOpen = document.createElement("button");
+mbOpen.className = "pillbtn";
+mbOpen.textContent = "OPEN MODAL";
+mbOpen.style.marginTop = "10px";
+mb.appendChild(mbH);
+mb.appendChild(mbP);
+mb.appendChild(mbRow);
+mb.appendChild(mbOpen);
+gc.appendChild(compCard("C 006", "MODAL", mb));
+
+/* C 005 DIGITAL POSTER */
+gc.appendChild(compCard("C 005", "DIGITAL POSTER", txt("[GAMBAR] DIGITAL POSTER")));
+
+/* C 004 LOADER */
+var ring = document.createElement("div");
+ring.className = "ring";
+gc.appendChild(compCard("C 004", "LOADER", ring));
+
+/* C 003 BROWSER */
+gc.appendChild(compCard("C 003", "BROWSER", txt("https://")));
+
+/* C 002 COUNTER */
+gc.appendChild(compCard("C 002", "COUNTER", txt("099")));
+
+/* C 001 ANALOG CLOCK */
+var clock = document.createElement("div");
+clock.className = "clock";
+gc.appendChild(compCard("C 001", "ANALOG CLOCK", clock));
+
+/* View switching: M 015 tile opens product view */
+function show(view) {
+  document.getElementById("view-home").classList.toggle("on", view === "home");
+  document.getElementById("view-product").classList.toggle("on", view === "product");
+  window.scrollTo(0, 0);
+}
+gm.addEventListener("click", function(e) {
+  var cardEl = e.target.closest(".card");
+  if (cardEl && cardEl.querySelector(".code").textContent === "M 015") { show("product"); }
+});
+document.getElementById("back-home").addEventListener("click", function() { show("home"); });
+</script>
+</body>
+</html>

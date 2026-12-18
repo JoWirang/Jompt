@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearLedger Lab — replica (index.html)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: navy; color: white; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Header — pale cream bar, dark text */
+  header { background: papayawhip; color: darkslategray; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; position: sticky; top: 0; z-index: 50; }
+  .logo { font-size: 26px; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+  .logo .globe { width: 30px; height: 30px; border: 2px solid darkslategray; border-radius: 50%; position: relative; display: inline-block; }
+  .logo .globe::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; background: darkslategray; }
+  nav.mainnav { display: flex; gap: 34px; font-size: 15px; }
+  nav.mainnav a { padding: 6px 2px; }
+  nav.mainnav a.active { font-weight: bold; }
+  .navitem { position: relative; }
+  .dropdown { display: none; position: absolute; top: 100%; left: -20px; background: papayawhip; color: darkslategray; padding: 18px 22px; min-width: 260px; box-shadow: 0 8px 24px dimgray; z-index: 60; }
+  .navitem:hover .dropdown { display: block; }
+  .dropdown a { display: block; padding: 8px 0; font-size: 14px; }
+  .dropdown a::before { content: "◈ "; }
+  .btn-demo-head { background: transparent; border: 1px solid darkslategray; color: darkslategray; padding: 10px 20px; font-size: 14px; }
+  [data-dead] { cursor: default; }
+
+  /* Generic dark sections */
+  section { padding: 90px 48px; }
+  .eyebrow { font-size: 12px; letter-spacing: 4px; color: lightsteelblue; text-transform: uppercase; margin-bottom: 20px; }
+  h1, h2 { font-family: serif; font-weight: 300; line-height: 1.25; }
+  h1 { font-size: 58px; max-width: 900px; }
+  h2 { font-size: 44px; max-width: 800px; margin-bottom: 22px; }
+  p.body { color: lightsteelblue; font-size: 17px; line-height: 1.7; max-width: 760px; }
+  .fade { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade.in { opacity: 1; transform: none; }
+  .word { display: inline-block; opacity: 0; transform: translateY(14px); transition: opacity 1.2s cubic-bezier(.22,1,.36,1), transform 1.2s cubic-bezier(.22,1,.36,1); }
+  .word.in { opacity: 1; transform: none; }
+
+  /* Hero */
+  .hero { padding: 110px 48px 70px; }
+  .hero .btns { margin-top: 36px; display: flex; gap: 16px; }
+  .btn-fill { background: papayawhip; color: navy; border: 1px solid papayawhip; padding: 14px 26px; font-size: 15px; }
+  .btn-outline { background: transparent; border: 1px solid white; color: white; padding: 14px 26px; font-size: 15px; }
+  .trusted-line { margin-top: 90px; font-size: 12px; letter-spacing: 3px; color: lightsteelblue; }
+  .logo-row { margin-top: 22px; border: 1px dashed slategray; padding: 26px; color: slategray; font-size: 14px; text-align: center; }
+
+  /* Industry cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 40px; }
+  .card { background: darkslategray; padding: 26px; min-height: 300px; display: flex; flex-direction: column; }
+  .card .photo { background: dimgray; color: lightgrey; height: 130px; display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 20px; text-align: center; padding: 10px; }
+  .card h3 { font-size: 22px; margin-bottom: 12px; font-family: serif; font-weight: 300; }
+  .card p { color: lightsteelblue; font-size: 15px; line-height: 1.6; }
+
+  /* Outcome band */
+  .outcomes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px; }
+  .outcome .num { font-size: 56px; color: lightsteelblue; font-family: serif; font-weight: 300; }
+  .outcome .lbl { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: lightsteelblue; margin-top: 10px; }
+
+  /* Platform steps */
+  .steps { margin-top: 44px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  .step .num { font-size: 13px; letter-spacing: 2px; color: lightsteelblue; }
+  .step h3 { font-size: 20px; letter-spacing: 2px; margin: 10px 0; font-family: sans-serif; font-weight: bold; }
+  .step p { color: lightsteelblue; font-size: 15px; line-height: 1.6; }
+
+  .security { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; border-top: 1px solid slategray; border-bottom: 1px solid slategray; padding: 34px 48px; }
+  .security .items { display: flex; gap: 26px; font-size: 14px; color: lightsteelblue; }
+  .security a { text-decoration: underline; }
+
+  blockquote { font-family: serif; font-size: 28px; line-height: 1.5; max-width: 860px; }
+  .attr { margin-top: 18px; color: lightsteelblue; font-size: 14px; }
+
+  .news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 40px; }
+  .news-item { border-top: 1px solid slategray; padding-top: 18px; }
+  .news-item h3 { font-size: 20px; font-family: serif; font-weight: 300; line-height: 1.4; margin-bottom: 12px; }
+  .news-item .by { color: lightsteelblue; font-size: 13px; }
+
+  .cta { text-align: left; }
+  footer { background: navy; border-top: 1px solid slategray; padding: 60px 48px 40px; }
+  .footcols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .footcols h4 { font-size: 12px; letter-spacing: 3px; color: lightsteelblue; margin-bottom: 16px; }
+  .footcols a { display: block; padding: 5px 0; color: white; font-size: 14px; }
+  .footbottom { margin-top: 50px; display: flex; justify-content: space-between; color: lightsteelblue; font-size: 13px; letter-spacing: 1px; }
+
+  /* Cookie banner */
+  .cookie { position: fixed; right: 24px; bottom: 24px; width: 340px; background: darkslategray; color: white; padding: 22px; z-index: 100; box-shadow: 0 8px 24px black; }
+  .cookie h4 { letter-spacing: 3px; font-size: 13px; margin-bottom: 10px; }
+  .cookie p { font-size: 13px; line-height: 1.6; color: lightgrey; }
+  .cookie p a { text-decoration: underline; }
+  .cookie button { margin-top: 14px; background: papayawhip; color: navy; border: 0; padding: 10px 20px; font-size: 14px; }
+
+  /* Platform illustration */
+  .plat-hero { display: flex; gap: 40px; align-items: flex-start; }
+  .plat-hero .copy { flex: 1; }
+  .iso { flex: 1; padding-top: 20px; }
+  .iso .layer { height: 54px; margin: 0 auto 14px; width: 78%; background: darkslategray; border: 1px solid lightsteelblue; transform: skewX(-24deg); opacity: 0; transition: opacity 0.5s ease; display: flex; align-items: center; justify-content: center; color: lightsteelblue; font-size: 12px; letter-spacing: 2px; }
+  .iso .layer.in { opacity: 1; }
+  .iso .base { width: 88%; margin: 0 auto; background: dimgray; color: lightgrey; text-align: center; padding: 14px; font-size: 12px; }
+  .side-labels { margin-top: 26px; font-size: 12px; letter-spacing: 2px; color: lightsteelblue; line-height: 2; }
+  .side-labels span { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" data-view="home"><span class="globe"></span>ClearLedger Lab</a>
+  <nav class="mainnav">
+    <a data-view="platform" data-nav="platform">Platform</a>
+    <span class="navitem"><a data-dead>Industries</a>
+      <span class="dropdown">
+        <a data-dead>Aerospace</a>
+        <a data-dead>Transportation</a>
+        <a data-dead>Energy</a>
+        <a data-dead>Mining &amp; Agriculture</a>
+        <a data-dead>Engineering &amp; Construction</a>
+        <a data-dead>Manufacturing</a>
+      </span>
+    </span>
+    <a data-dead>Security</a>
+    <a data-dead>About</a>
+    <a data-dead>News</a>
+  </nav>
+  <button class="btn-demo-head" data-dead>Request a demo</button>
+</header>
+
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<main id="view-home" class="view active">
+  <section class="hero">
+    <p class="eyebrow">YOUR AI OPERATING SYSTEM</p>
+    <h1 id="hero-title">This is the industrial world, reengineered for the frontier.</h1>
+    <p class="body" id="hero-body" style="margin-top:22px">From the floor of a factory, to the field, to the flight line, ClearLedger Lab turns operational chaos into measurable outcomes with enterprise AI.</p>
+    <div class="btns">
+      <button class="btn-fill" data-dead>Request a demo</button>
+      <button class="btn-outline" data-dead>Explore the platform</button>
+    </div>
+    <p class="trusted-line">TRUSTED BY THE WORLD'S MOST AMBITIOUS COMPANIES</p>
+    <div class="logo-row">[logo perusahaan — gambar]</div>
+  </section>
+
+  <section class="fade">
+    <h2>Your industry's AI operating system.</h2>
+    <p class="body">ClearLedger Lab builds Agentic AI — intelligent agents that do more than chat. They handle complex, multi-step workflows by connecting to your systems, learning from your experts, and working within your rules and governance.</p>
+    <div style="margin-top:28px"><button class="btn-outline" data-dead>Explore industries</button></div>
+  </section>
+
+  <section class="fade">
+    <div class="cards">
+      <div class="card"><div class="photo">[foto: industri aerospace]</div><h3>Aerospace</h3><p>Deploying agentic AI to coordinate aircraft maintenance, parts, and turnaround — cutting AOG downtime and keeping fleets mission-ready.</p></div>
+      <div class="card"><div class="photo">[foto: industri transportasi]</div><h3>Transportation</h3><p>Unifying fleet, route, and maintenance data to automate scheduling, dispatch, and compliance — reducing costs and improving on-time performance.</p></div>
+      <div class="card"><div class="photo">[foto: industri energi]</div><h3>Energy</h3><p>Coordinating field operations, asset health, and grid data to automate workflows, reduce downtime, and accelerate the energy transition.</p></div>
+      <div class="card"><div class="photo">[foto: pertambangan dan pertanian]</div><h3>Mining &amp; Agriculture</h3><p>Connecting equipment, field, and supply-chain data to automate planning, maintenance, and logistics — improving yield and safety.</p></div>
+      <div class="card"><div class="photo">[foto: konstruksi]</div><h3>Engineering &amp; Construction</h3><p>Integrating design, procurement, and site data to automate RFIs, submittals, and progress tracking — delivering projects faster and safer.</p></div>
+      <div class="card"><div class="photo">[foto: manufaktur]</div><h3>Manufacturing</h3><p>Unifying production, quality, and supply-chain data to automate scheduling, maintenance, and inspections — reducing waste and increasing throughput.</p></div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <div class="outcomes">
+      <div class="outcome"><div class="num">2.3×</div><div class="lbl">Increase in output per worker</div></div>
+      <div class="outcome"><div class="num">67%</div><div class="lbl">Reduction in cycle time</div></div>
+      <div class="outcome"><div class="num">31%</div><div class="lbl">Cost savings across operations</div></div>
+      <div class="outcome"><div class="num">90%</div><div class="lbl">Fewer manual steps in workflows</div></div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>Trusted by operators across the world's most complex industries</h2>
+    <p class="body">Global leaders rely on ClearLedger Lab to keep critical operations running.</p>
+    <div class="logo-row" style="margin-top:26px">[logo perusahaan — gambar]</div>
+  </section>
+
+  <section class="fade">
+    <p class="eyebrow">PLATFORM</p>
+    <h2>The AI OS for real-world operations</h2>
+    <p class="body">Model-agnostic. Deployable anywhere. Built backwards from your outcomes.</p>
+    <p class="body" style="margin-top:14px">ClearLedger Lab brings your data, workflows, and decisions into one system. Enabling agents to execute, while your teams oversee and leaders gain full visibility.</p>
+    <p class="body" style="margin-top:14px">Tasks that used to consume hours are now handled end-to-end, with control and auditability built in.</p>
+    <div class="steps">
+      <div class="step"><div class="num">01</div><h3>CONSOLIDATE</h3><p>Consolidate your existing systems — ClearLedger Lab engineers connect your ERPs and unstructured data from emails, PDFs, spreadsheets, and systems in one place. No rip-and-replace required.</p></div>
+      <div class="step"><div class="num">02</div><h3>CONFIGURE</h3><p>Build Agents that fit your workflows — Work with our team to map processes and deploy agents across multi-step workflows. Agents execute. Your team stays in control.</p></div>
+      <div class="step"><div class="num">03</div><h3>CONTROL</h3><p>Manage Agents with logic and auditability — Set permissions, approvals, and audit trails for every action. Monitor outputs and catch issues before they get actioned.</p></div>
+      <div class="step"><div class="num">04</div><h3>SCALE</h3><p>Scale automation with continuous learning — As your team interacts with Agents, we use AI to improve AI. Every human feedback / action trains the system and new workflows deploy faster.</p></div>
+    </div>
+  </section>
+
+  <div class="security fade">
+    <strong>Enterprise-grade security and governance, built in</strong>
+    <div class="items"><span>01 SOC 2</span><span>02 ISO 27001</span><span>03 GDPR</span></div>
+    <a data-dead>Learn more about security</a>
+  </div>
+
+  <section class="fade">
+    <blockquote>“ClearLedger Lab didn't just deploy agents — they transformed how our teams work. We've cut turnaround times by 40% and eliminated thousands of manual hours. It's the closest thing to hiring an army of perfect operators.”</blockquote>
+    <p class="attr">Global Head of Operations, Aerospace Leader</p>
+  </section>
+
+  <section class="fade">
+    <h2>The future is knowledge-native.</h2>
+    <div class="news-list">
+      <div class="news-item"><h3>Announcing ClearLedger Lab: The AI OS for Real-World Operations</h3><p class="by">By ClearLedger Lab Team — 18 Nov 2026</p></div>
+      <div class="news-item"><h3>AI in Aerospace: From Experimentation to Operations</h3><p class="by">By ClearLedger Lab Team — 10 Nov 2026</p></div>
+      <div class="news-item"><h3>How ClearLedger Lab Agents Handle Real-World Complexity</h3><p class="by">By ClearLedger Lab Team — 03 Nov 2026</p></div>
+    </div>
+    <div style="margin-top:30px"><button class="btn-outline" data-dead>View all news</button></div>
+  </section>
+
+  <section class="cta fade">
+    <h2>This is the industrial world, reengineered for the frontier.</h2>
+    <div style="margin-top:28px"><button class="btn-fill" data-dead>Request a demo</button></div>
+  </section>
+</main>
+
+<!-- ============ VIEW: PLATFORM ============ -->
+<main id="view-platform" class="view">
+  <section class="hero plat-hero">
+    <div class="copy">
+      <p class="eyebrow">PLATFORM</p>
+      <h1 id="plat-title">The AI OS for real-world operations</h1>
+      <p class="body" style="margin-top:22px">Model-agnostic. Deployable anywhere. Built backwards from your outcomes.</p>
+      <p class="body" style="margin-top:14px">ClearLedger Lab brings your data, workflows, and decisions into one system. Enabling agents to execute, while your teams oversee and leaders gain full visibility.</p>
+      <p class="body" style="margin-top:14px">Tasks that used to consume hours are now handled end-to-end, with control and auditability built in.</p>
+    </div>
+    <div class="iso" id="iso">
+      <div class="layer">STRATEGIC COMMAND</div>
+      <div class="layer">EXECUTION HUB</div>
+      <div class="layer">GOVERNANCE LOGIC</div>
+      <div class="layer">WORKFLOW LOGIC</div>
+      <div class="layer">DATA INTAKE</div>
+      <div class="base">[logo produk — gambar, sebagian terbaca: SAP, Box]</div>
+      <div class="side-labels">
+        <span>STRATEGIC COMMAND</span>
+        <span>EXECUTION HUB</span>
+        <span>GOVERNANCE LOGIC</span>
+        <span>WORKFLOW LOGIC</span>
+        <span>DATA INTAKE</span>
+        <span>01–05</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <div class="steps">
+      <div class="step"><div class="num">01</div><h3>CONSOLIDATE</h3><p>Consolidate your existing systems — ClearLedger Lab engineers connect your ERPs and unstructured data from emails, PDFs, spreadsheets, and systems in one place. No rip-and-replace required.</p></div>
+      <div class="step"><div class="num">02</div><h3>CONFIGURE</h3><p>Build Agents that fit your workflows — Work with our team to map processes and deploy agents across multi-step workflows. Agents execute. Your team stays in control.</p></div>
+      <div class="step"><div class="num">03</div><h3>CONTROL</h3><p>Manage Agents with logic and auditability — Set permissions, approvals, and audit trails for every action. Monitor outputs and catch issues before they get actioned.</p></div>
+      <div class="step"><div class="num">04</div><h3>SCALE</h3><p>Scale automation with continuous learning — As your team interacts with Agents, we use AI to improve AI. Every human feedback / action trains the system and new workflows deploy faster.</p></div>
+    </div>
+  </section>
+
+  <div class="security fade">
+    <strong>Enterprise-grade security and governance, built in</strong>
+    <div class="items"><span>01 SOC 2</span><span>02 ISO 27001</span><span>03 GDPR</span></div>
+    <a data-dead>Learn more about security</a>
+  </div>
+
+  <section class="cta fade">
+    <h2>The future is knowledge-native.</h2>
+    <div style="margin-top:28px"><button class="btn-fill" data-dead>Request a demo</button></div>
+  </section>
+</main>
+
+<footer>
+  <div class="footcols">
+    <div><h4>PLATFORM</h4><a data-dead>Consolidate</a><a data-dead>Configure</a><a data-dead>Control</a><a data-dead>Scale</a><a data-dead>Security</a></div>
+    <div><h4>INDUSTRIES</h4><a data-dead>Aerospace</a><a data-dead>Transportation</a><a data-dead>Energy</a><a data-dead>Mining &amp; Agriculture</a><a data-dead>Engineering &amp; Construction</a><a data-dead>Manufacturing</a></div>
+    <div><h4>COMPANY</h4><a data-dead>About</a><a data-dead>News</a><a data-dead>Careers</a><a data-dead>Terms of Service</a><a data-dead>Cookie Policy</a></div>
+  </div>
+  <div class="footbottom"><span>© 2026 ClearLedger Lab TECHNOLOGIES</span><a data-dead>LINKEDIN</a></div>
+</footer>
+
+<div class="cookie" id="cookie">
+  <h4>COOKIES</h4>
+  <p>We use only strictly necessary cookies to make this site work. We don't use advertising or cross-site tracking cookies. <a data-dead>Read our Cookie Policy.</a></p>
+  <button data-dead>Got it</button>
+</div>
+
+<script>
+  // Word-by-word fade/slide-in for the homepage hero (observed on load).
+  function splitWords(el) {
+    var words = el.textContent.split(' ');
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var s = document.createElement('span');
+      s.className = 'word';
+      s.textContent = w;
+      el.appendChild(s);
+      el.appendChild(document.createTextNode(' '));
+      setTimeout(function () { s.classList.add('in'); }, 150 * i);
+    });
+  }
+  splitWords(document.getElementById('hero-title'));
+  splitWords(document.getElementById('hero-body'));
+
+  // Sections fade in on scroll.
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade').forEach(function (el) { io.observe(el); });
+
+  // Platform illustration assembles layer by layer when the Platform view opens.
+  function assembleIso() {
+    var layers = document.querySelectorAll('#iso .layer');
+    layers.forEach(function (l, i) {
+      l.classList.remove('in');
+      setTimeout(function () { l.classList.add('in'); }, 220 * i);
+    });
+  }
+
+  // View switching: only the nav "Platform" (observed) and the logo switch views.
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-nav') === name); });
+    window.scrollTo(0, 0);
+    if (name === 'platform') { assembleIso(); }
+  }
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () { showView(el.getAttribute('data-view')); });
+  });
+</script>
+</body>
+</html>

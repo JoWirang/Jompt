@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Broadsheet North</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  .placeholder { border: 1px dashed grey; color: grey; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; padding: 8px; }
+
+  /* Preloader */
+  #preloader { position: fixed; inset: 0; background: white; color: black; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; transition: opacity 0.6s; }
+  #preloader.done { opacity: 0; pointer-events: none; }
+  #preloader .load-text { font-size: 20px; font-weight: bold; text-align: center; padding: 0 20px; }
+  #preloader .num-col { height: 120px; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+  #preloader .num-col span { width: 56px; height: 56px; border: 1px solid black; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 2px 0; background: white; }
+  #preloader .num-col span.active { background: black; color: white; }
+
+  /* Nav */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; }
+  .logo { font-size: 26px; font-weight: bold; letter-spacing: 1px; }
+  .logo .star { color: hotpink; }
+  nav { display: flex; gap: 28px; align-items: center; font-size: 16px; }
+  nav a .arrow { font-size: 11px; }
+  .btn-consult { background: black; color: white; border: none; border-radius: 999px; padding: 12px 22px; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-consult .round-arrow { background: white; color: black; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+
+  section { padding: 60px 40px; }
+  h1 { font-size: 64px; line-height: 1.05; font-weight: bold; }
+  h2 { font-size: 48px; font-weight: bold; margin-bottom: 16px; }
+  .eyebrow { font-size: 14px; color: grey; margin-bottom: 12px; }
+
+  /* Hero carousel */
+  .carousel { overflow: hidden; position: relative; }
+  .track { display: flex; gap: 16px; width: max-content; will-change: transform; }
+  .tile { width: 260px; height: 200px; border-radius: 24px; flex: none; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .tile .laptop { background: white; border: 2px solid black; border-radius: 10px; width: 200px; height: 130px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: grey; text-align: center; }
+  .c-yellow { background: palegoldenrod; }
+  .c-rust { background: sienna; }
+  .c-peach { background: peachpuff; }
+  .c-blue { background: deepskyblue; }
+  .c-pink { background: pink; }
+  .c-mint { background: mediumaquamarine; }
+  .c-orange { background: orange; }
+  .c-brown { background: peru; }
+  .lets-talk { background: black; color: white; border: none; border-radius: 999px; padding: 14px 26px; font-size: 16px; display: inline-flex; align-items: center; gap: 10px; }
+  .round-photo { width: 44px; height: 44px; border-radius: 50%; background: lightgrey; border: 1px dashed grey; color: grey; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .hero-talk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; align-items: center; gap: 10px; }
+  .hero-text { max-width: 720px; margin-top: 28px; font-size: 18px; color: grey; }
+  .hero-heading { margin-top: 24px; max-width: 900px; }
+  .floating-talk { margin-top: 24px; }
+
+  /* Clients */
+  .pill-row { overflow: hidden; white-space: nowrap; }
+  .pill-track { display: inline-flex; gap: 12px; animation: slide-left 30s linear infinite; }
+  .pill { border-radius: 999px; padding: 12px 22px; font-size: 16px; font-weight: bold; flex: none; }
+  @keyframes slide-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* About */
+  .about-slashes { font-size: 28px; font-weight: bold; margin-bottom: 16px; }
+  .about-text { max-width: 800px; font-size: 18px; line-height: 1.6; color: grey; }
+  .since-oval { margin-top: 32px; background: whitesmoke; border-radius: 50%; width: 420px; height: 180px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; position: relative; }
+  .sticker { position: absolute; width: 56px; height: 56px; border-radius: 50%; background: white; border: 1px dashed grey; color: grey; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+
+  /* Services */
+  .service-row { border-top: 1px solid lightgrey; padding: 28px 20px; display: flex; align-items: center; gap: 20px; transition: background 0.3s; cursor: pointer; }
+  .service-row:last-of-type { border-bottom: 1px solid lightgrey; }
+  .service-row .thumb { width: 60px; height: 44px; flex: none; }
+  .service-row h3 { font-size: 30px; flex: 1; }
+  .service-row .desc { display: none; flex: 2; font-size: 16px; }
+  .service-row .row-arrow { width: 44px; height: 44px; border: 1px solid black; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; background: white; }
+  .service-row:hover { background: hotpink; }
+  .service-row:hover .desc { display: block; }
+  .service-row:hover .row-arrow { background: black; color: white; border-color: black; }
+
+  /* Project */
+  .project-note { font-size: 16px; color: grey; margin-bottom: 24px; }
+  .project-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .work-card { width: 260px; }
+  .work-card .tile { width: 260px; }
+  .work-card a { display: block; margin-top: 8px; font-size: 14px; text-decoration: underline; }
+  .project-talk { margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+
+  /* Testimonials */
+  .testi-set { display: none; flex-wrap: wrap; gap: 20px; }
+  .testi-set.active { display: flex; }
+  .testi-card { width: 300px; border-radius: 60px 60px 60px 12px; padding: 24px; transform: rotate(-2deg); }
+  .testi-card:nth-child(even) { transform: rotate(2deg); }
+  .testi-card .portrait { width: 52px; height: 52px; border-radius: 50%; background: white; border: 1px dashed grey; color: grey; font-size: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .testi-card blockquote { font-size: 15px; line-height: 1.5; margin-bottom: 14px; }
+  .testi-card .cut { color: grey; font-size: 13px; }
+  .testi-card .who { font-weight: bold; }
+  .testi-card .role { color: grey; font-size: 14px; }
+
+  /* CTA */
+  .cta { text-align: center; }
+  .cta p { font-size: 20px; color: grey; margin: 12px 0; }
+
+  /* Footer */
+  footer { padding: 60px 40px 0 40px; overflow: hidden; }
+  .footer-cols { display: flex; gap: 60px; flex-wrap: wrap; margin-bottom: 40px; }
+  .footer-cols h4 { font-size: 14px; color: grey; margin-bottom: 12px; }
+  .footer-cols a { display: block; margin-bottom: 8px; }
+  .footer-contact h3 { font-size: 44px; font-weight: bold; }
+  .footer-contact p { font-size: 20px; margin: 6px 0 24px 0; }
+  .footer-strip { overflow: hidden; white-space: nowrap; border-top: 1px solid lightgrey; border-bottom: 1px solid lightgrey; padding: 14px 0; }
+  .footer-strip .strip-track { display: inline-flex; animation: slide-left 25s linear infinite; font-size: 18px; }
+  .footer-strip span { padding: 0 12px; }
+  .giant-logo { font-size: 150px; font-weight: bold; line-height: 0.8; transform: translateY(30%); white-space: nowrap; }
+  .giant-logo .star { color: hotpink; }
+  [data-dead] { cursor: default; }
+</style>
+</head>
+<body>
+
+<div id="preloader" aria-hidden="true">
+  <p class="load-text">Hold on a second while Waxy gets a little glam makeover! ✨</p>
+  <div class="num-col" id="num-col"></div>
+</div>
+
+<header>
+  <a class="logo" href="#" data-dead><span class="star">✦</span> Broadsheet North</a>
+  <nav>
+    <a href="#" data-dead>About</a>
+    <a href="#" data-dead>Service</a>
+    <a href="#work">Work</a>
+    <a href="#" data-dead>More <span class="arrow">▾</span></a>
+    <a class="btn-consult" href="#" data-dead>Free Consultation <span class="round-arrow">→</span></a>
+  </nav>
+</header>
+
+<section id="hero">
+  <div class="carousel" id="hero-carousel">
+    <div class="track" id="hero-track">
+      <div class="tile c-yellow"><div class="laptop">laptop — desain website</div></div>
+      <div class="tile c-rust"><div class="laptop">laptop — desain website</div></div>
+      <div class="tile c-peach"><div class="laptop">laptop — desain website</div></div>
+      <div class="tile c-blue"><div class="laptop">laptop — desain website</div></div>
+      <div class="tile c-pink"><div class="laptop">laptop — desain website</div></div>
+    </div>
+    <div class="hero-talk">
+      <button class="lets-talk" type="button" data-dead>Let's Talk</button>
+      <span class="round-photo">foto</span>
+    </div>
+  </div>
+  <p class="hero-text">Elevate your brand with bold designs, smart strategies, and real results. At Broadsheet North, we turn ideas into extraordinary realities. Let's create some Waxy together.</p>
+  <h1 class="hero-heading">Design so good, Your competitors will hate you.</h1>
+  <div class="floating-talk"><button class="lets-talk" type="button" data-dead>Let's Talk</button></div>
+</section>
+
+<section id="clients">
+  <p class="eyebrow">Client</p>
+  <div class="pill-row">
+    <div class="pill-track" id="pill-track">
+      <span class="pill c-yellow">CP Benq</span>
+      <span class="pill c-pink">Designstripe</span>
+      <span class="pill c-mint">BBrainz</span>
+      <span class="pill c-blue">DrawKit</span>
+      <span class="pill c-orange">CP Coin</span>
+      <span class="pill c-peach">plustwo</span>
+      <span class="pill c-yellow">Not That Creative</span>
+      <span class="pill c-rust">MODERN MEADOW</span>
+      <span class="pill c-mint">Proenteq</span>
+      <span class="pill c-blue">Moose Immigration</span>
+      <span class="pill c-pink">Genflows Agency</span>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <p class="about-slashes">///</p>
+  <p class="about-text">At Broadsheet North, creativity flows with every cup of coffee, every spark of inspiration, and a little help from the internet's endless ideas. We see design as more than just an aesthetic; it's a journey that makes your audience feel, connect, and stay engaged. We create bold, intuitive designs that help your brand stand out, all while ensuring your users have a smooth and enjoyable experience.</p>
+  <p style="margin-top:20px;"><a class="btn-consult" href="#" data-dead>Free Consultation <span class="round-arrow">→</span></a></p>
+  <div class="since-oval">Since 2022
+    <span class="sticker" style="top:-14px;left:30px;">stiker</span>
+    <span class="sticker" style="top:10px;right:-10px;">stiker</span>
+    <span class="sticker" style="bottom:-12px;left:120px;">stiker</span>
+    <span class="sticker" style="bottom:20px;right:30px;">stiker</span>
+  </div>
+</section>
+
+<section id="services">
+  <h2>The Magic We Deliver</h2>
+  <div class="service-row">
+    <span class="thumb placeholder">gambar</span>
+    <h3>UI/UX Design</h3>
+    <p class="desc">Creating stunning, user friendly designs that enhance brands and elevate experiences.</p>
+    <span class="row-arrow">→</span>
+  </div>
+  <div class="service-row">
+    <span class="thumb placeholder">gambar</span>
+    <h3>Brand Identity</h3>
+    <p class="desc">Brand identity shapes logos, colors, and messaging to build trust effortlessly.</p>
+    <span class="row-arrow">→</span>
+  </div>
+  <div class="service-row">
+    <span class="thumb placeholder">gambar</span>
+    <h3>No-Code</h3>
+    <p class="desc">We create powerful, custom solutions fast—no coding required, just results.</p>
+    <span class="row-arrow">→</span>
+  </div>
+  <div class="service-row">
+    <span class="thumb placeholder">gambar</span>
+    <h3>Front-End</h3>
+    <p class="desc">We build fast, responsive, and stunning front-end experiences for every screen.</p>
+    <span class="row-arrow">→</span>
+  </div>
+</section>
+
+<section id="work">
+  <h2>Project</h2>
+  <p class="project-note">Don’t worry, we’re not gonna share your work publicly without permission.</p>
+  <div class="carousel" id="project-carousel">
+    <div class="track" id="project-track"></div>
+    <div class="hero-talk">
+      <button class="lets-talk" type="button" data-dead>Let's Talk</button>
+      <span class="round-photo">foto</span>
+    </div>
+  </div>
+  <div class="project-grid" id="project-grid"></div>
+  <div class="project-talk">
+    <button class="lets-talk" type="button" data-dead>Let's Talk</button>
+    <span class="round-photo">foto</span>
+  </div>
+</section>
+
+<section id="testimonials">
+  <h2>Testimonial</h2>
+  <div class="testi-set active" id="testi-set-a">
+    <div class="testi-card c-yellow">
+      <div class="portrait">potret</div>
+      <blockquote>Their designs are not just beautiful but also strategically crafted for engagement and conversions.</blockquote>
+      <p class="who">Robert Ouze</p>
+      <p class="role">CEO</p>
+    </div>
+    <div class="testi-card c-brown">
+      <div class="portrait">potret</div>
+      <blockquote>Professional, talented, and truly passionate about what they do. Waxy Web didn’t just build us a sit</blockquote>
+      <p class="who">Adam Torre</p>
+      <p class="role">Art Director</p>
+    </div>
+    <div class="testi-card c-pink">
+      <div class="portrait">potret</div>
+      <blockquote>We were impressed by their ability to take our ideas and refine them into a polished, high-convertin</blockquote>
+      <p class="who">Anne Mehebuba</p>
+      <p class="role">Co Founder</p>
+    </div>
+    <div class="testi-card c-mint">
+      <div class="portrait">potret</div>
+      <blockquote>I’m amazed at how effortlessly they turned our vision into a high-performing website. The team’s cre</blockquote>
+      <p class="who">Steffen Della</p>
+      <p class="role">Managing Director</p>
+    </div>
+    <div class="testi-card c-yellow">
+      <div class="portrait">potret</div>
+      <blockquote>Waxy Web transformed our digital presence with a sleek, modern, and highly functional website. Could</blockquote>
+      <p class="who">Burak Ali</p>
+      <p class="role">Director</p>
+    </div>
+    <div class="testi-card c-pink">
+      <div class="portrait">potret</div>
+      <blockquote>They don’t just design websites; they create experiences. Every detail was thoughtfully crafted, and</blockquote>
+      <p class="who">Joshim miah</p>
+      <p class="role">Founder</p>
+    </div>
+  </div>
+  <div class="testi-set" id="testi-set-b">
+    <div class="testi-card c-yellow">
+      <div class="portrait">potret</div>
+      <blockquote>From start to finish, the team was professional, responsive, and incredibly talented. The final design was beyond what we envisioned</blockquote>
+      <p class="who">Elizabeth NJ</p>
+      <p class="role">CEO</p>
+    </div>
+    <div class="testi-card c-brown">
+      <div class="portrait">potret</div>
+      <blockquote>From start to finish, the team was professional, responsive, and incredibly talented. The final design was beyond what we envisioned</blockquote>
+      <p class="who">Edowardo</p>
+      <p class="role">Manager</p>
+    </div>
+    <div class="testi-card c-pink">
+      <div class="portrait">potret</div>
+      <blockquote>From start to finish, the team was professional, responsive, and incredibly talented. The final design was beyond what we envisioned</blockquote>
+      <p class="who">Emily Park</p>
+      <p class="role">COO</p>
+    </div>
+    <div class="testi-card c-mint">
+      <div class="portrait">potret</div>
+      <blockquote>From start to finish, the team was professional, responsive, and incredibly talented. The final design was beyond what we envisioned</blockquote>
+      <p class="who">Michael Jordan</p>
+      <p class="role">General Manager</p>
+    </div>
+    <div class="testi-card c-yellow">
+      <div class="portrait">potret</div>
+      <blockquote>From start to finish, the team was professional, responsive, and incredibly talented. The final design was beyond what we envisioned</blockquote>
+      <p class="who">Addrita Walujo</p>
+      <p class="role">CEO</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Let's craft your success.</h2>
+  <p>Mesmerize your audience. Grow your business.</p>
+  <p>Broadsheet North makes it happen.</p>
+  <a class="btn-consult" href="#" data-dead>Free Consultation <span class="round-arrow">→</span></a>
+</section>
+
+<footer>
+  <div class="footer-cols">
+    <div>
+      <h4>Quick Link</h4>
+      <a href="#" data-dead>Index</a>
+      <a href="#" data-dead>Works</a>
+      <a href="#" data-dead>Testimonial</a>
+      <a href="#" data-dead>Service</a>
+      <a href="#" data-dead>Client</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="#" data-dead>Pitch Deck ⬇</a>
+      <a href="#" data-dead>Career</a>
+      <a href="#" data-dead>Privacy Policy</a>
+      <a href="#" data-dead>Terms &amp; Conditions</a>
+    </div>
+    <div>
+      <h4>Social</h4>
+      <a href="#" data-dead>X</a>
+      <a href="#" data-dead>Behance</a>
+      <a href="#" data-dead>Pinterest</a>
+      <a href="#" data-dead>Instagram</a>
+      <a href="#" data-dead>Linkedin</a>
+      <a href="#" data-dead>Muzli</a>
+      <a href="#" data-dead>X</a>
+      <a href="#" data-dead>Behance</a>
+      <a href="#" data-dead>Pinterest</a>
+      <a href="#" data-dead>Instagram</a>
+      <a href="#" data-dead>Linkedin</a>
+      <a href="#" data-dead>Muzli</a>
+    </div>
+    <div class="footer-contact">
+      <h3>Email</h3>
+      <p>hello@broadsheetnorth.example</p>
+      <h3>Whatsapp</h3>
+      <p>(+880)1337096796</p>
+    </div>
+    <div class="placeholder" style="width:260px;height:200px;">gambar garis hitam-putih: pria melambaikan tangan sambil memegang cangkir</div>
+  </div>
+  <div class="footer-strip">
+    <div class="strip-track" id="strip-track">
+      <span>2025 Waxy Web. All rights reserved.</span><span>( © )</span>
+      <span>2025 Waxy Web. All rights reserved.</span><span>( © )</span>
+      <span>2025 Waxy Web. All rights reserved.</span><span>( © )</span>
+      <span>2025 Waxy Web. All rights reserved.</span><span>( © )</span>
+    </div>
+  </div>
+  <div class="giant-logo"><span class="star">✦</span> Broadsheet North</div>
+</footer>
+
+<script>
+(function () {
+  // Preloader: angka count-up 1-100 dalam kolom lingkaran, lalu overlay hilang.
+  var col = document.getElementById('num-col');
+  var current = 1;
+  var span = document.createElement('span');
+  span.textContent = '1';
+  span.className = 'active';
+  col.appendChild(span);
+  var timer = setInterval(function () {
+    current += 1;
+    if (current > 100) {
+      clearInterval(timer);
+      document.getElementById('preloader').classList.add('done');
+      return;
+    }
+    span.textContent = String(current);
+  }, 25);
+
+  // Pill klien: gandakan daftar agar loop horizontal mulus (nama berulang, sesuai laporan).
+  var pillTrack = document.getElementById('pill-track');
+  pillTrack.innerHTML += pillTrack.innerHTML;
+
+  // Project: 84 tile "work" + 84 link "View on Instagram", tanpa nama proyek.
+  var colors = ['c-yellow', 'c-rust', 'c-peach', 'c-blue', 'c-pink'];
+  var track = document.getElementById('project-track');
+  var grid = document.getElementById('project-grid');
+  var i, card, tile, laptop, link;
+  for (i = 0; i < 84; i++) {
+    tile = document.createElement('div');
+    tile.className = 'tile ' + colors[i % 5];
+    laptop = document.createElement('div');
+    laptop.className = 'laptop';
+    laptop.textContent = 'work — laptop';
+    tile.appendChild(laptop);
+    track.appendChild(tile.cloneNode(true));
+    card = document.createElement('div');
+    card.className = 'work-card';
+    card.appendChild(tile);
+    link = document.createElement('a');
+    link.href = '#';
+    link.setAttribute('data-dead', '');
+    link.textContent = 'View on Instagram';
+    card.appendChild(link);
+    grid.appendChild(card);
+  }
+
+  // Carousel horizontal bergerak sendiri: geser track, pindah tile pertama ke akhir saat keluar.
+  function autoScroll(trackEl, step, interval) {
+    var x = 0;
+    setInterval(function () {
+      x -= step;
+      var first = trackEl.firstElementChild;
+      var w = first.offsetWidth + 16;
+      if (-x >= w) {
+        trackEl.appendChild(first);
+        x += w;
+      }
+      trackEl.style.transform = 'translateX(' + x + 'px)';
+    }, interval);
+  }
+  autoScroll(document.getElementById('hero-track'), 1, 30);
+  autoScroll(document.getElementById('project-track'), 1, 30);
+
+  // Testimoni: dua set kartu berputar otomatis.
+  var setA = document.getElementById('testi-set-a');
+  var setB = document.getElementById('testi-set-b');
+  var showB = false;
+  setInterval(function () {
+    showB = !showB;
+    setA.classList.toggle('active', !showB);
+    setB.classList.toggle('active', showB);
+  }, 6000);
+
+  // Semua link/tombol data-dead: klik tidak berbuat apa-apa.
+  var dead = document.querySelectorAll('[data-dead]');
+  for (i = 0; i < dead.length; i++) {
+    dead[i].addEventListener('click', function (e) { e.preventDefault(); });
+  }
+})();
+</script>
+</body>
+</html>

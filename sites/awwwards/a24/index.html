@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julian Weber Nine</title>
+<meta name="description" content="Julian Weber Nine — fictional disc film library demo.">
+<style>
+:root{--paper:#f4f1ea;--ink:#171512}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:12px/1.6 "Helvetica Neue",Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+.sf{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+#main{overflow:hidden}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 22px;text-transform:uppercase;letter-spacing:.14em}
+header nav{display:flex;gap:20px}header [aria-current],header [aria-pressed=true]{border-bottom:1.5px solid var(--ink)}
+.intro{text-align:center;max-width:60ch;margin:0 auto;padding:6px 20px;font-size:15px}
+#row{display:flex;gap:6vmin;align-items:center;overflow-x:auto;padding:8vh calc(50vw - 21vmin);scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s}
+#row::-webkit-scrollbar{display:none}#row.pre{transform:translateX(40vw);opacity:0}
+.disc{flex:none;width:42vmin;aspect-ratio:1;border-radius:50%;scroll-snap-align:center;position:relative;transition:transform .45s;outline-offset:16px}
+.disc.on{transform:scale(1.08)}.disc:focus-visible{outline:2px solid var(--ink)}
+.art{position:absolute;inset:0;border-radius:50%;display:flex;align-items:flex-start;justify-content:center;padding-top:16%;text-align:center;font-size:10px;letter-spacing:.08em;border:1.5px dashed var(--ink);background:conic-gradient(from var(--r),#d9d4c8,#efece4,#c9c3b4,#e9e5da,#d9d4c8)}
+.art::before{content:"IMAGE PLACEHOLDER\A disc art";white-space:pre;line-height:1.7}
+.art::after{content:"";position:absolute;left:50%;top:50%;width:22%;height:22%;margin:-11% 0 0 -11%;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.disc small{position:absolute;left:14%;right:14%;bottom:14%;font:italic 12px Georgia,serif;text-align:center}
+.ink{position:absolute;inset:-9%;width:118%;height:118%;pointer-events:none}.ink path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700}.disc.on .ink path{animation:draw .9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cap{text-align:center;padding:0 20px 40px}.cap h2{font-size:clamp(22px,3vw,40px)}.cap span{text-transform:uppercase;letter-spacing:.2em}
+#list{display:none;max-width:640px;margin:20px auto;padding:0 20px}#list button{display:block;width:100%;text-align:left;border-top:1px solid var(--ink);padding:14px 0;font:20px Georgia,serif}
+body.listed #row,body.listed .cap{display:none}body.listed #list{display:block}
+#detail{position:fixed;inset:0;z-index:20;display:none;overflow:auto;color:var(--paper)}#detail.on{display:block;animation:grow .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{clip-path:circle(20% at 50% 55%);opacity:.4}to{clip-path:circle(100% at 50% 55%)}}
+.still{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:22vh;text-align:center;letter-spacing:.1em;background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.85)),repeating-linear-gradient(45deg,#6d675c 0 22px,#5d584e 22px 44px)}
+.still::before{content:"IMAGE PLACEHOLDER\A full-bleed film still";white-space:pre;border:1.5px dashed var(--paper);padding:14px 20px}
+.info{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:30px 6vw 50px;gap:12px}.info h2{font-size:clamp(30px,6vw,90px);line-height:1.05}.info blockquote{font:italic clamp(18px,2.4vw,32px) Georgia,serif}
+#close{position:fixed;top:18px;right:22px;z-index:1;letter-spacing:.2em;border:1px solid var(--paper);border-radius:30px;padding:6px 16px;color:var(--paper)}
+#nf{display:none;text-align:center;padding:14vh 20px}#nf h2{font-size:30vmin;line-height:1}
+@media(max-width:700px){.disc{width:68vw}#row{padding:6vh 16vw}}
+@media(prefers-reduced-motion:reduce){#row,.disc{transition:opacity .3s}#row.pre{transform:none}.disc.on{transform:none}.ink path{animation:none!important}.disc.on .ink path{stroke-dashoffset:0}#detail.on{animation:fade .3s}@keyframes fade{from{opacity:0}}}
+</style>
+</head>
+<body>
+<header><a href="#/">Julian Weber Nine</a><nav><a href="#/" id="nf1">FILMS</a><a href="#/television" id="nt">TELEVISION</a><button type="button" id="lv" aria-pressed="false">LIST VIEW</button></nav></header>
+<main id="main">
+  <p class="intro sf">An experimental, non-commercial project reimagining Julian Weber Nine's filmography through a 3D disc-based experience built around discovering its standout titles.</p>
+  <div id="row" class="pre"></div>
+  <div class="cap"><span>SELECTED</span><h2 class="sf" id="cap"></h2><button type="button" id="open" style="text-decoration:underline">OPEN</button></div>
+  <div id="list"></div>
+</main>
+<main id="nf"><h2 class="sf">404</h2><button type="button" id="rand" style="text-decoration:underline;font-size:18px">Take me to a random production</button></main>
+<aside id="detail" aria-label="Title detail"><div class="still"></div><button type="button" id="close">CLOSE</button><div class="info"><h2 class="sf" id="dt"></h2><p>[Credits — not verified]</p><blockquote>[Critic pull quote — not verified]</blockquote></div></aside>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=function(i){return document.getElementById(i)},row=$('row');
+var kind='Film',cur=0,discs=[];
+function name(i){return '['+kind+' title — not verified] '+('0'+(i+1)).slice(-2)}
+function build(){row.innerHTML='';$('list').innerHTML='';discs=[];
+ for(var i=0;i<8;i++)(function(i){
+  var b=document.createElement('button');b.type='button';b.className='disc';b.setAttribute('aria-label',name(i));
+  b.innerHTML='<span class="art" style="--r:'+(i*47)+'deg"></span><small>['+kind+' title — not verified]</small><svg class="ink" viewBox="0 0 200 200" aria-hidden="true"><path d="M104 7C160 6 197 52 193 104s-47 91-99 89S6 147 8 98 52 10 118 12"/></svg>';
+  b.onclick=function(){if(cur===i)open(i);else select(i,true)};b.onfocus=function(){select(i,true)};row.appendChild(b);discs.push(b);
+  var l=document.createElement('button');l.type='button';l.textContent=name(i);l.onclick=function(){select(i);open(i)};$('list').appendChild(l)})(i);
+ cur=0;select(0,true)}
+function select(i,scroll){cur=Math.max(0,Math.min(discs.length-1,i));discs.forEach(function(d,k){d.classList.toggle('on',k===cur)});$('cap').textContent=name(cur);
+ if(scroll){var d=discs[cur];row.scrollTo({left:d.offsetLeft-row.offsetLeft-(row.clientWidth-d.offsetWidth)/2,behavior:calm?'auto':'smooth'})}}
+function open(i){$('dt').textContent=name(i);$('detail').classList.add('on');$('close').focus()}
+function close(){$('detail').classList.remove('on')}
+var st;row.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var mid=row.scrollLeft+row.clientWidth/2,best=0,bd=1e9;discs.forEach(function(d,k){var v=Math.abs(d.offsetLeft-row.offsetLeft+d.offsetWidth/2-mid);if(v<bd){bd=v;best=k}});if(best!==cur)select(best)},90)},{passive:true});
+row.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();row.scrollLeft+=e.deltaY}},{passive:false});
+var sx=null;row.addEventListener('mousedown',function(e){sx=e.clientX});addEventListener('mouseup',function(e){if(sx!==null&&Math.abs(e.clientX-sx)>40)select(cur+(e.clientX<sx?1:-1),true);sx=null});
+addEventListener('keydown',function(e){if(e.key==='Escape')close();if($('detail').classList.contains('on'))return;if(e.key==='ArrowRight')select(cur+1,true);if(e.key==='ArrowLeft')select(cur-1,true);if(e.key==='Enter'&&e.target===document.body)open(cur)});
+$('open').onclick=function(){open(cur)};$('close').onclick=close;
+$('lv').onclick=function(){var on=document.body.classList.toggle('listed');this.setAttribute('aria-pressed',on)};
+$('rand').onclick=function(){location.hash='#/';var i=Math.random()*8|0;setTimeout(function(){select(i,true);open(i)},60)};
+function route(){var h=location.hash,tv=h==='#/television',bad=h&&h!=='#/'&&!tv;close();$('main').style.display=bad?'none':'';$('nf').style.display=bad?'block':'none';
+ kind=tv?'Television':'Film';$('nt').toggleAttribute('aria-current',tv);$('nf1').toggleAttribute('aria-current',!tv&&!bad);if(!bad)build()}
+addEventListener('hashchange',route);route();
+setTimeout(function(){row.classList.remove('pre')},calm?0:700);
+})();
+</script>
+</body>
+</html>

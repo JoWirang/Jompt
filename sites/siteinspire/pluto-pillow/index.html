@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sable Goods Studio | The Ultimate Personalized Sable Goods Studio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; }
+  a[data-dead] { cursor: default; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .announce { background: black; color: white; text-align: center; font-size: 13px; padding: 10px 20px; line-height: 1.6; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 30px; background: white; position: sticky; top: 0; z-index: 30; border-bottom: 1px solid whitesmoke; }
+  header nav a { margin-right: 20px; font-size: 14px; }
+  .wordmark { font-family: serif; font-size: 26px; letter-spacing: 3px; }
+  .wordmark small { display: block; font-size: 10px; letter-spacing: 1px; color: grey; }
+  header .right a { margin-left: 18px; font-size: 14px; }
+  .hero { background: black; color: white; padding: 80px 30px 60px 30px; text-align: center; position: relative; }
+  .hero h1 { font-family: serif; font-size: 52px; line-height: 1.15; font-weight: normal; max-width: 760px; margin: 0 auto 20px auto; }
+  .hero-slide { display: none; }
+  .hero-slide.active { display: block; }
+  .hero p { font-size: 16px; line-height: 1.7; color: lightgrey; max-width: 640px; margin: 0 auto 20px auto; }
+  .hero .meta { font-size: 14px; color: lightgrey; }
+  .btn { display: inline-block; padding: 12px 24px; font-size: 14px; cursor: pointer; border-radius: 24px; }
+  .btn-dark { background: black; color: white; border: 1px solid black; }
+  .btn-light { background: white; color: black; border: 1px solid white; }
+  .pause-btn { position: absolute; left: 20px; bottom: 16px; background: transparent; color: white; border: 1px solid grey; border-radius: 16px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  .press { overflow: hidden; white-space: nowrap; padding: 22px 0; border-bottom: 1px solid whitesmoke; }
+  /* Marquee scroll: duration is a placeholder — the observed scroll speed was not recorded. */
+  .press .track { display: inline-block; animation: marquee 40s linear infinite; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .press span { display: inline-block; margin: 0 26px; font-size: 18px; color: grey; }
+  section { max-width: 1100px; margin: 0 auto; padding: 52px 30px; }
+  section h2 { font-family: serif; font-size: 34px; font-weight: normal; margin-bottom: 14px; }
+  section p { font-size: 16px; line-height: 1.7; color: dimgrey; }
+  .steps { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 26px; }
+  .step { flex: 1; min-width: 200px; border: 1px solid whitesmoke; border-radius: 12px; padding: 22px; }
+  .step h3 { font-size: 17px; margin-bottom: 8px; }
+  .pod { background: black; color: white; border-radius: 16px; padding: 44px 34px; }
+  .pod h2 { color: white; }
+  .pod p { color: lightgrey; }
+  .pod .pmedia { margin-top: 20px; background: dimgrey; border-radius: 12px; padding: 30px; text-align: center; }
+  .pod .pmedia p { color: lightgrey; font-size: 13px; }
+  .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 24px; }
+  .product { background: black; color: white; border-radius: 12px; overflow: hidden; }
+  .product .pmedia { height: 170px; background: dimgrey; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; }
+  .product .pmedia p { color: lightgrey; font-size: 13px; }
+  .product .pbody { padding: 18px; }
+  .product h3 { font-size: 18px; margin-bottom: 6px; }
+  .product .price { font-size: 14px; color: lightgrey; margin-bottom: 6px; }
+  .product p { font-size: 14px; color: lightgrey; }
+  .product a { display: inline-block; margin-top: 12px; font-size: 13px; }
+  .reviews { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; margin-top: 24px; }
+  .review { flex: 0 0 280px; border: 1px solid whitesmoke; border-radius: 12px; padding: 20px; }
+  .review h3 { font-size: 15px; margin-bottom: 4px; }
+  .review .v { font-size: 12px; color: grey; margin-bottom: 10px; }
+  .review p { font-size: 14px; line-height: 1.7; color: dimgrey; }
+  .awards { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; text-align: center; }
+  .awards p { font-size: 15px; }
+  footer { background: white; border-top: 1px solid whitesmoke; padding: 44px 30px 30px 30px; }
+  footer .foot-cols { display: flex; gap: 60px; flex-wrap: wrap; margin: 26px 0; }
+  footer .foot-cols h3 { font-size: 13px; letter-spacing: 1px; margin-bottom: 10px; }
+  footer .foot-cols a { display: block; font-size: 14px; color: grey; line-height: 2.1; }
+  footer input { padding: 11px 14px; font-size: 14px; border: 1px solid darkgrey; border-radius: 4px; width: 280px; max-width: 100%; }
+  .bfcm-pill { position: fixed; left: 16px; bottom: 16px; background: black; color: white; font-size: 13px; padding: 10px 16px; border-radius: 20px; z-index: 55; }
+  .cookie { position: fixed; left: 0; right: 0; bottom: 0; background: white; border-top: 1px solid darkgrey; padding: 18px 24px; font-size: 13px; line-height: 1.7; z-index: 60; display: none; }
+  .cookie.show { display: block; }
+  .cookie button { padding: 8px 16px; margin-right: 8px; border: 1px solid darkgrey; background: white; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .cookie button.dark { background: black; color: white; }
+  .cookie .settings { display: none; margin-top: 12px; border-top: 1px solid whitesmoke; padding-top: 12px; }
+  .cookie .settings.show { display: block; }
+  .popup { position: fixed; inset: 0; background: transparent; z-index: 70; display: none; align-items: center; justify-content: center; padding: 30px; }
+  .popup.show { display: flex; }
+  .popup .box { background: white; border: 1px solid darkgrey; max-width: 420px; padding: 36px 30px; border-radius: 12px; text-align: center; position: relative; }
+  .popup h2 { font-family: serif; font-size: 28px; font-weight: normal; margin-bottom: 12px; }
+  .popup p { font-size: 15px; line-height: 1.7; margin-bottom: 16px; }
+  .popup input { padding: 11px 14px; font-size: 14px; border: 1px solid darkgrey; border-radius: 4px; width: 100%; margin-bottom: 12px; }
+  .popup .close { position: absolute; top: 12px; right: 16px; font-size: 22px; cursor: pointer; background: none; border: none; }
+  .prod-hero { display: flex; gap: 30px; max-width: 1100px; margin: 0 auto; padding: 44px 30px; flex-wrap: wrap; }
+  .prod-media { flex: 1; min-width: 280px; min-height: 380px; background: black; color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .prod-media p { font-size: 14px; color: lightgrey; line-height: 1.7; }
+  .prod-info { flex: 1; min-width: 280px; }
+  .prod-info h1 { font-family: serif; font-size: 38px; font-weight: normal; margin: 10px 0; }
+  .prod-info p { font-size: 15px; line-height: 1.7; color: dimgrey; margin-bottom: 14px; }
+  .note { font-size: 13px; line-height: 1.7; color: darkgrey; background: whitesmoke; border: 1px solid whitesmoke; border-radius: 8px; padding: 14px 16px; margin-top: 18px; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<main id="view-home" class="view active">
+  <div class="announce">BFCM IS HERE! Up to 20% off everything! No code needed on bundles, code GIFT20 on individual items.</div>
+  <header>
+    <span class="wordmark">Sable Goods Studio<small>&#9698;</small></span>
+    <nav>
+      <a href="#" data-dead>Shop</a><a href="#" data-dead>Quiz</a><a href="#" data-dead>Reviews</a><a href="#" data-dead>Why Sable Goods Studio</a><a href="#" data-dead>Blog</a><a href="#" data-dead>Support</a><a href="#" data-dead>FAQ</a>
+    </nav>
+    <div class="right">
+      <a href="#" data-dead>Log in</a><a href="#" data-dead>Cart (0 items)</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-slide active" data-slide="0"><h1>The custom Sable Goods Studio made just for you</h1></div>
+    <div class="hero-slide" data-slide="1"><h1>The custom Sable Goods Studio for back sleepers</h1></div>
+    <p>We build your Sable Goods Studio from 30+ variables, like your body, sleep position, and more, for a Sable Goods Studio that fits you perfectly.</p>
+    <p><a href="#" data-dead class="btn btn-light">START HERE</a></p>
+    <p class="meta">Build your custom Sable Goods Studio in 2 minutes · From $125 · Try it free for 110 nights · Free shipping &amp; returns</p>
+    <button class="pause-btn" id="hero-pause">Pause animations</button>
+  </div>
+
+  <div class="press"><div class="track" id="press-track">
+    <span>TIME</span><span>Forbes</span><span>WIRED</span><span>goop</span><span>THE CUT</span><span>Forbes Vetted</span><span>The Strategist</span><span>Real Simple</span><span>Good Housekeeping</span><span>The Sleep Foundation</span><span>sleep foundation</span><span>Sleepopolis</span><span>The Times</span><span>CNN</span><span>BuzzFeed</span><span>Cosmopolitan</span><span>NBC</span><span>USA TODAY</span><span>The New York Times</span><span>Wirecutter</span><span>sleep.com</span><span>well+good</span><span>HuffPost</span><span>TechRadar</span><span>Sleep Foundation</span>
+  </div></div>
+
+  <section>
+    <h2>Why Sable Goods Studio?</h2>
+    <p>Because great sleep isn't one-size-fits-all, neither is Sable Goods Studio. We build your Sable Goods Studio based on 30+ variables, including your body, sleep position, and more.</p>
+    <div class="steps">
+      <div class="step"><h3>1. Take the quiz</h3></div>
+      <div class="step"><h3>2. We build your Sable Goods Studio</h3></div>
+      <div class="step"><h3>3. Sleep on it for 110 nights</h3></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="pod">
+      <h2>POD</h2>
+      <p>The Sable Goods Studio of the Day</p>
+      <p>A new Sable Goods Studio, every day.</p>
+      <p>Each day, we build a Sable Goods Studio for a real Sable Goods Studio customer. Watch the process, see the Sable Goods Studio, and meet the sleeper.</p>
+      <p style="margin-top:16px;"><a href="#" data-dead class="btn btn-light">WATCH THE POD</a></p>
+      <div class="pmedia"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Meet the Sable Goods Studio</h2>
+    <p><strong>The only Sable Goods Studio built for you</strong></p>
+    <p>Sable Goods Studio is the only Sable Goods Studio that's built for you, based on 30+ variables. No more guessing. No more returns. Just the Sable Goods Studio that fits you perfectly.</p>
+    <p style="margin-top:16px;"><a href="#" data-dead class="btn btn-dark">START HERE</a> <a href="#" data-dead>LEARN MORE</a></p>
+  </section>
+
+  <section>
+    <h2>Sleep better, live better</h2>
+    <p>Sable Goods Studio is the only Sable Goods Studio that's built for you, based on 30+ variables. No more guessing. No more returns. Just the Sable Goods Studio that fits you perfectly.</p>
+  </section>
+
+  <section>
+    <h2>The Science of Sleep</h2>
+    <p>Sable Goods Studio is the only Sable Goods Studio that's built for you, based on 30+ variables. No more guessing. No more returns. Just the Sable Goods Studio that fits you perfectly.</p>
+  </section>
+
+  <section>
+    <h2>Shop the Sable Goods Studio Collection</h2>
+    <div class="products">
+      <div class="product"><div class="pmedia"></div><div class="pbody"><h3>Sable Goods Studio</h3><p class="price">From $125</p><p>The custom Sable Goods Studio made just for you.</p><a href="#" data-view="product">SHOP NOW</a></div></div>
+      <div class="product"><div class="pmedia"></div><div class="pbody"><h3>Sable Goods Studio Pod</h3><p class="price">From $45</p><p>The perfect Sable Goods Studio for travel.</p><a href="#" data-dead>SHOP NOW</a></div></div>
+      <div class="product"><div class="pmedia"></div><div class="pbody"><h3>Sable Goods Studio Pillowcase</h3><p class="price">From $35</p><p>The perfect pillowcase for your Sable Goods Studio.</p><a href="#" data-dead>SHOP NOW</a></div></div>
+      <div class="product"><div class="pmedia"></div><div class="pbody"><h3>Sable Goods Studio Sheets</h3><p class="price">From $95</p><p>The perfect sheets for your Sable Goods Studio.</p><a href="#" data-dead>SHOP NOW</a></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What our customers say</h2>
+    <p>4.9 out of 5 stars</p>
+    <div class="reviews">
+      <div class="review"><h3>Sarah K.</h3><p class="v">Verified Buyer</p></div>
+      <div class="review"><h3>Michael T.</h3><p class="v">Verified Buyer</p></div>
+      <div class="review"><h3>Emily R.</h3><p class="v">Verified Buyer</p></div>
+      <div class="review"><h3>Jessica L.</h3><p class="v">Verified Buyer</p></div>
+      <div class="review"><h3>David M.</h3><p class="v">Verified Buyer</p></div>
+      <div class="review"><h3>Verified Buyer</h3><p>"I have never slept better. The Sable Goods Studio is perfect for my side sleeping and I wake up without neck pain."</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="awards">
+      <p>Best Sable Goods Studio 2024 — Sleep Foundation</p>
+      <p>Best Custom Sable Goods Studio — Forbes Vetted</p>
+      <p>Best Sable Goods Studio for Side Sleepers — The Strategist</p>
+    </div>
+  </section>
+
+  <footer>
+    <h2>Join the Sable Goods Studio newsletter</h2>
+    <p style="font-size:14px; color:grey;">Get sleep tips, exclusive offers, and more.</p>
+    <form onsubmit="return false;" style="margin-top:14px;"><input type="email" placeholder="Enter your email" aria-label="Enter your email"> <button class="btn btn-dark" type="submit">SUBSCRIBE</button></form>
+    <div class="foot-cols">
+      <div><h3>SHOP</h3><a href="#" data-dead>Sable Goods Studio</a><a href="#" data-dead>Sable Goods Studio Pod</a><a href="#" data-dead>Sable Goods Studio Pillowcase</a><a href="#" data-dead>Sable Goods Studio Sheets</a><a href="#" data-dead>Gift Cards</a></div>
+      <div><h3>COMPANY</h3><a href="#" data-dead>About Us</a><a href="#" data-dead>Reviews</a><a href="#" data-dead>Blog</a><a href="#" data-dead>Careers</a><a href="#" data-dead>Press</a></div>
+      <div><h3>SUPPORT</h3><a href="#" data-dead>FAQ</a><a href="#" data-dead>Contact Us</a><a href="#" data-dead>Shipping &amp; Returns</a><a href="#" data-dead>Warranty</a><a href="#" data-dead>Privacy Policy</a><a href="#" data-dead>Terms of Service</a></div>
+      <div><h3>FOLLOW US</h3><a href="#" data-dead>Instagram</a><a href="#" data-dead>Facebook</a><a href="#" data-dead>Twitter</a><a href="#" data-dead>YouTube</a><a href="#" data-dead>TikTok</a></div>
+    </div>
+    <p style="font-size:12px; color:grey;">[Baris copyright paling bawah TIDAK tercapai di screenshot — tidak dinyatakan]</p>
+  </footer>
+</main>
+
+<!-- ============ PRODUCT VIEW: Sable Goods Studio ============ -->
+<main id="view-product" class="view">
+  <div class="announce">BFCM IS HERE! Up to 20% off everything! No code needed on bundles, code GIFT20 on individual items.</div>
+  <header>
+    <span class="wordmark">Sable Goods Studio<small>&#9698;</small></span>
+    <nav>
+      <a href="#" data-dead>Shop</a><a href="#" data-dead>Quiz</a><a href="#" data-dead>Reviews</a><a href="#" data-dead>Why Sable Goods Studio</a><a href="#" data-dead>Blog</a><a href="#" data-dead>Support</a><a href="#" data-dead>FAQ</a>
+    </nav>
+    <div class="right">
+      <a href="#" data-dead>Log in</a><a href="#" data-dead>Cart (0 items)</a>
+    </div>
+  </header>
+  <div class="prod-hero">
+    <div class="prod-media"></div>
+    <div class="prod-info">
+      <h1>Sable Goods Studio</h1>
+      <p>From $125</p>
+      <p>4.9 (1,200+ reviews)</p>
+      <p>The custom Sable Goods Studio made just for you. We build your Sable Goods Studio from 30+ variables, like your body, sleep position, and more, for a Sable Goods Studio that fits you perfectly.</p>
+      <p><a href="#" data-dead class="btn btn-dark">START HERE</a></p>
+      <p>Build Your Sable Goods Studio</p>
+      <p>Try it free for 110 nights · Free shipping &amp; returns · Made in the USA</p>
+    </div>
+  </div>
+  <section>
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><h3>Take the quiz</h3></div>
+      <div class="step"><h3>We build your Sable Goods Studio</h3></div>
+      <div class="step"><h3>Sleep on it for 110 nights</h3></div>
+    </div>
+    <h2 style="margin-top:36px;">What's inside your Sable Goods Studio</h2>
+    <h2 style="margin-top:36px;">Reviews</h2>
+    <p>4.9 stars</p>
+    <h2 style="margin-top:36px;">FAQ</h2>
+    <p style="margin-top:24px;"><a href="#" data-view="home">&larr; Back to homepage</a></p>
+  </section>
+</main>
+
+<div class="bfcm-pill">BFCM 20% Off! Use code GIFT20</div>
+
+<div class="cookie show" id="cookie-banner">
+  <p>Hi there! We use cookies to personalize content and ads, to provide social media features and to analyze our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you've provided to them or that they've collected from your use of their services.</p>
+  <p style="margin-top:10px;"><button id="cookie-manage">Manage Settings</button> <button class="dark" id="cookie-accept">Accept</button></p>
+  <div class="settings" id="cookie-settings">
+    <p>Essential [Always Active] · Preferences · Analytics · Marketing</p>
+    <p style="margin-top:10px;"><button class="dark" id="cookie-reject">Reject all</button> <button id="cookie-confirm">Confirm my choices</button></p>
+  </div>
+</div>
+
+<div class="popup" id="bf-popup">
+  <div class="box">
+    <button class="close" id="popup-close" aria-label="Close">&times;</button>
+    <h2>Black Friday is here.</h2>
+    <p>Get 20% off your first order when you sign up for our newsletter.</p>
+    <form onsubmit="return false;"><input type="email" placeholder="Enter your email" aria-label="Enter your email"><br><button class="btn btn-dark" type="submit">CLAIM 20% OFF</button></form>
+    <p><a href="#" data-dead id="popup-nothanks">No thanks, I'll pay full price</a></p>
+  </div>
+</div>
+
+<script>
+  // View switching (homepage <-> product page)
+  document.querySelectorAll('[data-view]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + a.getAttribute('data-view')).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (a) {
+    a.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+  // Hero headline rotates between 2 variants.
+  // Interval is a placeholder — the observed interval was not recorded.
+  var slides = document.querySelectorAll('.hero-slide');
+  var si = 0;
+  var heroTimer = null;
+  function showSlide(n) {
+    slides[si].classList.remove('active');
+    si = n;
+    slides[si].classList.add('active');
+  }
+  function startHero() { heroTimer = setInterval(function () { showSlide((si + 1) % slides.length); }, 5000); }
+  startHero();
+  // "Pause animations" pauses the headline rotation and the press marquee.
+  var paused = false;
+  document.getElementById('hero-pause').addEventListener('click', function () {
+    paused = !paused;
+    if (paused) {
+      clearInterval(heroTimer); heroTimer = null;
+      document.getElementById('press-track').style.animationPlayState = 'paused';
+      this.textContent = 'Resume animations';
+    } else {
+      startHero();
+      document.getElementById('press-track').style.animationPlayState = 'running';
+      this.textContent = 'Pause animations';
+    }
+  });
+  // Press strip: duplicate the logo set so the marquee loops seamlessly.
+  var track = document.getElementById('press-track');
+  track.innerHTML += track.innerHTML;
+  // Cookie banner: Manage Settings opens the settings panel; Reject all closes it.
+  var banner = document.getElementById('cookie-banner');
+  document.getElementById('cookie-manage').addEventListener('click', function () {
+    document.getElementById('cookie-settings').classList.add('show');
+  });
+  document.getElementById('cookie-reject').addEventListener('click', function () {
+    banner.classList.remove('show');
+  });
+  document.getElementById('cookie-confirm').addEventListener('click', function () {
+    banner.classList.remove('show');
+  });
+  document.getElementById('cookie-accept').addEventListener('click', function () {
+    banner.classList.remove('show');
+  });
+  // Black Friday pop-up appears on scroll (as observed; address changed to #emailPopupOpen).
+  var popup = document.getElementById('bf-popup');
+  var popupShown = false;
+  window.addEventListener('scroll', function () {
+    if (!popupShown && window.scrollY > 400) {
+      popupShown = true;
+      popup.classList.add('show');
+      if (history.replaceState) { history.replaceState(null, '', '#emailPopupOpen'); }
+    }
+  });
+  function closePopup() { popup.classList.remove('show'); }
+  document.getElementById('popup-close').addEventListener('click', closePopup);
+  document.getElementById('popup-nothanks').addEventListener('click', function (ev) { ev.preventDefault(); closePopup(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetricFlow Press | AI search engine for film stills and visual references</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  button:disabled { cursor: not-allowed; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .mono { font-family: monospace; }
+
+  /* First paint: blank pale grid, then wordmark appears */
+  #firstPaint { position: fixed; inset: 0; z-index: 200; background:
+    linear-gradient(lightgrey 1px, transparent 1px),
+    linear-gradient(90deg, lightgrey 1px, transparent 1px);
+    background-size: 48px 48px; background-color: whitesmoke; transition: opacity 0.5s ease; }
+  #firstPaint.gone { opacity: 0; pointer-events: none; }
+
+  /* Privacy pop-up */
+  .privacy-popup { position: fixed; left: 20px; bottom: 64px; width: 340px; max-width: 86vw; background: white; border: 1px solid gainsboro; border-radius: 14px; padding: 18px; box-shadow: 0 12px 40px lightgrey; z-index: 90; font-size: 14px; }
+  .privacy-popup .close { position: absolute; top: 8px; right: 12px; font-size: 18px; }
+  .privacy-popup p { margin: 8px 0 14px; color: dimgrey; }
+  .privacy-popup .row { display: flex; gap: 8px; }
+  .privacy-popup .row button { border: 1px solid silver; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 700; }
+
+  /* Black Friday banner */
+  .bf-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; background: dodgerblue; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.15) 0 12px, transparent 12px 24px); color: white; padding: 10px 24px; display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; font-weight: 800; }
+  .bf-banner .bf-yellow { color: yellow; }
+  .bf-banner .bf-pill { background: white; color: black; border-radius: 999px; padding: 6px 16px; font-size: 14px; }
+  .bf-banner .bf-red { color: red; background: white; border-radius: 6px; padding: 2px 8px; }
+
+  /* Header */
+  header.site { position: sticky; top: 0; background: whitesmoke; z-index: 50; border-bottom: 1px solid gainsboro; }
+  .header-inner { max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-family: monospace; text-transform: uppercase; font-size: 14px; }
+  nav.main { display: flex; gap: 26px; align-items: center; }
+  nav.main .home-link { color: black; }
+  nav.main .home-link .play { color: green; font-size: 12px; }
+  .header-right { display: flex; gap: 20px; align-items: center; }
+  .pill-black { background: black; color: white; border-radius: 999px; padding: 10px 22px; font-size: 14px; font-weight: 700; font-family: monospace; text-transform: uppercase; }
+
+  /* Hero */
+  .hero { background:
+    linear-gradient(lightgrey 1px, transparent 1px),
+    linear-gradient(90deg, lightgrey 1px, transparent 1px);
+    background-size: 48px 48px; background-color: snow; padding: 40px 24px 64px; position: relative; overflow: hidden; }
+  .hero-top { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+  .wordmark { font-size: 300px; line-height: 0.85; font-weight: 800; letter-spacing: -12px; }
+  .hero-copy h1 { font-family: serif; font-size: 56px; line-height: 1.05; }
+  .hero-copy .audience { font-family: serif; font-size: 34px; margin-top: 14px; min-height: 44px; }
+  .hero-copy .built { font-family: serif; font-size: 34px; }
+  .signup-btn { margin-top: 26px; background: black; color: white; border-radius: 999px; padding: 14px 26px; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 12px; }
+  .signup-btn .knight { width: 34px; height: 34px; border-radius: 50%; border: 3px solid yellow; background: dimgrey; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+  .stills-field { max-width: 1280px; margin: 40px auto 0; position: relative; min-height: 300px; }
+  .still { position: absolute; border-radius: 10px; display: flex; align-items: flex-end; padding: 12px; color: white; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px lightgrey; }
+  .still.s1 { width: 260px; height: 170px; left: 4%; top: 10px; background: linear-gradient(135deg, dimgrey, grey); transform: rotate(-4deg); }
+  .still.s2 { width: 220px; height: 150px; right: 6%; top: 60px; background: linear-gradient(135deg, steelblue, lightblue); transform: rotate(3deg); }
+  .still.s3 { width: 200px; height: 130px; left: 30%; bottom: 0; background: linear-gradient(135deg, darkslategrey, teal); transform: rotate(-2deg); }
+  .search-bar { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; background: gainsboro; border-radius: 999px; padding: 10px 10px 10px 22px; box-shadow: 0 8px 30px grey; z-index: 5; }
+  .search-bar input { border: none; background: transparent; font-size: 15px; font-weight: 700; letter-spacing: 1px; width: 280px; outline: none; color: dimgrey; }
+  .search-bar input:disabled { color: dimgrey; }
+  .search-bar button { background: white; border-radius: 999px; padding: 10px 20px; font-size: 14px; font-weight: 700; }
+
+  /* Sections */
+  section.block { max-width: 1280px; margin: 0 auto; padding: 80px 24px; }
+  .eyebrow { font-size: 13px; letter-spacing: 2px; font-weight: 700; color: dimgrey; }
+  h2.sec { font-family: serif; font-size: 46px; line-height: 1.1; margin-top: 12px; }
+  .sec-body { font-size: 18px; color: dimgrey; margin-top: 14px; max-width: 640px; }
+  .fadein { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fadein.in { opacity: 1; transform: none; }
+  .trusted { text-align: center; }
+  .trusted .names { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; margin-top: 22px; font-size: 20px; font-weight: 800; color: dimgrey; }
+  .stats { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 32px; }
+  .stats .stat strong { display: block; font-size: 40px; }
+  .stats .stat span { color: dimgrey; font-size: 15px; }
+
+  /* Search demo */
+  .demo { border: 1px solid gainsboro; border-radius: 18px; padding: 24px; margin-top: 40px; background: white; }
+  .demo .count { font-size: 14px; font-weight: 700; letter-spacing: 1px; color: dimgrey; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .filters button { border: 1px solid silver; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+  .mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 20px; }
+  .mosaic .tile { border-radius: 10px; height: 110px; background: linear-gradient(135deg, lightgrey, gainsboro); display: flex; align-items: flex-end; padding: 8px; font-size: 11px; color: dimgrey; }
+
+  /* Cards */
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 40px; }
+  .card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .card h3 { font-size: 20px; }
+  .card p { color: dimgrey; margin-top: 10px; font-size: 15px; }
+
+  /* Newsletter + footer */
+  .newsletter { text-align: center; padding: 72px 24px 40px; border-top: 1px solid gainsboro; }
+  .newsletter h2 { font-family: monospace; text-transform: uppercase; letter-spacing: 2px; font-size: 20px; }
+  .newsletter form { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .newsletter input { border: 1px solid silver; border-radius: 999px; padding: 12px 20px; font-size: 15px; width: 300px; }
+  .newsletter button { background: black; color: white; border-radius: 999px; padding: 12px 26px; font-size: 15px; font-weight: 700; }
+  .newsletter .thanks { margin-top: 16px; color: dimgrey; font-size: 15px; }
+  footer.site { max-width: 1280px; margin: 0 auto; padding: 40px 24px 120px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 32px; font-size: 14px; color: dimgrey; border-top: 1px solid gainsboro; }
+  footer.site strong { color: black; display: block; margin-bottom: 12px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+  footer.site li { list-style: none; padding: 4px 0; }
+  footer.site .repeat { grid-column: 1 / -1; font-family: serif; font-size: 22px; color: black; }
+  footer.site .copy { grid-column: 1 / -1; font-size: 13px; color: grey; border-top: 1px solid gainsboro; padding-top: 20px; }
+
+  /* Pricing */
+  .pricing-hero-img { max-width: 900px; margin: 0 auto; background: linear-gradient(135deg, lightpink, lightblue); border-radius: 20px; min-height: 300px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 15px; padding: 24px; text-align: center; }
+  .pricing-hero { text-align: center; padding: 64px 24px 24px; }
+  .pricing-hero h1 { font-size: 44px; letter-spacing: -1px; margin-top: 24px; }
+  .pricing-hero p { color: dimgrey; font-size: 17px; margin-top: 10px; }
+  .toggle { display: inline-flex; border: 1px solid silver; border-radius: 999px; overflow: hidden; margin-top: 28px; }
+  .toggle button { padding: 10px 22px; font-size: 15px; font-weight: 700; }
+  .toggle button.on { background: black; color: white; }
+  .toggle .best { font-size: 12px; color: dimgrey; align-self: center; padding-right: 14px; }
+  .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1280px; margin: 40px auto; padding: 0 24px; }
+  .plan { border: 1px solid gainsboro; border-radius: 18px; padding: 28px; }
+  .plan.hot { border-color: black; }
+  .plan .badge { display: inline-block; background: black; color: white; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .plan h3 { font-size: 22px; }
+  .plan .who { font-size: 12px; letter-spacing: 1px; color: grey; margin-top: 4px; }
+  .plan .tag { color: dimgrey; font-size: 14px; margin-top: 8px; }
+  .plan .price { font-size: 32px; font-weight: 800; margin: 14px 0 4px; }
+  .plan .was { text-decoration: line-through; color: grey; font-size: 18px; }
+  .plan .billed { font-size: 13px; color: grey; }
+  .plan ul { list-style: none; margin-top: 16px; }
+  .plan li { padding: 6px 0; font-size: 14px; color: dimgrey; }
+  .plan li strong { color: black; }
+  .pricing-extra { text-align: center; padding: 0 24px 80px; color: dimgrey; font-size: 15px; }
+  .pricing-extra p { margin-top: 10px; }
+  .pricing-extra a { font-weight: 700; color: black; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="firstPaint" aria-hidden="true"></div>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <div class="privacy-popup" id="privacyPopup">
+    <button class="close" type="button" id="privacyClose" aria-label="Close">×</button>
+    <strong>We value your privacy</strong>
+    <p>We use cookies to enhance your browsing experience, serve personalised content and analyse our traffic. By clicking &lsquo;Accept All&rsquo;, you consent to our use of cookies.</p>
+    <div class="row">
+      <button type="button" data-dead-btn>Accept All</button>
+      <button type="button" data-dead-btn>Customize</button>
+    </div>
+  </div>
+
+  <header class="site">
+    <div class="header-inner">
+      <nav class="main">
+        <a class="home-link" href="#/"><span class="play">▶</span> HOME</a>
+        <a href="#" data-dead>PRODUCT</a>
+        <a href="#/pricing">PRICING</a>
+        <a href="#" data-dead>MetricFlow Press FOR TEAMS</a>
+        <a href="#" data-dead>BLOG</a>
+      </nav>
+      <div class="header-right">
+        <a href="#" data-dead>LOG-IN</a>
+        <button class="pill-black" type="button" data-dead-btn>SIGN-UP</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-top">
+      <div class="wordmark" id="wordmark">MetricFlow Press</div>
+      <div class="hero-copy">
+        <h1>The Creative Sidekick</h1>
+        <p class="audience" id="audienceLine">Made for Directors.</p>
+        <p class="built">Built for Storytellers.</p>
+        <button class="signup-btn" type="button" data-dead-btn><span class="knight">F</span> SIGN UP NOW</button>
+      </div>
+    </div>
+    <div class="stills-field">
+      <div class="still s1">Knights on horseback (placeholder still)</div>
+      <div class="still s2">Reflections on the water (placeholder still)</div>
+      <div class="still s3">Film still (placeholder)</div>
+      <div class="search-bar">
+        <input id="heroSearch" type="text" value="KNIGHT ON A HORSE" disabled aria-label="Search example">
+        <button type="button" disabled>SEARCH ⌘/</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block trusted fadein">
+    <p style="font-size:17px;color:dimgrey">Trusted by the world&rsquo;s best creative teams</p>
+    <div class="names"><span>A24</span><span>Netflix</span><span>Spotify</span><span>Nike</span><span>Apple</span><span>Google</span><span>Amazon</span><span>Disney</span><span>Warner Bros.</span><span>Universal</span></div>
+  </section>
+
+  <section class="block fadein">
+    <p class="eyebrow">DATABASE</p>
+    <h2 class="sec">Search Beautifully. Create Purposefully.</h2>
+    <p class="sec-body">MetricFlow Press is the largest database of film stills and visual references, built for creative professionals.</p>
+    <div class="stats">
+      <div class="stat"><strong>1.5M+</strong><span>stills</span></div>
+      <div class="stat"><strong>410K</strong><span>video cuts</span></div>
+      <div class="stat"><strong>12K</strong><span>films</span></div>
+      <div class="stat"><strong>800+</strong><span>TV series</span></div>
+    </div>
+    <div class="demo">
+      <p class="count">SHOWING 20 OF 11,286</p>
+      <div class="filters">
+        <button type="button" data-dead-btn>Video</button>
+        <button type="button" data-dead-btn>Motion</button>
+        <button type="button" data-dead-btn>Animation</button>
+        <button type="button" data-dead-btn>Genre</button>
+        <button type="button" data-dead-btn>Year</button>
+        <button type="button" data-dead-btn>Frame</button>
+        <button type="button" data-dead-btn>Ratio</button>
+        <button type="button" data-dead-btn>Characters</button>
+      </div>
+      <div class="mosaic">
+        <div class="tile">Still 1</div><div class="tile">Still 2</div><div class="tile">Still 3</div><div class="tile">Still 4</div><div class="tile">Still 5</div>
+        <div class="tile">Still 6</div><div class="tile">Still 7</div><div class="tile">Still 8</div><div class="tile">Still 9</div><div class="tile">Still 10</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block fadein">
+    <p class="eyebrow">WHAT IS MetricFlow Press</p>
+    <h2 class="sec">The visual search engine for film professionals</h2>
+    <p class="sec-body">MetricFlow Press lets you search through millions of film stills using natural language, colours, compositions, and more. Find the perfect reference in seconds.</p>
+  </section>
+
+  <section class="block fadein">
+    <p class="eyebrow">AI TOOLS</p>
+    <h2 class="sec">Tools to Unlock Creativity.</h2>
+    <div class="cards3">
+      <div class="card"><h3>Generate &amp; Edit</h3><p>Create and edit images with AI.</p></div>
+      <div class="card"><h3>Combine Ideas</h3><p>Merge multiple references into one.</p></div>
+      <div class="card"><h3>Create a magic board</h3><p>Build a moodboard from a script or pitch in seconds.</p></div>
+    </div>
+  </section>
+
+  <section class="block fadein">
+    <p class="eyebrow">WORKFLOW</p>
+    <h2 class="sec">Shape Ideas Together</h2>
+    <p class="sec-body">Collaborate with your team on shared boards. Comment, organise, and present your visual references.</p>
+    <div class="cards2">
+      <div class="card"><h3>Save</h3><p>Save stills to your boards.</p></div>
+      <div class="card"><h3>Collaborate &amp; Share</h3><p>Share boards with your team and clients.</p></div>
+    </div>
+  </section>
+
+  <section class="newsletter">
+    <h2>Newsletter</h2>
+    <form id="newsForm">
+      <input type="email" placeholder="email address" aria-label="Email address">
+      <button type="submit">subscribe</button>
+    </form>
+    <p class="thanks">thank you.</p>
+  </section>
+
+  <footer class="site">
+    <div><strong>PRODUCT</strong><ul><li>Database</li><li>Search engine</li><li>AI</li><li>Workflow</li></ul></div>
+    <div><strong>for who</strong><ul><li>MetricFlow Press for Teams</li><li>Advertising</li><li>Music video</li><li>Fashion</li><li>Director treatment</li><li>Video games</li></ul></div>
+    <div><strong>RESOURCES</strong><ul><li>Shotdeck alternative</li><li>Moodboard</li><li>Visual reference tool</li><li>Film stills</li><li>Movie scene finder</li></ul></div>
+    <div><strong>ABOUT</strong><ul><li>App.MetricFlow Press</li><li>Pricing</li><li>Blog</li><li>Latent Space</li><li>Privacy Policy</li><li>Terms &amp; conditions</li></ul></div>
+    <div><strong>SOCIAL</strong><ul><li>Instagram</li><li>X</li><li>Linkedin</li><li>TikTok</li></ul></div>
+    <p class="repeat">Made for Directors. Designers. Agencies. Art directors. Built for Storytellers.</p>
+    <p class="copy">© MetricFlow Press, all rights reserved, 2026</p>
+  </footer>
+
+  <div class="bf-banner">
+    <span class="bf-yellow">BLACK FRIDAY</span>
+    <span class="bf-pill">Grab the Offer</span>
+    <span class="bf-red">50% OFF</span>
+    <span>BASIC &amp; PRO</span>
+  </div>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="view" id="view-pricing">
+  <header class="site">
+    <div class="header-inner">
+      <nav class="main">
+        <a class="home-link" href="#/"><span class="play">▶</span> HOME</a>
+        <a href="#" data-dead>PRODUCT</a>
+        <a href="#/pricing">PRICING</a>
+        <a href="#" data-dead>MetricFlow Press FOR TEAMS</a>
+        <a href="#" data-dead>BLOG</a>
+      </nav>
+      <div class="header-right">
+        <a href="#" data-dead>LOG-IN</a>
+        <button class="pill-black" type="button" data-dead-btn>SIGN-UP</button>
+      </div>
+    </div>
+  </header>
+  <section class="pricing-hero">
+    <div class="pricing-hero-img">Retro TV-presenter photograph: a woman in a pink jacket and a man in a blue shirt and red tie beside an old CRT monitor showing &ldquo;MetricFlow Press&rdquo; (placeholder for the original photo).</div>
+    <h1>50% OFF BASIC &amp; PRO — Black Friday</h1>
+    <p>Enjoy our special offers from 20th to 30th November</p>
+    <div class="toggle">
+      <button id="tglMonthly" type="button">Monthly</button>
+      <button id="tglYearly" class="on" type="button">Yearly</button>
+      <span class="best">BEST DEAL</span>
+    </div>
+  </section>
+  <div class="plans">
+    <div class="plan">
+      <h3>Free</h3>
+      <p class="who">SINGLE USER</p>
+      <p class="tag">Explore and get inspired.</p>
+      <ul>
+        <li>Search without limits</li>
+        <li>Explore stills from our cinema and TV series database</li>
+        <li>Download 1 still per day in 1080p-2K</li>
+        <li>Create and share public Boards</li>
+        <li>Refine your results with advanced search filters and reverse image search</li>
+      </ul>
+    </div>
+    <div class="plan hot">
+      <span class="badge">MOST POPULAR</span>
+      <h3>Basic</h3>
+      <p class="who">SINGLE USER</p>
+      <p class="tag">Refine and organize your visual references.</p>
+      <p class="was">€12.90</p>
+      <p class="price">€6.45 <span style="font-size:16px;font-weight:400">/MONTH</span></p>
+      <p class="billed">Billed €77.5 yearly</p>
+      <ul>
+        <li><strong>Everything in Free, plus:</strong></li>
+        <li>Explore the full library of +1.5M stills from cinema, TV series, commercials, and music videos</li>
+        <li>Download unlimited stills in 1080p-4K</li>
+        <li>Manage your Boards</li>
+        <li>Enrich your Boards using Smart Suggestions</li>
+        <li>Extend your workflow with Canva integration</li>
+        <li>PRICING EXCL. TAXES</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <h3>Pro</h3>
+      <p class="who">SINGLE USER</p>
+      <p class="tag">Accelerate your creative workflow.</p>
+      <p class="was">€29.90</p>
+      <p class="price">€14.95 <span style="font-size:16px;font-weight:400">/MONTH</span></p>
+      <p class="billed">Billed €180 yearly</p>
+      <ul>
+        <li><strong>Everything in Basic, plus:</strong></li>
+        <li><strong>VIDEOS CUTS</strong> — Access over 410K Video Cuts from commercials and music videos</li>
+        <li>Download videos in multiple formats (MP4, GIF) in 1080p-4K</li>
+        <li><strong>AI TOOLS</strong> — Nano Banana 2Lite Unlimited</li>
+        <li>Generate and edit images and videos from a prompt, MetricFlow Press&rsquo;s library, or your own assets</li>
+        <li>Create using the latest AI models (Nano Banana, Veo, Seedance)</li>
+        <li>Shape your visuals with curated or custom Aesthetics</li>
+        <li>Instantly build visual Boards from a script or pitch with Magic Boards</li>
+        <li>Upscale images up to 4K</li>
+        <li>PRICING EXCL. TAXES</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <h3>Teams</h3>
+      <p class="who">MULTIPLE USERS</p>
+      <p class="tag">Scale your team, shrink your rates and unlock the ultimate collaborative workspace</p>
+      <p class="price">Custom</p>
+      <p class="billed">Up to 50% off</p>
+      <ul>
+        <li><strong>Everything in Pro, plus:</strong></li>
+        <li>Collaborative interface</li>
+        <li>Double the AI Power (1600 Mana per license)</li>
+        <li>Collaborate with teammates on shared Boards</li>
+        <li>Personal onboarding</li>
+        <li>Dedicated customer support</li>
+        <li>Secure single sign-on (SSO)</li>
+        <li>Early access to new features</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pricing-extra">
+    <p><strong>Teacher &amp; Student Access</strong> — <a href="#" data-dead>Click here</a></p>
+    <p>MetricFlow Press is committed to supporting filmmakers in developing nations. Please contact us to discuss local pricing.</p>
+    <p><a href="#" data-dead>CONTACT US TO DISCUSS PRICING</a></p>
+  </div>
+  <footer class="site">
+    <div><strong>PRODUCT</strong><ul><li>Database</li><li>Search engine</li><li>AI</li><li>Workflow</li></ul></div>
+    <div><strong>for who</strong><ul><li>MetricFlow Press for Teams</li><li>Advertising</li><li>Music video</li><li>Fashion</li><li>Director treatment</li><li>Video games</li></ul></div>
+    <div><strong>RESOURCES</strong><ul><li>Shotdeck alternative</li><li>Moodboard</li><li>Visual reference tool</li><li>Film stills</li><li>Movie scene finder</li></ul></div>
+    <div><strong>ABOUT</strong><ul><li>App.MetricFlow Press</li><li>Pricing</li><li>Blog</li><li>Latent Space</li><li>Privacy Policy</li><li>Terms &amp; conditions</li></ul></div>
+    <div><strong>SOCIAL</strong><ul><li>Instagram</li><li>X</li><li>Linkedin</li><li>TikTok</li></ul></div>
+    <p class="repeat">Made for Directors. Designers. Agencies. Art directors. Built for Storytellers.</p>
+    <p class="copy">© MetricFlow Press, all rights reserved, 2026</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Router */
+  var views = { '#/': 'view-home', '#/pricing': 'view-pricing' };
+  function route() {
+    var hash = window.location.hash || '#/';
+    var id = views[hash] || 'view-home';
+    Object.keys(views).forEach(function (h) {
+      document.getElementById(views[h]).classList.toggle('active', views[h] === id);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* Dead links and buttons */
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dead-btn]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  /* First paint: blank pale grid, then the wordmark appears */
+  setTimeout(function () {
+    document.getElementById('firstPaint').classList.add('gone');
+  }, 450);
+
+  /* Privacy pop-up close */
+  document.getElementById('privacyClose').addEventListener('click', function () {
+    document.getElementById('privacyPopup').style.display = 'none';
+  });
+
+  /* Newsletter submit: unobserved behaviour — do not submit anywhere */
+  document.getElementById('newsForm').addEventListener('submit', function (e) { e.preventDefault(); });
+
+  /* Fade in on scroll */
+  var fadeObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        fadeObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.fadein').forEach(function (el) { fadeObs.observe(el); });
+
+  /* Audience line scramble / rotation */
+  var audienceLine = document.getElementById('audienceLine');
+  var audiences = ['Directors', 'Designers', 'Agencies', 'Art directors'];
+  var aIdx = 0;
+  var scrambleChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&@';
+  function scrambleTo(target, done) {
+    var len = target.length;
+    var frame = 0;
+    var total = 14;
+    var timer = setInterval(function () {
+      frame++;
+      var reveal = Math.floor((frame / total) * len);
+      var out = target.slice(0, reveal);
+      for (var i = reveal; i < len; i++) {
+        out += scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+      }
+      audienceLine.textContent = 'Made for ' + out;
+      if (frame >= total) {
+        clearInterval(timer);
+        audienceLine.textContent = 'Made for ' + target;
+        if (done) done();
+      }
+    }, 30);
+  }
+  setInterval(function () {
+    aIdx = (aIdx + 1) % audiences.length;
+    scrambleTo(audiences[aIdx]);
+  }, 3200);
+
+  /* Hero search placeholder cycles through example queries */
+  var heroSearch = document.getElementById('heroSearch');
+  var queries = ['KNIGHT ON A HORSE', 'REFLECTIONS ON THE WATER'];
+  var qIdx = 0;
+  setInterval(function () {
+    qIdx = (qIdx + 1) % queries.length;
+    heroSearch.value = queries[qIdx];
+  }, 3000);
+
+  /* Pricing toggle: behaviour unobserved — only the selected state changes,
+     the displayed (Yearly) prices stay as observed */
+  var tM = document.getElementById('tglMonthly');
+  var tY = document.getElementById('tglYearly');
+  tM.addEventListener('click', function () {
+    tM.classList.add('on'); tY.classList.remove('on');
+  });
+  tY.addEventListener('click', function () {
+    tY.classList.add('on'); tM.classList.remove('on');
+  });
+})();
+</script>
+</body>
+</html>

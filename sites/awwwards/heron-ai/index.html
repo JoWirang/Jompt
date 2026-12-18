@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumbline AI — An AI agent that works inside your design tools</title>
+<meta name="description" content="Plumbline AI — fictional AI agent for architecture design tools (demo).">
+<style>
+:root{--red:#F15534;--ink:#282828;--bg:#f4f1ea;--line:rgba(40,40,40,.18);--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;line-height:1.45;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:inherit}
+.d{font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.92;font-stretch:condensed}
+.lab{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.sec{position:relative;padding:110px 3vw;border-top:1px solid var(--line)}
+.sec::before,.sec::after{content:"+";position:absolute;top:-9px;font-size:16px;color:var(--ink);background:var(--bg);line-height:1}
+.sec::before{left:1vw}.sec::after{right:1vw}
+/* preloader */
+#pre{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;transition:opacity .6s}
+#pre.gone{opacity:0;pointer-events:none}
+#pre .box{width:min(520px,80vw)}
+#pre .n{font-family:var(--mono);font-size:64px;font-weight:700}
+#pre .bar{height:2px;background:var(--red);width:0}
+/* badge / header */
+.badge{position:fixed;right:0;top:50%;z-index:90;writing-mode:vertical-rl;background:var(--ink);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.18em;padding:14px 6px;text-transform:uppercase}
+header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;justify-content:space-between;align-items:center;padding:14px 3vw;background:linear-gradient(var(--bg),rgba(244,241,234,0));font-size:12px;font-weight:700;letter-spacing:.06em}
+header nav{display:flex;gap:26px}
+header .c{color:var(--red)}
+/* cursor */
+#cur{position:fixed;z-index:150;pointer-events:none;width:10px;height:10px;background:var(--red);left:-30px;top:-30px}
+#tip{position:fixed;z-index:149;pointer-events:none;background:#000;color:#fff;font-family:var(--mono);font-size:10px;padding:6px 9px;letter-spacing:.08em;display:none;white-space:nowrap}
+/* hero */
+.hero{padding-top:90px}
+.bld{position:relative;height:min(62vh,560px);border:1px solid var(--line);margin:0 0 26px;cursor:crosshair;overflow:hidden;background:
+ repeating-linear-gradient(0deg,transparent 0 40px,rgba(40,40,40,.07) 40px 41px),repeating-linear-gradient(90deg,transparent 0 40px,rgba(40,40,40,.07) 40px 41px)}
+.bld svg{position:absolute;inset:0;width:100%;height:100%}
+.sel{position:absolute;background:rgba(241,85,52,.22);border:1px solid var(--red);display:none;pointer-events:none}
+.hs{position:absolute;width:20px;height:20px;background:rgba(241,85,52,.4);border:1px solid var(--red)}
+.vcard{position:absolute;background:var(--red);color:#fff;font-family:var(--mono);font-size:11px;padding:10px 12px;letter-spacing:.06em;display:none;max-width:240px}
+.vlab{position:absolute;font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+.hero h1{font-size:clamp(40px,8.2vw,150px);max-width:14ch}
+.hero .sub{max-width:62ch;margin:24px 0 16px;font-size:16px}
+.hero .dm{font-family:var(--mono);font-size:12px;letter-spacing:.14em;border-bottom:2px solid var(--ink);padding-bottom:3px}
+.mq{margin-top:50px;overflow:hidden;border-block:1px solid var(--line);padding:14px 0;white-space:nowrap}
+.mq div{display:inline-block;animation:mq 22s linear infinite;font-family:var(--mono);font-size:22px;letter-spacing:.06em}
+.mq span{margin-right:48px}.mq i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);transform:rotate(45deg);margin-right:48px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* manifesto */
+.man{display:grid;grid-template-columns:1fr 1.4fr;gap:4vw;align-items:center}
+.man .im{aspect-ratio:3/4;border:1px solid var(--line);background:linear-gradient(160deg,#cfcac0,#8f8a80 60%,#59564f);position:relative}
+.man .im::after{content:"";position:absolute;right:14%;top:14%;width:34%;aspect-ratio:1;border-radius:50%;background:var(--red)}
+.man p{font-size:clamp(28px,4vw,66px)}
+.man p span{color:rgba(40,40,40,.22);transition:color .2s}.man p span.on{color:var(--ink)}
+/* clients */
+.cl{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-bottom:30px}
+.cl h3{font-size:clamp(18px,2vw,30px);max-width:36ch}
+.ctl{display:flex;gap:10px;align-items:center;font-family:var(--mono)}
+.ctl button{border:1px solid var(--ink);background:none;padding:8px 14px;font-family:var(--mono);font-size:11px}
+.logos{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.logos div{padding:44px 16px;border-right:1px solid var(--line);font-weight:900;text-transform:uppercase;font-size:clamp(14px,1.6vw,24px);letter-spacing:-.02em;text-align:center}
+/* problems */
+.pr h2,.pn h2,.why h2,.uc h2,.cta h2,.ag h2{font-size:clamp(34px,5.6vw,100px)}
+.pr .in{max-width:60ch;margin:20px 0 50px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line)}
+.cols div{padding:26px 16px 30px;border-right:1px solid var(--line);opacity:0;transform:translateY(20px);transition:all .7s}
+.cols.show div{opacity:1;transform:none}
+.cols svg{width:100%;height:150px;margin-bottom:16px}
+.cols b{display:block;font-size:clamp(18px,1.8vw,28px);line-height:.95;margin-bottom:12px;text-transform:uppercase;letter-spacing:-.03em}
+.cols p{font-size:14px}
+/* pinned plan */
+.pn{height:420vh;padding:0;border-top:1px solid var(--line)}
+.pn .st{position:sticky;top:0;height:100vh;padding:80px 3vw 30px;overflow:hidden}
+.pn h2 span{display:block;color:rgba(40,40,40,.18);transition:color .4s}.pn h2 span.on{color:var(--ink)}
+.plan{position:absolute;left:3vw;right:3vw;top:230px;bottom:90px;transition:transform .5s}
+.plan svg{width:100%;height:100%}
+.plan .w{stroke:var(--ink);fill:none;transition:stroke-width .4s,opacity .4s}
+.plan .det{opacity:0;transition:opacity .5s}
+.hsb{position:absolute;width:30px;height:30px;background:rgba(241,85,52,.4);border:1px solid var(--red);font-family:var(--mono);font-size:10px;display:none;place-items:center;cursor:pointer}
+.pop{position:absolute;background:#fff;border:1px solid var(--red);padding:14px;max-width:300px;font-size:12px;display:none;z-index:6}
+.pop b{display:block;color:var(--red);font-family:var(--mono);margin-bottom:4px}
+.intro{position:absolute;left:3vw;bottom:24px;width:min(380px,90vw);background:var(--bg);border:1px solid var(--ink);padding:14px;font-size:13px;z-index:5}
+.intro em{display:block;margin-top:8px;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--red)}
+.ag{position:absolute;right:0;top:0;bottom:0;width:min(420px,92vw);background:var(--ink);color:#fff;padding:90px 28px 30px;transform:translateX(105%);transition:transform .6s;z-index:7}
+.ag.on{transform:none}
+.ag h2{font-size:clamp(28px,3vw,46px);margin:12px 0 16px}.ag li{margin:6px 0 6px 16px;font-size:13px}
+/* products */
+.pd{background:var(--bg)}
+.pc{border:1px solid var(--ink);padding:30px;margin-bottom:-20px;background:var(--bg);position:sticky;top:90px;min-height:360px;display:grid;grid-template-columns:1fr 1.2fr;gap:3vw}
+.pc:nth-child(2){top:130px;background:#ebe7de}
+.pc h3{font-size:clamp(26px,3.2vw,52px);margin-bottom:14px}
+.mock{border:1px solid var(--line);background:#fff;padding:14px;font-family:var(--mono);font-size:11px;line-height:1.7}
+.mock .r{color:var(--red)}
+/* why */
+.why .row{border-top:1px solid var(--ink);padding:26px 0;display:grid;grid-template-columns:1fr 1.2fr;gap:3vw;position:relative}
+.why .row::before{content:"";position:absolute;left:-3vw;right:-3vw;top:-1px;height:2px;background:var(--red)}
+.why .row b{font-size:clamp(34px,5vw,84px)}
+.why .row p{font-size:15px;margin-top:10px;max-width:30ch}
+.why .vi{border:1px solid var(--line);padding:16px;font-family:var(--mono);font-size:11px;background:#fff;line-height:1.7}
+.why .vi .r{color:var(--red)}
+/* use cases */
+.uc .g{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin-top:40px}
+.uc .im{aspect-ratio:1;border:1px solid var(--line);position:relative;background:linear-gradient(160deg,#cfcac0,#8f8a80 60%,#59564f);transition:filter .4s}
+.uc .im i{position:absolute;background:var(--red);transition:all .5s}
+.acc button{display:flex;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--ink);background:none;padding:18px 0;text-align:left;font-weight:900;text-transform:uppercase;font-size:clamp(18px,2vw,30px);letter-spacing:-.03em}
+.acc p{max-height:0;overflow:hidden;transition:max-height .4s;font-size:15px}
+.acc .o p{max-height:100px;padding-bottom:16px}
+/* cta */
+.cta{text-align:center;padding:140px 3vw}
+.cta p{max-width:50ch;margin:20px auto 30px}
+.btn{display:inline-block;background:var(--red);color:#fff;padding:16px 36px;font-family:var(--mono);font-size:12px;letter-spacing:.14em}
+.cta .co{position:absolute;font-family:var(--mono);font-size:10px}
+/* footer */
+footer{border-top:1px solid var(--ink);padding:0 3vw 30px;background:var(--bg)}
+.fi{height:140px;margin:0 -3vw 30px;background:linear-gradient(90deg,#8f8a80,#cfcac0 40%,#59564f)}
+.ft{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px;font-size:13px}
+.ft b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;margin-bottom:10px}
+.ft a{display:block;margin-bottom:5px}
+.ft .sub input{width:100%;border:0;border-bottom:1px solid var(--ink);background:none;padding:8px 0;margin-top:8px}
+.giant{font-weight:900;font-size:clamp(60px,15vw,260px);letter-spacing:-.05em;line-height:.9;color:transparent;-webkit-text-stroke:2px var(--ink);margin:50px 0 20px;white-space:nowrap;overflow:hidden}
+.legal{display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.1em;justify-content:space-between}
+/* cookie */
+#ck{position:fixed;left:3vw;bottom:20px;z-index:120;background:var(--ink);color:#fff;padding:14px 18px;font-size:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;max-width:min(560px,94vw)}
+#ck button{border:1px solid #fff;background:none;padding:6px 14px;font-family:var(--mono);font-size:11px}
+@media(max-width:900px){.man,.pc,.why .row,.uc .g,.ft{grid-template-columns:1fr}.cols{grid-template-columns:1fr 1fr}.logos{grid-template-columns:1fr}header nav a:not(.c){display:none}.pn{height:auto}.pn .st{position:relative;height:auto;min-height:100vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pre"><div class="box"><div class="lab">LOADING</div><div class="n" id="pn">0%</div><div class="bar" id="pb"></div></div></div>
+<div id="cur"></div><div id="tip"></div>
+<div class="badge">Site of the Day</div>
+<header><a href="#top" style="font-size:16px;font-weight:900;letter-spacing:-.03em">Plumbline AI</a><nav><a href="#prod">PRODUCT</a><a href="#cta">PRICING</a><a href="#why">RESOURCES</a><a href="#uc">ABOUT</a><a class="c" href="#cta">CONTACT US</a></nav></header>
+
+<section class="sec hero" id="top" style="border-top:0">
+  <div class="bld" id="bld">
+    <svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#282828" stroke-width="2"><path d="M80 380V120h520v260M80 120l60-40h460l0 40M150 150h110v90H150zM300 150h110v90H300zM450 150h110v90H450zM150 280h110v100M300 280h260v100"/><path d="M700 380V230M700 280l-70-60M700 270l60-70M700 300l-50-30M700 300l55-35M640 220l-30-12M770 205l40-16"/></g><g stroke="#282828" stroke-opacity=".3"><path d="M0 380H1000M40 0v420M960 0v420"/></g></svg>
+    <span class="vlab" style="left:18%;top:20%">IBC 1011.11 HANDRAILS REQUIRED.</span>
+    <span class="vlab" style="left:60%;top:34%">IBC 1015.2 GUARDRAIL REQUIRED FOR FALL PROTECTION</span>
+    <div class="hs" id="hhs" style="left:72%;top:46%"></div>
+    <div class="vcard" id="vc" style="left:56%;top:56%">IBC 1015.2<br>GUARDRAIL REQUIRED FOR FALL PROTECTION</div>
+    <div class="sel" id="sel"></div>
+  </div>
+  <h1 class="d">AN AI AGENT THAT WORKS INSIDE YOUR DESIGN TOOLS</h1>
+  <p class="sub">Plumbline AI reviews your model, identifies issues, and proposes solutions. Upon approval, it edits automatically. Concept crafted by Lanternhall, the award-winning design agency.</p>
+  <a class="dm" href="#man">DISCOVER MORE</a>
+  <div class="mq"><div><span>FASTER ITERATIONS</span><i></i><span>FEWER MISTAKES</span><i></i><span>LESS BUSYWORK</span><i></i><span>FASTER ITERATIONS</span><i></i><span>FEWER MISTAKES</span><i></i><span>LESS BUSYWORK</span><i></i></div></div>
+</section>
+
+<section class="sec man" id="man"><div class="im"></div><p class="d" id="mp">THE REPETITIVE PARTS OF MODELLING SHOULDN'T EAT YOUR DAY. Plumbline AI HANDLES THE FIDDLY, MANUAL WORK SO YOU CAN STAY FOCUSED ON THE DESIGN, NOT THE SOFTWARE.</p></section>
+
+<section class="sec">
+  <div class="cl"><div><div class="lab">CLIENTS</div><h3 class="d" style="margin-top:10px">WORKS NATIVELY INSIDE THE TOOLS YOU ALREADY USE, INCLUDING MODELCRAFT, CURVEFORM, PLANSMITH AND SKETCHBENCH.</h3></div>
+  <div class="ctl"><button id="pv" type="button">Previous slide</button><span id="ct">1 / 9</span><button id="nx" type="button">Next slide</button></div></div>
+  <div class="logos" id="lg"></div>
+</section>
+
+<section class="sec pr">
+  <div class="lab">PROBLEMS</div>
+  <h2 class="d" style="margin-top:12px">YOUR DESIGN TOOLS DO WHAT YOU TELL THEM, NOTHING MORE</h2>
+  <p class="in">Design software is powerful but passive. It waits for every instruction, gives no advice, and can't act on its own, so all the repetitive work stays on you.</p>
+  <div class="cols" id="cols">
+    <div><svg viewBox="0 0 100 80"><g fill="none" stroke="#282828" stroke-width="1.2"><path d="M30 30l20-10 20 10-20 10zM30 30v14l20 10 20-10V30M50 40v14"/><ellipse cx="50" cy="64" rx="26" ry="8"/></g></svg><b>[01] MANUAL / EVERY / CHANGE IS / ON YOU</b><p>You make each edit by hand, one at a time, even the ones you've done a hundred times before.</p></div>
+    <div><svg viewBox="0 0 100 80"><g fill="none" stroke="#282828" stroke-width="1.2"><path d="M26 34l20-10 20 10-20 10zM26 34v14l20 10 20-10V34"/><circle cx="72" cy="56" r="12"/></g></svg><b>[02] DISJOINTED / AI HELP / SITS OUTSIDE / YOUR MODEL</b><p>Generic AI tools can't see your project, so you keep copying, pasting, and re-explaining the same context.</p></div>
+    <div><svg viewBox="0 0 100 80"><g fill="none" stroke="#282828" stroke-width="1.2"><circle cx="50" cy="42" r="30"/><path d="M36 38l14-7 14 7-14 7zM36 38v12l14 7 14-7V38"/></g></svg><b>[03] BLIND / NOTHING / WATCHES FOR / PROBLEMS</b><p>Issues sit quietly in your model until you happen to spot them, if you spot them at all.</p></div>
+    <div><svg viewBox="0 0 100 80"><g fill="none" stroke="#282828" stroke-width="1.2"><path d="M20 30l30-12 30 12-30 12zM20 30v8l30 12 30-12v-8M20 46l30 12 30-12M20 54l30 12 30-12"/></g></svg><b>[04] SLOW / SMALL / TASKS PILE UP INTO / LOST DAYS</b><p>The fiddly work that fills your week is exactly the work software should be doing for you.</p></div>
+  </div>
+</section>
+
+<section class="pn" id="pn2">
+  <div class="st">
+    <h2 class="d" id="ph"><span>RIGHT THERE WITH YOU</span><span>FOR THE WHOLE DESIGN</span></h2>
+    <div class="plan" id="plan">
+      <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid meet">
+        <rect class="w" id="wall" x="60" y="30" width="680" height="280" stroke-width="1"/>
+        <g class="det" id="det"><path class="w" stroke-width="3" d="M60 150H300M440 30V150M440 150H740M300 150V310"/><rect class="w" x="100" y="190" width="70" height="40"/><rect class="w" x="200" y="190" width="70" height="40"/><rect class="w" x="480" y="60" width="60" height="60"/><rect class="w" x="580" y="60" width="60" height="60"/><path class="w" stroke-width="1" d="M60 18H740M60 322H740"/><text x="70" y="60" font-size="12" font-family="monospace" fill="#282828">D8</text><text x="320" y="200" font-size="12" font-family="monospace" fill="#282828">RESTAURANT</text><text x="720" y="140" font-size="12" font-family="monospace" fill="#282828">D9</text></g>
+        <g id="an"><path id="a1" d="M110 80L110 280L300 280" stroke="#F15534" stroke-width="3" fill="none" style="display:none"/><path id="a2" d="M300 310L340 270" stroke="#F15534" stroke-width="3" fill="none" style="display:none"/><circle id="a3" cx="630" cy="250" r="45" fill="rgba(241,85,52,.25)" stroke="#F15534" style="display:none"/></g>
+      </svg>
+      <div class="hsb" id="h1" style="left:11%;top:26%">01</div><div class="hsb" id="h2" style="left:36%;top:82%">02</div><div class="hsb" id="h3" style="left:76%;top:70%">03</div>
+      <div class="pop" id="pp"></div>
+    </div>
+    <div class="intro" id="intro"><span id="it"></span><em id="ie">[SCROLL TO CONTINUE]</em></div>
+    <aside class="ag" id="ag"><div class="lab">YOUR MODEL. YOUR TOOLS. CONNECTED.</div><h2 class="d">RUN AN AGENT NATIVELY IN YOUR MODEL</h2><p style="font-size:13px">Plumbline AI runs inside the design software you already use. It reads your model, understands what you're working on, and can make changes directly, with every action shown to you first so nothing happens without your say-so.</p><ul><li>Works with Modelcraft, Curveform, Plansmith, Sketchbench.</li><li>Understands your geometry and intent.</li><li>Suggests fixes while you work.</li><li>Edits automatically after your approval.</li></ul></aside>
+  </div>
+</section>
+
+<section class="sec pd" id="prod">
+  <div class="pc"><div><div class="lab">[01]</div><h3 class="d">Plumbline AI CHAT WIDGET</h3><p>A chat that floats over your design tool. Ask it about your model or tell it what to change, and it acts inside the software on your approval.</p><p style="margin-top:14px"><a class="dm" href="#prod" style="font-family:var(--mono);font-size:12px;border-bottom:2px solid var(--ink)">LEARN MORE</a></p></div>
+    <div class="mock"><span class="r">■ Meeting room (large)</span><br>&gt; Does the large meeting room have enough clearance for HVAC?<br>&gt; how much tempered glass is required<br>The current ceiling void is 180mm. A Ø250 duct needs 25mm insulation on each side plus a minimum hanger clearance — roughly 300mm total per ASHRAE guidance. That's a 120mm shortfall, which falls…</div></div>
+  <div class="pc"><div><div class="lab">[02]</div><h3 class="d">Plumbline AI DASHBOARD</h3><p>Ask code questions about your building and get answers that reflect how the code applies to your layout, occupancy, and conditions, not just what the requirements say in isolation.</p><p style="margin-top:14px"><a class="dm" href="#prod" style="font-family:var(--mono);font-size:12px;border-bottom:2px solid var(--ink)">LEARN MORE</a></p></div>
+    <div class="mock">WELCOME BACK, DAVID — 3 projects need your attention today.<br>ACTIVE 8 · PENDING 4 · MODEL HEALTH 94% · TIME SAVED 16.8 hrs<br><b>AI ACTIVITY</b><br><span class="r">DUPLICATE WALL TYPES DETECTED</span><br><span class="r">DOOR FAMILY MISSING PARAMETER</span><br>UNUSED FAMILIES FOUND<br>NAMING STANDARDS PASSED<br><b>PENDING APPROVAL (3)</b><br>RENAME 284 ROOMS / Commercial Tower<br>MERGE 17 DUPLICATE FAMILIES / Hospital<br>DELETE 39 UNUSED TYPES / Residential</div></div>
+</section>
+
+<section class="sec why" id="why">
+  <div class="lab">WHY US</div>
+  <h2 class="d" style="margin:12px 0 18px">BUILT TO WORK THE WAY YOU DO</h2>
+  <p style="max-width:60ch;margin-bottom:10px">Plumbline AI fits into your process instead of replacing it. It watches quietly, speaks up when something needs attention, and only acts when you say so, so you stay in control the whole way through.</p>
+  <p class="lab" style="margin-bottom:40px;color:var(--red)">[SCROLL TO CONTINUE]</p>
+  <div class="row"><div><b class="d">OBSERVE</b><p>Plumbline AI watches your model as you design</p></div><div class="vi"><span class="r">IBC 1015.8 low window sill height</span><br><span class="r">IBC 1011.5.2 RISER HEIGHT EXCEEDS CODE</span></div></div>
+  <div class="row"><div><b class="d">ADVISE</b><p>It flags issues and suggests fixes in plain language</p></div><div class="vi">12M X 24M<br><span class="r">IBC 1020.2 CORRIDOR WIDTH VIOLATION</span><br>VIOLATION #01 / CORRIDOR WIDTH VIOLATION (IBC 1020.2)<br>Corridor width is less than 36 inches, does not meet minimum requirements for accessibility and egress.<br><b>AI-SUGGESTED FIX</b><br>• Widen the corridor to at least 36 inches to comply with accessibility and emergency egress standards.<br>• Reposition furniture or adjust wall layout as needed to maintain clear, code-compliant path.</div></div>
+  <div class="row"><div><b class="d">ACT</b><p>With your approval, it makes the edit directly in the model</p></div><div class="vi">12M X 8M · 22M X 16M<br><b>CHECKING</b><br>1 Corridor width<br><span class="r">2 Door swing direction</span><br>3 Naming standards</div></div>
+  <div class="row"><div><b class="d">LEARN</b><p>It picks up your firm's standards and gets more useful over time</p></div><div class="vi"><b>LEARNED PATTERN</b><br>LAYER STRUCTURE<br>DOOR / WINDOW RULES<br>ANNOTATION STYLE<br>DIMENSION</div></div>
+</section>
+
+<section class="sec uc" id="uc">
+  <div class="lab">USE CASES</div>
+  <h2 class="d" style="margin-top:12px">MADE FOR THE PEOPLE IN THE MODEL</h2>
+  <div class="g"><div class="im" id="uim"><i style="left:20%;top:20%;width:30%;height:30%"></i></div><div class="acc" id="acc"></div></div>
+</section>
+
+<section class="sec cta" id="cta">
+  <span class="co" style="left:1vw;top:20px">[0,246]</span><span class="co" style="right:1vw;top:20px">[831,0]</span><span class="co" style="left:1vw;bottom:20px">[2303,0]</span><span class="co" style="right:1vw;bottom:20px">[0,544]</span>
+  <h2 class="d">SEE WHAT Plumbline AI CAN DO IN YOUR MODEL</h2>
+  <p>Book a demo and we'll show Plumbline AI working inside one of your own projects.</p>
+  <a class="btn" href="#cta">CONTACT US</a>
+</section>
+
+<footer>
+  <div class="fi"></div>
+  <div class="ft">
+    <div class="sub"><h3 class="d" style="font-size:28px;margin-bottom:14px">AN AI AGENT THAT WORKS INSIDE YOUR DESIGN TOOLS</h3><b>SUBSCRIBE</b>Want to see more cool websites like this?<br>Sign up for occasional updates from Lanternhall.<input type="email" placeholder="Enter your email" aria-label="Email"></div>
+    <div><b>COMPANY</b><a href="#top">Home</a><a href="#uc">About us</a><a href="#cta">Contact us</a></div>
+    <div><b>PRODUCT</b><a href="#prod">Plumbline AI Chat Widget</a><a href="#prod">Plumbline AI Dashboard</a><a href="#cta">Pricing</a></div>
+    <div><b>RESOURCES</b><a href="#why">Insights</a><a href="#why">AI Practices</a><a href="#why">Design Workflows</a><b style="margin-top:14px">ADDRESS</b>60 Example Place, Harbourton 0000, Northmere<br><a href="#cta">Direction</a></div>
+    <div><b>NEW BUSINESS</b>hello@plumblineai.example<b style="margin-top:14px">GENERAL INQUIRIES</b>hello@plumblineai.example<b style="margin-top:14px">SOCIAL</b><a href="#top">Website</a><a href="#top">Showcase</a><a href="#top">Gallery</a><a href="#top">Awards</a><a href="#top">Instagram</a><a href="#top">Linkedin</a></div>
+  </div>
+  <div class="giant">Plumbline AI</div>
+  <div class="legal"><span>©2026 Plumbline AI. ALL RIGHTS RESERVED. CONCEPT CRAFTED BY LANTERNHALL</span><span>Privacy Policy · Terms &amp; Conditions · Cookie Policy</span></div>
+</footer>
+
+<div id="ck"><span>We use cookies…</span><button type="button" id="ac">ACCEPT</button><button type="button" id="rj">REJECT</button></div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  // preloader
+  var p=0,iv=setInterval(function(){p+=Math.random()*14+6;if(p>=100){p=100;clearInterval(iv);setTimeout(function(){$('pre').classList.add('gone')},250)}$('pn').textContent=Math.floor(p)+'%';$('pb').style.width=p+'%'},110);
+  // cookie
+  $('ac').onclick=$('rj').onclick=function(){$('ck').style.display='none'};
+  // cursor + hero drag
+  var cur=$('cur'),tip=$('tip'),bld=$('bld'),sel=$('sel'),vc=$('vc'),hhs=$('hhs'),drag=null;
+  addEventListener('mousemove',function(e){
+    cur.style.left=(e.clientX-5)+'px';cur.style.top=(e.clientY-5)+'px';
+    var r=bld.getBoundingClientRect(),inb=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    if(inb){tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.textContent=drag?'X:'+Math.round(e.clientX)+'PX Y:'+Math.round(e.clientY)+'PX':'CLICK AND DRAG YOUR MOUSE TO SEE VIOLATIONS  X:'+Math.round(e.clientX)+'PX Y:'+Math.round(e.clientY)+'PX'}else tip.style.display='none';
+    if(drag){var x=Math.min(e.clientX,drag.x)-r.left,y=Math.min(e.clientY,drag.y)-r.top;sel.style.cssText='display:block;left:'+x+'px;top:'+y+'px;width:'+Math.abs(e.clientX-drag.x)+'px;height:'+Math.abs(e.clientY-drag.y)+'px';
+      var h=hhs.getBoundingClientRect(),sr=sel.getBoundingClientRect();
+      if(sr.right>h.left&&sr.left<h.right&&sr.bottom>h.top&&sr.top<h.bottom&&(Date.now()-drag.t)>600){vc.style.display='block'}}
+  });
+  bld.addEventListener('mousedown',function(e){drag={x:e.clientX,y:e.clientY,t:Date.now()}});
+  addEventListener('mouseup',function(){drag=null;sel.style.display='none'});
+  // manifesto fill
+  var mp=$('mp'),words=mp.textContent.split(' ');mp.innerHTML=words.map(function(w){return '<span>'+w+'</span>'}).join(' ');var ms=mp.querySelectorAll('span');
+  // clients
+  var names=["Pinecrest Angel Group","Vertex Innovation Capital","Halden & Marsh","Verdant BIM Consultants","Northbridge Ventures","Aurelia Studio","Quanta Design Systems","Meridian Architects","Solstice Design Co."],ci=0;
+  function cl(){var h='';for(var k=0;k<3;k++)h+='<div>'+names[(ci+k)%9]+'</div>';$('lg').innerHTML=h;$('ct').textContent=(ci+1)+' / 9'}
+  $('nx').onclick=function(){ci=(ci+1)%9;cl()};$('pv').onclick=function(){ci=(ci+8)%9;cl()};cl();
+  // problems
+  var cols=$('cols');
+  // pinned plan
+  var pn=$('pn2'),ph=$('ph').children,intro=$('intro'),it=$('it'),ie=$('ie'),pl=$('plan'),wall=$('wall'),det=$('det'),ag=$('ag');
+  var T=["Architects spend hours on manual modeling, coordination, and cleanup, work that is repetitive and rule-based, the kind of task that shouldn't need a person doing it by hand every time.","Plumbline AI works inside your design tool as an agent that sees your model, flags issues, and makes edits on your approval, so the busywork stops eating your day.","[CLICK ON VIOLATION]"];
+  var POP={1:['IBC 1017.2','Exit Access Travel Distance','Assembly occupancies without sprinklers are limited to 75 ft of exit travel distance. This layout exceeds the maximum allowable path length.'],2:['IBC 1010.1.2.1','Door Swing Direction','Egress doors serving an occupant load of 50 or more must swing in the direction of egress travel. This door swings against the exit path.'],3:['ICC A117.1 §604.3.1','Accessible Toilet Clearance','Accessible restrooms require a 60" turning radius. This layout does not provide sufficient maneuvering space.']};
+  var hs=[$('h1'),$('h2'),$('h3')],pp=$('pp'),an=[$('a1'),$('a2'),$('a3')];
+  hs.forEach(function(b,n){b.onclick=function(){var d=POP[n+1];pp.innerHTML='<b>'+d[0]+'</b>'+d[1]+'<br>'+d[2];pp.style.display='block';pp.style.left=Math.min(b.offsetLeft+40,pl.offsetWidth-310)+'px';pp.style.top=Math.max(0,b.offsetTop-30)+'px';an.forEach(function(a,m){a.style.display=m===n?'block':'none'})}});
+  function upd(){
+    var vh=innerHeight;
+    // problems reveal
+    if(cols.getBoundingClientRect().top<vh*.85)cols.classList.add('show');
+    // manifesto
+    var mr=mp.getBoundingClientRect(),mpv=Math.min(1,Math.max(0,(vh*.85-mr.top)/(mr.height+vh*.4)));var cnt=Math.floor(mpv*ms.length);ms.forEach(function(s,i){s.classList.toggle('on',i<cnt)});
+    // pinned
+    var r=pn.getBoundingClientRect(),pr=Math.min(1,Math.max(0,-r.top/(r.height-vh)));
+    ph[0].classList.toggle('on',pr>.02&&pr<.9);ph[1].classList.toggle('on',pr>.1&&pr<.9);
+    wall.setAttribute('stroke-width',1+Math.min(1,pr/.2)*3);det.style.opacity=Math.min(1,Math.max(0,(pr-.15)/.15));
+    pl.style.transform='scale('+(1+Math.min(1,pr/.5)*.18)+')';
+    var ti=pr<.3?0:pr<.45?1:2;it.textContent=T[ti];ie.style.display=ti<2?'block':'none';
+    var show=pr>.5&&pr<.8;hs.forEach(function(b){b.style.display=show?'grid':'none'});
+    if(!show){pp.style.display='none';an.forEach(function(a){a.style.display='none'})}
+    ag.classList.toggle('on',pr>=.82);
+  }
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+  // use cases
+  var R=[["ARCHITECTS","Hand the repetitive modeling to Plumbline AI and keep your focus on design."],["INTERIOR DESIGNERS","Get quick help with layouts, fixtures, and clearances without leaving your model."],["LANDSCAPE ARCHITECTS","Sort grading, site elements, and layouts without the manual grind."],["ENGINEERS","Run discipline-specific checks and edits in the model, so coordination issues surface earlier."],["BIM MANAGERS","Keep models clean and on-standard with an agent that knows your firm's rules."],["DRAFTERS","Skip the tedious drawing cleanup and let Plumbline AI handle the repeatable parts."],["DESIGN LEADS","Keep quality and standards consistent across everyone's work."],["SMALL FIRMS","Get the output of a bigger team without adding headcount."]];
+  var acc=$('acc'),uim=$('uim');
+  acc.innerHTML=R.map(function(r,i){return '<div data-i="'+i+'"><button type="button"><span>'+r[0]+'</span><span>+</span></button><p>'+r[1]+'</p></div>'}).join('');
+  acc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.parentNode,open=d.classList.contains('o');[].forEach.call(acc.children,function(c){c.classList.remove('o');c.querySelector('span:last-child').textContent='+'});
+    if(!open){d.classList.add('o');b.querySelector('span:last-child').textContent='−';var i=+d.dataset.i;var f=uim.firstChild;f.style.left=(10+(i*9)%60)+'%';f.style.top=(10+(i*13)%55)+'%';f.style.width=(18+(i%3)*10)+'%';f.style.height=(18+((i+1)%3)*10)+'%'}});
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

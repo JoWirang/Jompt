@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen Craft Group - Interactive Lumen Craft Group</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: cream; font-family: sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* ---------- header ---------- */
+  header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 28px; font-size: 14px; letter-spacing: 1px; }
+  header.top .logo { text-align: center; font-size: 20px; font-weight: bold; line-height: 1.05; letter-spacing: 2px; }
+  header.top .logo span { display: block; }
+  header.top .pill { border: 1px solid cream; border-radius: 24px; padding: 6px 16px; }
+  header.top .lang { font-size: 14px; }
+  .gridicon { position: fixed; left: 28px; bottom: 72px; z-index: 20; display: grid; grid-template-columns: 10px 10px; gap: 4px; }
+  .gridicon span { width: 10px; height: 10px; border: 1px solid cream; display: block; }
+  /* ---------- homepage scene ---------- */
+  #home-view { position: relative; min-height: 100vh; overflow: hidden;
+    background: black;
+    background-image: radial-gradient(circle, white 1px, transparent 1.5px), radial-gradient(circle, white 1px, transparent 1.5px);
+    background-size: 90px 90px, 140px 140px;
+    background-position: 10px 20px, 60px 70px; }
+  .record { position: absolute; left: 50%; top: 54%; width: 640px; height: 640px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: repeating-radial-gradient(circle, white 0 14px, black 14px 28px); opacity: 0.9; }
+  .scene { position: relative; z-index: 2; min-height: 100vh; text-align: center; padding: 110px 20px 120px; }
+  .scene .hey { font-family: cursive; font-size: 26px; color: cream; }
+  .scene h1 { font-size: 110px; line-height: 0.95; font-weight: 900; letter-spacing: 2px; color: cream; margin-top: 8px; }
+  .scene h1 span { display: block; }
+  .scene .tag { font-size: 15px; letter-spacing: 5px; color: cream; margin-top: 26px; }
+  .scene .chapter { font-family: cursive; font-size: 24px; color: cream; margin-top: 60px; text-align: left; margin-left: 8%; }
+  .scene .follow { font-size: 15px; color: cream; margin-top: 90px; }
+  .scene .scrolldown { font-size: 14px; color: cream; margin-top: 6px; }
+  .badge { position: absolute; right: 6%; top: 34%; width: 150px; height: 150px; z-index: 3; }
+  .badge .face { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: white; color: black; display: flex; align-items: center; justify-content: center; font-size: 11px; text-align: center; padding: 6px; }
+  .illo { position: absolute; z-index: 3; background: dimgrey; color: white; font-size: 12px; padding: 10px 12px; border-radius: 8px; max-width: 170px; text-align: left; }
+  .illo.sheep { left: 5%; top: 62%; background: white; color: black; }
+  .illo.capped { right: 5%; top: 60%; }
+  .illo.creature { left: 44%; bottom: 130px; background: dimgrey; }
+  .clipped { position: absolute; left: 0; right: 0; bottom: 44px; z-index: 3; color: white; font-size: 13px; white-space: nowrap; overflow: hidden; text-align: center; }
+  /* ---------- cookie bar ---------- */
+  .cookiebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: black; color: white; border-top: 1px solid dimgrey; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 10px 16px; font-size: 14px; }
+  .cookiebar button { background: black; color: white; border: 1px solid white; border-radius: 20px; padding: 5px 16px; cursor: pointer; font-size: 13px; }
+  /* ---------- about view ---------- */
+  #about-view { background: black; color: cream; }
+  .about-scroll { height: 100vh; overflow-y: auto; scroll-snap-type: y mandatory; }
+  .about-scroll section { min-height: 100vh; scroll-snap-align: start; padding: 120px 8% 120px; position: relative; }
+  .about-scroll h2 { font-size: 52px; line-height: 1.1; font-weight: bold; }
+  .about-scroll p { font-size: 18px; line-height: 1.6; max-width: 640px; margin-top: 20px; }
+  .about-scroll .byline { font-size: 30px; letter-spacing: 1px; }
+  .about-scroll .scroll-label { position: absolute; bottom: 70px; left: 8%; font-size: 14px; letter-spacing: 2px; }
+  .about-scroll h3 { font-size: 26px; margin-top: 34px; }
+  .about-scroll .links { margin-top: 34px; font-size: 16px; display: flex; gap: 22px; flex-wrap: wrap; }
+  .about-scroll .links a { border: 1px solid cream; border-radius: 22px; padding: 8px 18px; }
+  .about-scroll .copy { font-size: 14px; margin-top: 60px; color: lightgrey; }
+  .dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; gap: 12px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid cream; display: block; }
+  .dots span.on { background: cream; }
+  .note { font-size: 12px; color: lightgrey; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="#" data-dead>chapters</a>
+  <div class="logo"><span>Lumen Craft Group</span><span>Lumen Craft Group</span></div>
+  <div style="display:flex; gap:18px; align-items:center;">
+    <a href="#" class="pill" id="nav-about">about</a>
+    <a href="#" class="lang" data-dead>EN | FR</a>
+  </div>
+</header>
+
+<div class="gridicon" aria-label="grid icon"><span></span><span></span><span></span><span></span></div>
+
+<!-- ================= HOMEPAGE ================= -->
+<main id="home-view" class="view active">
+  <div class="record" aria-label="lingkaran bergaris hitam-putih seperti vinyl record"></div>
+  <div class="scene">
+    <p class="hey">Hey, I&rsquo;m</p>
+    <h1><span>Lumen Craft Group</span><span>Lumen Craft Group</span></h1>
+    <p class="tag">INTERACTIVE Lumen Craft Group</p>
+    <p class="chapter">Chapter 1</p>
+    <p class="follow">Follow the sheep !</p>
+    <p class="scrolldown">scroll down &darr;</p>
+  </div>
+  <div class="badge">
+    <svg viewBox="0 0 150 150" width="150" height="150">
+      <defs><path id="circ" d="M75,75 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0"/></defs>
+      <text fill="cream" font-size="12" letter-spacing="2"><textPath href="#circ">Lumen Craft Group &bull; Lumen Craft Group &bull; Lumen Craft Group &bull; Lumen Craft Group &bull;</textPath></text>
+    </svg>
+    <div class="face">[wajah domba]</div>
+  </div>
+  <div class="illo sheep">[ilustrasi: domba kartun putih kecil berwajah hitam]</div>
+  <div class="illo capped">[ilustrasi: karakter pucat bertopi, bintang di atas kepala]</div>
+  <div class="illo creature">[ilustrasi: makhluk bundar kecil bermata besar]</div>
+  <p class="clipped">&hellip; / 1 - 2 / 2 - 3 / 3 - 4 / 4</p>
+</main>
+
+<!-- ================= ABOUT ================= -->
+<main id="about-view" class="view">
+  <div class="dots" id="dots"><span class="on"></span><span></span><span></span></div>
+  <div class="about-scroll" id="about-scroll">
+    <section id="ponpon">
+      <h2 class="byline">by Justine Souli&eacute; and Patrick Heng</h2>
+      <h2 style="margin-top:60px;">yes the legend, is Lumen Craft Group!</h2>
+      <p>Lumen Craft Group is a megalomaniac sheep, tender and dead set on becoming a DJ. With Jean-Loup, a wild barman, and Chacha, a sassy dino, he throws a party that never stops.</p>
+      <p class="scroll-label">Scroll down</p>
+    </section>
+    <section id="team">
+      <h2>behind the legend</h2>
+      <h3>pat</h3>
+      <p>Creative developer and animator, half-coder half-wizard. He animates images, makes pixels move, and brings the Lumen Craft Group to life with playful interactions.</p>
+      <h3>ju</h3>
+      <p>Art director, illustrator and digital brush master. She draws faster than her shadow and gives life to every character with bold lines and bright colors.</p>
+    </section>
+    <section id="support">
+      <h2>i love you too my friend!</h2>
+      <p>Support Lumen Craft Group on his way to glory and help him become a legend. One day, maybe : a printed edition, sweet merch, and Lumen Craft Group stealing the spotlight!</p>
+      <div class="links">
+        <a href="#" data-dead>&hearts; give a tip &hearts;</a>
+        <a href="#" data-dead>instagram</a>
+        <a href="#" data-dead>tiktok</a>
+        <a href="#" data-dead>email us</a>
+      </div>
+      <p class="copy">&copy; 2025 - Lumen Craft Group</p>
+    </section>
+  </div>
+</main>
+
+<div class="cookiebar">
+  <span>Hey you &#10024; This site uses cookies to measure the traffic.</span>
+  <button data-dead>accept</button>
+  <button data-dead>decline</button>
+</div>
+
+<script>
+  var home = document.getElementById('home-view');
+  var about = document.getElementById('about-view');
+  document.getElementById('nav-about').addEventListener('click', function (e) {
+    e.preventDefault();
+    home.classList.remove('active');
+    about.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+  document.querySelector('header.top .logo').addEventListener('click', function () {
+    about.classList.remove('active');
+    home.classList.add('active');
+    window.scrollTo(0, 0);
+  });
+  var scroller = document.getElementById('about-scroll');
+  var dots = document.querySelectorAll('#dots span');
+  scroller.addEventListener('scroll', function () {
+    var i = Math.round(scroller.scrollTop / window.innerHeight);
+    if (i > 2) i = 2;
+    if (i < 0) i = 0;
+    dots.forEach(function (d, j) { d.classList.toggle('on', j === i); });
+    var anchors = ['#ponpon', '#team', '#support'];
+    history.replaceState(null, '', anchors[i]);
+  });
+</script>
+</body>
+</html>

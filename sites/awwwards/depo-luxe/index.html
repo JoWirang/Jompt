@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nori Pantry</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: black; color: white; font-family: sans-serif; }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+  /* ---------- Intro ---------- */
+  #intro { position: fixed; inset: 0; background: white; color: black; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.8s ease; }
+  #intro.done { opacity: 0; pointer-events: none; }
+  #intro span { display: block; font-size: clamp(40px, 8vw, 84px); font-weight: 300;
+    letter-spacing: 0.35em; text-indent: 0.35em; text-align: center; }
+
+  /* ---------- Hero (sticky full-screen) ---------- */
+  #hero { position: sticky; top: 0; height: 100vh; overflow: hidden; background: black; }
+  .still { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: black; border: 1px solid grey; color: grey; font-size: 15px; letter-spacing: 1px;
+    animation: kenburns 14s ease-in-out infinite alternate; transition: opacity 0.7s ease; }
+  @keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1%, 1%); } }
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center; padding: 20px 28px;
+    font-size: 15px; letter-spacing: 2px; }
+  .topbar .brand { font-size: 18px; letter-spacing: 1px; }
+  .topbar .feat { font-size: 13px; letter-spacing: 3px; }
+  .topbar .menuicon { font-size: 22px; letter-spacing: 2px; }
+  .rail { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); z-index: 5;
+    display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .rail .line { width: 1px; height: 90px; background: white; }
+  .rail .num { font-size: 16px; letter-spacing: 2px; }
+  .centre { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 0 60px; }
+  .centre button { color: white; }
+  .centre .ptitle { font-family: serif; font-style: italic; font-size: clamp(40px, 7vw, 88px);
+    line-height: 1.05; transition: opacity 0.5s ease; }
+  .centre .partist { margin-top: 14px; font-size: 16px; letter-spacing: 4px; transition: opacity 0.5s ease; }
+  .centre .hint { margin-top: 46px; font-size: 12px; letter-spacing: 3px; color: grey; }
+  .fading { opacity: 0; }
+  #spacer { height: 1400vh; }
+
+  /* ---------- Cookie box ---------- */
+  #cookie { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: min(380px, 90vw);
+    background: navy; color: white; padding: 18px 20px; border: 1px solid white; }
+  #cookie p { font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+  #cookie .row { display: flex; gap: 10px; }
+  #cookie button { border: 1px solid white; padding: 8px 16px; font-size: 13px; letter-spacing: 1px; }
+  #cookie button:hover { background: white; color: navy; }
+
+  /* ---------- Project view ---------- */
+  #project { position: fixed; inset: 0; background: black; z-index: 80; display: none;
+    align-items: center; justify-content: center; }
+  #project.open { display: flex; }
+  .frames { display: flex; gap: 20px; width: min(1000px, 92vw); }
+  .frame { flex: 1; min-height: 52vh; border: 1px solid grey; color: grey;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 20px; font-size: 15px; letter-spacing: 1px; }
+  .edge { position: absolute; z-index: 5; color: white; font-size: 14px; letter-spacing: 2px;
+    padding: 10px 14px; opacity: 0; transition: opacity 0.6s ease; }
+  .edge.show { opacity: 1; }
+  .edge.fs { top: 16px; left: 16px; }
+  .edge.pause { top: 50%; left: 16px; transform: translateY(-50%); }
+  .edge.sound { bottom: 16px; left: 16px; }
+  .edge.close { top: 16px; right: 16px; font-size: 20px; }
+  .edge[data-dead] { cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- Intro -->
+<div id="intro" role="status">
+  <span>D E P O</span>
+  <span>L U X E</span>
+</div>
+
+<!-- Hero -->
+<div id="hero">
+  <div class="still" id="still">[Still film — placeholder]</div>
+  <div class="topbar">
+    <span class="brand">Nori Pantry</span>
+    <span class="feat">Featured</span>
+    <button type="button" class="menuicon" data-dead aria-label="Menu">☰</button>
+  </div>
+  <div class="rail">
+    <div class="line"></div>
+    <span class="num" id="railNum">I</span>
+    <div class="line"></div>
+  </div>
+  <div class="centre">
+    <button type="button" id="centreTitle" aria-label="Buka proyek">
+      <span class="ptitle" id="pTitle">Número France</span><br>
+      <span class="partist" id="pArtist">Gus And Lo</span>
+    </button>
+    <p class="hint">SCROLL</p>
+  </div>
+</div>
+<div id="spacer"></div>
+
+<!-- Cookie box -->
+<div id="cookie">
+  <p>This website uses its own and third-party cookies necessary for its operation and to analyze your browsing habits. Also, some cookies are related to functionalities offered on the web. For more information, please access our Cookies Policy</p>
+  <div class="row">
+    <button type="button" data-dead>Settings</button>
+    <button type="button" data-cookie-close>Cancel</button>
+    <button type="button" data-cookie-close>Accept</button>
+  </div>
+</div>
+
+<!-- Project view -->
+<div id="project" aria-hidden="true">
+  <div class="frames">
+    <div class="frame">[Frame 1 — tirai biru / wanita — placeholder statis]</div>
+    <div class="frame">[Frame 2 — close-up kupu-kupu — placeholder statis]</div>
+  </div>
+  <button type="button" class="edge fs" id="edgeFs">Fullscreen</button>
+  <button type="button" class="edge pause" data-dead>Pause</button>
+  <button type="button" class="edge sound" data-dead>Sound On</button>
+  <button type="button" class="edge close" id="edgeClose" aria-label="Close">✕</button>
+</div>
+
+<script>
+(function () {
+  /* ---------- Intro ---------- */
+  var intro = document.getElementById('intro');
+  setTimeout(function () { intro.classList.add('done'); }, 1600);
+
+  /* ---------- Film unggulan: 7 item, loop setelah VII ---------- */
+  var items = [
+    { num: 'I',   title: 'Número France',  artist: 'Gus And Lo' },
+    { num: 'II',  title: 'The Most Wanted', artist: 'Iamddb' },
+    { num: 'III', title: 'Blue Voyage',    artist: 'Anitta' },
+    { num: 'IV',  title: 'Most Wanted',    artist: 'Iamddb' },
+    { num: 'V',   title: 'Romeo',          artist: 'Turbo Anitta' },
+    { num: 'VI',  title: 'Romeo',          artist: 'Turbo Anitta' },
+    { num: 'VII', title: 'Romeo',          artist: 'Turbo Anitta' }
+  ];
+  var still = document.getElementById('still');
+  var railNum = document.getElementById('railNum');
+  var pTitle = document.getElementById('pTitle');
+  var pArtist = document.getElementById('pArtist');
+  var current = -1;
+
+  function showItem(idx) {
+    if (idx === current) return;
+    current = idx;
+    var it = items[idx];
+    pTitle.classList.add('fading');
+    pArtist.classList.add('fading');
+    still.style.opacity = '0.35';
+    setTimeout(function () {
+      pTitle.textContent = it.title;
+      pArtist.textContent = it.artist;
+      railNum.textContent = it.num;
+      still.textContent = '[Still film ' + it.num + ' — ' + it.title + ' — placeholder]';
+      pTitle.classList.remove('fading');
+      pArtist.classList.remove('fading');
+      still.style.opacity = '1';
+    }, 350);
+  }
+
+  function onScroll() {
+    var vh = window.innerHeight;
+    var step = Math.floor((window.scrollY || 0) / vh);
+    var idx = ((step % items.length) + items.length) % items.length;
+    showItem(idx);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  showItem(0);
+
+  /* ---------- Cookie box ---------- */
+  var cookie = document.getElementById('cookie');
+  var cookieBtns = cookie.querySelectorAll('[data-cookie-close]');
+  for (var i = 0; i < cookieBtns.length; i++) {
+    cookieBtns[i].addEventListener('click', function () { cookie.style.display = 'none'; });
+  }
+
+  /* ---------- Halaman proyek ---------- */
+  var project = document.getElementById('project');
+  var centreTitle = document.getElementById('centreTitle');
+  var edgeClose = document.getElementById('edgeClose');
+  var edgeFs = document.getElementById('edgeFs');
+  var edges = project.querySelectorAll('.edge');
+  var hideTimer = null;
+
+  function showEdges() {
+    edges.forEach(function (el) { el.classList.add('show'); });
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      edges.forEach(function (el) { el.classList.remove('show'); });
+    }, 3000);
+  }
+  function openProject() {
+    project.classList.add('open');
+    project.setAttribute('aria-hidden', 'false');
+    document.title = 'Número France - Nori Pantry';
+    showEdges();
+  }
+  function closeProject() {
+    project.classList.remove('open');
+    project.setAttribute('aria-hidden', 'true');
+    document.title = 'Nori Pantry';
+    if (hideTimer) clearTimeout(hideTimer);
+  }
+  centreTitle.addEventListener('click', openProject);
+  edgeClose.addEventListener('click', closeProject);
+  edgeFs.addEventListener('click', function () {
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+    else if (project.requestFullscreen) { project.requestFullscreen(); }
+  });
+  project.addEventListener('mousemove', showEdges);
+  window.addEventListener('scroll', function () {
+    if (project.classList.contains('open')) showEdges();
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

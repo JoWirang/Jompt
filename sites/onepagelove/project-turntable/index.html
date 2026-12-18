@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Bramble Labs 95 — ThreeSixtyEight</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+h1, h2, h3 { font-family: sans-serif; font-weight: 900; line-height: 1.1; letter-spacing: -1px; }
+.rail { position: fixed; left: 0; top: 0; bottom: 0; width: 150px; background: white; border-right: 2px solid black; padding: 20px 12px; z-index: 30; text-align: center; }
+.rail .art { background: black; color: white; padding: 28px 8px; font-size: 12px; margin-bottom: 12px; }
+.rail .art span { color: red; }
+.rail .track { font-weight: bold; }
+.rail .time { color: blue; writing-mode: vertical-rl; margin: 16px auto; font-size: 14px; }
+.rail .nowtab { background: blue; color: white; font-weight: bold; padding: 8px 4px; font-size: 13px; }
+main { margin-left: 150px; }
+.panel { background: black; color: white; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
+.logo3 { background: red; color: white; font-weight: 900; padding: 10px 14px; line-height: 1.1; text-align: center; }
+.ctrl { display: flex; align-items: center; gap: 12px; }
+.ctrl .lbl { font-weight: bold; font-size: 14px; }
+.fader { width: 26px; height: 90px; background: lightgray; position: relative; border: 2px solid black; }
+.fader .knob { position: absolute; left: 0; right: 0; top: 14px; height: 14px; background: black; }
+.fader .mark { position: absolute; right: -22px; font-size: 11px; }
+.roundbtn { width: 64px; height: 64px; border-radius: 50%; border: 3px solid black; font-weight: bold; cursor: pointer; font-size: 12px; }
+.roundbtn.red { background: red; color: white; }
+.roundbtn.yellow { background: yellow; color: black; }
+.roundbtn.blue { background: blue; color: white; }
+.toggle { width: 34px; height: 64px; background: red; border: 3px solid black; position: relative; cursor: pointer; }
+.toggle .sw { position: absolute; top: 2px; left: 2px; right: 2px; height: 26px; background: white; border: 2px solid black; }
+.cue { position: relative; display: inline-block; width: 60px; height: 60px; }
+.cue .arrow, .cue .arc { position: absolute; left: 0; top: 0; font-size: 34px; color: red; font-weight: bold; }
+.cue .arc { display: none; }
+.stage { background: white; padding: 40px 32px; position: relative; overflow: hidden; }
+.record { width: 460px; height: 460px; max-width: 90%; border-radius: 50%; background: black; color: white; margin: 0 auto; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; }
+.record .label { background: red; color: white; border-radius: 50%; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; padding: 16px; font-weight: bold; font-size: 14px; }
+.tonearm { position: absolute; right: 6%; top: 8%; font-size: 15px; color: gray; max-width: 180px; text-align: center; }
+.toptracks { display: block; margin: 24px auto; background: black; color: white; border: none; border-radius: 999px; padding: 12px 26px; font-weight: bold; cursor: pointer; font-size: 15px; }
+.intro { background: black; color: white; padding: 48px 32px; margin: 0 32px; }
+.intro h1 { font-size: 44px; }
+.intro h1 .red { color: red; }
+.seal { display: inline-block; background: blue; color: white; border-radius: 50%; padding: 26px; margin-top: 24px; font-weight: bold; text-align: center; max-width: 260px; }
+section.block { padding: 56px 32px; }
+section.block h2 { font-size: 38px; margin-bottom: 16px; }
+.stickers { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0; }
+.sticker { border: 3px solid black; padding: 14px 20px; font-weight: bold; background: white; }
+.sticker:nth-child(2) { background: yellow; }
+.sticker:nth-child(4) { background: lightpink; }
+.dlbtn { background: black; color: white; border: none; padding: 14px 28px; font-weight: bold; cursor: pointer; font-size: 15px; }
+.speakers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 24px 0; }
+.spk { padding: 40px 16px; text-align: center; font-weight: bold; border: 3px solid black; }
+.spk.red { background: red; color: white; }
+.spk.blue { background: blue; color: white; }
+.spk.yellow { background: yellow; color: black; }
+.spk .woofer { width: 120px; height: 120px; border-radius: 50%; background: black; margin: 0 auto 12px; }
+.spk .small { width: 60px; height: 60px; border-radius: 50%; background: black; margin: 0 auto 12px; }
+.wave { background: black; color: white; padding: 24px; text-align: center; letter-spacing: 4px; font-size: 20px; margin: 24px 0; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+.tile { padding: 70px 16px; text-align: center; font-weight: 900; font-size: 26px; border: 3px solid black; }
+.tile.yellow { background: yellow; color: black; }
+.tile.blue { background: blue; color: white; }
+.tile.pink { background: lightpink; color: black; }
+.tile .dot { width: 46px; height: 46px; border-radius: 50%; margin: 12px auto; }
+.tile.yellow .dot { background: red; }
+.tile.blue .dot { background: yellow; }
+.tile.pink .dot { background: blue; }
+.ph { border: 2px dashed gray; padding: 24px; text-align: center; color: gray; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<aside class="rail">
+  <div class="art">[GAMBAR] Album art — black with rainbow stripes<br><span>▬▬▬</span></div>
+  <p class="track">DaDa<br>Ian Post</p>
+  <p class="time">0:00 / 03:04</p>
+  <p class="nowtab">NOW / SPINNING</p>
+</aside>
+
+<main>
+  <div class="panel">
+    <div class="logo3">THREE<br>SIXTY<br>EIGHT</div>
+    <div class="ctrl">
+      <span class="lbl">VOLUME</span>
+      <div class="fader"><div class="knob"></div><span class="mark" style="top:0">10</span><span class="mark" style="top:38px">5</span><span class="mark" style="bottom:0">0</span></div>
+    </div>
+    <div class="ctrl">
+      <button class="roundbtn red" type="button">SHUFFLE</button>
+      <button class="roundbtn yellow" type="button">NEXT</button>
+      <button class="roundbtn blue" type="button">PREV</button>
+    </div>
+    <div class="ctrl">
+      <span class="lbl">POWER<br>STANDBY</span>
+      <div class="toggle" role="button" aria-label="Power"><div class="sw"></div></div>
+      <span class="cue" aria-hidden="true"><span class="arrow">➤</span><span class="arc">⌒</span></span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="record">
+      <div class="label">2020 Inc. BEST WORKPLACES</div>
+    </div>
+    <div class="tonearm">[GAMBAR] Tonearm held by an illustrated hand</div>
+    <button class="toptracks" type="button">TSE TOP TRACKS</button>
+  </div>
+
+  <div class="intro">
+    <h1>Yo! We're<br><span class="red">ThreeSixtyEight.</span><br>Let's jam together.</h1>
+    <span class="seal">BUSINESS REPORT'S 2020 BEST PLACES to WORK IN BATON ROUGE</span>
+  </div>
+
+  <section class="block">
+    <h2>GIVE OUR MASCOT FRANK A NEW 'DO.</h2>
+    <p>→</p>
+    <h3>Download a coloring sheet.</h3>
+    <p><button class="dlbtn" type="button">DOWNLOAD NOW</button></p>
+    <div class="ph">[GAMBAR] Mascot Frank — coloring sheet illustration</div>
+    <div class="stickers">
+      <span class="sticker">RADICAL CONDOR</span>
+      <span class="sticker">tse</span>
+      <span class="sticker">Fam Lunch</span>
+      <span class="sticker">BOOK &amp; BREW</span>
+      <span class="sticker">CHALLENGE COMMONALITY</span>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="speakers">
+      <div class="spk red"><div class="woofer"></div>+ Big speaker</div>
+      <div class="spk blue"><div class="small"></div>+ Speaker</div>
+      <div class="spk yellow"><div class="small"></div>+ Speaker</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>BE A GROUPIE:</h2>
+    <div class="wave">∿ ∿ ∿ ∿ ∿ ∿ ∿ ∿ ∿ ∿ ∿ ∿</div>
+    <div class="tiles">
+      <div class="tile yellow">CULTURE<div class="dot"></div>▣</div>
+      <div class="tile blue">INSTAGRAM<div class="dot"></div>▣</div>
+      <div class="tile pink">DRIBBBLE<div class="dot"></div>●</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var arrow = document.querySelector('.cue .arrow');
+  var arc = document.querySelector('.cue .arc');
+  var showArrow = true;
+  setInterval(function () {
+    showArrow = !showArrow;
+    arrow.style.display = showArrow ? '' : 'none';
+    arc.style.display = showArrow ? 'none' : '';
+  }, 800);
+})();
+</script>
+</body>
+</html>

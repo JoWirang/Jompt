@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Studio West</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; background: white; color: darkslategray; }
+  a { color: inherit; text-decoration: none; }
+  .topbar { background: white; display: flex; align-items: center; gap: 28px; padding: 14px 40px; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid lightgrey; }
+  .logo { font-family: serif; font-weight: bold; font-size: 26px; letter-spacing: 2px; color: darkslategray; }
+  .logo small { font-size: 13px; letter-spacing: 4px; font-weight: normal; }
+  .topbar nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
+  .topbar nav a.active { color: darkgoldenrod; }
+  .lang { background: navy; color: white; border-radius: 50%; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .socials { font-size: 13px; color: slategray; }
+  .hero { background: navy; color: white; padding: 90px 40px 70px; position: relative; overflow: hidden; }
+  .hero .photo-label { border: 1px dashed lightslategray; color: lightslategray; padding: 10px 14px; font-size: 13px; margin-bottom: 28px; display: inline-block; }
+  .hero h1 { font-size: 52px; line-height: 1.05; margin: 0 0 18px; letter-spacing: 1px; font-weight: bold; }
+  .hero h1 span { display: inline-block; opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .hero.loaded h1 span { opacity: 1; transform: translateY(0); }
+  .hero p { color: lightsteelblue; font-size: 19px; max-width: 640px; margin: 0 0 8px; }
+  .hero .btns { margin-top: 26px; display: flex; gap: 14px; }
+  .btn { display: inline-block; padding: 13px 24px; font-weight: bold; font-size: 15px; cursor: pointer; border: none; }
+  .btn-gold { background: gold; color: navy; }
+  .btn-ghost { background: transparent; color: white; border: 1px solid white; }
+  section { padding: 56px 40px; max-width: 1100px; margin: 0 auto; }
+  h2 { font-size: 30px; color: darkslategray; margin: 0 0 8px; }
+  .big { font-size: 40px; font-weight: bold; color: darkslategray; }
+  .sub { color: slategray; font-size: 17px; max-width: 720px; }
+  .stats { display: flex; gap: 40px; flex-wrap: wrap; background: white; }
+  .stat b { font-size: 44px; color: navy; display: block; }
+  .stat span { font-size: 14px; letter-spacing: 1px; color: slategray; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 26px; }
+  .card { border: 1px solid lightgrey; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; color: darkslategray; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; color: slategray; }
+  .why { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 26px; }
+  .why div { border-left: 3px solid gold; padding: 8px 14px; }
+  .map-label { border: 1px dashed slategray; color: slategray; padding: 40px 20px; text-align: center; margin: 20px 0; }
+  .locs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .locs span { border: 1px solid lightgrey; padding: 8px 14px; }
+  .logos { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
+  .logos span { border: 1px solid lightgrey; padding: 26px 30px; font-weight: bold; color: slategray; }
+  .formbox { background: whitesmoke; padding: 28px; margin-top: 20px; }
+  .formbox label { display: block; margin: 12px 0 4px; font-size: 14px; }
+  .formbox input { width: 100%; max-width: 420px; padding: 10px; border: 1px solid lightgrey; font-size: 15px; }
+  footer { background: navy; color: white; padding: 44px 40px; }
+  footer .cols { display: flex; gap: 48px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  footer h4 { margin: 0 0 10px; font-size: 15px; letter-spacing: 1px; }
+  footer p, footer li { color: lightsteelblue; font-size: 14px; }
+  footer ul { list-style: none; margin: 0; padding: 0; }
+  footer li { margin: 4px 0; }
+  .copy { max-width: 1100px; margin: 26px auto 0; color: lightslategray; font-size: 13px; border-top: 1px solid darkslategray; padding-top: 14px; }
+  .fade { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+  .fade.in { opacity: 1; transform: translateY(0); }
+  .view { display: none; }
+  .view.active { display: block; }
+  .timeline { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .timeline span { border: 1px solid lightgrey; padding: 8px 14px; font-weight: bold; }
+  .placeholder { border: 1px dashed slategray; color: slategray; padding: 14px; font-size: 13px; }
+</style>
+</head>
+<body id="top">
+<div id="view-home" class="view active">
+  <header class="topbar">
+    <div class="logo">BSS <small>GROUP</small></div>
+    <nav>
+      <a href="#" class="active" data-dead>Головна</a>
+      <a href="#" data-view-link="about">Про нас</a>
+      <a href="#" data-dead>Послуги</a>
+      <a href="#" data-dead>Кар'єра</a>
+      <a href="#" data-dead>Мережа</a>
+      <a href="#" data-dead>Контакти</a>
+    </nav>
+    <span class="socials">WhatsApp · Telegram · Viber</span>
+    <span class="lang">UA</span>
+  </header>
+
+  <div class="hero" id="hero">
+    <div class="photo-label">[Foto: silo gandum dan ladang gandum, rona biru-abu-abu]</div>
+    <h1 id="hero-title">СЮРВЕЙЕРСЬКІ ТА ІНСПЕКЦІЙНІ ПОСЛУГИ</h1>
+    <p>Незалежні інспекції по всій Європі.</p>
+    <p>Ми гарантуємо якість, надійність та відповідність міжнародним стандартам.</p>
+    <div class="btns">
+      <button class="btn btn-gold" type="button" data-dead>ЗАМОВИТИ ДЗВІНОК</button>
+      <button class="btn btn-ghost" type="button" data-view-link="about">ПРО НАС</button>
+    </div>
+  </div>
+
+  <section class="stats fade">
+    <div class="stat"><b><span class="count" data-target="250" data-suffix="+">0+</span></b><span>КЛІЄНТІВ</span></div>
+    <div class="stat"><b><span class="count" data-target="15" data-prefix="" data-suffix="M+">0+</span></b><span>ТОНН ІНСПЕКТОВАНО</span></div>
+    <div class="stat"><b><span class="count" data-target="1000" data-suffix="+">0+</span></b><span>ІНСПЕКЦІЙ</span></div>
+    <div class="stat"><b>0+</b><span>НАШИХ СПІВРОБІТНИКІВ</span></div>
+  </section>
+
+  <section class="fade">
+    <h2>ПРО НАС</h2>
+    <p class="big">30+ РОКІВ<br>ДОСВІДУ</p>
+    <p class="sub">Meridian Studio West — міжнародна компанія, яка мінімізує ризики та забезпечує дотримання нормативних вимог по всій Європі.</p>
+    <p class="sub">Наші акредитації GAFTA та FOSFA підтверджують високий рівень інспекційних послуг і довіру партнерів.</p>
+    <p><button class="btn btn-gold" type="button" data-view-link="about">БІЛЬШЕ ПРО НАС</button></p>
+  </section>
+
+  <section class="fade">
+    <h2>ПОСЛУГИ Meridian Studio West</h2>
+    <p class="sub">Інспекції, контроль якості та сертифікація для гарантії прозорості вашої торгівлі.</p>
+    <div class="cards">
+      <div class="card"><h3>Навантаження та розвантаження суден</h3><ul><li>Суднові та палубні роботи</li><li>Трюмні інспекції</li><li>Контроль чистоти трюмів</li></ul></div>
+      <div class="card"><h3>Навантаження та розвантаження вагонів і автомобілів</h3></div>
+      <div class="card"><h3>Зберігання</h3><ul><li>Складські інспекції</li><li>Відбір зразків</li></ul></div>
+      <div class="card"><h3>Перевірки та інспекції якості</h3><ul><li>Візуальний огляд, аналіз, сертифікація</li></ul></div>
+      <div class="card"><h3>Лабораторний аналіз</h3></div>
+      <div class="card"><h3>Контроль процесу фумігації</h3></div>
+      <div class="card"><h3>Незалежна сертифікація</h3></div>
+      <div class="card"><h3>Аудит та оцінка складів</h3></div>
+    </div>
+    <p><a href="#" data-dead>Всі послуги</a></p>
+  </section>
+
+  <section class="fade">
+    <h2>ЧОМУ ОБИРАЮТЬ Meridian Studio West</h2>
+    <p class="sub">Надійність, точність та відповідність міжнародним стандартам.</p>
+    <p class="sub">Ми не просто проводимо інспекції — ми допомагаємо вам уникнути ризиків та захистити ваші інтереси.</p>
+    <div class="why">
+      <div>Гнучкість та індивідуальний підхід</div>
+      <div>Зручний та прозорий процес співпраці</div>
+      <div>Міжнародна присутність</div>
+      <div>Широка географія послуг — Ми маємо досвід роботи у всьому ланцюгу поставок, зокрема в Україні, Польщі, Латвії, Туреччині та в інших країнах</div>
+      <div>Гарантія конфіденційності</div>
+      <div>Працюємо 24/7</div>
+      <div>Досвідчені фахівці</div>
+      <div>Індивідуальний підхід</div>
+    </div>
+    <p><button class="btn btn-gold" type="button" data-dead>ЗВ'ЯЗАТИСЯ З НАМИ</button></p>
+  </section>
+
+  <section class="fade">
+    <h2>НАША МЕРЕЖА</h2>
+    <p class="sub">Наша мережа охоплює ключові транспортні вузли Європи, забезпечуючи ефективний контроль на кожному етапі.</p>
+    <div class="map-label"></div>
+    <div class="locs">
+      <span>Ukraine</span><span>Польща</span><span>Румунія</span><span>Латвія</span><span>Туреччина</span><span>Німеччина</span><span>Болгарія</span>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>НАШІ КЛІЄНТИ</h2>
+    <p class="sub">Ми співпрацюємо з найбільшими операторами аграрного сектору, забезпечуючи незалежний контроль якості та прозорість торгівлі.</p>
+    <div class="logos"><span>COFCO</span><span>[Logo klien]</span><span>[Logo klien]</span><span>[Logo klien]</span></div>
+  </section>
+
+  <section class="fade">
+    <h2>ЗАМОВИТИ ДЗВІНОК</h2>
+    <p class="sub">Залиште свої контактні дані, і ми зв’яжемося з вами протягом робочого дня, щоб відповісти на всі ваші запитання.</p>
+    <div class="formbox">
+      <label>ПІБ</label>
+      <input type="text" placeholder="ПІБ">
+      <label>ВАШ НОМЕР</label>
+      <input type="text" placeholder="ВАШ НОМЕР">
+      <p><button class="btn btn-gold" type="button" data-dead>ЗАМОВИТИ ДЗВІНОК</button></p>
+    </div>
+    <div class="formbox">
+      <label>ПІБ</label>
+      <input type="text" placeholder="ПІБ">
+      <label>ВАШ НОМЕР</label>
+      <input type="text" placeholder="ВАШ НОМЕР">
+      <p><button class="btn btn-gold" type="button" data-dead>ЗАМОВИТИ ДЗВІНОК</button></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div><h4>BSSGROUP</h4><ul><li>Головна</li><li>Про нас</li><li>Послуги</li><li>Кар'єра</li><li>Мережа</li><li>Контакти</li></ul></div>
+      <div><h4>КОНТАКТИ</h4><p>hello@meridianstudiowest.example<br>hello@meridianstudiowest.example<br>+38 (073) 004-04-55<br>+371 25-446-902</p></div>
+      <div><h4>СОЦ.МЕРЕЖИ</h4><p>WhatsApp · Telegram · Viber</p></div>
+      <div><h4>&nbsp;</h4><ul><li>Умови та положення</li><li>Політика конфіденційності</li><li><a href="#top">Угору</a></li></ul></div>
+    </div>
+    <div class="copy">© 2025, Meridian Studio West<br>Веб-сайт створений Worth</div>
+  </footer>
+</div>
+
+<div id="view-about" class="view">
+  <header class="topbar">
+    <div class="logo">BSS <small>GROUP</small></div>
+    <nav>
+      <a href="#" data-view-link="home">Головна</a>
+      <a href="#" class="active" data-dead>Про нас</a>
+      <a href="#" data-dead>Послуги</a>
+      <a href="#" data-dead>Кар'єра</a>
+      <a href="#" data-dead>Мережа</a>
+      <a href="#" data-dead>Контакти</a>
+    </nav>
+    <span class="socials">WhatsApp · Telegram · Viber</span>
+    <span class="lang">UA</span>
+  </header>
+
+  <div class="hero">
+    <div class="photo-label">[Foto: silo gandum dan ladang gandum, rona biru-abu-abu]</div>
+    <h1>Про нас</h1>
+    <p>Надаємо комплексні інспекційні рішення в агросфері.</p>
+  </div>
+
+  <section>
+    <h2>ПРО КОМПАНІЮ</h2>
+    <p class="sub">Ми гарантуємо якість, надійність і відповідність міжнародним стандартам.</p>
+    <p class="sub">ADM · Viterra · CHS · LDC · Syngenta · УкрАгроХолдинг · Агросем · Ерідон</p>
+  </section>
+
+  <section>
+    <h2>ЕТАПИ РОЗВИТКУ Meridian Studio West</h2>
+    <div class="timeline"><span>2018</span><span>2019</span><span>2020</span><span>2021</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+    <p><b>Створення компанії</b></p>
+    <p class="sub">У 2018 році було створено компанію Meridian Studio West з головним офісом в місті Одеса, Україна.</p>
+  </section>
+
+  <section>
+    <h2>НАШІ ПАРТНЕРИ</h2>
+    <p class="sub">Ми співпрацюємо з найбільш провідними та глобальними операторами аграрної галузі.</p>
+    <p><button class="btn btn-gold" type="button" data-dead>СТАНЬТЕ НАШИМ ПАРТНЕРОМ</button></p>
+  </section>
+
+  <section>
+    <h2>ПЕРЕВАГИ</h2>
+    <div class="why">
+      <div>Оперативна комунікація</div>
+      <div>Професійні консультації клієнтів</div>
+      <div>Команда кваліфікованих фахівців в Україні та Європі</div>
+      <div>Гарантована конфіденційність</div>
+      <div>Захист електронних документів</div>
+      <div>Доступність до інформації 24/7</div>
+      <div>Швидке реагування</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>АКРЕДИТАЦІЇ</h2>
+    <p class="sub">GAFTA · FOSFA · Української зернової асоціації</p>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div><h4>BSSGROUP</h4><ul><li>Головна</li><li>Про нас</li><li>Послуги</li><li>Кар'єра</li><li>Мережа</li><li>Контакти</li></ul></div>
+      <div><h4>КОНТАКТИ</h4><p>hello@meridianstudiowest.example<br>hello@meridianstudiowest.example<br>+38 (073) 004-04-55<br>+371 25-446-902</p></div>
+      <div><h4>СОЦ.МЕРЕЖИ</h4><p>WhatsApp · Telegram · Viber</p></div>
+      <div><h4>&nbsp;</h4><ul><li>Умови та положення</li><li>Політика конфіденційності</li><li><a href="#top">Угору</a></li></ul></div>
+    </div>
+    <div class="copy">© 2025, Meridian Studio West<br>Веб-сайт створений Worth</div>
+  </footer>
+</div>
+
+<script>
+  // Headline hero: pecah huruf-per-huruf, fade/slide masuk saat load.
+  (function () {
+    var h = document.getElementById('hero-title');
+    var text = h.textContent;
+    h.textContent = '';
+    var i = 0;
+    text.split('').forEach(function (ch) {
+      var s = document.createElement('span');
+      s.textContent = ch === ' ' ? '\u00a0' : ch;
+      s.style.transitionDelay = (i * 18) + 'ms';
+      h.appendChild(s);
+      i++;
+    });
+    requestAnimationFrame(function () {
+      document.getElementById('hero').classList.add('loaded');
+    });
+  })();
+
+  // Count-up statistik saat masuk viewport; statistik keempat tetap "0+".
+  (function () {
+    function runCount(el) {
+      var target = parseInt(el.getAttribute('data-target'), 10);
+      var suffix = el.getAttribute('data-suffix') || '';
+      var start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / 1200, 1);
+        el.textContent = Math.round(target * p) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { runCount(e.target); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.count').forEach(function (el) { io.observe(el); });
+  })();
+
+  // Fade/slide section saat scroll.
+  (function () {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade').forEach(function (el) { io.observe(el); });
+  })();
+
+  // Ganti view: homepage <-> About.
+  document.querySelectorAll('[data-view-link]').forEach(function (el) {
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var v = el.getAttribute('data-view-link');
+      document.getElementById('view-home').classList.toggle('active', v === 'home');
+      document.getElementById('view-about').classList.toggle('active', v === 'about');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Tautan data-dead: inert.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+</script>
+</body>
+</html>

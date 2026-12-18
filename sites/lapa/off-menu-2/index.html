@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halftone Studio Press — AI-Native Studio for Agentic Interfaces</title>
+<style>
+  /* REPLIKA 1:1 — Halftone Studio Press (halftonestudiopress.example), observasi 22 Nov 2026.
+     Warna di bawah ini adalah nilai netral implementasi (latar terang, teks near-black),
+     BUKAN nilai observasi: tidak ada hex/nama font yang dipublikasikan di sumber mana pun.
+     Lihat replika-off-menu-spesifikasi.md §3–§4.
+     Perilaku animasi §8A (observasi live 23 Nov 2026, batch 8) yang dibangun di file ini:
+     (1) intro blank putih ~5 detik lalu hero muncul; (2) scroll-linked spread 9 thumbnail
+     melingkar; (3) mouse parallax kecil pada thumbnail (tanpa hover enlargement / tanpa
+     nama proyek terlihat); (4) dark-mode toggle instan; (5) panel navigasi hitam dari
+     kanan atas. Widget Remi dibiarkan collapsed seperti teramati (tidak bisa dibuka). */
+  :root{
+    --bg:#ffffff; --ink:#111111; --muted:#5c5c5c; --line:#e6e6e6;
+    --soft:#f6f6f6; --standin:#e9e9e9;
+  }
+  /* Dark mode (terverifikasi live): seluruh halaman berbalik putih/teks hitam jadi
+     hitam/teks putih. Flip instan — TIDAK ada transisi warna di sini (tidak ada
+     cross-fade bertahap yang teramati). */
+  body.dark{
+    --bg:#000000; --ink:#ffffff; --muted:#a8a8a8; --line:#2b2b2b;
+    --soft:#141414; --standin:#232323;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap}
+  /* Intro (§8A baris 1): first paint halaman putih kosong — hanya pill hitam
+     "Let's work together" di kiri bawah yang terlihat. Header/main/footer
+     disembunyikan sampai class .intro-done ditambahkan ~5 detik setelah load. */
+  body:not(.intro-done) header,
+  body:not(.intro-done) main,
+  body:not(.intro-done) footer{visibility:hidden}
+  /* Header — live: logo "O/M" di kiri; tombol grid 3×3 + tombol bulan di kanan atas */
+  header{border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:32px;padding:20px 0}
+  .wordmark{font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  .header-actions{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .icon-btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;
+    padding:8px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .icon-btn .moon{font-size:20px;font-style:normal}
+  .icon-btn svg{display:block}
+  /* Panel navigasi (§8A baris 12): panel hitam dari kanan atas, berisi Work / Services /
+     Pricing / Approach / Book a Call + RESOURCES. Toggle buka/tutup lewat tombol grid.
+     Arah slide tidak tertangkap mid-motion — panel muncul/hilang instan (state selesai
+     di frame berikutnya), tanpa animasi slide karangan. */
+  .nav-panel{display:none;position:fixed;top:0;right:0;z-index:40;
+    width:min(360px,92vw);background:#000000;color:#ffffff;
+    padding:72px 32px 32px;border:1px solid #2e2e2e;border-top:0;border-right:0}
+  .nav-panel.open{display:block}
+  .nav-panel ul{list-style:none;margin:0;padding:0}
+  .nav-panel ul a{display:block;padding:10px 0;font-size:18px;color:#ffffff}
+  .nav-panel ul a:hover{text-decoration:underline}
+  .nav-panel .panel-label{font-size:13px;letter-spacing:.06em;color:#9a9a9a;margin:24px 0 8px}
+  /* Hero */
+  .hero{position:relative;min-height:100vh;padding:96px 0 64px;
+    /* Intro reveal: fade/scale-in. Frame tengah tidak tertangkap saat observasi,
+       jadi durasi/easing di bawah ini perkiraan implementasi, bukan nilai terukur. */
+    opacity:0;transform:scale(.985);transition:opacity .6s ease,transform .6s ease}
+  body.intro-done .hero{opacity:1;transform:scale(1)}
+  .hero h1{position:relative;z-index:1;font-size:56px;line-height:1.08;
+    letter-spacing:-.02em;font-weight:700;max-width:880px;margin:0}
+  /* Sembilan thumbnail proyek melingkar (§8A baris 9–10). Posisi/ukuran diatur JS
+     dari data-* tiap lingkaran: berkerumun dekat tengah saat scroll 0, menyebar ke
+     luar + membesar/mengecil mengikuti scroll, berbalik saat scroll ke atas.
+     TIDAK ada hover enlargement dan TIDAK ada nama proyek yang ter-render terlihat
+     di hero — nama hanya ada di DOM sebagai teks visually-hidden. */
+  .orbs{position:absolute;inset:0;pointer-events:none}
+  .orb{position:absolute;left:50%;top:62%;width:90px;height:90px;
+    background:var(--standin);border-radius:50%;
+    transform:translate(-50%,-50%)}
+  /* Sections */
+  section{padding:72px 0;border-top:1px solid var(--line)}
+  section h2{font-size:40px;line-height:1.15;letter-spacing:-.02em;font-weight:700;
+    max-width:760px;margin:0 0 16px}
+  section p{max-width:680px;margin:0 0 16px;color:var(--ink)}
+  .muted{color:var(--muted)}
+  .marker{border:1px dashed var(--line);border-radius:8px;padding:16px 20px;
+    color:var(--muted);font-size:14px;max-width:680px}
+  /* Work index */
+  .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
+  .work-card{display:block}
+  .work-card .thumb{height:180px;background:var(--standin);border-radius:8px;margin-bottom:12px}
+  .work-card h3{font-size:18px;margin:0;font-weight:600}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:32px}
+  .stat .num{font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+  .stat .lbl{font-size:15px;color:var(--muted);margin-top:4px}
+  /* Tools */
+  .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
+  .tool{border:1px solid var(--line);border-radius:12px;padding:24px}
+  .tool h3{font-size:20px;margin:0 0 8px}
+  .tool p{font-size:15px;color:var(--muted);margin:0 0 16px}
+  .badge{display:inline-block;font-size:13px;border:1px solid var(--line);
+    border-radius:999px;padding:4px 12px}
+  .tool a{font-size:15px;font-weight:600}
+  /* Pricing */
+  .pricing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:32px}
+  .plan{border:1px solid var(--line);border-radius:12px;padding:32px}
+  .plan h3{font-size:15px;letter-spacing:.04em;margin:0 0 4px}
+  .plan .for{color:var(--muted);font-size:15px;margin:0 0 16px}
+  .plan .price{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:0 0 16px}
+  .plan p{font-size:15px;margin:0 0 16px}
+  .plan ul{margin:0 0 16px;padding-left:20px;font-size:15px}
+  .plan li{margin-bottom:6px}
+  .plan .examples{font-size:14px;color:var(--muted);margin:0}
+  /* FAQ */
+  .faq-item{border-top:1px solid var(--line)}
+  .faq-item:last-child{border-bottom:1px solid var(--line)}
+  .faq-q{display:block;width:100%;text-align:left;background:none;border:0;
+    font:inherit;font-size:16px;padding:20px 0;cursor:pointer;color:var(--muted)}
+  .faq-a{display:none;padding:0 0 20px;max-width:680px}
+  .faq-item.open .faq-a{display:block}
+  /* Closing */
+  .closing h2{font-size:48px}
+  .closing .btn{display:inline-block;margin-top:8px;font-size:15px;font-weight:600;
+    border:1px solid var(--ink);border-radius:999px;padding:12px 24px}
+  .closing .btn:hover{text-decoration:none;background:var(--ink);color:var(--bg)}
+  /* Footer */
+  footer{border-top:1px solid var(--line);padding:48px 0}
+  footer ul{list-style:none;margin:0 0 16px;padding:0;display:flex;gap:24px;flex-wrap:wrap}
+  footer ul a{font-size:15px}
+  footer .resources-label{font-size:13px;letter-spacing:.06em;color:var(--muted);
+    margin:24px 0 8px}
+  /* Widget chat "Remi" — pill hitam "Let's work together" di kiri bawah (§8A baris 1 & 13).
+     Widget tetap COLLAPSED seperti teramati live: tombol prompt dilaporkan "covered" dan
+     widget tidak mau terbuka di sesi observasi — pill di sini tidak membuka panel dan
+     tidak ada animasi balasan/mengetik yang dibangun. Sapaan hanya ada di DOM. */
+  .remi{position:fixed;left:24px;bottom:24px;z-index:20}
+  .remi-btn{display:inline-block;border:1px solid var(--ink);background:var(--ink);
+    color:var(--bg);border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600}
+  .remi-panel{display:none;position:absolute;left:0;bottom:64px;width:320px;
+    background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+    padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.12)}
+  .remi-panel p{margin:0;font-size:15px}
+  @media (max-width:720px){
+    .hero h1{font-size:36px}
+    section h2{font-size:28px}
+    .work-grid,.stats,.tools-grid,.pricing-grid{grid-template-columns:1fr}
+  }
+</style>
+<noscript><style>
+  /* Tanpa JS, intro tidak boleh membuat halaman blank selamanya. */
+  body:not(.intro-done) header,body:not(.intro-done) main,body:not(.intro-done) footer{visibility:visible}
+  .hero{opacity:1;transform:none}
+</style></noscript>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="wordmark" href="index.html" aria-label="Halftone Studio Press">O/M</a>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false"><span class="moon" id="theme-icon" aria-hidden="true">&#9789;</span></button>
+      <button class="icon-btn" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-panel">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g fill="currentColor"><rect x="0" y="0" width="4" height="4"/><rect x="7" y="0" width="4" height="4"/><rect x="14" y="0" width="4" height="4"/><rect x="0" y="7" width="4" height="4"/><rect x="7" y="7" width="4" height="4"/><rect x="14" y="7" width="4" height="4"/><rect x="0" y="14" width="4" height="4"/><rect x="7" y="14" width="4" height="4"/><rect x="14" y="14" width="4" height="4"/></g></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Panel navigasi hitam (§8A baris 12) — dibuka/tutup lewat tombol grid 3×3 -->
+<nav class="nav-panel" id="nav-panel" aria-label="Site navigation">
+  <ul>
+    <li><a href="index.html#work">Work</a></li>
+    <li><a href="index.html#services">Services</a></li>
+    <li><a href="index.html#pricing">Pricing</a></li>
+    <li><a href="index.html#approach">Approach</a></li>
+    <!-- Tujuan tautan "Book a Call" tidak tercatat di sumber -->
+    <li><a href="#">Book a Call</a></li>
+  </ul>
+  <p class="panel-label">RESOURCES</p>
+  <ul>
+    <li><a href="blog.html">Writing</a></li>
+    <!-- URL Twitter / X dan LinkedIn tidak tercatat di sumber -->
+    <li><a href="#">Twitter / X</a></li>
+    <li><a href="#">LinkedIn</a></li>
+    <!-- URL Terms of Service tidak tercatat di sumber -->
+    <li><a href="#">Terms of Service</a></li>
+  </ul>
+</nav>
+
+<main>
+  <!-- Hero -->
+  <div class="wrap hero" id="hero">
+    <h1>AI-native studio building brands and web experiences for high-growth startups</h1>
+    <!-- Sembilan thumbnail proyek melingkar (Fase 0 + §8A baris 9–10); isi tiap gambar
+         tidak tercatat — stand-in netral. Nama proyek ada di DOM (visually-hidden) tapi
+         TIDAK ter-render terlihat di hero, sesuai observasi live.
+         data-cx/data-cy/data-cs = posisi (% hero) + ukuran (px) saat berkerumun (scroll 0);
+         data-sx/data-sy/data-ss = posisi + ukuran saat menyebar penuh (scroll ~1 viewport);
+         data-depth = amplitudo parallax mouse (px). Lingkaran laptop (Resonant) tumbuh
+         ~100 px jadi ~150 px dan pindah dari tengah ke mid-kiri — sesuai observasi. -->
+    <div class="orbs" aria-label="Project thumbnails (stand-ins — original images not recorded)">
+      <div class="orb" data-project="Resonant" data-device="laptop" data-cx="50" data-cy="62" data-cs="100" data-sx="22" data-sy="62" data-ss="150" data-depth="14"><span class="sr-only">Resonant</span></div>
+      <div class="orb" data-project="Control Tower" data-device="monitor" data-cx="52" data-cy="60" data-cs="95" data-sx="10" data-sy="18" data-ss="130" data-depth="10"><span class="sr-only">Control Tower</span></div>
+      <div class="orb" data-project="Ditto" data-device="phone" data-cx="47" data-cy="64" data-cs="85" data-sx="86" data-sy="22" data-ss="120" data-depth="18"><span class="sr-only">Ditto</span></div>
+      <div class="orb" data-project="Hanover Park" data-cx="54" data-cy="58" data-cs="105" data-sx="88" data-sy="84" data-ss="145" data-depth="8"><span class="sr-only">Hanover Park</span></div>
+      <div class="orb" data-project="Superintelligent" data-cx="45" data-cy="66" data-cs="90" data-sx="50" data-sy="12" data-ss="110" data-depth="16"><span class="sr-only">Superintelligent</span></div>
+      <div class="orb" data-project="Tenacity" data-cx="56" data-cy="62" data-cs="80" data-sx="12" data-sy="86" data-ss="100" data-depth="12"><span class="sr-only">Tenacity</span></div>
+      <div class="orb" data-project="Utility" data-cx="48" data-cy="60" data-cs="95" data-sx="90" data-sy="55" data-ss="135" data-depth="10"><span class="sr-only">Utility</span></div>
+      <div class="orb" data-project="Flex" data-cx="53" data-cy="66" data-cs="85" data-sx="92" data-sy="10" data-ss="115" data-depth="18"><span class="sr-only">Flex</span></div>
+      <div class="orb" data-project="ClosetNow" data-cx="46" data-cy="62" data-cs="88" data-sx="8" data-sy="45" data-ss="120" data-depth="14"><span class="sr-only">ClosetNow</span></div>
+    </div>
+  </div>
+
+  <!-- Work index -->
+  <section id="work">
+    <div class="wrap">
+      <h2>Work</h2>
+      <div class="work-grid">
+        <a class="work-card" href="work/resonant.html">
+          <div class="thumb"></div><h3>Resonant</h3>
+        </a>
+        <!-- Isi halaman case-study proyek di bawah ini tidak tercatat — tautan belum dibangun -->
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Control Tower</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Ditto</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Hanover Park</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Superintelligent</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Tenacity</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Utility</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>Flex</h3></a>
+        <a class="work-card" href="#"><div class="thumb"></div><h3>ClosetNow</h3></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services — hanya anchor nav yang terkonfirmasi (Fase 0); isi tidak tercatat -->
+  <section id="services">
+    <div class="wrap">
+      <h2>Services</h2>
+      <p class="marker">[Services section content not recorded in either source — only the nav anchor "Services" was observed in Fase 0. See specification §12. Do not invent content here.]</p>
+    </div>
+  </section>
+
+  <!-- Approach -->
+  <section id="approach">
+    <div class="wrap">
+      <h2>Harnessing Human &amp; AI collaboration. We accelerate our craft with agents as a tool to amplify human exceptionalism.</h2>
+      <p>Combining two decades of design and engineering experience with frontier AI workflows to expand exploration and accelerate execution.</p>
+    </div>
+  </section>
+
+  <!-- Stats band -->
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><div class="num">16+</div><div class="lbl">Years building digital products</div></div>
+        <div class="stat"><div class="num">22</div><div class="lbl">Senior Designers &amp; Engineers</div></div>
+        <div class="stat"><div class="num">3.1M+</div><div class="lbl">Lines of production code deployed</div></div>
+        <div class="stat"><div class="num">$940m+</div><div class="lbl">Raised by our clients in the last 12 months</div></div>
+        <div class="stat"><div class="num">7+</div><div class="lbl">Products in active development</div></div>
+        <div class="stat"><div class="num">100%</div><div class="lbl">AI-native practice</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust line -->
+  <section>
+    <div class="wrap">
+      <p>Trusted by world's most exciting brands</p>
+      <!-- Nama/logo brand tidak tercatat di sumber — jangan dikarang -->
+    </div>
+  </section>
+
+  <!-- Internal tools -->
+  <section>
+    <div class="wrap">
+      <h2>Our studio runs on software we build.</h2>
+      <p>Off-the-shelf tools rarely match how we work. Instead of adapting our process to existing software, we build our own systems for exploration, design, and development — allowing the way we work to evolve alongside the technology.</p>
+      <div class="tools-grid">
+        <div class="tool">
+          <h3>Control Tower</h3>
+          <p>Client work moves in ways most software doesn't account for - shifting priorities, overlapping timelines, constant communication. Control Tower is a tool we built for ourselves to make that reality easier to navigate.</p>
+          <!-- Tujuan tautan "Learn More" tidak tercatat di sumber -->
+          <a href="#">Learn More</a>
+        </div>
+        <div class="tool">
+          <h3>Remi</h3>
+          <p>Remi is an AI coworker who handles prospect conversations, qualifies leads, answers questions about services and work, and routes people toward the right next step.</p>
+          <span class="badge">Coming Soon</span>
+        </div>
+        <div class="tool">
+          <h3>Resonant</h3>
+          <p>Resonant is our AI consultancy helping mid-market companies go from pilot to production. We ship agents that actually run — and prove they keep running.</p>
+          <span class="badge">Coming Soon</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Ship faster. Skip the compromises.</h2>
+      <p>Two decades of craft meet Frontier AI workflows. Finally, a design and development team that moves as fast as you think.</p>
+      <div class="pricing-grid">
+        <div class="plan">
+          <h3>ON DEMAND</h3>
+          <p class="for">For teams with ongoing needs.</p>
+          <p class="price">$15,000 /m</p>
+          <p>A flexible monthly retainer for ongoing design and development work. Perfect for teams that need consistent support without long-term commitments.</p>
+          <ul>
+            <li>One request at a time</li>
+            <li>2-5 day turnaround</li>
+            <li>Unlimited revisions</li>
+            <li>Async workflows</li>
+          </ul>
+          <!-- Format tampilan "Example projects" tidak tercatat -->
+          <p class="examples">Example projects: Utility, Superintelligent</p>
+        </div>
+        <div class="plan">
+          <h3>SPRINT</h3>
+          <p class="for">For teams that need to move fast.</p>
+          <p class="price">$25,000</p>
+          <p>A fixed-scope engagement for teams with a deadline. We embed with you for 4-6 weeks and ship a brand, a site, or a product.</p>
+          <ul>
+            <li>Brand, web, or product design</li>
+            <li>4-6 week engagement</li>
+            <li>Dedicated team, full attention</li>
+            <li>Hands-on involvement</li>
+          </ul>
+          <p class="examples">Example projects: Hanover Park, Flex</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ — pertanyaan tidak tercatat; hanya jawaban verbatim yang ditampilkan -->
+  <section>
+    <div class="wrap">
+      <h2>The fine print. (There isn't much.)</h2>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>On Demand is built for ongoing work driven by a steady backlog of design and development tasks without a hard deadline.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>Sprints are for defined outcomes with a deadline. You're launching a brand. Shipping a site. Building an MVP. You know what done looks like, and you need to get there fast.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>Any design or development task that fits in a brief. A landing page. A feature. A brand exploration. A bug fix. One request at a time keeps the work focused and moving.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>Most requests are completed within 2-3 business days.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>We revise until you're happy, but revisions still count as active requests. Unlimited revisions means unlimited. We're not done until you are.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>Design ships in Figma with production-ready assets. Code ships in your repo, deployed to your infrastructure. We don't hand off decks - we hand off working systems.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">[Question text not recorded — see specification §12]</button>
+        <div class="faq-a"><p>Yes. We integrate through Slack and adapt to your workflows. We can work alongside your engineers, or ship independently if you don't have a technical team yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing CTA -->
+  <section class="closing">
+    <div class="wrap">
+      <h2>Let's build something.</h2>
+      <!-- Label tombol "Book a Call" dari Fase 0; tujuan tautan tidak tercatat -->
+      <a class="btn" href="#">Book a Call</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="index.html#approach">Approach</a></li>
+      <li><a href="blog.html">Writing</a></li>
+      <!-- Tujuan tautan "Get in touch" tidak tercatat di sumber -->
+      <li><a href="#">Get in touch</a></li>
+    </ul>
+    <p class="resources-label">RESOURCES</p>
+    <ul>
+      <li><a href="blog.html">Writing</a></li>
+      <li><a href="#">Twitter / X</a></li>
+      <li><a href="#">LinkedIn</a></li>
+      <li><a href="#">Terms of Service</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- Widget chat "Remi" — tampilan saja, bukan chatbot sungguhan; tetap collapsed -->
+<div class="remi" id="remi-widget">
+  <div class="remi-panel" aria-hidden="true">
+    <p>Hey — I'm Remi, Halftone Studio Press's AI assistant. Anything catch your eye?</p>
+  </div>
+  <span class="remi-btn">Let's work together</span>
+</div>
+
+<script>
+  // 1. Intro (§8A baris 1) — first paint putih kosong; hero muncul setelah ~5 detik.
+  //    Frame tengah intro tidak tertangkap, jadi fade/scale .6s di CSS adalah perkiraan
+  //    implementasi, bukan durasi/easing terukur.
+  setTimeout(function () {
+    document.body.classList.add('intro-done');
+  }, 5000);
+
+  // 2+3. Scroll-linked spread + mouse parallax 9 thumbnail melingkar (§8A baris 9–10).
+  //    Progress scroll 0 → 1 selama satu viewport pertama; posisi/ukuran tiap lingkaran
+  //    diinterpolasi dari data-cx/cy/cs (berkerumun) ke data-sx/sy/ss (menyebar).
+  //    Scroll ke atas membalikkan (progress turun → lingkaran berkerumun lagi).
+  //    Parallax: translate kecil mengikuti pointer, amplitudo per lingkaran = data-depth.
+  //    TIDAK ada hover enlargement / nama proyek saat hover — sengaja tidak dibangun.
+  var orbs = Array.prototype.slice.call(document.querySelectorAll('.orb'));
+  var parX = 0, parY = 0, ticking = false;
+  function renderOrbs() {
+    ticking = false;
+    var p = Math.max(0, Math.min(1, window.scrollY / window.innerHeight));
+    orbs.forEach(function (o) {
+      var d = o.dataset;
+      var left = (+d.cx) + ((+d.sx) - (+d.cx)) * p;
+      var top = (+d.cy) + ((+d.sy) - (+d.cy)) * p;
+      var size = (+d.cs) + ((+d.ss) - (+d.cs)) * p;
+      o.style.left = left.toFixed(2) + '%';
+      o.style.top = top.toFixed(2) + '%';
+      o.style.width = size.toFixed(1) + 'px';
+      o.style.height = size.toFixed(1) + 'px';
+      var ox = parX * (+d.depth), oy = parY * (+d.depth);
+      o.style.transform = 'translate(-50%,-50%) translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)';
+    });
+  }
+  function scheduleRender() {
+    if (!ticking) { ticking = true; requestAnimationFrame(renderOrbs); }
+  }
+  window.addEventListener('scroll', scheduleRender, { passive: true });
+  window.addEventListener('resize', scheduleRender);
+  document.addEventListener('mousemove', function (e) {
+    parX = (e.clientX / window.innerWidth) * 2 - 1;
+    parY = (e.clientY / window.innerHeight) * 2 - 1;
+    scheduleRender();
+  });
+  renderOrbs();
+
+  // 4. Dark-mode toggle (§8A baris 11) — flip instan seluruh halaman putih/teks hitam
+  //    ↔ hitam/teks putih; ikon bulan ↔ matahari. Tanpa cross-fade (tidak teramati).
+  var themeBtn = document.getElementById('theme-toggle');
+  var themeIcon = document.getElementById('theme-icon');
+  themeBtn.addEventListener('click', function () {
+    var dark = document.body.classList.toggle('dark');
+    themeIcon.textContent = dark ? '\u2600' : '\u263E';
+    themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  });
+
+  // 5. Panel navigasi (§8A baris 12) — klik tombol grid 3×3 membuka panel hitam dari
+  //    kanan atas; klik lagi menutupnya. Klik tautan di panel menutup panel.
+  var menuBtn = document.getElementById('menu-toggle');
+  var navPanel = document.getElementById('nav-panel');
+  menuBtn.addEventListener('click', function () {
+    var open = navPanel.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+  });
+  navPanel.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      navPanel.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.setAttribute('aria-label', 'Open navigation menu');
+    });
+  });
+
+  // FAQ accordion (model interaksi menurut Tole; semua tertutup secara default)
+  document.querySelectorAll('.faq-item').forEach(function (item) {
+    item.querySelector('.faq-q').addEventListener('click', function () {
+      item.classList.toggle('open');
+    });
+  });
+
+  // Widget Remi: SENGAJA tidak ada handler buka/tutup — widget tetap collapsed seperti
+  // teramati live 23 Nov 2026 (tombol prompt "covered", tidak bisa dibuka). Tidak ada
+  // animasi balasan/mengetik yang dibangun.
+</script>
+</body>
+</html>

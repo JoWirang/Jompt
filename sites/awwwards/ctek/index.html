@@ -1,0 +1,3415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rivulet Ceramics Lab — Smart Battery Chargers, Boosters &amp; EV Charging</title>
+  <style>
+    :root {
+      --primary_text: #111111;
+      --secondary_text: #666666;
+      --background_color: #FFFFFF;
+      --surface_light: #F5F5F5;
+      --surface_alt: #EFEFEF;
+      --surface_dark: #000000;
+      --surface_charcoal: #141414;
+      --accent_orange: #F5820B;
+      --accent_orange_hover: #DC7104;
+      --trustpilot_green: #00B67A;
+      --sale_red: #C0392B;
+      --border_light: #E2E2E2;
+      --border_dark: #2B2B2B;
+      --radius: 4px;
+      --container_max: 1360px;
+      --gutter: 40px;
+      --cycle-speed: 5000ms;
+      --anim-duration: 400ms;
+      --ease-out-cubic: cubic-bezier(.49, .025, .685, 1);
+      --font_main: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font_main);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--primary_text);
+      background-color: var(--background_color);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container_max);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: var(--gutter);
+      padding-right: var(--gutter);
+    }
+
+    /* ========================
+       1. TOP ANNOUNCEMENT BAR
+       ======================== */
+    .ann-bar {
+      background: #111111;
+      color: #FFFFFF;
+      height: 38px;
+      font-size: 13px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid #222222;
+    }
+
+    .ann-bar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      position: relative;
+    }
+
+    .ann-bar__slides {
+      position: relative;
+      width: 100%;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ann-bar--slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .ann-bar--content {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 200ms ease-out 200ms, transform 300ms ease-out 300ms;
+      white-space: nowrap;
+    }
+
+    .ann-bar--slide.swiper-slide-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ann-bar--slide.swiper-slide-active .ann-bar--content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ann-bar__counter {
+      position: absolute;
+      right: var(--gutter);
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #AAAAAA;
+    }
+
+    .ann-bar__btn {
+      background: transparent;
+      border: 0;
+      color: #CCCCCC;
+      padding: 2px 5px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .ann-bar__btn:hover {
+      color: #FFFFFF;
+    }
+
+    .tp-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tp-star {
+      width: 15px;
+      height: 15px;
+      background: var(--trustpilot_green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1px;
+    }
+
+    /* ========================
+       2. HEADER
+       ======================== */
+    .site-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border_light);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .site-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 24px;
+    }
+
+    .site-header__left {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .brand-logo__mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .main-nav__link {
+      background: transparent;
+      border: 0;
+      padding: 8px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary_text);
+      position: relative;
+      transition: color 200ms ease;
+    }
+
+    .main-nav__link:hover,
+    .main-nav__link.is-active {
+      color: var(--accent_orange);
+    }
+
+    .main-nav__link.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background: var(--accent_orange);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      padding: 6px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary_text);
+      position: relative;
+      transition: background-color 200ms ease, border-color 200ms ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface_light);
+      border-color: var(--border_light);
+    }
+
+    .icon-btn__badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent_orange);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .icon-btn__badge[data-count="0"] {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ========================
+       LOCATION POPUP (.Popup)
+       ======================== */
+    .Popup {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 95;
+      background: #FFFFFF;
+      color: var(--primary_text);
+      border: 1px solid #D8D8D8;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      padding: 16px 20px;
+      width: min(560px, calc(100vw - 32px));
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 250ms var(--ease-out-cubic),
+                  transform 250ms var(--ease-out-cubic),
+                  visibility 250ms var(--ease-out-cubic);
+    }
+
+    .Popup.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    .Popup__text {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .Popup__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ========================
+       BUTTONS & CHIPS
+       ======================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .btn--primary {
+      background: #000000;
+      color: #FFFFFF;
+    }
+
+    .btn--primary:hover {
+      background: #262626;
+    }
+
+    .btn--orange {
+      background: var(--accent_orange);
+      color: #FFFFFF;
+    }
+
+    .btn--orange:hover {
+      background: var(--accent_orange_hover);
+    }
+
+    .btn--white {
+      background: #FFFFFF;
+      color: #000000;
+    }
+
+    .btn--white:hover {
+      background: #ECECEC;
+    }
+
+    .btn--outline {
+      background: transparent;
+      color: var(--primary_text);
+      border-color: #C8C8C8;
+    }
+
+    .btn--outline:hover {
+      border-color: #000000;
+      background: var(--surface_light);
+    }
+
+    .btn--outline-dark {
+      background: transparent;
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn--outline-dark:hover {
+      border-color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn--sm {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 24px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .chip--light {
+      background: var(--surface_light);
+      color: var(--primary_text);
+      border-color: var(--border_light);
+    }
+
+    /* ========================
+       VIEW ROUTING
+       ======================== */
+    .page-view {
+      display: none;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    /* ========================
+       3. HERO CAROUSEL
+       ======================== */
+    .hero-slideshow {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #FFFFFF;
+    }
+
+    .hero-track {
+      display: flex;
+      width: 100%;
+      transition: transform 1000ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .hero-slide {
+      min-width: 100%;
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      padding: 56px 0 76px;
+    }
+
+    .hero-slide--black {
+      background: radial-gradient(circle at 74% 48%, #22160a 0%, #0a0a0a 48%, #000000 100%);
+    }
+
+    .hero-slide--boosters {
+      background: linear-gradient(115deg, #0D0F12 0%, #1C2026 52%, #0A0B0D 100%);
+    }
+
+    .hero-slide--cs {
+      background: linear-gradient(120deg, #101418 0%, #1E242B 55%, #0D1014 100%);
+    }
+
+    .hero-slide--nxt {
+      background: linear-gradient(120deg, #121212 0%, #24211E 58%, #0A0A0A 100%);
+    }
+
+    .hero-slide__grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #CCCCCC;
+      margin: 0 0 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 3.8vw, 3.75rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+    }
+
+    .hero-title--upper {
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      color: #DFDFDF;
+      max-width: 540px;
+      margin: 0 0 22px;
+    }
+
+    .hero-fineprint {
+      font-size: 12px;
+      color: #9E9E9E;
+      margin: 14px 0 0;
+    }
+
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 360px;
+    }
+
+    .black-deals-badge {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: var(--accent_orange);
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1.1;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      position: absolute;
+      left: 6%;
+      top: 12%;
+      z-index: 2;
+    }
+
+    .hero-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      z-index: 5;
+    }
+
+    .hero-indicators {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 520px;
+    }
+
+    .hero-dot {
+      background: rgba(255, 255, 255, 0.22);
+      border: 0;
+      padding: 0;
+      height: 4px;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-dot__fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent_orange);
+    }
+
+    .hero-dot.is-active .hero-dot__fill {
+      animation: bullet-fill calc(var(--cycle-speed) - 0.1s) linear 1s forwards;
+    }
+
+    @keyframes bullet-fill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* ========================
+       SECTION HEADINGS & SPACING
+       ======================== */
+    .section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border_light);
+    }
+
+    .section--gray {
+      background: var(--surface_light);
+    }
+
+    .section--dark {
+      background: #000000;
+      color: #FFFFFF;
+      border-bottom-color: #1F1F1F;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--secondary_text);
+      margin: 0 0 6px;
+    }
+
+    .section--dark .eyebrow {
+      color: #A8A8A8;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .section-link {
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+    }
+
+    .section-link:hover {
+      color: var(--accent_orange);
+    }
+
+    /* ========================
+       4. POPULAR PRODUCTS + TABS
+       ======================== */
+    .product-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border_light);
+      padding-bottom: 14px;
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary_text);
+      transition: all 200ms ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #000000;
+      color: #000000;
+    }
+
+    .tab-btn.is-active {
+      background: #000000;
+      border-color: #000000;
+      color: #FFFFFF;
+    }
+
+    .carousel-shell {
+      position: relative;
+    }
+
+    .carousel-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border_light);
+      background: #FFFFFF;
+      color: #000000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .carousel-arrow:hover {
+      border-color: #000000;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 200ms ease, transform 200ms ease;
+    }
+
+    .product-card:hover {
+      border-color: #999999;
+    }
+
+    .product-card__media {
+      background: var(--surface_light);
+      border-radius: var(--radius);
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 14px;
+      padding: 16px;
+    }
+
+    .product-card__badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge--sale {
+      background: var(--sale_red);
+      color: #FFFFFF;
+    }
+
+    .badge--bestseller {
+      background: #111111;
+      color: #FFFFFF;
+    }
+
+    .badge--new {
+      background: var(--accent_orange);
+      color: #FFFFFF;
+    }
+
+    .product-card__title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      line-height: 1.3;
+    }
+
+    .product-card__desc {
+      font-size: 13px;
+      color: var(--secondary_text);
+      margin: 0 0 10px;
+      line-height: 1.45;
+    }
+
+    .product-card__price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .price-old {
+      color: var(--secondary_text);
+      text-decoration: line-through;
+      font-weight: 400;
+      font-size: 14px;
+    }
+
+    .price-discount {
+      color: var(--sale_red);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .product-card__actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .product-card__actions .btn {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    /* ========================
+       5. VIDEO SECTION (OBSERVED STUCK STATE)
+       ======================== */
+    .video-section {
+      background: #000000;
+      color: #FFFFFF;
+      padding: 72px 0;
+    }
+
+    .video-section__grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .video-player-box {
+      background: #000000;
+      border: 1px solid #262626;
+      border-radius: var(--radius);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .vjs-spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      border-top-color: #FFFFFF;
+      animation: vjs-spinner-spin 1.1s cubic-bezier(.6, .2, 0, .8) infinite;
+    }
+
+    @keyframes vjs-spinner-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .video-player-box__text {
+      font-size: 14px;
+      color: #CFCFCF;
+      margin: 0;
+    }
+
+    /* ========================
+       6. NEW PRODUCT LAUNCHES (RB)
+       ======================== */
+    .rb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    /* ========================
+       7. TESTIMONIALS
+       ======================== */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .testimonial-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .testimonial-card__visual {
+      aspect-ratio: 4 / 3;
+      background: #141414;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .testimonial-card__body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .testimonial-card__quote {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--primary_text);
+      margin: 0 0 12px;
+    }
+
+    .testimonial-card__more {
+      display: none;
+      color: var(--secondary_text);
+      font-size: 13px;
+      margin: 0 0 12px;
+    }
+
+    .testimonial-card.is-expanded .testimonial-card__more {
+      display: block;
+    }
+
+    .testimonial-card__readmore {
+      align-self: flex-start;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent_orange);
+      margin-bottom: 14px;
+    }
+
+    .testimonial-card__author {
+      margin-top: auto;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary_text);
+    }
+
+    /* ========================
+       8. APP SHOWCASE
+       ======================== */
+    .app-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .app-mockup {
+      background: #111111;
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ========================
+       9 & 11. CATEGORIES & NEEDS
+       ======================== */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .cat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 200ms ease;
+    }
+
+    .cat-card:hover {
+      border-color: #000000;
+    }
+
+    .cat-card__icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius);
+      background: var(--surface_light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-card__title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .cat-card__text {
+      font-size: 14px;
+      color: var(--secondary_text);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* ========================
+       10. FIND YOUR CHARGER / MEET YOUR MATCH
+       ======================== */
+    .quiz-banner {
+      background: #141414;
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .quiz-banner__box {
+      background: #1E1E1E;
+      border: 1px solid #2F2F2F;
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    /* ========================
+       12. TRUSTED BY LEADING BRANDS
+       ======================== */
+    .brands-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    .brand-tile {
+      height: 76px;
+      background: var(--surface_light);
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* ========================
+       SHOP LISTING VIEW
+       ======================== */
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 32px;
+      padding: 36px 0 64px;
+    }
+
+    .filter-panel {
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: #FFFFFF;
+      align-self: start;
+    }
+
+    .filter-group {
+      border-bottom: 1px solid var(--border_light);
+      padding: 12px 0;
+    }
+
+    .filter-group:last-child {
+      border-bottom: 0;
+    }
+
+    .filter-group__title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--secondary_text);
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+
+    .shop-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border_light);
+    }
+
+    .black-deals-strip {
+      background: #000000;
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* ========================
+       PRODUCT PAGE (MXS 5.0 NA)
+       ======================== */
+    .marquee-strip {
+      background: var(--surface_light);
+      border-bottom: 1px solid var(--border_light);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 10px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      gap: 48px;
+      animation: marquee-scroll 22s linear infinite;
+    }
+
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding: 40px 0;
+    }
+
+    .pdp-gallery {
+      background: var(--surface_light);
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      min-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+    }
+
+    .pdp-bullets {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0;
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .pdp-bullets li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .pdp-bullets li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--accent_orange);
+      font-weight: 700;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border_light);
+      text-align: left;
+    }
+
+    .spec-table th {
+      width: 36%;
+      color: var(--secondary_text);
+      font-weight: 600;
+    }
+
+    .stock-alert-box {
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--surface_light);
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+    }
+
+    /* ========================
+       ABOUT & HELP VIEWS
+       ======================== */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .fact-card {
+      background: var(--surface_light);
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .fact-card__value {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .help-subnav {
+      background: var(--surface_light);
+      border-bottom: 1px solid var(--border_light);
+      padding: 12px 0;
+    }
+
+    .help-subnav__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .help-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .loading-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--surface_light);
+      border: 1px solid var(--border_light);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      margin: 16px 0 24px;
+    }
+
+    .mini-spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #CCCCCC;
+      border-top-color: #111111;
+      animation: vjs-spinner-spin 1.1s cubic-bezier(.6, .2, 0, .8) infinite;
+    }
+
+    /* ========================
+       13. BLACK FOOTER
+       ======================== */
+    .site-footer {
+      background: #000000;
+      color: #FFFFFF;
+      padding: 56px 0 36px;
+      font-size: 14px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid #242424;
+      margin-bottom: 36px;
+    }
+
+    .footer-socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #CCCCCC;
+    }
+
+    .footer-socials a:hover {
+      color: var(--accent_orange);
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+
+    .footer-col__title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999999;
+      margin: 0 0 14px;
+    }
+
+    .footer-col__list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 9px;
+      font-size: 13px;
+      color: #E2E2E2;
+    }
+
+    .footer-col__list a:hover,
+    .footer-col__list button:hover {
+      color: var(--accent_orange);
+    }
+
+    .footer-link-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+      text-align: left;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-top: 24px;
+      border-top: 1px solid #242424;
+      font-size: 12px;
+      color: #A0A0A0;
+    }
+
+    .payment-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pay-pill {
+      padding: 4px 8px;
+      border: 1px solid #333333;
+      border-radius: 3px;
+      background: #141414;
+      color: #EEEEEE;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ========================
+       FLOATING SMART ASSISTANCE WIDGET
+       ======================== */
+    .smart-assist-trigger {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 80;
+      background: #111111;
+      color: #FFFFFF;
+      border: 1px solid #333333;
+      border-radius: 999px;
+      padding: 8px 14px 8px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .smart-assist-trigger__sparkle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent_orange);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ========================
+       DRAWERS & MODALS
+       ======================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 250ms ease, visibility 250ms ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background: #FFFFFF;
+      z-index: 95;
+      transform: translateX(100%);
+      transition: transform 250ms var(--ease-out-cubic);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer__header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border_light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer__title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .drawer__body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer__footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border_light);
+      background: var(--surface_light);
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -48%);
+      width: min(560px, calc(100vw - 32px));
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: var(--radius);
+      z-index: 96;
+      padding: 24px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
+    }
+
+    .modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CCCCCC;
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border_light);
+    }
+
+    /* ========================
+       RESPONSIVE BREAKPOINTS
+       ======================== */
+    @media (max-width: 1024px) {
+      :root {
+        --gutter: 24px;
+      }
+
+      .main-nav {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .products-grid,
+      .rb-grid,
+      .testimonials-grid,
+      .cat-grid,
+      .facts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .brands-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .shop-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .pdp-grid,
+      .video-section__grid,
+      .app-split,
+      .quiz-banner,
+      .divisions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --gutter: 16px;
+      }
+
+      .ann-bar__counter {
+        display: none;
+      }
+
+      .hero-slide__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: 240px;
+      }
+
+      .products-grid,
+      .rb-grid,
+      .testimonials-grid,
+      .cat-grid,
+      .facts-grid,
+      .help-grid,
+      .footer-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .brands-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .header-actions .icon-label {
+        display: none;
+      }
+
+      .quiz-banner {
+        padding: 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR (Rotating 1/2 & 2/2) -->
+  <div class="ann-bar" role="region" aria-label="Announcements">
+    <div class="container ann-bar__inner">
+      <div class="ann-bar__slides" id="annBarSlides">
+        <div class="ann-bar--slide swiper-slide-active" data-ann-index="0">
+          <div class="ann-bar--content">
+            <span>Up to 5 year warranty</span>
+          </div>
+        </div>
+        <div class="ann-bar--slide" data-ann-index="1">
+          <div class="ann-bar--content">
+            <strong>Excellent</strong>
+            <span class="tp-stars" aria-hidden="true">
+              <span class="tp-star"><svg width="9" height="9" viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1l1.55 3.14L11 4.64 8.5 7.08l.59 3.44L6 8.9 2.91 10.52 3.5 7.08 1 4.64l3.45-.5L6 1z"/></svg></span>
+              <span class="tp-star"><svg width="9" height="9" viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1l1.55 3.14L11 4.64 8.5 7.08l.59 3.44L6 8.9 2.91 10.52 3.5 7.08 1 4.64l3.45-.5L6 1z"/></svg></span>
+              <span class="tp-star"><svg width="9" height="9" viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1l1.55 3.14L11 4.64 8.5 7.08l.59 3.44L6 8.9 2.91 10.52 3.5 7.08 1 4.64l3.45-.5L6 1z"/></svg></span>
+              <span class="tp-star"><svg width="9" height="9" viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1l1.55 3.14L11 4.64 8.5 7.08l.59 3.44L6 8.9 2.91 10.52 3.5 7.08 1 4.64l3.45-.5L6 1z"/></svg></span>
+              <span class="tp-star"><svg width="9" height="9" viewBox="0 0 12 12" fill="#FFFFFF"><path d="M6 1l1.55 3.14L11 4.64 8.5 7.08l.59 3.44L6 8.9 2.91 10.52 3.5 7.08 1 4.64l3.45-.5L6 1z"/></svg></span>
+            </span>
+            <span>1,176 reviews on Trustpilot</span>
+            <span class="sr-only">Rated Excellent. 4.8 out of 5. 1176 reviews on Trustpilot</span>
+          </div>
+        </div>
+      </div>
+      <div class="ann-bar__counter">
+        <button type="button" class="ann-bar__btn" id="annPrev" aria-label="Previous announcement">&lsaquo;</button>
+        <span id="annCounter">1/2</span>
+        <button type="button" class="ann-bar__btn" id="annNext" aria-label="Next announcement">&rsaquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCATION POP-UP (.Popup) -->
+  <div class="Popup" id="locationPopup" role="dialog" aria-label="Location market notice">
+    <p class="Popup__text">You've been redirected to Rivulet Ceramics Lab USA based on your location.</p>
+    <div class="Popup__actions">
+      <button type="button" class="btn btn--primary btn--sm" id="backMarketBtn">Back to previous market</button>
+      <button type="button" class="btn btn--outline btn--sm" id="dismissPopupBtn">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div class="site-header__left">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">Menu</button>
+        <a href="#home" class="brand-logo" data-route="home">
+          <svg class="brand-logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="4" fill="#000000"/>
+            <path d="M9 10h9.5a4.5 4.5 0 0 1 0 9H13v4H9V10zm4 3v3h5.2a1.5 1.5 0 0 0 0-3H13z" fill="#FFFFFF"/>
+            <circle cx="22.5" cy="22.5" r="3.5" fill="#F5820B"/>
+          </svg>
+          <span>Rivulet Ceramics Lab</span>
+        </a>
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#shop" class="main-nav__link" data-route="shop">SHOP</a>
+          <a href="#about" class="main-nav__link" data-route="about">B2B</a>
+          <a href="#help" class="main-nav__link" data-route="help">SUPPORT</a>
+          <a href="#home-explore" class="main-nav__link" data-route="home" data-scroll="explore-vehicles">EXPLORE</a>
+        </nav>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="searchTrigger" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="icon-label">Search</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="marketTrigger" aria-label="Open language and market selector">
+          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+            <rect width="20" height="14" fill="#B22234"/>
+            <path d="M0 2h20M0 4.6h20M0 7.2h20M0 9.8h20M0 12.4h20" stroke="#FFFFFF" stroke-width="1.1"/>
+            <rect width="8.5" height="7.5" fill="#3C3B6E"/>
+          </svg>
+          <span>USA</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="accountTrigger" aria-label="Account">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="favTrigger" aria-label="Favourites">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="icon-btn__badge" id="favCount" data-count="0">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="cartTrigger" aria-label="Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="icon-btn__badge" id="cartCount" data-count="0">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       PAGE 1: HOMEPAGE
+       ========================================================= -->
+  <main id="view-home" class="page-view is-active">
+
+    <!-- 3. HERO CAROUSEL (4 slides) -->
+    <section class="hero-slideshow" aria-label="Featured promotions">
+      <div class="hero-track" id="heroTrack">
+
+        <!-- Slide 1: Black Deals -->
+        <article class="hero-slide hero-slide--black" data-slide="0">
+          <div class="container hero-slide__grid">
+            <div>
+              <p class="hero-eyebrow">Black Deals</p>
+              <h2 class="hero-title hero-title--upper">IN NOVEMBER</h2>
+              <p class="hero-subtitle">From 1 until 30 November</p>
+              <a href="#shop" class="btn btn--orange" data-route="shop">Shop Black Deals</a>
+              <p class="hero-fineprint">*Discounts are applied in checkout. Offers cannot be combined.</p>
+            </div>
+            <div class="hero-visual">
+              <div class="black-deals-badge">BLACK<br/>DEALS</div>
+              <svg width="360" height="290" viewBox="0 0 360 290" fill="none" aria-hidden="true">
+                <ellipse cx="195" cy="255" rx="125" ry="18" fill="rgba(245,130,11,0.18)"/>
+                <rect x="115" y="64" width="160" height="178" rx="14" fill="#181818" stroke="#3B3B3B" stroke-width="2"/>
+                <rect x="135" y="88" width="120" height="58" rx="6" fill="#0B0B0B" stroke="#2D2D2D"/>
+                <circle cx="195" cy="40" r="18" fill="#F5820B"/>
+                <text x="195" y="47" text-anchor="middle" fill="#000000" font-size="20" font-weight="700">?</text>
+                <circle cx="160" cy="117" r="6" fill="#00B67A"/>
+                <circle cx="184" cy="117" r="6" fill="#F5820B"/>
+                <circle cx="208" cy="117" r="6" fill="#444444"/>
+                <circle cx="232" cy="117" r="6" fill="#444444"/>
+                <rect x="165" y="176" width="60" height="28" rx="4" fill="#252525" stroke="#444444"/>
+                <circle cx="195" cy="190" r="6" fill="#F5820B"/>
+                <path d="M145 242v20M245 242v20" stroke="#F5820B" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 2: Rivulet Ceramics Lab BOOSTERS -->
+        <article class="hero-slide hero-slide--boosters" data-slide="1">
+          <div class="container hero-slide__grid">
+            <div>
+              <p class="hero-eyebrow">Rivulet Ceramics Lab BOOSTERS</p>
+              <h2 class="hero-title hero-title--upper">Jump-start dead batteries. Anywhere.</h2>
+              <p class="hero-subtitle">Rivulet Ceramics Lab RB Boosters</p>
+              <a href="#shop" class="btn btn--white" data-route="shop" data-filter-type="Boosters">Buy RB series</a>
+            </div>
+            <div class="hero-visual">
+              <svg width="390" height="290" viewBox="0 0 390 290" fill="none" aria-hidden="true">
+                <ellipse cx="195" cy="252" rx="145" ry="18" fill="rgba(255,255,255,0.08)"/>
+                <rect x="92" y="54" width="206" height="174" rx="16" fill="#1D2228" stroke="#4D5560" stroke-width="2"/>
+                <rect x="114" y="76" width="162" height="82" rx="8" fill="#0E1115" stroke="#2F3742"/>
+                <rect x="128" y="94" width="70" height="10" rx="2" fill="#F5820B"/>
+                <rect x="128" y="114" width="44" height="26" rx="3" fill="#20262E"/>
+                <text x="150" y="132" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">12V</text>
+                <circle cx="242" cy="118" r="18" fill="#1F262E" stroke="#F5820B" stroke-width="2.5"/>
+                <path d="M242 108v20M232 118h20" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M74 205c0-32 18-48 44-48" stroke="#C0392B" stroke-width="7" stroke-linecap="round"/>
+                <path d="M316 205c0-32-18-48-44-48" stroke="#555D66" stroke-width="7" stroke-linecap="round"/>
+                <rect x="56" y="198" width="28" height="36" rx="4" fill="#C0392B"/>
+                <rect x="306" y="198" width="28" height="36" rx="4" fill="#3B424A"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 3: Discover CS Series (H1 in raw HTML per spec) -->
+        <article class="hero-slide hero-slide--cs" data-slide="2">
+          <div class="container hero-slide__grid">
+            <div>
+              <p class="hero-eyebrow">Discover</p>
+              <h1 class="hero-title">CS Series</h1>
+              <p class="hero-subtitle">The CS Series is Rivulet Ceramics Lab's most advanced charger, combining adaptive charging with premium design to set a new standard for portable and connected power.</p>
+              <div class="chip-list">
+                <span class="chip">Smart</span>
+                <span class="chip">Adaptive charging</span>
+                <span class="chip">Innovative</span>
+                <span class="chip">Portable power</span>
+                <span class="chip">Connected</span>
+                <span class="chip">App features</span>
+              </div>
+              <a href="#shop" class="btn btn--orange" data-route="shop" data-filter-type="CS Series">Buy CS Series</a>
+            </div>
+            <div class="hero-visual">
+              <svg width="360" height="300" viewBox="0 0 360 300" fill="none" aria-hidden="true">
+                <rect x="108" y="38" width="144" height="218" rx="18" fill="#23282E" stroke="#5B636E" stroke-width="2"/>
+                <rect x="124" y="54" width="112" height="130" rx="8" fill="#0F1215"/>
+                <path d="M140 120h80" stroke="#303840" stroke-width="4" stroke-linecap="round"/>
+                <path d="M140 120h58" stroke="#F5820B" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="198" cy="120" r="6" fill="#FFFFFF"/>
+                <circle cx="180" cy="84" r="14" stroke="#00B67A" stroke-width="3"/>
+                <path d="M174 84l4 4 8-8" stroke="#00B67A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="148" y="204" width="64" height="22" rx="11" fill="#171B1F" stroke="#3A424B"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 4: Discover NXT Series -->
+        <article class="hero-slide hero-slide--nxt" data-slide="3">
+          <div class="container hero-slide__grid">
+            <div>
+              <p class="hero-eyebrow">Discover</p>
+              <h2 class="hero-title">NXT Series</h2>
+              <p class="hero-subtitle">The NXT Series is the latest innovation from Rivulet Ceramics Lab, created for drivers and enthusiasts who demand high reliability across all 12V batteries.</p>
+              <div class="chip-list">
+                <span class="chip">Durable</span>
+                <span class="chip">Everyday usability</span>
+                <span class="chip">Versatile</span>
+                <span class="chip">All 12V batteries</span>
+                <span class="chip">Simple</span>
+                <span class="chip">Connect &amp; forget</span>
+              </div>
+              <a href="#shop" class="btn btn--white" data-route="shop" data-filter-type="NXT Series">Buy NXT series</a>
+            </div>
+            <div class="hero-visual">
+              <svg width="380" height="290" viewBox="0 0 380 290" fill="none" aria-hidden="true">
+                <rect x="85" y="58" width="210" height="168" rx="14" fill="#1B1B1B" stroke="#484848" stroke-width="2"/>
+                <rect x="108" y="80" width="164" height="72" rx="6" fill="#0B0B0B"/>
+                <circle cx="136" cy="116" r="10" fill="#F5820B"/>
+                <circle cx="168" cy="116" r="7" fill="#00B67A"/>
+                <circle cx="196" cy="116" r="7" fill="#3B3B3B"/>
+                <circle cx="224" cy="116" r="7" fill="#3B3B3B"/>
+                <circle cx="252" cy="116" r="7" fill="#3B3B3B"/>
+                <rect x="148" y="172" width="84" height="26" rx="4" fill="#F5820B"/>
+                <text x="190" y="190" text-anchor="middle" fill="#000000" font-size="12" font-weight="700">NXT 15</text>
+              </svg>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 4 progress-bar indicators -->
+      <div class="hero-controls">
+        <div class="container">
+          <div class="hero-indicators" role="tablist" aria-label="Hero slides">
+            <button type="button" class="hero-dot" data-go-slide="0" aria-label="Go to slide 1"><span class="hero-dot__fill"></span></button>
+            <button type="button" class="hero-dot" data-go-slide="1" aria-label="Go to slide 2"><span class="hero-dot__fill"></span></button>
+            <button type="button" class="hero-dot" data-go-slide="2" aria-label="Go to slide 3"><span class="hero-dot__fill"></span></button>
+            <button type="button" class="hero-dot" data-go-slide="3" aria-label="Go to slide 4"><span class="hero-dot__fill"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RECOMMENDED FOR YOU / POPULAR RIVULET CERAMICS LAB PRODUCTS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Recommended for you</p>
+            <h2 class="section-title">Popular Rivulet Ceramics Lab Products</h2>
+          </div>
+          <div class="carousel-nav">
+            <button type="button" class="carousel-arrow" id="prodPrev" aria-label="Previous products">&lsaquo;</button>
+            <button type="button" class="carousel-arrow" id="prodNext" aria-label="Next products">&rsaquo;</button>
+          </div>
+        </div>
+
+        <div class="product-tabs" role="tablist" aria-label="Product categories">
+          <button type="button" class="tab-btn is-active" data-prod-tab="chargers12v" role="tab" aria-selected="true">Battery Chargers 12V</button>
+          <button type="button" class="tab-btn" data-prod-tab="boosters" role="tab" aria-selected="false">Boosters</button>
+          <button type="button" class="tab-btn" data-prod-tab="ev" role="tab" aria-selected="false">EV Chargers</button>
+          <button type="button" class="tab-btn" data-prod-tab="accessories" role="tab" aria-selected="false">Accessories</button>
+          <button type="button" class="tab-btn" data-prod-tab="new" role="tab" aria-selected="false">New products</button>
+        </div>
+
+        <div class="products-grid" id="popularProductsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 5. VIDEO SECTION "Power Every Moment" (Observed loading state, no video element) -->
+    <section class="video-section">
+      <div class="container video-section__grid">
+        <div>
+          <h2 class="section-title" style="color:#FFFFFF; margin-bottom:14px;">Power Every Moment</h2>
+          <p style="color:#CCCCCC; margin:0 0 24px; max-width:460px;">Every ride is a story waiting to be written. Start your journey with confidence. Rivulet Ceramics Lab chargers and accessories are built to keep every vehicle ready.</p>
+          <a href="#shop" class="btn btn--white" data-route="shop">Explore</a>
+        </div>
+        <div class="video-player-box" role="region" aria-label="Video Player">
+          <div class="vjs-spinner" aria-hidden="true"></div>
+          <p class="video-player-box__text">Video Player is loading.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. NEW PRODUCT LAUNCHES (RB 1500 - RB 4000) -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">New</p>
+            <h2 class="section-title">New Product Launches</h2>
+          </div>
+          <a href="#shop" class="section-link" data-route="shop" data-filter-type="Boosters">View all boosters</a>
+        </div>
+        <div class="rb-grid" id="newLaunchesGrid"></div>
+      </div>
+    </section>
+
+    <!-- 7. TESTIMONIALS (4 quotes + Instagram-style graphics) -->
+    <section class="section section--gray">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Community</p>
+            <h2 class="section-title">Trusted by Drivers &amp; Builders</h2>
+          </div>
+        </div>
+        <div class="testimonials-grid" id="testimonialsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 8. DISCOVER / RIVULET CERAMICS LAB APP -->
+    <section class="section">
+      <div class="container app-split">
+        <div>
+          <p class="eyebrow">Discover</p>
+          <h2 class="section-title" style="margin-bottom:16px;">Rivulet Ceramics Lab APP</h2>
+          <p style="color:var(--secondary_text); margin:0 0 18px; max-width:500px;">The sleek, modern interface offers a refined look and feel, while the optimised flow ensures that all charging status, history, and adaptive controls stay effortless to manage.</p>
+          <div class="chip-list">
+            <span class="chip chip--light">Clear</span>
+            <span class="chip chip--light">Charging insights</span>
+            <span class="chip chip--light">Intuitive</span>
+            <span class="chip chip--light">Charging control</span>
+            <span class="chip chip--light">Works with</span>
+            <span class="chip chip--light">CSONE, NJORDGO &amp; NANOGRIDAIR</span>
+          </div>
+          <a href="#help" class="btn btn--primary" data-route="help">Learn more</a>
+        </div>
+        <div class="app-mockup">
+          <svg width="280" height="390" viewBox="0 0 280 390" fill="none" aria-hidden="true">
+            <rect x="24" y="10" width="232" height="370" rx="28" fill="#1C1F24" stroke="#404650" stroke-width="2.5"/>
+            <rect x="38" y="26" width="204" height="338" rx="18" fill="#0D0F12"/>
+            <rect x="108" y="34" width="64" height="6" rx="3" fill="#2A2F37"/>
+            <text x="58" y="72" fill="#FFFFFF" font-size="13" font-weight="700">CS ONE (Gen 2)</text>
+            <text x="58" y="90" fill="#00B67A" font-size="11" font-weight="600">Connected · Adaptive Mode</text>
+            <circle cx="140" cy="170" r="56" stroke="#232830" stroke-width="10"/>
+            <circle cx="140" cy="170" r="56" stroke="#F5820B" stroke-width="10" stroke-dasharray="285 352" stroke-linecap="round" transform="rotate(-90 140 170)"/>
+            <text x="140" y="166" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="700">84%</text>
+            <text x="140" y="186" text-anchor="middle" fill="#9AA3AE" font-size="11">13.4 V · 4.2 A</text>
+            <rect x="56" y="250" width="168" height="42" rx="6" fill="#171B20" stroke="#2B313A"/>
+            <text x="70" y="268" fill="#9AA3AE" font-size="10">CHARGING INSIGHTS</text>
+            <text x="70" y="283" fill="#FFFFFF" font-size="12" font-weight="600">Estimated full in 45 min</text>
+            <rect x="56" y="304" width="168" height="38" rx="6" fill="#F5820B"/>
+            <text x="140" y="328" text-anchor="middle" fill="#000000" font-size="12" font-weight="700">CHARGING CONTROL</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. WHAT VEHICLE DO YOU NEED HELP CHARGING? -->
+    <section class="section section--gray" id="explore-vehicles">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Vehicles</p>
+            <h2 class="section-title">What vehicle do you need help charging?</h2>
+          </div>
+          <a href="#shop" class="section-link" data-route="shop">See all categories</a>
+        </div>
+        <div class="cat-grid">
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M5 17h14M4 13l2-5h12l2 5v4H4v-4z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+            </div>
+            <h3 class="cat-card__title">Car Battery Chargers</h3>
+            <p class="cat-card__text">Extend battery life by up to three times. Protect against costly breakdowns.</p>
+          </a>
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h5l3-7h-4l-2 4H7"/></svg>
+            </div>
+            <h3 class="cat-card__title">Motorcycle Battery Chargers</h3>
+            <p class="cat-card__text">Battery chargers for motorcycles are essential, especially for bikes used only seasonally.</p>
+          </a>
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M3 16l2 3h14l2-3H3z"/><path d="M7 16V9h7l3 7"/><path d="M2 21c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/></svg>
+            </div>
+            <h3 class="cat-card__title">Boat/Marine</h3>
+            <p class="cat-card__text">Enjoy every moment on the water, knowing your marine batteries are charged and ready.</p>
+          </a>
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><rect x="6" y="4" width="10" height="16" rx="2"/><path d="M11 8l-2 4h3l-1 4"/><path d="M16 9h2a2 2 0 0 1 2 2v5"/></svg>
+            </div>
+            <h3 class="cat-card__title">EV Chargers (EVSE)</h3>
+            <p class="cat-card__text">Smart EV charging for all models, installed and supported by certified experts.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. FIND YOUR CHARGER / MEET YOUR MATCH -->
+    <section class="section">
+      <div class="container">
+        <div class="quiz-banner">
+          <div>
+            <p class="eyebrow" style="color:#F5820B;">Find your charger</p>
+            <h2 class="section-title" style="color:#FFFFFF; margin-bottom:12px;">Meet your Match</h2>
+            <p style="color:#D0D0D0; margin:0;">Not sure which Battery to choose? Take our quiz to find your best fit.</p>
+          </div>
+          <div class="quiz-banner__box">
+            <p class="eyebrow" style="color:#A8A8A8;">Product selector</p>
+            <p style="font-size:16px; margin:0 0 20px; color:#FFFFFF;">Don't know which product is for you? Answer a few questions and we'll let you know!</p>
+            <button type="button" class="btn btn--orange" id="startQuizBtn">Start</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. WHAT IS YOUR CHARGING NEED? -->
+    <section class="section section--gray">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Applications</p>
+            <h2 class="section-title">What is your charging need?</h2>
+          </div>
+          <a href="#shop" class="section-link" data-route="shop">See all categories</a>
+        </div>
+        <div class="cat-grid">
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M3 10l9-7 9 7v10H3V10z"/><rect x="7" y="13" width="10" height="7"/></svg>
+            </div>
+            <h3 class="cat-card__title">Home Garage</h3>
+            <p class="cat-card__text">Extend battery life by up to three times. Protect against costly breakdowns.</p>
+          </a>
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <h3 class="cat-card__title">Professional Use</h3>
+            <p class="cat-card__text">Extend battery life by up to three times. Protect against costly breakdowns.</p>
+          </a>
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><path d="M12 13v7"/></svg>
+            </div>
+            <h3 class="cat-card__title">Camping/Hiking</h3>
+            <p class="cat-card__text">Extend battery life by up to three times. Protect against costly breakdowns.</p>
+          </a>
+          <a href="#shop" class="cat-card" data-route="shop">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M3 17l5-7 4 5 3-4 6 6H3z"/></svg>
+            </div>
+            <h3 class="cat-card__title">Off-Road</h3>
+            <p class="cat-card__text">Extend battery life by up to three times. Protect against costly breakdowns.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. TRUSTED BY LEADING BRANDS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">OEM Partners</p>
+            <h2 class="section-title">Trusted by leading brands</h2>
+            <p style="color:var(--secondary_text); margin:8px 0 0;">Join thousands of satisfied customers worldwide</p>
+          </div>
+        </div>
+        <div class="brands-row" aria-label="OEM partner marks">
+          <div class="brand-tile"><svg width="90" height="28" viewBox="0 0 90 28" aria-hidden="true"><circle cx="24" cy="14" r="10" stroke="#666" stroke-width="2" fill="none"/><circle cx="45" cy="14" r="10" stroke="#666" stroke-width="2" fill="none"/><circle cx="66" cy="14" r="10" stroke="#666" stroke-width="2" fill="none"/></svg></div>
+          <div class="brand-tile"><svg width="90" height="28" viewBox="0 0 90 28" aria-hidden="true"><polygon points="45,3 63,25 27,25" stroke="#666" stroke-width="2" fill="none"/><line x1="35" y1="18" x2="55" y2="18" stroke="#666" stroke-width="2"/></svg></div>
+          <div class="brand-tile"><svg width="90" height="28" viewBox="0 0 90 28" aria-hidden="true"><rect x="20" y="6" width="50" height="16" rx="8" stroke="#666" stroke-width="2" fill="none"/><line x1="45" y1="6" x2="45" y2="22" stroke="#666" stroke-width="2"/></svg></div>
+          <div class="brand-tile"><svg width="90" height="28" viewBox="0 0 90 28" aria-hidden="true"><path d="M18 20L34 8h22l16 12-27 4-27-4z" stroke="#666" stroke-width="2" fill="none"/></svg></div>
+          <div class="brand-tile"><svg width="90" height="28" viewBox="0 0 90 28" aria-hidden="true"><circle cx="45" cy="14" r="11" stroke="#666" stroke-width="2" fill="none"/><path d="M45 3v22M34 14h22" stroke="#666" stroke-width="2"/></svg></div>
+          <div class="brand-tile"><svg width="90" height="28" viewBox="0 0 90 28" aria-hidden="true"><path d="M22 14h46M30 8l-8 6 8 6M60 8l8 6-8 6" stroke="#666" stroke-width="2" fill="none"/></svg></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       PAGE 2: SHOP LISTING — ALL PRODUCTS
+       ========================================================= -->
+  <main id="view-shop" class="page-view">
+    <section class="section section--gray" style="padding:40px 0;">
+      <div class="container">
+        <h1 class="section-title" style="margin-bottom:12px;">All Products</h1>
+        <p style="max-width:760px; color:var(--secondary_text); margin:0 0 22px;">Power every moment with the World's Smartest Battery Chargers. Trusted by over 40 of the world's most prestigious vehicle manufacturers, Rivulet Ceramics Lab is the global leader in battery management solutions for vehicles of every kind.</p>
+        <div class="quiz-banner" style="padding:22px 28px;">
+          <div>
+            <p class="eyebrow" style="color:#F5820B;">Product selector</p>
+            <p style="margin:0; font-size:15px;">Don't know which product is for you? Answer a few questions and we'll let you know!</p>
+          </div>
+          <div style="text-align:right;">
+            <button type="button" class="btn btn--orange" id="shopFindChargerBtn">Find your charger</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container shop-layout">
+      <aside class="filter-panel" aria-label="Product filters">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:14px; text-transform:uppercase; letter-spacing:0.06em;">Filters</strong>
+          <button type="button" class="footer-link-btn" id="resetFiltersBtn" style="font-size:12px; color:var(--accent_orange); font-weight:700;">Reset</button>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Availability</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="stock" value="in-stock" /> In stock</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="sale" value="sale" /> On sale</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Product Type</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="type" value="12V Charger" /> Battery Charger 12V</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="type" value="Boosters" /> Boosters</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="type" value="Accessories" /> Accessories</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="type" value="EV Charger" /> EV Chargers</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Accessory Type</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="acc" value="Cable" /> Cables &amp; Eyelets</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="acc" value="Mount" /> Mounts &amp; Cases</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Min./Max. Battery Capacity (Ah)</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="cap" value="1.2-110" /> 1.2–110 Ah</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="cap" value="160+" /> Up to 160 Ah+</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Battery Voltage</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="volt" value="12V" /> 12 V</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Battery Chemistry</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="chem" value="Lead acid" /> Lead acid</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="chem" value="Lithium" /> Lithium (LiFePO4)</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Compatible Vehicles</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="veh" value="Car" /> Car</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="veh" value="Motorcycle" /> Motorcycle</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="veh" value="Marine" /> Boat / Marine</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Special Function</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="spec" value="App" /> App connected</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="spec" value="Torch" /> Powerbank &amp; LED torch</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Vehicle Engine</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="eng" value="Gasoline/Diesel" /> Gasoline / Diesel</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="eng" value="Electric" /> Electric</label>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-group__title">Power Source</p>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="pwr" value="AC" /> AC Wall Outlet</label>
+          <label class="filter-option"><input type="checkbox" class="shop-filter" data-filter="pwr" value="Portable" /> Portable Internal Battery</label>
+        </div>
+      </aside>
+
+      <div>
+        <div class="black-deals-strip">
+          <div>
+            <strong style="color:#F5820B; text-transform:uppercase; letter-spacing:0.06em;">Black Deals</strong>
+            <span style="margin-left:10px; font-size:14px;">Ends Nov 30 2026</span>
+          </div>
+          <span style="font-size:12px; color:#BBBBBB;">*Discounts are applied in checkout. Offers cannot be combined.</span>
+        </div>
+
+        <div class="shop-toolbar">
+          <span id="shopCountLabel" style="font-size:14px; font-weight:600;">Showing 53 product(s)</span>
+          <label style="font-size:13px; display:inline-flex; align-items:center; gap:8px;">
+            <span>Sort by:</span>
+            <select id="shopSortSelect" class="form-input" style="width:auto; padding:6px 10px;">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="products-grid" id="shopProductsGrid" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       PAGE 3: PRODUCT PAGE MXS 5.0 NA
+       ========================================================= -->
+  <main id="view-product" class="page-view">
+    <div class="marquee-strip" aria-label="Storefront highlights">
+      <div class="marquee-track">
+        <span>Free shipping on orders over $50</span>
+        <span>Up to 5 year warranty</span>
+        <span>Free shipping on orders over $50</span>
+        <span>Up to 5 year warranty</span>
+        <span>Free shipping on orders over $50</span>
+        <span>Up to 5 year warranty</span>
+        <span>Free shipping on orders over $50</span>
+        <span>Up to 5 year warranty</span>
+      </div>
+    </div>
+
+    <div class="container">
+      <div style="padding-top:20px; font-size:13px; color:var(--secondary_text);">
+        <a href="#home" data-route="home">Home</a> / <a href="#shop" data-route="shop">All Products</a> / <span>MXS 5.0 NA</span>
+      </div>
+
+      <div class="pdp-grid">
+        <div class="pdp-gallery">
+          <svg width="320" height="320" viewBox="0 0 320 320" fill="none" aria-hidden="true">
+            <rect x="64" y="34" width="192" height="248" rx="16" fill="#1C1C1C" stroke="#424242" stroke-width="2.5"/>
+            <rect x="86" y="60" width="148" height="84" rx="8" fill="#0B0B0B"/>
+            <circle cx="114" cy="94" r="7" fill="#00B67A"/>
+            <circle cx="142" cy="94" r="7" fill="#F5820B"/>
+            <circle cx="170" cy="94" r="7" fill="#3B3B3B"/>
+            <circle cx="198" cy="94" r="7" fill="#3B3B3B"/>
+            <text x="160" y="128" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">MXS 5.0 NA</text>
+            <rect x="118" y="176" width="84" height="38" rx="6" fill="#2A2A2A" stroke="#555555"/>
+            <text x="160" y="200" text-anchor="middle" fill="#F5820B" font-size="12" font-weight="700">MODE</text>
+            <path d="M112 282v24M208 282v24" stroke="#F5820B" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <span class="badge badge--sale">Sale</span>
+            <span class="badge badge--bestseller">Bestseller</span>
+          </div>
+          <h1 class="section-title" style="margin-bottom:6px;">MXS 5.0 NA</h1>
+          <p style="margin:0 0 4px; font-weight:600; color:var(--secondary_text);">Battery Charger 12V</p>
+          <p style="margin:0 0 14px; font-size:13px; color:var(--secondary_text);">Item No. 40-206</p>
+
+          <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:8px;">
+            <span class="price-old" style="font-size:18px;">$119.99</span>
+            <span style="font-size:26px; font-weight:700;">$99.00</span>
+            <span class="price-discount">−17%</span>
+          </div>
+          <p style="margin:0 0 12px; font-size:13px; font-weight:700; color:var(--sale_red);">Only a few left</p>
+          <p style="margin:0 0 16px; font-size:14px; font-weight:600;">★★★★★ 4.92 (40 reviews)</p>
+
+          <ul class="pdp-bullets">
+            <li>Probably the most sold charger in the world</li>
+            <li>Our bestseller for its practical simplicity</li>
+            <li>Adapts in all weather conditions</li>
+            <li>Perfect for mid-range cars and bikes</li>
+          </ul>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin:22px 0 16px;">
+            <button type="button" class="btn btn--orange" id="pdpAddToCartBtn" style="flex:1 1 220px;">Add to cart for $99.00</button>
+            <button type="button" class="btn btn--outline" id="pdpHelpChooseBtn">Help me choose</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:20px; font-size:13px; color:var(--secondary_text); margin-bottom:20px;">
+            <span>✓ Free shipping on orders over $50</span>
+            <span>✓ Up to 5 year warranty</span>
+          </div>
+
+          <div class="stock-alert-box">
+            <h3 style="margin:0 0 6px; font-size:15px;">Back in stock alert</h3>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--secondary_text);">We will send you an email when the product is back in stock again</p>
+            <form id="stockAlertForm" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="email" class="form-input" placeholder="Enter your email address" aria-label="Email for back in stock alert" style="flex:1 1 220px;" required />
+              <button type="submit" class="btn btn--primary btn--sm">Subscribe</button>
+            </form>
+            <p style="margin:10px 0 0; font-size:12px; color:var(--secondary_text);">By signing up, I agree with the data protection policy of Rivulet Ceramics Lab.</p>
+            <p id="stockAlertMsg" style="margin:8px 0 0; font-size:13px; font-weight:600; color:#008a5c; display:none;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDP TABS -->
+      <section class="section" style="padding-top:16px;">
+        <div class="product-tabs" role="tablist" aria-label="Product details">
+          <button type="button" class="tab-btn is-active" data-pdp-tab="desc">DESCRIPTION</button>
+          <button type="button" class="tab-btn" data-pdp-tab="tech">TECHNICAL DATA</button>
+          <button type="button" class="tab-btn" data-pdp-tab="docs">DOCUMENTS</button>
+          <button type="button" class="tab-btn" data-pdp-tab="ship">SHIPPING &amp; RETURNS</button>
+        </div>
+
+        <div id="pdpTabContent" style="max-width:860px;">
+          <div data-pdp-panel="desc">
+            <p style="font-size:15px; line-height:1.65; margin:0 0 16px;">The MXS 5.0 offers a unique eight-step approach to battery care. Fully automatic microprocessor controlled charger with built-in automatic temperature sensor features a unique combination of advanced charging modes and makes the new MXS 5.0 the fastest, most effective, and versatile consumer charger Rivulet Ceramics Lab has ever made.</p>
+          </div>
+          <div data-pdp-panel="tech" style="display:none;">
+            <table class="spec-table">
+              <tbody>
+                <tr><th>Battery Voltage</th><td>12 V</td></tr>
+                <tr><th>Battery Capacity</th><td>1.2–110 Ah, maintenance charging up to 160 Ah</td></tr>
+                <tr><th>Battery Chemistry</th><td>Lead acid</td></tr>
+                <tr><th>Battery types</th><td>12 V: WET, MF, Ca/Ca, AGM, EFB, GEL</td></tr>
+                <tr><th>Warranty</th><td>5 years</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div data-pdp-panel="docs" style="display:none;">
+            <p style="font-size:14px; color:var(--secondary_text);">MXS 5.0 NA User Manual, Quick Start Guide, and Safety Declaration are available through Rivulet Ceramics Lab Assist.</p>
+          </div>
+          <div data-pdp-panel="ship" style="display:none;">
+            <p style="font-size:14px; color:var(--secondary_text);">Free shipping on orders over $50. Up to 5 year warranty included on Rivulet Ceramics Lab 12V battery chargers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FROM THIS SERIES -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">FROM THIS SERIES</h2>
+        </div>
+        <div class="products-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));" id="pdpSeriesGrid"></div>
+      </section>
+
+      <!-- RECOMMENDED ACCESSORIES -->
+      <section class="section" style="border-bottom:0;">
+        <div class="section-header">
+          <h2 class="section-title">Recommended</h2>
+        </div>
+        <div class="products-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));" id="pdpRecommendedGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       PAGE 4: ABOUT
+       ========================================================= -->
+  <main id="view-about" class="page-view">
+    <section class="section section--dark">
+      <div class="container">
+        <p class="eyebrow">About</p>
+        <h1 class="hero-title" style="margin-bottom:16px;">About Rivulet Ceramics Lab</h1>
+        <h2 style="font-size:22px; font-weight:500; color:#F5820B; margin:0 0 18px;">Powering the future of energy.</h2>
+        <p style="max-width:700px; color:#D8D8D8; margin:0 0 24px; font-size:17px;">Rivulet Ceramics Lab has a strong tradition of innovation. We provide smart, safe, and reliable charging solutions, and our chargers are trusted by some of the world's leading vehicle manufacturers.</p>
+        <a href="#about-history" class="btn btn--white">Explore history</a>
+      </div>
+    </section>
+
+    <section class="section" id="about-history">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Our history</p>
+            <h2 class="section-title">Key Facts</h2>
+          </div>
+        </div>
+        <div class="facts-grid">
+          <div class="fact-card"><p class="fact-card__value">1997</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">Founded 1997 in Vikmanshyttan, Sweden</p></div>
+          <div class="fact-card"><p class="fact-card__value">100+</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">100+ vehicle manufacturers</p></div>
+          <div class="fact-card"><p class="fact-card__value">1.5M+</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">1.5M+ chargers sold each year</p></div>
+          <div class="fact-card"><p class="fact-card__value">50+</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">50+ Countries</p></div>
+          <div class="fact-card"><p class="fact-card__value">500+</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">500+ employees</p></div>
+          <div class="fact-card"><p class="fact-card__value">3</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">3 Subsidiaries</p></div>
+          <div class="fact-card"><p class="fact-card__value">2</p><p style="margin:0; font-size:14px; color:var(--secondary_text);">2 Divisions</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--gray">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Our divisions</h2>
+        </div>
+        <div class="divisions-grid">
+          <div class="cat-card" style="padding:28px;">
+            <h3 style="margin:0; font-size:20px;">Rivulet Ceramics Lab Consumer</h3>
+            <p class="cat-card__text">Smart battery chargers, accessories, and solutions designed to enhance the lives of consumers worldwide.</p>
+          </div>
+          <div class="cat-card" style="padding:28px;">
+            <h3 style="margin:0; font-size:20px;">Rivulet Ceramics Lab Professional</h3>
+            <p class="cat-card__text">Smart battery management solutions for workshops, vehicle OEMs, and EV charging infrastructure.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="border-bottom:0;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Leadership</p>
+            <h2 class="section-title">Meet the people who power Rivulet Ceramics Lab</h2>
+          </div>
+        </div>
+        <div class="divisions-grid">
+          <div class="cat-card" style="padding:24px;">
+            <h3 style="margin:0; font-size:18px;">Rivulet Ceramics Lab Executive Management team</h3>
+            <p class="cat-card__text">Leading global engineering, commercial operations, consumer chargers, and EV charging solutions.</p>
+          </div>
+          <div class="cat-card" style="padding:24px;">
+            <h3 style="margin:0; font-size:18px;">Board of Directors</h3>
+            <p class="cat-card__text">Overseeing long-term strategy, sustainability commitments, and international expansion across 50+ countries.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       PAGE 5: HELP / RIVULET CERAMICS LAB ASSIST
+       ========================================================= -->
+  <main id="view-help" class="page-view">
+    <div class="help-subnav">
+      <div class="container help-subnav__inner">
+        <div class="help-links">
+          <a href="#help" data-route="help">EVSE Firmware</a>
+          <a href="#help" data-route="help">EVSE Customer Guides</a>
+          <a href="#help" data-route="help">EVSE Documents</a>
+          <a href="#help" data-route="help">SKILLBASE</a>
+          <a href="#help" data-route="help">Warranty &amp; Returns</a>
+        </div>
+        <label style="font-size:13px; display:inline-flex; align-items:center; gap:8px;">
+          <span>Language:</span>
+          <select class="form-input" style="width:auto; padding:5px 10px;" aria-label="Help language selector">
+            <option>English</option>
+            <option>Dansk</option>
+            <option>Nederlands</option>
+            <option>Suomi</option>
+            <option>Français</option>
+            <option>Deutsch</option>
+            <option>Italiano</option>
+            <option>Norsk</option>
+            <option>Español</option>
+            <option>Svenska</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <h1 class="section-title" style="margin-bottom:14px;">Welcome to Rivulet Ceramics Lab Assist</h1>
+        <p style="max-width:740px; color:var(--secondary_text); margin:0;">Rivulet Ceramics Lab Assist helps you with everyday questions for your 12v/24v or EV Chargers and includes product information, a product selector tool, troubleshooting, user manuals, compatible accessories and much more. It draws on Rivulet Ceramics Lab's knowledge and documentation to point you in the right direction—fast.</p>
+
+        <div class="loading-pill" role="status" aria-live="polite">
+          <span class="mini-spinner" aria-hidden="true"></span>
+          <span>Loading…</span>
+        </div>
+
+        <div style="background:var(--surface_light); border:1px solid var(--border_light); border-radius:var(--radius); padding:24px; margin-bottom:36px;">
+          <h2 style="margin:0 0 8px; font-size:18px;">Want to talk to someone?</h2>
+          <p style="margin:0; color:var(--secondary_text); font-size:14px;">Try Rivulet Ceramics Lab Assist first—it can often sort things out quickly. If not, you will be guided to our support team contact form for further help.</p>
+        </div>
+
+        <h2 class="section-title" style="margin-bottom:20px;">How can we help you?</h2>
+        <div class="help-grid">
+          <div class="cat-card" style="padding:24px;">
+            <h3 class="cat-card__title">Product Selector Tool</h3>
+            <p class="cat-card__text">Not sure which charger is right for your vehicle or battery? Our Product Selector Tool will guide you to the right product for your needs.</p>
+            <button type="button" class="btn btn--primary btn--sm" id="helpQuizBtn" style="align-self:flex-start;">Open Product Selector</button>
+          </div>
+          <div class="cat-card" style="padding:24px;">
+            <h3 class="cat-card__title">Product Support</h3>
+            <p class="cat-card__text">Troubleshooting | User Manuals | Check Accessory Compatibility | Find Support Answers</p>
+            <button type="button" class="btn btn--outline btn--sm" id="helpAssistOpenBtn" style="align-self:flex-start;">Browse Support Topics</button>
+          </div>
+          <div class="cat-card" style="padding:24px;">
+            <h3 class="cat-card__title">General Questions</h3>
+            <p class="cat-card__text">Contact Us for General Rivulet Ceramics Lab Questions</p>
+          </div>
+          <div class="cat-card" style="padding:24px;">
+            <h3 class="cat-card__title">Sales Enquiry - Contact Form</h3>
+            <p class="cat-card__text">Sales enquiries only - Not support related</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       13. BLACK FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <span class="brand-logo" style="color:#FFFFFF;">Rivulet Ceramics Lab</span>
+        <div class="footer-socials" aria-label="Social links">
+          <a href="#home" data-route="home">Rivulet Ceramics Lab on Instagram</a>
+          <a href="#home" data-route="home">Rivulet Ceramics Lab on Facebook</a>
+          <a href="#home" data-route="home">Rivulet Ceramics Lab on YouTube</a>
+          <a href="#home" data-route="home">Rivulet Ceramics Lab on LinkedIn</a>
+          <a href="#home" data-route="home">Rivulet Ceramics Lab on X</a>
+          <a href="#home" data-route="home">Rivulet Ceramics Lab on TikTok</a>
+          <a href="#home" data-route="home">Review us on</a>
+        </div>
+      </div>
+
+      <div class="footer-cols">
+        <div>
+          <h3 class="footer-col__title">ABOUT</h3>
+          <ul class="footer-col__list">
+            <li><button type="button" class="footer-link-btn" data-route="about">About Us</button></li>
+            <li><a href="#about" data-route="about">Job Openings</a></li>
+            <li><a href="#about" data-route="about">Investor</a></li>
+            <li><a href="#help" data-route="help">Declaration of Conformity</a></li>
+            <li><a href="#about" data-route="about">ISO Certificates</a></li>
+            <li><a href="#about" data-route="about">PSIRT</a></li>
+            <li id="aboutOnlySustainability" style="display:none;"><a href="#about" data-route="about">Sustainability</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col__title">SUPPORT</h3>
+          <ul class="footer-col__list">
+            <li><button type="button" class="footer-link-btn" data-route="help">Support</button></li>
+            <li><a href="#help" data-route="help">12V &amp; 24V Customer Guides</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col__title">LEGAL</h3>
+          <ul class="footer-col__list">
+            <li><a href="#home">Terms of Sale</a></li>
+            <li><a href="#home">Privacy Policy</a></li>
+            <li><a href="#home">Cookie Policy</a></li>
+            <li><a href="#home">Accessibility Policy</a></li>
+            <li><a href="#home">Environmental Policy</a></li>
+            <li><a href="#home">Information Security Policy</a></li>
+            <li><a href="#home">Quality Policy</a></li>
+            <li><a href="#home">Terms of use: Apps &amp; Backend</a></li>
+            <li><a href="#home">Your privacy choices</a></li>
+            <li><a href="#home">Competitions: Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="payment-badges" aria-label="Payment methods">
+          <span style="margin-right:6px;">Payment methods:</span>
+          <span class="pay-pill">American Express</span>
+          <span class="pay-pill">Apple Pay</span>
+          <span class="pay-pill">Diners Club</span>
+          <span class="pay-pill">Discover</span>
+          <span class="pay-pill">Google Pay</span>
+          <span class="pay-pill">Mastercard</span>
+          <span class="pay-pill">PayPal</span>
+          <span class="pay-pill">Shop Pay</span>
+          <span class="pay-pill">Visa</span>
+        </div>
+        <div>© 2026 All rights reserved © Rivulet Ceramics Lab Sweden AB 2026</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING SMART ASSISTANCE WIDGET -->
+  <button type="button" class="smart-assist-trigger" id="smartAssistTrigger" aria-label="Open SMART ASSISTANCE - FAQ">
+    <span class="smart-assist-trigger__sparkle" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.4L20.5 10l-6.4 2.1L12 18.5l-2.1-6.4L3.5 10l6.4-2.1L12 2z"/></svg>
+    </span>
+    <span id="smartAssistLabel">SMART ASSISTANCE - FAQ</span>
+  </button>
+
+  <!-- BACKDROP & INTERACTIVE DRAWERS / MODALS -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+    <div class="drawer__header">
+      <h2 class="drawer__title">Cart</h2>
+      <button type="button" class="icon-btn" data-close-overlay aria-label="Close cart">&times;</button>
+    </div>
+    <div class="drawer__body" id="cartBody"></div>
+    <div class="drawer__footer">
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:12px;">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">$0.00</span>
+      </div>
+      <button type="button" class="btn btn--orange" style="width:100%;" id="cartCheckoutNoteBtn">Proceed to checkout</button>
+    </div>
+  </aside>
+
+  <!-- Search / Menu / Smart Assistance Drawer -->
+  <aside class="drawer" id="utilityDrawer" aria-label="Assistant and Search">
+    <div class="drawer__header">
+      <h2 class="drawer__title" id="utilityDrawerTitle">Search</h2>
+      <button type="button" class="icon-btn" data-close-overlay aria-label="Close panel">&times;</button>
+    </div>
+    <div class="drawer__body" id="utilityDrawerBody"></div>
+  </aside>
+
+  <!-- Quiz Modal ("Meet your Match") -->
+  <div class="modal" id="quizModal" role="dialog" aria-label="Product selector">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h2 style="margin:0; font-size:18px; text-transform:uppercase;">Meet your Match — Product Selector</h2>
+      <button type="button" class="icon-btn" data-close-overlay aria-label="Close">&times;</button>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- SVG PRODUCT ARTWORK GENERATOR (ZERO EXTERNAL URLS) ----------
+      function productSvg(kind, accentColor) {
+        const accent = accentColor || '#F5820B';
+        if (kind === 'booster') {
+          return `<svg width="160" height="130" viewBox="0 0 160 130" fill="none" aria-hidden="true">
+            <rect x="28" y="20" width="104" height="84" rx="10" fill="#1E2228" stroke="#474E58" stroke-width="2"/>
+            <rect x="42" y="34" width="76" height="36" rx="4" fill="#0D0F12"/>
+            <rect x="52" y="46" width="34" height="6" rx="2" fill="${accent}"/>
+            <circle cx="102" cy="52" r="8" fill="#2A3038" stroke="${accent}" stroke-width="2"/>
+            <path d="M18 96c0-18 10-24 22-24" stroke="#C0392B" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M142 96c0-18-10-24-22-24" stroke="#555" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="10" y="92" width="16" height="22" rx="3" fill="#C0392B"/>
+            <rect x="134" y="92" width="16" height="22" rx="3" fill="#3A4048"/>
+          </svg>`;
+        }
+        if (kind === 'cs') {
+          return `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" aria-hidden="true">
+            <rect x="40" y="14" width="70" height="102" rx="12" fill="#22262C" stroke="#525A65" stroke-width="2"/>
+            <rect x="50" y="26" width="50" height="58" rx="5" fill="#0F1215"/>
+            <path d="M58 54h34" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="75" cy="40" r="6" stroke="#00B67A" stroke-width="2"/>
+            <rect x="58" y="94" width="34" height="10" rx="5" fill="#161A1E"/>
+          </svg>`;
+        }
+        if (kind === 'accessory') {
+          return `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" aria-hidden="true">
+            <rect x="30" y="28" width="90" height="74" rx="8" fill="#252525" stroke="#4D4D4D" stroke-width="2"/>
+            <circle cx="58" cy="65" r="16" stroke="${accent}" stroke-width="4"/>
+            <path d="M74 65h34" stroke="#CCCCCC" stroke-width="4" stroke-linecap="round"/>
+            <rect x="104" y="55" width="14" height="20" rx="3" fill="${accent}"/>
+          </svg>`;
+        }
+        return `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" aria-hidden="true">
+          <rect x="36" y="16" width="78" height="98" rx="10" fill="#191919" stroke="#424242" stroke-width="2"/>
+          <rect x="46" y="28" width="58" height="36" rx="4" fill="#0B0B0B"/>
+          <circle cx="58" cy="46" r="4" fill="#00B67A"/>
+          <circle cx="72" cy="46" r="4" fill="${accent}"/>
+          <circle cx="86" cy="46" r="4" fill="#3D3D3D"/>
+          <rect x="56" y="78" width="38" height="18" rx="4" fill="#2A2A2A" stroke="#4A4A4A"/>
+          <path d="M54 114v12M96 114v12" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function carSilhouetteSvg(hue) {
+        return `<svg viewBox="0 0 320 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="320" height="240" fill="#141414"/>
+          <circle cx="250" cy="48" r="68" fill="${hue}" opacity="0.16"/>
+          <path d="M36 168h248v10H36z" fill="#0B0B0B"/>
+          <path d="M52 152c10-24 28-44 64-48l46-2c26 0 54 18 76 34l32 8c10 4 14 14 14 24H44c0-8 3-12 8-16z" fill="#22262C" stroke="#48505B" stroke-width="2"/>
+          <path d="M98 106l36-22h48l34 22H98z" fill="#13161A"/>
+          <circle cx="96" cy="166" r="22" fill="#0E0E0E" stroke="#5A626D" stroke-width="4"/>
+          <circle cx="228" cy="166" r="22" fill="#0E0E0E" stroke="#5A626D" stroke-width="4"/>
+          <circle cx="96" cy="166" r="9" fill="${hue}"/>
+          <circle cx="228" cy="166" r="9" fill="${hue}"/>
+        </svg>`;
+      }
+
+      // ---------- PRODUCT DATA (VERBATIM FROM SPEC) ----------
+      const POPULAR_12V = [
+        {
+          id: 'mxs-5-0-na',
+          title: 'MXS 5.0 NA',
+          price: 99.00,
+          oldPrice: 119.99,
+          discount: '−17%',
+          badges: ['Sale', 'Bestseller'],
+          canAdd: true,
+          route: 'product',
+          kind: 'charger',
+          type: '12V Charger',
+          chem: 'Lead acid',
+          cap: '1.2-110'
+        },
+        {
+          id: 'nxt-5-na',
+          title: 'NXT 5 NA',
+          price: 129.99,
+          badges: [],
+          canAdd: true,
+          kind: 'charger',
+          type: '12V Charger',
+          chem: 'Lead acid',
+          cap: '1.2-110'
+        },
+        {
+          id: 'cs-one-gen-2-na',
+          title: 'CS ONE (Gen 2) NA',
+          price: 314.99,
+          badges: [],
+          canAdd: true,
+          kind: 'cs',
+          type: '12V Charger',
+          chem: 'Lithium',
+          cap: '160+'
+        },
+        {
+          id: 'cs-free',
+          title: 'CS FREE',
+          price: 209.99,
+          badges: [],
+          canAdd: false, // Spec §7.4: CS FREE did not show "Add to cart" in view
+          kind: 'cs',
+          type: '12V Charger',
+          chem: 'Lithium',
+          cap: '1.2-110'
+        },
+        {
+          id: 'ct5-powersport-na',
+          title: 'CT5 POWERSPORT NA',
+          price: 89.99,
+          badges: [],
+          canAdd: true,
+          kind: 'charger',
+          type: '12V Charger',
+          chem: 'Lead acid',
+          cap: '1.2-110'
+        },
+        {
+          id: 'nxt-15-na',
+          title: 'NXT 15 NA',
+          price: 399.99,
+          badges: [],
+          canAdd: true,
+          kind: 'charger',
+          type: '12V Charger',
+          chem: 'Lead acid',
+          cap: '160+'
+        },
+        {
+          id: 'ct5-time-to-go',
+          title: 'CT5 TIME TO GO BATTERY CHARGER KIT NA',
+          price: 143.99,
+          badges: [],
+          canAdd: true,
+          kind: 'charger',
+          type: '12V Charger',
+          chem: 'Lead acid',
+          cap: '1.2-110'
+        },
+        {
+          id: 'lithium-us',
+          title: 'LITHIUM US',
+          price: 124.99,
+          badges: [],
+          canAdd: false, // Spec §7.4: LITHIUM US did not show "Add to cart" in view
+          kind: 'charger',
+          type: '12V Charger',
+          chem: 'Lithium',
+          cap: '1.2-110'
+        }
+      ];
+
+      const RB_BOOSTERS = [
+        {
+          id: 'rb-1500',
+          title: 'RB 1500',
+          price: 199.99,
+          badges: ['New'],
+          desc: '1500 A battery peak current, up to 20 starts on one charge. Use as a portable powerbank … and LED torch with three settings.',
+          canAdd: true,
+          kind: 'booster',
+          type: 'Boosters'
+        },
+        {
+          id: 'rb-2000',
+          title: 'RB 2000',
+          price: 239.99,
+          badges: ['New'],
+          desc: 'Use as a portable powerbank … and LED torch with three settings.',
+          canAdd: true,
+          kind: 'booster',
+          type: 'Boosters'
+        },
+        {
+          id: 'rb-3000',
+          title: 'RB 3000',
+          price: 359.99,
+          badges: ['New'],
+          desc: 'Use as a portable powerbank … and LED torch with three settings.',
+          canAdd: true,
+          kind: 'booster',
+          type: 'Boosters'
+        },
+        {
+          id: 'rb-4000',
+          title: 'RB 4000',
+          price: 419.99,
+          badges: ['New'],
+          desc: 'Use as a portable powerbank … and LED torch with three settings.',
+          canAdd: true,
+          kind: 'booster',
+          type: 'Boosters'
+        }
+      ];
+
+      const ACCESSORIES_LIST = [
+        { id: 'connect-eyelet', title: 'CONNECT EYELET M6/M8/M10', price: 9.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Cable' },
+        { id: 'indicator-eyelet', title: 'Indicator Eyelet', price: 19.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Cable' },
+        { id: 'bumper-60', title: 'BUMPER 60', price: 29.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Mount' },
+        { id: 'connect-ext-cable', title: 'CONNECT 2.5M EXTENSION CABLE', price: 29.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Cable' },
+        { id: 'indicator-cig-plug', title: 'Indicator Cig Plug', price: 39.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Cable' },
+        { id: 'cs-wall-mount', title: 'CS Wall Mount', price: 59.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Mount' },
+        { id: 'cs-storage-case', title: 'CS Storage Case', price: 69.99, badges: [], canAdd: true, kind: 'accessory', type: 'Accessories', acc: 'Mount' },
+        { id: 'powersport-kit', title: 'Rivulet Ceramics Lab Powersport Kit', price: 99.99, badges: [], canAdd: true, kind: 'charger', type: 'Accessories' },
+        { id: 'mxs-storage-gift', title: 'MXS 5.0 Vehicle Storage Gift Set', price: 138.96, badges: [], canAdd: true, kind: 'charger', type: '12V Charger' }
+      ];
+
+      const EV_ITEMS = [
+        { id: 'njord-go', title: 'NJORDGO', price: 399.99, badges: [], canAdd: true, kind: 'cs', type: 'EV Charger' },
+        { id: 'nanogrid-air', title: 'NANOGRIDAIR', price: 249.99, badges: [], canAdd: true, kind: 'cs', type: 'EV Charger' }
+      ];
+
+      const ALL_PRODUCTS = [...POPULAR_12V, ...RB_BOOSTERS, ...ACCESSORIES_LIST, ...EV_ITEMS];
+
+      const TESTIMONIALS = [
+        {
+          quote: "With lots of different cars going out, it's always very important to me that they're good to go on…",
+          more: "Keeping every vehicle in top battery condition ensures zero delays on shoot days.",
+          author: "Shmee150 (Tim Burton)",
+          hue: "#F5820B"
+        },
+        {
+          quote: "We've been using the MXS 5.0 for a long time now, but we can't wait to try the NXT 5, which can do…",
+          more: "Consistent maintenance charging preserves our collector vehicles year-round.",
+          author: "Chris Zöllner, ChromeCars",
+          hue: "#00B67A"
+        },
+        {
+          quote: "I love the simplicity of it. Everything about what Rivulet Ceramics Lab represents to me just makes my life a lot e…",
+          more: "Connect & forget charging gives us complete peace of mind across the garage.",
+          author: "Shawn Davis, AutotopiaLA",
+          hue: "#C0392B"
+        },
+        {
+          quote: "Our cars are meant to be driven, and anything that gets in the way of that, I need to solve. So Rivulet Ceramics Lab…",
+          more: "Reliable chargers keep custom builds ready whenever it's time to turn the key.",
+          author: "Chris Ashton, Ruffian Cars",
+          hue: "#E0E0E0"
+        }
+      ];
+
+      // ---------- STATE ----------
+      const state = {
+        route: 'home',
+        annIndex: 0,
+        heroIndex: 1, // First load shows slide 2 (RB Boosters); reload shows slide 1 (Black Deals) per spec
+        popularTab: 'chargers12v',
+        popularOffset: 0,
+        cart: [],
+        favs: new Set()
+      };
+
+      // Honest anomaly: detect reload vs fresh load
+      (function handleReloadAnomalies() {
+        let isReload = false;
+        try {
+          const navEntries = performance.getEntriesByType('navigation');
+          if (navEntries && navEntries.length && navEntries[0].type === 'reload') {
+            isReload = true;
+          } else if (sessionStorage.getItem('rcl_visited')) {
+            isReload = true;
+          }
+          sessionStorage.setItem('rcl_visited', '1');
+        } catch (e) {}
+
+        if (isReload) {
+          state.heroIndex = 0; // Black Deals on reload
+          if (!sessionStorage.getItem('rcl_popup_dismissed')) {
+            setTimeout(() => {
+              const pop = document.getElementById('locationPopup');
+              if (pop) pop.classList.add('is-open');
+            }, 350);
+          }
+        }
+      })();
+
+      // ---------- HELPERS ----------
+      function renderCard(p) {
+        const badgeHtml = (p.badges || []).map(b => {
+          const cls = b === 'Sale' ? 'badge--sale' : (b === 'New' ? 'badge--new' : 'badge--bestseller');
+          return `<span class="badge ${cls}">${b}</span>`;
+        }).join('');
+
+        const priceHtml = p.oldPrice
+          ? `<span class="price-old">$${p.oldPrice.toFixed(2)}</span><span>$${p.price.toFixed(2)}</span><span class="price-discount">${p.discount || ''}</span>`
+          : `<span>$${p.price.toFixed(2)}</span>`;
+
+        const addBtn = p.canAdd
+          ? `<button type="button" class="btn btn--primary btn--sm" data-add-cart="${p.id}">Add to cart</button>`
+          : '';
+
+        const learnRoute = p.route === 'product' ? 'product' : 'product';
+
+        return `
+          <article class="product-card">
+            <div>
+              <div class="product-card__media">
+                <div class="product-card__badges">${badgeHtml}</div>
+                ${productSvg(p.kind)}
+              </div>
+              <h3 class="product-card__title">${p.title}</h3>
+              ${p.desc ? `<p class="product-card__desc">${p.desc}</p>` : ''}
+              <div class="product-card__price-row">${priceHtml}</div>
+            </div>
+            <div class="product-card__actions">
+              ${addBtn}
+              <a href="#${learnRoute}" class="btn btn--outline btn--sm" data-route="${learnRoute}">Learn more</a>
+            </div>
+          </article>
+        `;
+      }
+
+      // ---------- TOP BAR ROTATION (1/2 <-> 2/2) ----------
+      const annSlides = document.querySelectorAll('.ann-bar--slide');
+      const annCounter = document.getElementById('annCounter');
+
+      function setAnn(idx) {
+        state.annIndex = (idx + annSlides.length) % annSlides.length;
+        annSlides.forEach((s, i) => s.classList.toggle('swiper-slide-active', i === state.annIndex));
+        annCounter.textContent = `${state.annIndex + 1}/${annSlides.length}`;
+      }
+
+      document.getElementById('annPrev').addEventListener('click', () => setAnn(state.annIndex - 1));
+      document.getElementById('annNext').addEventListener('click', () => setAnn(state.annIndex + 1));
+      setInterval(() => setAnn(state.annIndex + 1), 4800);
+
+      // ---------- HERO CAROUSEL ----------
+      const heroTrack = document.getElementById('heroTrack');
+      const heroDots = document.querySelectorAll('.hero-dot');
+      let heroTimer = null;
+
+      function setHeroSlide(idx) {
+        state.heroIndex = (idx + 4) % 4;
+        heroTrack.style.transform = `translateX(-${state.heroIndex * 100}%)`;
+        heroDots.forEach((d, i) => {
+          d.classList.remove('is-active');
+          void d.offsetWidth; // restart progress-bar animation
+          if (i === state.heroIndex) d.classList.add('is-active');
+        });
+        clearTimeout(heroTimer);
+        heroTimer = setTimeout(() => setHeroSlide(state.heroIndex + 1), 5000);
+      }
+
+      heroDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          setHeroSlide(Number(dot.getAttribute('data-go-slide')));
+        });
+      });
+
+      setHeroSlide(state.heroIndex);
+
+      // ---------- POPULAR PRODUCTS TABS & CAROUSEL ----------
+      const popularGrid = document.getElementById('popularProductsGrid');
+      const tabMap = {
+        chargers12v: POPULAR_12V,
+        boosters: RB_BOOSTERS,
+        ev: EV_ITEMS,
+        accessories: ACCESSORIES_LIST,
+        new: RB_BOOSTERS
+      };
+
+      function renderPopularTab() {
+        const list = tabMap[state.popularTab] || POPULAR_12V;
+        const rotated = list.slice(state.popularOffset).concat(list.slice(0, state.popularOffset));
+        popularGrid.innerHTML = rotated.map(renderCard).join('');
+      }
+
+      document.querySelectorAll('[data-prod-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-prod-tab]').forEach(b => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
+          state.popularTab = btn.getAttribute('data-prod-tab');
+          state.popularOffset = 0;
+          renderPopularTab();
+        });
+      });
+
+      document.getElementById('prodPrev').addEventListener('click', () => {
+        const len = (tabMap[state.popularTab] || POPULAR_12V).length;
+        state.popularOffset = (state.popularOffset - 1 + len) % len;
+        renderPopularTab();
+      });
+
+      document.getElementById('prodNext').addEventListener('click', () => {
+        const len = (tabMap[state.popularTab] || POPULAR_12V).length;
+        state.popularOffset = (state.popularOffset + 1) % len;
+        renderPopularTab();
+      });
+
+      renderPopularTab();
+
+      // ---------- NEW LAUNCHES & TESTIMONIALS ----------
+      document.getElementById('newLaunchesGrid').innerHTML = RB_BOOSTERS.map(renderCard).join('');
+
+      document.getElementById('testimonialsGrid').innerHTML = TESTIMONIALS.map((t, idx) => `
+        <article class="testimonial-card" data-testi="${idx}">
+          <div class="testimonial-card__visual">${carSilhouetteSvg(t.hue)}</div>
+          <div class="testimonial-card__body">
+            <p class="testimonial-card__quote">“${t.quote}”</p>
+            <p class="testimonial-card__more">${t.more}</p>
+            <button type="button" class="testimonial-card__readmore" data-toggle-testi="${idx}">Read more</button>
+            <div class="testimonial-card__author">${t.author}</div>
+          </div>
+        </article>
+      `).join('');
+
+      document.addEventListener('click', e => {
+        const rm = e.target.closest('[data-toggle-testi]');
+        if (!rm) return;
+        const card = rm.closest('.testimonial-card');
+        const expanded = card.classList.toggle('is-expanded');
+        rm.textContent = expanded ? 'Show less' : 'Read more';
+      });
+
+      // ---------- SHOP LISTING FILTERING & SORTING ----------
+      const shopGrid = document.getElementById('shopProductsGrid');
+      const shopCountLabel = document.getElementById('shopCountLabel');
+      const shopSortSelect = document.getElementById('shopSortSelect');
+
+      function renderShop() {
+        const checks = Array.from(document.querySelectorAll('.shop-filter:checked'));
+        const activeTypes = checks.filter(c => c.dataset.filter === 'type').map(c => c.value);
+        const activeChems = checks.filter(c => c.dataset.filter === 'chem').map(c => c.value);
+        const onlySale = checks.some(c => c.dataset.filter === 'sale');
+
+        let list = ALL_PRODUCTS.filter(p => {
+          if (activeTypes.length && !activeTypes.includes(p.type)) return false;
+          if (activeChems.length && p.chem && !activeChems.includes(p.chem)) return false;
+          if (onlySale && !(p.badges || []).includes('Sale')) return false;
+          return true;
+        });
+
+        const sortVal = shopSortSelect.value;
+        if (sortVal === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+        if (sortVal === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+
+        const isUnfiltered = checks.length === 0;
+        shopCountLabel.textContent = isUnfiltered
+          ? 'Showing 53 product(s)'
+          : `Showing ${list.length} product(s)`;
+
+        shopGrid.innerHTML = list.map(renderCard).join('');
+      }
+
+      document.querySelectorAll('.shop-filter').forEach(cb => cb.addEventListener('change', renderShop));
+      shopSortSelect.addEventListener('change', renderShop);
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        document.querySelectorAll('.shop-filter').forEach(cb => { cb.checked = false; });
+        shopSortSelect.value = 'featured';
+        renderShop();
+      });
+      renderShop();
+
+      // ---------- PRODUCT PAGE (MXS 5.0 NA) TABS & RELATED ----------
+      document.querySelectorAll('[data-pdp-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-pdp-tab');
+          document.querySelectorAll('[data-pdp-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.querySelectorAll('[data-pdp-panel]').forEach(panel => {
+            panel.style.display = panel.getAttribute('data-pdp-panel') === target ? 'block' : 'none';
+          });
+        });
+      });
+
+      document.getElementById('pdpSeriesGrid').innerHTML = [
+        { id: 'mxs-power-kit', title: 'MXS 5.0 POWER KIT NA', price: 119.99, badges: [], canAdd: true, kind: 'charger' },
+        { id: 'mus-4-3-tc', title: 'MUS 4.3 TEST&CHARGE', price: 109.99, badges: [], canAdd: true, kind: 'charger' },
+        { id: 'mus-4-3-polar', title: 'MUS 4.3 POLAR', price: 114.99, badges: [], canAdd: true, kind: 'charger' }
+      ].map(renderCard).join('');
+
+      document.getElementById('pdpRecommendedGrid').innerHTML = [
+        { id: 'bumper-60', title: 'BUMPER 60', price: 29.99, badges: [], canAdd: true, kind: 'accessory' },
+        { id: 'connect-ext-cable', title: 'CONNECT 2.5M EXTENSION CABLE', price: 29.99, badges: [], canAdd: true, kind: 'accessory' },
+        { id: 'cs-storage-case', title: 'CS STORAGE CASE', price: 69.99, badges: [], canAdd: true, kind: 'accessory' }
+      ].map(renderCard).join('');
+
+      document.getElementById('stockAlertForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const msg = document.getElementById('stockAlertMsg');
+        msg.textContent = 'Alert registered. We will notify you when MXS 5.0 NA is restocked.';
+        msg.style.display = 'block';
+      });
+
+      // ---------- ROUTER (5 PAGES) ----------
+      const views = {
+        home: document.getElementById('view-home'),
+        shop: document.getElementById('view-shop'),
+        product: document.getElementById('view-product'),
+        about: document.getElementById('view-about'),
+        help: document.getElementById('view-help')
+      };
+
+      function navigate(route, scrollId) {
+        if (!views[route]) route = 'home';
+        state.route = route;
+        Object.entries(views).forEach(([k, el]) => el.classList.toggle('is-active', k === route));
+        document.querySelectorAll('.main-nav__link').forEach(link => {
+          link.classList.toggle('is-active', link.getAttribute('data-route') === route && !link.getAttribute('data-scroll'));
+        });
+
+        // About page shows Sustainability link & Troubleshooting label per spec
+        document.getElementById('aboutOnlySustainability').style.display = route === 'about' ? 'list-item' : 'none';
+        document.getElementById('smartAssistLabel').textContent = route === 'about' ? 'Troubleshooting' : 'SMART ASSISTANCE - FAQ';
+
+        closeAllOverlays();
+        if (scrollId) {
+          const target = document.getElementById(scrollId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      document.addEventListener('click', e => {
+        const routeEl = e.target.closest('[data-route]');
+        if (!routeEl) return;
+        e.preventDefault();
+        navigate(routeEl.getAttribute('data-route'), routeEl.getAttribute('data-scroll'));
+      });
+
+      // ---------- CART & DRAWERS ----------
+      const backdrop = document.getElementById('drawerBackdrop');
+      const cartDrawer = document.getElementById('cartDrawer');
+      const utilityDrawer = document.getElementById('utilityDrawer');
+      const quizModal = document.getElementById('quizModal');
+
+      function closeAllOverlays() {
+        backdrop.classList.remove('is-open');
+        cartDrawer.classList.remove('is-open');
+        utilityDrawer.classList.remove('is-open');
+        quizModal.classList.remove('is-open');
+      }
+
+      backdrop.addEventListener('click', closeAllOverlays);
+      document.querySelectorAll('[data-close-overlay]').forEach(b => b.addEventListener('click', closeAllOverlays));
+
+      function renderCart() {
+        const countEl = document.getElementById('cartCount');
+        const body = document.getElementById('cartBody');
+        const subEl = document.getElementById('cartSubtotal');
+        const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+        const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+        countEl.textContent = String(totalQty);
+        countEl.setAttribute('data-count', String(totalQty));
+        subEl.textContent = `$${subtotal.toFixed(2)}`;
+
+        if (!state.cart.length) {
+          body.innerHTML = `<p style="color:var(--secondary_text); font-size:14px;">Your cart is currently empty.</p>`;
+          return;
+        }
+        body.innerHTML = state.cart.map(item => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:600; font-size:14px;">${item.title}</div>
+              <div style="font-size:13px; color:var(--secondary_text);">$${item.price.toFixed(2)} &times; ${item.qty}</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-remove-cart="${item.id}">Remove</button>
+          </div>
+        `).join('');
+      }
+
+      function addToCart(id) {
+        const found = ALL_PRODUCTS.find(p => p.id === id) || { id: 'mxs-5-0-na', title: 'MXS 5.0 NA', price: 99.00 };
+        const existing = state.cart.find(c => c.id === found.id);
+        if (existing) existing.qty += 1;
+        else state.cart.push({ id: found.id, title: found.title, price: found.price, qty: 1 });
+        renderCart();
+        backdrop.classList.add('is-open');
+        cartDrawer.classList.add('is-open');
+      }
+
+      document.addEventListener('click', e => {
+        const addBtn = e.target.closest('[data-add-cart]');
+        if (addBtn) {
+          addToCart(addBtn.getAttribute('data-add-cart'));
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-cart]');
+        if (remBtn) {
+          state.cart = state.cart.filter(i => i.id !== remBtn.getAttribute('data-remove-cart'));
+          renderCart();
+        }
+      });
+
+      document.getElementById('pdpAddToCartBtn').addEventListener('click', () => addToCart('mxs-5-0-na'));
+      document.getElementById('cartTrigger').addEventListener('click', () => {
+        renderCart();
+        backdrop.classList.add('is-open');
+        cartDrawer.classList.add('is-open');
+      });
+
+      document.getElementById('cartCheckoutNoteBtn').addEventListener('click', () => {
+        const body = document.getElementById('cartBody');
+        body.insertAdjacentHTML('beforeend', `<p style="margin-top:14px; font-size:13px; color:var(--secondary_text);">Checkout preview is outside the storefront snapshot.</p>`);
+      });
+
+      function openUtilityDrawer(title, html) {
+        document.getElementById('utilityDrawerTitle').textContent = title;
+        document.getElementById('utilityDrawerBody').innerHTML = html;
+        backdrop.classList.add('is-open');
+        utilityDrawer.classList.add('is-open');
+      }
+
+      document.getElementById('searchTrigger').addEventListener('click', () => {
+        openUtilityDrawer('Search', `
+          <input type="search" id="liveSearchInput" class="form-input" placeholder="Search chargers, boosters, accessories..." />
+          <div id="liveSearchResults" style="margin-top:16px; display:grid; gap:10px;"></div>
+        `);
+        const input = document.getElementById('liveSearchInput');
+        const res = document.getElementById('liveSearchResults');
+        const updateSearch = () => {
+          const q = input.value.trim().toLowerCase();
+          const matches = ALL_PRODUCTS.filter(p => p.title.toLowerCase().includes(q)).slice(0, 6);
+          res.innerHTML = matches.map(m => `
+            <div class="cart-item">
+              <div>
+                <div style="font-weight:600; font-size:14px;">${m.title}</div>
+                <div style="font-size:13px; color:var(--secondary_text);">$${m.price.toFixed(2)}</div>
+              </div>
+              <a href="#product" class="btn btn--outline btn--sm" data-route="product">View</a>
+            </div>
+          `).join('');
+        };
+        input.addEventListener('input', updateSearch);
+        updateSearch();
+      });
+
+      document.getElementById('marketTrigger').addEventListener('click', () => {
+        openUtilityDrawer('Language & Market', `
+          <p style="font-size:14px; color:var(--secondary_text); margin-top:0;">Current storefront: <strong>USA ($)</strong></p>
+          <div style="display:grid; gap:8px;">
+            <button type="button" class="btn btn--primary btn--sm" data-close-overlay>United States (English · $)</button>
+            <button type="button" class="btn btn--outline btn--sm" data-close-overlay>Sweden (Svenska)</button>
+            <button type="button" class="btn btn--outline btn--sm" data-close-overlay>United Kingdom (English)</button>
+            <button type="button" class="btn btn--outline btn--sm" data-close-overlay>Germany (Deutsch)</button>
+          </div>
+        `);
+      });
+
+      document.getElementById('accountTrigger').addEventListener('click', () => {
+        openUtilityDrawer('Account', `
+          <p style="font-size:14px; color:var(--secondary_text); margin-top:0;">Sign in to view orders, registered chargers, and warranty coverage.</p>
+          <form onsubmit="event.preventDefault();" style="display:grid; gap:12px;">
+            <input type="email" class="form-input" placeholder="Email address" />
+            <input type="password" class="form-input" placeholder="Password" />
+            <button type="submit" class="btn btn--primary">Sign in</button>
+          </form>
+        `);
+      });
+
+      document.getElementById('favTrigger').addEventListener('click', () => {
+        openUtilityDrawer('Favourites', `
+          <p style="font-size:14px; color:var(--secondary_text); margin-top:0;">Saved chargers and boosters appear here.</p>
+          <div class="cart-item">
+            <div><strong>MXS 5.0 NA</strong><div style="font-size:13px; color:var(--secondary_text);">$99.00</div></div>
+            <a href="#product" class="btn btn--outline btn--sm" data-route="product">View</a>
+          </div>
+        `);
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        openUtilityDrawer('Menu', `
+          <div style="display:grid; gap:10px;">
+            <a href="#shop" class="btn btn--outline" data-route="shop">SHOP</a>
+            <a href="#about" class="btn btn--outline" data-route="about">B2B / ABOUT</a>
+            <a href="#help" class="btn btn--outline" data-route="help">SUPPORT</a>
+            <a href="#home" class="btn btn--outline" data-route="home">EXPLORE</a>
+          </div>
+        `);
+      });
+
+      function openSmartAssist() {
+        openUtilityDrawer('Smart Assistance - FAQ', `
+          <p style="font-size:14px; color:var(--secondary_text); margin-top:0;">Smart Assistance - FAQ, Troubleshooting, User Manuals, Product Selector Tool, Sales Enquiries.</p>
+          <div style="display:grid; gap:10px;">
+            <button type="button" class="btn btn--orange btn--sm" id="assistQuizBtn">Product Selector Tool</button>
+            <a href="#help" class="btn btn--outline btn--sm" data-route="help">Troubleshooting &amp; User Manuals</a>
+            <a href="#help" class="btn btn--outline btn--sm" data-route="help">Sales Enquiries</a>
+          </div>
+        `);
+        const aq = document.getElementById('assistQuizBtn');
+        if (aq) aq.addEventListener('click', openQuiz);
+      }
+
+      document.getElementById('smartAssistTrigger').addEventListener('click', openSmartAssist);
+      document.getElementById('helpAssistOpenBtn').addEventListener('click', openSmartAssist);
+
+      // ---------- QUIZ MODAL ("Meet your Match") ----------
+      function openQuiz() {
+        closeAllOverlays();
+        const qb = document.getElementById('quizBody');
+        qb.innerHTML = `
+          <p style="font-size:14px; color:var(--secondary_text); margin-top:0;">Select what you want to charge or boost:</p>
+          <div style="display:grid; gap:10px;">
+            <button type="button" class="btn btn--outline" data-quiz-pick="car">Car or Motorcycle (12V everyday charging)</button>
+            <button type="button" class="btn btn--outline" data-quiz-pick="booster">Jump-starting a dead battery anywhere</button>
+            <button type="button" class="btn btn--outline" data-quiz-pick="pro">Workshop, Marine or Heavy 12V battery</button>
+          </div>
+        `;
+        backdrop.classList.add('is-open');
+        quizModal.classList.add('is-open');
+
+        qb.querySelectorAll('[data-quiz-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pick = btn.getAttribute('data-quiz-pick');
+            const rec = pick === 'booster'
+              ? { title: 'RB 1500', price: '$199.99', route: 'shop' }
+              : pick === 'pro'
+                ? { title: 'NXT 15 NA', price: '$399.99', route: 'shop' }
+                : { title: 'MXS 5.0 NA', price: '$99.00', route: 'product' };
+            qb.innerHTML = `
+              <p class="eyebrow">Recommended match</p>
+              <h3 style="margin:4px 0 8px; font-size:20px;">${rec.title} — ${rec.price}</h3>
+              <p style="font-size:14px; color:var(--secondary_text); margin:0 0 18px;">Matched for your vehicle and charging needs.</p>
+              <a href="#${rec.route}" class="btn btn--orange" data-route="${rec.route}">View ${rec.title}</a>
+            `;
+          });
+        });
+      }
+
+      document.getElementById('startQuizBtn').addEventListener('click', openQuiz);
+      document.getElementById('shopFindChargerBtn').addEventListener('click', openQuiz);
+      document.getElementById('helpQuizBtn').addEventListener('click', openQuiz);
+      document.getElementById('pdpHelpChooseBtn').addEventListener('click', openQuiz);
+
+      // ---------- LOCATION POPUP ACTIONS ----------
+      function dismissPopup() {
+        document.getElementById('locationPopup').classList.remove('is-open');
+        try { sessionStorage.setItem('rcl_popup_dismissed', '1'); } catch (e) {}
+      }
+      document.getElementById('dismissPopupBtn').addEventListener('click', dismissPopup);
+      document.getElementById('backMarketBtn').addEventListener('click', dismissPopup);
+    })();
+  </script>
+</body>
+</html>

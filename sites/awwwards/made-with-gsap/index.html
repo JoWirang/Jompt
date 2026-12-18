@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeline Lab — Unique JS effects</title>
+<style>
+:root{--ink:#0c0c0c;--lime:#b6ff2e;--grey:#161616;--cond:"Oswald","Roboto Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font:15px/1.6 system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid #4d8c00;outline-offset:3px}
+h1,h2,h3{font-family:var(--cond);font-weight:700;text-transform:uppercase;line-height:.94}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 28px;background:#fff}
+.logo{font:700 23px var(--cond);text-transform:uppercase}
+header nav{display:flex;gap:22px;align-items:center;font-weight:700;font-size:13px}
+.pill{display:inline-block;border-radius:99px;background:var(--lime);color:var(--ink);padding:11px 26px;font-weight:800;font-size:13px;transition:transform .2s}
+.pill:hover{transform:scale(1.05)}
+.pill.dark{background:var(--ink);color:#fff}
+.hero{padding:7vh 28px 70px;text-align:center}
+.hero h1{font-size:clamp(56px,11.4vw,196px);max-width:8.6em;margin:0 auto}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.02em 0}
+.w>i{display:inline-block;font-style:normal;animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(110%)}}
+#tail{display:block;color:var(--ink)}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px;align-items:center}
+.stat{display:inline-block;margin-top:40px;background:var(--ink);color:#fff;border-radius:20px;padding:22px 34px;transform:rotate(-3deg)}
+.stat b{display:block;font:700 46px/1 var(--cond);text-transform:uppercase;margin-bottom:12px}
+section{padding:90px 28px}
+.dark-s{background:var(--ink);color:#fff}
+.big{font-size:clamp(40px,7vw,118px)}
+.lead{max-width:56ch;margin:18px 0}
+.gallery{position:relative;height:90vh;min-height:520px;margin-top:40px;border-radius:30px;background:var(--grey);overflow:hidden;border:1px solid #2c2c2c}
+.tile{position:absolute;width:150px;height:104px;border:1px dashed #777;border-radius:10px;background:#242424;color:#bbb;display:grid;place-items:center;text-align:center;font:700 9px/1.5 ui-monospace,monospace;letter-spacing:.08em;will-change:transform}
+.gallery h3{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font-size:clamp(40px,8vw,130px);pointer-events:none;text-shadow:0 6px 30px #000;z-index:2}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:40px}
+.fx{background:var(--ink);color:#fff;border-radius:18px;padding:18px;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.fx:nth-child(even){background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.four:not(.in) .fx{transform:rotate(-9deg) scale(.82)}.four:not(.in) .fx:nth-child(even){transform:rotate(8deg) scale(.82)}
+.ph{border:1px dashed currentColor;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font:700 10px/1.6 ui-monospace,monospace;min-height:120px;flex:1;margin-bottom:12px}
+.fx h3{font-size:30px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:900px;margin:34px auto 0;text-align:left}
+.plan{border:2px solid var(--ink);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.plan:last-child{background:var(--ink);color:#fff}
+.plan h3{font-size:34px}
+footer{background:var(--grey);color:#fff;padding:60px 28px 90px;overflow:hidden}
+.links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0}
+.news{display:flex;gap:10px;flex-wrap:wrap}.news input{border:1px solid #555;background:none;color:#fff;border-radius:99px;padding:11px 18px;min-width:0}
+.outline{font:700 clamp(50px,14vw,250px)/1 var(--cond);text-transform:uppercase;white-space:nowrap;-webkit-text-stroke:1.5px #777;color:transparent;margin-top:40px}
+.counter{position:fixed;left:14px;bottom:14px;z-index:25;background:var(--ink);color:#fff;border-radius:10px;padding:7px 12px;font:700 11px/1.4 ui-monospace,monospace}
+.counter b{display:block;font-size:22px;color:var(--lime)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:none;place-items:center;padding:18px}
+.modal.on{display:grid}
+.box{position:relative;background:var(--lime);border-radius:24px;padding:40px 30px;text-align:center;width:min(520px,100%)}
+.box h2{font-size:clamp(56px,10vw,100px)}
+.box .x{position:absolute;right:18px;top:10px;font-size:26px;font-weight:700}
+.chead{padding-bottom:20px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0}
+.filters button{border:1.5px solid #ddd;border-radius:99px;padding:6px 14px;font-size:13px}
+.filters [aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:26px}
+.tools input,.tools select{border:1.5px solid #ddd;border-radius:10px;padding:10px 14px;background:#fff;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{border-radius:16px;background:var(--ink);color:#fff;padding:12px}.card .ph{height:170px;color:#999}.card h3{font-size:22px}
+.nf{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px}
+.black{position:fixed;inset:0;z-index:50;background:#000;display:none}.black.on{display:block}
+.view{display:none}.view.on{display:block}
+@media(max-width:860px){header{padding:10px 14px}header nav{gap:12px}section{padding:60px 16px}.four,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.three,.plans{grid-template-columns:minmax(0,1fr)}.tile{width:96px;height:68px}.hero{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.four:not(.in) .fx{transform:none}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="#/">Ridgeline Lab</a><nav><a href="#/effects">COLLECTION</a><a href="#/pricing">PRICING</a><a href="#/pricing">LOGIN</a><a class="pill" href="#/pricing">JOIN</a></nav></header>
+<main>
+<div class="view" data-view="/">
+  <div class="hero"><h1 id="h1"></h1><div class="row"><a class="pill dark" href="#/effects">Explore the Collection</a></div><p style="margin-top:18px">Get access to all 128 effects with monthly or annual plans.</p><div class="stat"><b>128+ effects</b><a class="pill" href="#/pricing">Get All Effects</a></div><p style="margin-top:22px;font-weight:700">Join 20,000+ members</p></div>
+  <section style="text-align:center;padding-top:10px"><h3 style="font-size:clamp(26px,3.4vw,52px)">“Ridgeline Lab was a life changer for me...”</h3></section>
+  <section class="dark-s"><h2 class="big">Explore 128 unique effects</h2><p class="lead">A curated set of animations, interactions, transitions and micro-interactions you can drop into your next project.</p><p style="color:var(--lime);font-weight:800;margin-top:30px">Featured Effects</p><h3 style="font-size:40px">The best effects of the collection</h3><p style="margin-top:14px"><a class="pill" href="#/effects">Browse all effects</a></p>
+    <div class="gallery" id="gallery"><h3>Ridgeline Lab ANIMATIONS</h3></div><p style="text-align:center;margin-top:26px"><a class="pill" href="#/effects">All Effects</a></p></section>
+  <section><h2 class="big">New effects</h2><div class="four" id="fresh"></div></section>
+  <section class="dark-s" style="text-align:center"><h2 class="big">Join the Community</h2><p class="lead" style="margin-inline:auto">Learn how to use them with real-world examples, tips and tricks, and a supportive community of web designers.</p></section>
+  <section><h2 class="big">Read all about it</h2><div class="three"><div class="ph" style="height:220px">BLOG CARD<br>title not recorded</div><div class="ph" style="height:220px">BLOG CARD<br>title not recorded</div><div class="ph" style="height:220px">BLOG CARD<br>title not recorded</div></div></section>
+  <section id="pricing" style="text-align:center"><h2 class="big">Get access to all effects</h2><div class="plans"><div class="plan"><h3>Quarterly — 25€ / month</h3><p>Billed quarterly</p><a class="pill dark" href="#/pricing">Join the community</a></div><div class="plan"><h3>Annual — 20€ / month</h3><p>Billed yearly</p><a class="pill" href="#/pricing">Join the community</a></div></div></section>
+  <section><h2 class="big">Frequently Asked Questions</h2><div class="ph" style="margin-top:26px">QUESTIONS NOT RECORDED</div></section>
+</div>
+<div class="view" data-view="/effects"><section class="chead"><h1 class="big">The Collection</h1><p>128 effects</p><div class="filters" id="filters"></div><div class="tools"><input type="search" id="q" placeholder="Search effects..." aria-label="Search effects"><select id="sort" aria-label="Sort"><option>Sort by: Newest</option><option>Oldest</option><option>A-Z</option><option>Z-A</option></select></div><div class="cards" id="cards"></div><p style="text-align:center;margin-top:34px"><button type="button" class="pill dark">Load more effects</button></p></section></div>
+<div class="view" data-view="/404"><section class="nf dark-s"><h1 class="big" style="max-width:10em">Looks like you got caught in an infinite loop.</h1><a class="pill" href="#/">Take me Home</a></section></div>
+</main>
+<footer><p>© 2026 Ridgeline Lab. All rights reserved.</p><div class="links"><span>Terms of Service</span><span>Privacy Policy</span><span>Cookies Policy</span><span>Contact Us</span><span>hello@ridgelinelab.example</span><span>Photogram</span><span>Chirp</span><span>Videos</span><span>Chatter</span><span>CodePad</span></div><p style="margin-bottom:10px;font-weight:700">Subscribe to our newsletter</p><form class="news" id="news"><input type="email" placeholder="Email" aria-label="Email"><button class="pill" type="submit">Subscribe</button></form><div class="outline">Ridgeline Lab</div></footer>
+<div class="counter">ON SCREEN<b id="count">000</b></div>
+<div class="modal" id="modal" role="dialog" aria-label="Black Friday offer"><div class="box"><button type="button" class="x" aria-label="Close">X</button><h2>BLACK FRIDAY</h2><h3 style="font-size:30px;margin:12px 0">Up to 30% OFF on all plans</h3><p>Use code BLACKFRIDAY at checkout to save up to 30% on any plan.</p><p style="margin:8px 0 18px"><b>Ends on Sunday 29/11 at 23:59 (UTC+1)</b></p><button type="button" class="pill dark">Claim your discount</button><p style="margin-top:12px"><button type="button" style="text-decoration:underline">No, thanks, I don't like saving money</button></p></div></div>
+<div class="black" id="black"></div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function words(text,start){return text.split(" ").map(function(w,i){return '<span class="w"><i style="animation-delay:'+(start+i*.1)+'s">'+w+"</i></span>";}).join(" ");}
+  var endings=["Ridgeline Lab with care.","ready to use"],e=0;
+  $("h1").innerHTML=words("Unique JS effects",still?0:1)+'<span id="tail">'+words(endings[0],still?0:1.3)+"</span>";
+  if(!still)setInterval(function(){e=1-e;$("tail").innerHTML=words(endings[e],0);},3600);
+
+  var g=$("gallery"),tiles=[];
+  for(var i=0;i<18;i++){
+    var t=document.createElement("div");
+    t.className="tile";t.textContent="EFFECT PREVIEW "+(i+1);
+    t.style.left=((i*37)%86)+"%";t.style.top=((i*53)%84)+"%";
+    g.appendChild(t);tiles.push(t);
+  }
+  $("fresh").innerHTML=["Split text","Hover tilt","Image reveal","Scroll progress"].map(function(n){return '<article class="fx"><div class="ph">PREVIEW PLACEHOLDER</div><h3>'+n+"</h3></article>";}).join("");
+  new IntersectionObserver(function(en,io){if(en[0].isIntersecting){$("fresh").classList.add("in");io.disconnect();}},{threshold:.35}).observe($("fresh"));
+
+  var names=["Marquee text","Parallax cards","Cursor follow","Magnetic buttons","Image reveal","Text scramble","Infinite scroll","Hover tilt","Draggable cards","Scroll progress","Split text","Sticky sections"];
+  function render(){
+    var q=$("q").value.toLowerCase(),sort=$("sort").selectedIndex;
+    var list=names.filter(function(n){return n.toLowerCase().indexOf(q)>-1;});
+    if(sort===1)list.reverse();
+    if(sort>1)list.sort();
+    if(sort===3)list.reverse();
+    $("cards").innerHTML=list.map(function(n){return '<article class="card"><div class="ph">PREVIEW PLACEHOLDER</div><h3>'+n+"</h3></article>";}).join("");
+  }
+  $("q").oninput=render;$("sort").onchange=render;render();
+  $("filters").innerHTML=["All Effects","Animations","Interactions","Transitions","Micro-interactions","Buttons","Menus","Scroll","Text","Images","Cards","Sliders","Modals","Forms","Loaders","Cursors","Other"].map(function(f,i){return '<button type="button" aria-pressed="'+(i===0)+'">'+f+"</button>";}).join("");
+  $("filters").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});};
+  $("news").onsubmit=function(ev){ev.preventDefault();};
+
+  function onScroll(){
+    var max=document.documentElement.scrollHeight-innerHeight||1;
+    var k=Math.min(1,scrollY/max);
+    $("count").textContent=String(Math.round(Math.abs(Math.sin(k*Math.PI*2.3))*90)).padStart(3,"0");
+    if(still)return;
+    var r=g.getBoundingClientRect();
+    if(r.bottom<0||r.top>innerHeight||!r.height)return;
+    var p=(innerHeight-r.top)/(innerHeight+r.height)-.5;
+    tiles.forEach(function(t,i){
+      var speed=(i%5-2)*90,side=(i%2?1:-1);
+      t.style.transform="translate("+side*p*(40+i*6)+"px,"+p*speed+"px) rotate("+side*(6+i%4*3)*p*2+"deg)";
+    });
+  }
+  addEventListener("scroll",onScroll,{passive:true});
+
+  var modal=$("modal"),dismissed=false;
+  function shut(){dismissed=true;modal.classList.remove("on");}
+  modal.querySelectorAll("button").forEach(function(b){b.onclick=shut;});
+  addEventListener("keydown",function(ev){if(ev.key==="Escape")shut();});
+
+  function route(){
+    var path=location.hash.slice(1)||"/",anchor="";
+    if(path==="/pricing"){anchor="pricing";path="/";}
+    if(path==="/collection")path="/404";
+    if(!document.querySelector('[data-view="'+path+'"]'))path="/404";
+    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===path);});
+    if(path!=="/")modal.classList.remove("on");
+    scrollTo(0,0);
+    if(anchor)$(anchor).scrollIntoView();
+    onScroll();
+  }
+  addEventListener("hashchange",route);route();
+  if(!still){$("black").classList.add("on");setTimeout(function(){$("black").classList.remove("on");},800);}
+  setTimeout(function(){if(!dismissed&&(!location.hash||location.hash==="#/"))modal.classList.add("on");},6500);
+})();
+</script>
+</body>
+</html>

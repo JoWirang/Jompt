@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alder Systems Group — Scandalously Spicy Snacks</title>
+<style>
+/* REPLIKA Alder Systems Group — built ONLY from replika-aldersystemsgroup-example-spesifikasi.md (Fase 2).
+   Sources: cssda-research-2026-11-22.md (bagian 9) + cssda-fase-0-batch1-2026-11-22.md (bagian 09).
+   Photos/character/packs are stand-ins (CSS/SVG shapes), noted as differences in
+   replika-aldersystemsgroup-example-laporan-beda.md. Hex values are visual estimates.
+   REVISI 23 Nov 2026 (observasi live, batch 24 — spec §8A): NO loading screen (the old
+   one was REMOVED — load seketika, hero ter-render penuh); hero STATIS saat diam, geraknya
+   scroll-driven, tanpa autoplay; marquee klaim teks lengkap terverifikasi (kecepatan
+   tidak tercatat); showcase produk pinned ganti rasa per scroll; mega-menu "OUR
+   PRODUCTS" saat hover; halaman produk /original-buffalo terpisah. Durasi/easing yang
+   tidak tercatat ditulis sebagai APPROX (aproksimasi) di komentar kode. */
+:root{
+  --salmon:#f5866f; --salmon-deep:#ef6f57; --yellow:#ffd400; --cream:#fff6e8;
+  --black:#111111; --orange:#ff7a1a; --white:#ffffff;
+  --display:system-ui,sans-serif;
+  --sans:system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--black);font-family:var(--sans);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.display{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
+.marker{font-family:var(--sans);font-size:13px;line-height:1.5;color:#8a6d3b;background:#fff8e1;border:1px dashed #c9a227;padding:10px 14px;border-radius:8px;text-transform:none;letter-spacing:0}
+
+/* ---------- header ---------- */
+header{background:var(--white);position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;border-bottom:1px solid #eee}
+header nav{display:flex;gap:26px;font-size:12px;letter-spacing:.14em;font-weight:700}
+header nav a{text-transform:uppercase}
+header .logo{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:24px;letter-spacing:.05em;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+header .h-right{display:flex;align-items:center;gap:12px}
+.btn-products{background:var(--black);color:var(--white);border:0;border-radius:999px;padding:11px 20px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.btn-search{background:var(--salmon);color:var(--white);border:0;border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer}
+
+/* ---------- mega-menu "OUR PRODUCTS" (spec §8A #6 — verified live 23 Nov) ---------- */
+/* Hover "OUR PRODUCTS" opens a four-flavour mega-menu (Ancho Kimchi, Nashville Hot
+   Chicken, Original Buffalo, Lemon Pepper, each with a peanut character). No
+   duration recorded: the menu appears on hover with no transition (simple show/hide). */
+.nav-products{position:relative}
+.mega-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:120;display:none;min-width:300px;background:var(--white);border:2px solid var(--black);border-radius:14px;padding:10px;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+.nav-products:hover .mega-menu,.nav-products:focus-within .mega-menu{display:block}
+.mega-menu .mm-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:18px;letter-spacing:.02em;color:var(--black)}
+.mega-menu a.mm-item:hover{background:#fff3e0}
+.mega-menu .mm-peanut{width:34px;flex:0 0 34px}
+
+/* ---------- hero ---------- */
+/* Hero is STATIC at rest — no autoplay (verified live 23 Nov, spec §8A #2: static
+   over a 5 s wait). The only hero motion is scroll-driven parallax below (§8A #4). */
+.hero{background:var(--salmon);position:relative;overflow:hidden;text-align:center;padding:70px 20px 90px}
+.hero h1{color:var(--white);font-size:clamp(64px,13vw,190px);position:relative;z-index:2}
+.hero .peanut-hero{position:relative;z-index:2;width:min(58vw,380px);margin:10px auto 0;display:block}
+.float-peanut{position:absolute;z-index:1;opacity:.95;will-change:transform}
+.marquee{background:var(--white);overflow:hidden;white-space:nowrap;padding:10px 0;border-top:2px solid var(--black);border-bottom:2px solid var(--black)}
+/* Marquee moves (verified live 23 Nov, spec §8A #3) but its speed was NOT recorded
+   (spec §8A #17): the 22s duration below is an APPROX placeholder, not a measured value. */
+.marquee span{display:inline-block;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:20px;letter-spacing:.05em;padding-left:12px;animation:mq 22s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- pinned product showcase (spec §8A #5 — verified live 23 Nov) ---------- */
+/* Scroll-driven: the pinned showcase swaps flavour per scroll step — Kimchi (bright
+   red, giant "KIMCHI") -> Nashville Hot Chicken (brick red, giant "CHICKEN") ->
+   Original Buffalo (burnt orange, giant "BUFFALO"). The next panel slides in from
+   the bottom-right with the pack tilted; the panel keeps settling after scrolling
+   stops (observed settle ~3 s; scroll-jacked / inertial). Transition durations and
+   easing below are APPROXIMATIONS (not recorded) — only the ~3 s settle is observed.
+   Background hexes are visual estimates. */
+.showcase{height:300vh;position:relative}
+.showcase-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:background-color 3s ease-out /* APPROX — observed settle ~3 s; easing not recorded */}
+.showcase-sticky.flavour-kimchi{background:#e8291c}
+.showcase-sticky.flavour-chicken{background:#a93226}
+.showcase-sticky.flavour-buffalo{background:#cc5500}
+.showcase-panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:90px 20px 40px;text-align:center;opacity:0;pointer-events:none;transform:translate(45vw,45vh) rotate(10deg);transition:transform 3s ease-out,opacity 3s ease-out /* APPROX — observed settle ~3 s; slide-in from bottom-right + tilt observed, exact angle/duration not recorded */}
+.showcase-panel.is-active{opacity:1;pointer-events:auto;transform:translate(0,0) rotate(0deg)}
+.showcase-panel .giant{color:var(--white);font-size:clamp(72px,16vw,220px)}
+.showcase-panel .flavour{color:var(--white);font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(22px,3vw,34px);letter-spacing:.04em}
+.showcase-panel .desc{color:var(--white);font-size:16px}
+.showcase-panel .showcase-pack{width:min(52vw,260px);transition:transform 3s ease-out /* APPROX — pack tilt settles with the panel; exact angle not recorded */}
+.showcase-panel:not(.is-active) .showcase-pack{transform:rotate(12deg) /* APPROX tilt while sliding in */}
+.showcase-panel.is-active .showcase-pack{transform:rotate(0deg)}
+/* Pack hover: NO effect — verified live 23 Nov (spec §8A #8: hovering the pack showed
+   no clear change), so no :hover rule is defined for packs anywhere on this page. */
+
+/* ---------- sections ---------- */
+section.block{padding:70px 24px;text-align:center}
+section.block h2{font-size:clamp(40px,7vw,84px);color:var(--black)}
+section.block .sub{font-size:16px;margin-top:10px}
+.claims{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 0;max-width:900px}
+.claims span{border:2px solid var(--black);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--white)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;max-width:1100px;margin:40px auto 0}
+.card{background:var(--white);border:2px solid var(--black);border-radius:18px;padding:26px 16px 22px}
+.card .pack-mini{width:120px;margin:0 auto 14px;display:block}
+.card h3{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:24px;line-height:1}
+.card p{font-size:13px;margin-top:8px;color:#444}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:900px;margin:40px auto 0}
+.quote{background:var(--white);border:2px solid var(--black);border-radius:18px;padding:30px 24px;font-size:20px;line-height:1.4;font-weight:700}
+.articles{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:900px;margin:40px auto 0;text-align:left}
+.article{background:var(--white);border:2px solid var(--black);border-radius:18px;padding:26px}
+.article h3{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:26px;line-height:1}
+.censored{background:var(--black);color:var(--white);padding:70px 24px;text-align:center}
+.censored .c-box{display:inline-block;border:3px dashed var(--white);border-radius:14px;padding:34px 40px;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(24px,4vw,44px);line-height:1.1}
+.cta{background:var(--salmon);padding:80px 24px;text-align:center}
+.cta a{display:inline-block;background:var(--black);color:var(--white);border-radius:999px;padding:20px 44px;font-size:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- footer ---------- */
+footer{background:var(--black);color:var(--white);text-align:center;padding:70px 24px 40px}
+footer .news{max-width:520px;margin:0 auto 50px}
+footer .news p{font-size:14px;margin-bottom:16px}
+footer .news form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+footer .news input[type=email]{border:2px solid var(--white);background:transparent;color:var(--white);border-radius:999px;padding:13px 20px;font-size:14px;min-width:260px}
+footer .news input[type=email]::placeholder{color:#bbb}
+footer .news button{background:var(--salmon);color:var(--white);border:0;border-radius:999px;padding:13px 24px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+footer .shelves{font-size:18px;margin-bottom:30px}
+footer .giant{font-size:clamp(56px,12vw,170px);color:var(--white)}
+footer .taste{font-size:clamp(28px,5vw,64px);color:var(--white);margin-top:10px}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .quotes,.articles{grid-template-columns:1fr}
+  header nav{display:none}
+  header .logo{position:static;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- No loading screen: verified live 23 Nov (spec §8A #1) — the page loads instantly and
+     the hero renders fully. The old loading screen was removed entirely. -->
+
+<header>
+  <nav>
+    <a href="index.html">HOME</a>
+    <a href="scandal-pages.html">SCANDAL PAGES</a>
+    <a href="our-story.html">OUR STORY</a>
+    <a href="/press">PRESS</a>
+    <a href="/contact-us">CONTACT US</a>
+  </nav>
+  <a class="logo" href="index.html">Alder Systems Group</a>
+  <div class="h-right">
+    <!-- Mega-menu (spec §8A #6): hover "OUR PRODUCTS" opens the four-flavour menu.
+         Only "Original Buffalo" is a link — it navigates to /original-buffalo
+         (verified click, spec §8A #9). The other flavour pages were not observed
+         (spec §8A #16), so those three items are not links. -->
+    <div class="nav-products">
+      <a class="btn-products" href="#products" aria-haspopup="true">OUR PRODUCTS</a>
+      <div class="mega-menu" aria-label="Our products">
+        <span class="mm-item"><svg class="mm-peanut" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>Ancho Kimchi</span>
+        <span class="mm-item"><svg class="mm-peanut" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>Nashville Hot Chicken</span>
+        <a class="mm-item" href="original-buffalo.html"><svg class="mm-peanut" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>Original Buffalo</a>
+        <span class="mm-item"><svg class="mm-peanut" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>Lemon Pepper</span>
+      </div>
+    </div>
+    <button class="btn-search" type="button" aria-label="Search">&#128269;</button>
+  </div>
+</header>
+
+<!-- Hero (spec §7.3) -->
+<section class="hero">
+  <h1 class="display">SCANDALOUSLY<br>SPICY SNACKS</h1>
+  <!-- Stand-in: giant peanut character wearing orange sunglasses (photo/character is copyrighted; see laporan item 1) -->
+  <svg class="peanut-hero" viewBox="0 0 300 360" role="img" aria-label="Stand-in for the giant peanut character wearing orange sunglasses">
+    <path d="M150 18 C205 18 228 70 214 128 C204 168 196 178 196 200 C196 224 210 240 210 268 C210 322 184 348 150 348 C116 348 90 322 90 268 C90 240 104 224 104 200 C104 178 96 168 86 128 C72 70 95 18 150 18 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="4"/>
+    <path d="M150 18 C205 18 228 70 214 128 C204 168 196 178 196 200 C196 224 210 240 210 268 C210 322 184 348 150 348 C116 348 90 322 90 268 C90 240 104 224 104 200 C104 178 96 168 86 128 C72 70 95 18 150 18 Z" fill="none" stroke="#f5c98a" stroke-width="2" opacity=".5"/>
+    <rect x="82" y="128" width="56" height="46" rx="20" fill="#ff7a1a"/>
+    <rect x="162" y="128" width="56" height="46" rx="20" fill="#ff7a1a"/>
+    <rect x="134" y="146" width="32" height="10" rx="5" fill="#ff7a1a"/>
+    <rect x="60" y="146" width="24" height="10" rx="5" fill="#ff7a1a"/>
+    <rect x="216" y="146" width="24" height="10" rx="5" fill="#ff7a1a"/>
+  </svg>
+  <!-- Floating peanuts (parallax stand-ins) -->
+  <svg class="float-peanut" data-speed="0.35" style="width:64px;top:12%;left:6%" viewBox="0 0 100 120"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+  <svg class="float-peanut" data-speed="0.55" style="width:52px;top:22%;right:8%" viewBox="0 0 100 120"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+  <svg class="float-peanut" data-speed="0.25" style="width:44px;bottom:16%;left:14%" viewBox="0 0 100 120"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+  <svg class="float-peanut" data-speed="0.45" style="width:58px;bottom:24%;right:14%" viewBox="0 0 100 120"><path d="M50 6 C72 6 82 28 76 52 C72 66 68 70 68 80 C68 90 74 96 74 108 C74 128 62 140 50 140 C38 140 26 128 26 108 C26 96 32 90 32 80 C32 70 28 66 24 52 C18 28 28 6 50 6 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+</section>
+
+<!-- Marquee strip (spec §8A #3) — full claims text verified live 23 Nov -->
+<div class="marquee" aria-label="no artificial flavors • gluten free • ZERO GRAMS SUGAR PER SERVING • Vegan ingredients • 2 grams of fiber • 7 grams plant-based protein">
+  <span>no artificial flavors &bull; gluten free &bull; ZERO GRAMS SUGAR PER SERVING &bull; Vegan ingredients &bull; 2 grams of fiber &bull; 7 grams plant-based protein &bull;&nbsp;</span><span>no artificial flavors &bull; gluten free &bull; ZERO GRAMS SUGAR PER SERVING &bull; Vegan ingredients &bull; 2 grams of fiber &bull; 7 grams plant-based protein &bull;&nbsp;</span>
+</div>
+
+<!-- Pinned product showcase (spec §8A #5) — swaps flavour per scroll step.
+     Panel order, giant words and background colours verified live 23 Nov.
+     Per-flavour descriptions were not recorded verbatim, so each panel reuses the
+     only verified description, "Jumbo roasted peanuts" (spec §7.5) — no copy invented. -->
+<section class="showcase" id="showcase" aria-label="Product showcase">
+  <div class="showcase-sticky flavour-kimchi" id="showcase-sticky">
+    <div class="showcase-panel is-active" data-flavour="kimchi">
+      <p class="giant display">KIMCHI</p>
+      <p class="flavour">Ancho Kimchi</p>
+      <!-- Stand-in pack (photo is copyrighted; see laporan item 1) -->
+      <svg class="showcase-pack" viewBox="0 0 300 380" role="img" aria-label="Stand-in for the Ancho Kimchi pack">
+        <rect x="40" y="20" width="220" height="340" rx="26" fill="#e8291c" stroke="#111" stroke-width="4"/>
+        <rect x="40" y="20" width="220" height="70" rx="26" fill="#111"/>
+        <rect x="40" y="64" width="220" height="26" fill="#111"/>
+        <path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/>
+        <rect x="70" y="300" width="160" height="34" rx="17" fill="#ffd400" stroke="#111" stroke-width="3"/>
+      </svg>
+      <p class="desc">Jumbo roasted peanuts</p>
+    </div>
+    <div class="showcase-panel" data-flavour="chicken">
+      <p class="giant display">CHICKEN</p>
+      <p class="flavour">Nashville Hot Chicken</p>
+      <!-- Stand-in pack (photo is copyrighted; see laporan item 1) -->
+      <svg class="showcase-pack" viewBox="0 0 300 380" role="img" aria-label="Stand-in for the Nashville Hot Chicken pack">
+        <rect x="40" y="20" width="220" height="340" rx="26" fill="#a93226" stroke="#111" stroke-width="4"/>
+        <rect x="40" y="20" width="220" height="70" rx="26" fill="#111"/>
+        <rect x="40" y="64" width="220" height="26" fill="#111"/>
+        <path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/>
+        <rect x="70" y="300" width="160" height="34" rx="17" fill="#ffd400" stroke="#111" stroke-width="3"/>
+      </svg>
+      <p class="desc">Jumbo roasted peanuts</p>
+    </div>
+    <div class="showcase-panel" data-flavour="buffalo">
+      <p class="giant display">BUFFALO</p>
+      <p class="flavour">Original Buffalo</p>
+      <!-- Stand-in pack (photo is copyrighted; see laporan item 1) -->
+      <svg class="showcase-pack" viewBox="0 0 300 380" role="img" aria-label="Stand-in for the Original Buffalo pack">
+        <rect x="40" y="20" width="220" height="340" rx="26" fill="#cc5500" stroke="#111" stroke-width="4"/>
+        <rect x="40" y="20" width="220" height="70" rx="26" fill="#111"/>
+        <rect x="40" y="64" width="220" height="26" fill="#111"/>
+        <path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/>
+        <rect x="70" y="300" width="160" height="34" rx="17" fill="#ffd400" stroke="#111" stroke-width="3"/>
+      </svg>
+      <p class="desc">Jumbo roasted peanuts</p>
+    </div>
+  </div>
+</section>
+
+<!-- Intro + flavours grid (spec §7.5) -->
+<section class="block">
+  <h2 class="display">Taste the scandal</h2>
+  <p class="sub">Jumbo roasted peanuts</p>
+  <div class="claims">
+    <span>7g protein, 2g fiber, 2g carbs</span>
+    <span>Wing flavoured</span>
+    <span>Vegan</span>
+    <span>Keto</span>
+    <span>XL Virginia peanuts</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <svg class="pack-mini" viewBox="0 0 300 380" role="img" aria-label="Stand-in pack"><rect x="40" y="20" width="220" height="340" rx="26" fill="#f5866f" stroke="#111" stroke-width="4"/><path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+      <h3>Ancho Kimchi</h3>
+      <p>Jumbo roasted peanuts</p>
+    </div>
+    <div class="card">
+      <svg class="pack-mini" viewBox="0 0 300 380" role="img" aria-label="Stand-in pack"><rect x="40" y="20" width="220" height="340" rx="26" fill="#ffd400" stroke="#111" stroke-width="4"/><path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+      <h3>Nashville Hot Chicken</h3>
+      <p>Jumbo roasted peanuts</p>
+    </div>
+    <div class="card">
+      <svg class="pack-mini" viewBox="0 0 300 380" role="img" aria-label="Stand-in pack"><rect x="40" y="20" width="220" height="340" rx="26" fill="#ff7a1a" stroke="#111" stroke-width="4"/><path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+      <h3>Buffalo</h3>
+      <p>Jumbo roasted peanuts</p>
+    </div>
+    <div class="card">
+      <svg class="pack-mini" viewBox="0 0 300 380" role="img" aria-label="Stand-in pack"><rect x="40" y="20" width="220" height="340" rx="26" fill="#fff6e8" stroke="#111" stroke-width="4"/><path d="M150 120 C178 120 192 148 184 178 C180 194 175 198 175 210 C175 222 182 230 182 244 C182 268 168 282 150 282 C132 282 118 268 118 244 C118 230 125 222 125 210 C125 198 120 194 116 178 C108 148 122 120 150 120 Z" fill="#e8a34c" stroke="#b97a28" stroke-width="3"/></svg>
+      <h3>Lemon Pepper</h3>
+      <p>Jumbo roasted peanuts</p>
+    </div>
+  </div>
+</section>
+
+<!-- Our Products section (spec §7.6) — 8 flavours; prices/descriptions not captured -->
+<section class="block" id="products" style="background:#fff">
+  <h2 class="display">OUR PRODUCTS</h2>
+  <div class="grid">
+    <div class="card"><h3>Original</h3></div>
+    <div class="card"><h3>Mango Habanero</h3></div>
+    <div class="card"><h3>Strawberry Reaper</h3></div>
+    <div class="card"><h3>Pineapple Jalapeno</h3></div>
+    <div class="card"><h3>Raspberry Chipotle</h3></div>
+    <div class="card"><h3>Blueberry Ghost</h3></div>
+    <div class="card"><h3>Blackberry Serrano</h3></div>
+    <div class="card"><h3>Cranberry Cayenne</h3></div>
+  </div>
+</section>
+
+<!-- Testimonials (spec §7.7) — 2 of 4 texts captured; other 2 marked, not invented -->
+<section class="block">
+  <div class="quotes">
+    <div class="quote">&ldquo;It was a religious experience&rdquo;</div>
+    <div class="quote">&ldquo;So good, I felt guilty&rdquo;</div>
+    <div class="quote"><span class="marker">[Testimonial 3 text not captured verbatim — see spec §7.7]</span></div>
+    <div class="quote"><span class="marker">[Testimonial 4 text not captured verbatim — see spec §7.7]</span></div>
+  </div>
+</section>
+
+<!-- Scandal Pages article section (spec §7.8) — 2 of 4 titles captured -->
+<section class="block" style="background:#fff">
+  <h2 class="display">SCANDAL PAGES</h2>
+  <div class="articles">
+    <div class="article"><h3>Your new favorite way to procrastinate</h3></div>
+    <div class="article"><h3>The science of spice</h3></div>
+    <div class="article"><span class="marker">[Article 3 title not captured verbatim — see spec §7.8]</span></div>
+    <div class="article"><span class="marker">[Article 4 title not captured verbatim — see spec §7.8]</span></div>
+  </div>
+</section>
+
+<!-- Interactive CENSORED block (spec §7.9) — interaction model not captured; no behaviour invented -->
+<section class="censored">
+  <div class="c-box">image too spicy!<br>CENSORED</div>
+</section>
+
+<!-- CTA (spec §7.10) -->
+<section class="cta">
+  <a href="#products">OUR PRODUCTS</a>
+</section>
+
+<!-- Footer (spec §7.11) — newsletter fields/button label not captured -->
+<footer>
+  <div class="news">
+    <form id="newsform" action="#" method="post">
+      <input type="email" name="email" aria-label="Email address" required>
+      <button type="submit">[newsletter button label not captured]</button>
+    </form>
+  </div>
+  <p class="shelves">our spicy selves are on the shelves</p>
+  <p class="giant display">SCANDALOUSLY SPICY</p>
+  <p class="taste display">TASTE THE SCANDAL</p>
+</footer>
+
+<script>
+// No loading screen: verified live 23 Nov (spec §8A #1) — the page loads instantly and
+// the hero renders fully. The old loading-screen script was removed entirely.
+// Hero is static at rest (spec §8A #2): no autoplay timer or animation runs here.
+// Pinned showcase (spec §8A #5): scroll step swaps the flavour panel — Kimchi ->
+// Nashville Hot Chicken -> Original Buffalo. The panel slide-in / settle motion is
+// CSS (see .showcase-panel: ~3 s settle is the observed value, marked APPROX there).
+(function(){
+  var wrap=document.getElementById('showcase');
+  var sticky=document.getElementById('showcase-sticky');
+  if(!wrap||!sticky) return;
+  var panels=sticky.querySelectorAll('.showcase-panel');
+  var flavours=['flavour-kimchi','flavour-chicken','flavour-buffalo'];
+  var current=-1;
+  function onScroll(){
+    var rect=wrap.getBoundingClientRect();
+    var total=rect.height-window.innerHeight;
+    var p=total>0?(-rect.top/total):0;
+    p=Math.max(0,Math.min(1,p));
+    var idx=Math.min(2,Math.floor(p*3));
+    if(idx===current) return;
+    current=idx;
+    panels.forEach(function(el,i){el.classList.toggle('is-active',i===idx);});
+    flavours.forEach(function(f,i){sticky.classList.toggle(f,i===idx);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+})();
+// Parallax: floating peanuts drift with scroll (spec §8).
+(function(){
+  var els=document.querySelectorAll('.float-peanut');
+  function onScroll(){
+    var y=window.scrollY||0;
+    els.forEach(function(el){
+      var s=parseFloat(el.getAttribute('data-speed'))||0.3;
+      el.style.transform='translateY('+(-y*s*0.4)+'px) rotate('+(y*s*0.02)+'deg)';
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+// Newsletter was NOT submitted during observation; the replica form does not submit anywhere.
+document.getElementById('newsform').addEventListener('submit',function(e){e.preventDefault();});
+// Search button behaviour was not observed; no action is invented.
+document.querySelector('.btn-search').addEventListener('click',function(){/* no observed behaviour */});
+</script>
+</body>
+</html>

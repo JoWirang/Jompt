@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VergeCloud Digital</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  header { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; padding: 16px 24px; }
+  .menu-bar { display: flex; gap: 2px; align-items: stretch; }
+  .menu-bar.compact { justify-content: center; }
+  .bar-item { display: flex; align-items: center; justify-content: center; background: white; color: black; height: 56px; padding: 0 22px; font-size: 15px; border: none; border-radius: 2px; }
+  .bar-item.login { background: palegreen; color: black; }
+  .bar-item.login:hover { background: goldenrod; }
+  .bar-item.started { background: lavender; color: black; }
+  .hero { min-height: 100vh; background: black; color: white; padding: 140px 24px 80px; text-align: center; position: relative; overflow: hidden; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(white 1px, transparent 1px); background-size: 28px 28px; opacity: .12; pointer-events: none; }
+  .faint-words { font-size: 14px; color: white; opacity: .35; margin-bottom: 12px; position: relative; }
+  .ticker-line { font-size: 22px; position: relative; }
+  .ticker { display: inline-block; position: relative; overflow: hidden; vertical-align: bottom; min-width: 220px; text-align: left; }
+  .ticker-word { display: inline-block; color: lavender; opacity: 1; transform: translateY(0); transition: transform .7s cubic-bezier(.65,0,.35,1), color .7s, opacity .5s 1.7s; }
+  .ticker-word.leaving { transform: translateY(100%); opacity: 0; }
+  h1 { font-size: 9vw; line-height: .95; font-weight: 900; margin: 24px 0 32px; position: relative; }
+  .cta-free { background: gold; color: black; border: none; border-radius: 999px; padding: 14px 28px; font-size: 16px; font-weight: bold; position: relative; }
+  .preview-note { margin-top: 20px; font-size: 14px; position: relative; }
+  .float-card { position: absolute; width: 150px; background: white; color: black; padding: 12px; font-size: 13px; text-align: left; z-index: 2; }
+  .float-card .num { font-size: 20px; font-weight: bold; }
+  .float-card .names { margin-top: 8px; line-height: 1.6; }
+  .card-a { top: 22%; left: 6%; transform: rotate(-4deg); }
+  .card-b { top: 30%; right: 6%; transform: rotate(3deg); }
+  .card-c { bottom: 18%; left: 12%; transform: rotate(2deg); }
+  .canvas { margin-top: 48px; position: relative; }
+  .canvas p { font-size: 14px; margin-bottom: 12px; }
+  .canvas .sizes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .size-btn { background: dimgray; color: white; border: none; padding: 8px 14px; font-size: 14px; }
+  .size-btn.active { background: lavender; color: black; }
+  .canvas .feed { margin-top: 12px; font-size: 13px; }
+  section { padding: 80px 24px; }
+  .statement { background: black; color: white; }
+  .statement p { font-size: 28px; line-height: 1.4; max-width: 720px; }
+  .how { background: black; color: white; }
+  .how h2 { font-size: 40px; margin-bottom: 12px; }
+  .how .sub { font-size: 20px; margin-bottom: 32px; }
+  .steps { display: flex; gap: 24px; flex-wrap: wrap; }
+  .step { flex: 1 1 180px; border: 1px solid dimgray; padding: 20px; font-size: 17px; }
+  .how .links { margin-top: 32px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .gallery { background: black; color: white; }
+  .gallery h2 { font-size: 28px; margin-bottom: 24px; }
+  .gallery-grid { display: flex; gap: 24px; flex-wrap: wrap; }
+  .g-card { width: 220px; background: white; color: black; padding: 16px; font-size: 14px; line-height: 1.6; }
+  .pricing { background: black; color: white; display: flex; gap: 48px; flex-wrap: wrap; }
+  .pricing .plan { flex: 1 1 300px; }
+  .pricing .plan h2 { font-size: 40px; }
+  .pricing .price { font-size: 28px; margin: 12px 0; }
+  .pricing ul { list-style: none; line-height: 2; font-size: 16px; }
+  .signup { flex: 1 1 300px; border: 1px solid dimgray; padding: 24px; }
+  .signup label { display: block; font-size: 14px; margin: 12px 0 4px; }
+  .signup input { width: 100%; padding: 10px; font-size: 15px; border: 1px solid gray; background: white; color: black; }
+  .signup button { margin-top: 20px; background: gold; color: black; border: none; padding: 12px 24px; font-size: 15px; font-weight: bold; }
+  .signup .note { margin-top: 16px; font-size: 14px; }
+  .ribbon { background: green; color: white; padding: 48px 24px; font-size: 20px; line-height: 1.8; }
+  footer { background: black; color: white; padding: 80px 24px 40px; }
+  .newsletter h2 { font-size: 28px; margin-bottom: 8px; }
+  .newsletter p { font-size: 15px; margin-bottom: 16px; }
+  .newsletter input { padding: 10px; font-size: 15px; border: 1px solid gray; background: white; color: black; margin-right: 8px; }
+  .newsletter button { background: gold; color: black; border: none; padding: 10px 20px; font-size: 15px; }
+  .foot-links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 48px; font-size: 14px; }
+  .foot-links button { background: none; border: none; color: white; font-size: 14px; padding: 0; }
+  .foot-meta { margin-top: 32px; font-size: 13px; line-height: 2; color: lightgray; }
+  #view-examples { background: black; color: white; min-height: 100vh; padding: 120px 24px 80px; }
+  #view-examples h1 { font-size: 9vw; }
+  #view-examples .intro { font-size: 20px; margin-bottom: 16px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0; }
+  .pill { background: dimgray; color: white; border: none; padding: 8px 16px; font-size: 14px; border-radius: 999px; }
+  .pill.active { background: lavender; color: black; }
+  .import { margin-top: 48px; }
+  .import h2 { font-size: 28px; margin-bottom: 8px; }
+  .import ol { margin: 16px 0 0 20px; line-height: 2; font-size: 16px; }
+  .back { background: none; border: none; color: white; font-size: 14px; border-bottom: 1px solid white; padding-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<main id="view-home">
+<header>
+  <nav class="menu-bar" id="menuBar">
+    <button class="bar-item" type="button" id="navHome">VergeCloud Digital</button>
+    <button class="bar-item" type="button">Menu</button>
+    <button class="bar-item login" type="button">Login</button>
+    <button class="bar-item started" type="button">Get Started</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="dots" aria-hidden="true"></div>
+  <div class="float-card card-a"><span class="num">214</span><div class="names">NOOR<br>RHEA<br>KAI<br>VELA<br>ORIN</div></div>
+  <div class="float-card card-b"><span class="num">36</span></div>
+  <div class="float-card card-c" aria-label="Kartu template mengambang — placeholder"></div>
+  <p class="faint-words">Designers &middot; Content Creators &middot; Developers &middot; Agencies &middot; You</p>
+  <p class="ticker-line">Pre-built motion VergeCloud Digital for <span class="ticker"><span class="ticker-word" id="tickerWord">Founders</span></span></p>
+  <h1>VergeCloud Digital THAT VergeCloud Digital</h1>
+  <button class="cta-free" type="button">Get started FREE</button>
+  <p class="preview-note">Click to preview</p>
+  <div class="canvas">
+    <p>Canvas size</p>
+    <div class="sizes">
+      <button class="size-btn" type="button">9:16</button>
+      <button class="size-btn" type="button">3:4</button>
+      <button class="size-btn active" type="button">4:5</button>
+      <button class="size-btn" type="button">1:1</button>
+      <button class="size-btn" type="button">4:3</button>
+      <button class="size-btn" type="button">16:9</button>
+    </div>
+    <p class="feed">Feed &middot; 4:5</p>
+  </div>
+</section>
+
+<section class="statement">
+  <p>Well&hellip; We got tired of starting from scra&hellip;</p>
+</section>
+
+<section class="how">
+  <h2>HOW IT WORKS</h2>
+  <p class="sub">Motion that takes minutes, not days.</p>
+  <div class="steps">
+    <div class="step">1 Pick a template</div>
+    <div class="step">2 Swap your assets</div>
+    <div class="step">3 Add motion</div>
+    <div class="step">4 Export &amp; share</div>
+  </div>
+  <div class="links">
+    <button class="back" type="button" id="browseAll">Browse all VergeCloud Digital</button>
+    <button class="cta-free" type="button">Get started FREE</button>
+  </div>
+</section>
+
+<section class="gallery">
+  <div class="gallery-grid">
+    <div class="g-card" aria-label="Kartu template — placeholder"><strong>214</strong></div>
+    <div class="g-card" aria-label="Kartu template — placeholder"><strong>36</strong></div>
+  </div>
+</section>
+
+<section class="pricing">
+  <div class="plan">
+    <h2>Free</h2>
+    <p class="price">&euro;0 / month</p>
+    <p>Free forever. No card needed.</p>
+    <ul>
+      <li>Access all free VergeCloud Digital</li>
+      <li>Export in HD</li>
+      <li>No card needed</li>
+      <li>Import into studio</li>
+    </ul>
+  </div>
+  <form class="signup" id="signupForm">
+    <label for="fName">Name</label>
+    <input id="fName" type="text" placeholder="Name">
+    <label for="fEmail">Email</label>
+    <input id="fEmail" type="email" placeholder="Email">
+    <label for="fPass">Password</label>
+    <input id="fPass" type="password" placeholder="Password">
+    <button type="submit">Create free account</button>
+    <p class="note">No card needed. Upgrade to Pro any time, from the st... account.</p>
+  </form>
+</section>
+
+<div class="ribbon">
+  <p>A curated collection of high-end motion VergeCloud Digital.</p>
+  <p>Go from template to finished motion in just a few clicks.</p>
+  <p>Your assets stay yours</p>
+  <p>Your files stay on your dev...</p>
+</div>
+
+<footer>
+  <div class="newsletter">
+    <h2>Subscribe to the VergeCloud Digital newsletter</h2>
+    <p>New VergeCloud Digital, studio updates and motion tips. Once a month, never spam.</p>
+    <form id="newsForm">
+      <input type="text" placeholder="First name" aria-label="First name">
+      <input type="email" placeholder="hello@vergeclouddigital.example" aria-label="hello@vergeclouddigital.example">
+      <p style="margin:12px 0"><input type="checkbox" id="agree"> <label for="agree">I agree to the Privacy Policy</label></p>
+      <button type="submit">Get updates &rarr;</button>
+    </form>
+  </div>
+  <div class="foot-links">
+    <button type="button">Menu</button>
+    <button type="button">How it works</button>
+    <button type="button">Pricing</button>
+    <button type="button" id="goExamples">Examples</button>
+    <button type="button">Support</button>
+    <button type="button">Follow</button>
+    <button type="button">Instagram</button>
+    <button type="button">LinkedIn</button>
+    <button type="button">Get started FREE</button>
+  </div>
+  <div class="foot-meta">
+    <p>&copy; 2026 vergeclouddigital.example</p>
+    <p>LICENSING &middot; T&amp;CS &middot; PRIVACY &middot; COOKIES</p>
+    <p>A PRODUCT BY</p>
+    <p>MEES</p>
+    <p>RONALD</p>
+  </div>
+</footer>
+</main>
+
+<main id="view-examples" hidden>
+  <button class="back" type="button" id="backHome">&larr; VergeCloud Digital</button>
+  <p class="intro">In need of some inspiration? Here you go!</p>
+  <h1>EXAMPLES BY VergeCloud Digital</h1>
+  <p>Pick a motion. Make it yours.</p>
+  <div class="pills">
+    <button class="pill active" type="button">All 105</button>
+    <button class="pill" type="button">Carousels 8</button>
+    <button class="pill" type="button">Stacks 16</button>
+    <button class="pill" type="button">3D objects 9</button>
+    <button class="pill" type="button">Fly-through 8</button>
+    <button class="pill" type="button">Grids 7</button>
+    <button class="pill" type="button">Transitions 11</button>
+    <button class="pill" type="button">Type &amp; image 6</button>
+    <button class="pill" type="button">Colors 8</button>
+    <button class="pill" type="button">Basics 14</button>
+    <button class="pill" type="button">Mockups 6</button>
+    <button class="pill" type="button">Fun 4</button>
+  </div>
+  <p>Showing all 105 examples</p>
+  <div class="import">
+    <h2>This is how importing works.</h2>
+    <p>From example to your studio. In one click.</p>
+    <ol>
+      <li>Pick an example</li>
+      <li>Import in studio</li>
+      <li>Make it yours</li>
+    </ol>
+  </div>
+</main>
+
+<script>
+(function () {
+  var words = ['Founders', 'Marketers', 'Studios', 'Designers', 'Content Creators', 'Developers', 'Agencies', 'You'];
+  var idx = 0;
+  var wordEl = document.getElementById('tickerWord');
+  setInterval(function () {
+    wordEl.classList.add('leaving');
+    setTimeout(function () {
+      idx = (idx + 1) % words.length;
+      wordEl.textContent = words[idx];
+      wordEl.classList.remove('leaving');
+    }, 700);
+  }, 3000);
+  var bar = document.getElementById('menuBar');
+  function onScroll() {
+    if (window.scrollY > 40) { bar.classList.add('compact'); } else { bar.classList.remove('compact'); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  var home = document.getElementById('view-home');
+  var ex = document.getElementById('view-examples');
+  function showExamples() { home.hidden = true; ex.hidden = false; window.scrollTo(0, 0); }
+  function showHome() { ex.hidden = true; home.hidden = false; window.scrollTo(0, 0); }
+  document.getElementById('goExamples').addEventListener('click', showExamples);
+  document.getElementById('browseAll').addEventListener('click', showExamples);
+  document.getElementById('backHome').addEventListener('click', showHome);
+  document.getElementById('navHome').addEventListener('click', showHome);
+  document.getElementById('signupForm').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('newsForm').addEventListener('submit', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

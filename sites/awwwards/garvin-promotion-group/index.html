@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kestrel Works Press — Rebate Management, Spiffs &amp; Loyalty Incentives</title>
+  <style>
+    :root {
+      --blue-royal: #0B2A8A;
+      --blue-deep: #003c97;
+      --blue-mid: #1051b4;
+      --blue-bright: #2E6BFF;
+      --pale-blue: #EAF0F8;
+      --white: #FFFFFF;
+      --ink-gray: #6B7280;
+      --muted-gray: #686f7a;
+      --light-border: #d3d3d3;
+      --accent-orange: #E8492F;
+      --accent-flame: #f15928;
+      --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--blue-deep);
+      background: var(--white);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    /* Preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: var(--blue-royal);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .preloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .kwp-mark {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+    }
+    .arc-dots { display: flex; gap: 5px; margin-bottom: 3px; }
+    .arc-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      animation: dotPulse 1.4s ease infinite;
+    }
+    .preloader .arc-dots span { background: var(--white); }
+    .arc-dots span:nth-child(2) { transform: translateY(-4px); animation-delay: 0.15s; }
+    .arc-dots span:nth-child(3) { transform: translateY(-6px); animation-delay: 0.3s; }
+    .arc-dots span:nth-child(4) { transform: translateY(-4px); animation-delay: 0.45s; }
+    .arc-dots span:nth-child(5) { animation-delay: 0.6s; }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9) translateY(-2px); }
+      50% { opacity: 1; transform: scale(1.15) translateY(-5px); }
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      padding: 16px clamp(18px, 4.5vw, 67px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(90deg, var(--blue-royal), var(--blue-mid));
+      color: var(--white);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .site-header.scrolled {
+      background: var(--pale-blue);
+      color: var(--blue-deep);
+      border-bottom: 1px solid rgba(0, 60, 151, 0.14);
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 10px;
+      min-width: 210px;
+      background: var(--white);
+      color: var(--blue-deep);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      display: none;
+    }
+    .dropdown-wrap.open .dropdown-menu { display: grid; gap: 6px; }
+    .dropdown-menu a { padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+    .dropdown-menu a:hover { background: var(--pale-blue); }
+
+    .pill-cta {
+      padding: 11px 22px;
+      border-radius: 90px;
+      background: var(--white);
+      color: var(--blue-deep);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s ease-out;
+    }
+    .pill-cta:hover { transform: translateY(-2px); }
+    .site-header.scrolled .pill-cta,
+    .pill-cta.navy {
+      background: var(--blue-deep);
+      color: var(--white);
+    }
+    .pill-cta.outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--white);
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 clamp(18px, 4.5vw, 67px);
+    }
+    .section { padding: clamp(56px, 7vw, 100px) 0; }
+    .section-pale { background: var(--pale-blue); }
+    .section-blue { background: var(--blue-royal); color: var(--white); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background: radial-gradient(circle at 75% 25%, var(--blue-bright) 0%, var(--blue-mid) 42%, var(--blue-royal) 100%);
+      color: var(--white);
+      padding: clamp(56px, 8vw, 108px) 0;
+      overflow: hidden;
+    }
+    .hero-disc {
+      position: absolute;
+      right: -120px;
+      top: -80px;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      border: 42px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-h1 {
+      font-size: clamp(2.5rem, 5.2vw, 5.1rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: #D7E2F7;
+      margin-bottom: 28px;
+    }
+    .hero-h1 .hl { color: var(--white); text-decoration: underline; text-decoration-color: var(--blue-bright); text-underline-offset: 6px; }
+    .media-fallback-box {
+      border-radius: 35px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* Intro numbered items */
+    .intro-lead {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.2;
+      max-width: 34ch;
+      margin-bottom: 22px;
+      color: var(--blue-deep);
+    }
+    .numbered-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 44px;
+    }
+    .num-card {
+      background: var(--pale-blue);
+      border-radius: 26px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .circle-art {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--light-border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .num-card p { font-size: 14px; color: var(--ink-gray); }
+
+    .sprout-banner {
+      margin-top: 52px;
+      border-radius: 35px;
+      background: linear-gradient(120deg, #E8DFC8 0%, #D7CEB4 100%);
+      padding: clamp(44px, 7vw, 88px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .sprout-banner h2 {
+      font-size: clamp(2rem, 4.5vw, 3.6rem);
+      color: var(--blue-royal);
+      letter-spacing: -0.03em;
+    }
+
+    /* Carousel controls & cards */
+    .band-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .band-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .carousel-nav { display: flex; align-items: center; gap: 12px; }
+    .arrow-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .service-tile {
+      background: var(--pale-blue);
+      border-radius: 26px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .service-tile.dark { background: rgba(255, 255, 255, 0.08); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .mini-tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 90px;
+      background: var(--white);
+      color: var(--blue-deep);
+      border: 1px solid rgba(0, 60, 151, 0.15);
+    }
+
+    /* Industries */
+    .industry-stream {
+      display: grid;
+      gap: 8px;
+      margin-top: 28px;
+    }
+    .ind-item {
+      font-size: clamp(2rem, 5.2vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.04;
+      color: transparent;
+      -webkit-text-stroke: 1.2px rgba(46, 107, 255, 0.72);
+      transition: color 0.25s ease;
+    }
+    .ind-item.active, .ind-item:hover {
+      color: var(--accent-orange);
+      -webkit-text-stroke-color: var(--accent-orange);
+    }
+
+    /* Testimonials */
+    .quote-box {
+      max-width: 72ch;
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      line-height: 1.55;
+      margin: 20px 0 28px;
+    }
+    .logo-circles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .logo-badge {
+      padding: 10px 16px;
+      border-radius: 90px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .logo-badge.active {
+      background: var(--white);
+      color: var(--blue-royal);
+    }
+
+    /* FAQ */
+    .faq-item { border-bottom: 1px solid var(--light-border); }
+    .faq-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      font-size: 1.12rem;
+      font-weight: 600;
+      text-align: left;
+      color: var(--blue-deep);
+    }
+    .faq-body {
+      display: none;
+      padding-bottom: 18px;
+      color: var(--ink-gray);
+      font-size: 15px;
+      max-width: 72ch;
+    }
+    .faq-item.open .faq-body { display: block; }
+
+    /* Closing + Footer */
+    .closing-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .triple-circles { display: flex; gap: 12px; }
+    .client-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--light-border);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted-gray);
+    }
+    .client-strip span { padding: 8px 14px; border-radius: 90px; background: var(--pale-blue); }
+
+    .site-footer {
+      background: var(--blue-royal);
+      color: var(--white);
+      padding: clamp(56px, 8vw, 96px) 0 36px;
+    }
+    .footer-hero {
+      font-size: clamp(3rem, 9vw, 7.5rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin-bottom: 20px;
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 14px;
+    }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; text-decoration: underline; text-underline-offset: 4px; }
+
+    /* 404 Panel Switcher */
+    .view-404 {
+      display: none;
+      min-height: 78vh;
+      background: var(--blue-royal);
+      color: var(--white);
+      place-items: center;
+      text-align: center;
+      padding: 48px 20px;
+    }
+    body.show-404 main#mainView { display: none; }
+    body.show-404 .view-404 { display: grid; }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .numbered-grid, .cards-3, .closing-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="kwp-mark">
+      <div class="arc-dots"><span></span><span></span><span></span><span></span><span></span></div>
+      <span>KWP</span>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a href="#top" class="kwp-mark" id="brandHomeBtn">
+      <div class="arc-dots"><span></span><span></span><span></span><span></span><span></span></div>
+      <span>KWP</span>
+    </a>
+    <nav class="header-nav" aria-label="Primary navigation">
+      <div class="dropdown-wrap" id="servicesDropdown">
+        <button type="button" id="servicesToggle">Services ▾</button>
+        <div class="dropdown-menu">
+          <a href="#servicesSection">Strategy</a>
+          <a href="#servicesSection">Consumer Incentives</a>
+          <a href="#servicesSection">B2B Incentives</a>
+        </div>
+      </div>
+      <a href="#introSection">About us</a>
+      <a href="#clientsSection">Clients success</a>
+      <button type="button" id="preview404Btn" style="opacity:0.85;">404 View</button>
+    </nav>
+    <a href="#footerSection" class="pill-cta">Let's Talk →</a>
+  </header>
+
+  <main id="mainView">
+    <section class="hero" id="top">
+      <div class="hero-disc"></div>
+      <div class="container hero-grid">
+        <div>
+          <h1 class="hero-h1">
+            Welcome to <span class="hl">Kestrel Works Press</span>, a leading provider of <span class="hl">rebate management,</span> spiffs, and loyalty <span class="hl">incentives</span>
+          </h1>
+          <a href="#servicesSection" class="pill-cta">Discover our services →</a>
+        </div>
+        <div class="media-fallback-box">
+          <div>
+            <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" style="margin-bottom:10px;">
+              <circle cx="36" cy="36" r="32" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 4"/>
+              <polygon points="30,24 50,36 30,48" fill="#FFFFFF" opacity="0.65"/>
+            </svg>
+            <div style="font-weight:600;font-size:14px;">Unable to play media</div>
+            <div style="font-size:12px;opacity:0.78;margin-top:4px;">Static promotional preview panel</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="introSection">
+      <div class="container">
+        <p class="intro-lead">
+          At Kestrel Works Press, we specialize in designing and executing innovative promotional strategies that help businesses thrive in today's competitive market.
+        </p>
+        <a href="#formulaSection" class="pill-cta navy">About Us →</a>
+
+        <div class="numbered-grid">
+          <article class="num-card">
+            <div class="circle-art">
+              <svg width="64" height="64" viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="26" rx="4" fill="#2E6BFF"/><rect x="8" y="46" width="48" height="4" rx="2" fill="#0B2A8A"/></svg>
+            </div>
+            <h3>1. Custom rebate design</h3>
+            <p>Our Kestrel Works Press and design teams create and design custom rebate or loyalty programs that deliver results.</p>
+          </article>
+          <article class="num-card">
+            <div class="circle-art">
+              <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="none" stroke="#0B2A8A" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#E8492F"/></svg>
+            </div>
+            <h3>2. Cutting-edge technology</h3>
+            <p>Automated claim intake, validation workflows, and real-time reporting dashboards engineered for scale.</p>
+          </article>
+          <article class="num-card">
+            <div class="circle-art">
+              <svg width="64" height="64" viewBox="0 0 64 64"><path d="M18 42 L32 18 L46 42 Z" fill="#0B2A8A"/><circle cx="32" cy="36" r="5" fill="#FFFFFF"/></svg>
+            </div>
+            <h3>3. Heavy lifting</h3>
+            <p>We handle absolutely everything! From fulfillment and procurement to state regulation and winner selection.</p>
+          </article>
+        </div>
+
+        <div class="sprout-banner">
+          <h2>Make your sales grow</h2>
+          <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M60 80 V34" stroke="#0B2A8A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M60 44 C38 42 30 22 48 18 C58 16 60 32 60 44 Z" fill="#2E6BFF"/>
+            <path d="M60 38 C82 36 90 16 72 12 C62 10 60 26 60 38 Z" fill="#0B2A8A"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servicesSection">
+      <div class="container">
+        <div class="band-head">
+          <div>
+            <h2 class="band-title">Services</h2>
+            <span id="servicesCounter" style="font-size:13px;color:var(--muted-gray);">01 /04 · Item 1 of 4</span>
+          </div>
+          <div class="carousel-nav">
+            <button type="button" class="arrow-circle" id="srvPrev" aria-label="Previous service">←</button>
+            <button type="button" class="arrow-circle" id="srvNext" aria-label="Next service">→</button>
+            <a href="#clientsSection" class="pill-cta navy">See all cases</a>
+          </div>
+        </div>
+        <div class="cards-3" id="servicesTrack"></div>
+      </div>
+    </section>
+
+    <section class="section section-blue">
+      <div class="container">
+        <h2 class="band-title" style="max-width:22ch;">Custom Kestrel Works Press for your industry</h2>
+        <p style="margin-top:12px;opacity:0.85;max-width:56ch;">
+          Kestrel Works Press has worked with and maintains relationships with companies in many industries.
+        </p>
+        <div class="industry-stream" id="industryList">
+          <div class="ind-item">Automotive</div>
+          <div class="ind-item">Wine and Spirits</div>
+          <div class="ind-item">Sporting Goods</div>
+          <div class="ind-item">Consumer Products</div>
+          <div class="ind-item active">Pharmaceutical</div>
+          <div class="ind-item">Consumer Electronics</div>
+          <div class="ind-item">Food &amp; Beverage</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-pale" id="formulaSection">
+      <div class="container">
+        <div class="band-head">
+          <div>
+            <p class="intro-lead" style="margin-bottom:8px;">
+              Our formula for success is individualized for each client and customized to meet your specific business goals.
+            </p>
+            <span id="formulaCounter" style="font-size:13px;color:var(--muted-gray);">Item 1 of 2</span>
+          </div>
+          <div class="carousel-nav">
+            <button type="button" class="arrow-circle" id="frmPrev" aria-label="Previous formula step">←</button>
+            <button type="button" class="arrow-circle" id="frmNext" aria-label="Next formula step">→</button>
+          </div>
+        </div>
+        <div class="num-card" style="background:var(--white);" id="formulaCard"></div>
+      </div>
+    </section>
+
+    <section class="section" id="clientsSection">
+      <div class="container">
+        <div class="band-head">
+          <div>
+            <h2 class="band-title">Clients Success</h2>
+            <p style="font-size:1.15rem;margin-top:6px;">
+              No matter what industry you're in, when you work with KWP the <span style="color:var(--blue-bright);">result is always the same – success</span>
+            </p>
+            <span id="clientsCounter" style="font-size:13px;color:var(--muted-gray);">01 /04 · Item 1 of 4</span>
+          </div>
+          <div class="carousel-nav">
+            <button type="button" class="arrow-circle" id="cliPrev" aria-label="Previous case">←</button>
+            <button type="button" class="arrow-circle" id="cliNext" aria-label="Next case">→</button>
+            <a href="#footerSection" class="pill-cta navy">See all cases</a>
+          </div>
+        </div>
+        <div class="cards-3" id="clientsTrack"></div>
+      </div>
+    </section>
+
+    <section class="section section-blue">
+      <div class="container">
+        <h2 class="band-title">Let their opinion speak for us</h2>
+        <blockquote class="quote-box" id="quoteText"></blockquote>
+        <div id="quoteAuthor" style="font-weight:700;margin-bottom:24px;">Treadline Tire</div>
+        <div class="logo-circles" id="partnerLogos"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="band-title" style="margin-bottom:24px;">A few things you may want to ask us</h2>
+        <div class="faq-item open">
+          <button type="button" class="faq-btn">
+            <span>Are rebate programs worth the effort versus extending a discount?</span><span>−</span>
+          </button>
+          <div class="faq-body">
+            Rebates deliver measurable advantages over blanket markdowns by driving proven sales lift at lower net cost while capturing verified consumer insights and ongoing customer relationships.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn">
+            <span>Should I go digital? Things to consider with digital rebates.</span><span>+</span>
+          </button>
+          <div class="faq-body">Detailed answer not verified during initial observation.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn">
+            <span>What type of reward options are best?</span><span>+</span>
+          </button>
+          <div class="faq-body">Detailed answer not verified during initial observation.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="closing-grid">
+          <div class="triple-circles">
+            <div class="circle-art"><svg width="48" height="48" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" rx="6" fill="#2E6BFF"/></svg></div>
+            <div class="circle-art"><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" stroke="#0B2A8A" stroke-width="3" fill="none"/></svg></div>
+            <div class="circle-art"><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#E8492F"/></svg></div>
+          </div>
+          <p class="intro-lead" style="margin-bottom:0;">
+            With years of experience and a proven track record, we have established ourselves as a <span style="color:var(--blue-bright);">trusted partner for companies</span> looking to drive sales, engage customers, and build brand loyalty
+          </p>
+        </div>
+        <div class="client-strip">
+          <span>PoolCare Plus</span>
+          <span>O R</span>
+          <span>BioEsthetics</span>
+          <span>Sunbelt Athletics</span>
+          <span>Harvest Foods</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="view-404" id="view404">
+    <div>
+      <div style="font-size:clamp(4rem,10vw,7rem);font-weight:700;color:var(--blue-bright);line-height:0.95;">404</div>
+      <h1 style="font-size:2rem;margin:12px 0 24px;">Sorry :( Page not found</h1>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="pill-cta outline" id="backHomeBtn">Back to home</button>
+        <button type="button" class="pill-cta" id="discover404Btn">Discover our services</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="footerSection">
+    <div class="container">
+      <div class="footer-hero">Let's Talk</div>
+      <a href="#footerSection" class="pill-cta">Let's Talk →</a>
+      <div class="footer-meta">
+        <div class="footer-links">
+          <a href="#servicesSection">Services</a>
+          <a href="#introSection">About us</a>
+          <a href="#clientsSection">Clients success</a>
+          <a href="#footerSection">Contact us</a>
+        </div>
+        <div>
+          <strong>Kestrel Works Press</strong> · 100 Commerce Way, Suite 200 · Tel: +00 000 010 2208
+        </div>
+      </div>
+      <div class="footer-meta" style="border-top:0;margin-top:16px;padding-top:0;opacity:0.85;">
+        <div class="kwp-mark" style="font-size:1rem;">
+          <div class="arc-dots"><span></span><span></span><span></span><span></span><span></span></div>
+          <span>KWP</span>
+        </div>
+        <div>©2024 Kestrel Works Press LLC® · <a href="#footerSection" style="text-decoration:underline;">Privacy Policy</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      window.setTimeout(function () {
+        document.getElementById("preloader").classList.add("done");
+      }, 480);
+
+      var header = document.getElementById("siteHeader");
+      window.addEventListener("scroll", function () {
+        header.classList.toggle("scrolled", window.scrollY > 80);
+      });
+
+      var dd = document.getElementById("servicesDropdown");
+      document.getElementById("servicesToggle").addEventListener("click", function () {
+        dd.classList.toggle("open");
+      });
+
+      var srvSlides = [
+        [
+          { k: "Strategy", title: "Kestrel Works Press Strategy", body: "Collaborative approach to promotional structure and ROI modeling." },
+          { k: "Consumer", title: "Consumer Incentives", body: "Digital Rebates, Mail-in Rebates, Referral Promotions, Loyalty Programs, Payment Services." },
+          { k: "B2B", title: "B2B Incentives", body: "Channel Incentives, Sales Incentives, Associate Dealer Programs, Foodservice Rewards." }
+        ],
+        [
+          { k: "Card 04", title: "Program Slot 04 (Unverified)", body: "Details for the fourth slide are marked unverified in the specification." },
+          { k: "Strategy", title: "Kestrel Works Press Strategy", body: "Collaborative approach to promotional structure." },
+          { k: "Consumer", title: "Consumer Incentives", body: "Digital Rebates and Loyalty Programs." }
+        ]
+      ];
+      var srvIdx = 0;
+      function renderSrv() {
+        var list = srvSlides[srvIdx];
+        document.getElementById("servicesCounter").textContent = "0" + (srvIdx + 1) + " /04 · Item " + (srvIdx + 1) + " of 4";
+        document.getElementById("servicesTrack").innerHTML = list.map(function (s) {
+          return '<article class="service-tile"><span style="font-size:12px;font-weight:700;color:var(--blue-bright);">' + s.k + '</span><h3>' + s.title + '</h3><p style="font-size:14px;color:var(--ink-gray);">' + s.body + '</p></article>';
+        }).join("");
+      }
+      renderSrv();
+      document.getElementById("srvPrev").addEventListener("click", function () { srvIdx = (srvIdx - 1 + srvSlides.length) % srvSlides.length; renderSrv(); });
+      document.getElementById("srvNext").addEventListener("click", function () { srvIdx = (srvIdx + 1) % srvSlides.length; renderSrv(); });
+
+      var frmSteps = [
+        { step: "Step — 1", title: "Strategic Planning & Needs Assessment", body: "At this stage, we research and develop a customized plan for your business needs." },
+        { step: "Step — 2", title: "Execution & Fulfillment (Unverified Detail)", body: "Step 2 copy is marked unverified in the original observation." }
+      ];
+      var frmIdx = 0;
+      function renderFrm() {
+        var f = frmSteps[frmIdx];
+        document.getElementById("formulaCounter").textContent = "Item " + (frmIdx + 1) + " of 2";
+        document.getElementById("formulaCard").innerHTML = '<div style="font-size:13px;font-weight:700;color:var(--blue-bright);">' + f.step + '</div><h3 style="font-size:1.6rem;">' + f.title + '</h3><p>' + f.body + '</p>';
+      }
+      renderFrm();
+      document.getElementById("frmPrev").addEventListener("click", function () { frmIdx = (frmIdx - 1 + frmSteps.length) % frmSteps.length; renderFrm(); });
+      document.getElementById("frmNext").addEventListener("click", function () { frmIdx = (frmIdx + 1) % frmSteps.length; renderFrm(); });
+
+      var cliSlides = [
+        [
+          { k: "Beverage Importer", title: "Mid-size Beverage Importer Runs Consumer Rebate with Charity Component" },
+          { k: "Tire Manufacturer", title: "Large Tire Manufacturer Creates a Dealer Incentive Program" },
+          { k: "Consumer Goods Brand", title: "Large-scale Consumer Products Company Introduces New Product" }
+        ],
+        [
+          { k: "Case 04", title: "Case 04 (Unverified — details not recorded in observation)" },
+          { k: "Beverage Importer", title: "Mid-size Beverage Importer Runs Consumer Rebate with Charity Component" },
+          { k: "Tire Manufacturer", title: "Large Tire Manufacturer Creates a Dealer Incentive Program" }
+        ]
+      ];
+      var cliIdx = 0;
+      function renderCli() {
+        document.getElementById("clientsCounter").textContent = "0" + (cliIdx + 1) + " /04 · Item " + (cliIdx + 1) + " of 4";
+        document.getElementById("clientsTrack").innerHTML = cliSlides[cliIdx].map(function (c) {
+          return '<article class="service-tile"><span style="font-size:12px;font-weight:700;color:var(--accent-orange);">' + c.k + '</span><h3>' + c.title + '</h3><div class="tag-row"><span class="mini-tag">Rebate fulfillment</span><span class="mini-tag">Channel Incentives</span></div></article>';
+        }).join("");
+      }
+      renderCli();
+      document.getElementById("cliPrev").addEventListener("click", function () { cliIdx = (cliIdx - 1 + cliSlides.length) % cliSlides.length; renderCli(); });
+      document.getElementById("cliNext").addEventListener("click", function () { cliIdx = (cliIdx + 1) % cliSlides.length; renderCli(); });
+
+      var testimonials = [
+        { name: "Treadline Tire", quote: "\"KWP has been a great partner for our rebate and spiff programs! Their team is highly responsive, resourceful and proactive in helping us streamline processes and reporting for our programs across the board.\"" },
+        { name: "AutoParts Direct", quote: "\"First class personal service by their executive team.\" (Full quote unverified beyond excerpt)" },
+        { name: "OpticCraft", quote: "(Full quote not verified in observation)" },
+        { name: "Heritage Tire Co", quote: "(Full quote not verified in observation)" },
+        { name: "Driveline North", quote: "(Full quote not verified in observation)" },
+        { name: "Valley Vineyard", quote: "(Full quote not verified in observation)" },
+        { name: "Dermalux Lab", quote: "\"We chose KWP due to their competitive service, application of technology to the rebate process...\"" },
+        { name: "Precision Sporting", quote: "\"We chose KWP due to their competitive service, application of technology to the rebate process.\"" }
+      ];
+      function selectQuote(idx) {
+        document.getElementById("quoteText").textContent = testimonials[idx].quote;
+        document.getElementById("quoteAuthor").textContent = testimonials[idx].name;
+        document.querySelectorAll(".logo-badge").forEach(function (b, j) { b.classList.toggle("active", j === idx); });
+      }
+      document.getElementById("partnerLogos").innerHTML = testimonials.map(function (t, i) {
+        return '<button type="button" class="logo-badge' + (i === 0 ? ' active' : '') + '" data-q="' + i + '">' + t.name + '</button>';
+      }).join("");
+      selectQuote(0);
+      document.getElementById("partnerLogos").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (b) selectQuote(parseInt(b.getAttribute("data-q"), 10));
+      });
+
+      document.querySelectorAll("#industryList .ind-item").forEach(function (item) {
+        item.addEventListener("mouseenter", function () {
+          document.querySelectorAll("#industryList .ind-item").forEach(function (x) { x.classList.remove("active"); });
+          item.classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".faq-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var item = btn.parentElement;
+          var open = item.classList.toggle("open");
+          btn.querySelector("span:last-child").textContent = open ? "−" : "+";
+        });
+      });
+
+      document.getElementById("preview404Btn").addEventListener("click", function () { document.body.classList.add("show-404"); });
+      document.getElementById("backHomeBtn").addEventListener("click", function () { document.body.classList.remove("show-404"); });
+      document.getElementById("discover404Btn").addEventListener("click", function () {
+        document.body.classList.remove("show-404");
+        document.getElementById("servicesSection").scrollIntoView({ behavior: "smooth" });
+      });
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

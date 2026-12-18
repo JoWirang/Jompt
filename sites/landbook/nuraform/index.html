@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrbitDesk Prime — Create forms worth answering.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .serif { font-family: serif; }
+
+  /* Header */
+  header.site { position: sticky; top: 0; background: white; z-index: 50; border-bottom: 1px solid gainsboro; }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; }
+  .logo .mark { width: 26px; height: 26px; background: mediumpurple; border-radius: 6px; display: inline-block; }
+  nav.main { display: flex; gap: 24px; font-size: 15px; align-items: center; }
+  nav.main a { color: black; }
+  .pill-black { background: black; color: white; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, coral, peachpuff, lightpink); padding: 72px 24px 0; overflow: hidden; }
+  .hero-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: end; }
+  .hero h1 { font-family: serif; font-size: 72px; line-height: 1.02; color: white; font-weight: 700; }
+  .hero .sub { font-size: 17px; color: white; max-width: 420px; justify-self: end; padding-bottom: 40px; }
+  .hero-cta { max-width: 1200px; margin: 0 auto; padding: 28px 0 0; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .pill-white { background: white; color: black; border-radius: 999px; padding: 13px 24px; font-size: 16px; font-weight: 700; }
+  .pill-white .arrow { display: inline-block; border: 1px solid silver; border-radius: 50%; width: 22px; height: 22px; line-height: 20px; text-align: center; margin-left: 8px; font-size: 13px; }
+  .link-white { color: white; font-size: 16px; font-weight: 600; }
+  .hero-photo-wrap { max-width: 1200px; margin: 40px auto 0; position: relative; }
+  .prompt-bar { position: relative; z-index: 2; background: lightgrey; opacity: 0.92; border-radius: 14px; padding: 16px 20px; margin: 0 40px; font-size: 15px; color: dimgrey; box-shadow: 0 8px 30px lightgrey; }
+  .hero-photo { margin: -14px auto 0; width: 560px; height: 560px; max-width: 90vw; border-radius: 50%; background: linear-gradient(135deg, peachpuff, coral); position: relative; }
+  .hero-photo .dot { position: absolute; border-radius: 50%; }
+  .hero-photo .dot.purple { width: 26px; height: 26px; background: mediumpurple; top: 60px; right: 40px; }
+  .hero-photo .dot.pink { width: 18px; height: 18px; background: hotpink; bottom: 90px; left: 30px; }
+
+  /* Sections */
+  section.block { max-width: 1200px; margin: 0 auto; padding: 88px 24px; }
+  section.block.grey { background: whitesmoke; max-width: none; }
+  section.block.grey .inner { max-width: 1200px; margin: 0 auto; }
+  h2.sec { font-family: serif; font-size: 48px; font-weight: 700; letter-spacing: -1px; }
+  .sec-sub { font-size: 18px; color: dimgrey; margin-top: 12px; }
+
+  /* Comparison word reveal */
+  .comparison p { font-family: serif; font-size: 34px; line-height: 1.4; max-width: 900px; }
+  .comparison .w { opacity: 0.25; transition: opacity 0.6s ease; }
+  .comparison .w.lit { opacity: 1; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 44px; }
+  .step .num { font-family: serif; font-size: 20px; color: dimgrey; }
+  .step h3 { font-size: 22px; margin: 10px 0 8px; }
+  .step p { color: dimgrey; font-size: 16px; }
+
+  /* AI features */
+  .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 44px; align-items: start; }
+  .ai-item { padding: 20px 0; border-top: 1px solid gainsboro; }
+  .ai-item:first-child { border-top: none; }
+  .ai-item h3 { font-size: 21px; }
+  .ai-item p { color: dimgrey; margin-top: 8px; font-size: 16px; }
+  .ai-visual { background: linear-gradient(135deg, lavender, peachpuff); border-radius: 20px; min-height: 340px; display: flex; align-items: center; justify-content: center; color: dimgrey; font-size: 15px; }
+
+  /* Design features */
+  .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 44px; }
+  .card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px 24px; }
+  .card h3 { font-size: 19px; margin-bottom: 10px; }
+  .card p { color: dimgrey; font-size: 15px; }
+
+  /* Audiences pinned */
+  .aud-wrap { height: 300vh; position: relative; }
+  .aud-sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .aud-photo { width: 380px; height: 480px; max-width: 80vw; border-radius: 200px; background: linear-gradient(135deg, peachpuff, lavender); margin: 0 auto; transition: opacity 0.5s ease; }
+  .aud-text h3 { font-family: serif; font-size: 44px; margin-bottom: 14px; }
+  .aud-text p { font-size: 18px; color: dimgrey; }
+
+  /* Testimonials */
+  .testi { background: linear-gradient(135deg, coral, orangered); border-radius: 28px; padding: 72px 48px; color: white; text-align: center; position: relative; overflow: hidden; }
+  .testi .wordmark { font-size: 84px; font-weight: 800; letter-spacing: -2px; opacity: 0.9; }
+  .testi .avatars { display: flex; justify-content: center; gap: 18px; margin: 24px 0 32px; }
+  .testi .av { width: 52px; height: 52px; border-radius: 50%; background: peachpuff; border: 2px solid white; animation: floaty 3s ease-in-out infinite; }
+  .testi .av:nth-child(2) { animation-delay: 0.4s; background: lavender; }
+  .testi .av:nth-child(3) { animation-delay: 0.8s; background: lightpink; }
+  .testi .av:nth-child(4) { animation-delay: 1.2s; background: lightyellow; }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .testi blockquote { font-family: serif; font-size: 26px; max-width: 760px; margin: 18px auto; }
+  .testi .who { font-size: 15px; opacity: 0.9; }
+  .testi .short { font-family: serif; font-size: 22px; margin: 10px 0; }
+
+  /* Final CTA */
+  .final-cta { text-align: center; padding: 96px 24px; opacity: 0; transform: translateY(16px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .final-cta.in { opacity: 1; transform: none; }
+  .final-cta h2 { font-family: serif; font-size: 44px; margin-bottom: 24px; }
+
+  /* Footer */
+  footer.site { border-top: 1px solid gainsboro; padding: 48px 24px; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer.site .cols { font-size: 15px; color: dimgrey; }
+  footer.site .copy { font-size: 14px; color: grey; }
+
+  /* Pricing */
+  .pricing-hero { text-align: center; padding: 72px 24px 24px; }
+  .pricing-hero h1 { font-family: serif; font-size: 52px; }
+  .pricing-hero p { color: dimgrey; font-size: 18px; margin-top: 10px; }
+  .toggle { display: inline-flex; border: 1px solid silver; border-radius: 999px; overflow: hidden; margin-top: 28px; }
+  .toggle button { padding: 10px 22px; font-size: 15px; font-weight: 700; }
+  .toggle button.on { background: black; color: white; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 900px; margin: 40px auto; padding: 0 24px; }
+  .plan { border: 1px solid gainsboro; border-radius: 18px; padding: 32px; }
+  .plan.pro { border-color: black; }
+  .plan h3 { font-size: 24px; }
+  .plan .price { font-family: serif; font-size: 44px; margin: 12px 0; }
+  .plan .tag { color: dimgrey; font-size: 15px; }
+  .plan ul { list-style: none; margin-top: 18px; }
+  .plan li { padding: 7px 0; font-size: 16px; }
+  .faq { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+  .faq h2 { font-family: serif; font-size: 32px; margin-bottom: 20px; }
+  .faq .q { padding: 16px 0; border-top: 1px solid gainsboro; font-size: 17px; }
+
+  /* Demo app */
+  .demo-top { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid gainsboro; }
+  .demo-top .guest { background: whitesmoke; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .demo-body { max-width: 760px; margin: 0 auto; padding: 72px 24px; }
+  .demo-body h1 { font-family: serif; font-size: 40px; margin-bottom: 24px; }
+  .demo-body textarea { width: 100%; min-height: 110px; border: 1px solid silver; border-radius: 12px; padding: 16px; font-size: 16px; font-family: sans-serif; resize: vertical; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .chip { border: 1px solid silver; border-radius: 999px; padding: 9px 18px; font-size: 15px; background: white; }
+  .chip.selected { background: lavender; border-color: mediumpurple; color: darkslateblue; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/"><span class="mark"></span>OrbitDesk Prime</a>
+      <nav class="main">
+        <a href="#/pricing">Pricing</a>
+        <a href="#" data-dead>Templates</a>
+        <a href="#" data-dead>Features</a>
+        <a href="#" data-dead>Blog</a>
+        <a href="#" data-dead>Contact</a>
+        <a href="#" data-dead>Sign In</a>
+        <a class="pill-black" href="#/demo">Try Demo Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <h1>Create forms worth answering.</h1>
+      <p class="sub">OrbitDesk Prime is an AI-powered form builder that turns your ideas into beautiful, on-brand forms in seconds — no design skills needed.</p>
+    </div>
+    <div class="hero-cta">
+      <a class="pill-white" href="#/demo">Try Demo Now <span class="arrow">→</span></a>
+      <a class="link-white" href="#" data-dead>See example →</a>
+      <a class="link-white" href="#" data-dead>Get in touch →</a>
+    </div>
+    <div class="hero-photo-wrap">
+      <div class="prompt-bar"></div>
+      <div class="hero-photo"><span class="dot purple"></span><span class="dot pink"></span></div>
+    </div>
+  </section>
+
+  <section class="block comparison" id="comparison">
+    <p id="compareText">Google Forms is too plain with no customization. Typeform is beautiful, but costs too much. OrbitDesk Prime is the best of both worlds — beautiful forms, at a price that works for you.</p>
+  </section>
+
+  <section class="block grey"><div class="inner">
+    <h2 class="sec">From Idea to Form in 3 Steps</h2>
+    <div class="steps">
+      <div class="step"><p class="num">01</p><h3>Tell Us Your Idea</h3><p>Describe what you need — we'll build the form in seconds.</p></div>
+      <div class="step"><p class="num">02</p><h3>Customize Effortlessly</h3><p>Tweak colors, fonts, and layout — or let AI handle it.</p></div>
+      <div class="step"><p class="num">03</p><h3>Share &amp; Collect</h3><p>Publish with one click and start collecting responses.</p></div>
+    </div>
+  </div></section>
+
+  <section class="block">
+    <h2 class="sec">Design Smarter.</h2>
+    <p class="sec-sub">Turn any idea into a beautiful, ready-to-publish form in seconds.</p>
+    <div class="ai-grid">
+      <div>
+        <div class="ai-item"><h3>Design Smarter</h3><p>Type what you need. OrbitDesk Prime creates a form with matching fields, logic, and a visual style tailored to your brand.</p></div>
+        <div class="ai-item"><h3>Build with AI</h3><p>Watch your form take shape as AI adds the right fields, questions, and structure for you.</p></div>
+        <div class="ai-item"><h3>Personalise Instantly</h3><p>Match your brand in one click, with colours, fonts, and logos pulled automatically from your website.</p></div>
+        <div class="ai-item"><h3>Embed Anywhere</h3><p>Place your form on your website, share a link, or embed it in email with one click.</p></div>
+        <div class="ai-item"><h3>Turn Replies into Results</h3><p>Responses flow into clean dashboards, so you can see what matters without exporting spreadsheets.</p></div>
+      </div>
+      <div class="ai-visual" aria-label="Form preview placeholder"></div>
+    </div>
+  </section>
+
+  <section class="block grey"><div class="inner">
+    <h2 class="sec">Looks Good.</h2>
+    <p class="sec-sub">Design features that make your forms feel effortless.</p>
+    <div class="cards4">
+      <div class="card"><h3>Branding That Matches You</h3><p>Your logo, colours, and fonts — applied automatically, no fiddling with settings.</p></div>
+      <div class="card"><h3>Form Layouts That Just Feel Right</h3><p>Choose from one question at a time or all questions on one page — clean layouts that work on every device.</p></div>
+      <div class="card"><h3>No-Design Skills Needed</h3><p>If you can type, you can design. OrbitDesk Prime handles the layout, spacing, and styling for you.</p></div>
+      <div class="card"><h3>Previews &amp; Tests</h3><p>See exactly what your audience sees — on mobile and desktop — before you hit publish.</p></div>
+    </div>
+  </div></section>
+
+  <section class="block">
+    <h2 class="sec">Forms for every use case.</h2>
+    <p class="sec-sub">Forms built for every team</p>
+  </section>
+  <div class="aud-wrap" id="audWrap">
+    <div class="aud-sticky">
+      <div class="aud-photo" id="audPhoto"></div>
+      <div class="aud-text"><h3 id="audTitle">Freelancers</h3><p id="audText">Build a quote form in minutes and look as professional as a big studio.</p></div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="testi">
+      <p class="wordmark">OrbitDesk Prime</p>
+      <div class="avatars"><span class="av"></span><span class="av"></span><span class="av"></span><span class="av"></span></div>
+      <p class="short">“OrbitDesk Prime is a breath of fresh air.”</p>
+      <p class="short">“OrbitDesk Prime makes form building easy and enjoyable.”</p>
+      <p class="short">“What a joy to work with!”</p>
+      <blockquote>“Finally, forms that don't look like they were made in 2005. The AI builds exactly what I had in my head, and my clients love it.”</blockquote>
+      <p class="who">Sofia Marquez, Freelance Designer</p>
+      <blockquote>“We've switched all our client intake forms to OrbitDesk Prime. Beautiful, fast, and actually fun to use.”</blockquote>
+      <p class="who">Daniel Kim, Agency Owner</p>
+      <blockquote>“The AI-generated forms save us hours every week. Setup takes minutes, not days.”</blockquote>
+      <p class="who">Emily Chen, Startup Founder</p>
+      <blockquote>“I created a full booking form in under a minute. It just works — and looks amazing.”</blockquote>
+      <p class="who">James O'Connor, Small Business Owner</p>
+    </div>
+  </section>
+
+  <section class="final-cta" id="finalCta">
+    <h2>You’re just one form away from a better response rate.</h2>
+    <a class="pill-black" href="#/demo">Try Demo Now</a>
+  </section>
+
+  <footer class="site">
+    <div class="cols"><strong>OrbitDesk Prime</strong><br>All the Form features</div>
+    <p class="copy">© 2025 OrbitDesk Prime. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="view" id="view-pricing">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/"><span class="mark"></span>OrbitDesk Prime</a>
+      <nav class="main">
+        <a href="#/pricing">Pricing</a>
+        <a href="#" data-dead>Templates</a>
+        <a href="#" data-dead>Features</a>
+        <a href="#" data-dead>Blog</a>
+        <a href="#" data-dead>Contact</a>
+        <a href="#" data-dead>Sign In</a>
+        <a class="pill-black" href="#/demo">Try Demo Now</a>
+      </nav>
+    </div>
+  </header>
+  <section class="pricing-hero">
+    <h1>Pricing that scales with your forms</h1>
+    <p>Choose the plan that fits your form-building needs.</p>
+    <div class="toggle">
+      <button id="tglYearly" class="on" type="button">Yearly</button>
+      <button id="tglMonthly" type="button">Monthly</button>
+    </div>
+  </section>
+  <div class="plans">
+    <div class="plan">
+      <h3>Free</h3>
+      <p class="price">$0</p>
+      <p class="tag">Perfect for trying out OrbitDesk Prime</p>
+      <ul><li>3 active forms</li><li>100 responses / month</li><li>Basic templates</li><li>Standard analytics</li><li>Community support</li></ul>
+    </div>
+    <div class="plan pro">
+      <h3>Pro</h3>
+      <p class="price" id="proPrice">$20/month</p>
+      <p class="tag">Yearly billing</p>
+      <ul><li>Unlimited forms</li><li>Unlimited responses</li><li>AI form generation</li><li>Advanced analytics</li><li>Remove OrbitDesk Prime branding</li><li>Priority support</li></ul>
+    </div>
+  </div>
+  <section class="faq">
+    <h2>Frequently asked questions</h2>
+    <p class="q">What happens when I exceed my response limit?</p>
+    <p class="q">Can I cancel my subscription anytime?</p>
+    <p class="q">Do you offer refunds?</p>
+    <p class="q">Can I use OrbitDesk Prime for commercial purposes?</p>
+    <p class="q">Is there a discount for nonprofits or educators?</p>
+  </section>
+  <footer class="site">
+    <div class="cols"><strong>OrbitDesk Prime</strong><br>All the Form features</div>
+    <p class="copy">© 2025 OrbitDesk Prime. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ============ DEMO APP ============ -->
+<div class="view" id="view-demo">
+  <div class="demo-top">
+    <a class="logo" href="#/"><span class="mark"></span>OrbitDesk Prime</a>
+    <span class="guest">Guest</span>
+  </div>
+  <div class="demo-body">
+    <h1>Create your first form</h1>
+    <textarea id="promptBox" aria-label="Prompt"></textarea>
+    <div class="chips" id="chips">
+      <button class="chip" type="button" data-fill="Gather project requirements and contact details from new clients.">Client Onboarding</button>
+      <button class="chip" type="button">Event Registration</button>
+      <button class="chip" type="button">Customer Feedback</button>
+      <button class="chip" type="button">Job Application</button>
+      <button class="chip" type="button">Quiz &amp; Assessment</button>
+      <button class="chip" type="button">Newsletter Signup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Router */
+  var views = { '#/': 'view-home', '#/pricing': 'view-pricing', '#/demo': 'view-demo' };
+  function route() {
+    var hash = window.location.hash || '#/';
+    var id = views[hash] || 'view-home';
+    Object.keys(views).forEach(function (h) {
+      document.getElementById(views[h]).classList.toggle('active', views[h] === id);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* Dead links */
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  /* Comparison word-by-word reveal */
+  var compareEl = document.getElementById('compareText');
+  var words = compareEl.textContent.split(' ');
+  compareEl.innerHTML = words.map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
+  var wordSpans = compareEl.querySelectorAll('.w');
+  var compObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        wordSpans.forEach(function (s, i) {
+          setTimeout(function () { s.classList.add('lit'); }, i * 60);
+        });
+        compObs.disconnect();
+      }
+    });
+  }, { threshold: 0.4 });
+  compObs.observe(compareEl);
+
+  /* Audiences scroll-pinned sequence */
+  var audiences = [
+    { t: 'Freelancers', x: 'Build a quote form in minutes and look as professional as a big studio.' },
+    { t: 'Educators', x: 'Create quizzes, surveys and sign-up forms that students actually enjoy filling out.' },
+    { t: 'Agencies', x: 'Win clients with polished forms that match your agency’s brand.' },
+    { t: 'Small businesses', x: 'Collect orders, bookings and feedback — no developer needed.' },
+    { t: 'Content creators', x: 'Grow your audience with forms that match your vibe, not a template.' },
+    { t: 'Startups', x: 'Move fast, collect feedback and validate ideas in seconds.' }
+  ];
+  var audWrap = document.getElementById('audWrap');
+  var audTitle = document.getElementById('audTitle');
+  var audText = document.getElementById('audText');
+  var audPhoto = document.getElementById('audPhoto');
+  var audIdx = -1;
+  function onScrollAud() {
+    var r = audWrap.getBoundingClientRect();
+    var total = r.height - window.innerHeight;
+    var p = Math.min(Math.max(-r.top / total, 0), 1);
+    var idx = Math.min(Math.floor(p * audiences.length), audiences.length - 1);
+    if (idx !== audIdx) {
+      audIdx = idx;
+      audPhoto.style.opacity = 0;
+      setTimeout(function () {
+        audTitle.textContent = audiences[audIdx].t;
+        audText.textContent = audiences[audIdx].x;
+        audPhoto.style.opacity = 1;
+      }, 200);
+    }
+  }
+  window.addEventListener('scroll', onScrollAud, { passive: true });
+  onScrollAud();
+
+  /* Final CTA fade in */
+  var ctaObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        document.getElementById('finalCta').classList.add('in');
+        ctaObs.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  ctaObs.observe(document.getElementById('finalCta'));
+
+  /* Pricing toggle */
+  var tY = document.getElementById('tglYearly');
+  var tM = document.getElementById('tglMonthly');
+  var proPrice = document.getElementById('proPrice');
+  tY.addEventListener('click', function () {
+    tY.classList.add('on'); tM.classList.remove('on');
+    proPrice.textContent = '$20/month';
+  });
+  tM.addEventListener('click', function () {
+    tM.classList.add('on'); tY.classList.remove('on');
+    proPrice.textContent = '$25/month';
+  });
+
+  /* Demo chips */
+  var promptBox = document.getElementById('promptBox');
+  document.querySelectorAll('#chips .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('#chips .chip').forEach(function (c) { c.classList.remove('selected'); });
+      chip.classList.add('selected');
+      var fill = chip.getAttribute('data-fill');
+      if (fill) promptBox.value = fill;
+    });
+  });
+})();
+</script>
+</body>
+</html>

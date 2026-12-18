@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Studio Lab — Master typography driven web layouts</title>
+<style>
+  :root {
+    --paper: #f7f4ee;
+    --ink: #141414;
+    --ink-soft: #555555;
+    --hairline: #d8d2c6;
+    --accent: #a33b2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+  /* ---- Blank first view (observed: ~5 s blank white, no preloader text,
+         no interactive elements) — the gate is a plain white layer, no text. ---- */
+  #blank-gate {
+    position: fixed; inset: 0; background: #ffffff; z-index: 9999;
+  }
+
+  /* ---- Top bar ---- */
+  header.topbar { border-bottom: 1px solid var(--hairline); background: var(--paper); position: relative; z-index: 10; }
+  header.topbar .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 72px; gap: 24px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px;
+  }
+  .wordmark {
+    font-weight: 800; font-size: 26px; letter-spacing: 0.06em;
+    color: var(--ink); text-decoration: none;
+  }
+  nav.mainnav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  nav.mainnav a.navlink { color: var(--ink); font-size: 15px; }
+  nav.mainnav a.navlink:hover { color: var(--accent); text-decoration: none; }
+  /* Observed (23 Nov 2026): "Enroll now" in the top nav is underlined on hover. */
+  nav.mainnav a.navlink.enroll-now:hover { text-decoration: underline; }
+  .btn-enrol {
+    display: inline-block; background: var(--accent); color: #f7f4ee;
+    font-size: 15px; font-weight: 700; padding: 10px 22px; border: 0; border-radius: 0;
+    cursor: pointer; text-decoration: none; line-height: 1.2;
+  }
+  .btn-enrol:hover { text-decoration: none; opacity: 0.88; }
+  .btn-ghost {
+    display: inline-block; background: transparent; color: var(--ink);
+    font-size: 17px; font-weight: 700; padding: 13px 28px;
+    border: 1px solid var(--ink); border-radius: 0; cursor: pointer;
+    text-decoration: none; line-height: 1.2;
+  }
+  .btn-ghost:hover { text-decoration: none; opacity: 0.75; }
+
+  /* ---- Sections ---- */
+  section.block { padding: 96px 0; border-bottom: 1px solid var(--hairline); background: var(--paper); position: relative; z-index: 2; }
+  .eyebrow {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 24px;
+  }
+  h2.section-title {
+    font-size: clamp(34px, 5vw, 56px); font-weight: 800;
+    line-height: 1.05; letter-spacing: -0.01em; margin-bottom: 40px;
+  }
+
+  /* ---- Hero: pinned full-screen slideshow; text scrolls over it ---- */
+  section.hero { position: relative; border-bottom: 1px solid var(--hairline); }
+  .hero-slideshow {
+    position: sticky; top: 0; height: 100vh; overflow: hidden; z-index: 0;
+  }
+  .hero-slide {
+    position: absolute; inset: 0; opacity: 0;
+    /* Crossfade duration NOT recorded — 1 s is an approximation. */
+    transition: opacity 1s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-slide.active { opacity: 1; }
+  /* Stand-in visuals only (no real footage, no photos of the live site):
+     each slide is a CSS gradient panel labelled with what was observed. */
+  .hero-slide.slide-1 { background: linear-gradient(135deg, #e8e0d2 0%, #cfc4ae 55%, #b7a98d 100%); }
+  .hero-slide.slide-2 { background: linear-gradient(135deg, #ddd6c8 0%, #b9b09a 60%, #8f8672 100%); }
+  .hero-slide.slide-3 { background: linear-gradient(135deg, #f6d7e0 0%, #eeb9c9 55%, #dd93ab 100%); }
+  .hero-slide.slide-4 { background: linear-gradient(135deg, #c22e2e 0%, #8f1d1d 60%, #5f1010 100%); }
+  .hero-slide .slide-label {
+    font-size: clamp(28px, 5vw, 64px); font-weight: 800; letter-spacing: 0.02em;
+    color: var(--ink); text-align: center; padding: 0 24px; line-height: 1.1;
+  }
+  .hero-slide.slide-4 .slide-label { color: #f7f4ee; }
+  .hero-slide .slide-standin {
+    position: absolute; left: 16px; bottom: 16px; font-size: 12px;
+    color: rgba(20, 20, 20, 0.65); font-style: italic;
+  }
+  .hero-slide.slide-4 .slide-standin { color: rgba(247, 244, 238, 0.8); }
+  .hero-copy {
+    position: relative; z-index: 1; margin-top: -100vh; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: 96px; padding-bottom: 96px;
+  }
+  .hero-scroll-space { position: relative; z-index: 1; height: 60vh; }
+  h1.hero-headline {
+    font-size: clamp(40px, 6.4vw, 84px); font-weight: 800;
+    line-height: 1.04; letter-spacing: -0.015em;
+    max-width: 20ch; margin-bottom: 24px;
+  }
+  .hero-sub {
+    font-size: clamp(17px, 2vw, 21px); line-height: 1.5; color: var(--ink);
+    max-width: 52ch; margin-bottom: 32px;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .hero-actions .btn-enrol { font-size: 17px; padding: 14px 30px; }
+  .hero-credit { margin-top: 28px; font-size: 15px; color: var(--ink); }
+
+  /* ---- Scroll reveal (observed: headings and lesson cards reveal on scroll.
+         Transition timing NOT recorded — simple transition, approximation.) ---- */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.revealed { opacity: 1; transform: none; }
+
+  /* ---- Skills ---- */
+  ol.skills { list-style: none; }
+  ol.skills li {
+    display: flex; align-items: baseline; gap: 24px;
+    padding: 22px 0; border-top: 1px solid var(--hairline);
+  }
+  ol.skills li:last-child { border-bottom: 1px solid var(--hairline); }
+  .skill-num {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent);
+    flex: 0 0 44px;
+  }
+  .skill-name { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; line-height: 1.1; }
+
+  /* ---- Lessons: horizontal strip of 12 lessons ---- */
+  .lessons-strip {
+    display: flex; gap: 20px; overflow-x: auto; padding-bottom: 16px;
+    scroll-snap-type: x proximity;
+  }
+  .lesson-card {
+    flex: 0 0 300px; scroll-snap-align: start;
+    border: 1px solid var(--hairline); padding: 24px; background: var(--paper);
+  }
+  .lesson-num { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 12px; }
+  .lesson-title { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
+  .lesson-duration { font-size: 15px; color: var(--ink-soft); }
+  .chapters-toggle {
+    margin-top: 16px; background: none; border: 0; padding: 0; cursor: pointer;
+    font-size: 15px; font-weight: 700; color: var(--accent); font-family: inherit;
+  }
+  .chapters-toggle:hover { text-decoration: underline; }
+  .chapters-list { list-style: none; margin-top: 16px; border-top: 1px solid var(--hairline); }
+  .chapters-list li { padding: 10px 0; border-bottom: 1px solid var(--hairline); font-size: 15px; }
+  .chapters-list li .chapter-num { font-weight: 700; color: var(--accent); margin-right: 8px; }
+
+  /* ---- Markers: honest placeholders for unrecorded content ---- */
+  .not-recorded {
+    font-size: 14px; color: var(--ink-soft); font-style: italic;
+  }
+  .marker-block {
+    border: 1px dashed var(--hairline); padding: 28px; color: var(--ink-soft);
+    font-size: 15px; line-height: 1.6;
+  }
+
+  /* ---- Instructor ---- */
+  .instructor-grid { display: flex; gap: 48px; align-items: flex-start; flex-wrap: wrap; }
+  .portrait-placeholder {
+    flex: 0 0 220px; height: 280px; border: 1px dashed var(--hairline);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: var(--ink-soft); font-size: 14px; font-style: italic; padding: 20px;
+  }
+  .instructor-name { font-size: clamp(30px, 4vw, 44px); font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+  .instructor-body { flex: 1 1 320px; }
+
+  /* ---- Pricing: Join waitlist (observed 23 Nov 2026) ---- */
+  .pricing-grid { display: flex; gap: 20px; flex-wrap: wrap; }
+  .pricing-tier {
+    flex: 1 1 260px; border: 1px solid var(--hairline); padding: 28px;
+  }
+  .pricing-price { font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.15; margin-bottom: 24px; }
+  .btn-waitlist {
+    display: inline-block; background: var(--ink); color: #f7f4ee;
+    font-size: 15px; font-weight: 700; padding: 12px 26px; border: 0; border-radius: 0;
+    cursor: pointer; font-family: inherit; line-height: 1.2;
+  }
+  .btn-waitlist:hover { opacity: 0.85; }
+
+  /* ---- Enrolment CTA ---- */
+  section.enrol { text-align: left; }
+  section.enrol p.promise {
+    font-size: clamp(24px, 3.2vw, 38px); font-weight: 800; line-height: 1.15;
+    letter-spacing: -0.01em; max-width: 26ch; margin-bottom: 40px;
+  }
+
+  /* ---- Footer ---- */
+  footer.site-footer { padding: 64px 0 48px; background: var(--paper); position: relative; z-index: 2; }
+  footer.site-footer .wordmark { font-size: 32px; }
+  footer.site-footer .footer-note { margin-top: 24px; color: var(--ink-soft); font-size: 15px; }
+  .replica-note {
+    margin-top: 48px; padding-top: 24px; border-top: 1px dashed var(--hairline);
+    font-size: 13px; line-height: 1.6; color: var(--ink-soft);
+  }
+  .replica-note strong { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    section.block { padding: 64px 0; }
+    .wrap { padding: 0 20px; }
+    nav.mainnav { gap: 18px; }
+    .portrait-placeholder { flex-basis: 100%; height: 200px; }
+    .lesson-card { flex-basis: 260px; }
+  }
+</style>
+<noscript><style>#blank-gate { display: none; } .reveal { opacity: 1; transform: none; }</style></noscript>
+</head>
+<body>
+
+<div id="blank-gate" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="wordmark" href="#">Forma Studio Lab</a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a class="navlink" href="#course">Course</a>
+      <a class="navlink" href="#curriculum">Curriculum</a>
+      <a class="navlink" href="#instructor">Instructor</a>
+      <a class="navlink enroll-now" href="#enrol">Enroll now</a>
+      <a class="btn-enrol" href="#enrol">Enrol</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="course">
+    <div class="hero-slideshow" aria-hidden="true">
+      <div class="hero-slide slide-1 active">
+        <p class="slide-label">SUBSCRIBE</p>
+        <p class="slide-standin">[Stand-in image: room interior with a &ldquo;SUBSCRIBE&rdquo; band]</p>
+      </div>
+      <div class="hero-slide slide-2">
+        <p class="slide-label">INGRAO</p>
+        <p class="slide-standin">[Stand-in image: interior with an &ldquo;INGRAO&rdquo; website mockup]</p>
+      </div>
+      <div class="hero-slide slide-3">
+        <p class="slide-label">IDEAS WORTH RALLYING AROUND</p>
+        <p class="slide-standin">[Stand-in image: pink lily with &ldquo;IDEAS WORTH RALLYING AROUND&rdquo;]</p>
+      </div>
+      <div class="hero-slide slide-4">
+        <p class="slide-label">LIPSTICK</p>
+        <p class="slide-standin">[Stand-in image: red lipstick]</p>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <div class="wrap">
+        <h1 class="hero-headline">Master typography driven web layouts and become a more confident designer.</h1>
+        <p class="hero-sub">13+ years of award winning web design knowledge packed inside 12 videos.</p>
+        <div class="hero-actions">
+          <a class="btn-enrol" href="#enrol">Enroll in the course</a>
+          <button class="btn-ghost" id="learn-more" type="button">Learn more</button>
+        </div>
+        <p class="hero-credit">Course by Gil Huybrecht</p>
+      </div>
+    </div>
+    <div class="hero-scroll-space" aria-hidden="true"></div>
+  </section>
+
+  <section class="block" id="skills">
+    <div class="wrap">
+      <p class="eyebrow">What you will master</p>
+      <h2 class="section-title reveal">What you will master</h2>
+      <ol class="skills">
+        <li><span class="skill-num">01</span><span class="skill-name">grids</span><span class="not-recorded">[One-line description not recorded — not verified live]</span></li>
+        <li><span class="skill-num">02</span><span class="skill-name">typography</span><span class="not-recorded">[One-line description not recorded — not verified live]</span></li>
+        <li><span class="skill-num">03</span><span class="skill-name">artdirection</span><span class="not-recorded">[One-line description not recorded — not verified live]</span></li>
+        <li><span class="skill-num">04</span><span class="skill-name">hierarchy</span><span class="not-recorded">[One-line description not recorded — not verified live]</span></li>
+        <li><span class="skill-num">05</span><span class="skill-name">spacing</span><span class="not-recorded">[One-line description not recorded — not verified live]</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="curriculum">
+    <div class="wrap">
+      <p class="eyebrow">Curriculum</p>
+      <h2 class="section-title reveal">Curriculum</h2>
+      <div class="lessons-strip">
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 1</p>
+          <h3 class="lesson-title">What is editorial design</h3>
+          <p class="lesson-duration">07:38</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 2</p>
+          <h3 class="lesson-title">Typography fundamentals</h3>
+          <p class="lesson-duration">42:18</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 3</p>
+          <h3 class="lesson-title">Grid fundamentals</h3>
+          <p class="lesson-duration">17:11</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 4</p>
+          <h3 class="lesson-title">Art direction</h3>
+          <p class="lesson-duration">19:40</p>
+          <button class="chapters-toggle" id="chapters-toggle" type="button" aria-expanded="false" aria-controls="chapters-list">+ Show chapters (7)</button>
+          <ol class="chapters-list" id="chapters-list" hidden>
+            <li><span class="chapter-num">1</span>What is art direction?</li>
+            <li><span class="chapter-num">2</span><span class="not-recorded">[Chapter title not recorded]</span></li>
+            <li><span class="chapter-num">3</span><span class="not-recorded">[Chapter title not recorded]</span></li>
+            <li><span class="chapter-num">4</span><span class="not-recorded">[Chapter title not recorded]</span></li>
+            <li><span class="chapter-num">5</span><span class="not-recorded">[Chapter title not recorded]</span></li>
+            <li><span class="chapter-num">6</span><span class="not-recorded">[Chapter title not recorded]</span></li>
+            <li><span class="chapter-num">7</span>Eliminating subjective feedback</li>
+          </ol>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 5</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 6</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 7</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 8</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 9</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 10</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 11</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+        <article class="lesson-card reveal">
+          <p class="lesson-num">Lesson 12</p>
+          <h3 class="lesson-title not-recorded">[Lesson title not recorded]</h3>
+          <p class="lesson-duration not-recorded">[Duration not recorded]</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="instructor">
+    <div class="wrap">
+      <p class="eyebrow">Instructor</p>
+      <h2 class="section-title reveal">Instructor</h2>
+      <div class="instructor-grid">
+        <div class="portrait-placeholder">[Portrait not available — no photo recorded]</div>
+        <div class="instructor-body">
+          <p class="instructor-name">Gil Huybrecht</p>
+          <p class="not-recorded">[Instructor bio not recorded — no biographical facts verified. Course by Gil Huybrecht.]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block enrol" id="enrol">
+    <div class="wrap">
+      <p class="eyebrow">Enrol</p>
+      <p class="promise">Master typography driven web layouts and become a more confident designer by learning editorial style web design to master grids, typography, artdirection, hierarchy, spacing and more. Course by Gil Huybrecht.</p>
+      <div class="pricing-grid">
+        <div class="pricing-tier">
+          <p class="pricing-price">&euro;99/month for 5 months</p>
+          <button class="btn-waitlist" type="button">Join waitlist</button>
+        </div>
+        <div class="pricing-tier">
+          <p class="pricing-price">&euro;399 Course</p>
+          <button class="btn-waitlist" type="button">Join waitlist</button>
+        </div>
+        <div class="pricing-tier">
+          <p class="pricing-price">&euro;1299 Course Pro</p>
+          <button class="btn-waitlist" type="button">Join waitlist</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="wordmark" href="#">Forma Studio Lab</a>
+    <p class="footer-note">[Copyright text not recorded — not verified live]</p>
+    <p class="replica-note"><strong>[Replica note — not part of the original site.]</strong> This page was rebuilt from a live observation of https://formastudiolab.example in the user&rsquo;s Chrome on 23 Nov 2026 (the site loads; first view is blank white for ~5 seconds, then the hero renders). Hero slideshow images are CSS stand-ins for the four observed slides; slide interval and crossfade are approximations, not recorded timings. Lesson titles 5&ndash;12 and chapter titles 2&ndash;6 were not recorded and are marked as such. Colours and typography remain the earlier design-direction estimates, not verified stylesheet values.</p>
+  </div>
+</footer>
+
+<script>
+  // Observed behaviour only (live Chrome observation, 23 Nov 2026).
+  // No smooth scrolling (not verified); no video.
+  (function () {
+    // 1. Blank white first view (~5 s, observed) with no preloader text and
+    //    no interactive elements: the white gate covers the page, then lifts.
+    var gate = document.getElementById('blank-gate');
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.hero-slide'));
+    var current = 0;
+    var timer = null;
+    function startSlideshow() {
+      if (timer || slides.length < 2) return;
+      // Slide changes every ~5 s (observed); crossfade duration is an approximation.
+      timer = setInterval(function () {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+      }, 5000);
+    }
+    setTimeout(function () {
+      if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+      startSlideshow();
+    }, 5000);
+
+    // 2. Scroll reveal for headings and lesson cards (simple transition,
+    //    timing not recorded — approximation).
+    var revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      revealEls.forEach(function (el) { observer.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('revealed'); });
+    }
+
+    // 3. "Learn more" scrolls 923 px down in one step (observed, instant).
+    var learnMore = document.getElementById('learn-more');
+    if (learnMore) {
+      learnMore.addEventListener('click', function () {
+        window.scrollBy(0, 923);
+      });
+    }
+
+    // 4. "+ Show chapters (7)" expands the chapter list instantly;
+    //    the button label stays "+ Show chapters (7)" after expanding.
+    var toggle = document.getElementById('chapters-toggle');
+    var list = document.getElementById('chapters-list');
+    if (toggle && list) {
+      toggle.addEventListener('click', function () {
+        var hidden = list.hasAttribute('hidden');
+        if (hidden) { list.removeAttribute('hidden'); toggle.setAttribute('aria-expanded', 'true'); }
+        else { list.setAttribute('hidden', ''); toggle.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

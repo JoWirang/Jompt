@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Axis Collective Lab — A global creative studio for social impact</title>
+  <style>
+    :root {
+      --bg-black: #000000;
+      --ink-white: #FFFFFF;
+      --hero-yellow: #F2E394;
+      --hero-pink: #F5C6D6;
+      --stats-pink: #F2A9C4;
+      --smiley-yellow: #F7D54D;
+      --ink-dark: #1A1A1A;
+      --border-hairline: rgba(0, 0, 0, 0.16);
+      --border-dark: rgba(255, 255, 255, 0.2);
+      --font-sans: "Helvetica Neue", "Inter", "Arial", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--bg-black);
+      background: var(--hero-yellow);
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    /* Preloader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: var(--bg-black);
+      color: var(--ink-white);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: clamp(24px, 5vw, 56px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-wordmark {
+      font-size: clamp(2.8rem, 8.5vw, 8rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.92;
+    }
+
+    /* Custom cursor legend (hint labels only) */
+    .cursor-legend {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.84);
+      color: var(--ink-white);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .cursor-legend.active { opacity: 1; }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px clamp(20px, 4vw, 48px);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .site-header.dark-nav {
+      background: rgba(0, 0, 0, 0.92);
+      color: var(--ink-white);
+      border-bottom-color: var(--border-dark);
+    }
+    .site-header.pink-nav {
+      background: rgba(245, 198, 214, 0.94);
+      border-bottom-color: var(--border-hairline);
+    }
+    .brand-logo {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 2px solid currentColor;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(12px, 2.2vw, 28px);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .nav-links button {
+      padding: 4px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+    .nav-links button.active,
+    .nav-links button:hover { border-bottom-color: currentColor; }
+
+    /* Views */
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+    .giant-heading {
+      font-size: clamp(3.5rem, 11vw, 9.5rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 0.9;
+      margin-bottom: 36px;
+    }
+
+    /* Hero */
+    .hero-section {
+      background: var(--hero-yellow);
+      padding: clamp(56px, 9vw, 112px) 0 clamp(64px, 9vw, 108px);
+      transition: background-color 0.4s ease;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .hero-section.variant-pink { background: var(--hero-pink); }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .variant-switch {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 12px;
+      border: 1px solid var(--bg-black);
+    }
+    .hero-headline {
+      font-size: clamp(2.8rem, 7vw, 6.2rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+      max-width: 16ch;
+      margin-bottom: 28px;
+    }
+    .hero-line {
+      display: block;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: lineReveal 0.6s ease forwards;
+    }
+    .hero-line:nth-child(2) { animation-delay: 0.12s; }
+    .hero-line:nth-child(3) { animation-delay: 0.24s; }
+    @keyframes lineReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rotating-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 28px;
+      font-size: clamp(1.25rem, 2.6vw, 2rem);
+      font-weight: 500;
+    }
+    .rotating-phrase {
+      display: inline-block;
+      padding: 2px 10px;
+      background: var(--bg-black);
+      color: var(--ink-white);
+      font-style: italic;
+    }
+    .hero-subtext {
+      max-width: 58ch;
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      color: var(--ink-dark);
+      line-height: 1.55;
+    }
+
+    /* Featured Work (Black) */
+    .work-band {
+      background: var(--bg-black);
+      color: var(--ink-white);
+      padding: clamp(64px, 8vw, 110px) 0;
+    }
+    .work-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .work-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-dark);
+      font-size: clamp(1.35rem, 2.7vw, 2.2rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      transition: padding-left 0.2s ease, color 0.2s ease;
+      cursor: pointer;
+    }
+    .work-row:last-of-type { border-bottom: 1px solid var(--border-dark); }
+    .work-row.active, .work-row:hover {
+      padding-left: 14px;
+      color: var(--hero-yellow);
+    }
+    .work-preview-box {
+      position: sticky;
+      top: 90px;
+      border: 1px solid var(--border-dark);
+      aspect-ratio: 4 / 3;
+      background: #101010;
+      overflow: hidden;
+    }
+    .work-preview-box svg { width: 100%; height: 100%; display: block; }
+    .inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 28px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 4px;
+    }
+
+    /* We Section */
+    .we-band {
+      background: var(--ink-white);
+      color: var(--bg-black);
+      padding: clamp(64px, 8vw, 108px) 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .we-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .we-prefix {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+    .we-list { list-style: none; }
+    .we-list li {
+      font-size: clamp(1.6rem, 3.6vw, 3.1rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    /* Stats (Pink) */
+    .stats-band {
+      background: var(--stats-pink);
+      color: var(--bg-black);
+      padding: clamp(64px, 8vw, 110px) 0;
+    }
+    .stats-intro {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+    .stats-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .stats-tab {
+      padding: 10px 18px;
+      border: 1px solid var(--bg-black);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stats-tab.active {
+      background: var(--bg-black);
+      color: var(--ink-white);
+    }
+    .stats-figure {
+      font-size: clamp(4.5rem, 15vw, 12rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+    }
+
+    /* Journal Carousel */
+    .journal-band {
+      background: var(--ink-white);
+      color: var(--bg-black);
+      padding: clamp(64px, 8vw, 108px) 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .carousel-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .carousel-indicators { display: flex; gap: 10px; }
+    .carousel-indicators button {
+      padding: 6px 12px;
+      border: 1px solid var(--bg-black);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .carousel-indicators button.active {
+      background: var(--bg-black);
+      color: var(--ink-white);
+    }
+    .journal-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      border: 1px solid var(--bg-black);
+      padding: clamp(20px, 3vw, 36px);
+      background: #FAFAFA;
+      align-items: center;
+    }
+    .journal-art { aspect-ratio: 16 / 10; border: 1px solid var(--border-hairline); overflow: hidden; }
+    .journal-art svg { width: 100%; height: 100%; display: block; }
+    .journal-meta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dark);
+      margin-bottom: 10px;
+    }
+    .journal-title {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    /* Partners */
+    .partners-band {
+      background: var(--hero-yellow);
+      padding: clamp(64px, 8vw, 104px) 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .partners-lead {
+      font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+    .partner-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--bg-black);
+      border-left: 1px solid var(--bg-black);
+    }
+    .partner-cell {
+      padding: 28px 20px;
+      border-right: 1px solid var(--bg-black);
+      border-bottom: 1px solid var(--bg-black);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    /* Spin Wheels */
+    .wheels-band {
+      background: var(--ink-white);
+      padding: clamp(64px, 8vw, 108px) 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .wheels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin: 28px 0;
+    }
+    .wheel-card {
+      border: 1px solid var(--bg-black);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .wheel-dial {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-black);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: var(--hero-pink);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wheel-card:first-child .wheel-dial { background: var(--hero-yellow); }
+    .wheels-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .solid-btn {
+      padding: 12px 22px;
+      background: var(--bg-black);
+      color: var(--ink-white);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .outline-btn {
+      padding: 12px 22px;
+      border: 1px solid var(--bg-black);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Newsletter */
+    .newsletter-band {
+      background: var(--bg-black);
+      color: var(--ink-white);
+      padding: clamp(56px, 7vw, 96px) 0;
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .newsletter-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .newsletter-title {
+      font-size: clamp(1.8rem, 3.8vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .newsletter-form input {
+      flex: 1;
+      min-width: 220px;
+      padding: 14px 16px;
+      background: transparent;
+      border: 1px solid var(--ink-white);
+      color: var(--ink-white);
+      font: inherit;
+    }
+    .smiley-wrap { display: flex; justify-content: flex-end; align-items: center; }
+
+    /* Subpage Shared */
+    .subpage-pad { padding: clamp(56px, 8vw, 100px) 0; }
+    .bg-black-page { background: var(--bg-black); color: var(--ink-white); }
+    .bg-light-page { background: var(--ink-white); color: var(--bg-black); }
+    .bg-pink-page { background: var(--hero-pink); color: var(--bg-black); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+      align-items: center;
+    }
+    .filter-select {
+      padding: 10px 14px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+    .filter-select option { color: #000000; background: #FFFFFF; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .project-card {
+      border: 1px solid var(--border-dark);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: #0D0D0D;
+    }
+    .project-card h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
+    .project-meta { font-size: 0.82rem; color: #C7C7C7; display: flex; justify-content: space-between; gap: 10px; }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .pagination span, .pagination button {
+      padding: 8px 12px;
+      border: 1px solid var(--border-dark);
+    }
+    .pagination .current { background: var(--ink-white); color: var(--bg-black); }
+
+    .manifesto-stack {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 36px 0;
+    }
+    .manifesto-tile {
+      padding: 28px;
+      border: 1px solid var(--bg-black);
+      font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .accordion-item {
+      border-top: 1px solid var(--border-hairline);
+    }
+    .accordion-item:last-child { border-bottom: 1px solid var(--border-hairline); }
+    .accordion-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: left;
+    }
+    .accordion-panel {
+      display: none;
+      padding-bottom: 18px;
+      color: var(--ink-dark);
+      font-size: 0.95rem;
+    }
+    .accordion-item.open .accordion-panel { display: block; }
+
+    .two-col-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .card-box {
+      border: 1px solid var(--bg-black);
+      padding: 24px;
+      background: #FFFFFF;
+    }
+    .card-box h3 { font-size: 1.25rem; margin-bottom: 10px; letter-spacing: -0.02em; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid input, .form-grid textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--bg-black);
+      background: rgba(255, 255, 255, 0.72);
+      font: inherit;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg-black);
+      color: var(--ink-white);
+      padding: clamp(56px, 8vw, 96px) 0 40px;
+    }
+    .footer-wordmark {
+      font-size: clamp(3rem, 9.5vw, 9rem);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: -0.045em;
+      line-height: 0.92;
+      margin-bottom: 36px;
+    }
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-dark);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-tagline {
+      margin-top: 28px;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #D4D4D4;
+    }
+
+    @media (max-width: 900px) {
+      .work-split, .journal-stage, .wheels-grid, .newsletter-grid, .we-grid, .two-col-list, .manifesto-stack, .form-grid { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr 1fr; }
+      .partner-grid { grid-template-columns: 1fr 1fr; }
+      .work-preview-box { position: static; }
+    }
+    @media (max-width: 580px) {
+      .projects-grid, .partner-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .hero-line { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-wordmark">Axis Collective Lab</div>
+  </div>
+
+  <div class="cursor-legend" id="cursorLegend" aria-hidden="true">
+    <span>Play Video</span><span>/</span><span>Drag</span><span>/</span><span>Read</span><span>/</span><span>Zoom</span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <button type="button" class="brand-logo" data-route="home">
+      <span class="brand-mark">A</span>
+      <span>Axis Collective Lab</span>
+    </button>
+    <nav class="nav-links" aria-label="Primary">
+      <button type="button" data-route="work">WORK</button>
+      <button type="button" data-route="about">ABOUT</button>
+      <button type="button" data-route="services">SERVICES</button>
+      <button type="button" data-route="journal">JOURNAL</button>
+      <button type="button" data-route="contact">CONTACT</button>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <main class="page-view active" id="view-home">
+    <section class="hero-section" id="heroSection">
+      <div class="container">
+        <div class="hero-kicker">
+          <span>Axis Collective Lab is</span>
+          <button type="button" class="variant-switch" id="heroBgToggle">Hero Palette: Pastel Yellow / Pink</button>
+        </div>
+        <h1 class="hero-headline">
+          <span class="hero-line">A global creative studio</span>
+          <span class="hero-line">for social impact</span>
+        </h1>
+        <div class="rotating-row">
+          <span>For</span>
+          <span class="rotating-phrase" id="rotatingPhrase">art as activism</span>
+        </div>
+        <p class="hero-subtext">
+          We pair artists and activists to create bold visual stories on the issues of our day — so new ideas reach people who've never heard them, and hope becomes something you can see.
+        </p>
+      </div>
+    </section>
+
+    <section class="work-band">
+      <div class="container">
+        <h2 class="giant-heading">Work</h2>
+        <div class="work-split">
+          <div id="featuredWorkList">
+            <div class="work-row active" data-work="0"><span>HEAT Campaign</span><span>2026—ongoing</span></div>
+            <div class="work-row" data-work="1"><span>Studio &amp; Ink Residency</span><span>2026—ongoing</span></div>
+            <div class="work-row" data-work="2"><span>Artists for Countdown</span><span>2020</span></div>
+            <div class="work-row" data-work="3"><span>The Women &amp; Climate Collection</span><span>2026</span></div>
+            <div class="work-row" data-work="4"><span>Brave New Futures</span><span>2025—ongoing</span></div>
+            <div class="work-row" data-work="5"><span>The Commons Archive ↗</span><span>2018—ongoing</span></div>
+            <button type="button" class="inline-link" data-route="work">View all projects →</button>
+          </div>
+          <div class="work-preview-box" id="workPreviewBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="we-band">
+      <div class="container">
+        <div class="we-grid">
+          <div class="we-prefix">We</div>
+          <div>
+            <ul class="we-list">
+              <li>Create bold campaigns</li>
+              <li>Work across issues &amp; borders</li>
+              <li>Bridge activism, art &amp; tech</li>
+              <li>Equip movements</li>
+              <li>Open-source tools &amp; knowledge</li>
+              <li>Use science to spark action</li>
+              <li>Play with purpose</li>
+            </ul>
+            <button type="button" class="inline-link" data-route="services">View our services</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-band">
+      <div class="container">
+        <h2 class="giant-heading">Stats</h2>
+        <p class="stats-intro">We've been busy.</p>
+        <div class="stats-tabs" id="statsTabs">
+          <button type="button" class="stats-tab active" data-val="1500 +">Creatives</button>
+          <button type="button" class="stats-tab" data-val="100 +">Countries</button>
+          <button type="button" class="stats-tab" data-val="20 +">Issues</button>
+          <button type="button" class="stats-tab" data-val="2k +">Works</button>
+          <button type="button" class="stats-tab" data-val="50m +">Reached</button>
+        </div>
+        <div class="stats-figure" id="statsFigure">1500 +</div>
+      </div>
+    </section>
+
+    <section class="journal-band">
+      <div class="container">
+        <div class="carousel-top">
+          <h2 class="giant-heading" style="margin-bottom:0;">Journal</h2>
+          <div class="carousel-indicators" id="journalTabs">
+            <button type="button" class="active" data-slide="0">01</button>
+            <button type="button" data-slide="1">02</button>
+            <button type="button" data-slide="2">03</button>
+          </div>
+        </div>
+        <div class="journal-stage" id="journalStage"></div>
+        <button type="button" class="inline-link" data-route="journal">View all articles</button>
+      </div>
+    </section>
+
+    <section class="partners-band">
+      <div class="container">
+        <h2 class="giant-heading">Partners</h2>
+        <p class="partners-lead">Good work takes good partners.</p>
+        <div class="partner-grid">
+          <div class="partner-cell">Civic Futures Fund</div>
+          <div class="partner-cell">Nordic Impact Trust</div>
+          <div class="partner-cell">Global Ideas Forum</div>
+          <div class="partner-cell">Horizon Philanthropy</div>
+        </div>
+        <button type="button" class="inline-link" data-route="services">View all partners</button>
+      </div>
+    </section>
+
+    <section class="wheels-band">
+      <div class="container">
+        <h2 style="font-size:clamp(1.8rem,3.6vw,3rem);font-weight:600;letter-spacing:-0.03em;max-width:26ch;">
+          Not sure where to start? Spin the wheels for a little inspiration.
+        </h2>
+        <div class="wheels-grid">
+          <div class="wheel-card">
+            <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;">Category Wheel</div>
+            <div class="wheel-dial" id="catDial">Creative Campaign</div>
+          </div>
+          <div class="wheel-card">
+            <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;">Topic Wheel</div>
+            <div class="wheel-dial" id="topicDial">Climate &amp; Environment</div>
+          </div>
+        </div>
+        <div class="wheels-actions">
+          <button type="button" class="solid-btn" id="spinWheelsBtn">Spin wheels</button>
+          <button type="button" class="outline-btn" data-route="work">View</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- WORK -->
+  <main class="page-view bg-black-page subpage-pad" id="view-work">
+    <div class="container">
+      <h1 class="giant-heading">Work</h1>
+      <div class="filter-row">
+        <select class="filter-select" id="workCategoryFilter" aria-label="Categories">
+          <option value="all">Categories: All</option>
+          <option value="Creative Campaign">Creative Campaign</option>
+          <option value="Art Action">Art Action</option>
+          <option value="Digital">Digital</option>
+          <option value="Capacity Building">Capacity Building</option>
+          <option value="Event">Event</option>
+        </select>
+        <select class="filter-select" id="workTopicFilter" aria-label="Topics">
+          <option value="all">Topics: All</option>
+          <option value="Climate & Environment">Climate &amp; Environment</option>
+          <option value="Democracy">Democracy</option>
+          <option value="Community & Care">Community &amp; Care</option>
+          <option value="Free Speech & Press">Free Speech &amp; Press</option>
+          <option value="Gender & Sexuality">Gender &amp; Sexuality</option>
+        </select>
+      </div>
+      <div class="projects-grid" id="workGrid"></div>
+      <div class="pagination" aria-label="Pagination">
+        <span>Previous</span>
+        <span class="current">01</span>
+        <span>02</span>
+        <span>03</span>
+        <span>07</span>
+        <span>Next</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ABOUT -->
+  <main class="page-view bg-light-page subpage-pad" id="view-about">
+    <div class="container">
+      <h1 class="giant-heading">About</h1>
+      <p style="font-size:clamp(1.6rem,3.4vw,2.8rem);font-weight:600;letter-spacing:-0.03em;max-width:26ch;margin-bottom:20px;">
+        Axis Collective Lab is a global nonprofit creative studio for social impact.
+      </p>
+      <p style="font-size:1.3rem;margin-bottom:28px;">What makes someone care enough to act?</p>
+      <div class="manifesto-stack">
+        <div class="manifesto-tile" style="background:var(--hero-yellow);">Art isn't decoration.</div>
+        <div class="manifesto-tile" style="background:var(--hero-pink);">Hope isn't naive.</div>
+        <div class="manifesto-tile" style="background:var(--bg-black);color:#fff;">They are power.</div>
+        <div class="manifesto-tile">They are strategy.</div>
+      </div>
+
+      <p style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:12px;">Featured in:</p>
+      <div class="partner-grid" style="margin-bottom:44px;">
+        <div class="partner-cell">Global Design Press</div>
+        <div class="partner-cell">Civic Culture Weekly</div>
+        <div class="partner-cell">Visual Impact Review</div>
+        <div class="partner-cell">Arts &amp; Democracy Journal</div>
+      </div>
+
+      <h2 style="font-size:2.2rem;font-weight:600;letter-spacing:-0.03em;margin-bottom:16px;">What sets Us apart</h2>
+      <div id="aboutAccordions" style="margin-bottom:44px;"></div>
+
+      <div class="two-col-list">
+        <div class="card-box">
+          <h3>Annual Reports</h3>
+          <p>2024 · 2023 · 2022 · 2021 · 2020</p>
+          <p style="margin-top:16px;font-weight:700;">A Certified Public Charity (Public Charity Equivalence)</p>
+        </div>
+        <div class="card-box">
+          <h3>Board of Trustees</h3>
+          <ul style="list-style:none;display:grid;gap:6px;">
+            <li>M. Lindstrom</li>
+            <li>E. Vance</li>
+            <li>N. Petrova (Co-Founder)</li>
+            <li>D. Kolev (Co-Founder)</li>
+            <li>H. Bennett (Co-Founder)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SERVICES -->
+  <main class="page-view bg-light-page subpage-pad" id="view-services">
+    <div class="container">
+      <h1 class="giant-heading">Services</h1>
+      <p style="font-size:clamp(1.6rem,3vw,2.6rem);font-weight:600;letter-spacing:-0.03em;margin-bottom:8px;">
+        Explore what we can build together
+      </p>
+      <p style="text-transform:uppercase;letter-spacing:0.1em;font-weight:700;font-size:0.85rem;margin-bottom:28px;">Always tailored</p>
+      <div class="two-col-list" style="margin-bottom:40px;">
+        <div class="card-box"><h3>Creative campaigns &amp; formats</h3><p>Cross-border visual campaigns designed for public reach and cultural resonance.</p></div>
+        <div class="card-box"><h3>Strategy &amp; narrative consulting</h3><p>Framing complex social issues into clear, hopeful creative direction.</p></div>
+        <div class="card-box"><h3>Capacity building</h3><p>Workshops, fellowships, and open-source toolkits for movements.</p></div>
+        <div class="card-box"><h3>Curation for social impact</h3><p>Commissioning visual work across 95 countries.</p></div>
+        <div class="card-box" style="grid-column:1 / -1;"><h3>Bespoke visual systems</h3><p>Custom art direction, open-licensed illustration archives, and digital exhibitions.</p></div>
+      </div>
+      <div class="card-box" style="background:var(--hero-yellow);margin-bottom:24px;">
+        <h3>Partners</h3>
+        <p>Global Ideas Forum · Civic Fellows Network · Institute for Inclusive Futures · Health Access Alliance · Regional Cultural Institutes · Open Commons Trust · Horizon Philanthropy</p>
+      </div>
+      <p style="font-weight:600;">Work with us via <a href="mailto:hello@axiscollectivelab.example" style="text-decoration:underline;">hello@axiscollectivelab.example</a></p>
+    </div>
+  </main>
+
+  <!-- JOURNAL -->
+  <main class="page-view bg-light-page subpage-pad" id="view-journal">
+    <div class="container">
+      <h1 class="giant-heading">Journal</h1>
+      <div class="filter-row">
+        <select class="filter-select" id="journalYearFilter" aria-label="Year">
+          <option value="all">Year: 2026</option>
+          <option value="2026">2026</option>
+        </select>
+        <select class="filter-select" id="journalSortFilter" aria-label="Sort by">
+          <option value="newest">Sort by: Latest</option>
+          <option value="oldest">Sort by: Earliest</option>
+        </select>
+      </div>
+      <div class="two-col-list" id="journalList"></div>
+    </div>
+  </main>
+
+  <!-- CONTACT -->
+  <main class="page-view bg-pink-page subpage-pad" id="view-contact">
+    <div class="container">
+      <h1 class="giant-heading">Contact</h1>
+      <div class="two-col-list">
+        <div class="card-box">
+          <h3>Say Hi</h3>
+          <p style="margin-bottom:14px;">
+            Got questions? Suggestions? Kind words? We want to hear from you! Please drop us a line at
+            <a href="mailto:hello@axiscollectivelab.example" style="text-decoration:underline;font-weight:600;">hello@axiscollectivelab.example</a>
+          </p>
+          <p style="font-size:0.88rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Follow us: Social Feed, Network</p>
+        </div>
+        <div class="card-box">
+          <h3>Collaborate — The Commons Archive</h3>
+          <form onsubmit="return false;">
+            <div class="form-grid">
+              <input type="text" placeholder="First name" aria-label="First name">
+              <input type="text" placeholder="Last name" aria-label="Last name">
+              <input type="email" placeholder="Email" aria-label="Email" class="full">
+              <input type="url" placeholder="Portfolio link" aria-label="Portfolio link" class="full">
+              <textarea rows="3" placeholder="Short bio" aria-label="Short bio" class="full"></textarea>
+              <div class="full" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <button type="submit" class="solid-btn">Send</button>
+                <span style="font-size:0.78rem;">We respect your privacy, and will never share your information with third parties · <a href="#view-contact" style="text-decoration:underline;">Data Protection Policy</a></span>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="newsletter-band">
+    <div class="container">
+      <div class="newsletter-grid">
+        <div>
+          <h2 class="newsletter-title">Newsletters suck. Ours doesn't. Subscribe.</h2>
+          <form class="newsletter-form" onsubmit="return false;">
+            <input type="email" placeholder="Your email" aria-label="Your email">
+            <button type="submit" class="solid-btn" style="background:#FFFFFF;color:#000000;">Subscribe</button>
+          </form>
+        </div>
+        <div class="smiley-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+            <path d="M55 7 C84 5 104 28 103 56 C102 85 80 105 52 103 C23 101 5 79 8 51 C11 23 28 9 55 7 Z" fill="#F7D54D"/>
+            <circle cx="40" cy="44" r="5" fill="#000000"/>
+            <circle cx="70" cy="44" r="5" fill="#000000"/>
+            <path d="M35 64 C44 79 66 79 75 64" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-wordmark">Axis Collective Lab</div>
+      <div class="footer-row">
+        <div class="footer-links">
+          <button type="button" data-route="work">Work</button>
+          <button type="button" data-route="about">About</button>
+          <button type="button" data-route="services">Services</button>
+          <button type="button" data-route="journal">Journal</button>
+          <button type="button" data-route="contact">Contact</button>
+        </div>
+        <div class="footer-links">
+          <a href="#top" onclick="return false;">Social Feed</a>
+          <a href="#top" onclick="return false;">Network</a>
+          <a href="#top" onclick="return false;">Community</a>
+          <a href="#top" onclick="return false;">The Commons Archive</a>
+        </div>
+      </div>
+      <p class="footer-tagline">UNTIL EVERYTHING IS Axis Collective Lab, WE ACT.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var loader = document.getElementById("loader");
+      window.setTimeout(function () { loader.classList.add("done"); }, 520);
+
+      var phrases = ["art as activism", "the people", "the planet", "play", "collective joy"];
+      var pIdx = 0;
+      var phraseEl = document.getElementById("rotatingPhrase");
+      window.setInterval(function () {
+        pIdx = (pIdx + 1) % phrases.length;
+        phraseEl.textContent = phrases[pIdx];
+      }, 2400);
+
+      var heroSection = document.getElementById("heroSection");
+      document.getElementById("heroBgToggle").addEventListener("click", function () {
+        heroSection.classList.toggle("variant-pink");
+      });
+
+      var header = document.getElementById("siteHeader");
+      var views = {
+        home: document.getElementById("view-home"),
+        work: document.getElementById("view-work"),
+        about: document.getElementById("view-about"),
+        services: document.getElementById("view-services"),
+        journal: document.getElementById("view-journal"),
+        contact: document.getElementById("view-contact")
+      };
+
+      function goRoute(route) {
+        Object.keys(views).forEach(function (k) {
+          views[k].classList.toggle("active", k === route);
+        });
+        header.classList.remove("dark-nav", "pink-nav");
+        if (route === "work") header.classList.add("dark-nav");
+        if (route === "contact") header.classList.add("pink-nav");
+        document.querySelectorAll(".nav-links button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-route") === route);
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      document.querySelectorAll("[data-route]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          goRoute(el.getAttribute("data-route"));
+        });
+      });
+
+      var workSvgs = [
+        '<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#0B0C14"/><rect x="278" y="80" width="44" height="330" fill="#1C2233"/><circle cx="300" cy="145" r="56" fill="#F2E394" opacity="0.22"/><circle cx="300" cy="145" r="24" fill="#F7D54D"/><polygon points="300,145 120,450 480,450" fill="#F2E394" opacity="0.16"/><text x="36" y="54" fill="#FFFFFF" font-size="22" font-family="sans-serif" font-weight="700">HEAT CAMPAIGN — NIGHT PROJECTION</text></svg>',
+        '<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#151515"/><circle cx="210" cy="220" r="110" fill="#F2E394"/><circle cx="380" cy="225" r="95" fill="#F2A9C4"/><text x="36" y="54" fill="#FFFFFF" font-size="22" font-family="sans-serif" font-weight="700">STUDIO & INK RESIDENCY</text></svg>',
+        '<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#101815"/><rect x="60" y="95" width="480" height="280" fill="#1D2B24" stroke="#F2E394" stroke-width="2"/><text x="36" y="54" fill="#FFFFFF" font-size="22" font-family="sans-serif" font-weight="700">ARTISTS FOR COUNTDOWN</text></svg>',
+        '<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#1D1116"/><path d="M80 340 C160 120 440 120 520 340" fill="none" stroke="#F5C6D6" stroke-width="22"/><text x="36" y="54" fill="#FFFFFF" font-size="22" font-family="sans-serif" font-weight="700">THE WOMEN &amp; CLIMATE COLLECTION</text></svg>',
+        '<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#121212"/><rect x="90" y="110" width="180" height="230" fill="#F7D54D"/><rect x="310" y="110" width="180" height="230" fill="#F2A9C4"/><text x="36" y="54" fill="#FFFFFF" font-size="22" font-family="sans-serif" font-weight="700">BRAVE NEW FUTURES</text></svg>',
+        '<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#090909"/><g stroke="#FFFFFF" stroke-width="1.5" fill="none"><rect x="60" y="90" width="140" height="140"/><rect x="230" y="90" width="140" height="140"/><rect x="400" y="90" width="140" height="140"/><rect x="60" y="255" width="140" height="140"/><rect x="230" y="255" width="140" height="140"/><rect x="400" y="255" width="140" height="140"/></g><text x="36" y="54" fill="#FFFFFF" font-size="22" font-family="sans-serif" font-weight="700">THE COMMONS ARCHIVE</text></svg>'
+      ];
+      var previewBox = document.getElementById("workPreviewBox");
+      previewBox.innerHTML = workSvgs[0];
+      document.querySelectorAll("#featuredWorkList .work-row").forEach(function (row) {
+        row.addEventListener("mouseenter", function () {
+          document.querySelectorAll("#featuredWorkList .work-row").forEach(function (r) { r.classList.remove("active"); });
+          row.classList.add("active");
+          var idx = parseInt(row.getAttribute("data-work"), 10) || 0;
+          previewBox.innerHTML = workSvgs[idx];
+        });
+      });
+
+      document.getElementById("statsTabs").addEventListener("click", function (e) {
+        var btn = e.target.closest(".stats-tab");
+        if (!btn) return;
+        document.querySelectorAll(".stats-tab").forEach(function (t) { t.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("statsFigure").textContent = btn.getAttribute("data-val");
+      });
+
+      var slides = [
+        { date: "Jun 10, 2026", title: "Fun over Format, Forever", author: "", bg: "#F2E394" },
+        { date: "Unverified slide 02", title: "", author: "Visual-only archive preview (title not recorded)", bg: "#F5C6D6" },
+        { date: "Nov 15, 2026", title: "Coveted Conditions", author: "By S. Kapoor", bg: "#F2A9C4" }
+      ];
+      var stage = document.getElementById("journalStage");
+      function renderSlide(i) {
+        var s = slides[i];
+        stage.innerHTML =
+          '<div class="journal-art"><svg viewBox="0 0 640 400"><rect width="640" height="400" fill="' + s.bg + '"/><circle cx="480" cy="200" r="110" fill="#000000"/><rect x="48" y="48" width="240" height="304" fill="#FFFFFF" stroke="#000000" stroke-width="2"/></svg></div>' +
+          '<div><div class="journal-meta">' + s.date + '</div>' +
+          (s.title ? '<h3 class="journal-title">' + s.title + '</h3>' : '') +
+          (s.author ? '<p>' + s.author + '</p>' : '') +
+          '</div>';
+      }
+      renderSlide(0);
+      document.getElementById("journalTabs").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#journalTabs button").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        renderSlide(parseInt(btn.getAttribute("data-slide"), 10));
+      });
+
+      var cats = ["Art Action", "Capacity Building", "Creative Campaign", "Digital", "Event"];
+      var topics = ["Climate & Environment", "Community & Care", "Democracy", "Free Speech & Press", "Gender & Sexuality"];
+      var spinDeg = 0;
+      document.getElementById("spinWheelsBtn").addEventListener("click", function () {
+        spinDeg += 360 + Math.floor(Math.random() * 180);
+        var catDial = document.getElementById("catDial");
+        var topicDial = document.getElementById("topicDial");
+        catDial.style.transform = "rotate(" + spinDeg + "deg)";
+        topicDial.style.transform = "rotate(-" + spinDeg + "deg)";
+        catDial.textContent = cats[Math.floor(Math.random() * cats.length)];
+        topicDial.textContent = topics[Math.floor(Math.random() * topics.length)];
+      });
+
+      var projects = [
+        { name: "Studio & Ink Residency", year: "2026—ongoing", cat: "Capacity Building", topic: "Community & Care" },
+        { name: "The Women & Climate Collection", year: "2026", cat: "Digital", topic: "Climate & Environment" },
+        { name: "HEAT Campaign", year: "2026—ongoing", cat: "Creative Campaign", topic: "Climate & Environment" },
+        { name: "ART/ICLE", year: "2026—ongoing", cat: "Digital", topic: "Free Speech & Press" },
+        { name: "Brave New Futures", year: "2025—ongoing", cat: "Creative Campaign", topic: "Democracy" },
+        { name: "Reimagining Democracy", year: "2026", cat: "Event", topic: "Democracy" },
+        { name: "Visions for Change", year: "2025", cat: "Art Action", topic: "Community & Care" },
+        { name: "Labs", year: "2018—ongoing", cat: "Capacity Building", topic: "Democracy" },
+        { name: "Artists for Countdown", year: "2020", cat: "Creative Campaign", topic: "Climate & Environment" },
+        { name: "The Commons Archive", year: "2018–ongoing", cat: "Digital", topic: "Climate & Environment" },
+        { name: "Standing Together", year: "2022—ongoing", cat: "Art Action", topic: "Community & Care" },
+        { name: "Get Out & Vote", year: "2024", cat: "Creative Campaign", topic: "Democracy" },
+        { name: "WeSeum", year: "2022—ongoing", cat: "Digital", topic: "Gender & Sexuality" },
+        { name: "Inside Out City", year: "2019", cat: "Art Action", topic: "Community & Care" },
+        { name: "BEAT.", year: "2018", cat: "Event", topic: "Free Speech & Press" }
+      ];
+      function renderProjects() {
+        var c = document.getElementById("workCategoryFilter").value;
+        var t = document.getElementById("workTopicFilter").value;
+        var list = projects.filter(function (p) {
+          return (c === "all" || p.cat === c) && (t === "all" || p.topic === t);
+        });
+        document.getElementById("workGrid").innerHTML = list.map(function (p) {
+          return '<article class="project-card"><h3>' + p.name + '</h3><div class="project-meta"><span>' + p.cat + '</span><span>' + p.year + '</span></div></article>';
+        }).join("");
+      }
+      renderProjects();
+      document.getElementById("workCategoryFilter").addEventListener("change", renderProjects);
+      document.getElementById("workTopicFilter").addEventListener("change", renderProjects);
+
+      var accordions = [
+        "Open-source licensing for movement-wide adoption",
+        "Cross-disciplinary pairing of artists and scientists",
+        "Playful formats over traditional advocacy templates",
+        "Global creative network across 100+ countries",
+        "Rapid response visual residencies",
+        "Tailored strategic narrative design",
+        "Long-term movement infrastructure building",
+        "Nonprofit public charity transparency"
+      ];
+      document.getElementById("aboutAccordions").innerHTML = accordions.map(function (title, i) {
+        return '<div class="accordion-item"><button type="button" class="accordion-btn"><span>0' + (i + 1) + ' — ' + title + '</span><span>+</span></button><div class="accordion-panel">Details recorded at studio level under What sets Us apart.</div></div>';
+      }).join("");
+      document.getElementById("aboutAccordions").addEventListener("click", function (e) {
+        var btn = e.target.closest(".accordion-btn");
+        if (!btn) return;
+        btn.parentElement.classList.toggle("open");
+      });
+
+      var journalArticles = [
+        { title: "Coveted Conditions", date: "Nov 15, 2026", year: "2026", order: 4 },
+        { title: "New free illustration collection on climate migration", date: "Jun 11, 2026", year: "2026", order: 3 },
+        { title: "Fun over Format, Forever", date: "Jun 10, 2026", year: "2026", order: 2 },
+        { title: "The Revolution Will Be Dreamed: Future Atelier in conversation with Axis Collective Lab", date: "Mar 31, 2026", year: "2026", order: 1 }
+      ];
+      function renderJournal() {
+        var sort = document.getElementById("journalSortFilter").value;
+        var items = journalArticles.slice().sort(function (a, b) {
+          return sort === "newest" ? b.order - a.order : a.order - b.order;
+        });
+        document.getElementById("journalList").innerHTML = items.map(function (a) {
+          return '<article class="card-box"><div class="journal-meta">' + a.date + '</div><h3>' + a.title + '</h3></article>';
+        }).join("");
+      }
+      renderJournal();
+      document.getElementById("journalSortFilter").addEventListener("change", renderJournal);
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

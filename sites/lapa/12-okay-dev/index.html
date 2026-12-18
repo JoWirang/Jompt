@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elena Vance Press® — Your next dev friend is one post away.</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:#C9F24B;color:#111;
+    background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);
+    background-size:56px 56px;line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  /* §8A row 5: no preloader — hero loads immediately; hero tiles are static at rest (no motion on the hero). */
+  /* header pill */
+  header{padding:20px 0 8px}
+  .pill{background:#fff;border-radius:999px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 28px;max-width:1180px;margin:0 auto}
+  /* §8A row 3: nav links fade in within ~5 s of load (only the "Elena Vance Press" logo is visible at first).
+     Duration is an approximation — observation recorded only "within ~5 s", no exact timing. */
+  .nav-links{display:flex;flex-wrap:wrap;gap:18px;align-items:center;opacity:0;animation:navFadeIn 5s ease forwards}
+  .nav-links a{font-size:13px;font-weight:700;letter-spacing:.06em;text-decoration:none}
+  @keyframes navFadeIn{from{opacity:0}to{opacity:1}}
+  .logo{font-weight:900;font-size:22px;letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:2px}
+  .logo .ok{background:#FFD400;color:#111;padding:2px 8px;border-radius:6px}
+  .logo .dev{background:#111;color:#FFD400;padding:2px 8px;border-radius:6px}
+  .logo sup{font-size:11px}
+  /* hero */
+  .hero{text-align:center;padding:64px 0 40px}
+  .hero h1{font-size:clamp(56px,11vw,150px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+  .hero h2{font-size:clamp(28px,4.5vw,56px);font-weight:800;line-height:1.02;letter-spacing:-.02em;margin-top:18px}
+  .hero p.sub{max-width:640px;margin:22px auto 0;font-size:18px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .btn{display:inline-block;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 26px;font-size:16px}
+  .btn-black{background:#111;color:#fff}
+  .btn-white{background:#fff;color:#111}
+  /* stats */
+  .stats{background:#fff;border-radius:24px;padding:28px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;margin:20px 0 48px}
+  .stat b{display:block;font-size:30px;font-weight:800}
+  .stat span{font-size:14px}
+  .stat-links a{font-weight:700;text-decoration:none;margin-left:18px}
+  /* sections */
+  section.block{margin:0 0 56px}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{background:#fff;border-radius:20px;padding:24px}
+  .card h3{font-size:20px;font-weight:800;margin-bottom:8px}
+  .card p{font-size:15px}
+  .quote-card{background:#fff;border-radius:20px;padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .quote-card blockquote{font-size:22px;font-weight:700;line-height:1.35}
+  .quote-card cite{display:block;margin-top:14px;font-style:normal;font-size:15px}
+  .photo-ph{background:linear-gradient(135deg,#FFD400,#111);border-radius:16px;min-height:220px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;padding:16px}
+  .video-ph{background:#111;color:#fff;border-radius:20px;min-height:260px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:700}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .two-col .card p{margin-bottom:18px}
+  /* §8A rows 6–7 (scroll reveals): the gallery grid starts tilted in perspective with a
+     dark fade at its bottom edge; on entering view it flattens and the fade lifts.
+     Transition durations are approximations — no durations were recorded. */
+  #whats-new{position:relative}
+  #whats-new .cards{transform:perspective(1000px) rotateX(12deg);transform-origin:top center;
+    transition:transform .7s ease}
+  #whats-new.in-view .cards{transform:perspective(1000px) rotateX(0deg)}
+  .gallery-fade{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;
+    background:linear-gradient(transparent,rgba(0,0,0,.55));transition:opacity .7s ease}
+  #whats-new.in-view .gallery-fade{opacity:0}
+  /* §8A row 10: gallery covers start black/blank with titles visible; the (placeholder)
+     cover content "loads" after ~5 s (observed wait). Video covers never load — see below. */
+  .gallery-cover{background:#000;border-radius:16px 16px 0 0;min-height:140px;margin:-24px -24px 16px;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;padding:16px}
+  .gallery-cover .cover-loaded{display:none}
+  #whats-new.covers-loaded .gallery-cover:not(.video-cover){background:linear-gradient(135deg,#C9F24B,#7a5cff)}
+  #whats-new.covers-loaded .gallery-cover:not(.video-cover) .cover-blank{display:none}
+  #whats-new.covers-loaded .gallery-cover:not(.video-cover) .cover-loaded{display:block}
+  /* §8A row 11: gallery video covers do NOT play in this browser — disabled placeholders
+     with a play icon and the browser's message. No real video element anywhere. */
+  .gallery-cover.video-cover{flex-direction:column;gap:8px}
+  .gallery-cover.video-cover .play-icon{font-size:28px}
+  .gallery-cover.video-cover .video-error{font-size:14px;font-weight:400;color:#ddd}
+  /* §8A row 7: purple section — lower text looks semi-transparent/fading in as it enters view.
+     Reveal timing was not recorded; the transition below is an approximation. */
+  .purple-section{background:#7a5cff;color:#fff;border-radius:20px;padding:32px;margin:0 0 56px}
+  .purple-section h2{font-size:clamp(28px,4.5vw,48px);font-weight:800;line-height:1.05}
+  .purple-section .purple-lower{opacity:.35;margin-top:16px;font-size:17px;
+    transition:opacity .6s ease}
+  .purple-section.in-view .purple-lower{opacity:1}
+  /* §8A row 8: hovering "CREATE A PROFILE" produced no visible change (purple pill,
+     white text, unchanged) — so this button deliberately has NO hover change. */
+  .btn-create-profile{background:#7a5cff;color:#fff}
+  .btn-create-profile:hover{background:#7a5cff;color:#fff}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .plan{background:#fff;border-radius:20px;padding:26px}
+  .plan h3{font-size:22px;font-weight:800}
+  .plan .price{font-size:34px;font-weight:800;margin:8px 0}
+  .plan .tag{font-size:15px;margin-bottom:14px}
+  .plan ul{list-style:none;margin-bottom:20px}
+  .plan li{padding:5px 0;font-size:15px}
+  .plan li::before{content:"✓ "}
+  .biz{background:#111;color:#fff;border-radius:20px;padding:26px;margin-top:18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .biz p{font-size:17px}
+  /* §8A row 4: bottom marquee scrolls left continuously — the ONLY continuous motion at rest.
+     Speed was not recorded; the 30 s loop duration is an approximation. Hero tiles stay static. */
+  .marquee{background:#111;color:#C9F24B;overflow:hidden;white-space:nowrap;padding:14px 0;
+    font-weight:800;font-size:20px;letter-spacing:.04em}
+  .marquee-track{display:inline-block;animation:marqueeLeft 30s linear infinite}
+  @keyframes marqueeLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  /* testimonials */
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{border:2px solid #111;background:#fff;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer;font-size:15px}
+  .tab[aria-selected="true"]{background:#111;color:#fff}
+  .panel{background:#fff;border-radius:20px;padding:30px;font-size:20px;font-weight:700;line-height:1.4}
+  .panel cite{display:block;margin-top:14px;font-style:normal;font-size:15px;font-weight:400}
+  /* faq */
+  .faq-item{background:#fff;border-radius:16px;margin-bottom:10px;overflow:hidden}
+  .faq-q{width:100%;text-align:left;background:none;border:0;padding:18px 22px;font-size:17px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+  .faq-a{padding:0 22px 18px;font-size:15px;display:none}
+  .faq-item.open .faq-a{display:block}
+  /* footer */
+  footer{background:#111;color:#fff;border-radius:24px 24px 0 0;padding:40px 0 24px;margin-top:20px}
+  footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  footer h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;color:#C9F24B}
+  footer ul{list-style:none}
+  footer li{padding:3px 0}
+  footer a{color:#fff;text-decoration:none}
+  footer .copy{margin-top:32px;font-size:14px;color:#bbb}
+  @media (max-width:760px){
+    .cards,.plans,.two-col,.quote-card{grid-template-columns:1fr}
+    footer .cols{grid-template-columns:1fr 1fr}
+    .stats{flex-direction:column;align-items:flex-start}
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="pill"><a class="logo" href="index.html" aria-label="Elena Vance Press home"><span class="ok">Elena Vance Press</span><span class="dev">DEV<sup>®</sup></span></a>
+  <!-- §8A row 3: links fade in within ~5 s of load (logo only at first). Destinations for
+       links whose targets were not observed follow the existing footer conventions in this replica. -->
+  <nav class="nav-links" aria-label="Main">
+    <a href="index.html">SOCIAL</a><a href="#whats-new">GALLERY</a><a href="directory.html">DIRECTORY</a><a href="#whats-new">ARTICLES</a><a href="directory.html">JOBS</a><a href="pricing.html">PRICING</a><a href="pricing.html">SIGN UP</a><a href="index.html">LOGIN</a>
+  </nav></div>
+</header>
+
+<main class="wrap">
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Elena Vance Press<sup>®</sup></h1>
+    <h2>YOUR NEXT DEV FRIEND IS ONE POST AWAY.</h2>
+    <p class="sub">A friendly space where creative web developers, designers and studios post work, connect with peers, get feedback and grow their careers.</p>
+    <div class="cta-row">
+      <a class="btn btn-black" href="pricing.html">Join Elena Vance Press →</a>
+      <a class="btn btn-white" href="#whats-new">Browse the gallery ↗</a>
+    </div>
+  </div>
+
+  <!-- §8A row 4: bottom marquee, scrolling left continuously (only continuous motion at rest). -->
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">DEVELOPERS ✿ STUDIOS ✿ AGENCIES ✿ DESIGNERS ✿ DEVELOPERS ✿ STUDIOS ✿ AGENCIES ✿ DESIGNERS ✿&nbsp;</div></div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><b>10,000+</b><span>members</span></div>
+    <div class="stat"><b>5,000+</b><span>companies</span></div>
+    <div class="stat"><b>2,000+</b><span>jobs</span></div>
+    <div class="stat"><b>500+</b><span>articles</span></div>
+    <div class="stat-links"><a href="directory.html">View directory →</a><a href="directory.html">Post a job →</a></div>
+  </div>
+
+  <!-- What's new (the replica's gallery grid — see §8) -->
+  <section class="block" id="whats-new">
+    <p class="eyebrow">WHAT'S NEW?</p>
+    <div class="cards">
+      <!-- §8A rows 10–11: covers start black/blank with titles visible. The 3 video covers
+           never play — disabled placeholders ("Unable to play media."). Which gallery tiles
+           are the videos was not recorded by title, so the 3 video covers here are
+           representative; the remaining cover "loads" after ~5 s (observed wait). -->
+      <article class="card"><div class="gallery-cover video-cover"><span class="play-icon">▶</span><span class="video-error">Unable to play media.</span></div><h3>Founder of Elena Vance Press shares his insights on the future of web design — New member spotlight</h3></article>
+      <article class="card"><div class="gallery-cover video-cover"><span class="play-icon">▶</span><span class="video-error">Unable to play media.</span></div><h3>From beginner to pro: How to build a portfolio that gets you hired</h3></article>
+      <article class="card"><div class="gallery-cover video-cover"><span class="play-icon">▶</span><span class="video-error">Unable to play media.</span></div><h3>What's new in web design this week — Fresh new resources</h3></article>
+      <article class="card"><div class="gallery-cover"><span class="cover-blank">[Cover loading…]</span><span class="cover-loaded">[Cover image placeholder — no image captured]</span></div><h3>Elena Vance Press is now on YouTube — Watch our latest video on how to get started with Sitebuilder</h3></article>
+    </div>
+    <div class="gallery-fade" aria-hidden="true"></div>
+  </section>
+
+  <!-- §8A row 7: purple section — lower text fades in as it enters view. Lower-text wording
+       was not captured verbatim, so it is a placeholder; only the heading is verbatim. -->
+  <section class="purple-section">
+    <h2>A social feed that doesn't manipulate you.</h2>
+    <p class="purple-lower">[Lower text — not captured verbatim]</p>
+  </section>
+
+  <!-- From the community -->
+  <section class="block">
+    <p class="eyebrow">FROM THE COMMUNITY</p>
+    <div class="quote-card">
+      <div class="photo-ph">[Photo placeholder — community card image not captured verbatim]</div>
+      <div>
+        <blockquote>"A great website is one that serves its purpose. It should be easy to use, fast, and beautiful. It's not just about the design, it's about the experience."</blockquote>
+        <cite>— Milo, Founder of Elena Vance Press</cite>
+        <p style="margin-top:16px"><a href="#whats-new" style="font-weight:700;text-decoration:none">Read more →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Make it yours -->
+  <section class="block">
+    <p class="eyebrow">MAKE IT YOURS</p>
+    <div class="two-col">
+      <div class="card">
+        <p>Create your own profile, showcase your work, and connect with other developers.</p>
+        <a class="btn btn-black btn-create-profile" href="directory.html">Create your profile →</a>
+      </div>
+      <div class="video-ph">[Video placeholder — video present in page data; playback not verified]</div>
+    </div>
+  </section>
+
+  <!-- See what's happening -->
+  <section class="block">
+    <p class="eyebrow">SEE WHAT'S HAPPENING</p>
+    <div class="two-col">
+      <div class="card">
+        <p>Stay up to date with the latest trends, resources, and jobs in the web design community.</p>
+        <a class="btn btn-black" href="#whats-new">Browse the gallery →</a>
+      </div>
+      <div class="video-ph">[Video placeholder — video present in page data; playback not verified]</div>
+    </div>
+  </section>
+
+  <!-- Talk to us -->
+  <section class="block">
+    <p class="eyebrow">TALK TO US</p>
+    <div class="card">
+      <p>Have a question? Want to collaborate? We'd love to hear from you.</p>
+      <a class="btn btn-black" href="mailto:hello@elenavancepress.example">Get in touch →</a>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="block" id="pricing">
+    <p class="eyebrow">PRICING</p>
+    <p style="font-size:20px;font-weight:700;margin-bottom:20px">Choose the plan that's right for you.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0</p>
+        <p class="tag">For individuals just getting started.</p>
+        <ul><li>Create a profile</li><li>Post work</li><li>Join the community</li><li>Access to resources</li></ul>
+        <a class="btn btn-black" href="pricing.html">Join for free</a>
+      </div>
+      <div class="plan">
+        <h3>PRO</h3>
+        <p class="price">$9/monthly</p>
+        <p class="tag">For professionals who want to stand out.</p>
+        <ul><li>Everything in Free</li><li>Featured profile</li><li>Unlimited posts</li><li>Priority support</li><li>Access to exclusive content</li></ul>
+        <a class="btn btn-black" href="pricing.html">Go PRO</a>
+      </div>
+      <div class="plan">
+        <h3>Lifetime</h3>
+        <p class="price">$249 one-time</p>
+        <p class="tag">For those who want to invest in their career.</p>
+        <ul><li>Everything in PRO</li><li>Lifetime access</li><li>No monthly fees</li><li>Exclusive badge</li></ul>
+        <a class="btn btn-black" href="pricing.html">Get Lifetime</a>
+      </div>
+    </div>
+    <div class="biz">
+      <p>Looking for a plan for your team or studio? Business plans start at $18/month.</p>
+      <a class="btn btn-white" href="pricing.html">Contact us</a>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="block">
+    <p class="eyebrow">WHAT PEOPLE SAY</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="0">Sena</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="1">Jonah</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="2">[not captured]</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="3">[not captured]</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="4">[not captured]</button>
+    </div>
+    <div class="panel" id="testimonial-panel">
+      <blockquote>"Elena Vance Press has been a game-changer for my career. I've connected with so many talented developers and designers, and I've learned so much from the community."</blockquote>
+      <cite>— Sena, Web Developer</cite>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block">
+    <p class="eyebrow">FAQ</p>
+    <div class="faq-item"><button class="faq-q">What is Elena Vance Press? <span>+</span></button><div class="faq-a">[Answer not captured — FAQ answers were not opened during observation]</div></div>
+    <div class="faq-item"><button class="faq-q">How do I join Elena Vance Press? <span>+</span></button><div class="faq-a">[Answer not captured — FAQ answers were not opened during observation]</div></div>
+    <div class="faq-item"><button class="faq-q">Is Elena Vance Press free? <span>+</span></button><div class="faq-a">[Answer not captured — FAQ answers were not opened during observation]</div></div>
+    <div class="faq-item"><button class="faq-q">What kind of content can I post on Elena Vance Press? <span>+</span></button><div class="faq-a">[Answer not captured — FAQ answers were not opened during observation]</div></div>
+    <div class="faq-item"><button class="faq-q">How do I get featured on Elena Vance Press? <span>+</span></button><div class="faq-a">[Answer not captured — FAQ answers were not opened during observation]</div></div>
+    <div class="faq-item"><button class="faq-q">How do I contact Elena Vance Press? <span>+</span></button><div class="faq-a">[Answer not captured — FAQ answers were not opened during observation]</div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Navigate</h4><ul><li><a href="index.html">Home</a></li><li><a href="index.html">Social</a></li><li><a href="index.html#whats-new">Gallery</a></li><li><a href="directory.html">Directory</a></li><li><a href="index.html#whats-new">Articles</a></li><li><a href="directory.html">Jobs</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+      <div><h4>Socials</h4><ul><li><a href="index.html">X</a></li><li><a href="index.html">Instagram</a></li><li><a href="index.html">LinkedIn</a></li><li><a href="index.html">YouTube</a></li><li><a href="index.html">Discord</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="mailto:hello@elenavancepress.example">hello@elenavancepress.example</a></li><li><a href="index.html">Discord</a></li><li><a href="index.html">X</a></li><li><a href="index.html">Instagram</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="index.html">Privacy Policy</a></li><li><a href="index.html">Terms of Service</a></li></ul></div>
+    </div>
+    <p class="copy">© 2026 Elena Vance Press®. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  // Testimonial tabs (5 tabs; only 2 quotes captured verbatim)
+  var quotes = [
+    {t: "ELENA VANCE PRESS has been a game-changer for my career. I've connected with so many talented developers and designers, and I've learned so much from the community.", c: "— Sena, Web Developer"},
+    {t: "I've been a member of Elena Vance Press for over a year now, and I can't imagine my career without it. The community is so supportive and helpful, and I've learned so much from the members.", c: "— Jonah, Web Designer"},
+    {t: "[Testimonial not captured verbatim — see §12]", c: ""},
+    {t: "[Testimonial not captured verbatim — see §12]", c: ""},
+    {t: "[Testimonial not captured verbatim — see §12]", c: ""}
+  ];
+  var panel = document.getElementById('testimonial-panel');
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(b){ b.setAttribute('aria-selected','false'); });
+      btn.setAttribute('aria-selected','true');
+      var q = quotes[Number(btn.getAttribute('data-tab'))];
+      if (q.c) {
+        panel.innerHTML = '<blockquote>"' + q.t + '"</blockquote><cite>' + q.c + '</cite>';
+      } else {
+        panel.innerHTML = '<blockquote>' + q.t + '</blockquote>';
+      }
+    });
+  });
+  // §8A rows 6–7: scroll reveals — tilted gallery grid flattens and the purple-section
+  // lower text fades in as each enters view. No pinned section, no parallax (not observed).
+  (function(){
+    var gallery = document.getElementById('whats-new');
+    var purple = document.querySelector('.purple-section');
+    function reveal(el){ if (el) el.classList.add('in-view'); }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } });
+      }, {threshold: 0.15});
+      if (gallery) io.observe(gallery);
+      if (purple) io.observe(purple);
+    } else { reveal(gallery); reveal(purple); }
+    // §8A row 10: gallery covers load in after ~5 s (observed wait on /gallery).
+    // Video covers are excluded — they stay disabled ("Unable to play media.").
+    if (gallery) setTimeout(function(){ gallery.classList.add('covers-loaded'); }, 5000);
+  })();
+  document.querySelectorAll('.faq-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+</script>
+</body>
+</html>

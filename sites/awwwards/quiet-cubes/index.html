@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivulet Ceramics Works — Maximize Focus &amp; Productivity at Your Workplace</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .dead { cursor: default; }
+
+  /* Splash gate */
+  #gate { min-height: 100vh; background: black; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 40px 20px; }
+  #gate .logo { font-size: 32px; font-weight: bold; letter-spacing: 1px; }
+  #gate h1 { font-size: 40px; font-weight: bold; }
+  #gate .pods { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #gate .pods button { font-family: sans-serif; font-size: 16px; padding: 14px 26px; border-radius: 100px; border: 1px solid white; background: transparent; color: white; cursor: pointer; }
+  #gate .pods button.home { background: steelblue; border-color: steelblue; }
+  #gate .pods button.outdoor { background: olive; border-color: olive; }
+  #gate .pods button.nursing { background: beige; border-color: beige; color: black; }
+  #gate .wait { font-size: 15px; color: lightgrey; }
+  #gate .tag { font-size: 18px; color: lightgrey; }
+
+  /* Header */
+  header { display: flex; align-items: center; gap: 28px; padding: 18px 40px; background: white; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid lightgrey; }
+  header .logo { font-size: 24px; font-weight: bold; }
+  header nav { display: flex; gap: 22px; font-size: 15px; margin-left: 24px; flex-wrap: wrap; }
+  header .order { margin-left: auto; background: black; color: white; border-radius: 100px; padding: 11px 24px; font-size: 15px; font-weight: bold; }
+
+  /* Hero */
+  .hero { background: orange; background: linear-gradient(180deg, darkorange, orange, gold); color: white; text-align: center; padding: 96px 24px 64px; }
+  .hero h1 { font-size: 72px; line-height: 1.05; font-weight: bold; max-width: 900px; margin: 0 auto; }
+  .hero p.sub { font-size: 22px; margin-top: 24px; }
+  .hero .pod { margin: 56px auto 0; max-width: 520px; background: white; color: black; border: 6px solid black; border-radius: 24px 24px 8px 8px; padding: 64px 24px 24px; font-size: 20px; font-weight: bold; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  section { padding: 72px 0; }
+  h2 { font-size: 48px; line-height: 1.1; font-weight: bold; }
+
+  /* Pod carousel */
+  .carousel { background: whitesmoke; position: relative; cursor: none; }
+  .carousel h2 { text-align: center; }
+  .podcards { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-top: 40px; }
+  .podcard { background: white; border: 4px solid black; border-radius: 24px; padding: 40px 32px; width: 340px; text-align: center; }
+  .podcard .podimg { background: lightgrey; border-radius: 16px; height: 220px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: dimgrey; }
+  .podcard h3 { font-size: 28px; margin-top: 24px; }
+  .podcard p { font-size: 16px; line-height: 1.6; margin-top: 10px; color: dimgrey; }
+  #follow-pill { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; background: black; color: white; border-radius: 6px; padding: 12px 20px; font-size: 15px; font-weight: bold; white-space: nowrap; opacity: 0; transform: translate(-50%, -50%); transition: transform 500ms ease, opacity 200ms ease; }
+  #follow-pill.on { opacity: 1; }
+
+  /* Video section */
+  .video-sec { text-align: center; }
+  .videoframe { margin: 32px auto 0; max-width: 860px; background: black; color: white; border-radius: 16px; padding: 120px 24px 32px; }
+  .videoframe .scene { font-size: 18px; color: lightgrey; }
+  .videoframe .caption { font-size: 24px; margin-top: 48px; font-style: italic; }
+
+  /* Features */
+  .features { background: beige; }
+  .features .feat { padding: 40px 0; border-top: 1px solid tan; }
+  .features .feat:first-of-type { border-top: none; }
+  .features h3 { font-size: 36px; }
+
+  /* Press */
+  .press { text-align: center; }
+  .press .label { font-size: 15px; letter-spacing: 2px; color: dimgrey; }
+  .press .brand { font-size: 44px; font-weight: bold; margin-top: 16px; }
+  .press blockquote { font-size: 26px; line-height: 1.5; max-width: 760px; margin: 28px auto 0; }
+  .press .read { display: inline-block; margin-top: 24px; border: 1px solid black; border-radius: 100px; padding: 12px 26px; font-size: 15px; font-weight: bold; }
+  .press .founder { margin-top: 24px; font-size: 15px; line-height: 1.8; color: dimgrey; }
+
+  /* CTA + footer */
+  .cta { text-align: center; background: orange; color: white; padding: 80px 24px; }
+  .cta h2 { font-size: 52px; }
+  .cta .btn { display: inline-block; margin-top: 28px; background: white; color: black; border-radius: 100px; padding: 16px 36px; font-size: 17px; font-weight: bold; }
+  footer { background: black; color: white; padding: 56px 40px 32px; }
+  footer .cols { max-width: 1200px; margin: 0 auto; display: flex; gap: 48px; flex-wrap: wrap; font-size: 15px; line-height: 2.2; }
+  footer .cols .col { min-width: 180px; }
+  footer .cols .head { font-weight: bold; }
+  footer .contact { max-width: 1200px; margin: 32px auto 0; font-size: 15px; line-height: 2; color: lightgrey; }
+  footer .made { max-width: 1200px; margin: 24px auto 0; font-size: 14px; color: grey; }
+
+  /* Privacy policy view */
+  .policy { padding: 48px 0 80px; }
+  .policy h1 { font-size: 56px; font-weight: bold; }
+  .policy .updated { margin-top: 12px; font-size: 15px; color: dimgrey; }
+  .policy h2 { font-size: 28px; margin-top: 36px; }
+  .policy p { font-size: 17px; line-height: 1.7; margin-top: 14px; max-width: 820px; }
+  .back { display: inline-block; margin: 24px 0; cursor: pointer; font-size: 15px; color: steelblue; }
+</style>
+</head>
+<body>
+
+<!-- Splash gate -->
+<div id="gate">
+  <div class="logo">Rivulet Ceramics Works</div>
+  <h1>Select Your Pod</h1>
+  <div class="pods">
+    <button data-gate>Office Pods</button>
+    <button data-gate class="home">Home Pods</button>
+    <button data-gate class="outdoor">Outdoor Pods</button>
+    <button data-gate class="nursing">Nursing Pods</button>
+  </div>
+  <div class="wait">Please wait...</div>
+  <div class="tag">The World's Most Advanced Pods &amp; Booths</div>
+</div>
+
+<!-- Homepage -->
+<div id="home" class="view">
+  <header>
+    <span class="logo">Rivulet Ceramics Works</span>
+    <nav>
+      <span class="dead">Office Pods</span>
+      <span class="dead">Home Pods</span>
+      <span class="dead">Outdoor Pods</span>
+      <span class="dead">Nursing Pods</span>
+    </nav>
+    <span class="order dead">ORDER NOW</span>
+  </header>
+
+  <div class="hero">
+    <h1>Maximize Focus &amp; Productivity at Your Workplace</h1>
+    <p class="sub">The World's Most Advanced Office Pods &amp; Booths</p>
+    <div class="pod">Rivulet Ceramics Works</div>
+  </div>
+
+  <section class="carousel" id="carousel">
+    <div class="wrap">
+      <h2>Rivulet Ceramics Works Spaces Built for 1 to 10 Minds</h2>
+      <div class="podcards">
+        <div class="podcard dead">
+          <div class="podimg">1 Person Pod</div>
+          <h3>1 Person Pod</h3>
+          <p>The perfect space for calls and concentration.</p>
+        </div>
+        <div class="podcard dead">
+          <div class="podimg">2 Person Pod</div>
+          <h3>2 Person Pod</h3>
+          <p>A calm zone to plan, align and drive teamwork forward.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="follow-pill">GO CUSTOMIZE</div>
+
+  <section class="video-sec">
+    <div class="wrap">
+      <div class="videoframe">
+        <div class="scene">Testimonial video — man seated in a suit beside the pod</div>
+        <div class="caption">i would do all my work in this little pod</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <h2>Crafted With Technology</h2>
+      <div class="feat"><h3>Smart Ventilation</h3></div>
+      <div class="feat"><h3>Privacy Glass</h3></div>
+      <div class="feat"><h3>Materials</h3></div>
+    </div>
+  </section>
+
+  <section class="press">
+    <div class="wrap">
+      <div class="label">As featured by</div>
+      <div class="brand">Forbes</div>
+      <blockquote>A game-changing solution for teams who value privacy, design, and deep work.</blockquote>
+      <span class="read dead">READ FULL ARTICLE</span>
+      <div class="founder">Founder Of Rivulet Ceramics Works<br>AKHIT HONAWAR</div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Your Pod Is Just a Click Away</h2>
+    <span class="btn dead">GO CUSTOMIZE</span>
+  </div>
+
+  <footer>
+    <div class="cols">
+      <div class="col">
+        <div class="head">CONTACT US</div>
+        hello@rivuletceramicsworks.example<br>
+        USA &amp; CANADA<br>
+        +1 (718) 689-8376
+      </div>
+      <div class="col">
+        <div class="head">PODS</div>
+        OFFICE PODS<br>
+        HOME PODS<br>
+        OUTDOOR PODS<br>
+        NURSING PODS
+      </div>
+      <div class="col">
+        <div class="head">LEGAL</div>
+        REFUND &amp; RETURN POLICY<br>
+        <a data-view="policy">PRIVACY POLICY</a><br>
+        TERMS OF SERVICE
+      </div>
+    </div>
+    <div class="contact">hello@rivuletceramicsworks.example — USA &amp; CANADA — +1 (718) 689-8376</div>
+    <div class="made">Made by adelt with ♥</div>
+  </footer>
+</div>
+
+<!-- Privacy Policy view -->
+<div id="policy" class="view">
+  <div class="wrap">
+    <span class="back" data-view="home">&larr; Back to homepage</span>
+    <div class="policy">
+      <h1>Privacy policy</h1>
+      <p class="updated">Last updated: 24th April, 2024.</p>
+      <p>This Privacy Policy explains how Rivulet Ceramics Works ("we", "our", or "us") collects, uses, and discloses your personal information when you use our website www.Rivulet Ceramics Works.co (the "Site") or interact with any of our services (the "Services").</p>
+      <p>By accessing or using our Services, you agree to the collection, use, and disclosure of your personal information in accordance with this policy. If you do not agree, please do not use the Services.</p>
+      <h2>Updates to this policy</h2>
+      <p>We may revise this policy from time to time for operational, legal, or regulatory reasons. Any changes will be posted on this page, along with the updated date.</p>
+      <h2>What we collect</h2>
+      <p>Information you provide directly</p>
+      <p>Information from cookies</p>
+      <p>We automatically collect Usage Data such as:</p>
+      <p>Cookies and similar technologies are used to power site functionality and personalize your experience. You may control or block cookies through your browser, though some features may be affected.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Splash gate: any pod choice enters the homepage (choice is not remembered).
+  var gate = document.getElementById('gate');
+  var home = document.getElementById('home');
+  var policy = document.getElementById('policy');
+  document.querySelectorAll('[data-gate]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      gate.style.display = 'none';
+      home.classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Second page: Privacy Policy view.
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = el.getAttribute('data-view');
+      home.classList.toggle('active', target === 'home');
+      policy.classList.toggle('active', target === 'policy');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // "GO CUSTOMIZE" pill follows the cursor over the pod carousel.
+  // Smoothing 500 ms measured from Webflow IX2 "Go Customize Move" (a-12).
+  var pill = document.getElementById('follow-pill');
+  var carousel = document.getElementById('carousel');
+  carousel.addEventListener('mousemove', function (e) {
+    pill.style.left = e.clientX + 'px';
+    pill.style.top = e.clientY + 'px';
+    pill.classList.add('on');
+  });
+  carousel.addEventListener('mouseleave', function () {
+    pill.classList.remove('on');
+  });
+</script>
+</body>
+</html>

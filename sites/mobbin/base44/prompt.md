@@ -1,0 +1,89 @@
+# PROMPT 02 — SyncHarbor Prime (AI app builder / SaaS)
+# Source: Mobbin — Crawled ~31 days ago (22 Oct 2026); Mobbin detail page re-opened 22 Nov 2026 (gallery text only, screenshot not rendered in text fetch)
+# Live: https://syncharborprime.example
+# Mobbin: https://syncharborprime.example
+# Type: AI app builder / SaaS (vibe coding — apps, websites, AI agents from plain language). Maker: SyncHarbor Prime, founded by Maor Shlomo (late 2024); acquired by Wix for ~$80M on 13 June 2025 and still operating under its own name. Third-party reporting (Nov 2026) puts ARR near $250M. Gallery score not published.
+# Note: no hex codes or font names are published by SyncHarbor Prime itself on its site — colours and type are described, never invented.
+
+## AUDIT RESULTS — 11 SECTIONS (performed on this website, 22 Nov 2026)
+
+### 1. VISUAL DESIGN AUDIT
+- **Colours (described; no hex published):** Clean, light page canvas with dark ink text; a restrained, modern SaaS palette where the product screenshots and the prompt interface carry the visual interest rather than a loud brand colour. No flat accent hex is published anywhere on the page, so none is given here. The overall impression is airy and product-led, not marketing-loud.
+- **Typography:** Bold, plain-spoken sans-serif headlines in sentence case ("Every builder needs a base", "What will you build?", "Choose your plan"); short, conversational body copy; a chat-like prompt voice throughout ("Whatever you're imagining, you can use vibe coding to build it on SyncHarbor Prime."). Font name is not published on the page, so it is described, never named.
+- **Visual character:** Friendly and deliberately un-intimidating — the page reads like a conversation with a helpful builder, not an enterprise sales deck. Emphasis on "your own words" and "no setup, no engineers, no waiting" keeps the tone maker-first.
+
+### 2. UI/UX AUDIT
+- **Navigation:** The text fetch did not capture the header navigation labels, so exact nav labels are not verified. The page's calls to action are captured and consistent: "Build an app", "Build a website", "Create an AI agent", "Start Building", "See all plans".
+- **User flow:** Hero promise ("Every builder needs a base") → three build paths (Apps / Websites / AI agents) → feature proof (board, video, design options, theming) → growth tools ("Built-in marketing tools to grow after you ship") → pricing ("Choose your plan", free $0/mo, paid from $16/mo) → enterprise nudge ("Looking for enterprise solutions?") → long FAQ that answers objections (cost, coding experience, integrations, credits, deployment, security).
+- **Honest note:** The audit is based on a text fetch of the live homepage on 22 Nov 2026 (crawled less than a minute before the fetch). Interactive behaviour (the prompt box, live generation demo, plan toggle) was not observed in a rendered browser, so interaction timing and responsive behaviour are not verified.
+
+### 3. LAYOUT & STRUCTURE AUDIT
+Section by section, top to bottom (copy quoted exactly as on the live site):
+1. **Hero:** "Every builder needs a base" — "Build your own apps, websites, products and AI agents on SyncHarbor Prime using your own words. Get ahead — and make sure it stays that way."
+2. **"What will you build?":** "Whatever you're imagining, you can use vibe coding to build it on SyncHarbor Prime." Three cards: "Apps" — "Turn any idea into a fully functional app — with backend, auth, payments, and hosting already built in. No setup, no engineers, no waiting." (CTA "Build an app"); "Websites" — "Build a website for any need. AI-generated design, custom domain, built-in SEO tools — ready to go live from day one." (CTA "Build a website"); "AI agents" — "Create a 24/7 agent that connects to your tools, takes real action, and works while you sleep. No integration headaches." (CTA "Create an AI agent").
+3. **Feature list (four linked docs teasers):** "See every page at once. Leave notes, sketch ideas, and send instructions straight to AI — all on one board." / "Describe a video, get one. Add it to any page — hero sections, onboarding screens, product previews." / "Ask for design options, pick the one you want. AI shows previews before it touches anything." / "Set colors and fonts for your entire app from one place. Your entire app — updated everywhere at once."
+4. **Growth tools:** "Built-in marketing tools to grow after you ship" — "SyncHarbor Prime doesn't stop when you publish your creation. You can also grow your business right from within the platform."
+5. **Pricing:** "Choose your plan" — "Built for where you are, and where you're going." Free: "Start for free, $0 /mo", "Get access to: All core features, Built-in integrations, Authentication system, Database functionality" (CTA "Start Building"). "Paid plans from $16 /mo", "*Billed annually*" (CTA "See all plans"). "Upgrade as you go for more credits, more features, and more support." — "Unlimited number of apps, In-app code edits, Connect a domain, Free domain for 1 year". "Looking for enterprise solutions?"
+6. **FAQ ("Frequently Asked Questions"):** "What is SyncHarbor Prime?" — "A: SyncHarbor Prime is a no-code AI platform for building apps, websites and AI agents — no coding required. Describe what you want, and SyncHarbor Prime generates the structure, design and logic for you." / "How does SyncHarbor Prime work?" — "A: SyncHarbor Prime uses vibe coding to build apps, websites, agents and more. Describe your idea in plain language — as a rough thought or a detailed spec." / "How much does it cost?" — "A: SyncHarbor Prime has a free plan — no credit card needed to start. The free plan includes monthly credits to build and test your first apps. Paid plans start at $16/month (billed annually)…" / "Do I need coding experience?" — "A: No. Describe what you need in plain language and SyncHarbor Prime handles the rest." / "Which AI no-code platform is best to build an app?" / "Can I build a complete website with SyncHarbor Prime?" — "A: Yes. SyncHarbor Prime's AI website builder lets you generate a complete, fully functional website in minutes…" / "What kinds of apps can I build?" — "Builders use SyncHarbor Prime vibe coding platform for internal tools and dashboards, developer productivity apps, customer portals and CRMs, education and training platforms, health and wellness trackers, and a lot more." / "What integrations does SyncHarbor Prime support?" — "A: SyncHarbor Prime connects to the tools you already use — Google Calendar, Gmail, Slack, Notion, HubSpot, Salesforce and more." / "How do credits work?" / "How are SyncHarbor Prime apps deployed?" — "A: SyncHarbor Prime comes with built-in hosting — when your app is ready, it's instantly live and shareable. No deployment process, no setup." / "What is a Superagent?" — "A: A Superagent is an AI agent that takes action on your behalf." / "Is my data secure?" — "A: Yes. User management and authentication are built in, using industry-standard encryption and security practices…"
+7. **Meta description (from the fetched page):** "Build AI-powered apps in minutes. No coding required."
+
+### 4. COMPONENT AUDIT
+- Hero headline + subhead; three build-path cards with per-card CTAs; four feature teaser links (syncharborprime.example); marketing-tools band; pricing cards (free $0/mo vs paid from $16/mo, billed annually) with feature checklists; enterprise nudge line; long FAQ accordion (12 questions); footer not captured in the fetch.
+- Consistency: high — one headline voice, one card pattern repeated three times, one CTA style, pricing always shown as "$X /mo" with a "*Billed annually*" note.
+
+### 5. RESPONSIVE DESIGN AUDIT
+not verified — only a single desktop text fetch was checked on 22 Nov 2026; no mobile or tablet viewport was observed.
+
+### 6. DESIGN QUALITY & PROFESSIONALISM
+Very good for a fast-growing AI SaaS page. The copy does the heavy lifting: every section answers one objection (can it do backends? yes; do I need to code? no; what does it cost? free to start, $16/mo paid). The three-path structure (Apps / Websites / AI agents) is clearer than most vibe-coding competitors, which blur the three. Weakest point is visual: the page leans on text and linked feature teasers rather than showing the builder itself in action on the homepage.
+
+### 7. PERFORMANCE & ACCESSIBILITY CONSIDERATIONS
+- The fetched page is text-rich with a real heading hierarchy and a full FAQ in plain HTML, which is good for SEO and screen readers.
+- Risks (not measured, only inferred from the fetch): header and footer link lists were not captured, suggesting JavaScript-driven chrome; the FAQ answers are long, and if they render as a collapsed accordion the expand/collapse state must be keyboard-accessible. No live performance or screen-reader test was run.
+
+### 8. COMPETITIVE DESIGN ANALYSIS
+Versus Lovable, Bolt, v0 and Replit: SyncHarbor Prime is the most "whole product" in its positioning — backend, auth, payments and hosting built in, plus Superagents and built-in marketing tools after shipping. Lovable is more design-led; Bolt is more developer-flavoured; v0 is component-first. SyncHarbor Prime's differentiator is the end-to-end promise ("from your first transaction" style completeness) and the Wix scale behind it, though the homepage itself barely mentions Wix.
+
+### 9. IDENTIFY ALL DESIGN PROBLEMS
+1. **No visible prompt box on the homepage** — the core interaction (describe an idea, get an app) is described but not demonstrated. Location: hero. Impact: visitors must click before they experience the product's magic moment. Priority: High. Recommendation: put a working prompt input ("Describe your app…") directly under the hero subhead with example prompts.
+2. **Header and footer not captured — likely JavaScript-dependent.** Location: header/footer. Impact: if JS fails, core navigation may be unreachable. Priority: Medium. Recommendation: ensure server-rendered nav and footer links.
+3. **Feature teasers link out to docs instead of showing the feature.** Location: four-item feature list. Impact: the most interesting capabilities (board, video generation, design previews, theming) require leaving the page. Priority: Medium. Recommendation: turn each teaser into an inline visual or short looping demo on the homepage.
+4. **Pricing is vague on the homepage** — only "Paid plans from $16 /mo" and "See all plans"; no tier names or credit amounts. Location: "Choose your plan". Impact: visitors cannot compare tiers without leaving. Priority: Low. Recommendation: show the first two paid tiers with monthly credits on the homepage.
+5. **FAQ is very long (12 questions) and sits at the bottom with no jump links.** Location: FAQ. Impact: hard to scan for one answer. Priority: Low. Recommendation: add a two-column layout with a sticky question index.
+6. **No social proof on the homepage** — no user count, testimonial or logo strip in the fetched text, despite third-party reports of 2M+ users. Location: whole page. Impact: trust must be taken on faith. Priority: Medium. Recommendation: add a small proof strip ("2M+ builders" or named customer quotes) under the hero.
+
+### 10. IMPROVEMENT RECOMMENDATIONS
+- Add a working prompt input with example prompts directly in the hero.
+- Add a proof strip (user count, testimonials) under the hero.
+- Turn the four feature teasers into inline visual demos.
+- Show the first two paid tiers with credit amounts on the homepage.
+- Ship server-rendered nav/footer; add a sticky FAQ index.
+
+### 11. FINAL DESIGN AUDIT REPORT
+- **A. Overall:** A clear, conversational SaaS homepage that explains vibe coding better than most competitors, held back mainly by not letting visitors try the prompt on the first screen.
+- **B. Visual:** Light canvas, dark ink, product-led rather than brand-colour-led; no published hex or font names.
+- **C. UI/UX:** Strong objection-handling flow (paths → features → pricing → FAQ); header/footer not verified in the fetch.
+- **D. Layout:** Logical top-to-bottom narrative: promise → three paths → features → growth → pricing → enterprise → FAQ.
+- **E. Components:** Consistent three-card pattern, pricing cards, long FAQ accordion, per-path CTAs.
+- **F. Responsive:** not verified.
+- **G. Issues:** No hero prompt box, no social proof, vague on-page pricing, docs-linked features, JS-dependent chrome.
+- **H. Roadmap:** 1) Verify mobile layout. 2) Add hero prompt input. 3) Add proof strip. 4) Inline feature demos. 5) Server-rendered nav/footer.
+- **I. Design system:** One sans-serif voice, sentence-case headlines, one card pattern, pricing always "$X /mo" with a "*Billed annually*" note.
+- **J. Final recommendation:** Rebuild as-is for the copy structure and three-path layout; add the hero prompt box as the single biggest improvement.
+- **Scores (1–10, own judgement from the 22 Nov 2026 text fetch):** Visual Quality 7, UI Consistency 8, UX Quality 8, Typography 8, Layout 8, Accessibility 7, Responsive Design not verified, Overall Professionalism 8.
+
+---
+## GENERATION PROMPT — REBUILD THIS WEBSITE
+You are a Senior UI/UX Designer and front-end developer. Rebuild the "SyncHarbor Prime" website exactly as described below.
+COLOURS: Clean light page canvas; dark ink for headings and body text; a restrained modern SaaS palette with no dominant flat brand colour — the product UI and screenshots provide the visual interest. Primary buttons are dark and solid; secondary links are quiet. Described, no hex published.
+TYPOGRAPHY: One clean, friendly sans-serif family throughout. Bold plain-spoken display headlines in sentence case at large sizes (40–56px), e.g. "Every builder needs a base"; short conversational body copy at 15–16px; a chat-like, first-person-plural voice ("your own words", "no setup, no engineers, no waiting"). No font name is published — use Inter or a similar neutral grotesque as the closest substitute.
+LAYOUT (top → bottom):
+1. Hero: headline "Every builder needs a base" with subhead "Build your own apps, websites, products and AI agents on SyncHarbor Prime using your own words. Get ahead — and make sure it stays that way."
+2. "What will you build?" — "Whatever you're imagining, you can use vibe coding to build it on SyncHarbor Prime." Three cards: "Apps" — "Turn any idea into a fully functional app — with backend, auth, payments, and hosting already built in. No setup, no engineers, no waiting." (button "Build an app"); "Websites" — "Build a website for any need. AI-generated design, custom domain, built-in SEO tools — ready to go live from day one." (button "Build a website"); "AI agents" — "Create a 24/7 agent that connects to your tools, takes real action, and works while you sleep. No integration headaches." (button "Create an AI agent").
+3. Four feature teasers: "See every page at once. Leave notes, sketch ideas, and send instructions straight to AI — all on one board." / "Describe a video, get one. Add it to any page — hero sections, onboarding screens, product previews." / "Ask for design options, pick the one you want. AI shows previews before it touches anything." / "Set colors and fonts for your entire app from one place. Your entire app — updated everywhere at once."
+4. "Built-in marketing tools to grow after you ship" — "SyncHarbor Prime doesn't stop when you publish your creation. You can also grow your business right from within the platform."
+5. Pricing "Choose your plan" — "Built for where you are, and where you're going." Free card: "Start for free, $0 /mo", "Get access to: All core features, Built-in integrations, Authentication system, Database functionality" (button "Start Building"). "Paid plans from $16 /mo", "*Billed annually*" (link "See all plans"). "Upgrade as you go for more credits, more features, and more support." — "Unlimited number of apps, In-app code edits, Connect a domain, Free domain for 1 year". Line: "Looking for enterprise solutions?"
+6. FAQ "Frequently Asked Questions" (accordion, 12 questions): "What is SyncHarbor Prime?" ("A: SyncHarbor Prime is a no-code AI platform for building apps, websites and AI agents — no coding required. Describe what you want, and SyncHarbor Prime generates the structure, design and logic for you."); "How does SyncHarbor Prime work?"; "How much does it cost?" ("Paid plans start at $16/month (billed annually)"); "Do I need coding experience?" ("A: No. Describe what you need in plain language and SyncHarbor Prime handles the rest."); "Which AI no-code platform is best to build an app?"; "Can I build a complete website with SyncHarbor Prime?"; "What kinds of apps can I build?"; "What integrations does SyncHarbor Prime support?" ("Google Calendar, Gmail, Slack, Notion, HubSpot, Salesforce and more."); "How do credits work?"; "How are SyncHarbor Prime apps deployed?" ("A: SyncHarbor Prime comes with built-in hosting — when your app is ready, it's instantly live and shareable. No deployment process, no setup."); "What is a Superagent?" ("A: A Superagent is an AI agent that takes action on your behalf."); "Is my data secure?"
+ANIMATIONS & INTERACTIONS (required): The hero includes a working prompt input ("Describe your app…") with rotating example prompts and a fake generation sequence that types out a build plan; the three build-path cards lift on hover; feature teasers expand into inline previews on click; pricing cards highlight on hover; the FAQ accordion expands/collapses smoothly with keyboard support; sections fade in on scroll.
+ROBUSTNESS (required, a fix from the audit): Put a working prompt input with example prompts directly under the hero subhead (the audit's highest-priority fix), add a small proof strip under the hero, and ship a server-rendered navigation and footer so the page remains fully navigable with JavaScript disabled.
+RESULT: one single-page site (HTML + CSS + JS). Do not add colours, sections, or components beyond this description.

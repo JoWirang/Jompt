@@ -1,0 +1,33 @@
+# Laporan Beda — Fieldnote Guild One (gabungan No. 618)
+
+Perbandingan antara situs asli (laporan inspeksi batch 84) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Scroll — marquee tools | Marquee nama alat berjalan | Nama alat tampil dalam strip horizontal yang bisa di-scroll; tanpa animasi marquee berdurasi | Tidak — §8A BELUM, "tidak tercatat" |
+| 2 | Homepage | Scroll — nav distorsi/smear | Nav atas smear/terdistorsi jadi pita ghosted yang meregang saat scroll | Nav meregang/smear (skew + stretch) selama scroll (JS, tanpa durasi) | Tidak — §8A Terverifikasi, "tidak tercatat" (terminal-only: "Scroll Distortion" hanya kartu efek katalog) |
+| 3 | Homepage | Pointer — kursor glow + bar oranye | Kursor custom glow + bar oranye mengikuti kursor; lingkaran gelap besar di atas tombol saat hover; bar oranye di atas tautan footer | Lingkaran gelap + glow oranye mengikuti pointer (JS, tanpa durasi); bar oranye muncul mengikuti kursor di atas tautan footer | Tidak — §8A Terverifikasi, "tidak tercatat" (terminal-only: ring .5s, charge .35s/1.9s; glow & bar tidak ada di CSS) |
+| 4 | Homepage | Scroll — reveal preview "Why Fieldnote Guild One" | Reveal preview saat scroll | Kartu preview tampil dengan tab dan bentuk glow; tanpa reveal berdurasi | Tidak — §8A BELUM, "tidak tercatat" |
+| 5 | Homepage | Hover — "Browse All Effects" / "Read Docs" | Kursor jadi lingkaran gelap besar + glow oranye; teks tombol tidak berubah warna jelas | Kursor custom membesar di atas tombol (JS); teks tombol tidak berubah | Tidak — §8A BELUM |
+| 6 | Homepage | Strip atas + hero | "Psst, the first sentence is hiding something." / "The Interaction Layer Your Website Is Missing." ("Missing." oranye) / "Fieldnote Guild One" / nav "Effects +" / "Templates" / "Docs +" / "Pricing" / "Community" / "Blog" / "Sign In" / "Source-first scroll systems, cursor effects, text reveals, page transitions, loaders, backgrounds, and WebGL scenes for React and Next.js. Installed as real files in your project, not a dependency you rent." / "Read Docs →" / "■ Browse All Effects" | Dibangun apa adanya; strip tampil tanpa penjelasan apa yang disembunyikan | Tidak |
+| 7 | Homepage | Marquee | "Built on tools you already trust:" / "React" / "NEXT.js" / "GSAP" / "Three.js" / "WebGL" / "Lenis" / "Motion" / "React…" (berulang) | Dibangun apa adanya, berulang | Tidak |
+| 8 | Homepage | Why Fieldnote Guild One | "WHY Fieldnote Guild One" / "Production-grade motion, without the production complexity." / "Built for Teams Where the Frontend is the Brand." / "180+ effects" (aktif) / "Code you own" / "Tune everything" / tab "Preview" / "Scroll" / "Cursor" / "Text" + area preview hitam dengan glow oranye/kuning | Dibangun apa adanya; glow sebagai bentuk CSS | Tidak |
+| 9 | Homepage | Grid efek | Grid efek/template, nama kartu tidak terbaca | Grid dengan placeholder berlabel (bukan nama karangan) | Tidak — nama tidak terbaca (§12) |
+| 10 | Homepage | Pricing | "PRO" / "Billed $27 every 3 months" / "Go yearly for 3 template credits a year" / "Start Pro"; "PRO+" / "Billed $57 every 3 months" / "Everything: every component & the full template catalogue" / "10 installs a day · copies, CLI & MCP" / "1 template credit every quarter · full catalogue" / "Occasional freebies, on the house" / "Priority access to new drops" / "Code you own · commercial use" / "Get Pro+" / "Your credits are worth more than the plan."; assurances "Cancel anytime" / "Installed code stays in its projects if you cancel" / "INR pricing for India, plus GST" / "Secure self-serve checkout"; angka headline terpotong | Dibangun apa adanya tanpa angka headline (tidak dikarang); PRO putih, PRO+ hitam | Tidak — angka headline terpotong (§12) |
+| 11 | Homepage | FAQ + closing | "Questions, Answered." / "Why use Fieldnote Guild One if I already kno…" / "Do I own the code?" / "Will Fieldnote Guild One effects hurt performance?" / "Does Fieldnote Guild One support reduced motion?" / "View More ↓" / "Build the Interaction Layer Your Website is Missing." / "Browse All Effects" / "Upgrade to Pro" | Dibangun apa adanya, termasuk "Why use Fieldnote Guild One if I already kno…" yang terpotong | Tidak |
+| 12 | Homepage | Footer | "Navigation" / "Fieldnote Guild One" / "Resources" / "© 2026 Fieldnote Guild One. All Rights Reserved." / "Privacy Policy" / "Terms of Service" / "Refund Policy" / "AI Component Catalogue" / "70+ effects free, forever. No credit card." | Dibangun apa adanya | Tidak |
+| 13 | /effects | Second page | "Home / Effects" / "Browse the Fieldnote Guild One." / "Production-ready interaction effects for React and Next.js. Preview any of them live, then copy or install with one command." / "Trending this Week" / "Pixel Text Fill" / "Text 8" / "Spider Particles Backgro…" / "Backgrounds 29" / "Arrow Fill Button" / "Buttons 22" / "185 Effects" / "All" / "Free" / "Pro" / "Featured" / sidebar "All Effects" / "Effect Categories" / "Templates" / "Documentation" / "Legal" / "Pricing" / "Github" / "NPM" / "MCP" | Dibangun sebagai view kedua (klik "Browse All Effects") | Tidak |
+| 14 | Semua | Cookie box | Box kecil tengah bawah: "This website uses cookies. Learn More" / "OK" | Tidak ada di build | Tidak — teks cookie hanya §12 |
+| 15 | Homepage | Sound toggle | Sound toggle di header, tanpa label terbaca | Tidak dibangun | Tidak — tanpa label terbaca (§11) |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Marquee (§8A baris 1, BELUM, "tidak tercatat"): perubahan posisi tidak dicatat; build memakai strip horizontal yang bisa di-scroll tanpa animasi berdurasi.
+- Nav distorsi (§8A baris 2, Terverifikasi, "tidak tercatat"): "Scroll Distortion" hanya kartu efek katalog, bukan perilaku navbar di CSS — build meniru smear dari pengamatan screenshot (JS, tanpa durasi).
+- Kursor glow + bar oranye (§8A baris 3, Terverifikasi, "tidak tercatat"): ring kursor terukur di CSS (transform .5s, charge .35s/1.9s) tapi glow dan bar oranye tidak ada di CSS — build meniru dari pengamatan screenshot (JS, tanpa durasi).
+- Reveal preview "Why Fieldnote Guild One" (§8A baris 4, BELUM, "tidak tercatat"): tidak tertangkap dua state; build menampilkan preview jadi.
+- Hover tombol (§8A baris 5, BELUM): teks tombol tidak berubah — build hanya mengubah kursor.
+- Angka headline harga pricing terpotong — tidak dikutip, tidak dikarang (§12).
+- Nama kartu efek grid homepage tidak terbaca — placeholder berlabel (§11).
+- Apa yang disembunyikan kalimat pertama (strip atas) — tidak dikarang.
+- Sound toggle tanpa label terbaca — tidak dibangun.
+- Cookie box hanya §12, tidak dibangun.

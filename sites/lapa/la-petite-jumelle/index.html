@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kestrel Works Works — Passion for perfection</title>
+<!-- REPLIKA 1:1 Kestrel Works Works (kestrelworksworks.example) — format Moy v2.
+     Sumber: prompt.md Tole (Fase 1, 22 Nov 2026) + lapa-fase-0-batch1-2026-11-22.md (Fase 0, bag. 6)
+     + observasi live Fase 2 batch 8, 23 Nov 2026 (spesifikasi §8A baris 1, 2, 10–14).
+     KRITIS: situs asli digerakkan Canvas/WebGL; konten kanvas ter-render PUTIH KOSONG di
+     browser Fase 0, jadi konten visual TIDAK TERVERIFIKASI. Area kanvas ditandai dengan
+     penanda "[Canvas area …]" — visual kanvas yang tidak teramati JANGAN dikarang.
+     Semua hex adalah PERKIRAAN VISUAL, bukan dari stylesheet. Tidak ada nama font yang
+     dipublikasikan. Subhead hero tampil TERPOTONG persis seperti Fase 0 ("ALWA…") —
+     JANGAN dilengkapi. Nomor telepon mengikuti Fase 0 (+30 210 689 44 70); nomor Tole
+     dicatat sebagai konflik di spesifikasi §12.
+     Perilaku terverifikasi live 23 Nov 2026 yang dibangun di file ini (§8A):
+     gate hitam "CLICK TO ENTER" (klik meredupkan teks, masuk >4 detik); intro kubus
+     wireframe 3D scroll-linked ("FROM CONCEPTION" / "TO PRODUCTION"); SKIP → blank
+     putih ~4 detik → situs utama; toggle dark-mode pill (flip instan, knob kiri→kanan);
+     baris Featured Projects geser horizontal + kursor "+" ; sticky header backdrop blur.
+     Yang TIDAK dibangun (BELUM TERAMATI, §8A baris 14–15): apakah thumbnail hero adalah
+     video (dibangun sebagai still image); fade/slide-in reveal gambar layanan/proyek.
+     Nilai yang tidak diukur live (panjang scroll intro, keyframes kubus, jarak geser
+     strip) TIDAK diklaim sebagai nilai asli — dipakai pendekatan dan ditandai di komentar.
+     Spesifikasi: ../replika-la-petite-jumelle-spesifikasi.md -->
+<style>
+  :root{
+    --bg:#f7f5f2; /* perkiraan visual */
+    --bg-2:#efeae3; /* perkiraan visual */
+    --text:#1a1a18; /* perkiraan visual */
+    --text-2:#6b6b66; /* perkiraan visual */
+    --accent:#8a7a5c; /* perkiraan visual */
+    --border:#e0ddd6; /* perkiraan visual */
+    --canvas-ph:#ece8e0; /* perkiraan visual */
+    --header-bg:rgba(247,245,242,.72); /* pendekatan — blur header terverifikasi, nilai bg tidak */
+  }
+  html.dark{
+    --bg:#141412; /* pendekatan — nilai mode gelap tidak tercatat */
+    --bg-2:#1e1e1b; /* pendekatan */
+    --text:#f2f0ec; /* pendekatan */
+    --text-2:#a8a49c; /* pendekatan */
+    --accent:#b3a37e; /* pendekatan */
+    --border:#33332f; /* pendekatan */
+    --canvas-ph:#232320; /* pendekatan */
+    --header-bg:rgba(20,20,18,.72); /* pendekatan */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  body.locked{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  a:hover{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .marker{border:1px dashed var(--border);border-radius:8px;padding:14px 16px;
+    color:var(--text-2);font-size:14px;line-height:1.5;background:var(--bg-2)}
+  .marker b{color:var(--text);font-weight:600}
+
+  /* ---------- gate: layar hitam "CLICK TO ENTER" (§8A baris 1) ---------- */
+  .gate{position:fixed;inset:0;z-index:100;background:#000;
+    display:flex;align-items:center;justify-content:center}
+  .gate button{background:none;border:0;color:#fff;
+    font-family:inherit;font-size:15px;letter-spacing:.18em;padding:14px 28px;cursor:pointer}
+  /* Klik meredupkan teks putih -> abu gelap; splash tetap >4 detik sebelum intro. */
+  .gate.dimmed button{color:#4d4d4d}
+  .gate.hidden{display:none}
+
+  /* ---------- blank putih setelah SKIP (§8A baris 2): ~4 detik ---------- */
+  .blank-white{position:fixed;inset:0;z-index:95;background:#fff;display:none}
+  .blank-white.show{display:block}
+
+  /* ---------- intro kubus 3D scroll-linked (§8A baris 10) ---------- */
+  /* Panjang scroll intro TIDAK diukur live — 300vh adalah pendekatan build, bukan nilai asli. */
+  .intro{position:relative;height:300vh;background:#000;color:#fff;display:none}
+  .intro.open{display:block}
+  .intro-stage{position:sticky;top:0;height:100vh;overflow:hidden;
+    display:flex;align-items:center;justify-content:center}
+  .intro .skip{position:absolute;top:24px;right:28px;z-index:3;
+    background:none;border:0;color:#fff;font-family:inherit;font-size:13px;
+    letter-spacing:.18em;padding:10px 6px;cursor:pointer}
+  .intro .explore{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:3;
+    font-size:12px;letter-spacing:.22em;color:#fff;white-space:nowrap}
+  .cube-scene{perspective:900px}
+  .cube{position:relative;width:200px;height:200px;transform-style:preserve-3d;
+    /* transform di-set JS dari posisi scroll: kecil + isometrik -> besar + front-on */
+    transform:scale(.5) rotateX(-28deg) rotateY(42deg)}
+  .cube .face{position:absolute;inset:0;border:1.5px solid #fff;background:transparent}
+  .cube .front{transform:translateZ(100px)}
+  .cube .back{transform:rotateY(180deg) translateZ(100px)}
+  .cube .right{transform:rotateY(90deg) translateZ(100px)}
+  .cube .left{transform:rotateY(-90deg) translateZ(100px)}
+  .cube .top{transform:rotateX(90deg) translateZ(100px)}
+  .cube .bottom{transform:rotateX(-90deg) translateZ(100px)}
+  .intro-word{position:absolute;left:50%;top:70%;transform:translateX(-50%);z-index:2;
+    font-size:clamp(36px,7vw,88px);line-height:1;letter-spacing:.03em;white-space:nowrap;
+    text-transform:uppercase;opacity:0}
+  .intro-word.show{opacity:1}
+  /* Huruf "N" terakhir "TO PRODUCTION" miring/italicised (teramati live). */
+  .intro-word em{font-style:italic}
+
+  /* ---------- header: sticky + backdrop blur (§8A baris 13) ---------- */
+  header{position:sticky;top:0;z-index:40;background:var(--header-bg);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border)}
+  .nav{max-width:1120px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:28px}
+  .logo{font-size:20px;letter-spacing:.01em;white-space:nowrap;display:flex;align-items:center;gap:10px}
+  .logo .cube-mark{flex:0 0 auto}
+  nav.main{display:flex;align-items:center;gap:24px;margin-left:8px}
+  nav.main a{font-size:14px;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
+  nav.main a:hover{color:var(--text)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .nav-right .lang-btn{background:none;border:1px solid var(--border);color:var(--text);
+    font-family:inherit;font-size:13px;padding:6px 12px;cursor:pointer;border-radius:999px}
+  .nav-right .lang-btn:hover{border-color:var(--text)}
+  /* Toggle dark-mode pill (§8A baris 11): flip instan, knob kiri -> kanan. Tanpa transition. */
+  .dark-toggle{position:relative;width:52px;height:26px;padding:0;cursor:pointer;
+    background:none;border:1px solid var(--text);border-radius:999px}
+  .dark-toggle .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;
+    border-radius:50%;background:var(--text)}
+  html.dark .dark-toggle .knob{left:auto;right:2px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:96px 24px 64px;text-align:center}
+  .hero h1{font-size:64px;line-height:1.05;font-weight:400;letter-spacing:-0.01em;
+    text-transform:uppercase} /* live tampil huruf kapital "PASSION FOR PERFECTION" (§8A baris 14) */
+  .hero h1 .word{display:inline-block}
+  /* Dua thumbnail inline di headline — dibangun sebagai STILL image (§8A baris 14:
+     video vs still tidak dapat ditentukan; tidak ada video yang main teramati). */
+  .hero-thumb{display:inline-block;width:.92em;height:.62em;margin:0 .08em;
+    vertical-align:-.04em;border:1px solid var(--border);border-radius:2px;
+    background:linear-gradient(135deg,var(--bg-2),var(--canvas-ph))}
+  .hero .subhead{margin:28px auto 0;max-width:760px;font-size:14px;letter-spacing:.08em;
+    line-height:1.8;color:var(--text-2);text-transform:uppercase}
+  .hero .scroll-cue{margin-top:56px;font-size:12px;letter-spacing:.22em;color:var(--text-2)}
+  .canvas-ph{max-width:960px;margin:48px auto 0;background:var(--canvas-ph);
+    border:1px dashed var(--border);border-radius:8px;padding:40px 24px;text-align:center;
+    color:var(--text-2);font-size:14px;line-height:1.7}
+  .canvas-ph b{color:var(--text)}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0}
+  section + section{border-top:1px solid var(--border)}
+  h2{font-size:32px;font-weight:400;margin-bottom:28px}
+  .services{list-style:none;display:flex;flex-wrap:wrap;gap:12px 32px}
+  .services li{font-size:18px}
+  /* Featured Projects: baris horizontal (§8A baris 12) — digeser JS mengikuti pointer. */
+  .projects-strip{overflow:hidden;cursor:none}
+  .projects{display:flex;gap:32px;will-change:transform}
+  .project{flex:0 0 320px;display:block;cursor:none}
+  .project .thumb{aspect-ratio:4/3;background:linear-gradient(135deg,var(--bg-2),var(--canvas-ph));
+    border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;
+    justify-content:center;color:var(--text-2);font-size:13px;text-align:center;padding:16px}
+  .project h3{font-size:18px;font-weight:400;margin-top:14px}
+  .project:hover .thumb{border-color:var(--text-2)}
+  /* Custom cursor di atas kartu: lingkaran putih berisi "+" (§8A baris 12). */
+  .plus-cursor{position:fixed;left:0;top:0;z-index:60;width:64px;height:64px;border-radius:50%;
+    background:#fff;color:#000;display:none;align-items:center;justify-content:center;
+    font-size:28px;line-height:1;pointer-events:none;transform:translate(-50%,-50%)}
+  .plus-cursor.show{display:flex}
+  .clients{list-style:none;display:flex;flex-wrap:wrap;gap:10px 28px}
+  .clients li{font-size:15px}
+  .award{font-size:18px;letter-spacing:.04em}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border);padding:48px 0 96px}
+  footer .foot-block{font-size:15px;line-height:2}
+  footer .foot-block .name{font-size:20px}
+  footer .social{display:flex;gap:20px;margin-top:8px}
+  footer .social a{font-size:14px;color:var(--text-2)}
+  footer .social a:hover{color:var(--text)}
+  footer .legal{margin-top:24px;font-size:13px;color:var(--text-2);line-height:1.8}
+  footer .top-link{display:inline-block;margin-top:24px;margin-right:28px;font-size:13px;letter-spacing:.18em}
+
+  /* ---------- cookie banner ---------- */
+  .cookie{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);
+    border-top:1px solid var(--border);padding:16px 24px;
+    display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+  .cookie p{font-size:13px;letter-spacing:.14em}
+  .cookie button{background:none;border:1px solid var(--text);color:var(--text);
+    font-family:inherit;font-size:13px;letter-spacing:.14em;padding:8px 20px;cursor:pointer}
+  .cookie button:hover{background:var(--text);color:var(--bg)}
+  .cookie.hidden{display:none}
+
+  @media (max-width:640px){
+    .hero h1{font-size:40px}
+    .project{flex-basis:260px}
+    nav.main{display:none}
+    .intro-word{font-size:32px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Gerbang masuk (§8A baris 1): layar hitam, "CLICK TO ENTER" putih kapital di tengah -->
+<div class="gate" id="gate">
+  <button type="button" id="enterBtn">CLICK TO ENTER</button>
+</div>
+
+<!-- Blank putih setelah SKIP (§8A baris 2): tampil ~4 detik sebelum situs utama -->
+<div class="blank-white" id="blankWhite" aria-hidden="true"></div>
+
+<!-- Intro logo (§8A baris 10): kubus wireframe 3D scroll-linked + SKIP / SCROLL TO EXPLORE -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-stage">
+    <button type="button" class="skip" id="skipBtn">SKIP</button>
+    <div class="cube-scene" aria-hidden="true">
+      <div class="cube" id="cube">
+        <div class="face front"></div>
+        <div class="face back"></div>
+        <div class="face right"></div>
+        <div class="face left"></div>
+        <div class="face top"></div>
+        <div class="face bottom"></div>
+      </div>
+    </div>
+    <div class="intro-word" id="wordFrom">FROM CONCEPTION</div>
+    <div class="intro-word" id="wordTo">TO PRODUCTIO<em>N</em></div>
+    <div class="explore">SCROLL TO EXPLORE</div>
+  </div>
+</div>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html"><svg class="cube-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 2 L22 7 V17 L12 22 L2 17 V7 Z"/><path d="M12 2 V12 M12 12 L22 7 M12 12 L2 7"/></svg>Kestrel Works Works</a>
+    <nav class="main" aria-label="Main">
+      <!-- Label nav TERAMATI live 23 Nov 2026 (§8A baris 13): WORK / COMPANY / AWARDS /
+           BLOG / SUSTAINABILITY / CONTACT / GR. Awards / Blog / Sustainability / Contact:
+           isi tidak tercatat, tidak dibangun pada pass ini. -->
+      <a href="work.html">Work</a>
+      <a href="company.html">Company</a>
+      <a href="#">Awards</a>
+      <a href="#">Blog</a>
+      <a href="#">Sustainability</a>
+      <a href="#">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button type="button" class="lang-btn" id="langBtn" aria-label="Language: Greek">GR</button>
+      <button type="button" class="dark-toggle" id="darkBtn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode"><span class="knob"></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <h1><span class="word">Passion</span><span class="hero-thumb" role="img" aria-label="Still image: man at a machine"></span> <span class="word">for</span> <span class="word">perfection</span><span class="hero-thumb" role="img" aria-label="Still image: factory machine"></span></h1>
+    <!-- Subhead TERPOTONG persis seperti Fase 0 — JANGAN dilengkapi.
+         Paragraf lengkap versi Tole dicatat di spesifikasi §7.5/§12 (hubungannya dengan
+         subhead ini belum pasti). -->
+    <p class="subhead">Kestrel Works Works SPECIALIZES IN THE MANUFACTURING OF TOP-QUALITY PACKAGING SOLUTIONS &amp; STANDS, ALWA…</p>
+    <div class="canvas-ph">
+      <b>[Canvas area — hero visual not verified]</b><br>
+      Konten kanvas ter-render putih kosong di browser Fase 0. Kata "Passion" dan
+      "perfection" masing-masing didukung sebuah video menurut Tole
+      (La-Petite-Jumelle-1-1.mp4 dan lpj_3_1.mp4); isi video, perilaku autoplay, dan
+      suara tidak teramati. Area ini sengaja dibiarkan sebagai penanda, bukan visual karangan.
+    </div>
+    <div class="scroll-cue">Scroll</div>
+  </div>
+
+  <!-- Daftar layanan homepage (Fase 0) -->
+  <section>
+    <div class="wrap">
+      <!-- Heading section layanan TIDAK tercatat — jangan dibuat. -->
+      <ul class="services">
+        <li>Packaging</li>
+        <li>Stand</li>
+        <li>Promotional Items</li>
+        <li>Print &amp; Decoration</li>
+        <li>Logistics</li>
+        <li>3D Rendering</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Featured Projects — baris horizontal (§8A baris 12) -->
+  <section>
+    <div class="wrap">
+      <!-- Heading section grid proyek TIDAK tercatat — jangan dibuat. -->
+      <div class="projects-strip" id="projectsStrip">
+        <div class="projects" id="projectsRow">
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Cretan Tsikoudia Zore Zalo</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Krocus Kozanis Herbal Beverage</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Korres Wild Pine</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Apivita Beevine Elixir</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Wild Souls UAE</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Korres Advent Calendar 2022</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Vassia Kostara Christmas 2023</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Korres Advent Calendar 2019</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Juliette Armand Serum Collection</h3></a>
+          <a class="project" href="#"><div class="thumb">[Project image — not observed; canvas rendered blank in Fase 0]</div><h3>Bombay Sapphire x Vassia Kostara 2023</h3></a>
+        </div>
+      </div>
+      <p class="marker" style="margin-top:32px"><b>Catatan:</b> foto tiap proyek berhak cipta dan tidak teramati
+      (kanvas kosong di Fase 0); thumbnail di atas adalah stand-in netral, bukan foto asli.
+      URL tiap halaman proyek tidak tercatat.</p>
+    </div>
+  </section>
+
+  <!-- Clients (Fase 0 — daftar 16 nama; konflik dengan daftar 50 nama Tole, lihat spesifikasi §12) -->
+  <section>
+    <div class="wrap">
+      <h2>Clients</h2>
+      <ul class="clients">
+        <li>Coca-Cola</li>
+        <li>JDE</li>
+        <li>Nestlé</li>
+        <li>Heineken</li>
+        <li>Unilever</li>
+        <li>Mondelez</li>
+        <li>Pernod Ricard</li>
+        <li>AB InBev</li>
+        <li>L'Oréal</li>
+        <li>Danone</li>
+        <li>Nestlé Health Science</li>
+        <li>AB Vassilopoulos</li>
+        <li>Sklavenitis</li>
+        <li>Masoutis</li>
+        <li>Metro</li>
+        <li>Lidl</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Awards (Tole) -->
+  <section>
+    <div class="wrap">
+      <h2>Awards</h2>
+      <p class="award">2025 PACKAGING AWARDS PACKAGING COMPANY OF THE YEAR</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <!-- Footer TANPA heading kolom — satu blok (Fase 0). -->
+    <div class="foot-block">
+      <div class="name">Kestrel Works Works</div>
+      <div>30 Amfitritis Str, 15232, Athens, Greece</div>
+      <div>+30 210 689 44 70</div>
+      <div><a href="mailto:hello@kestrelworksworks.example">hello@kestrelworksworks.example</a></div>
+      <div><a href="#">Get directions</a></div>
+      <div class="social">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">LinkedIn</a>
+      </div>
+      <div><a href="#">Terms of Use</a></div>
+    </div>
+    <div class="legal">
+      © 2026 Kestrel Works Works. All rights reserved. Made by Big Horror + Neundex. Photos by D. Poupalos<br>
+      Ermis Awards Winner
+    </div>
+    <a class="top-link" href="#" id="topLink">Top</a>
+    <a class="top-link" href="#" id="playIntroLink">Play Intro</a>
+  </div>
+</footer>
+
+<!-- Custom cursor "+" di atas kartu proyek (§8A baris 12) -->
+<div class="plus-cursor" id="plusCursor" aria-hidden="true">+</div>
+
+<!-- Banner cookie (Fase 0) -->
+<div class="cookie" id="cookieBanner" role="dialog" aria-label="Cookies">
+  <p>WE USE COOKIES</p>
+  <button type="button" data-cookie-choice>YES</button>
+  <button type="button" data-cookie-choice>NO</button>
+</div>
+
+<script>
+  // ===== Gerbang "CLICK TO ENTER" -> intro (§8A baris 1) =====
+  // Klik meredupkan teks putih -> abu gelap; splash tetap >4 detik sebelum intro.
+  // Durasi persis tidak diukur live ("masuk butuh >4 detik") — 4500 ms adalah
+  // pendekatan build yang memenuhi ">4 detik", bukan nilai asli.
+  var gate = document.getElementById('gate');
+  var intro = document.getElementById('intro');
+  var blankWhite = document.getElementById('blankWhite');
+  document.body.classList.add('locked');
+  document.getElementById('enterBtn').addEventListener('click', function () {
+    if (gate.classList.contains('dimmed')) return;
+    gate.classList.add('dimmed');
+    setTimeout(function () {
+      gate.classList.add('hidden');
+      intro.classList.add('open');
+      intro.setAttribute('aria-hidden', 'false');
+      document.body.classList.remove('locked');
+      window.scrollTo(0, 0);
+      updateIntro();
+    }, 4500);
+  });
+
+  // ===== Intro kubus 3D scroll-linked (§8A baris 10) =====
+  // Kecil + isometrik (sisi atas & kanan terlihat) -> besar mengisi viewport ->
+  // merata jadi outline persegi front-on. Keyframes persis tidak diukur live;
+  // interpolasi linear di bawah adalah pendekatan, bukan nilai asli.
+  var cube = document.getElementById('cube');
+  var wordFrom = document.getElementById('wordFrom');
+  var wordTo = document.getElementById('wordTo');
+  function updateIntro() {
+    if (!intro.classList.contains('open')) return;
+    var max = intro.offsetHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    var scale = 0.5 + p * 1.9;
+    var rx = -28 * (1 - p);
+    var ry = 42 * (1 - p);
+    cube.style.transform = 'scale(' + scale.toFixed(3) + ') rotateX(' + rx.toFixed(1) +
+      'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+    wordFrom.classList.toggle('show', p >= 0.12 && p < 0.5);
+    wordTo.classList.toggle('show', p >= 0.5);
+  }
+  window.addEventListener('scroll', updateIntro, { passive: true });
+  window.addEventListener('resize', updateIntro);
+
+  // ===== SKIP -> blank putih ~4 detik -> situs utama (§8A baris 2) =====
+  // "~4 detik" diukur dengan tunggu 4 detik — 4000 ms dipakai apa adanya.
+  document.getElementById('skipBtn').addEventListener('click', function () {
+    intro.classList.remove('open');
+    intro.setAttribute('aria-hidden', 'true');
+    blankWhite.classList.add('show');
+    setTimeout(function () {
+      blankWhite.classList.remove('show');
+      window.scrollTo(0, 0);
+    }, 4000);
+  });
+
+  // ===== "Play Intro" (footer, teramati live) memutar ulang intro =====
+  document.getElementById('playIntroLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    blankWhite.classList.remove('show');
+    gate.classList.add('hidden');
+    intro.classList.add('open');
+    intro.setAttribute('aria-hidden', 'false');
+    document.body.classList.remove('locked');
+    window.scrollTo(0, 0);
+    updateIntro();
+  });
+
+  // ===== Toggle Dark Mode — pill, flip instan (§8A baris 11) =====
+  // Nilai palet gelap tidak tercatat — inversi netral. Tanpa transition (flip instan).
+  document.getElementById('darkBtn').addEventListener('click', function () {
+    document.documentElement.classList.toggle('dark');
+  });
+
+  // Toggle bahasa "GR" (teramati, Fase 0). TIDAK ADA teks Yunani yang tercatat,
+  // jadi tombol ini tidak mengubah konten — jangan karang terjemahan.
+  document.getElementById('langBtn').addEventListener('click', function () {
+    document.documentElement.lang = document.documentElement.lang === 'el' ? 'en' : 'el';
+  });
+
+  // ===== Featured Projects: geser horizontal + kursor "+" (§8A baris 12) =====
+  // Strip bergeser mengikuti posisi pointer di atas baris; arah mengikuti pointer.
+  // Pemetaan posisi->offset persis tidak diukur live (hanya endpoint ~200 px yang
+  // teramati setelah hover kartu pertama) — pemetaan linear di bawah adalah pendekatan.
+  var strip = document.getElementById('projectsStrip');
+  var row = document.getElementById('projectsRow');
+  var plusCursor = document.getElementById('plusCursor');
+  strip.addEventListener('mousemove', function (e) {
+    var rect = strip.getBoundingClientRect();
+    var frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    var maxShift = Math.max(0, row.scrollWidth - strip.clientWidth);
+    row.style.transform = 'translateX(' + (-frac * maxShift).toFixed(1) + 'px)';
+    plusCursor.style.left = e.clientX + 'px';
+    plusCursor.style.top = e.clientY + 'px';
+    plusCursor.classList.add('show');
+  });
+  strip.addEventListener('mouseleave', function () {
+    plusCursor.classList.remove('show');
+  });
+
+  // Banner cookie: YES / NO menutup banner (Fase 0).
+  var banner = document.getElementById('cookieBanner');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cookie-choice]'), function (btn) {
+    btn.addEventListener('click', function () { banner.classList.add('hidden'); });
+  });
+
+  // "Top": back-to-top (Tole).
+  document.getElementById('topLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>

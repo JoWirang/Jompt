@@ -1,0 +1,2008 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northbound Collective | Art gallery</title>
+  <style>
+    :root {
+      --color-bg: #f4f5f5;
+      --color-surface: #f2f0eb;
+      --color-fg: #282828;
+      --color-ink: #111111;
+      --color-muted: #aaaaaa;
+      --color-muted-accessible: #6b6b6b;
+      --color-placeholder: #d9d9d9;
+      --color-grid: rgba(40, 40, 40, 0.065);
+      --color-border: rgba(40, 40, 40, 0.14);
+      --accent-green: #6a7a5a;
+      --accent-blue: #5a6a7a;
+      --accent-brown: #8a6a4a;
+      --accent-ochre: #c8a040;
+      --font-base: "Google Sans Flex", "Helvetica Neue", Arial, sans-serif;
+      --u: calc(1vh / 10.8);
+      --gutter: clamp(20px, 3.2vw, 48px);
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-work: cubic-bezier(0.45, 0, 0.15, 1);
+      --ease-cursor: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      background-color: var(--color-bg);
+      color: var(--color-fg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-base);
+      background-color: var(--color-bg);
+      color: var(--color-fg);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 3px;
+    }
+
+    /* Full-screen percentage preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background-color: var(--color-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--gutter);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader__brand {
+      font-size: 0.8125rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-fg);
+    }
+
+    .preloader__percent {
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink);
+    }
+
+    /* Custom cursor dot */
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background-color: var(--color-ink);
+      pointer-events: none;
+      z-index: 800;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0) scale(1);
+      transition: opacity 0.2s ease, transform 0.25s var(--ease-cursor);
+      mix-blend-mode: difference;
+    }
+
+    .cursor-dot.is-visible {
+      opacity: 0.85;
+    }
+
+    .cursor-dot.is-hovering {
+      transform: translate3d(var(--cx, 0px), var(--cy, 0px), 0) scale(2.1);
+    }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      .cursor-dot {
+        display: none;
+      }
+    }
+
+    /* Site Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      padding: 20px var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background-color: rgba(244, 245, 245, 0.86);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid transparent;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .site-header.is-scrolled {
+      background-color: rgba(244, 245, 245, 0.96);
+      border-bottom-color: var(--color-border);
+      box-shadow: 0 4px 20px rgba(17, 17, 17, 0.04);
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2.4vw, 34px);
+    }
+
+    .header-nav__link {
+      font-size: 0.875rem;
+      letter-spacing: 0.01em;
+      color: var(--color-fg);
+      position: relative;
+      padding: 4px 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .header-nav__link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background-color: var(--color-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.32s var(--ease-out-expo);
+    }
+
+    .header-nav__link.is-active::after,
+    .header-nav__link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: right;
+    }
+
+    .header-brand__text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.2;
+    }
+
+    .header-brand__name {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .header-brand__sub {
+      font-size: 0.75rem;
+      color: var(--color-muted-accessible);
+      letter-spacing: 0.02em;
+    }
+
+    .header-brand__mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Edge Award Badges */
+    .badge-left {
+      position: fixed;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 150;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: var(--color-ink);
+      color: var(--color-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.5625rem;
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, 0.14);
+      transition: transform 0.35s var(--ease-spring), opacity 0.25s ease;
+    }
+
+    .badge-left:hover {
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .badge-right {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 150;
+      background-color: var(--color-ink);
+      color: var(--color-bg);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      border-radius: 4px 0 0 4px;
+      transition: transform 0.32s var(--ease-out-expo);
+    }
+
+    .badge-right:hover {
+      transform: translateY(-50%) translateX(-3px);
+    }
+
+    .badge-right__w {
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0;
+    }
+
+    /* Main SPA container & view transitions */
+    .app-main {
+      min-height: 100vh;
+      padding-top: 76px;
+      padding-bottom: 120px;
+    }
+
+    .view {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+    }
+
+    .view.is-active {
+      display: block;
+    }
+
+    .view.is-visible {
+      opacity: 1;
+    }
+
+    /* Subtle architectural grid background for Field */
+    .field-stage {
+      position: relative;
+      padding: clamp(32px, 5vw, 72px) var(--gutter) clamp(64px, 8vw, 112px);
+      background-image:
+        linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+      background-size: calc(100% / 12) 120px;
+      background-position: var(--gutter) 0;
+    }
+
+    .field-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(36px, 5vw, 68px);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .field-bar__intro {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--color-fg);
+      max-width: 46ch;
+    }
+
+    .field-bar__controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted-accessible);
+    }
+
+    .view-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      color: var(--color-fg);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .view-pill.is-current,
+    .view-pill:hover {
+      background-color: var(--color-ink);
+      color: var(--color-bg);
+      border-color: var(--color-ink);
+    }
+
+    /* Scattered paintings Field canvas */
+    .field-canvas {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: clamp(24px, 3.5vw, 56px) clamp(16px, 2.4vw, 36px);
+      align-items: start;
+    }
+
+    .field-tile {
+      position: relative;
+      display: block;
+      text-align: left;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 14px;
+      transition: transform 0.9s var(--ease-out-expo), box-shadow 0.6s var(--ease-out-expo);
+      will-change: transform;
+    }
+
+    .field-tile:hover {
+      transform: scale(1.04);
+      box-shadow: 0 24px 48px rgba(17, 17, 17, 0.09);
+      z-index: 4;
+    }
+
+    .field-tile__art {
+      width: 100%;
+      display: block;
+      background-color: var(--color-placeholder);
+      overflow: hidden;
+    }
+
+    .field-tile__art svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .field-tile__plate {
+      margin-top: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--color-fg);
+      border-top: 1px solid rgba(40, 40, 40, 0.08);
+      padding-top: 8px;
+    }
+
+    .field-tile__num {
+      color: var(--color-muted-accessible);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+
+    .field-tile__title {
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .field-tile__artist {
+      color: var(--color-muted-accessible);
+      margin-left: auto;
+      text-align: right;
+    }
+
+    /* Staggered scattered layout placements on 12-col desktop grid */
+    .field-tile--1 { grid-column: 1 / span 5; margin-top: 0; }
+    .field-tile--2 { grid-column: 7 / span 5; margin-top: 56px; }
+    .field-tile--3 { grid-column: 2 / span 4; margin-top: 16px; }
+    .field-tile--4 { grid-column: 8 / span 4; margin-top: -12px; }
+    .field-tile--5 { grid-column: 1 / span 4; margin-top: 40px; }
+    .field-tile--6 { grid-column: 6 / span 5; margin-top: 12px; }
+    .field-tile--7 { grid-column: 3 / span 5; margin-top: 28px; }
+    .field-tile--8 { grid-column: 9 / span 4; margin-top: -24px; }
+    .field-tile--9 { grid-column: 2 / span 6; margin-top: 36px; }
+
+    /* Large Scrolling Artist Names with Scroll-Linked RGB Split */
+    .artists-roster {
+      padding: clamp(72px, 10vw, 136px) var(--gutter) clamp(48px, 6vw, 88px);
+      border-top: 1px solid var(--color-border);
+      background-color: var(--color-bg);
+    }
+
+    .artists-roster__eyebrow {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-muted-accessible);
+      margin: 0 0 28px;
+    }
+
+    .artist-band {
+      padding: clamp(22px, 3vw, 38px) 0;
+      border-bottom: 1px solid var(--color-border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 16px 32px;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+
+    .artist-band:hover {
+      border-bottom-color: var(--color-ink);
+    }
+
+    .artist-band__name {
+      margin: 0;
+      font-size: clamp(2.4rem, 7.2vw, 7rem);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      color: var(--color-ink);
+      position: relative;
+      display: inline-block;
+      --rgb-shift: 0px;
+      text-shadow:
+        calc(var(--rgb-shift) * -1) 0 0 rgba(106, 122, 90, 0.55),
+        var(--rgb-shift) 0 0 rgba(90, 106, 122, 0.55);
+      transform: skewX(calc(var(--rgb-skew, 0) * 1deg));
+      transition: transform 0.35s var(--ease-out-expo), text-shadow 0.25s ease;
+    }
+
+    .artist-band__meta {
+      text-align: right;
+      font-size: 0.875rem;
+      color: var(--color-muted-accessible);
+      max-width: 28ch;
+      line-height: 1.45;
+    }
+
+    .artist-band__meta strong {
+      display: block;
+      color: var(--color-fg);
+      font-weight: 500;
+    }
+
+    /* LIST VIEW (/list — Index of works) */
+    .list-layout {
+      padding: clamp(28px, 4vw, 56px) var(--gutter);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      gap: clamp(32px, 4.5vw, 64px);
+      align-items: start;
+    }
+
+    .list-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .list-header__title {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      color: var(--color-ink);
+    }
+
+    .list-header__count {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted-accessible);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .index-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .index-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: lowercase;
+      letter-spacing: 0.04em;
+      color: var(--color-muted-accessible);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--color-ink);
+    }
+
+    .index-table td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.9375rem;
+      vertical-align: middle;
+    }
+
+    .index-row {
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .index-row:hover,
+    .index-row.is-selected {
+      background-color: rgba(40, 40, 40, 0.045);
+    }
+
+    .index-row__num {
+      width: 72px;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted-accessible);
+      font-size: 0.8125rem;
+    }
+
+    .index-row__project {
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .index-row__project--unlisted {
+      color: var(--color-muted);
+      font-weight: 400;
+    }
+
+    .index-row__artist {
+      text-align: right;
+    }
+
+    .index-artist-btn {
+      font-size: 0.875rem;
+      color: var(--color-fg);
+      padding: 2px 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .index-artist-btn:hover {
+      color: var(--color-ink);
+      border-bottom-color: var(--color-ink);
+    }
+
+    /* Sticky Right Showcase Panel in List */
+    .list-panel {
+      position: sticky;
+      top: 104px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: clamp(20px, 2.6vw, 32px);
+    }
+
+    .list-panel__label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted-accessible);
+      margin: 0 0 8px;
+    }
+
+    .list-panel__artist {
+      margin: 0 0 6px;
+      font-size: clamp(1.75rem, 3vw, 2.75rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+      line-height: 1.05;
+    }
+
+    .list-panel__bio {
+      margin: 0 0 22px;
+      font-size: 0.875rem;
+      color: var(--color-muted-accessible);
+    }
+
+    .list-panel__canvas {
+      background-color: var(--color-placeholder);
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .list-panel__canvas svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .list-panel__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.875rem;
+    }
+
+    .list-panel__action {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--color-ink);
+      padding-bottom: 2px;
+    }
+
+    /* Floating hover preview in List */
+    .list-hover-preview {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 196px;
+      padding: 8px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-ink);
+      box-shadow: 0 18px 36px rgba(17, 17, 17, 0.16);
+      pointer-events: none;
+      z-index: 500;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.25s var(--ease-out-expo);
+    }
+
+    .list-hover-preview.is-visible {
+      opacity: 1;
+      transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1);
+    }
+
+    .list-hover-preview svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .list-hover-preview__meta {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.6875rem;
+      color: var(--color-fg);
+    }
+
+    /* WORK DETAIL VIEW (work-hero) */
+    .work-detail {
+      padding: clamp(28px, 4vw, 56px) var(--gutter);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .work-detail__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-fg);
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 4px;
+    }
+
+    .work-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+      gap: clamp(28px, 4vw, 64px);
+      align-items: start;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.9s var(--ease-work) 0.15s, transform 0.9s var(--ease-work) 0.15s;
+    }
+
+    .view.is-visible .work-hero {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .work-hero__frame {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: clamp(16px, 2.5vw, 32px);
+    }
+
+    .work-hero__frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .work-hero__info h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+      line-height: 1.05;
+    }
+
+    .work-hero__meta {
+      margin: 24px 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .work-hero__row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.9375rem;
+    }
+
+    .work-hero__row span:first-child {
+      color: var(--color-muted-accessible);
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .work-hero__actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    /* ABOUT VIEW (/about/) */
+    .about-layout {
+      padding: clamp(32px, 5vw, 68px) var(--gutter);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .about-heading {
+      margin: 0 0 clamp(32px, 4vw, 56px);
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+      max-width: 24ch;
+    }
+
+    .about-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted-accessible);
+      margin: 0 0 18px;
+    }
+
+    .about-facts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      border-top: 1px solid var(--color-ink);
+      border-bottom: 1px solid var(--color-border);
+      padding: 24px 0;
+      margin-bottom: 28px;
+    }
+
+    .about-fact__key {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-muted-accessible);
+      margin-bottom: 6px;
+    }
+
+    .about-fact__val {
+      font-size: clamp(1.125rem, 2vw, 1.5rem);
+      font-weight: 400;
+      color: var(--color-ink);
+    }
+
+    .about-summary {
+      font-size: 1.0625rem;
+      color: var(--color-fg);
+      max-width: 60ch;
+      margin: 0 0 clamp(44px, 6vw, 72px);
+    }
+
+    .history-section__title {
+      margin: 0 0 20px;
+      font-size: clamp(1.375rem, 2.2vw, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--color-border);
+      border-left: 1px solid var(--color-border);
+      margin-bottom: clamp(40px, 5vw, 64px);
+    }
+
+    .history-item {
+      padding: 20px 18px;
+      border-right: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+      background-color: var(--color-bg);
+      transition: background-color 0.25s ease;
+    }
+
+    .history-item:hover {
+      background-color: var(--color-surface);
+    }
+
+    .history-item__idx {
+      display: block;
+      font-size: 0.6875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted-accessible);
+      margin-bottom: 10px;
+    }
+
+    .history-item__name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .about-closing {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-ink);
+    }
+
+    .about-closing__line {
+      margin: 0;
+      font-size: 1.125rem;
+      color: var(--color-ink);
+    }
+
+    /* CONTACTS VIEW (/contacts/) */
+    .contacts-layout {
+      padding: clamp(36px, 5vw, 72px) var(--gutter);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .contacts-cta {
+      display: inline-block;
+      font-size: clamp(2.25rem, 6vw, 5.25rem);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      color: var(--color-ink);
+      border-bottom: 2px solid var(--color-ink);
+      line-height: 1.05;
+      margin-bottom: clamp(40px, 6vw, 72px);
+      transition: opacity 0.2s ease;
+    }
+
+    .contacts-cta:hover {
+      opacity: 0.7;
+    }
+
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(24px, 4vw, 48px);
+      border-top: 1px solid var(--color-border);
+      padding-top: 28px;
+    }
+
+    .contacts-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9375rem;
+      letter-spacing: 0.03em;
+      color: var(--color-ink);
+    }
+
+    .contacts-col a:hover {
+      text-decoration: underline;
+    }
+
+    /* 404 VIEW */
+    .notfound-layout {
+      padding: clamp(36px, 5vw, 72px) var(--gutter);
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .notfound__code {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted-accessible);
+      margin-bottom: 10px;
+    }
+
+    .notfound__title {
+      margin: 0 0 14px;
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+    }
+
+    .notfound__copy {
+      margin: 0 0 28px;
+      color: var(--color-fg);
+      max-width: 42ch;
+    }
+
+    .notfound__links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* FOOTER */
+    .site-footer {
+      border-top: 1px solid var(--color-border);
+      padding: 22px var(--gutter);
+      background-color: var(--color-bg);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px 24px;
+      font-size: 0.75rem;
+      color: var(--color-fg);
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-center {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      text-align: right;
+    }
+
+    .footer-muted {
+      color: var(--color-muted-accessible);
+    }
+
+    .footer-switch {
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .footer-switch.is-active {
+      background-color: var(--color-ink);
+      color: var(--color-bg);
+    }
+
+    /* Sound equaliser button */
+    .sound-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--color-fg);
+    }
+
+    .sound-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .sound-bar {
+      width: 2px;
+      height: 5px;
+      background-color: var(--color-ink);
+      transform-origin: bottom;
+    }
+
+    .sound-control.is-playing .sound-bar:nth-child(1) {
+      animation: eqBar 1.15s ease-in-out infinite;
+    }
+
+    .sound-control.is-playing .sound-bar:nth-child(2) {
+      animation: eqBar 1.15s ease-in-out 0.25s infinite;
+    }
+
+    .sound-control.is-playing .sound-bar:nth-child(3) {
+      animation: eqBar 1.15s ease-in-out 0.5s infinite;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* Cookie dialog (bottom left) */
+    .cookie-banner {
+      position: fixed;
+      left: var(--gutter);
+      bottom: 24px;
+      z-index: 300;
+      width: min(350px, calc(100vw - 2 * var(--gutter)));
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-ink);
+      padding: 18px 20px;
+      box-shadow: 0 18px 40px rgba(17, 17, 17, 0.12);
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-out-expo);
+    }
+
+    .cookie-banner.is-dismissed {
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+    }
+
+    .cookie-banner__text {
+      margin: 0 0 14px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--color-fg);
+    }
+
+    .cookie-banner__actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .cookie-banner__btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--color-ink);
+      transition: transform 0.35s var(--ease-spring), opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .cookie-banner__btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .cookie-banner__btn--accept {
+      background-color: var(--color-ink);
+      color: var(--color-bg);
+    }
+
+    .cookie-banner__btn--decline {
+      background-color: transparent;
+      color: var(--color-ink);
+    }
+
+    /* Responsive Breakpoints (768px tablet & <=720px / 390px mobile) */
+    @media (max-width: 960px) {
+      .list-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .list-panel {
+        position: static;
+      }
+
+      .about-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .history-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .contacts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .work-hero,
+      .notfound-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .site-footer {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .footer-right {
+        justify-content: flex-start;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .site-header {
+        padding: 14px var(--gutter);
+        gap: 12px;
+      }
+
+      .header-nav {
+        gap: 14px;
+      }
+
+      .header-nav__link {
+        font-size: 0.8125rem;
+      }
+
+      .header-brand__sub {
+        display: none;
+      }
+
+      .badge-left,
+      .badge-right {
+        display: none;
+      }
+
+      .field-canvas {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .field-tile--1,
+      .field-tile--2,
+      .field-tile--3,
+      .field-tile--4,
+      .field-tile--5,
+      .field-tile--6,
+      .field-tile--7,
+      .field-tile--8,
+      .field-tile--9 {
+        grid-column: 1 / -1;
+        margin-top: 0;
+      }
+
+      .artist-band {
+        grid-template-columns: 1fr;
+      }
+
+      .artist-band__meta {
+        text-align: left;
+      }
+
+      .history-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cookie-banner {
+        bottom: 14px;
+      }
+    }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      .artist-band__name {
+        text-shadow: none !important;
+        transform: none !important;
+      }
+
+      .cursor-dot {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-screen Percentage Preloader -->
+  <div class="preloader" id="preloader" aria-live="polite">
+    <span class="preloader__brand">Northbound Collective</span>
+    <span class="preloader__percent" id="preloaderPercent">0%</span>
+  </div>
+
+  <!-- Custom Cursor Dot -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a href="#/" class="header-nav__link is-active" data-route="field">gallery area</a>
+      <a href="#/about" class="header-nav__link" data-route="about">about</a>
+      <a href="#/contacts" class="header-nav__link" data-route="contacts">contacts</a>
+    </nav>
+
+    <a href="#/" class="header-brand" data-route="field" aria-label="Northbound Collective home">
+      <div class="header-brand__text">
+        <span class="header-brand__name">Northbound Collective</span>
+        <span class="header-brand__sub">Art gallery</span>
+      </div>
+      <!-- Abstract Black Mark -->
+      <svg class="header-brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="12" height="28" fill="#111111" />
+        <path d="M18 2H30V14L18 28V2Z" fill="#111111" />
+      </svg>
+    </a>
+  </header>
+
+  <!-- Edge Award Badges -->
+  <a href="#/list" class="badge-left" data-route="list" aria-label="CSS Design Awards nominee">
+    <span>CSSDA</span>
+    <span>2026</span>
+  </a>
+
+  <a href="#/list" class="badge-right" data-route="list" aria-label="Awwwards Nominee">
+    <span class="badge-right__w">W.</span>
+    <span>Nominee</span>
+  </a>
+
+  <!-- Main Multi-View App -->
+  <main class="app-main" id="appMain">
+    <!-- VIEW 1: FIELD (Homepage) -->
+    <section class="view is-active is-visible" id="view-field" aria-label="Gallery Field">
+      <div class="field-stage">
+        <div class="field-bar">
+          <p class="field-bar__intro">Contemporary painting in East London. Seven represented painters at 14 Marlow Yard.</p>
+          <div class="field-bar__controls">
+            <span>View</span>
+            <button type="button" class="view-pill is-current" data-route="field">Field</button>
+            <button type="button" class="view-pill" data-route="list">List</button>
+          </div>
+        </div>
+
+        <div class="field-canvas" id="fieldCanvas"></div>
+      </div>
+
+      <section class="artists-roster" aria-label="Represented artists">
+        <p class="artists-roster__eyebrow">Represented artists — 7 painters</p>
+        <div id="artistsRosterList"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: LIST (/list — Index of works) -->
+    <section class="view" id="view-list" aria-label="Index of works">
+      <div class="list-layout">
+        <div>
+          <div class="list-header">
+            <h1 class="list-header__title">Index of works</h1>
+            <span class="list-header__count">01 — 36</span>
+          </div>
+          <table class="index-table">
+            <thead>
+              <tr>
+                <th scope="col">number</th>
+                <th scope="col">project</th>
+                <th scope="col" style="text-align:right">artist</th>
+              </tr>
+            </thead>
+            <tbody id="indexTableBody"></tbody>
+          </table>
+        </div>
+
+        <aside class="list-panel" id="listArtistPanel" aria-live="polite">
+          <p class="list-panel__label">Selected artist</p>
+          <h2 class="list-panel__artist" id="panelArtistName">Jack Wolfstein</h2>
+          <p class="list-panel__bio" id="panelArtistBio">1968, Whitby — Represented painter at Northbound Collective.</p>
+          <div class="list-panel__canvas" id="panelWorkCanvas"></div>
+          <div class="list-panel__foot">
+            <span id="panelWorkCaption">01 — Before the Squall</span>
+            <button type="button" class="list-panel__action" id="panelInspectBtn">Open work</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 3: WORK DETAIL -->
+    <section class="view" id="view-work" aria-label="Work detail">
+      <div class="work-detail">
+        <button type="button" class="work-detail__back" id="workBackBtn">&larr; Back to Index of works</button>
+        <article class="work-hero" id="workHero">
+          <div class="work-hero__frame" id="workDetailCanvas"></div>
+          <div class="work-hero__info">
+            <p class="about-label" id="workDetailNumber">Work 01</p>
+            <h1 id="workDetailTitle">Before the Squall</h1>
+            <div class="work-hero__meta">
+              <div class="work-hero__row">
+                <span>Artist</span>
+                <strong id="workDetailArtist">Jack Wolfstein</strong>
+              </div>
+              <div class="work-hero__row">
+                <span>Archive Note</span>
+                <span id="workDetailNote">Northbound Collective collection</span>
+              </div>
+              <div class="work-hero__row">
+                <span>Exhibition Space</span>
+                <span>14 Marlow Yard, London E2</span>
+              </div>
+            </div>
+            <div class="work-hero__actions">
+              <button type="button" class="view-pill is-current" data-route="list">View the collection</button>
+              <button type="button" class="view-pill" data-route="contacts">Contacts</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ABOUT (/about/) -->
+    <section class="view" id="view-about" aria-label="About the gallery">
+      <div class="about-layout">
+        <h1 class="about-heading">Northbound Collective shows contemporary painting in East London.</h1>
+        <p class="about-label">About the gallery</p>
+
+        <div class="about-facts">
+          <div>
+            <div class="about-fact__key">Founded</div>
+            <div class="about-fact__val">2009</div>
+          </div>
+          <div>
+            <div class="about-fact__key">Exhibitions</div>
+            <div class="about-fact__val">54</div>
+          </div>
+          <div>
+            <div class="about-fact__key">Artists</div>
+            <div class="about-fact__val">7</div>
+          </div>
+          <div>
+            <div class="about-fact__key">Address</div>
+            <div class="about-fact__val">14 Marlow Yard, London E2</div>
+          </div>
+        </div>
+
+        <p class="about-summary">Opened in 2009, Northbound Collective represents seven painters in East London with five solo exhibitions per year.</p>
+
+        <h2 class="history-section__title">History</h2>
+        <div class="history-grid" id="historyGrid"></div>
+
+        <div class="about-closing">
+          <p class="about-closing__line">Open Wednesday to Sunday. Admission is free.</p>
+          <button type="button" class="view-pill is-current" data-route="list">View the collection</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: CONTACTS (/contacts/) -->
+    <section class="view" id="view-contacts" aria-label="Contacts">
+      <div class="contacts-layout">
+        <a href="mailto:hello@northboundcollective.example" class="contacts-cta">contact us</a>
+
+        <div class="contacts-grid">
+          <div class="contacts-col">
+            <span>14 MARLOW YARD</span>
+            <span>LONDON E2 9AG</span>
+            <span>BETHNAL GREEN STATION, 5 MIN</span>
+          </div>
+
+          <div class="contacts-col">
+            <span>WEDNESDAY TO SATURDAY, 11:00 TO 18:00</span>
+            <span>SUNDAY, 12:00 TO 17:00</span>
+            <span>ADMISSION FREE</span>
+          </div>
+
+          <div class="contacts-col">
+            <a href="mailto:hello@northboundcollective.example">hello@northboundcollective.example</a>
+            <a href="mailto:hello@northboundcollective.example">hello@northboundcollective.example</a>
+            <a href="mailto:hello@northboundcollective.example">hello@northboundcollective.example</a>
+            <span>+44 (0)20 7946 0318</span>
+            <span>Northbound Collective, DIRECTOR</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: 404 (/pricing, /blog, /contact, /careers) -->
+    <section class="view" id="view-404" aria-label="Page not found">
+      <div class="notfound-layout">
+        <div>
+          <p class="notfound__code">Error 404</p>
+          <h1 class="notfound__title">Page not found</h1>
+          <p class="notfound__copy">The page you requested has moved or is no longer available.</p>
+          <div class="notfound__links">
+            <button type="button" class="view-pill is-current" data-route="list">View the collection</button>
+            <button type="button" class="view-pill" data-route="contacts">Contacts</button>
+          </div>
+        </div>
+
+        <div class="work-hero__frame" id="notFoundWorkFrame"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Hover Preview for List View -->
+  <div class="list-hover-preview" id="listHoverPreview" aria-hidden="true">
+    <div id="listHoverSvg"></div>
+    <div class="list-hover-preview__meta">
+      <span id="listHoverNum">01</span>
+      <span id="listHoverTitle">Before the Squall</span>
+    </div>
+  </div>
+
+  <!-- Cookie Dialog -->
+  <aside class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie preferences">
+    <p class="cookie-banner__text">We use cookies to remember your settings and to see how visitors move through the gallery.</p>
+    <div class="cookie-banner__actions">
+      <button type="button" class="cookie-banner__btn cookie-banner__btn--decline" id="cookieDecline">Decline</button>
+      <button type="button" class="cookie-banner__btn cookie-banner__btn--accept" id="cookieAccept">Accept</button>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-left">
+      <span class="footer-muted">created by</span>
+      <a href="#/about" data-route="about">nikolaev.agency</a>
+    </div>
+
+    <div class="footer-center">
+      <button type="button" class="footer-switch is-active" data-route="field">Field</button>
+      <button type="button" class="footer-switch" data-route="list">List</button>
+      <button type="button" class="sound-control" id="soundToggle" aria-label="Turn sound off" aria-pressed="false">
+        <span>sound</span>
+        <span class="sound-bars" aria-hidden="true">
+          <span class="sound-bar"></span>
+          <span class="sound-bar"></span>
+          <span class="sound-bar"></span>
+        </span>
+      </button>
+    </div>
+
+    <div class="footer-right">
+      <span class="footer-muted">all rights reserved 2026</span>
+      <span>CSS Design Awards nominee</span>
+      <span>Awwwards nominee</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const ARTISTS = [
+        { name: "Jack Wolfstein", note: "1968, Whitby", motif: "coast" },
+        { name: "Mira Lindqvist", note: "Represented painter", motif: "square" },
+        { name: "Tobias Kern", note: "Represented painter", motif: "figure" },
+        { name: "Amara Osei", note: "Represented painter", motif: "ochre" },
+        { name: "River Cole", note: "Represented painter", motif: "portrait" },
+        { name: "Ines Calder", note: "Represented painter", motif: "botanical" },
+        { name: "Sam Ferreira", note: "Represented painter", motif: "still" }
+      ];
+
+      // Exact recorded titles for 01, 07, 08, 09, 36; 02-06 & 10-35 kept untitled as specified
+      const RECORDED_TITLES = {
+        1: { title: "Before the Squall", artist: "Jack Wolfstein" },
+        7: { title: "The Northern Coast", artist: "Jack Wolfstein" },
+        8: { title: "Breakers", artist: "Jack Wolfstein" },
+        9: { title: "Festival in the Square", artist: "Mira Lindqvist" },
+        36: { title: "Pinned Notice", artist: "Sam Ferreira" }
+      };
+
+      const FEATURED_WORKS = [
+        { num: "01", title: "Before the Squall", artist: "Jack Wolfstein", motif: "coast", seed: 1 },
+        { num: "07", title: "The Northern Coast", artist: "Jack Wolfstein", motif: "coast2", seed: 7 },
+        { num: "08", title: "Breakers", artist: "Jack Wolfstein", motif: "breakers", seed: 8 },
+        { num: "09", title: "Festival in the Square", artist: "Mira Lindqvist", motif: "square", seed: 9 },
+        { num: "36", title: "Pinned Notice", artist: "Sam Ferreira", motif: "still", seed: 36 },
+        { num: "14", title: "Garden Roses", artist: "Ines Calder", motif: "botanical", seed: 14 },
+        { num: "19", title: "Jeanne", artist: "River Cole", motif: "portrait", seed: 19 },
+        { num: "24", title: "Table with Pewter and Glass", artist: "Sam Ferreira", motif: "pewter", seed: 24 },
+        { num: "29", title: "Man in a Black Coat", artist: "Tobias Kern", motif: "figure", seed: 29 }
+      ];
+
+      const NOT_FOUND_WORKS = {
+        pricing: { num: "14", title: "Garden Roses", artist: "Ines Calder", motif: "botanical", seed: 14 },
+        blog: { num: "19", title: "Jeanne", artist: "River Cole", motif: "portrait", seed: 19 },
+        contact: { num: "24", title: "Table with Pewter and Glass", artist: "Sam Ferreira", motif: "pewter", seed: 24 },
+        careers: { num: "29", title: "Man in a Black Coat", artist: "Tobias Kern", motif: "figure", seed: 29 }
+      };
+
+      const HISTORY_SUBHEADINGS = [
+        "Opening", "Jack Wolfstein", "Sea Pieces", "The ground floor",
+        "Mira Lindqvist", "Exhibition texts", "Tobias Kern", "Benefit sale",
+        "Studio residency", "Amara Osei", "River Cole", "Closure",
+        "Ines Calder", "Sam Ferreira", "Online collection", "Today"
+      ];
+
+      // Build 36 numbered index rows
+      const INDEX_WORKS = [];
+      for (let i = 1; i <= 36; i++) {
+        const num = String(i).padStart(2, "0");
+        const rec = RECORDED_TITLES[i];
+        const artistObj = rec
+          ? ARTISTS.find((a) => a.name === rec.artist)
+          : ARTISTS[(i - 1) % ARTISTS.length];
+        INDEX_WORKS.push({
+          index: i,
+          num: num,
+          title: rec ? rec.title : null,
+          artist: artistObj.name,
+          motif: artistObj.motif,
+          seed: i
+        });
+      }
+
+      // Deterministic painterly SVG artwork generator (zero external URLs)
+      function renderPaintingSVG(motif, seed, ratio) {
+        const w = 480;
+        const h = ratio === "tall" ? 580 : ratio === "wide" ? 360 : 420;
+        const palette = ["#6A7A5A", "#5A6A7A", "#8A6A4A", "#C8A040", "#282828", "#D9D9D9", "#F2F0EB"];
+        const c1 = palette[seed % 4];
+        const c2 = palette[(seed + 1) % 4];
+        const c3 = palette[(seed + 2) % 4];
+        const bgTone = seed % 2 === 0 ? "#EAE7DF" : "#E1DFD8";
+        const uid = "p" + seed + "_" + motif;
+
+        let shapes = "";
+        if (motif === "coast" || motif === "coast2" || motif === "breakers") {
+          const horizon = Math.round(h * (0.42 + (seed % 3) * 0.06));
+          shapes = `
+            <rect width="${w}" height="${horizon}" fill="#5A6A7A" opacity="0.72" />
+            <rect y="${horizon}" width="${w}" height="${h - horizon}" fill="#6A7A5A" opacity="0.82" />
+            <path d="M0 ${horizon} Q ${w * 0.35} ${horizon - 28} ${w * 0.7} ${horizon + 12} T ${w} ${horizon - 8} L ${w} ${horizon + 44} L 0 ${horizon + 34} Z" fill="#F2F0EB" opacity="0.58" />
+            <path d="M0 ${horizon + 58} C ${w * 0.25} ${horizon + 32}, ${w * 0.65} ${horizon + 86}, ${w} ${horizon + 48} L ${w} ${h} L 0 ${h} Z" fill="#282828" opacity="0.68" />
+            <ellipse cx="${w * 0.72}" cy="${horizon * 0.56}" rx="42" ry="38" fill="#C8A040" opacity="0.78" />
+          `;
+        } else if (motif === "square") {
+          shapes = `
+            <rect width="${w}" height="${h}" fill="#C8A040" opacity="0.34" />
+            <rect x="44" y="54" width="${w - 88}" height="${h - 140}" fill="#8A6A4A" opacity="0.66" />
+            <rect x="92" y="102" width="120" height="160" fill="#5A6A7A" opacity="0.88" />
+            <rect x="244" y="138" width="142" height="124" fill="#6A7A5A" opacity="0.88" />
+            <circle cx="176" cy="240" r="36" fill="#282828" opacity="0.82" />
+            <rect x="44" y="${h - 90}" width="${w - 88}" height="24" fill="#282828" opacity="0.45" />
+          `;
+        } else if (motif === "figure" || motif === "portrait") {
+          const coat = motif === "figure" ? "#1C1C1C" : "#5A6A7A";
+          shapes = `
+            <rect width="${w}" height="${h}" fill="#6A7A5A" opacity="0.36" />
+            <rect x="36" y="32" width="${w - 72}" height="${h - 64}" fill="${c3}" opacity="0.28" />
+            <path d="M${w * 0.26} ${h} L${w * 0.34} ${h * 0.44} Q${w * 0.5} ${h * 0.36} ${w * 0.66} ${h * 0.44} L${w * 0.74} ${h} Z" fill="${coat}" opacity="0.92" />
+            <ellipse cx="${w * 0.5}" cy="${h * 0.29}" rx="44" ry="54" fill="#D9D9D9" opacity="0.92" />
+            <path d="M${w * 0.41} ${h * 0.23} Q${w * 0.5} ${h * 0.14} ${w * 0.59} ${h * 0.23}" fill="#282828" opacity="0.85" />
+            <rect x="${w * 0.68}" y="52" width="58" height="96" fill="#C8A040" opacity="0.64" />
+          `;
+        } else if (motif === "botanical") {
+          shapes = `
+            <rect width="${w}" height="${h}" fill="#6A7A5A" opacity="0.44" />
+            <path d="M${w * 0.5} ${h * 0.88} Q${w * 0.46} ${h * 0.58} ${w * 0.52} ${h * 0.34}" stroke="#282828" stroke-width="5" fill="none" />
+            <circle cx="${w * 0.42}" cy="${h * 0.36}" r="54" fill="#C8A040" opacity="0.84" />
+            <circle cx="${w * 0.58}" cy="${h * 0.42}" r="48" fill="#8A6A4A" opacity="0.78" />
+            <circle cx="${w * 0.5}" cy="${h * 0.28}" r="42" fill="#F2F0EB" opacity="0.82" />
+            <ellipse cx="${w * 0.38}" cy="${h * 0.62}" rx="46" ry="18" transform="rotate(-24 ${w * 0.38} ${h * 0.62})" fill="#6A7A5A" opacity="0.92" />
+            <ellipse cx="${w * 0.62}" cy="${h * 0.58}" rx="46" ry="18" transform="rotate(22 ${w * 0.62} ${h * 0.58})" fill="#5A6A7A" opacity="0.85" />
+          `;
+        } else if (motif === "pewter" || motif === "still") {
+          shapes = `
+            <rect width="${w}" height="${h}" fill="${c2}" opacity="0.28" />
+            <rect x="0" y="${h * 0.64}" width="${w}" height="${h * 0.36}" fill="#8A6A4A" opacity="0.78" />
+            <rect x="84" y="${h * 0.26}" width="110" height="${h * 0.38}" fill="#5A6A7A" opacity="0.86" />
+            <ellipse cx="308" cy="${h * 0.58}" rx="68" ry="20" fill="#D9D9D9" stroke="#282828" stroke-width="3" />
+            <rect x="284" y="${h * 0.34}" width="48" height="${h * 0.24}" fill="#F2F0EB" opacity="0.76" stroke="#282828" stroke-width="2" />
+            <rect x="132" y="${h * 0.16}" width="144" height="22" fill="#C8A040" opacity="0.86" />
+          `;
+        } else {
+          shapes = `
+            <rect width="${w}" height="${h}" fill="${c1}" opacity="0.34" />
+            <rect x="42" y="42" width="${w - 84}" height="${h * 0.44}" fill="${c2}" opacity="0.74" />
+            <circle cx="${w * 0.36}" cy="${h * 0.62}" r="76" fill="#C8A040" opacity="0.82" />
+            <rect x="${w * 0.48}" y="${h * 0.46}" width="148" height="148" fill="${c3}" opacity="0.78" />
+            <line x1="42" y1="${h * 0.72}" x2="${w - 42}" y2="${h * 0.28}" stroke="#282828" stroke-width="4" opacity="0.7" />
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Painting composition ${seed}">
+            <defs>
+              <pattern id="weave_${uid}" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#282828" stroke-opacity="0.06" stroke-width="0.8" />
+              </pattern>
+            </defs>
+            <rect width="${w}" height="${h}" fill="${bgTone}" />
+            ${shapes}
+            <rect width="${w}" height="${h}" fill="url(#weave_${uid})" />
+          </svg>
+        `;
+      }
+
+      // Render Field tiles
+      const fieldCanvas = document.getElementById("fieldCanvas");
+      FEATURED_WORKS.forEach((work, idx) => {
+        const ratio = idx % 3 === 0 ? "tall" : idx % 3 === 1 ? "wide" : "square";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `field-tile field-tile--${idx + 1}`;
+        btn.setAttribute("data-work-num", work.num);
+        btn.innerHTML = `
+          <span class="field-tile__art">${renderPaintingSVG(work.motif, work.seed, ratio)}</span>
+          <span class="field-tile__plate">
+            <span class="field-tile__num">${work.num}</span>
+            <span class="field-tile__title">${work.title}</span>
+            <span class="field-tile__artist">${work.artist}</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => openWorkDetail(work));
+        fieldCanvas.appendChild(btn);
+      });
+
+      // Render Field Artists Roster
+      const artistsRosterList = document.getElementById("artistsRosterList");
+      ARTISTS.forEach((artist, idx) => {
+        const row = document.createElement("article");
+        row.className = "artist-band";
+        row.setAttribute("tabindex", "0");
+        row.innerHTML = `
+          <h2 class="artist-band__name" data-rgb-name>${artist.name}</h2>
+          <div class="artist-band__meta">
+            <strong>${artist.note}</strong>
+            <span>0${idx + 1} / 07 — View works</span>
+          </div>
+        `;
+        const openArtistInList = () => {
+          selectArtistInPanel(artist.name);
+          navigateTo("list");
+        };
+        row.addEventListener("click", openArtistInList);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openArtistInList();
+          }
+        });
+        artistsRosterList.appendChild(row);
+      });
+
+      // Render List Index Table (36 rows)
+      const indexTableBody = document.getElementById("indexTableBody");
+      const listHoverPreview = document.getElementById("listHoverPreview");
+      const listHoverSvg = document.getElementById("listHoverSvg");
+      const listHoverNum = document.getElementById("listHoverNum");
+      const listHoverTitle = document.getElementById("listHoverTitle");
+
+      let selectedWork = INDEX_WORKS[0];
+
+      INDEX_WORKS.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.className = "index-row";
+        tr.innerHTML = `
+          <td class="index-row__num">${item.num}</td>
+          <td class="index-row__project ${item.title ? "" : "index-row__project--unlisted"}">${item.title || "—"}</td>
+          <td class="index-row__artist">
+            <button type="button" class="index-artist-btn">${item.artist}</button>
+          </td>
+        `;
+
+        tr.addEventListener("mouseenter", (e) => {
+          listHoverSvg.innerHTML = renderPaintingSVG(item.motif, item.seed, "square");
+          listHoverNum.textContent = item.num;
+          listHoverTitle.textContent = item.title || item.artist;
+          listHoverPreview.style.setProperty("--px", e.clientX + 22 + "px");
+          listHoverPreview.style.setProperty("--py", Math.max(16, e.clientY - 70) + "px");
+          listHoverPreview.classList.add("is-visible");
+        });
+
+        tr.addEventListener("mousemove", (e) => {
+          const x = Math.min(window.innerWidth - 220, e.clientX + 22);
+          const y = Math.max(16, Math.min(window.innerHeight - 220, e.clientY - 70));
+          listHoverPreview.style.setProperty("--px", x + "px");
+          listHoverPreview.style.setProperty("--py", y + "px");
+        });
+
+        tr.addEventListener("mouseleave", () => {
+          listHoverPreview.classList.remove("is-visible");
+        });
+
+        tr.querySelector(".index-artist-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectArtistInPanel(item.artist, item);
+        });
+
+        tr.addEventListener("click", () => {
+          selectArtistInPanel(item.artist, item);
+          openWorkDetail(item);
+        });
+
+        indexTableBody.appendChild(tr);
+      });
+
+      function selectArtistInPanel(artistName, workOverride) {
+        const artistObj = ARTISTS.find((a) => a.name === artistName) || ARTISTS[0];
+        const workObj = workOverride || INDEX_WORKS.find((w) => w.artist === artistName && w.title) || INDEX_WORKS.find((w) => w.artist === artistName) || INDEX_WORKS[0];
+        selectedWork = workObj;
+
+        document.getElementById("panelArtistName").textContent = artistObj.name;
+        document.getElementById("panelArtistBio").textContent = `${artistObj.note} — Northbound Collective, London.`;
+        document.getElementById("panelWorkCanvas").innerHTML = renderPaintingSVG(workObj.motif, workObj.seed, "wide");
+        document.getElementById("panelWorkCaption").textContent = workObj.title ? `${workObj.num} — ${workObj.title}` : `${workObj.num} — ${artistObj.name}`;
+      }
+
+      selectArtistInPanel("Jack Wolfstein", INDEX_WORKS[0]);
+      document.getElementById("panelInspectBtn").addEventListener("click", () => openWorkDetail(selectedWork));
+
+      // Render History subheadings in About
+      const historyGrid = document.getElementById("historyGrid");
+      HISTORY_SUBHEADINGS.forEach((heading, idx) => {
+        const card = document.createElement("div");
+        card.className = "history-item";
+        card.innerHTML = `
+          <span class="history-item__idx">${String(idx + 1).padStart(2, "0")}</span>
+          <h3 class="history-item__name">${heading}</h3>
+        `;
+        historyGrid.appendChild(card);
+      });
+
+      // Open Work Detail View
+      function openWorkDetail(work) {
+        document.getElementById("workDetailNumber").textContent = `Work ${work.num}`;
+        document.getElementById("workDetailTitle").textContent = work.title || `Archive Work ${work.num}`;
+        document.getElementById("workDetailArtist").textContent = work.artist;
+        document.getElementById("workDetailNote").textContent = work.title
+          ? "Catalogued in the gallery index"
+          : "Numbered archive entry";
+        document.getElementById("workDetailCanvas").innerHTML = renderPaintingSVG(work.motif, work.seed, "tall");
+        navigateTo("work");
+      }
+
+      document.getElementById("workBackBtn").addEventListener("click", () => navigateTo("list"));
+
+      // View Switcher & Titles
+      const TITLES = {
+        field: "Northbound Collective | Art gallery",
+        list: "Index of works | Northbound Collective",
+        about: "About | Northbound Collective",
+        contacts: "Contacts | Northbound Collective",
+        work: "Index of works | Northbound Collective",
+        "404": "Page not found | Northbound Collective"
+      };
+
+      function navigateTo(routeKey, notFoundVariant) {
+        const targetId = routeKey === "404" ? "view-404" : `view-${routeKey}`;
+        const views = document.querySelectorAll(".view");
+        views.forEach((v) => {
+          v.classList.remove("is-active", "is-visible");
+        });
+
+        const nextView = document.getElementById(targetId) || document.getElementById("view-field");
+        nextView.classList.add("is-active");
+        requestAnimationFrame(() => {
+          nextView.classList.add("is-visible");
+        });
+
+        if (routeKey === "404") {
+          const fw = NOT_FOUND_WORKS[notFoundVariant] || NOT_FOUND_WORKS.pricing;
+          document.getElementById("notFoundWorkFrame").innerHTML = `
+            ${renderPaintingSVG(fw.motif, fw.seed, "tall")}
+            <div class="field-tile__plate">
+              <span class="field-tile__num">${fw.num}</span>
+              <span class="field-tile__title">${fw.title}</span>
+              <span class="field-tile__artist">${fw.artist}</span>
+            </div>
+          `;
+        }
+
+        document.title = TITLES[routeKey] || TITLES.field;
+
+        // Update nav active states
+        document.querySelectorAll(".header-nav__link").forEach((el) => {
+          el.classList.toggle("is-active", el.dataset.route === routeKey);
+        });
+        document.querySelectorAll(".view-pill[data-route], .footer-switch[data-route]").forEach((el) => {
+          el.classList.toggle("is-current", el.dataset.route === routeKey);
+          el.classList.toggle("is-active", el.dataset.route === routeKey);
+        });
+
+        listHoverPreview.classList.remove("is-visible");
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-route]");
+        if (!trigger) return;
+        e.preventDefault();
+        const route = trigger.dataset.route;
+        window.location.hash = route === "field" ? "#/" : `#/${route}`;
+        navigateTo(route);
+      });
+
+      function syncFromHash() {
+        const raw = (window.location.hash || "#/").replace(/^#\/?/, "").replace(/\/$/, "");
+        if (!raw || raw === "field") {
+          navigateTo("field");
+        } else if (raw === "list" || raw === "about" || raw === "contacts") {
+          navigateTo(raw);
+        } else if (raw === "pricing" || raw === "blog" || raw === "contact" || raw === "careers") {
+          navigateTo("404", raw);
+        } else {
+          navigateTo("404", "pricing");
+        }
+      }
+
+      window.addEventListener("hashchange", syncFromHash);
+
+      // Percentage Preloader using observed sequence
+      const preloader = document.getElementById("preloader");
+      const preloaderPercent = document.getElementById("preloaderPercent");
+      const steps = [0, 2, 8, 15, 28, 30, 34, 35, 44, 66, 76, 81, 100];
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReduced) {
+        preloaderPercent.textContent = "100%";
+        preloader.classList.add("is-done");
+      } else {
+        let stepIndex = 0;
+        let lastTime = 0;
+        function tickPreloader(ts) {
+          if (!lastTime) lastTime = ts;
+          if (ts - lastTime >= 52) {
+            lastTime = ts;
+            preloaderPercent.textContent = steps[stepIndex] + "%";
+            stepIndex++;
+            if (stepIndex >= steps.length) {
+              setTimeout(() => preloader.classList.add("is-done"), 140);
+              return;
+            }
+          }
+          requestAnimationFrame(tickPreloader);
+        }
+        requestAnimationFrame(tickPreloader);
+      }
+
+      // Scroll-linked header state + RGB-split distortion on large artist names
+      const siteHeader = document.getElementById("siteHeader");
+      let lastScrollY = window.scrollY;
+      let rgbDecayTimer = null;
+
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        siteHeader.classList.toggle("is-scrolled", y > 24);
+
+        if (prefersReduced) return;
+        const delta = Math.max(-24, Math.min(24, y - lastScrollY));
+        lastScrollY = y;
+        const shift = (Math.abs(delta) * 0.28).toFixed(2) + "px";
+        const skew = (delta * 0.12).toFixed(2);
+
+        document.querySelectorAll("[data-rgb-name]").forEach((el) => {
+          el.style.setProperty("--rgb-shift", shift);
+          el.style.setProperty("--rgb-skew", skew);
+        });
+
+        clearTimeout(rgbDecayTimer);
+        rgbDecayTimer = setTimeout(() => {
+          document.querySelectorAll("[data-rgb-name]").forEach((el) => {
+            el.style.setProperty("--rgb-shift", "0px");
+            el.style.setProperty("--rgb-skew", "0");
+          });
+        }, 120);
+      }, { passive: true });
+
+      // Custom Cursor Dot
+      const cursorDot = document.getElementById("cursorDot");
+      if (!prefersReduced) {
+        window.addEventListener("mousemove", (e) => {
+          cursorDot.style.setProperty("--cx", e.clientX + "px");
+          cursorDot.style.setProperty("--cy", e.clientY + "px");
+          cursorDot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+          cursorDot.classList.add("is-visible");
+          const interactive = e.target.closest("a, button, .artist-band, .index-row");
+          cursorDot.classList.toggle("is-hovering", Boolean(interactive));
+        }, { passive: true });
+
+        document.addEventListener("mouseleave", () => {
+          cursorDot.classList.remove("is-visible");
+        });
+      }
+
+      // Cookie Dialog Controls
+      const cookieBanner = document.getElementById("cookieBanner");
+      document.getElementById("cookieDecline").addEventListener("click", () => {
+        cookieBanner.classList.add("is-dismissed");
+      });
+      document.getElementById("cookieAccept").addEventListener("click", () => {
+        cookieBanner.classList.add("is-dismissed");
+      });
+
+      // Sound Equaliser Control (silent visual toggle)
+      const soundToggle = document.getElementById("soundToggle");
+      soundToggle.addEventListener("click", () => {
+        const playing = soundToggle.classList.toggle("is-playing");
+        soundToggle.setAttribute("aria-pressed", String(playing));
+        soundToggle.setAttribute("aria-label", playing ? "Turn sound on" : "Turn sound off");
+      });
+
+      syncFromHash();
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

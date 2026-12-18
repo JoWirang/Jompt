@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intro | Pasticcino Bag World Tour 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: olive; color: white; font-family: sans-serif; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .screen.active { display: flex; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  .small { font-size: 13px; letter-spacing: 2px; }
+
+  /* Loader */
+  #loader { background: olive; z-index: 60; }
+  #loader .status { font-size: 18px; letter-spacing: 3px; }
+
+  /* Intro: train carriage */
+  #intro { background: darkolivegreen; overflow: hidden; }
+  .curtain { position: absolute; top: 0; bottom: 0; width: 150px; background: repeating-linear-gradient(90deg, beige 0 18px, darkgreen 18px 36px); opacity: 0.9; }
+  .curtain.left { left: 0; }
+  .curtain.right { right: 0; }
+  .window { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 52%; height: 34%; border: 8px solid saddlebrown; background: skyblue; overflow: hidden; }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: forestgreen; border-radius: 50% 50% 0 0; filter: blur(2px); animation: roll 12s linear infinite; }
+  .hills.two { background: olivedrab; bottom: 18%; animation-duration: 18s; }
+  .cypress { position: absolute; bottom: 0; width: 14px; height: 60px; background: darkgreen; border-radius: 50% 50% 0 0; }
+  @keyframes roll { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+  .luggage { position: absolute; bottom: 8%; left: 18%; font-size: 15px; color: beige; }
+  .bag { position: absolute; bottom: 8%; right: 18%; width: 90px; height: 64px; background: beige; border: 3px solid darkgreen; border-radius: 6px; }
+  .bag::after { content: "Pasticcino"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: darkgreen; font-size: 12px; font-weight: bold; }
+  .ticket { position: relative; z-index: 2; background: olive; border: 2px dashed beige; padding: 30px 44px; max-width: 560px; }
+  .ticket h1 { font-size: 40px; line-height: 1.15; letter-spacing: 2px; }
+  .ticket p { margin-top: 12px; font-size: 16px; }
+  .ticket-btn { margin-top: 20px; background: beige; color: olive; font-weight: bold; letter-spacing: 2px; padding: 13px 34px; font-size: 16px; }
+  .sound-note { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 13px; color: beige; z-index: 2; }
+  .sound-btn { position: absolute; bottom: 22px; left: 22px; width: 52px; height: 52px; border-radius: 50%; background: saddlebrown; color: beige; font-size: 11px; z-index: 2; }
+
+  /* Intro scene */
+  #scene { background: darkolivegreen; overflow: hidden; }
+  #scene .top-left { position: absolute; top: 26px; left: 30px; text-align: left; font-size: 15px; letter-spacing: 2px; }
+  #scene .scene-text { position: absolute; bottom: 110px; left: 0; right: 0; font-size: 19px; padding: 0 60px; }
+  #scene .skip { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); border: 2px solid beige; padding: 10px 26px; letter-spacing: 2px; }
+  #scene .window.big { top: 16%; height: 44%; }
+
+  /* Registration dialog */
+  #register { background: olive; z-index: 30; }
+  .dialog { background: beige; color: black; width: 640px; max-width: 92vw; max-height: 88vh; overflow-y: auto; padding: 30px 34px; text-align: left; }
+  .dialog h2 { font-size: 26px; letter-spacing: 1px; }
+  .dialog p { margin-top: 10px; font-size: 15px; }
+  .field { margin-top: 12px; border: 1px solid grey; padding: 10px 12px; font-size: 15px; color: dimgrey; }
+  .yn { margin-top: 14px; display: flex; gap: 12px; }
+  .yn span { border: 1px solid black; padding: 8px 22px; }
+  .privacy { margin-top: 14px; font-size: 12px; color: dimgrey; }
+  .reg-actions { margin-top: 18px; display: flex; gap: 14px; }
+  .reg-actions button { padding: 11px 26px; font-size: 15px; letter-spacing: 1px; }
+  #receive-btn { background: grey; color: white; opacity: 0.6; }
+  #skip-reg { border: 2px solid black; }
+
+  /* Chapter 01 */
+  #chapter { background: beige; color: black; overflow: hidden; }
+  .scallop { position: absolute; left: 0; right: 0; height: 26px; background: repeating-radial-gradient(circle at 13px 0, sienna 0 13px, beige 13px 26px); }
+  .scallop.top { top: 0; }
+  .scallop.bottom { bottom: 0; }
+  #chapter .head { position: absolute; top: 44px; left: 0; right: 0; z-index: 2; }
+  #chapter .head h2 { font-size: 30px; letter-spacing: 2px; }
+  #chapter .head .sub { font-family: serif; font-style: italic; font-size: 20px; margin-top: 4px; }
+  #room { position: absolute; inset: 120px 60px 130px; background: wheat; border: 3px solid saddlebrown; display: flex; align-items: center; justify-content: space-around; transition: transform 1s ease; transform-origin: center; }
+  #room.zoomed { transform: scale(1.6); }
+  .prop { text-align: center; font-size: 14px; color: saddlebrown; }
+  .prop .shape { width: 110px; height: 130px; background: tan; border: 2px solid saddlebrown; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .prop .shape.round { border-radius: 50%; width: 100px; height: 100px; background: olivedrab; color: white; }
+  .explore-btn { position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); background: olive; color: white; padding: 12px 30px; letter-spacing: 2px; z-index: 2; }
+  .subtitles { position: absolute; bottom: 34px; right: 70px; text-align: right; font-size: 14px; font-style: italic; color: dimgrey; z-index: 2; }
+  .subtitles p { opacity: 0; transition: opacity 1s ease; margin-top: 2px; }
+  .subtitles p.on { opacity: 1; }
+  .menu-btn { position: absolute; top: 44px; right: 26px; border: 2px solid black; padding: 8px 16px; z-index: 3; background: beige; }
+  .ch-controls { position: absolute; bottom: 34px; left: 70px; font-size: 13px; color: dimgrey; z-index: 2; }
+  .ch-controls span { border: 1px solid grey; padding: 4px 10px; margin-right: 6px; }
+
+  /* Fabric card */
+  #fabric { position: absolute; inset: 0; background: olive; color: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 5; }
+  #fabric.active { display: flex; }
+  #fabric .card { background: beige; color: black; padding: 30px 40px; max-width: 520px; text-align: left; }
+  #fabric .card .num { font-size: 14px; letter-spacing: 2px; color: dimgrey; }
+  #fabric .card h3 { font-size: 30px; margin-top: 6px; letter-spacing: 2px; }
+  #fabric .card p { margin-top: 12px; font-size: 15px; }
+  #fabric .card .rights { margin-top: 12px; font-size: 12px; color: dimgrey; }
+  #fabric .arrows { margin-top: 18px; display: flex; gap: 12px; }
+  #fabric .arrows button { border: 2px solid white; padding: 8px 20px; font-size: 16px; }
+  #fabric .close { margin-top: 18px; text-decoration: underline; }
+
+  /* Info panel */
+  #info-panel { position: absolute; top: 0; bottom: 0; left: 0; width: 420px; max-width: 88vw; background: beige; color: black; z-index: 6; padding: 30px; text-align: left; overflow-y: auto; transform: translateX(-105%); transition: transform 1s ease; }
+  #info-panel.open { transform: translateX(0); }
+  #info-panel h3 { font-size: 24px; margin-top: 6px; }
+  #info-panel p { margin-top: 12px; font-size: 14px; }
+  #info-panel .swap { margin-top: 18px; border: 2px solid black; padding: 10px 22px; }
+  #info-panel .close { margin-top: 14px; display: block; text-decoration: underline; }
+
+  /* Main menu */
+  #menu { position: absolute; inset: 0; background: darkolivegreen; z-index: 7; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  #menu.active { display: flex; }
+  .chapter-card { background: beige; color: black; width: 460px; max-width: 88vw; padding: 20px 26px; text-align: left; transform: rotate(-2deg); }
+  .chapter-card:nth-child(2) { transform: rotate(1.5deg); }
+  .chapter-card:nth-child(3) { transform: rotate(-1deg); }
+  .chapter-card.locked { opacity: 0.65; }
+  .chapter-card .lock { float: right; border: 1px solid saddlebrown; color: saddlebrown; padding: 3px 10px; font-size: 12px; }
+  #menu .close { margin-top: 10px; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="screen active" id="loader">
+  <div class="status">Loading experience</div>
+</div>
+
+<!-- Intro ticket screen -->
+<div class="screen" id="intro">
+  <div class="curtain left"></div>
+  <div class="curtain right"></div>
+  <div class="window">
+    <div class="hills"></div>
+    <div class="hills two"></div>
+    <div class="cypress" style="left: 20%;"></div>
+    <div class="cypress" style="left: 55%; height: 74px;"></div>
+    <div class="cypress" style="left: 82%;"></div>
+  </div>
+  <div class="luggage">Suitcase</div>
+  <div class="bag"></div>
+  <div class="ticket">
+    <h1>THE<br>Solstice Works Co<br>Solstice Works Co</h1>
+    <p>Explore every chapter and receive a special gift.</p>
+    <button class="ticket-btn" id="start-now">Start now</button>
+  </div>
+  <p class="sound-note">Activate sound for a better experience.</p>
+  <button class="sound-btn" id="disable-sound">Disable sound</button>
+</div>
+
+<!-- Intro scene -->
+<div class="screen" id="scene">
+  <div class="window big">
+    <div class="hills"></div>
+    <div class="hills two"></div>
+    <div class="cypress" style="left: 25%;"></div>
+    <div class="cypress" style="left: 60%; height: 74px;"></div>
+    <div class="cypress" style="left: 85%;"></div>
+  </div>
+  <div class="top-left">PASTICCINO WEEKEND &times;<br>WORLD TOUR ITALIAN ROOTS</div>
+  <p class="scene-text">A Solstice Works Co, three stops. Get ready to discover where the Pasticcino Bag World Tour Italian Roots Solstice Works Co.</p>
+  <button class="skip" id="skip-intro">SKIP INTRO &gt;</button>
+</div>
+
+<!-- Registration dialog -->
+<div class="screen" id="register">
+  <div class="dialog">
+    <h2>BECOME A WEEKENDER!</h2>
+    <p>Register now and claim your special gift after completing your Solstice Works Co.</p>
+    <div class="field">Name</div>
+    <div class="field">Surname</div>
+    <div class="field">email</div>
+    <div class="field">Phone (Optional)</div>
+    <div class="field">Date of birth (Optional)</div>
+    <p>Do you want to receive exclusive updates about Max Mara and the Pasticcino Bag World Tour?</p>
+    <div class="yn"><span>Yes</span><span>No</span></div>
+    <p class="privacy">By ticking the box, I agree that Weekend Max Mara, as data controller, processes my personal data for the following purposes: a) To share the activities related to the Pasticcino Bag World Tour Italian Roots and to send me updates on the products featured and related initiatives and to receive Max Mara and Weekend Max Mara communications, including invitations to events and market research. b) To share the activities related to the Pasticcino Bag World Tour Italian Roots and to receive personalised communications tailored to my tastes and preferences based on my profile (if the data I provide allows it).</p>
+    <div class="reg-actions">
+      <button id="receive-btn" disabled>Receive now!</button>
+      <button id="skip-reg">SKIP &gt;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chapter 01 -->
+<div class="screen" id="chapter">
+  <div class="scallop top"></div>
+  <div class="scallop bottom"></div>
+  <div class="head">
+    <h2>CHAPTER 01</h2>
+    <p class="sub">THE ARCHIVE OF TEXTILES</p>
+  </div>
+  <button class="menu-btn" id="menu-btn">Menu</button>
+  <div id="room">
+    <div class="prop"><div class="shape">Wooden cabinet</div>Cabinet</div>
+    <div class="prop"><div class="shape">Loom</div>Loom</div>
+    <div class="prop"><div class="shape">Solstice Works Co landscape painting</div>Painting</div>
+    <div class="prop"><div class="shape round">Pasticcino bag</div>Bag</div>
+  </div>
+  <button class="explore-btn" id="explore-btn">EXPLORE &gt;</button>
+  <div class="subtitles" id="subtitles">
+    <p>&hellip;della Seta Lisio. Here, since 1906,</p>
+    <p>designs do not remain in the archives.</p>
+    <p>&hellip;the surface. The light changes. The</p>
+    <p>textile comes to life, and tradition</p>
+  </div>
+  <div class="ch-controls"><span>CC</span><span>Pause</span><span>Replay</span></div>
+
+  <!-- Fabric card -->
+  <div id="fabric">
+    <div class="card">
+      <p class="num">01 &ndash; 06</p>
+      <h3>MASACCIO</h3>
+      <p>The Masaccio velvet draws on the motifs of Renaissance cut velvet, reinterpreting its essential forms in a refined interplay of texture and movement.</p>
+      <p class="rights">*All fabrics' rights belong to Fondazione Lisio</p>
+    </div>
+    <div class="arrows">
+      <button id="fabric-prev">&larr;</button>
+      <button id="fabric-next">&rarr;</button>
+    </div>
+    <button class="close" id="fabric-close">Back to the room</button>
+  </div>
+
+  <!-- Info panel -->
+  <div id="info-panel">
+    <p class="small">A Solstice Works Co THROUGH THE</p>
+    <h3>FONDAZIONE LISIO</h3>
+    <p>Entering Fondazione Arte della Seta Lisio means stepping into an archive where design takes shape an</p>
+    <p>For this stop of the Pasticcino Bag World Tour Italian Roots, Weekend Max Mara explored the archive</p>
+    <p>RENAISSANCE CEILINGS, GEOMETRIC DECORATIONS, MOSAICS AND STAINED-GLASS WINDOWS.</p>
+    <p>WEEKEND MAX MARA AND TEAM LISIO</p>
+    <p>TEXTILE ARCHIVE OF FONDAZIONE LISIO — Many of the historic designs preserved by the foundation stem from the observation of architecture:</p>
+    <p>TEXTILE INSPIRATION AT FONDAZIONE LISIO, FLORENCE.</p>
+    <button class="swap" id="swap-btn">Swap photos</button>
+    <button class="close" id="info-close">Close panel</button>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menu">
+    <div class="chapter-card"><strong>CHAPTER 01</strong><br>The Archive of Textiles</div>
+    <div class="chapter-card locked"><span class="lock">Locked chapter</span><strong>Chapter 02</strong><br>The Marble Quarry</div>
+    <div class="chapter-card locked"><span class="lock">Locked chapter</span><strong>Chapter 03</strong><br>Crafting in San Miniato</div>
+    <button class="close" id="menu-close">Close menu</button>
+  </div>
+</div>
+
+<script>
+var screens = ["loader", "intro", "scene", "register", "chapter"];
+function show(id) {
+  screens.forEach(function (s) {
+    document.getElementById(s).classList.toggle("active", s === id);
+  });
+}
+
+/* Loader: accelerated (original needed 45 seconds in Env 2) */
+setTimeout(function () { show("intro"); }, 3000);
+
+/* Intro -> scene */
+var sceneTimer = null;
+document.getElementById("start-now").addEventListener("click", function () {
+  show("scene");
+  /* Intro advances on its own after about 10 seconds (observed estimate) */
+  sceneTimer = setTimeout(function () { show("register"); }, 10000);
+});
+document.getElementById("skip-intro").addEventListener("click", function () {
+  clearTimeout(sceneTimer);
+  show("register");
+});
+document.getElementById("disable-sound").addEventListener("click", function () {
+  alert("Disable sound — presentational in this replica. Sound was never turned on in the observation.");
+});
+
+/* Registration: static display, SKIP continues */
+document.getElementById("skip-reg").addEventListener("click", function () {
+  show("chapter");
+  revealSubtitles();
+});
+
+/* Subtitles appear line by line */
+function revealSubtitles() {
+  var lines = document.querySelectorAll("#subtitles p");
+  lines.forEach(function (line, i) {
+    setTimeout(function () { line.classList.add("on"); }, 800 * (i + 1));
+  });
+}
+
+/* EXPLORE: zoom/pan into the fabric rack, then fabric card */
+document.getElementById("explore-btn").addEventListener("click", function () {
+  document.getElementById("room").classList.add("zoomed");
+  setTimeout(function () {
+    document.getElementById("fabric").classList.add("active");
+  }, 900);
+});
+document.getElementById("fabric-close").addEventListener("click", function () {
+  document.getElementById("fabric").classList.remove("active");
+  document.getElementById("room").classList.remove("zoomed");
+});
+document.getElementById("fabric-prev").addEventListener("click", function () {
+  alert("Only fabric card 01 (MASACCIO) was observed — cards 02–06 were not recorded.");
+});
+document.getElementById("fabric-next").addEventListener("click", function () {
+  alert("Only fabric card 01 (MASACCIO) was observed — cards 02–06 were not recorded.");
+});
+
+/* Info panel slides in from the left edge */
+document.getElementById("room").addEventListener("click", function () {
+  document.getElementById("info-panel").classList.add("open");
+});
+document.getElementById("info-close").addEventListener("click", function () {
+  document.getElementById("info-panel").classList.remove("open");
+});
+document.getElementById("swap-btn").addEventListener("click", function () {
+  alert("Swap photos — presentational in this replica.");
+});
+
+/* Main menu: three stacked, slightly tilted paper-like chapter cards */
+document.getElementById("menu-btn").addEventListener("click", function () {
+  document.getElementById("menu").classList.add("active");
+});
+document.getElementById("menu-close").addEventListener("click", function () {
+  document.getElementById("menu").classList.remove("active");
+});
+</script>
+</body>
+</html>

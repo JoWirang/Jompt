@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI mobile app testing on real devices | RelayFlow West</title>
+<style>
+:root{--ink:#1a1a1a;--green:#28775c;--bg:#f3f3f0;--stone:#e6e5e0;--sage:#b3c1b9;--pink:#ff52a2;--ok:#34c759;--bad:#e5483d;--sans:system-ui,sans-serif;--mono:ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:500;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;transition:opacity .15s,background-color .15s,color .15s}
+.btn:hover{opacity:.82}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--stone);background:#fff}
+header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(243,243,240,.72);border-bottom:1px solid rgba(26,26,26,.06)}
+.hd{height:68px;display:flex;align-items:center;gap:32px}
+.logo{font-weight:700;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:18px;height:18px;border-radius:5px;background:var(--green);display:inline-block}
+.nav{display:flex;gap:26px;flex:1;justify-content:center;font-size:14px}
+.nav button{background:none;border:0;cursor:pointer;color:var(--ink)}
+.nav a:hover,.nav button:hover{opacity:.6}
+.right{display:flex;gap:8px}
+#demoPill{opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s}
+header.scrolled #demoPill{opacity:1;transform:none;pointer-events:auto}
+h1{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+h2{font-size:clamp(28px,3vw,40px);line-height:1.12;font-weight:600;letter-spacing:-.025em}
+@media(min-width:768px){h1{font-size:40px}}
+.hero{padding:96px 0 48px}
+.hero h1{max-width:560px}
+.pill-form{display:flex;max-width:440px;margin-top:28px;background:#fff;border:1px solid var(--stone);border-radius:999px;padding:5px}
+.pill-form input{flex:1;border:0;outline:0;background:transparent;padding:0 16px;font-size:14px;min-width:0}
+.logos{overflow:hidden;margin-top:56px;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.row{display:flex;gap:56px;width:max-content;animation:mq 48s linear infinite;padding:10px 0}
+.row.r2{animation-direction:reverse}
+.row span{font-weight:700;font-size:19px;color:#8a8a84;letter-spacing:-.01em;white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+.dash{margin-top:48px;border-radius:20px;aspect-ratio:16/8;background:linear-gradient(160deg,#d9d6cc,#c9c6ba);position:relative;overflow:hidden}
+.dash .ph{position:absolute;left:50%;top:14%;width:23%;aspect-ratio:9/18;transform:translateX(-50%) rotate(-4deg);background:#fff;border-radius:26px;border:7px solid var(--ink);padding:18px 14px;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.dash .ph b{font-size:14px}.dash .ph span{background:var(--bg);border-radius:8px;padding:6px 8px}
+.lbl{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.85);border-radius:8px;padding:6px 10px}
+.ps{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:96px 0}
+.ps div{background:#fff;border:1px solid var(--stone);border-radius:20px;padding:36px}
+.ps p{font-size:22px;line-height:1.3;margin-top:28px;letter-spacing:-.01em}
+.pin{height:500vh;position:relative}
+.pin .stick{position:sticky;top:68px;height:calc(100vh - 68px);padding:16px 24px}
+.panel{max-width:1200px;margin:0 auto;height:100%;background:var(--green);color:#fff;border-radius:24px;display:grid;grid-template-columns:1fr 1.1fr 24px;gap:40px;padding:56px;position:relative;overflow:hidden}
+.steps{position:relative}
+.st{position:absolute;inset:0;opacity:0;transition:opacity .3s ease-out}
+.st.on{opacity:1}
+.st h3{font-size:clamp(28px,3vw,42px);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:18px 0}
+.st p{font-size:18px;opacity:.85;max-width:420px}
+.vis{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;font-size:13px;align-self:center}
+.chip{display:inline-block;border-radius:6px;padding:3px 8px;margin-right:6px;font-family:var(--mono);font-size:11px}
+.vis .card{background:#fff;color:var(--ink);border-radius:12px;padding:14px;font-family:var(--mono);font-size:11px;line-height:1.5}
+.dots{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dots i{width:4px;height:28px;border-radius:4px;background:rgba(255,255,255,.3);transition:background-color .15s}
+.dots i.on{background:#fff}
+.quote{padding:112px 0;text-align:center}
+.quote blockquote{font-size:clamp(22px,2.4vw,32px);line-height:1.3;letter-spacing:-.015em;max-width:880px;margin:20px auto 28px}
+.tag{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:4px 10px}
+sec,.sec{display:block;padding:96px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.cards div{background:#fff;border:1px solid var(--stone);border-radius:20px;padding:32px;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.cards h3{font-size:20px;font-weight:600}
+.cards p{color:#55554f}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:36px 0 20px}
+.tabs button{border:1px solid var(--stone);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;transition:background-color .15s,color .15s}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabview{background:var(--ink);color:#fff;border-radius:20px;min-height:360px;padding:32px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+.tabview .screen{background:#2a2a2a;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#888}
+.tabview ol{list-style:none;display:flex;flex-direction:column;gap:10px}
+.tabview li{background:#2a2a2a;border-radius:10px;padding:12px;font-family:var(--mono);font-size:11px}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.photo{aspect-ratio:4/3;border-radius:20px;background:linear-gradient(180deg,#a9c6d6 0 45%,#e6d6b0 45%);display:flex;align-items:flex-end;padding:16px}
+.photo span{background:rgba(255,255,255,.85);border-radius:8px;padding:6px 10px;font-size:12px}
+.start{background:#fff;border:1px solid var(--stone);border-radius:24px;padding:72px;text-align:center}
+.start .pill-form{margin:28px auto 0}
+footer{padding:80px 0 0;overflow:hidden}
+.fgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:24px}
+.fgrid h4{font-family:var(--mono);font-size:11px;color:#8a8a84;margin-bottom:14px;font-weight:400}
+.fgrid a,.fgrid button{display:block;font-family:var(--mono);font-size:12px;margin-bottom:10px;background:none;border:0;cursor:pointer;color:var(--ink)}
+.giant{font-size:17vw;font-weight:700;letter-spacing:-.06em;line-height:.8;white-space:nowrap;margin-top:72px;transform:translateY(18%);color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px}
+.plan{background:#fff;border:1px solid var(--stone);border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:18px}
+.plan .price{font-size:44px;font-weight:600;letter-spacing:-.03em}.plan .price small{font-size:15px;font-weight:400;color:#66665f;margin-left:6px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15px}
+.plan li::before{content:"✓";color:var(--green);margin-right:10px}
+.plan.dark{background:var(--ink);color:#fff}.plan.dark .price small{color:#aaa}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv div{border:1px solid #333;border-radius:12px;padding:12px;font-size:13px}.kv b{display:block}
+table{width:100%;border-collapse:collapse;margin-top:28px;font-size:14px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--stone)}
+th{font-family:var(--mono);font-size:11px;font-weight:400;color:#66665f}
+.faq details{border-bottom:1px solid var(--stone)}
+.faq summary{padding:20px 0;cursor:pointer;font-size:17px;list-style:none;display:flex;justify-content:space-between}
+.faq summary::after{content:"+";font-family:var(--mono)}
+.faq p{padding-bottom:20px;color:#77776f;font-style:italic;font-size:14px}
+.posts{margin-top:48px;border-top:1px solid var(--stone)}
+.posts a{display:grid;grid-template-columns:1fr 220px 160px;gap:16px;padding:22px 0;border-bottom:1px solid var(--stone);font-size:17px;transition:opacity .15s}
+.posts a:hover{opacity:.6}
+.posts span{font-size:13px;color:#77776f}
+.nf{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.mon{width:180px;height:120px;border:6px solid var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative}
+.mon::after{content:"";position:absolute;bottom:-26px;width:60px;height:20px;background:var(--ink);border-radius:0 0 6px 6px}
+.looking{background:var(--pink);color:#fff;border-radius:6px;padding:4px 10px}
+@media(max-width:767px){.nav{display:none}.ps,.cards,.team,.plans,.tabview,.fgrid{grid-template-columns:1fr}.pin{height:auto}.pin .stick{position:static;height:auto}.panel{grid-template-columns:1fr;padding:32px}.steps{display:flex;flex-direction:column;gap:32px}.st{position:static;opacity:1}.dots{display:none}.posts a{grid-template-columns:1fr}.start{padding:40px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pin{height:auto}.pin .stick{position:static;height:auto}.steps{display:flex;flex-direction:column;gap:32px}.st{position:static;opacity:1}.dots{display:none}}
+</style>
+</head>
+<body>
+<header id="hdr"><div class="wrap hd">
+ <a class="logo" href="#/"><i></i>RelayFlow West</a>
+ <nav class="nav"><button>Product ▾</button><button>Resources ▾</button><a href="#/pricing">Pricing</a><a href="#/careers">Careers</a></nav>
+ <div class="right"><a class="btn" id="demoPill" href="#/">Book a demo</a><a class="btn ghost" href="#/">Log in</a></div>
+</div></header>
+
+<main>
+<div class="view" data-v="/">
+ <section class="wrap hero">
+  <h1>Catch mobile bugs before your users do.</h1>
+  <form class="pill-form" onsubmit="return false"><input type="email" placeholder="Your work email" aria-label="Your work email"><button class="btn">Book a demo</button></form>
+  <div class="logos" data-logos></div>
+  <div class="dash" role="img" aria-label="RelayFlow West testing dashboard"><div class="ph"><b>Catch-up with James</b><span>Summary</span><span>Key points</span><span>Decisions</span></div><span class="lbl mono">RelayFlow West testing dashboard</span></div>
+ </section>
+ <section class="wrap ps">
+  <div><span class="mono">00 Problem</span><p>Mobile teams either skip end-to-end testing or waste time maintaining tests that break as their app changes.</p></div>
+  <div><span class="mono">01 Solution</span><p>Agents that test apps like real users, across every flow that matters.</p></div>
+ </section>
+ <section class="pin" id="pin"><div class="stick"><div class="panel">
+  <div class="steps" id="steps">
+   <div class="st on"><span class="mono">01a</span><h3>Describe what matters</h3><p>Explain the flow, behaviour, or outcome you care about, without writing code.</p></div>
+   <div class="st"><span class="mono">01b</span><h3>Run it across real devices.</h3><p>Your app is tested the way a user would interact with it, across the devices that matter.</p></div>
+   <div class="st"><span class="mono">01c</span><h3>Understand every failure</h3><p>See what went wrong, why it failed, and all the context behind it.</p></div>
+   <div class="st"><span class="mono">01d</span><h3>Fix it instantly</h3><p>Go from failure to fix quickly, with a PR ready to merge.</p></div>
+   <div class="st"><span class="mono">∞</span><h3>Confidence in every release</h3><p>As your app evolves, changes are validated in the background, problems are caught before production, and your app improves with every release.</p></div>
+  </div>
+  <div class="vis">
+   <div>What is happening in the following images?</div>
+   <div style="opacity:.7">Thinking… · Oops, something's gone wrong… · Thought for 2s</div>
+   <div class="card"><span class="chip" style="background:var(--stone)">ROOT CAUSE</span><span class="chip" style="background:var(--bad);color:#fff">CRASH</span><span class="chip" style="background:var(--ok);color:#fff">HIGH CONFIDENCE</span><br><br>THE CLIENT CRASHED WHILE PARSING RESPONSE DUE TO UNEXPECTED OR MALFORMED JSON PAYLOAD FROM API.</div>
+   <div class="card"><span class="chip" style="background:var(--stone)">NEXT STEPS</span><span class="chip" style="background:var(--sage)">WORKING...</span><br><br>ADD RESPONSE VALIDATION AND ERROR HANDLING, LOG RAW PAYLOADS, AND ENFORCE A CONSISTENT API SCHEMA.</div>
+   <div class="mono" style="font-size:11px">V1.05.111 (2750) · PR #3450 · Opened → Approved → Merged</div>
+  </div>
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+ </div></div></section>
+ <section class="wrap quote" data-q="0"></section>
+ <section class="wrap sec">
+  <span class="mono">02 Core features</span><h2 style="margin-top:16px;max-width:640px">Built for the complexity of mobile apps.</h2>
+  <div class="cards">
+   <div><h3>Works across text, visuals, and audio</h3><p>Understands what's on screen, what's playing, and how your app responds in real-world scenarios.</p></div>
+   <div><h3>Tests that keep up with your app</h3><p>As screens, flows, and UI details change, tests stay useful without constant rewrites.</p></div>
+   <div><h3>Complete visibility into every run</h3><p>Surfaces the context your team needs to reproduce, debug, and fix issues faster.</p></div>
+  </div>
+ </section>
+ <section class="wrap sec">
+  <span class="mono">03 Debug faster</span><h2 style="margin-top:16px">See exactly what happened in every run.</h2>
+  <p style="max-width:620px;margin-top:16px;color:#55554f">Go beyond pass or fail with the evidence you need to find bugs, understand them, and fix them faster</p>
+  <p style="max-width:620px;margin-top:8px;color:#55554f">Each test is recorded at high FPS, so you can replay the exact sequence of interactions that led to</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="tabview" id="tabview"></div>
+ </section>
+ <section class="wrap quote" data-q="1"></section>
+ <section class="wrap sec team" data-team></section>
+ <section class="wrap quote" data-q="2"></section>
+ <section class="wrap sec" data-start></section>
+</div>
+
+<div class="view" data-v="/pricing">
+ <section class="wrap hero"><h1>Cheaper than a bad release.</h1><p style="margin-top:16px;color:#55554f;max-width:520px">Fewer bugs in production and less time testing, whatever size your team is.</p><div class="logos" data-logos></div>
+  <div class="plans">
+   <div class="plan"><span class="mono">STARTER</span><div class="price">$260<small>a month</small></div><h2 style="font-size:26px">Stop testing your app by hand.</h2>
+    <ul><li>200 test executions a month</li><li>Up to 5 seats</li><li>One test at a time per platform</li><li>Simulators and emulators only</li><li>CodeHub, CI and MCP integrations</li><li>30 days of run history</li><li>Docs and email support</li></ul>
+    <form class="pill-form" onsubmit="return false" style="margin-top:auto"><input type="email" placeholder="Work email" aria-label="Work email"><button class="btn">Get started</button></form></div>
+   <div class="plan dark"><span class="mono">ENTERPRISE</span><div class="price">Custom<small>pricing</small></div><h2 style="font-size:26px">Confidence in every release.</h2>
+    <div class="kv"><div><b>Real devices</b>iOS and Android phones</div><div><b>Sized to you</b>Executions and seats to fit</div><div><b>Parallel runs</b>Many tests at once</div><div><b>Unlimited history</b>Every video, log and trace</div></div>
+    <p>Everything in starter, plus:</p>
+    <ul><li>SMS codes, phone calls and voice input</li><li>SSO, SOC 2 Type II and security review</li><li>Shared Chatline channel with our engineers</li><li>Priority support and an account manager</li><li>Hands-on onboarding for your team</li><li>Annual terms and invoicing</li></ul>
+    <a class="btn" style="background:#fff;color:var(--ink);align-self:flex-start" href="#/pricing">Book a demo</a></div>
+  </div>
+ </section>
+ <section class="wrap sec"><h2>Compare plans</h2><p class="mono" style="margin-top:10px">Starter and enterprise compared</p>
+  <table><tr><th></th><th>STARTER</th><th>ENTERPRISE</th></tr>
+   <tr><th colspan="3">USAGE</th></tr><tr><td>Test executions</td><td>200 a month</td><td>Sized to your team</td></tr><tr><td>Seats</td><td>Up to 5</td><td>Unlimited</td></tr><tr><td>Run history</td><td>30 days</td><td>Unlimited</td></tr>
+   <tr><th colspan="3">DEVICES</th></tr><tr><td>Real iOS and Android devices</td><td>Not included</td><td>Included</td></tr>
+   <tr><th colspan="3">TESTING</th></tr><tr><td>Parallel runs</td><td>Not included</td><td>Included</td></tr>
+   <tr><th colspan="3">INTEGRATIONS · SECURITY AND COMPLIANCE · SUPPORT AND CONTRACT</th></tr><tr><td colspan="3" style="color:#77776f;font-style:italic">Further rows not recorded individually.</td></tr>
+  </table></section>
+ <section class="wrap sec"><h2>How pricing works</h2><p style="margin:12px 0 28px;color:#55554f">Anything else, ask us on the call.</p>
+  <div class="faq"><details><summary>What counts as an execution?</summary><p>Answer not verified.</p></details><details><summary>What happens when starter reaches 200 executions?</summary><p>Answer not verified.</p></details><details><summary>Can I add more to starter?</summary><p>Answer not verified.</p></details><details><summary>How do I move from starter to enterprise?</summary><p>Answer not verified.</p></details><details><summary>Do you charge per seat?</summary><p>Answer not verified.</p></details><details><summary>Do I need separate plans for iOS and Android?</summary><p>Answer not verified.</p></details></div></section>
+ <section class="wrap quote" data-q="0"></section><section class="wrap quote" data-q="1"></section><section class="wrap quote" data-q="2"></section>
+ <section class="wrap sec" data-start></section>
+</div>
+
+<div class="view" data-v="/blog">
+ <section class="wrap hero"><h1>Notes on testing mobile apps.</h1><div class="posts" id="posts"></div></section>
+ <section class="wrap sec" data-start></section>
+</div>
+
+<div class="view" data-v="/careers">
+ <section class="wrap hero"><h1>Come build the future of mobile.</h1><p style="margin-top:16px;color:#55554f;max-width:560px">Join our small team in London building agents that can see, navigate, and operate mobile apps the way people do.</p><div class="logos" data-logos></div></section>
+ <section class="wrap sec"><h2>Open roles</h2><p style="margin-top:16px;font-size:18px">We don't have any roles open right now. You can still see everything on <a href="#/careers" style="text-decoration:underline">our job board</a>.</p></section>
+ <section class="wrap sec team" data-team></section>
+ <section class="wrap" style="padding-bottom:96px"><a class="mono" href="#/careers">Candidate hub →</a></section>
+</div>
+
+<div class="view" data-v="404">
+ <section class="wrap nf"><div class="mon"><span class="looking mono">LOOKING</span></div><p style="font-size:28px;font-weight:600;margin-top:36px">Not found</p><p style="color:#55554f">The page you are looking for does not exist</p><a href="#/" style="text-decoration:underline">Return home</a></section>
+</div>
+</main>
+
+<footer><div class="wrap">
+ <div class="fgrid">
+  <div><a class="logo" href="#/"><i></i>RelayFlow West</a><div style="display:flex;gap:14px;margin-top:20px"><a class="mono" href="#/">Linkedup</a><a class="mono" href="#/">Chirp</a></div></div>
+  <div><h4>Product</h4><a href="#/">DOCS</a><a href="#/">INTEGRATIONS</a><a href="#/pricing">PRICING</a><a href="#/">USE CASES</a><a href="#/">COMPARE</a><a href="#/">DEMO</a></div>
+  <div><h4>Company</h4><a href="#/blog">BLOG</a><a href="#/careers">CAREERS</a><a href="#/">STATUS</a><a href="#/">TRUST</a></div>
+  <div><h4>Legal</h4><a href="#/">PRIVACY</a><a href="#/">TERMS</a><a href="#/">DPA</a><button>COOKIES</button></div>
+ </div>
+ <div class="giant">RelayFlow West</div>
+</div></footer>
+
+<script>
+(function(){
+ var L=["oatcake","quickbasket","truewave","cardamom","Drillwise","catapult labs","Lens","vertexa","dashdot","Betmate","encore","RISE UP","savvi","kelp","Balance","pathlog"];
+ function row(a,c){var s=a.concat(a).map(function(x){return '<span>'+x+'</span>'}).join('');return '<div class="row '+c+'">'+s+'</div>'}
+ document.querySelectorAll('[data-logos]').forEach(function(e){e.innerHTML=row(L.slice(0,8),'')+row(L.slice(8),'r2')});
+ var Q=[["RelayFlow West gives us far more confidence in every mobile release. It recently caught a critical iOS issue early enough for us to recover quickly and avoid a much bigger incident.","Theo Hartwell","Product Engineer, Oatcake"],
+ ["RelayFlow West gives us confidence in every release by validating the app on real iOS phones before it goes live. It has made our release process more predictable and reliable.","Jonah Silvane","Principal QA Engineer, Quickbasket"],
+ ["Testing should increase velocity, but teams spend more time fixing tests than shipping. RelayFlow West is the first tool I've found that genuinely changes this, making mobile end-to-end testing finally possible.","Reid Dalton","Founding Engineer, Cardamom"]];
+ document.querySelectorAll('[data-q]').forEach(function(e){var q=Q[+e.getAttribute('data-q')];e.innerHTML='<span class="tag mono">AGENT</span><blockquote>“'+q[0]+'”</blockquote><b>'+q[1]+'</b><div style="color:#77776f;font-size:14px">'+q[2]+'</div>'});
+ document.querySelectorAll('[data-team]').forEach(function(e){e.innerHTML='<div><span class="mono">04 Team</span><h2 style="margin-top:16px;font-size:clamp(22px,2.2vw,30px)">Built by people who have worked on mobile systems, developer tools, and testing at scale. Our team comes from Orchard Devices, Watchtower Data, and London\'s leading startups.</h2><a class="mono" href="#/careers" style="display:inline-block;margin-top:24px">Careers →</a></div><div class="photo"><span>Team photo: five people taking a beach selfie</span></div>'});
+ document.querySelectorAll('[data-start]').forEach(function(e){e.innerHTML='<div class="start"><span class="mono">05 Get started</span><h2 style="margin-top:16px">Start testing your app the way it\'s actually used.</h2><p style="margin-top:14px;color:#55554f">See how RelayFlow West catches issues before they reach production and helps your team ship every release</p><form class="pill-form" onsubmit="return false"><input type="email" placeholder="Work email" aria-label="Work email"><button class="btn">Book a demo</button></form></div>'});
+ var T=["Video replay","Audio capture","Interaction timeline","System logs","Network activity","Root cause analysis","Suggested fixes","Issues"],tb=document.getElementById('tabs'),tv=document.getElementById('tabview');
+ function show(i){[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',i===j)});
+  tv.innerHTML=i===0?'<div class="screen mono">SESSION REPLAY</div><ol><li>TAP BUTTON</li><li>WAIT FOR MODAL</li><li style="color:#ff8b82">NO MODAL APPEARED, MEANING THE PAGE TITLE COULD NOT BE UPDATED</li><li>NETWORK ACTIVITY</li></ol>':'<div class="screen mono">'+T[i].toUpperCase()+'</div><ol><li>Tab content not verified</li></ol>'}
+ T.forEach(function(t,i){var b=document.createElement('button');b.textContent=t;b.onclick=function(){show(i)};tb.appendChild(b)});show(0);
+ var P=[["Your agent can run the change. Can it answer the phone?","Carys Kingsley, Co-founder & CEO","November 23, 2026"],["Why we started RelayFlow West","Carys Kingsley","November 17, 2026"],["Docs that listen","Carys Kingsley","November 12, 2026"],["Flaky tests should embarrass us","Carys Kingsley","November 10, 2026"],["QA isn't dying, it's changing shape","Carys Kingsley","November 3, 2026"],["RelayFlow West now summarises every build","Carys Kingsley","October 27, 2026"],["You can now ask RelayFlow West about your app","Carys Kingsley","October 22, 2026"],["Never twice... but maybe never","Milo Ashworth, Founding Engineer","October 9, 2026"],["Loops need verifiers","Rowan Pike, Co-founder & CTO","October 5, 2026"],["Our shiny videos are React components","Milo Ashworth","October 2, 2026"],["Now on Android: why we got iOS right first","Carys Kingsley","September 30, 2026"],["Is there a glass ceiling in agentic mobile development?","Devi Underhill, Chief of Staff","September 22, 2026"],["Why we don't trust the accessibility tree","Carys Kingsley","September 16, 2026"],["Docs that screenshot themselves","Milo Ashworth","September 4, 2026"],["How RelayFlow West works with your existing tests","Carys Kingsley","September 3, 2026"],["Why a coding agent isn't enough to test your app","Carys Kingsley","August 31, 2026"],["Best AI mobile testing platforms in 2026","Carys Kingsley","August 13, 2026"],["How to catch mobile bugs before they reach production","Carys Kingsley","August 9, 2026"],["Deciding what to do is the easy part","Carys Kingsley","August 2, 2026"],["The review moved to the device","Carys Kingsley","July 15, 2026"],["How to write a great test","Carys Kingsley","June 19, 2026"],["Sizing up your test suite","Milo Ashworth","June 16, 2026"],["Is moving fast more important than shipping quality code?","Devi Underhill","May 28, 2026"],["One month at RelayFlow West","Devi Underhill","April 8, 2026"],["Relay-who? RelayFlow West","Devi Underhill","March 31, 2026"],["Week one at RelayFlow West","Milo Ashworth","March 30, 2026"],["Finding the Tiny Mango","Rowan Pike","November 12, 2025"],["When tests start drawing the map","Carys Kingsley","October 22, 2025"]];
+ document.getElementById('posts').innerHTML=P.map(function(p,i){return '<a href="#/blog"><b style="font-weight:500">'+(i===0?'<span class="tag mono" style="margin-right:10px">Latest</span>':'')+p[0]+'</b><span>'+p[1]+'</span><span>'+p[2]+'</span></a>'}).join('');
+ var hdr=document.getElementById('hdr');
+ var pin=document.getElementById('pin'),sts=document.querySelectorAll('.st'),dts=document.querySelectorAll('#dots i');
+ function onScroll(){hdr.classList.toggle('scrolled',window.scrollY>40);
+  if(!pin.offsetParent)return;var r=pin.getBoundingClientRect(),tot=pin.offsetHeight-window.innerHeight,p=Math.min(Math.max(-r.top/tot,0),.999),i=Math.floor(p*sts.length);
+  sts.forEach(function(s,j){s.classList.toggle('on',i===j)});dts.forEach(function(d,j){d.classList.toggle('on',j<=i)})}
+ window.addEventListener('scroll',onScroll,{passive:true});
+ var routes=['/','/pricing','/blog','/careers'];
+ function route(){var h=(location.hash||'#/').slice(1)||'/';var k=routes.indexOf(h)>-1?h:'404';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.getAttribute('data-v')===k)});
+  document.title=k==='/'?'AI mobile app testing on real devices | RelayFlow West':(k==='404'?'Not found | RelayFlow West':k.slice(1).charAt(0).toUpperCase()+k.slice(2)+' | RelayFlow West');window.scrollTo(0,0);onScroll()}
+ window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>

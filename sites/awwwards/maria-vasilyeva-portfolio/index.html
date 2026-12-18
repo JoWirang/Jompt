@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oakhaven Studio North — Visual &amp; Interactive Designer</title>
+<meta name="description" content="A portfolio that plays like an endless playlist.">
+<style>
+:root{--ink:#131313;--paper:#f9f9f9;--stage:#eceae6;--rail:40px;--cond:"Haettenschweiler","Oswald","Roboto Condensed","Arial Narrow",Impact,sans-serif;--mono:"Courier New",ui-monospace,monospace;--hand:"Segoe Print","Bradley Hand",cursive;--serif:"Bodoni MT",Didot,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--stage);color:var(--ink);font:14px/1.4 system-ui,sans-serif;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px dashed #7a4dff;outline-offset:3px}
+.rail{position:fixed;top:0;bottom:0;z-index:30;width:var(--rail);background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:18px 0;font:700 14px var(--cond);letter-spacing:.08em;white-space:nowrap}
+.rail.l{left:0}.rail.r{right:0}
+.rail span,.rail button{writing-mode:vertical-rl;transform:rotate(180deg)}
+.rail b{color:#fff}.rail .off{opacity:.4}
+.staff{position:fixed;inset:0;pointer-events:none}
+.staff i{position:absolute;left:0;right:0;height:1px;background:rgba(19,19,19,.16)}
+.stage{position:fixed;inset:0 var(--rail);overflow:hidden;cursor:grab}
+.cluster{position:absolute;left:0;top:50%;width:1000px;height:640px;margin-top:-320px;transform-origin:0 50%;will-change:transform}
+.title{position:absolute;left:40px;top:0;z-index:5;font:700 118px/.9 var(--cond);text-transform:uppercase;white-space:nowrap}
+.title small{font:300 40px var(--cond);margin-left:10px}
+.c{position:absolute;overflow:hidden;white-space:nowrap;border-radius:10px;background:#fff;color:var(--ink);padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.12)}
+.c.wrap{white-space:normal}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:normal;border:1px dashed rgba(0,0,0,.45);font:700 11px/1.6 var(--mono);box-shadow:none}
+.serif{font-family:var(--serif)}.cond{font-family:var(--cond);text-transform:uppercase;line-height:1}.mono{font-family:var(--mono)}
+.lilac{background:#c9b8f5}.green{background:#9ccf8f}.pink{background:#ffb3c7}.orange{background:#ff9b45}.yellow{background:#ffd95a}.navy{background:#14214a;color:#fff}.red{background:#d0392f;color:#fff}.tan{background:#d9c3a0}
+.pill{border-radius:99px}
+.filmwrap{position:fixed;inset:0 var(--rail);overflow:hidden;pointer-events:none}
+.film{position:absolute;left:0;top:50%;margin-top:-17px;display:flex;gap:14px;will-change:transform}
+.film i{width:62px;height:34px;border:1px dashed rgba(0,0,0,.5);background:#dedbd5;font:700 9px/34px var(--mono);text-align:center;font-style:normal;flex:none}
+.head{position:fixed;top:0;bottom:0;left:0;width:1px;background:var(--ink);z-index:20;pointer-events:none}
+.head::before{content:"▼";position:absolute;top:-2px;left:-7px;font-size:13px}.head::after{content:"▲";position:absolute;bottom:-2px;left:-7px;font-size:13px}
+.bar{position:fixed;left:calc(var(--rail) + 22px);right:calc(var(--rail) + 22px);bottom:26px;z-index:21;display:flex;justify-content:space-between;align-items:center;gap:10px;font:13px var(--mono);letter-spacing:.3em}
+.bar button{letter-spacing:.3em;background:var(--stage);padding:4px 8px}
+.note{position:fixed;z-index:22;font:17px var(--hand);pointer-events:none}
+.scroll{left:50%;top:18px;translate:-50% 0;border:1.5px solid var(--ink);border-radius:50%;padding:4px 30px;rotate:-3deg}
+.more{right:calc(var(--rail) + 34px);bottom:60px;text-align:right}
+.more svg{display:block;margin-left:auto;width:50px;height:34px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.no-notes .note{display:none}
+.menu{position:fixed;inset:0 var(--rail);z-index:25;background:var(--ink);color:var(--paper);display:none;flex-direction:column;justify-content:center;padding:30px 6vw}
+.menu.on{display:flex}
+.menu li{list-style:none;border-top:1px solid #3c3c3c}.menu li:last-child{border-bottom:1px solid #3c3c3c}
+.menu li button{position:relative;display:flex;align-items:baseline;gap:24px;width:100%;padding:8px 0;font:300 clamp(34px,7vw,108px)/1.1 var(--serif);color:var(--paper);text-align:left;flex-wrap:wrap}
+.menu em{font:22px var(--hand)}
+.menu svg{position:absolute;left:0;top:0;height:100%;width:min(420px,70%);fill:none;stroke:#fff;stroke-width:2;pointer-events:none}
+.menu .hov{opacity:0}.menu button:hover .hov,.menu button:focus-visible .hov{opacity:1}
+.menu footer{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px;font:13px var(--mono);letter-spacing:.2em}
+.loader{position:fixed;inset:0;z-index:50;background:var(--paper);display:none;flex-direction:column;justify-content:center;align-items:center;font:700 clamp(22px,4vw,56px)/1.2 var(--cond);white-space:nowrap;overflow:hidden}
+.loader.on{display:flex}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:700px){:root{--rail:30px}.bar{letter-spacing:.1em;font-size:11px;left:calc(var(--rail) + 8px);right:calc(var(--rail) + 8px)}.bar button{letter-spacing:.1em}.more{display:none}.rail{font-size:11px}}
+</style>
+</head>
+<body>
+<h1 class="sr">Oakhaven Studio North, visual and interactive designer</h1>
+<aside class="rail l"><span>Oakhaven Studio North</span><span>VISUAL &amp; INTERACTIVE DESIGNER</span></aside>
+<div class="staff" aria-hidden="true"><i style="top:14%"></i><i style="top:26%"></i><i style="top:38%"></i><i style="top:50%"></i><i style="top:62%"></i><i style="top:74%"></i><i style="top:86%"></i></div>
+<div class="filmwrap" aria-hidden="true"><div class="film" id="film"></div></div>
+<main class="stage" id="stage">
+<section class="cluster" aria-label="Spectre, 2024"><h2 class="title">SPECTRE<small>(2024)</small></h2>
+  <div class="c wrap serif lilac" data-d="14" style="left:20px;top:150px;width:330px;height:230px;font-size:32px;rotate:-3deg">MY ANXIETY CAN'T COUNT TO FOUR. NEITHER CAN I</div>
+  <div class="c cond" data-d="-34" style="left:330px;top:40px;width:230px;height:250px;font-size:290px;z-index:6;background:none;box-shadow:none">12</div>
+  <div class="c serif tan" data-d="8" style="left:390px;top:330px;width:230px;height:170px;rotate:4deg;font-size:56px">ROME<div class="mono" style="font-size:15px">08 2022</div></div>
+  <div class="c wrap navy" data-d="-10" style="left:600px;top:140px;width:270px;height:250px;text-align:center;font-size:26px">Your<div style="font-size:52px">👻</div>trusted companion</div>
+  <div class="c" data-d="20" style="left:90px;top:420px;width:290px;height:130px;rotate:2deg">Spectre light, Book, Regular, Bold.<div class="cond" style="font-size:70px;text-transform:none">spect</div></div>
+  <div class="c mono green" data-d="-18" style="left:690px;top:420px;width:130px;height:90px;font-size:34px">$3,10</div></section>
+<section class="cluster" aria-label="Cordillera, 2025"><h2 class="title">CORDILLERA<small>(2025)</small></h2>
+  <div class="c cond navy" data-d="12" style="left:40px;top:160px;width:360px;height:200px;font-size:100px;rotate:-2deg">CORDILLERA</div>
+  <div class="c serif" data-d="-20" style="left:330px;top:300px;width:330px;height:190px;font-size:46px">Meet Cordillera.</div>
+  <div class="c cond yellow" data-d="24" style="left:600px;top:150px;width:260px;height:200px;font-size:52px;white-space:normal;rotate:5deg">Hiring: Designer!</div>
+  <div class="c cond green" data-d="-8" style="left:120px;top:400px;width:170px;height:150px;font-size:110px">110</div>
+  <div class="c mono" data-d="16" style="left:690px;top:400px;width:200px;height:70px;font-size:30px">49:58:49:1</div></section>
+<section class="cluster" aria-label="Sunloop, 2024"><h2 class="title">SUNLOOP<small>(2024)</small></h2>
+  <div class="c cond orange" data-d="10" style="left:30px;top:150px;width:340px;height:150px;font-size:42px;white-space:normal">VOLU meets CONSULAR</div>
+  <div class="c wrap" data-d="-22" style="left:340px;top:220px;width:300px;height:260px;font-size:18px"><b>Solar Panels</b><p>Heat &amp; electricity</p><p>Photovoltaic</p><div class="ph" style="height:90px;margin:10px 0;border-radius:6px">DIAGRAM PLACEHOLDER</div><p>Underground storage</p></div>
+  <div class="c cond yellow" data-d="18" style="left:660px;top:160px;width:240px;height:110px;font-size:62px">96,000€</div>
+  <div class="c wrap pill tan" data-d="-12" style="left:610px;top:330px;width:290px;height:120px;padding:22px 30px"><b>Nico</b><p>Can you please help me track my order?</p></div></section>
+<section class="cluster" aria-label="Volu, 2024"><h2 class="title">VOLU<small>(2024)</small></h2>
+  <div class="c ph" data-d="10" style="left:140px;top:150px;width:700px;height:420px;background:#bdbdbd">PHOTO PLACEHOLDER<br>black-and-white house exterior</div></section>
+<section class="cluster" aria-label="Caleta, 2025"><h2 class="title">CALETA<small>(2025)</small></h2>
+  <div class="c serif tan" data-d="14" style="left:40px;top:160px;width:340px;height:300px;font-size:64px;rotate:-3deg">Caleta<div class="ph" style="height:160px;margin-top:10px">PHOTO PLACEHOLDER<br>furniture room</div></div>
+  <div class="c pill mono" data-d="-24" style="left:300px;top:330px;width:330px;height:70px;font-size:28px;padding-left:30px;z-index:3">Furnitu|</div>
+  <div class="c cond red" data-d="18" style="left:630px;top:180px;width:190px;height:170px;font-size:90px">N&amp;W</div>
+  <div class="c cond pink" data-d="-10" style="left:800px;top:400px;width:190px;height:100px;font-size:54px;text-transform:none">Paylark.</div></section>
+<section class="cluster" aria-label="Paylark, 2022-2024"><h2 class="title">PAYLARK<small>(2022-2024)</small></h2>
+  <div class="c cond navy" data-d="12" style="left:60px;top:160px;width:420px;height:230px;font-size:100px">PAYLARK<span style="color:#ff9ab8">.</span></div>
+  <div class="c pill mono" data-d="-20" style="left:260px;top:350px;width:310px;height:70px;font-size:28px;padding-left:30px">Furnitu|</div>
+  <div class="c cond red" data-d="22" style="left:560px;top:170px;width:200px;height:240px;font-size:94px;rotate:4deg">N&amp;W</div>
+  <div class="c cond pink" data-d="-14" style="left:640px;top:420px;width:220px;height:100px;font-size:56px;text-transform:none">Paylark.</div></section>
+<section class="cluster" aria-label="Helixapp, 2022"><h2 class="title">HELIXAPP<small>(2022)</small></h2>
+  <div class="c lilac" data-d="10" style="left:40px;top:160px;width:300px;height:330px;font-size:30px;rotate:-2deg">Hello, June!<div class="cond" style="font-size:90px;margin-top:90px">34,000</div></div>
+  <div class="c wrap pill" data-d="-22" style="left:300px;top:220px;width:430px;height:90px;padding:22px 30px;font-size:17px;z-index:3">Search for diseases, markers and genes</div>
+  <div class="c cond green" data-d="16" style="left:470px;top:340px;width:290px;height:150px;font-size:52px">Inherited diseas</div></section>
+<section class="cluster" aria-label="Cimbra, 2023"><h2 class="title">CIMBRA<small>(2023)</small></h2>
+  <div class="c cond red" data-d="12" style="left:30px;top:150px;width:260px;height:240px;font-size:96px">CIMBRA<div style="font-size:70px">35</div></div>
+  <div class="c cond" data-d="-18" style="left:270px;top:300px;width:250px;height:100px;font-size:60px">50.000€</div>
+  <div class="c mono yellow" data-d="20" style="left:280px;top:430px;width:180px;height:80px;font-size:34px">4,250</div>
+  <div class="c wrap serif tan" data-d="-10" style="left:520px;top:150px;width:240px;height:230px;font-size:40px;rotate:3deg">OLD STYLE ROMAN</div>
+  <div class="c cond orange" data-d="26" style="left:700px;top:330px;width:190px;height:170px;font-size:70px">PEAK YOU</div>
+  <div class="c wrap serif" data-d="-20" style="left:500px;top:420px;width:210px;height:130px;font-size:21px">I want to...<br>looks...<br>this.</div></section>
+<section class="cluster" aria-label="Playground, 2025-2026"><h2 class="title">PLAYGROUND<small>(2025-2026)</small></h2>
+  <div class="c wrap cond" data-d="10" style="left:30px;top:150px;width:350px;height:360px;font-size:46px;background:none;box-shadow:none">RHYTHM — SLIPPERY THING — NOT IDEAL — BUT MANAGEABLE — SLOW — BREA — BEST — NERVOU — WHA</div>
+  <div class="c green" data-d="-16" style="left:400px;top:160px;width:240px;height:200px;font-size:19px"><p>En producción</p><p style="margin-top:16px">Pendiente del envío</p><p style="margin-top:16px">En tránsito</p></div>
+  <div class="c cond yellow" data-d="22" style="left:620px;top:300px;width:250px;height:120px;font-size:62px">60.000€</div>
+  <div class="c wrap navy" data-d="-12" style="left:420px;top:390px;width:230px;height:140px;font-size:22px">Your AI trusted companion</div>
+  <div class="c lilac" data-d="18" style="left:700px;top:160px;width:130px;height:90px;font-size:22px">Your trusted</div></section>
+</main>
+<div class="head" id="head" aria-hidden="true"></div>
+<div class="note scroll">Scroll</div>
+<div class="note more">More details<svg viewBox="0 0 50 34" aria-hidden="true"><path d="M6 2C28 2 40 12 38 30m-7-7 7 8 6-9"/></svg></div>
+<div class="bar"><span id="num">01</span><button type="button" id="name">► Spectre</button><button type="button">View project</button></div>
+<aside class="rail r"><button type="button" id="menu-btn" aria-expanded="false"><b>MENU</b></button><button type="button" id="sound">SOUND: <span class="off">ON</span> / <b>OFF</b></button><button type="button" id="notes">ANNOTATIONS: <b>ON</b> / <span class="off">OFF</span></button></aside>
+<nav class="menu" id="menu" aria-label="Menu"><ul>
+  <li><button type="button">NOTES (01)<em>Selected</em><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M20 76L300 14"/></svg></button></li>
+  <li><button type="button">MELODY (02)<em>An</em><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M60 50c-20-52 300-66 300-6S90 100 62 52"/></svg></button></li>
+  <li><button type="button">OVERTURE (03)<em>About</em><svg class="hov" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M4 40q100-14 200-2t192-6M12 58q120 8 230-4t150 2"/></svg></button></li>
+  <li><button type="button">JAZZ (04)<em>Thoughts</em><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M4 80q90-12 190-4"/></svg></button></li></ul>
+  <footer><span>Get in touch</span><span>Photogram</span><span>Moodshelf</span></footer></nav>
+<div class="loader" id="loader" aria-live="polite"></div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clusters=[].slice.call(document.querySelectorAll(".cluster"));
+  var names=["Spectre","Cordillera","Sunloop","Volu","Caleta","Paylark","Helixapp","Cimbra","Playground"];
+  var offset=0,SPAN=1120,N=clusters.length;
+  var film="";for(var i=0;i<54;i++)film+="<i>THUMB "+(Math.floor(i/6)%9+1)+"</i>";
+  $("film").innerHTML=film+film;
+  function mod(a,b){return((a%b)+b)%b;}
+  function draw(){
+    var w=$("stage").clientWidth,s=Math.min(1,Math.max(.42,Math.min(w/1050,innerHeight/760)));
+    var total=N*SPAN,lead=Math.max(0,(w/s-1000)/2);
+    clusters.forEach(function(c,i){
+      var x=mod(i*SPAN-offset+lead+SPAN*2,total)-SPAN*2;
+      c.style.transform="translateX("+x*s+"px) scale("+s+")";
+      if(!still){
+        var rel=(x-lead)/SPAN;
+        c.querySelectorAll("[data-d]").forEach(function(el){el.style.translate=(rel*Number(el.dataset.d)*4)+"px 0";});
+      }
+    });
+    var loop=54*76;
+    $("film").style.transform="translateX("+(-mod(offset*s*.45,loop))+"px)";
+    $("head").style.transform="translateX("+mod(innerWidth*.38+offset*s*.25,innerWidth)+"px)";
+    var at=mod(Math.round(offset/SPAN),N);
+    $("num").textContent="0"+(at+1);
+    $("name").textContent="► "+names[at];
+  }
+  var menu=$("menu"),btn=$("menu-btn");
+  function move(d){if(menu.classList.contains("on"))return;offset+=d;draw();}
+  addEventListener("wheel",function(e){move((e.deltaY+e.deltaX)*1.2);},{passive:true});
+  var last=null;
+  addEventListener("pointerdown",function(e){if(!e.target.closest("button,.rail,.menu"))last=[e.clientX,e.clientY];});
+  addEventListener("pointermove",function(e){if(!last)return;move(((last[0]-e.clientX)+(last[1]-e.clientY))*1.6);last=[e.clientX,e.clientY];});
+  addEventListener("pointerup",function(){last=null;});
+  addEventListener("pointercancel",function(){last=null;});
+  function setMenu(open){menu.classList.toggle("on",open);btn.setAttribute("aria-expanded",String(open));}
+  btn.onclick=function(){setMenu(!menu.classList.contains("on"));};
+  addEventListener("keydown",function(e){
+    if(e.key==="Escape"){setMenu(false);return;}
+    if(e.key==="ArrowDown"||e.key==="ArrowRight"||e.key==="PageDown")move(SPAN/4);
+    if(e.key==="ArrowUp"||e.key==="ArrowLeft"||e.key==="PageUp")move(-SPAN/4);
+  });
+  function toggle(el,label,on){el.innerHTML=label+': <'+(on?"b":'span class="off"')+">ON</"+(on?"b":"span")+"> / <"+(on?'span class="off"':"b")+">OFF</"+(on?"span":"b")+">";}
+  var notes=true,sound=false;
+  $("notes").onclick=function(){notes=!notes;toggle(this,"ANNOTATIONS",notes);document.body.classList.toggle("no-notes",!notes);};
+  $("sound").onclick=function(){sound=!sound;toggle(this,"SOUND",sound);};
+  addEventListener("resize",draw);draw();
+  if(!still){
+    var L=$("loader");L.classList.add("on");
+    function lines(p){var h="";for(var k=0;k<7;k++)h+="<div>LOADING THE PLAYLIST "+p+"%</div>";L.innerHTML=h;}
+    lines(75);
+    setTimeout(function(){lines(100);},700);
+    setTimeout(function(){L.classList.remove("on");},1200);
+  }
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

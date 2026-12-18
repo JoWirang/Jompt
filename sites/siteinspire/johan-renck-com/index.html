@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oakhaven Studio 80</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: whitesmoke; font-family: sans-serif; }
+  header { position: sticky; top: 0; z-index: 20; background: black; display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; }
+  .wordmark { font-size: 30px; font-weight: 300; letter-spacing: 0.04em; color: transparent; -webkit-text-stroke: 1px whitesmoke; }
+  header a { color: whitesmoke; text-decoration: none; font-size: 15px; }
+  .controls { display: flex; gap: 10px; align-items: center; padding: 10px 32px 26px; flex-wrap: wrap; }
+  .controls input { background: dimgrey; color: whitesmoke; border: none; padding: 10px 14px; font-size: 14px; width: 180px; }
+  .controls button { background: dimgrey; color: whitesmoke; border: none; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 0 32px 80px; }
+  .tile { cursor: pointer; opacity: 0; transform: scale(0.95); }
+  .tile.shown { opacity: 1; transform: scale(1); }
+  .tile .thumb { height: 220px; display: flex; align-items: center; justify-content: center; font-size: 15px; letter-spacing: 0.15em; color: lightgrey; text-align: center; padding: 12px; }
+  .tile .cap { padding: 10px 2px 0; font-size: 14px; line-height: 1.45; }
+  .tile .cap .client { display: block; }
+  .tile .cap .work { display: block; font-style: italic; }
+  .tile .cap .work::before { content: "\201C"; }
+  .tile .cap .work::after { content: "\201D"; }
+  /* Lightbox */
+  .lightbox { position: fixed; inset: 0; z-index: 50; background: black; display: none; align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lightbox .box { width: 78vw; max-width: 900px; }
+  .lightbox .big { height: 56vh; background: dimgrey; display: flex; align-items: center; justify-content: center; font-size: 52px; letter-spacing: 0.3em; color: white; }
+  .lightbox .cap { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+  .lightbox .cap .work { font-style: italic; }
+  .lightbox .close { position: absolute; top: 20px; right: 28px; background: transparent; color: white; border: none; font-size: 26px; cursor: pointer; }
+  .dimmed { opacity: 0.25; }
+</style>
+</head>
+<body>
+  <header id="siteHeader">
+    <span class="wordmark">Oakhaven Studio 80</span>
+    <a href="#" data-dead="contact">Contact</a>
+  </header>
+  <div class="controls" id="controls">
+    <input type="text" value="search .." aria-label="search" data-dead="search">
+    <button data-dead="filter">Show all</button>
+    <button data-dead="filter">Film/Shorts/TV</button>
+    <button data-dead="filter">Music Videos</button>
+    <button data-dead="filter">Commercials</button>
+    <button data-dead="filter">Photography</button>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Spaceman lightbox">
+    <button class="close" id="closeLb" aria-label="Close">✕</button>
+    <div class="box">
+      <div class="big">SPACEMAN</div>
+      <div class="cap"><span>Netflix</span><br><span class="work">Spaceman</span></div>
+    </div>
+  </div>
+
+<script>
+  var works = [
+    ["Netflix", "Spaceman", "SPACEMAN", true],
+    ["Chanel", "N°5", "N°5", false],
+    ["Chanel", "Kiss Kiss", "KISS KISS", false],
+    ["H&M", "Holiday", "HOLIDAY", false],
+    ["HBO", "Chernobyl", "CHERNOBYL", false],
+    ["Paco Rabanne", "Pure XS Director's Cut", "PURE XS", false],
+    ["Chanel", "Chanel n° 5 L'eau, Lily-Rose Depp", "L'EAU", false],
+    ["Hulu", "Shut Eye Pilot", "SHUT EYE", false],
+    ["AMC Network", "Breaking Bad- S04E08 - Hermanos", "HERMANOS", false],
+    ["AMC Network", "Breaking Bad- S03E05 - Mas", "MAS", false],
+    ["AMC Network", "Breaking Bad- S02E05 - Breakage", "BREAKAGE", false],
+    ["J. Lindeberg", "Lookbook 2008", "LOOKBOOK 2008", false],
+    ["AMC Network", "Walking Dead- S01E04 - Vatos", "VATOS", false],
+    ["Downloading Nancy", "Trailer", "TRAILER", false],
+    ["Mobile Movies", "Self Portrait", "SELF PORTRAIT", false],
+    ["H&M", "Lana Del Rey - Blue Velvet", "BLUE VELVET", false],
+    ["Givenchy", "Electric Rose Director Cut", "ELECTRIC ROSE", false],
+    ["Valentino", "Valentina- Director's Cut", "VALENTINA", false],
+    ["Stella Artois", "Stella Cidre- Duet", "DUET", false],
+    ["H&M", "Versace for H&M Director Cut", "VERSACE FOR H&M", false],
+    ["David Bowie", "Lazarus", "LAZARUS", false],
+    ["Cartier", "Diamonds Director's Cut", "DIAMONDS", false],
+    ["David Bowie", "Blackstar", "BLACKSTAR", false],
+    ["A-Y", "N° 1", "N° 1", false],
+    ["Calvin Klein", "Jeans 2015", "JEANS 2015", false],
+    ["H&M", "A Magical Holiday", "A MAGICAL HOLIDAY", false],
+    ["Sky & Canal +", "The Last Panthers", "THE LAST PANTHERS", false],
+    ["Netflix", "Bloodline Pilot", "BLOODLINE", false],
+    ["AMC Network", "Halt & Catch Fire- Close to the Metal", "CLOSE TO THE METAL", false],
+    ["Valentino", "Uomo", "UOMO", false],
+    ["Johnnie Walker", "DoubleBlack", "DOUBLEBLACK", false],
+    ["Pepsi", "Live for Now", "LIVE FOR NOW", false],
+    ["The Streets", "Dry Your Eyes", "DRY YOUR EYES", false],
+    ["Revl9n", "Someone Like You", "SOMEONE LIKE YOU", false],
+    ["Bat For Lashes", "Daniel", "DANIEL", false],
+    ["Bergman Rock", "Jim", "JIM", false],
+    ["Suede", "She's In Fashion", "SHE'S IN FASHION", false],
+    ["Chris Cornell", "Can't Change Me", "CAN'T CHANGE ME", false],
+    ["Robyn", "Handle Me", "HANDLE ME", false],
+    ["Kylie Minogue", "Love at First Sight", "LOVE AT FIRST SIGHT", false],
+    ["The Concretes", "Seems Fine", "SEEMS FINE", false],
+    ["The Alcohol Committee", "The Party", "THE PARTY", false]
+  ];
+  var shades = ["dimgrey", "grey", "darkgrey", "slategrey"];
+  var grid = document.getElementById('grid');
+  works.forEach(function (w, idx) {
+    var tile = document.createElement('article');
+    tile.className = 'tile';
+    tile.setAttribute('data-work', w[1]);
+    var thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    thumb.style.background = shades[idx % shades.length];
+    thumb.textContent = w[2];
+    var cap = document.createElement('div');
+    cap.className = 'cap';
+    var client = document.createElement('span');
+    client.className = 'client';
+    client.textContent = w[0];
+    var work = document.createElement('span');
+    work.className = 'work';
+    work.textContent = w[1];
+    cap.appendChild(client);
+    cap.appendChild(work);
+    tile.appendChild(thumb);
+    tile.appendChild(cap);
+    if (w[3]) {
+      tile.addEventListener('click', function () {
+        document.getElementById('lightbox').classList.add('open');
+        document.getElementById('siteHeader').classList.add('dimmed');
+        document.getElementById('controls').classList.add('dimmed');
+        grid.classList.add('dimmed');
+      });
+    }
+    grid.appendChild(tile);
+  });
+  document.getElementById('closeLb').addEventListener('click', function () {
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('siteHeader').classList.remove('dimmed');
+    document.getElementById('controls').classList.remove('dimmed');
+    grid.classList.remove('dimmed');
+  });
+  // Tiles appear as they enter the viewport (grid was empty black, then appeared on scroll).
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('shown'); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.tile').forEach(function (t) { observer.observe(t); });
+</script>
+</body>
+</html>

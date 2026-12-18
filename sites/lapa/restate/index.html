@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clearway 32 | The Durable Runtime for your Agents and Backends</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: lightsteelblue; color: dimgrey; line-height: 1.5; }
+  a { color: royalblue; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .announce { background: royalblue; color: white; text-align: center; padding: 10px 16px; font-size: 14px; }
+  .announce .readmore { background: white; color: royalblue; border: none; border-radius: 999px; padding: 4px 14px; margin-left: 12px; font-weight: bold; }
+  .announce .dismiss { background: transparent; color: white; border: none; font-size: 16px; margin-left: 12px; }
+  header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; padding: 12px 16px; }
+  .pillbar { background: darkslategray; border-radius: 999px; display: flex; align-items: center; gap: 22px; padding: 10px 22px; color: white; max-width: 1100px; width: 100%; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: bold; color: white; font-size: 18px; }
+  .logo .mark { background: royalblue; border-radius: 8px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+  .pillbar nav { display: flex; gap: 18px; margin-left: auto; }
+  .pillbar nav a { color: white; font-size: 14px; }
+  .pillbar .gh { color: white; font-size: 14px; }
+  .btn-talk { background: dimgrey; color: white; border: none; border-radius: 999px; padding: 8px 16px; }
+  .btn-login { background: white; color: black; border: none; border-radius: 999px; padding: 8px 16px; font-weight: bold; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 80px; }
+  .hero { text-align: center; padding: 72px 0 40px; }
+  .hero h1 { color: darkslategray; font-size: 56px; line-height: 1.1; }
+  .hero h1 .soft { color: steelblue; display: block; font-weight: normal; }
+  .hero p.sub { max-width: 640px; margin: 20px auto; font-size: 18px; }
+  .hero .cta { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+  .btn-blue { background: royalblue; color: white; border: none; border-radius: 8px; padding: 12px 22px; font-weight: bold; font-size: 15px; }
+  .btn-white { background: white; color: darkslategray; border: 1px solid gainsboro; border-radius: 8px; padding: 12px 22px; font-weight: bold; font-size: 15px; }
+  .game { margin: 48px auto 0; background: lightgreen; border-radius: 16px; padding: 24px; position: relative; min-height: 320px; text-align: left; overflow: hidden; }
+  .game .sun { position: absolute; top: 24px; right: 120px; background: palegoldenrod; border-radius: 50%; width: 64px; height: 64px; }
+  .game .hill { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: forestgreen; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .game .building { position: absolute; right: 90px; bottom: 110px; background: white; width: 90px; height: 90px; border: 2px solid gainsboro; }
+  .game .pine { position: absolute; left: 60px; bottom: 110px; color: darkgreen; font-size: 64px; }
+  .game .heli { position: absolute; right: 200px; top: 70px; color: gold; font-size: 28px; font-weight: bold; }
+  .game .num { position: absolute; color: darkslategray; font-weight: bold; background: white; border-radius: 6px; padding: 2px 8px; }
+  .game .modebar { position: absolute; left: 16px; bottom: 16px; background: darkslategray; color: white; border-radius: 8px; padding: 10px 16px; font-size: 14px; z-index: 2; }
+  .game .modebar .restate { float: right; margin-left: 40px; }
+  .game .dots { position: absolute; right: 12px; top: 40%; display: flex; flex-direction: column; gap: 8px; }
+  .game .dots span { width: 8px; height: 8px; border-radius: 50%; background: darkslategray; display: block; }
+  .game .dots span.off { background: gainsboro; }
+  .game .cap { position: relative; z-index: 2; color: darkslategray; font-size: 13px; }
+  section { padding: 56px 0; }
+  .eyebrow { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: steelblue; font-weight: bold; }
+  h2 { color: darkslategray; font-size: 34px; line-height: 1.2; margin: 10px 0 14px; }
+  .logos { text-align: center; color: dimgrey; font-size: 14px; letter-spacing: 1px; }
+  .logos .strip { margin-top: 16px; font-size: 20px; font-weight: bold; color: darkslategray; display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  table.compare { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
+  table.compare th, table.compare td { border: 1px solid gainsboro; padding: 12px 14px; text-align: left; font-size: 14px; }
+  table.compare th { background: gainsboro; color: darkslategray; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .card { background: white; border-radius: 12px; padding: 20px; }
+  .card h3 { color: darkslategray; margin-bottom: 8px; }
+  .numlist { list-style: none; }
+  .numlist li { padding: 10px 0; border-bottom: 1px solid gainsboro; color: darkslategray; font-weight: bold; }
+  pre { background: darkslategray; color: white; border-radius: 12px; padding: 20px; overflow-x: auto; font-family: monospace; font-size: 14px; line-height: 1.7; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { border: 1px solid gainsboro; background: white; border-radius: 8px; padding: 8px 16px; }
+  .tabs button.active { background: darkslategray; color: white; }
+  .stats { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; background: white; border-radius: 12px; padding: 24px; }
+  .stats div { font-size: 22px; font-weight: bold; color: darkslategray; }
+  .diagram { background: white; border-radius: 12px; padding: 24px; margin-top: 16px; text-align: center; color: darkslategray; }
+  .diagram .box { display: inline-block; border: 2px solid royalblue; border-radius: 10px; padding: 12px 20px; margin: 6px; font-weight: bold; }
+  blockquote { background: white; border-radius: 12px; padding: 20px; margin: 0; }
+  blockquote p { font-size: 17px; color: darkslategray; }
+  blockquote footer { margin-top: 12px; font-size: 14px; }
+  .faq button { display: block; width: 100%; text-align: left; background: white; border: 1px solid gainsboro; border-radius: 10px; padding: 16px; margin-bottom: 10px; font-size: 16px; color: darkslategray; }
+  .cta-end { text-align: center; padding: 64px 0; }
+  .cta-end h2 { font-size: 40px; }
+  footer { background: darkslategray; color: white; padding: 48px 20px; }
+  footer .inner { max-width: 1100px; margin: 0 auto; }
+  footer .top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 15px; }
+  footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 32px; }
+  footer h4 { margin-bottom: 10px; font-size: 13px; letter-spacing: 2px; }
+  footer ul { list-style: none; }
+  footer li { padding: 4px 0; font-size: 14px; }
+  footer a { color: white; }
+  .plans { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .plan { background: white; border-radius: 12px; padding: 18px; position: relative; }
+  .plan h3 { color: darkslategray; }
+  .plan .price { font-size: 20px; font-weight: bold; color: darkslategray; margin: 8px 0; }
+  .badge { position: absolute; top: -10px; right: 10px; background: royalblue; color: white; font-size: 12px; border-radius: 999px; padding: 3px 10px; }
+  .estimator { background: white; border-radius: 12px; padding: 24px; margin-top: 16px; }
+  .estimator label { display: block; margin: 14px 0 4px; color: darkslategray; font-weight: bold; }
+  .estimator input { width: 220px; padding: 8px; border: 1px solid gainsboro; border-radius: 8px; font-size: 15px; }
+  .estimator .quick button { border: 1px solid gainsboro; background: white; border-radius: 999px; padding: 4px 12px; margin: 4px 4px 0 0; }
+  .estimator .result { margin-top: 18px; background: lightsteelblue; border-radius: 10px; padding: 16px; color: darkslategray; }
+  .note-trunc { font-size: 13px; color: dimgrey; font-style: italic; }
+  .cookie { position: fixed; right: 20px; bottom: 20px; width: 340px; background: white; border: 1px solid gainsboro; border-radius: 12px; padding: 20px; box-shadow: 0 4px 20px dimgrey; z-index: 50; display: none; }
+  .cookie h3 { color: darkslategray; margin-bottom: 8px; }
+  .cookie p { font-size: 14px; }
+  .cookie .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .cookie .row button { border-radius: 8px; padding: 8px 14px; border: none; font-weight: bold; }
+  .cookie .accept { background: royalblue; color: white; }
+  .cookie .reject { background: royalblue; color: white; }
+  .cookie .manage { background: white; color: darkslategray; border: 1px solid gainsboro; }
+  .hidden { display: none; }
+  .viewnote { font-size: 13px; color: dimgrey; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="announce">Clearway 32 announces $20M Series A <button class="readmore" data-dead>Read more</button><button class="dismiss" data-dead aria-label="Dismiss announcement">X</button></div>
+
+<header>
+  <div class="pillbar">
+    <a class="logo" href="#" data-dead><span class="mark">&#8660;</span>Clearway 32</a>
+    <nav>
+      <a href="#" data-dead>Docs</a>
+      <a href="#" data-dead>Use Cases</a>
+      <a href="#" data-dead>Clearway 32 Cloud</a>
+      <a href="#" data-view="pricing">Pricing</a>
+      <a href="#" data-dead>Company &#9662;</a>
+      <a href="#" data-dead>Blog</a>
+    </nav>
+    <a class="gh" href="#" data-dead>GitHub 4.7k</a>
+    <button class="btn-talk" data-dead>Talk to us</button>
+    <button class="btn-login" data-dead>Login</button>
+  </div>
+</header>
+
+<main>
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<div id="view-home">
+  <div class="hero">
+    <h1>Agent-native durable execution <span class="soft">for anything you build.</span></h1>
+    <p class="sub">Clearway 32 is the open source runtime for agentic AI and long-running backends. Build with less code, recover from any failure, and deploy to your cloud or ours.</p>
+    <div class="cta">
+      <button class="btn-blue" data-dead>Get Started</button>
+      <button class="btn-white" data-dead>Read the docs</button>
+    </div>
+    <div class="game" aria-label="Ilustrasi scene game pixel retro: bukit hijau dengan bangunan putih di kanan, pohon pinus gelap di kiri, matahari kuning pucat, sprite karakter kecil, helikopter kuning, label angka mengambang 502, 422, 500, bentuk bintang kecil. Game tidak dimulai (Space tidak ditekan).">
+      <div class="sun"></div>
+      <div class="building"></div>
+      <div class="pine">&#9650;</div>
+      <div class="heli">HELICOPTER</div>
+      <span class="num" style="top:60px;left:40%;">502</span>
+      <span class="num" style="top:110px;left:55%;">422</span>
+      <span class="num" style="top:80px;left:70%;">500</span>
+      <div class="hill"></div>
+      <div class="modebar">Clearway 32 Mode &nbsp; Press space to start <span class="restate">Clearway 32</span></div>
+      <div class="dots" aria-label="Navigasi showcase game"><span></span><span class="off"></span><span class="off"></span><span class="off"></span></div>
+      <p class="cap">Scene game pixel/arcade retro — bukit hijau, bangunan putih di kanan, pohon pinus gelap di kiri, matahari kuning pucat, helikopter kuning. Game tidak dimulai; tidak ada gameplay yang teramati.</p>
+    </div>
+  </div>
+
+  <section class="logos">
+    <div>TRUSTED BY TEAMS AT</div>
+    <div class="strip"><span>SAP</span><span>Roche</span><span>Shopify</span><span>MongoDB</span><span>PAVE</span><span>TELUS</span><span>BELL</span><span>Air Liquide</span><span>Delos</span><span>FLEX</span><span>Roche</span><span>SAP</span></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Clearway 32 vs. the alternative</div>
+    <h2>The difference is durable execution</h2>
+    <table class="compare">
+      <tr><th></th><th>Clearway 32</th><th>Bare-metal agents</th><th>Workflow engines</th></tr>
+      <tr><td>Crash recovery</td><td>Automatic</td><td>Manual, error-prone</td><td>Automatic</td></tr>
+      <tr><td>Code</td><td>Just code</td><td>Just code</td><td>DSL / orchestration language</td></tr>
+      <tr><td>Agent-native</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Workflow logic</td><td>In your code</td><td>In your code</td><td>Locked into a DSL</td></tr>
+      <tr><td>State</td><td>Managed</td><td>DIY state management</td><td>Managed</td></tr>
+      <tr><td>Observability</td><td>Built-in</td><td>Logs only</td><td>Built-in</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="eyebrow">Build what you want. The right way.</div>
+    <h2>Everything you need to build reliable, agentic systems</h2>
+    <div class="grid2">
+      <div>
+        <div class="grid2">
+          <div class="card"><h3>Durable execution</h3><p>Retry-safe, crash-proof workflows that complete every step, exactly once.</p></div>
+          <div class="card"><h3>Durable state</h3><p>State that survives crashes, restarts, and deploys — no databases to babysit.</p></div>
+          <div class="card"><h3>Stateful agents</h3><p>Agents with memory, retries, and orchestration built in.</p></div>
+          <div class="card"><h3>Messaging</h3><p>Fire-and-forget messages, scheduled tasks, and event-driven workflows.</p></div>
+          <div class="card"><h3>Async processing</h3><p>Event handlers, queues, and scheduled jobs that scale with you.</p></div>
+          <div class="card"><h3>Scheduled tasks</h3><p>Cron-like scheduling with durable guarantees.</p></div>
+        </div>
+      </div>
+      <div>
+        <ul class="numlist">
+          <li>01 Durable execution</li>
+          <li>02 Durable state</li>
+          <li>03 Stateful agents</li>
+          <li>04 Messaging</li>
+          <li>05 Async processing</li>
+          <li>06 Scheduled tasks</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Durable execution. Just code.</h2>
+    <p>Write your code, add a few lines, and let Clearway 32 handle the rest. If your process crashes, your workflow resumes exactly where it left off — no work lost, no retries to write.</p>
+    <div class="tabs" style="margin-top:16px;">
+      <button class="active">TypeScript</button>
+      <button data-dead>Java</button>
+    </div>
+    <pre>import * as Clearway 32 from '@Clearway 32/sdk';
+// This runs once
+const result = await ctx.run(() =&gt; processPayment(order));
+// Then continues exactly where it stopped — no duplicate charges
+// This is a function you call — it can sleep, retry, and recover
+await ctx.sleep('1 day');
+await ctx.run(() =&gt; deliver(order));</pre>
+    <div style="margin-top:16px; display:flex; gap:12px;">
+      <button class="btn-blue" data-dead>Quickstart</button>
+      <button class="btn-white" data-dead>Docs</button>
+    </div>
+    <p style="margin-top:16px;">Durable execution lets you write straightforward code and rely on Clearway 32 to make it resilient.</p>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div>120K+ active deployments</div>
+      <div>99.99% uptime</div>
+      <div>38ms median latency</div>
+      <div>2.5M+ workflows executed daily</div>
+      <div>120K+ active deployments</div>
+    </div>
+    <div class="diagram">
+      <span class="box">Clearway 32 Cloud</span> &#8596; <span class="box">Clearway 32 Server</span> &#8596; <span class="box">Services</span>
+      <p style="margin-top:12px;">Clearway 32 Cloud — The fastest way to run Clearway 32. Deploy in minutes, scale to millions.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Why teams choose Clearway 32</div>
+    <h2>Why teams choose Clearway 32</h2>
+    <p>Built for developers who want to ship reliable software without the overhead.</p>
+    <div class="grid3" style="margin-top:20px;">
+      <div class="card"><h3>Open source</h3><p>Clearway 32 is Apache 2.0 licensed, with a transparent roadmap and a community that ships fast.</p></div>
+      <div class="card"><h3>Production-ready</h3><p>SOC 2 Type II certified, with 99.99% uptime and enterprise-grade support.</p></div>
+      <div class="card"><h3>Developer-first</h3><p>No DSLs, no YAML, no lock-in. Just code, with the tools you already use.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Loved by developers</div>
+    <h2>What they're saying</h2>
+    <div class="grid3" style="margin-top:20px;">
+      <blockquote><p>Clearway 32 gives us a solid foundation for durable, distributed execution that just works — and that's the only reliable way to build agents at scale.</p><footer>Simon Reymann, Staff Engineer, Roche</footer></blockquote>
+      <blockquote><p>Clearway 32 lets us build AI agents that fail fast, retry smart, and always recover — exactly what real-world autonomy demands.</p><footer>Jan van Hoecke, Lead AI Engineer, Delos</footer></blockquote>
+      <blockquote><p>A small but mighty team. Clearway 32's support is second to none.</p><footer>Jonathan Ouellet, Staff Engineer, Shopify</footer></blockquote>
+      <blockquote><footer>Senior Software Engineer, Pinterest</footer></blockquote>
+      <blockquote><footer>Staff Software Engineer, Airbnb</footer></blockquote>
+    </div>
+    <div style="margin-top:16px; display:flex; gap:12px;">
+      <button class="btn-white" data-dead>Previous</button>
+      <button class="btn-white" data-dead>Next</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <button data-dead>What is durable execution?</button>
+      <button data-dead>How does Clearway 32 handle failures?</button>
+      <button data-dead>Do I need to learn a new language?</button>
+      <button data-dead>Can I self-host Clearway 32?</button>
+      <button data-dead>Is Clearway 32 open source?</button>
+      <button data-dead>How does pricing work?</button>
+    </div>
+  </section>
+
+  <div class="cta-end">
+    <h2>Ready to build something that never breaks?</h2>
+    <p>Start building with Clearway 32 today. Free tier, no credit card required.</p>
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:20px;">
+      <button class="btn-blue" data-dead>Get Started</button>
+      <button class="btn-white" data-dead>Talk to Sales</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VIEW: PRICING ============ -->
+<div id="view-pricing" class="hidden">
+  <section>
+    <h2>Simple usage-based pricing</h2>
+    <p>Simple pricing for durable execution. Start free, scale efficiently.</p>
+    <div class="tabs" style="margin-top:20px;">
+      <button class="active">Clearway 32 Cloud — Fully managed SaaS</button>
+      <button data-dead>Bring Your Own Cloud — Deployed in your VPC</button>
+    </div>
+    <div class="plans">
+      <div class="plan"><h3>Free</h3><div class="price">Free</div><p>Kick the tires and build your first resilient app.</p><p>100k actions included</p><button class="btn-blue" data-dead>Get Started</button></div>
+      <div class="plan"><h3>Starter</h3><div class="price">$75 per month</div><p>For small production workloads and side projects.</p><p>5M actions included</p><button class="btn-blue" data-dead>Get Started</button></div>
+      <div class="plan"><span class="badge">Most popular</span><h3>Business</h3><div class="price">$300 per month</div><p>For teams running Clearway 32 in production.</p><p>20M actions included</p><button class="btn-blue" data-dead>Get Started</button></div>
+      <div class="plan"><h3>Premium</h3><div class="price">$1,000 per month</div><p>Higher throughput, longer retention, volume discounts.</p><p>50M actions included</p><button class="btn-blue" data-dead>Get Started</button></div>
+      <div class="plan"><h3>Enterprise</h3><div class="price">Custom</div><p>Custom volume, dedicated support, security &amp; legal review.</p><p>Custom volume included</p><button class="btn-blue" data-dead>Contact Sales</button></div>
+    </div>
+
+    <div class="estimator">
+      <h3 style="color:darkslategray;">Estimate your monthly cost</h3>
+      <p>Describe your workload and we'll recommend the most cost-effective plan.</p>
+      <label>Durable function calls / month</label>
+      <input type="text" value="1,000,000" readonly>
+      <div class="viewnote">Range slider: 10k sampai 10B+</div>
+      <div class="quick"><button data-dead>1M</button><button data-dead>5M</button><button data-dead>10M</button><button data-dead>50M</button><button data-dead>100M</button></div>
+      <label>Avg. intermediate actions / call</label>
+      <input type="text" value="3" readonly>
+      <div class="viewnote">Range: 0 sampai 10k. Steps, RPC / sends, promises &amp; futures, sleeps, awakeables.</div>
+      <label>Total actions / month</label>
+      <p>≈1.9 actions/sec avg</p>
+      <label>Virtual Object state</label>
+      <input type="text" value="2" readonly> GB
+      <div class="viewnote">Range: 1GB sampai 100GB</div>
+      <div class="result">
+        <p><strong>Recommended plan — Starter</strong></p>
+        <p>Estimated cost — $75 / month</p>
+        <p>Starter base — $75</p>
+        <p>Comfortably within the plan's included actions and storage.</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:48px;">Compare plans</h2>
+    <p>Unsure which plan to choose? — <a href="#" data-dead>Contact sales</a></p>
+    <table class="compare" style="margin-top:16px;">
+      <tr><th></th><th>Free</th><th>Starter</th><th>Business</th><th>Premium</th><th>Enterprise</th></tr>
+      <tr><td>Included Actions</td><td>100k actions</td><td>5M actions</td><td>20M actions</td><td>50M actions</td><td>Custom</td></tr>
+      <tr><td>Additional Actions</td><td>n/a</td><td>$25 / million</td><td>$25 / million</td><td>$15 / million (Volume Discounts)</td><td>Custom</td></tr>
+      <tr><td>Throughput (burst)</td><td>10 actions/sec (100 actions/sec)</td><td>50 actions/sec (500 actions/sec)</td><td>200 actions/sec (1,000 actions/sec)</td><td>500 actions/sec (2,000 actions/sec)</td><td>Up to 100,000s actions/sec</td></tr>
+      <tr><td>Included Virtual Object Storage ($0.5 per added GB/month)</td><td>1 GB</td><td>5 GB</td><td>20 GB</td><td>50 GB</td><td>Custom</td></tr>
+      <tr><td>History Retention</td><td>1 day</td><td>3 days</td><td>7 days</td><td>30 days</td><td>Custom</td></tr>
+      <tr><td>Support</td><td>Community (Discord / Slack)</td><td>Community (Discord / Slack)</td><td>Email (Business Hours)</td><td>Dedicated Slack Channel (Business hours, 2h response)</td><td>Enterprise Support (P0 24/7, 30 min response)</td></tr>
+      <tr><td>SLAs</td><td>best effort</td><td>99.9%</td><td>99.9%</td><td>99.9% (99.99% multi-AZ)</td><td>99.99%</td></tr>
+      <tr><td>Client-side Encryption</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>HIPAA BAA available</td><td>Not included</td><td>Not included</td><td>+ $300</td><td>+ $300</td><td>Yes</td></tr>
+      <tr><td>Multi-AZ redundancy</td><td>Not included</td><td>Not included</td><td>+ $200</td><td>+ $500</td><td>Yes</td></tr>
+      <tr><td>OTEL exports</td><td>Not included</td><td>Not included</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>SAML SSO / SCIM</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Security review, MSA, legal redlining</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Not included</td><td>Yes</td></tr>
+    </table>
+
+    <h2 style="margin-top:48px;">Volume discounts</h2>
+    <p>up to 50M — Included in Premium Plan<br>50M – 100M — $15 / 1M actions<br>100M – 200M — $10 / 1M actions<br>200M+ — Contact us — <a href="#" data-dead>Contact sales</a></p>
+
+    <h2 style="margin-top:48px;">What is an action?</h2>
+    <p>Durable actions are the basic unit of accounting in Clearway 32 Cloud.</p>
+    <ul style="margin:16px 0 16px 20px; color:darkslategray;">
+      <li>Function invocation — Initial call</li>
+      <li>Function completion — Return statement</li>
+      <li>Intermediate step — ctx.run(...)</li>
+      <li>Awaiting event — ctx.awakeable() / ctx.resolveAwakeable()</li>
+      <li>Durable sleep — ctx.sleep()</li>
+      <li>RPC / Message — ctx.client() / ctx.sendClient()</li>
+      <li>Durable Promises — ctx.promise()</li>
+      <li>State access — ctx.set() / ctx.get()</li>
+    </ul>
+    <p class="note-trunc">Durable actions that contain data payloads (e.g., steps, RPC, state) consume one action per started…</p>
+
+    <h2 style="margin-top:48px;">Frequently asked questions</h2>
+    <div class="faq">
+      <button data-dead>What's the difference between Clearway 32 Cloud and BYOC?</button>
+      <p class="viewnote">Clearway 32 Cloud is a fully-managed SaaS that we host and operate for you. Bring Your Own Cloud (BYOC)…</p>
+      <button data-dead>Is there a free tier?</button>
+      <p class="viewnote">Yes. The Free plan includes 100k durable actions per month with community support, so you can build an…</p>
+      <button data-dead>How does billing work?</button>
+      <p class="viewnote">Pricing is usage-based on durable actions. Each plan includes a monthly allotment of actions; usage…</p>
+      <button data-dead>What happens if I exceed my plan's limits?</button>
+      <p class="viewnote">Throughput is rate-limited per plan, with burst headroom. Actions above your included amount are bil…</p>
+      <button data-dead>Can I self-host Clearway 32?</button>
+      <p>Absolutely. Clearway 32 is open source under a permissive license that allows production use — you can run the Clearway 32 server yourself for free. See the documentation to get started. For a managed deployment in your own cloud, choose BYOC above.</p>
+      <button data-dead>Do you offer discounts for high volume or startups?</button>
+      <p class="viewnote">Yes — higher tiers include volume discounts, and Enterprise pricing is fully custom. If you're a sta… — get in touch.</p>
+    </div>
+
+    <div class="cta-end">
+      <h2>Need help deciding?</h2>
+      <p>Excited about Clearway 32 but still wondering what option fits best? Looking for specific details on ent… <a href="#" data-dead>Contact Sales</a></p>
+      <h2 style="margin-top:40px;">Ready to get started?</h2>
+      <p>Create your first Clearway 32 environment and start building innately resilient apps.</p>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:20px;">
+        <button class="btn-blue" data-dead>Get Started for Free</button>
+        <button class="btn-white" data-dead>Explore Clearway 32 Cloud</button>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="top">
+      <span>The Durable Runtime for your Agents and Backends</span>
+      <span>©2026 Clearway 32. All rights reserved.</span>
+    </div>
+    <div class="cols">
+      <div><h4>PRODUCT</h4><ul><li><a href="#" data-dead>Documentation</a></li><li><a href="#" data-dead>Clearway 32 Cloud</a></li><li><a href="#" data-view="pricing">Pricing</a></li></ul></div>
+      <div><h4>COMPANY</h4><ul><li><a href="#" data-dead>About</a></li><li><a href="#" data-dead>Careers</a></li><li><a href="#" data-dead>Contact</a></li></ul></div>
+      <div><h4>LEGAL</h4><ul><li><a href="#" data-dead>Terms</a></li><li><a href="#" data-dead>Privacy</a></li><li><a href="#" data-dead>DPA</a></li><li><a href="#" data-dead>Imprint</a></li></ul></div>
+      <div><h4>RESOURCES</h4><ul><li><a href="#" data-dead>What is durable execution?</a></li><li><a href="#" data-dead>What is an agent runtime?</a></li><li><a href="#" data-dead>Clearway 32 vs Temporal</a></li><li><a href="#" data-dead>Clearway 32 Trust Center (SOC 2 certified)</a> — SOC 2 Certified</li><li><a href="#" data-dead>Clearway 32 on GitHub</a></li><li><a href="#" data-dead>Clearway 32 on X</a></li><li><a href="#" data-dead>Clearway 32 on LinkedIn</a></li><li><a href="#" data-dead>Clearway 32 on YouTube</a></li><li><a href="#" data-dead>Clearway 32 Discord community</a></li><li><a href="#" data-dead>Clearway 32 Slack community</a></li></ul></div>
+    </div>
+  </div>
+</footer>
+
+<div class="cookie" id="cookieDialog" role="dialog" aria-label="We use cookies">
+  <h3>We use cookies</h3>
+  <p>We use analytics to understand how our site is used. Until you accept, we store nothing on your device and use no identifiers; we may collect anonymous, aggregated signals that can't identify you. Accept to enable full analytics. You can change your choice at any time.</p>
+  <div class="row">
+    <button class="accept" data-dead>Accept</button>
+    <button class="reject" data-dead>Reject</button>
+    <button class="manage" data-dead>Manage preferences</button>
+  </div>
+  <p style="margin-top:10px;"><a href="#" data-dead>Privacy Policy</a></p>
+</div>
+
+<script>
+(function () {
+  // View switching: homepage <-> Pricing (satu file, dua view)
+  var home = document.getElementById('view-home');
+  var pricing = document.getElementById('view-pricing');
+  function show(view) {
+    if (view === 'pricing') { home.classList.add('hidden'); pricing.classList.remove('hidden'); }
+    else { pricing.classList.add('hidden'); home.classList.remove('hidden'); }
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      show(el.getAttribute('data-view'));
+    });
+  });
+  // Logo kembali ke homepage
+  document.querySelector('.logo').addEventListener('click', function (e) {
+    e.preventDefault();
+    show('home');
+  });
+  // Elemen data-dead: tidak melakukan apa-apa (tujuan belum teramati di observasi)
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  // Dialog cookie: muncul pada load kedua (setelah reload), dibiarkan terbuka.
+  // Tombol Accept/Reject/Manage preferences data-dead — dialog tidak ditutup.
+  try {
+    if (sessionStorage.getItem('restate-loaded')) {
+      document.getElementById('cookieDialog').style.display = 'block';
+    } else {
+      sessionStorage.setItem('restate-loaded', '1');
+    }
+  } catch (err) {
+    document.getElementById('cookieDialog').style.display = 'block';
+  }
+})();
+</script>
+</body>
+</html>

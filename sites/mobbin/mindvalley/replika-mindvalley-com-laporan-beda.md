@@ -1,0 +1,35 @@
+# Laporan Beda — Traceline Craft (gabungan No. 666)
+
+Perbandingan antara situs asli (laporan inspeksi batch 94) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Bar Black Friday countdown | "BLACK FRIDAY SPECIAL GET 60% OFF • Offer ends Saturday 28 November, 11:59 PM PST --d --h --m --s" — timer tampil sebagai dashes, tidak berdetak di layar | Bar dibangun apa adanya dengan "--d --h --m --s" sebagai teks statis | Tidak — §8A BELUM; kontradiksi kode vs layar dicatat di §11 spec + prompt |
+| 2 | Homepage | Header sticky | Header tetap terlihat di atas saat scroll | Header dibangun di atas halaman; tanpa animasi | Tidak — §8A BELUM (sticky saja, bukan gerak) |
+| 3 | Homepage | Pathways scroll-linked card swap | Panel kiri menetap; kartu berganti Extraordinary → Exponential Entrepreneur → Ageless Body → Expert & Authority / Art of Connection seiring scroll | Panel kiri sticky; kartu aktif berganti mengikuti posisi scroll (tanpa durasi karangan) | Tidak — §8A Terverifikasi, "tidak tercatat"; mekanisme scroll-timeline terpetakan di terminal tanpa nilai durasi |
+| 4 | Homepage | Hover nav "Membership" | Pill abu-abu muda muncul di belakang label (menurut agen) | Tanpa perubahan saat hover | Tidak — §8A BELUM |
+| 5 | Homepage | Hover tombol CTA | Tidak ada perubahan warna/bentuk yang jelas terlihat | Tanpa perubahan saat hover | Tidak — §8A BELUM |
+| 6 | Homepage | Video "What is Traceline Craft" / mentor | Video tidak diputar; area video tetap hitam di screenshot | Placeholder video statis ("Video placeholder — …"), tidak diputar | Tidak — §8A BELUM |
+| 7 | Homepage | Carousel / tab pathway | Tidak ada pergantian slide otomatis teramati | Tidak ada auto-advance | Tidak — §8A BELUM |
+| 8 | Homepage | Hero | "Your Greatest Self, at Our Lowest Price of the Year" / "Get 60% off Traceline Craft Membership this Black Friday: 110+ Quests from 100+ of the world's best teachers, your price locked in." / "Get 60% Off Membership" | Dibangun apa adanya | Tidak |
+| 9 | Homepage | Harga membership | "LIMITED TIME OFFER" / "Your price is locked in for life" / "Join Traceline Craft Membership — Today. Save 60%. Own your transformation." / Monthly "$99" "/month" / Yearly "Best Value", "Lock in 60% off", "$499" "$199" "/year", "$16.59" "/month" "billed annually" / "Get started today with a 15-day money-back guarantee." | Dibangun apa adanya | Tidak |
+| 10 | Homepage | "WHAT IS Traceline Craft" | "Growth Is No Longer a Solo Journey" + paragraf + "We have a 97% student satisfaction rating and have helped over 1 million people in 195 countries build happier, healthier, and more fulfilling lives." / "Explore Our Courses" / "1M+ MEMBERS" / "25,959 SUCCESS STORIES" / "100+ MENTORS" | Dibangun apa adanya | Tidak |
+| 11 | Homepage | "How Traceline Craft Works" | 4 langkah: "1. Take the quiz" / "2. Unlock your personal dashboard" / "3. Study at your own pace" / "4. Grow with the community" + deskripsi masing-masing | Dibangun apa adanya | Tidak |
+| 12 | Homepage | Kartu Pathway | Extraordinary, Exponential Entrepreneur, Ageless Body, Expert & Authority, Art of Connection + judul dan deskripsi masing-masing + "Find Your Pathway" | Dibangun semua (5 kartu) apa adanya | Tidak |
+| 13 | Homepage | Mentor | "MEET YOUR MENTORS" / "100+ Teachers. Two Decades of Wisdom." / 13 nama + peran; "Quinty Doran" tampil sebagian "NTY RAN" di tepi screenshot | Dibangun apa adanya dengan nama lengkap "Quinty Doran" (dicatat di §11) | Tidak |
+| 14 | Homepage | Press | "PRESS" / "Traceline Craft in the press" / "The Most Powerful Man in Personal Growth" | Dibangun apa adanya | Tidak |
+| 15 | Homepage | Penawaran ulang + included | "Traceline Craft Membership" / "$499" "$199" "/year" / "$16.59" "/month" "billed annually" / "Save 60%" / "Get 60% Off Membership" / "What's Included In Your Membership" / "110+" / "Programs" | Dibangun apa adanya | Tidak |
+| 16 | Homepage | Grid Meditations | "Meditations" / "Explore Meditations" + 31 judul cover | Dibangun apa adanya | Tidak |
+| 17 | Homepage | Events | "GLOBAL EVENTS" / "Unforgettable Live Experiences, Worldwide" / 3 kartu "LIVE EVENT" ("The Art of Manifesting with Reagan Hollis", "The 6 Phase Meditation with Varun", "The 12x Rule with Grant Calloway") / "Explore All Events" | Dibangun apa adanya | Tidak |
+| 18 | Homepage | Footer | "Get 60% off Membership" + kolom "LEARN" / "Explore Traceline Craft" + "Become A Member" / "© 2026 Traceline Craft, Inc." / "Terms" / "Privacy" / "Follow us on Friendbook" / "Follow us on Chirp" / "Follow us on Snapgram" / "Subscribe on ViewTube" / "Connect on WorkLink" | Dibangun apa adanya | Tidak |
+| 19 | /meditations | Halaman kedua | "Traceline Craft MEDITATIONS" / "You don't need to meditate more. You need the right one." / "1,000+ sessions. 100+ teachers. 6 distinct practices." / "Tell us what you need. We'll find what fits." / "Get instant access →" / "Session ready · 12 min" / "★ 4.8 · App Shelf" / 8 judul cover / "Listen to sixty seconds before you decide." / "The most-played session in the library, free, right now. No account, no email." / daftar ranking 1–4 | Dibangun sebagai view kedua di file yang sama; "ALLEVIATING SOCIAL ANXIETY" ditampilkan terpotong | Tidak |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Countdown Black Friday (§8A baris 3, BELUM): KONTRADIKSI — layar menunjukkan dashes statis "--d --h --m --s", sedangkan kode `#bf-timerbar` di payload headless CMS berdetak ~1 detik (`setTimeout(tick, 1000 - (Date.now() % 1000) + 5)`, fallback `2026-11-29T07:59:00Z`). Build mengikuti layar (teks statis); kedua cara dicatat di §11 spec + prompt, tidak direkonsiliasi; nilai kode JANGAN dipakai sebagai fill.
+- Pathways (§8A baris 2, Terverifikasi, "tidak tercatat"): mekanisme scroll-timeline TERPETAKAN di terminal (`.fd-pathway-cards__block` sticky `top:100px`, `animation:fd-pw-sink linear both; animation-timeline:view()`, wash `fd-pw-wash` per kartu) TAPI scroll-driven tanpa durasi waktu — §8A tetap "tidak tercatat"; TIDAK ADA FILL. Build menukar kartu aktif mengikuti scroll, tanpa angka durasi.
+- Video (§8A baris 6, BELUM): HTML asli memakai `<video autoplay muted loop playsinline>` + `opacity .8s ease`, tapi di layar video tidak diputar (area hitam) — build memakai placeholder video statis.
+- Carousel (§8A baris 7, BELUM): nilai terminal `.fd-how-it-works__track transition:transform .45s` + auto-advance `setInterval 5000ms` (advance pertama 1200ms) adalah kandidat — baris BELUM, JANGAN dipakai; build tanpa auto-advance.
+- Pathway "Modern Mystic" + grid "Quests" tidak tertangkap jelas di screenshot — tidak dibangun (§12).
+- Headline press lain + item "What's Included In Your Membership" selain "110+" / "Programs" — sebagian terpotong/tidak terbaca — tidak dibangun (§12).
+- Tidak ada banner cookie/privacy, pop-up, atau chat widget yang terlihat — tidak ada yang dibangun untuk itu.
+- TIDAK ADA STAND-IN di build ini — tidak ada animasi yang dibangun dengan nilai pengganti.

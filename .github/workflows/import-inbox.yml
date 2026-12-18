@@ -1,0 +1,88 @@
+name: Import inbox
+
+# Publishes finished prompts that were pushed to the `inbox` branch (see
+# docs/import-pipeline.md and docs/inbox-agent-guide.md). Nobody has to organize
+# a batch: files are checked, the good ones become catalog entries on main, the
+# bad ones are moved to inbox/_rejected with the reasons, and screenshots of the
+# original sites are taken by the capture-originals workflow afterwards.
+#
+# Starts when (a) an agent calls the repository_dispatch API with event type
+# `inbox-ready` right after pushing, (b) the hourly timer finds waiting files
+# (a safety net when the call is skipped), or (c) it is started by hand.
+on:
+  repository_dispatch:
+    types: [inbox-ready]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: import-inbox
+  cancel-in-progress: false
+
+env:
+  INBOX_WT: /tmp/inbox-wt
+  OUT_DIR: /tmp/inbox-out
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Look for files in the inbox branch
+        id: peek
+        run: bash scripts/inbox/ci.sh peek
+
+      - uses: actions/setup-node@v4
+        if: steps.peek.outputs.has_work == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the files and write the accepted ones into data/
+        id: import
+        if: steps.peek.outputs.has_work == 'true'
+        run: bash scripts/inbox/ci.sh import
+
+      - name: Show the report
+        if: steps.import.conclusion == 'success'
+        run: cat "$OUT_DIR/import-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # The build gate: the same build Cloudflare runs on deploy, including the
+      # check that the deploy stays under the 20,000 static file limit.
+      - name: Install dependencies
+        if: steps.import.outputs.accepted != '' && steps.import.outputs.accepted != '0'
+        run: npm ci --no-audit --no-fund
+      - name: Build gate
+        if: steps.import.outputs.accepted != '' && steps.import.outputs.accepted != '0'
+        run: npm run cf:build
+
+      - name: Publish to main
+        if: steps.import.outcome == 'success'
+        run: bash scripts/inbox/ci.sh publish-main
+
+      - name: Tidy the inbox branch and leave the report there
+        if: steps.import.outcome == 'success'
+        run: bash scripts/inbox/ci.sh tidy-inbox
+
+      - name: Take screenshots of the new originals
+        if: steps.import.outputs.accepted != '' && steps.import.outputs.accepted != '0'
+        run: gh workflow run capture-originals.yml
+
+      - name: More files are waiting, run again
+        if: steps.import.outputs.deferred != '' && steps.import.outputs.deferred != '0'
+        run: gh workflow run import-inbox.yml
+
+      - name: Leave a note for the agent when the run failed
+        if: failure() && steps.peek.outputs.has_work == 'true'
+        run: bash scripts/inbox/ci.sh fail-note

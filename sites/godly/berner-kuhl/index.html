@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solstice Roasters Co – solsticeroastersco.example</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: white; color: black; font-family: sans-serif; }
+  a { color: black; text-decoration: none; cursor: pointer; }
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: white; z-index: 10; font-size: 14px; }
+  header .logo { font-size: 15px; letter-spacing: 1px; }
+  header nav a { margin: 0 10px; font-size: 14px; }
+  header .right a { margin-left: 16px; font-size: 14px; }
+  main { padding-top: 48px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .hero { display: flex; gap: 4px; }
+  .hero .photo { flex: 1; height: 520px; position: relative; }
+  .hero .photo.p1 { background: lightgrey; }
+  .hero .photo.p2 { background: darkgrey; }
+  .photolabel { position: absolute; left: 12px; bottom: 12px; background: white; color: black; font-size: 13px; padding: 3px 8px; }
+  .coords { display: flex; justify-content: space-between; padding: 18px 24px; font-size: 14px; }
+  .strip-wrap { overflow: hidden; border-top: 1px solid lightgrey; border-bottom: 1px solid lightgrey; padding: 14px 0; }
+  .strip-track { display: flex; width: max-content; }
+  .strip-item { width: 300px; flex: none; margin-right: 0; }
+  .strip-item .thumb { height: 180px; background: gainsboro; }
+  .strip-item:nth-child(2n) .thumb { background: silver; }
+  .strip-item:nth-child(3n) .thumb { background: lightgrey; }
+  .strip-item .cap { font-size: 13px; padding: 8px 10px 0; line-height: 1.4; }
+  .story { display: flex; gap: 40px; padding: 60px 24px; align-items: flex-start; }
+  .story .text { flex: 1; max-width: 480px; }
+  .story .text h2 { font-size: 20px; margin-bottom: 18px; font-weight: bold; }
+  .story .text p { font-size: 14px; line-height: 1.7; color: dimgrey; margin-bottom: 14px; }
+  .story .text a { font-size: 14px; }
+  .story .photos { flex: 1; display: flex; gap: 4px; }
+  .story .photos .photo { flex: 1; height: 380px; position: relative; }
+  .story .photos .photo.a { background: silver; }
+  .story .photos .photo.b { background: darkgrey; }
+  .story .photos .photo.c { background: slategrey; }
+  .story .photos .photo.d { background: gainsboro; }
+  .grid-head { padding: 40px 24px 20px; }
+  .grid-head h2 { font-size: 20px; margin-bottom: 6px; }
+  .grid-head p { font-size: 14px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 24px 40px; }
+  .grid .tile { width: calc(25% - 3px); height: 320px; position: relative; background: gainsboro; }
+  .grid .tile:nth-child(2) { background: silver; }
+  .grid .tile:nth-child(3) { background: lightgrey; }
+  .grid .tile:nth-child(4) { background: darkgrey; }
+  .newsletter { padding: 50px 24px; border-top: 1px solid lightgrey; }
+  .newsletter h2 { font-size: 20px; margin-bottom: 16px; }
+  .newsletter label { display: block; font-size: 14px; margin-bottom: 8px; }
+  .newsletter input { font-size: 14px; padding: 10px 12px; border: 1px solid lightgrey; width: 320px; max-width: 100%; font-family: sans-serif; }
+  .newsletter button { font-size: 14px; padding: 10px 20px; background: black; color: white; border: none; cursor: pointer; margin-left: 8px; font-family: sans-serif; }
+  .contact { padding: 40px 24px; border-top: 1px solid lightgrey; font-size: 14px; line-height: 1.9; }
+  .contact h2 { font-size: 20px; margin-bottom: 10px; }
+  footer { padding: 30px 24px 40px; border-top: 1px solid lightgrey; font-size: 14px; line-height: 2; }
+  footer a { margin-right: 18px; }
+  footer .copy { margin-top: 10px; color: dimgrey; }
+  .rule { border-top: 1px solid lightgrey; margin: 0 24px; }
+  .inv-head { display: flex; padding: 30px 24px; align-items: baseline; }
+  .inv-head h2 { font-size: 20px; }
+  .inv-head p { margin-left: 120px; font-size: 14px; }
+  .inv-row-wrap { overflow: hidden; padding: 10px 0 30px; }
+  .inv-row { display: flex; gap: 4px; margin-left: -60px; width: max-content; }
+  .inv-row .photo { width: 260px; height: 300px; position: relative; background: gainsboro; }
+  .inv-row .photo:nth-child(2) { background: silver; }
+  .inv-row .photo:nth-child(3) { background: lightgrey; }
+  .inv-row .photo:nth-child(4) { background: darkgrey; }
+  .inv-row .photo:nth-child(5) { background: slategrey; }
+  .inv-row .num { position: absolute; left: 10px; bottom: 10px; font-size: 14px; color: black; background: white; padding: 2px 7px; }
+  .inv-empty { height: 320px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" data-view-link="home">BERNERKÜHL.COM</a>
+  <nav>
+    <a data-view-link="home">Shop</a>
+    <a>Collections</a>
+    <a data-view-link="inventory">Inventory</a>
+    <a>Information</a>
+  </nav>
+  <div class="right"><a>Search</a><a>Cart (0)</a></div>
+</header>
+<main>
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="photo p1"><span class="photolabel">01</span></div>
+      <div class="photo p2"><span class="photolabel">02</span></div>
+    </div>
+    <div class="coords"><span>Solstice Roasters Co</span><span>55.6761° N, 12.5683° E</span></div>
+    <div class="strip-wrap">
+      <div class="strip-track" id="stripTrack">
+        <div class="strip-item"><div class="thumb"></div><div class="cap">01 1-57O57 Blazer Woolcash 009 Black</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">02 New Arrivals</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">03 5-2A10 Solstice Roasters Co Kuhl x Deriv Car Shoe Suede 066 Chocolate</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">04 About</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">05 4-27K23 Roll Neck Lana 081 Grey</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">01 1-57O57 Blazer Woolcash 009 Black</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">02 New Arrivals</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">03 5-2A10 Solstice Roasters Co Kuhl x Deriv Car Shoe Suede 066 Chocolate</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">04 About</div></div>
+        <div class="strip-item"><div class="thumb"></div><div class="cap">05 4-27K23 Roll Neck Lana 081 Grey</div></div>
+      </div>
+    </div>
+    <div class="story">
+      <div class="text">
+        <h2>Solstice Roasters Co x DERIV</h2>
+        <p>Introducing our first footwear collaboration with Deriv.</p>
+        <p>Founded in 2024 in Shanghai, China, Deriv is a footwear label that blends form and function with a sculptural approach to design.</p>
+        <p>The collaboration reinterprets Deriv's distinctive low-profile silhouette through Solstice Roasters Co's focus on materiality and functional detailing. Presented in black grained leather and rich brown calf suede, both materials were sourced by Solstice Roasters Co, alongside the introduction of an elasticated heel for a more flexible, relaxed fit.</p>
+        <p>Two interpretations of a singular silhouette, bringing together a shared interest in form, material and function.</p>
+        <p><a>■ DISCOVER THE COLLABORATION</a></p>
+      </div>
+      <div class="photos">
+        <div class="photo a"></div>
+        <div class="photo b"></div>
+      </div>
+    </div>
+    <div class="grid-head">
+      <h2>AW26</h2>
+      <p>New Arrivals</p>
+    </div>
+    <div class="grid">
+      <div class="tile"><span class="photolabel">01</span></div>
+      <div class="tile"><span class="photolabel">02</span></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+      <div class="tile"></div>
+    </div>
+    <div class="story">
+      <div class="text">
+        <h2>Solstice Roasters Co</h2>
+        <p>Made In Scotland outerwear</p>
+        <p>For us, outerwear has always been about protection as much as it's about craft, detail and endurance.</p>
+        <p>For this release we partnered with specialist Scottish coat makers who still do everything by hand.</p>
+        <p>Every piece of bonded cotton, sourced from Scottish producer Fothergill, is meticulously prepared.</p>
+        <p>Then, using a specially formulated adhesive, makers apply this by hand, ensuring seamless bonding of fabric layers for superior durability and waterproofing.</p>
+        <p>Each seam is carefully sealed with tape enhancing the garment's waterproof properties providing long-lasting protection again the elements.</p>
+        <p>It's a process guided by patience, precision and heritage. An honest reminder that the best garments aren't rushed, but built to last.</p>
+        <p>Now available in store, online and with select retailers worldwide.</p>
+        <p><a>■ Check out the Hancock Rubber Coat</a></p>
+        <p>01&nbsp;&nbsp;02</p>
+      </div>
+      <div class="photos">
+        <div class="photo c"></div>
+        <div class="photo d"></div>
+      </div>
+    </div>
+    <div class="newsletter">
+      <h2>Newsletter</h2>
+      <form id="newsForm">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" autocomplete="off"><button type="submit">SIGN UP</button>
+      </form>
+    </div>
+    <div class="contact">
+      <h2>Contact</h2>
+      <p>Email us :</p>
+      <p><a>General enquiries: hello@solsticeroastersco.example</a></p>
+      <p>Office Hours:</p>
+      <p>0900 - 1730 UTC</p>
+      <p><a>Instagram</a></p>
+    </div>
+    <footer>
+      <a>Shipping and Returns</a><a>Terms</a><a>Terms of Service</a><a>Refund policy</a><a>Stockists</a><a>Withdraw</a>
+      <p class="copy">© 2026 Solstice Roasters Co. All rights reserved.</p>
+    </footer>
+  </section>
+
+  <section class="view" id="view-inventory">
+    <div class="rule"></div>
+    <div class="inv-head">
+      <h2>Inventory</h2>
+      <p>A catalog of inspiration, necessities and events.</p>
+    </div>
+    <div class="inv-row-wrap">
+      <div class="inv-row">
+        <div class="photo"><span class="num">05</span></div>
+        <div class="photo"><span class="num">04</span></div>
+        <div class="photo"><span class="num">03</span></div>
+        <div class="photo"><span class="num">02</span></div>
+        <div class="photo"><span class="num">01</span></div>
+      </div>
+    </div>
+    <div class="inv-empty"></div>
+    <div class="newsletter">
+      <h2>Newsletter</h2>
+      <form class="newsForm2">
+        <label for="email2">Email Address</label>
+        <input type="email" id="email2" name="email" autocomplete="off"><button type="submit">SIGN UP</button>
+      </form>
+    </div>
+    <div class="contact">
+      <h2>Contact</h2>
+      <p>Email us :</p>
+      <p><a>General enquiries: hello@solsticeroastersco.example</a></p>
+      <p>Office Hours:</p>
+      <p>0900 - 1730 UTC</p>
+      <p><a>Instagram</a></p>
+    </div>
+    <footer>
+      <a>Shipping and Returns</a><a>Terms</a><a>Terms of Service</a><a>Refund policy</a><a>Stockists</a><a>Withdraw</a>
+      <p class="copy">© 2026 Solstice Roasters Co. All rights reserved.</p>
+    </footer>
+  </section>
+</main>
+<script>
+  // Numbered strip: continuous slow horizontal loop to the left.
+  // Speed is a disclosed simulation (20 px/second, ~75 s per 5-item set);
+  // the real duration is "tidak tercatat" — no CSS duration exists for the loop.
+  (function () {
+    var track = document.getElementById('stripTrack');
+    var setWidth = 5 * 300; // five items, 300 px each
+    var x = 0;
+    var last = null;
+    var SPEED = 20; // px per second, simulation
+    function step(ts) {
+      if (last === null) { last = ts; }
+      var dt = (ts - last) / 1000;
+      last = ts;
+      x -= SPEED * dt;
+      if (x <= -setWidth) { x += setWidth; }
+      track.style.transform = 'translateX(' + x + 'px)';
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  })();
+
+  // Second-page view switching: "Inventory" opens the Inventory view,
+  // logo / "Shop" returns to the homepage. Other nav items are inert,
+  // matching the observation (no dropdown, no visible change on hover).
+  (function () {
+    var home = document.getElementById('view-home');
+    var inv = document.getElementById('view-inventory');
+    function show(which) {
+      if (which === 'inventory') {
+        home.classList.remove('active');
+        inv.classList.add('active');
+      } else {
+        inv.classList.remove('active');
+        home.classList.add('active');
+      }
+      window.scrollTo(0, 0);
+    }
+    var links = document.querySelectorAll('[data-view-link]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('click', function (ev) {
+        ev.preventDefault();
+        show(this.getAttribute('data-view-link'));
+      });
+    }
+  })();
+
+  // Newsletter forms are non-functional in the replica: no submit was
+  // tested during observation, so the buttons do nothing.
+  (function () {
+    var forms = document.querySelectorAll('form');
+    for (var i = 0; i < forms.length; i++) {
+      forms[i].addEventListener('submit', function (ev) { ev.preventDefault(); });
+    }
+  })();
+</script>
+</body>
+</html>

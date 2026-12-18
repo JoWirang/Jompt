@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Lab House - Saving the world from boring advertising</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; line-height: 1.5; overflow-x: hidden; }
+  button { font-family: sans-serif; cursor: pointer; }
+  a { color: black; text-decoration: none; }
+
+  .strip { background: black; color: white; text-align: center; padding: 10px 16px; font-size: 15px; font-weight: 700; }
+  header { background: white; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 30px; }
+  .logo { font-size: 30px; font-weight: 800; letter-spacing: 2px; }
+  nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  nav button { background: none; border: none; font-size: 15px; font-weight: 700; color: black; padding: 4px 2px; }
+  nav button:hover { color: dodgerblue; }
+  nav button.active { color: dodgerblue; }
+  .bore { display: flex; align-items: center; gap: 8px; border: 2px solid black; border-radius: 9999px; padding: 6px 12px; font-size: 13px; font-weight: 700; background: white; }
+  .bore .onoff { display: flex; gap: 6px; }
+  .bore .onoff span { padding: 2px 8px; border-radius: 9999px; }
+  .bore .onoff .off { background: black; color: white; }
+
+  /* Hero: bright blue, giant headline, two media scenes swapping instantly on a 5s stand-in timer */
+  .hero { position: relative; background: dodgerblue; color: black; padding: 72px 30px 0; overflow: hidden; }
+  .hero h1 { font-size: 84px; font-weight: 800; line-height: 0.95; letter-spacing: 1px; max-width: 1100px; }
+  .hero h1 .boring { color: transparent; -webkit-text-stroke: 3px black; border: 3px solid black; border-radius: 9999px; padding: 0 22px; display: inline-block; }
+  .scene { position: relative; height: 480px; margin-top: 48px; }
+  .scene .frame { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none; align-items: center; justify-content: center; text-align: center; }
+  .scene .frame.show { display: flex; }
+  .scene .globe { width: 340px; height: 340px; border: 4px solid black; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; background: lightskyblue; }
+  .scene .photo { width: 420px; height: 340px; background: lightyellow; border: 4px solid black; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 700; }
+  .scene .photo .carton { background: white; border: 3px solid black; border-radius: 8px; padding: 18px 26px; font-size: 26px; font-weight: 800; }
+  .scene .caption { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: dimgrey; }
+
+  .wrap { max-width: 1920px; margin: 0 auto; padding: 64px 30px; }
+  h2 { font-size: 48px; font-weight: 800; letter-spacing: 1px; line-height: 1.05; margin-bottom: 16px; }
+  .lede { font-size: 20px; margin-bottom: 40px; max-width: 800px; }
+  .powers { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .power { flex: 1 1 180px; background: yellow; border-radius: 24px; padding: 28px 20px; min-height: 150px; }
+  .power .title { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+  .power-lines { max-width: 800px; margin-bottom: 8px; }
+  .power-lines p { font-size: 19px; margin-bottom: 10px; }
+  .power-lines .see { display: inline-block; background: none; border: 2px solid black; border-radius: 9999px; padding: 10px 20px; font-size: 15px; font-weight: 700; margin: 8px 0 16px; }
+
+  .work-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .card { flex: 1 1 420px; }
+  .card .thumb { height: 300px; background: yellow; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: dimgrey; }
+  .card .title { font-size: 26px; font-weight: 800; letter-spacing: 1px; margin: 16px 0 6px; }
+  .card p { font-size: 17px; color: dimgrey; }
+  .load { display: block; margin: 40px auto; background: none; border: 2px solid black; border-radius: 9999px; padding: 12px 28px; font-size: 16px; font-weight: 700; }
+  .mid { text-align: center; font-size: 20px; max-width: 700px; margin: 48px auto; }
+  .closing { font-size: 20px; max-width: 800px; margin: 56px 0 24px; }
+  .bigtext { font-size: 90px; font-weight: 800; letter-spacing: 2px; line-height: 1; margin-top: 48px; }
+  .bigtext .cut { font-size: 40px; }
+
+  .view-hidden { display: none; }
+  .work-hero { background: dodgerblue; padding: 40px 30px 0; overflow: hidden; }
+  .work-hero h1 { font-size: 120px; font-weight: 800; line-height: 0.9; letter-spacing: 1px; }
+  .work-hero .scene { height: 380px; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE VIEW ============ -->
+<div id="home-view">
+
+  <div class="strip">Ad Age Small Agency of the Year 2025!</div>
+
+  <header>
+    <div class="logo">Forma Lab House</div>
+    <nav>
+      <button type="button" data-view="home" data-target="top">ABOUT</button>
+      <button type="button" data-view="work">WORK</button>
+      <button type="button" data-view="home" data-target="top">NEWS</button>
+      <button type="button" data-view="home" data-target="top">CULTURE</button>
+      <button type="button" data-view="home" data-target="top">BORING</button>
+      <button type="button" data-view="home" data-target="top">CONTACT</button>
+      <span class="bore">BORE ME <span class="onoff"><span class="off">OFF</span><span>ON</span></span></span>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <h1>WE SAVE THE WORLD FROM <span class="boring">BORING</span> ADVERTISING.</h1>
+    <div class="scene">
+      <div class="frame show" id="scene-globe">
+        <div class="globe">Lined globe</div>
+        <p class="caption">Hero scene 1: lined globe on blue</p>
+      </div>
+      <div class="frame" id="scene-photo">
+        <div class="photo">
+          <span>Curly-haired man holding a carton</span>
+          <span class="carton">VITA COCO</span>
+        </div>
+        <p class="caption">Hero scene 2: photo of a curly-haired man holding a "VITA COCO" carton</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section>
+      <h2>OUR SUPERPOWERS</h2>
+      <p class="lede">Check out our superpowers and see how we save the world from boring advertising.</p>
+      <div class="powers">
+        <div class="power"><p class="title">CREATIVE</p></div>
+        <div class="power"><p class="title">STRATEGY</p></div>
+        <div class="power"><p class="title">MEDIA &amp; DATA</p></div>
+        <div class="power"><p class="title">SOCIAL &amp; CONTENT</p></div>
+        <div class="power"><p class="title">PRODUCTION</p></div>
+      </div>
+      <div class="power-lines">
+        <p>We make stuff people want to watch, love and share.</p>
+        <button type="button" class="see">SEE WHAT WE DID</button>
+        <p>ADVERTISING</p>
+        <p>We make ads people actually want to watch.</p>
+        <p>BRANDED ENTERTAINMENT</p>
+        <p>We make content that people actually want to watch.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>LATEST WORK</h2>
+      <h2>OUR WORK</h2>
+      <div class="work-grid">
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">ODE TO THE ORDINARY</p>
+          <p>A Musical Serenade About the Things We Take for Granted</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">MARC JACOBS BEAUTY: HOW TO NEW YORK</p>
+          <p>NYC Gets a Marc Jacobs Beauty x Google Makeover</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">LIFE BY COHABS</p>
+          <p>Moving in is just the beginning</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">GOOGLE DEEPMIND</p>
+          <p>One City. Five Artists. 10.000 MTA screens. Endless imagination.</p>
+        </div>
+      </div>
+      <button type="button" class="load">LOAD MORE</button>
+
+      <p class="mid">Our work is aimed at Gen Z and young millennials, although age doesn't really matter.</p>
+
+      <div class="work-grid">
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">THE FOOTBALL FILES</p>
+          <p>Stories every football fan should know</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">THE HINGE REALITY CHECK</p>
+          <p>Our Not Boring Guide to Modern Romance</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">CREATIVE FLOW: ACTIVATED!</p>
+          <p>Envato puts creatives in the zone, no matter the chaos...</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">BUICK ENVISTA GOES MAIN CHARACTER ENERGY</p>
+          <p>Beyond the hero film: Buick's new campaign is a first in automotive</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">PUMA X FENTY</p>
+          <p>Kicking a winning sneaker launch</p>
+        </div>
+        <div class="card">
+          <div class="thumb">Project image placeholder</div>
+          <p class="title">POLAROID</p>
+          <p>Bringing the real to Polaroid</p>
+        </div>
+      </div>
+      <button type="button" class="load">Load more...</button>
+
+      <p class="closing">We simply craft ideas and campaigns that people enjoy looking at, and love to engage with.</p>
+      <p class="bigtext">Forma Lab House</p>
+      <p class="bigtext"><span class="cut">Gen Z loves our work. So do</span></p>
+    </section>
+  </main>
+
+</div>
+
+<!-- ============ WORK VIEW (second page) ============ -->
+<div id="work-view" class="view-hidden">
+
+  <div class="strip">Ad Age Small Agency of the Year 2025!</div>
+
+  <header>
+    <div class="logo">Forma Lab House</div>
+    <nav>
+      <button type="button" data-view="home" data-target="top">ABOUT</button>
+      <button type="button" class="active" data-view="work">WORK</button>
+      <button type="button" data-view="home" data-target="top">NEWS</button>
+      <button type="button" data-view="home" data-target="top">CULTURE</button>
+      <button type="button" data-view="home" data-target="top">BORING</button>
+      <button type="button" data-view="home" data-target="top">CONTACT</button>
+      <span class="bore">BORE ME <span class="onoff"><span class="off">OFF</span><span>ON</span></span></span>
+    </nav>
+  </header>
+
+  <section class="work-hero">
+    <h1>WORK</h1>
+    <p style="font-size: 22px; margin-top: 16px;">We are known for our not boring creative.</p>
+    <div class="scene">
+      <div class="frame show">
+        <div class="photo">
+          <span>Curly-haired man holding a carton</span>
+          <span class="carton">VITA COCO</span>
+        </div>
+        <p class="caption">Hero image: photo of a man with a Vita Coco carton</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="work-grid">
+      <div class="card">
+        <div class="thumb">Project image placeholder</div>
+        <p class="title">ODE TO THE ORDINARY</p>
+        <p>A Musical Serenade About the Things We Take for Granted</p>
+      </div>
+      <div class="card">
+        <div class="thumb">Project image placeholder</div>
+        <p class="title">MARC JAC...</p>
+      </div>
+    </div>
+    <button type="button" class="load">Load more...</button>
+  </main>
+
+</div>
+
+<script>
+  // Hero scene swap: stand-in 5s interval (see spec section 11). The real
+  // scene-change duration is "tidak tercatat"; the swap itself is instant.
+  var globe = document.querySelector('#scene-globe');
+  var photo = document.querySelector('#scene-photo');
+  var showingGlobe = true;
+  setInterval(function () {
+    showingGlobe = !showingGlobe;
+    if (globe && photo) {
+      if (showingGlobe) {
+        globe.classList.add('show');
+        photo.classList.remove('show');
+      } else {
+        photo.classList.add('show');
+        globe.classList.remove('show');
+      }
+    }
+  }, 5000);
+
+  var homeView = document.querySelector('#home-view');
+  var workView = document.querySelector('#work-view');
+  var navButtons = document.querySelectorAll('nav button');
+
+  function setActiveNav(clicked) {
+    for (var i = 0; i < navButtons.length; i++) { navButtons[i].classList.remove('active'); }
+    clicked.classList.add('active');
+  }
+
+  for (var j = 0; j < navButtons.length; j++) {
+    navButtons[j].addEventListener('click', function () {
+      var view = this.getAttribute('data-view');
+      var target = this.getAttribute('data-target');
+      setActiveNav(this);
+      if (view === 'work') {
+        homeView.classList.add('view-hidden');
+        workView.classList.remove('view-hidden');
+        window.scrollTo(0, 0);
+      } else {
+        workView.classList.add('view-hidden');
+        homeView.classList.remove('view-hidden');
+        if (target) {
+          var el = document.getElementById(target);
+          if (el) { el.scrollIntoView(); }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

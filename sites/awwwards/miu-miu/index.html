@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miu Miu - 2026 Bag Campaign</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: sans-serif; background: navy; color: white; overflow: hidden; }
+  .view { display: none; position: fixed; inset: 0; overflow: hidden; }
+  .view.active { display: block; }
+  button { font-family: sans-serif; cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.45; }
+  .label { font-size: 12px; letter-spacing: 1px; color: dimgray; background: white; border: 1px dashed gray; padding: 6px 8px; display: inline-block; }
+  .photoframe { background: lightgray; border: 6px solid white; box-shadow: 0 4px 14px gray; padding: 10px; color: dimgray; text-align: center; font-size: 13px; }
+  .photoframe .ph { background: silver; color: dimgray; padding: 34px 10px; margin-bottom: 8px; font-size: 12px; }
+  .chrome-chip { position: absolute; top: 16px; left: 16px; background: royalblue; color: white; border: none; border-radius: 999px; padding: 8px 14px; font-size: 14px; z-index: 5; }
+  .chrome-notebook { position: absolute; top: 16px; right: 16px; background: white; color: navy; border: 1px solid navy; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; z-index: 5; }
+  .chrome-speaker { position: absolute; bottom: 16px; right: 16px; background: white; color: navy; border: 1px solid navy; border-radius: 50%; width: 42px; height: 42px; font-size: 16px; z-index: 5; }
+  .chrome-changeroom { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: white; color: navy; border: 1px solid navy; border-radius: 999px; padding: 10px 18px; font-size: 14px; z-index: 5; }
+  .hotspot { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: white; border: 2px solid navy; color: navy; font-size: 18px; z-index: 4; display: flex; align-items: center; justify-content: center; }
+  .hotspot.done { background: white; color: black; }
+  .hotspot svg { width: 22px; height: 22px; }
+
+  /* Splash */
+  #splashView { background: navy; color: white; text-align: center; }
+  #splashView .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+  #splashView .fadein { opacity: 0; animation: fadeSlide 1.2s ease forwards; }
+  #splashView .fadein.d1 { animation-delay: 0.4s; }
+  #splashView .fadein.d2 { animation-delay: 1.0s; }
+  #splashView .fadein.d3 { animation-delay: 1.6s; }
+  #splashView .fadein.d4 { animation-delay: 2.2s; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  #splashView .soundline { font-size: 13px; letter-spacing: 3px; }
+  #splashView h1 { font-size: 44px; letter-spacing: 14px; line-height: 1.35; font-weight: normal; }
+  #splashView .subtitle { font-size: 14px; }
+  #splashView .enterBtn { background: white; color: navy; border: none; padding: 14px 44px; font-size: 16px; letter-spacing: 2px; }
+  #splashView .spk { position: absolute; right: 18px; bottom: 18px; background: white; color: navy; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 16px; }
+
+  /* Rooms */
+  .room { background: papayawhip; color: dimgray; }
+  .room .scene { position: absolute; inset: 0; padding: 70px 24px 80px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .room .scene.bright { animation: brighten 2s ease forwards; }
+  @keyframes brighten { from { filter: brightness(0.55); } to { filter: brightness(1); } }
+  .room h2 { font-size: 20px; letter-spacing: 4px; color: navy; }
+  .room .furniture { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 760px; }
+  .room .item { background: white; border: 1px solid lightgray; padding: 12px; width: 200px; min-height: 110px; font-size: 13px; color: dimgray; }
+  .room .item b { display: block; color: navy; margin-bottom: 6px; font-size: 13px; letter-spacing: 1px; }
+  .room .door-red { background: firebrick; color: white; }
+  .room .door-green { background: forestgreen; color: white; }
+  .room .door-blue { background: royalblue; color: white; }
+  .captionCard { position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); background: lightyellow; color: black; border: 1px solid gold; padding: 12px 20px; font-size: 15px; z-index: 4; max-width: 90%; text-align: center; }
+
+  /* Room selector */
+  #selectorView { background: antiquewheat; color: dimgray; text-align: center; }
+  #selectorView .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+  #selectorView .window { background: white; border: 10px solid royalblue; width: 420px; max-width: 92%; padding: 26px 16px; }
+  #selectorView .window .roomname { font-size: 13px; color: dimgray; }
+  #selectorView .chapter { font-size: 20px; letter-spacing: 4px; color: navy; }
+  #selectorView .arrows { display: flex; gap: 16px; align-items: center; }
+  #selectorView .arrows button { background: white; color: navy; border: 1px solid navy; width: 44px; height: 44px; font-size: 20px; }
+  #selectorView .enterRoom { background: white; color: navy; border: 1px solid navy; padding: 12px 30px; font-size: 15px; letter-spacing: 1px; }
+
+  /* End page */
+  #endView { background: papayawhip; color: navy; overflow-y: auto; }
+  #endView .sec { min-height: 100vh; position: relative; padding: 70px 24px 40px; }
+  #endView h2.hand { font-family: cursive; font-weight: normal; font-size: 40px; color: royalblue; text-align: center; margin-bottom: 30px; }
+  #endView .lines { position: relative; max-width: 640px; margin: 0 auto; min-height: 300px; }
+  #endView .line { position: absolute; font-size: 20px; color: lightsteelblue; opacity: 0; animation: lineIn 1s ease forwards; }
+  #endView .line.n1 { color: navy; }
+  @keyframes lineIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  #endView .corner { position: absolute; width: 130px; font-size: 11px; }
+  #endView .corner .ph { background: silver; color: dimgray; padding: 22px 6px; margin-bottom: 4px; }
+  #endView .bigphoto { max-width: 520px; margin: 0 auto 22px; position: relative; }
+  #endView .bigphoto .ph { background: silver; color: dimgray; padding: 90px 10px; text-align: center; }
+  #endView .playBtn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: white; color: navy; border: 2px solid navy; font-size: 22px; }
+  #endView p.endpara { max-width: 560px; margin: 18px auto 26px; color: navy; font-size: 16px; line-height: 1.6; text-align: center; }
+  #endView .endbtns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  #endView .endbtns button { background: white; color: navy; border: 1px solid navy; padding: 12px 22px; font-size: 14px; }
+  #endView .endbtns button.tilt { transform: rotate(2deg); }
+  #endView .closeEnd { position: absolute; top: 14px; right: 14px; background: white; color: navy; border: 1px solid navy; width: 40px; height: 40px; font-size: 18px; }
+  #endView .extnote { text-align: center; font-size: 12px; color: dimgray; margin-top: 12px; }
+
+  /* Overlays */
+  .overlay { display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center; padding: 18px; }
+  .overlay::before { content: ""; position: absolute; inset: 0; background: black; opacity: 0.55; }
+  .overlay .panel { position: relative; z-index: 1; }
+  .overlay.open { display: flex; }
+  .panel { background: papayawhip; color: navy; width: 640px; max-width: 96%; max-height: 92vh; overflow-y: auto; padding: 22px; position: relative; animation: panelIn 0.35s ease; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .panel .x { position: absolute; top: 10px; right: 10px; background: white; color: navy; border: 1px solid navy; width: 34px; height: 34px; font-size: 16px; }
+  .panel h3 { font-size: 18px; letter-spacing: 2px; margin-bottom: 12px; }
+  .panel p { font-size: 14px; line-height: 1.55; color: dimgray; margin-bottom: 10px; }
+  .panel .blueword { color: royalblue; }
+
+  /* Notebook */
+  #notebookOverlay .panel { background: ivory; }
+  #notebookOverlay .chip { display: inline-block; background: royalblue; color: white; border-radius: 999px; padding: 6px 12px; font-size: 13px; margin-bottom: 12px; }
+  #notebookOverlay .nline { font-family: cursive; font-size: 22px; color: navy; margin: 10px 0; }
+  #notebookOverlay .nline.locked { font-family: monospace; font-size: 15px; color: gray; letter-spacing: 1px; }
+  #notebookOverlay .taped { border: 6px solid white; box-shadow: 0 3px 10px gray; background: silver; color: dimgray; padding: 26px 10px; font-size: 12px; text-align: center; margin: 14px 0; }
+
+  /* Popup card */
+  #popupCard { display: none; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: white; color: navy; border: 1px solid navy; padding: 16px 20px; z-index: 40; width: 440px; max-width: 92%; text-align: center; box-shadow: 0 4px 16px gray; }
+  #popupCard p { font-size: 15px; margin-bottom: 12px; }
+  #popupCard button { background: navy; color: white; border: none; padding: 10px 22px; font-size: 14px; margin: 0 4px; }
+  #popupCard .px { position: absolute; top: 6px; right: 8px; background: none; border: none; color: navy; font-size: 16px; padding: 4px; }
+
+  /* View-Master / interactions */
+  .frames { display: flex; gap: 10px; margin: 12px 0; }
+  .frames .frame { flex: 1; background: silver; color: dimgray; padding: 30px 6px; font-size: 12px; text-align: center; border: 2px solid white; }
+  .counter { font-size: 15px; letter-spacing: 2px; color: navy; margin: 8px 0; }
+  .bigbtn { background: navy; color: white; border: none; padding: 12px 24px; font-size: 15px; margin-top: 10px; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; justify-content: center; margin: 14px 0; }
+  .keypad button { height: 52px; font-size: 18px; background: white; color: navy; border: 1px solid navy; }
+  .dial { text-align: center; font-size: 20px; letter-spacing: 6px; color: navy; min-height: 28px; }
+  .stackcard { background: white; border: 1px solid lightgray; padding: 16px; text-align: center; min-height: 180px; cursor: pointer; animation: flipIn 0.4s ease; }
+  @keyframes flipIn { from { opacity: 0.3; transform: rotateY(55deg); } to { opacity: 1; transform: rotateY(0deg); } }
+  .stackcard .ph { background: silver; color: dimgray; padding: 44px 8px; font-size: 12px; margin-bottom: 8px; }
+  .stackcard.infocard { background: royalblue; color: white; }
+  .stackcard.infocard p { color: white; }
+  .shopbtn { position: absolute; top: 10px; right: 52px; background: crimson; color: white; border: none; padding: 8px 14px; font-size: 13px; }
+  .paintspot { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2px solid white; }
+  .tapcircle { width: 72px; height: 72px; border-radius: 50%; border: 3px solid royalblue; background: white; color: royalblue; font-size: 13px; margin: 12px auto; display: flex; align-items: center; justify-content: center; }
+  .videoplace { background: black; color: white; text-align: center; padding: 70px 20px; }
+  .videoplace .ph { color: lightgray; font-size: 14px; line-height: 1.7; }
+  .note { font-size: 12px; color: dimgray; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<section class="view active" id="splashView">
+  <div class="inner">
+    <div class="fadein d1 soundline">FOR AN OPTIMAL EXPERIENCE<br>PLEASE TURN ON YOUR SOUND</div>
+    <h1 class="fadein d2">Ridgeline Co<br>PRESENTS<br>A HOUSE<br>THAT WE<br>S H A P E D</h1>
+    <p class="subtitle fadein d3">Explore the new bag collection and discover something special</p>
+    <button class="enterBtn fadein d4" id="enterBtn">Enter</button>
+  </div>
+  <button class="spk" title="Suara tidak diputar di replika ini (tanpa audio)">&#9834;</button>
+</section>
+
+<!-- FOYER -->
+<section class="view room" id="foyerView">
+  <button class="chrome-chip" id="chipFoyer">1/5</button>
+  <button class="chrome-notebook" id="nbBtnFoyer" title="Open the notebook">&#9998;</button>
+  <button class="chrome-speaker" title="Suara tidak diputar di replika ini (tanpa audio)">&#9834;</button>
+  <button class="chrome-changeroom" data-goto="selector">Change room</button>
+  <div class="scene" id="foyerScene">
+    <h2>THE FOYER</h2>
+    <div class="furniture">
+      <div class="item door-red"><b>RED DOOR</b>Pintu merah dicat di tengah ruangan.</div>
+      <div class="item door-green"><b>GREEN DOOR EDGE</b>Tepi pintu hijau di kanan.</div>
+      <div class="item"><b>TABLE LAMP</b>Lampu meja di kiri.</div>
+      <div class="item"><b>CHAIR</b>Kursi di kanan.</div>
+      <div class="item"><b>ROUND TABLE</b>Meja bundar dengan buku-buku dan notebook.</div>
+      <div class="item"><b>BEIGE CARPET</b>Karpet beige.</div>
+    </div>
+    <p class="label">Ruangan film: dinding krem, wainscoting biru-abu. Ruangan mulai redup lalu menjadi terang.</p>
+  </div>
+  <button class="hotspot" id="hsNotebook" style="left: 46%; top: 58%;" title="Notebook">&#9998;</button>
+  <div class="captionCard" id="foyerCaption">Contradictions come knocking.</div>
+</section>
+
+<!-- ROOM SELECTOR -->
+<section class="view" id="selectorView">
+  <div class="inner">
+    <div class="window">
+      <div class="roomname" id="selectorRoomName">Ruangan di dalam jendela: THE FOYER</div>
+      <div style="height:90px; background: papayawhip; border: 1px solid lightgray; margin: 12px 0; display:flex; align-items:center; justify-content:center; color: dimgray; font-size:12px;">Jendela berbingkai biru dengan penutup berwarna</div>
+    </div>
+    <div class="chapter" id="selectorChapter">CHAPTER I / THE FOYER</div>
+    <div class="arrows">
+      <button id="selPrev" disabled>&#8249;</button>
+      <button id="selNext">&#8250;</button>
+    </div>
+    <button class="enterRoom" id="selEnter">Enter the room</button>
+  </div>
+</section>
+
+<!-- SALON -->
+<section class="view room" id="salonView">
+  <button class="chrome-chip" id="chipSalon">1/5</button>
+  <button class="chrome-notebook" id="nbBtnSalon" title="Open the notebook">&#9998;</button>
+  <button class="chrome-speaker" title="Suara tidak diputar di replika ini (tanpa audio)">&#9834;</button>
+  <button class="chrome-changeroom" data-goto="selector">Change room</button>
+  <div class="scene">
+    <h2>THE SALON</h2>
+    <div class="furniture">
+      <div class="item door-green"><b>GREEN DOOR</b>Pintu hijau berdiri terbuka di kiri.</div>
+      <div class="item door-blue"><b>BLUE DOOR</b>Pintu biru di tengah.</div>
+      <div class="item door-red"><b>RED LAMP</b>Lampu merah.</div>
+      <div class="item"><b>BLUE TELEPHONE</b>Meja bundar dengan telepon biru.</div>
+      <div class="item"><b>CREAM SOFA</b>Sofa krem dengan tas anyam tan.</div>
+      <div class="item"><b>VIEW-MASTER</b>View-Master merah di lantai dikelilingi cakram putih.</div>
+    </div>
+  </div>
+  <button class="hotspot" id="hsPhone" style="left: 30%; top: 55%;" title="Telephone">&#9998;</button>
+  <button class="hotspot" id="hsWander" style="left: 58%; top: 62%;" title="Wander bag">BAG</button>
+  <button class="hotspot" id="hsViewmaster" style="left: 72%; top: 48%;" title="View-Master">&#9998;</button>
+</section>
+
+<!-- WORKSHOP -->
+<section class="view room" id="workshopView">
+  <button class="chrome-chip" id="chipWorkshop">1/5</button>
+  <button class="chrome-notebook" id="nbBtnWorkshop" title="Open the notebook">&#9998;</button>
+  <button class="chrome-speaker" title="Suara tidak diputar di replika ini (tanpa audio)">&#9834;</button>
+  <button class="chrome-changeroom" data-goto="selector">Change room</button>
+  <div class="scene">
+    <h2>THE WORKSHOP</h2>
+    <div class="furniture">
+      <div class="item"><b>FLOOR LAMP</b>Lampu lantai di kiri.</div>
+      <div class="item door-blue"><b>BLUE ARCADIE BAG</b>Kursi yang memegang tas Arcadie biru.</div>
+      <div class="item"><b>SEWING MACHINE</b>Meja oval kayu gelap dengan mesin jahit, kain biru, cangkir dan kertas.</div>
+      <div class="item door-red"><b>RED ARCADIE BAG</b>Tas Arcadie merah di atas buku biru.</div>
+      <div class="item door-blue"><b>BLUE DOOR</b>Pintu biru dicat.</div>
+    </div>
+  </div>
+  <button class="hotspot" id="hsArcadieChair" style="left: 30%; top: 55%;" title="Arcadie bag">BAG</button>
+  <button class="hotspot" id="hsCraft" style="left: 55%; top: 60%;" title="Sewing machine">&#9998;</button>
+  <button class="hotspot" id="hsReveal" style="left: 74%; top: 50%;" title="Red Arcadie bag">&#9998;</button>
+</section>
+
+<!-- END PAGE -->
+<section class="view" id="endView">
+  <button class="closeEnd" id="closeEndBtn" title="Close End Page">X</button>
+  <div class="sec">
+    <h2 class="hand">Beauty in contrast</h2>
+    <div class="lines">
+      <div class="line n1" style="left: 0; top: 0; animation-delay: 0.2s;">1. Rules are meant to be broken</div>
+      <div class="line" style="right: 0; top: 56px; animation-delay: 0.7s;">2. Feel first, explain later</div>
+      <div class="line" style="left: 0; top: 112px; animation-delay: 1.2s;">3. Versatility is everything</div>
+      <div class="line" style="right: 10%; top: 168px; animation-delay: 1.7s;">4. It&#8217;s all about contrast and sophistication</div>
+      <div class="line" style="left: 8%; top: 224px; animation-delay: 2.2s;">5. It&#8217;s a timeless essence</div>
+    </div>
+    <div class="corner" style="left: 10px; top: 120px;"><div class="ph">Model berbaju biru dengan tas hijau</div></div>
+    <div class="corner" style="right: 10px; top: 120px;"><div class="ph">Tas anyam krem di atas meja</div></div>
+    <div class="corner" style="left: 10px; bottom: 30px;"><div class="ph">Swatch kulit matelass&#233; biru</div></div>
+    <div class="corner" style="right: 10px; bottom: 30px;"><div class="ph">Model berpolo abu-abu dengan tas merah</div></div>
+    <div class="corner" style="left: 44%; bottom: 10px;"><div class="ph">Tas biru di atas kursi</div></div>
+  </div>
+  <div class="sec">
+    <div class="bigphoto">
+      <div class="ph">Foto close-up model: rambut pirang pendek, mata biru, bibir merah, kerah kemeja biru, tangan bertumpu pada tas matelass&#233; tan dengan logo emas</div>
+      <button class="playBtn" id="playVideoBtn" title="Play Video">&#9654;</button>
+    </div>
+    <h2 class="hand">Beauty in contrast</h2>
+    <p class="endpara">The fragments of a unique journey now come together. Through gesture, space, and craft, the collection reveals how elegance moves through everyday life, quietly reshaping the world around it.</p>
+    <div class="endbtns">
+      <button id="discoverBtn">Discover the collection</button>
+      <button class="tilt" id="shareBtn">Share the experience</button>
+    </div>
+    <p class="extnote">(Tombol "Discover the collection" adalah tautan keluar ke storefront Miu Miu Arab Saudi — situs lain, tidak direplika. Tombol "Share the experience" tidak diklik saat observasi — perilakunya tidak terverifikasi.)</p>
+  </div>
+</section>
+
+<!-- NOTEBOOK OVERLAY -->
+<div class="overlay" id="notebookOverlay">
+  <div class="panel">
+    <button class="x" data-close="notebookOverlay">X</button>
+    <span class="chip" id="nbChip">1/5</span>
+    <p>Explore <span class="blueword">the</span> house and interact with the objects to complete the notebook</p>
+    <div id="nbLines"></div>
+    <div class="taped">Foto tertempel: model berambut pirang pendek memakai polo abu-abu berkerah putih, rok gelap dan ikat pinggang cokelat, memegang tas tangan anyam merah di depan pintu merah.</div>
+    <p class="note">Tulisan tangan latar besar yang samar di halaman ini tidak terbaca (BELUM TERAMATI).</p>
+    <p class="note" style="margin-top:6px;">Tombol "Close the notebook" (X) di kanan atas.</p>
+  </div>
+</div>
+
+<!-- POPUP CARD -->
+<div id="popupCard">
+  <button class="px" id="popupX">X</button>
+  <p id="popupText"></p>
+  <button id="popupBtn">CONTINUE</button>
+</div>
+
+<!-- NEW LINE CARD -->
+<div class="overlay" id="newlineOverlay">
+  <div class="panel" style="text-align:center;">
+    <p style="font-size:17px; color: navy;">You wrote a new line in the notebook</p>
+    <button class="bigbtn" id="readItBtn">READ IT</button>
+    <button class="bigbtn" id="newlineCloseBtn" style="background:white; color:navy; border:1px solid navy;">X</button>
+  </div>
+</div>
+
+<!-- VIEW-MASTER -->
+<div class="overlay" id="viewmasterOverlay">
+  <div class="panel">
+    <button class="x" id="vmClose" disabled>X</button>
+    <h3>VIEW-MASTER</h3>
+    <p class="note">MIU MIU / 2026 BAG CAMPAIGN</p>
+    <div class="frames">
+      <div class="frame" id="vmFrameA">Foto kiri</div>
+      <div class="frame" id="vmFrameB">Foto kanan (identik)</div>
+    </div>
+    <p id="vmDesc" style="color: navy;"></p>
+    <p id="vmCaption" style="color: navy; font-style: italic;"></p>
+    <div class="counter" id="vmCounter">1/6</div>
+    <button class="bigbtn" id="vmNext">Click to discover more</button>
+    <p class="note">Panah "Close the interaction" dan tombol "Open the notebook" dinonaktifkan sampai urutan selesai.</p>
+  </div>
+</div>
+
+<!-- TELEPHONE -->
+<div class="overlay" id="phoneOverlay">
+  <div class="panel">
+    <button class="x" data-close="phoneOverlay">X</button>
+    <h3>BLUE TELEPHONE</h3>
+    <p>Telepon tombol tekan biru di atas kayu dengan kabel melingkar dan catatan berbunyi "35674" dengan ikon telepon.</p>
+    <p>Dial the number on the phone and hear the message</p>
+    <div class="dial" id="dialDisplay"></div>
+    <div class="keypad" id="keypad"></div>
+    <p class="note">Pesan suara diputar di situs asli setelah nomor benar (tanpa audio di replika ini — transkrip hanya di spesifikasi).</p>
+  </div>
+</div>
+
+<!-- WANDER STACK -->
+<div class="overlay" id="wanderOverlay">
+  <div class="panel">
+    <button class="shopbtn" title="Tujuan tautan tidak tercatat (tidak diklik)">Shop Wander</button>
+    <button class="x" data-close="wanderOverlay">X</button>
+    <h3>WANDER BAG</h3>
+    <div class="stackcard" id="wanderCard"></div>
+    <p class="note">Ketuk kartu untuk membalik ke item berikutnya. Stack tidak disiklus sampai akhir saat observasi — hanya colourway yang teramati.</p>
+  </div>
+</div>
+
+<!-- ARCADIE STACK -->
+<div class="overlay" id="arcadieOverlay">
+  <div class="panel">
+    <button class="shopbtn" title="Tujuan tautan tidak tercatat (tidak diklik)">Shop Arcadie</button>
+    <button class="x" data-close="arcadieOverlay">X</button>
+    <h3>ARCADIE BAG</h3>
+    <div class="stackcard" id="arcadieCard"></div>
+    <p class="note">Ketuk kartu untuk membalik ke item berikutnya. Stack tidak disiklus sampai akhir saat observasi — hanya colourway yang teramati.</p>
+  </div>
+</div>
+
+<!-- COLOUR REVEAL -->
+<div class="overlay" id="revealOverlay">
+  <div class="panel">
+    <button class="x" data-close="revealOverlay">X</button>
+    <h3>ARCADIE COLOUR REVEAL</h3>
+    <p>Click the bag, unveil its colors</p>
+    <div class="counter">/ 5</div>
+    <div class="photoframe" id="revealFrame" style="cursor:pointer; position:relative;">
+      <div class="ph" id="revealPhoto">Tas Arcadie merah — klik tas untuk mengubah warnanya</div>
+      <div class="paintspot" id="paintSpot" style="display:none; right: 40%; top: 18px;"></div>
+      <p style="margin-top:8px;">Tas Arcadie matelass&#233; merah dengan logo emas di atas meja workshop.</p>
+    </div>
+    <div id="revealPolaroid" style="display:none; margin-top:14px;">
+      <div class="photoframe" id="revealPolaroidCard" style="cursor:pointer;">
+        <div class="ph">Polaroid kecil dari zip tas: model berbaju biru memegang tas hijau di depan pintu merah</div>
+        <p>Klik polaroid untuk memperbesar.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CRAFT -->
+<div class="overlay" id="craftOverlay">
+  <div class="panel">
+    <button class="x" data-close="craftOverlay">X</button>
+    <h3>MATELASS&#201; CRAFT</h3>
+    <p>Touch the texture, let the craft unfold</p>
+    <div class="photoframe"><div class="ph">Close-up kulit matelass&#233; biru dengan jahitan chevron</div></div>
+    <div class="tapcircle" id="craftTap" style="cursor:pointer;">TAP</div>
+    <div class="counter" id="craftCounter">1/5</div>
+    <p id="craftCaption" style="color: navy;">Matelass&#233; is a signature.</p>
+    <p class="note" id="craftNote">Foto 1/5: tangan membuat sketsa tas dengan pensil putih di atas kertas hitam.</p>
+  </div>
+</div>
+
+<!-- VIDEO OVERLAY -->
+<div class="overlay" id="videoOverlay">
+  <div class="panel" style="background:black; color:white;">
+    <button class="x" data-close="videoOverlay" style="background:white;">X</button>
+    <div class="videoplace">
+      <p class="ph">Video kampanye (placeholder — video asli tidak disalin):<br>1. Close-up ekstrem mata hijau-biru.<br>2. Tas Wander matelass&#233; krem/putih di samping teko merah.<br>Video di luar 2 shot pertama tidak teramati. Audio tidak diputar.</p>
+    </div>
+    <p class="note" style="color:lightgray; margin-top:10px;">Kontrol speaker muncul di overlay video situs asli — non-fungsional di replika ini.</p>
+  </div>
+</div>
+
+<script>
+var LINES = {
+  1: "Rules are meant to be broken",
+  2: "Feel first explain later",
+  3: "Versatility is everything",
+  4: "It\u2019s all about contrast and sophistication",
+  5: "It\u2019s a timeless essence."
+};
+var state = { found: {}, introSeen: false, currentRoom: "foyer", interactionOpen: false, pendingLine: 0 };
+var scrambleTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function foundCount() { var n = 0; for (var k in state.found) { if (state.found[k]) n++; } return n; }
+function allFound() { return foundCount() === 5; }
+
+function showView(id) {
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+  $(id).classList.add("active");
+}
+function openOverlay(id) { $(id).classList.add("open"); }
+function closeOverlay(id) { $(id).classList.remove("open"); }
+function updateChips() {
+  var n = foundCount();
+  var label = (n + 1) + "/5";
+  if (n >= 1) label = n + "/5";
+  if (n === 0) label = "1/5";
+  if (n === 5) label = "5/5";
+  var chipIds = ["chipFoyer", "chipSalon", "chipWorkshop"];
+  for (var i = 0; i < chipIds.length; i++) { var el = $(chipIds[i]); if (el) el.textContent = label; }
+  var nb = $("nbChip"); if (nb) nb.textContent = label;
+}
+function markHotspotDone(id) {
+  var el = $(id); if (!el) return;
+  el.classList.add("done");
+  el.innerHTML = "&#10003;";
+}
+function scrambleWord() {
+  var letters = "abcdefghijklmnopqrstuvwxyz";
+  var len = 3 + Math.floor(Math.random() * 5);
+  var w = "";
+  for (var i = 0; i < len; i++) w += letters.charAt(Math.floor(Math.random() * letters.length));
+  return w;
+}
+function scrambleLine() {
+  var parts = [];
+  var n = 3 + Math.floor(Math.random() * 3);
+  for (var i = 0; i < n; i++) parts.push(scrambleWord());
+  var s = parts.join(" ");
+  if (Math.random() < 0.4) s = s.replace(" ", ", ");
+  if (Math.random() < 0.3) s += ".";
+  return s;
+}
+function renderNotebook() {
+  var box = $("nbLines");
+  box.innerHTML = "";
+  for (var n = 1; n <= 5; n++) {
+    var div = document.createElement("div");
+    if (state.found[n]) {
+      div.className = "nline";
+      div.textContent = n + ". " + LINES[n];
+    } else {
+      div.className = "nline locked";
+      div.setAttribute("data-locked", n);
+      div.textContent = n + ". " + scrambleLine();
+    }
+    box.appendChild(div);
+  }
+  updateChips();
+}
+function startScramble() {
+  stopScramble();
+  scrambleTimer = setInterval(function() {
+    var locked = document.querySelectorAll("#nbLines .nline.locked");
+    for (var i = 0; i < locked.length; i++) {
+      var n = locked[i].getAttribute("data-locked");
+      locked[i].textContent = n + ". " + scrambleLine();
+    }
+  }, 900);
+}
+function stopScramble() { if (scrambleTimer) { clearInterval(scrambleTimer); scrambleTimer = null; } }
+function openNotebook() {
+  renderNotebook();
+  openOverlay("notebookOverlay");
+  startScramble();
+}
+function closeNotebook() { stopScramble(); closeOverlay("notebookOverlay"); }
+
+function popupFor(line) {
+  if (line === 1) return "Nice! You found the first line. Explore the rooms to uncover the rest.";
+  if (line === 2) return "You wrote another line. 3 left to complete the notebook.";
+  if (line === 3) return "The notebook is almost complete. Only two lines left to write.";
+  if (line === 5) return "Just one line left to complete the notebook.";
+  if (line === 4) {
+    if (allFound()) return "You\u2019ve completed the notebook. Discover the new bag campaign.";
+    return "You wrote a new line in the notebook";
+  }
+  return "You wrote a new line in the notebook";
+}
+function showPopup(text, btnLabel) {
+  $("popupText").textContent = text;
+  $("popupBtn").textContent = btnLabel || "CONTINUE";
+  $("popupCard").style.display = "block";
+}
+function hidePopup() { $("popupCard").style.display = "none"; }
+function afterLineFound(line) {
+  updateChips();
+  showPopup(popupFor(line), line === 1 ? "NEXT" : "CONTINUE");
+}
+function findLine(line) {
+  if (state.found[line]) return;
+  state.found[line] = true;
+  updateChips();
+}
+function completeInteraction(line, hotspotId) {
+  findLine(line);
+  state.pendingLine = line;
+  if (hotspotId) markHotspotDone(hotspotId);
+  state.interactionOpen = false;
+  setNotebookButtons(false);
+  openOverlay("newlineOverlay");
+}
+function setNotebookButtons(disabled) {
+  var ids = ["nbBtnFoyer", "nbBtnSalon", "nbBtnWorkshop"];
+  for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el) el.disabled = disabled; }
+}
+
+/* Splash + Foyer */
+$("enterBtn").addEventListener("click", function() {
+  if (state.introSeen && allFound()) {
+    showView("workshopView");
+    state.currentRoom = "workshop";
+    return;
+  }
+  if (state.introSeen) {
+    showView("foyerView");
+    state.currentRoom = "foyer";
+    $("foyerCaption").textContent = "Pick up the notebook and get started";
+    return;
+  }
+  state.introSeen = true;
+  showView("foyerView");
+  state.currentRoom = "foyer";
+  var scene = $("foyerScene");
+  scene.classList.remove("bright");
+  void scene.offsetWidth;
+  scene.classList.add("bright");
+  $("foyerCaption").textContent = "Contradictions come knocking.";
+  setTimeout(function() { $("foyerCaption").textContent = "Pick up the notebook and get started"; }, 2500);
+});
+
+/* Notebook hotspot in Foyer */
+$("hsNotebook").addEventListener("click", function() {
+  if (state.found[1]) { openNotebook(); return; }
+  completeInteraction(1, "hsNotebook");
+});
+
+/* Notebook buttons + closes */
+["nbBtnFoyer", "nbBtnSalon", "nbBtnWorkshop"].forEach(function(id) {
+  $(id).addEventListener("click", openNotebook);
+});
+document.querySelectorAll("[data-close]").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var id = btn.getAttribute("data-close");
+    if (id === "notebookOverlay") { closeNotebook(); if (state.pendingLine) { var l = state.pendingLine; state.pendingLine = 0; afterLineFound(l); } }
+    else closeOverlay(id);
+  });
+});
+
+/* New line card */
+$("readItBtn").addEventListener("click", function() {
+  closeOverlay("newlineOverlay");
+  openNotebook();
+});
+$("newlineCloseBtn").addEventListener("click", function() {
+  closeOverlay("newlineOverlay");
+  if (state.pendingLine) { var l = state.pendingLine; state.pendingLine = 0; afterLineFound(l); }
+});
+
+/* Popup */
+$("popupBtn").addEventListener("click", function() {
+  hidePopup();
+  if (allFound()) { showView("endView"); }
+});
+$("popupX").addEventListener("click", function() {
+  hidePopup();
+  if (allFound()) { showView("endView"); }
+});
+
+/* Room selector */
+var CHAPTERS = [
+  { key: "foyer", label: "CHAPTER I / THE FOYER", room: "Ruangan di dalam jendela: THE FOYER" },
+  { key: "salon", label: "CHAPTER II / THE SALON", room: "Ruangan di dalam jendela: THE SALON" },
+  { key: "workshop", label: "CHAPTER III / THE WORKSHOP", room: "Ruangan di dalam jendela: THE WORKSHOP" }
+];
+var selIndex = 0;
+function renderSelector() {
+  $("selectorChapter").textContent = CHAPTERS[selIndex].label;
+  $("selectorRoomName").textContent = CHAPTERS[selIndex].room;
+  $("selPrev").disabled = selIndex === 0;
+  $("selNext").disabled = selIndex === CHAPTERS.length - 1;
+}
+document.querySelectorAll("[data-goto='selector']").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var order = ["foyer", "salon", "workshop"];
+    selIndex = order.indexOf(state.currentRoom);
+    if (selIndex < 0) selIndex = 0;
+    renderSelector();
+    showView("selectorView");
+  });
+});
+$("selPrev").addEventListener("click", function() { if (selIndex > 0) { selIndex--; renderSelector(); } });
+$("selNext").addEventListener("click", function() { if (selIndex < CHAPTERS.length - 1) { selIndex++; renderSelector(); } });
+$("selEnter").addEventListener("click", function() {
+  var key = CHAPTERS[selIndex].key;
+  state.currentRoom = key;
+  showView(key + "View");
+});
+
+/* View-Master */
+var VM = [
+  { desc: "Model memakai kemeja bergaris cokelat, krem dan hitam dengan kerah biru, celana gelap dan ikat pinggang cokelat, memegang tas anyam tan.", caption: "" },
+  { desc: "Tas tangan matelass\u00e9 putih/krem dengan logo emas di atas kursi kayu, dinding hijau.", caption: "An icon is born." },
+  { desc: "Tas tangan matelass\u00e9 merah dengan logo emas di atas meja kayu, dinding biru.", caption: "Its name evokes a destination, a utopian ideal." },
+  { desc: "Tas tangan matelass\u00e9 biru muda di atas kursi kayu, dinding merah-oranye.", caption: "Timeless beauty meets functional elegance." },
+  { desc: "Tas tangan matelass\u00e9 tan/beige di atas kursi kayu, pintu biru.", caption: "Immediately." },
+  { desc: "Model memakai jaket cokelat, crop top putih dan rok gelap memegang tas matelass\u00e9 hijau.", caption: "Feel first, explain later." }
+];
+var vmIndex = 0;
+function renderVM() {
+  $("vmDesc").textContent = VM[vmIndex].desc;
+  $("vmCaption").textContent = VM[vmIndex].caption;
+  $("vmCounter").textContent = (vmIndex + 1) + "/6";
+  $("vmFrameA").textContent = "Frame " + (vmIndex + 1) + "/6 — foto kiri";
+  $("vmFrameB").textContent = "Frame " + (vmIndex + 1) + "/6 — foto kanan (identik)";
+  $("vmNext").textContent = vmIndex < 5 ? "Click to discover more" : "Click to discover more";
+}
+$("hsViewmaster").addEventListener("click", function() {
+  if (state.found[2]) { openOverlay("viewmasterOverlay"); return; }
+  state.interactionOpen = true;
+  setNotebookButtons(true);
+  vmIndex = 0;
+  renderVM();
+  $("vmClose").disabled = true;
+  openOverlay("viewmasterOverlay");
+});
+$("vmNext").addEventListener("click", function() {
+  if (vmIndex < 5) { vmIndex++; renderVM(); }
+  else {
+    closeOverlay("viewmasterOverlay");
+    $("vmClose").disabled = false;
+    completeInteraction(2, "hsViewmaster");
+  }
+});
+$("vmClose").addEventListener("click", function() { closeOverlay("viewmasterOverlay"); });
+
+/* Telephone */
+var dialed = "";
+var KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+KEYS.forEach(function(k) {
+  var b = document.createElement("button");
+  b.textContent = k;
+  b.addEventListener("click", function() {
+    dialed += k;
+    if (dialed.length > 5) dialed = k;
+    $("dialDisplay").textContent = dialed;
+    if (dialed.length === 5) {
+      if (dialed === "35674") {
+        dialed = "";
+        $("dialDisplay").textContent = "";
+        closeOverlay("phoneOverlay");
+        completeInteraction(3, "hsPhone");
+      } else {
+        dialed = "";
+        $("dialDisplay").textContent = "";
+      }
+    }
+  });
+  $("keypad").appendChild(b);
+});
+$("hsPhone").addEventListener("click", function() {
+  if (state.found[3]) { openOverlay("phoneOverlay"); return; }
+  state.interactionOpen = true;
+  setNotebookButtons(true);
+  dialed = "";
+  $("dialDisplay").textContent = "";
+  openOverlay("phoneOverlay");
+});
+
+/* Wander stack */
+var WANDER = [
+  { kind: "photo", html: "<div class='ph'>Tas Wander merah di atas kursi</div><p>Tas Wander merah.</p>" },
+  { kind: "info", html: "<p>The Wander Bag was launched in 2022 and blends retro inspiration with contemporary elegance. Its soft, versatile hobo silhouette embodies modern femininity.</p><p>Tap to explore</p><p>&#8592; kembali</p>" },
+  { kind: "photo", html: "<div class='ph'>Tas Wander biru muda</div><p>Tas Wander biru muda.</p>" },
+  { kind: "photo", html: "<div class='ph'>Tas Wander hijau</div><p>Tas Wander hijau.</p>" },
+  { kind: "photo", html: "<div class='ph'>Tas Wander tan/beige</div><p>Tas Wander tan/beige.</p>" }
+];
+var wanderIndex = 0;
+function renderWander() {
+  var card = $("wanderCard");
+  card.className = "stackcard" + (WANDER[wanderIndex].kind === "info" ? " infocard" : "");
+  card.innerHTML = WANDER[wanderIndex].html;
+  void card.offsetWidth;
+  card.style.animation = "none";
+  void card.offsetWidth;
+  card.style.animation = "";
+}
+$("hsWander").addEventListener("click", function() {
+  wanderIndex = 0;
+  renderWander();
+  openOverlay("wanderOverlay");
+});
+$("wanderCard").addEventListener("click", function() {
+  wanderIndex = (wanderIndex + 1) % WANDER.length;
+  renderWander();
+});
+
+/* Arcadie stack */
+var ARCADIE = [
+  { kind: "photo", html: "<div class='ph'>Tas bowling matelass\u00e9 Arcadie merah dengan logo emas dan tag emas di atas meja kayu gelap, pintu biru di belakang</div><p>Tas Arcadie merah.</p>" },
+  { kind: "info", html: "<p>The Arcadie bag takes its name from ancient Greek. Inspired by the bauletto silhouette, its design juxtaposes clean-cut lines with soft materials.</p><p>Tap to explore</p><p>&#8592; kembali</p>" },
+  { kind: "photo", html: "<div class='ph'>Tas Arcadie hijau</div><p>Tas Arcadie hijau.</p>" }
+];
+var arcadieIndex = 0;
+function renderArcadie() {
+  var card = $("arcadieCard");
+  card.className = "stackcard" + (ARCADIE[arcadieIndex].kind === "info" ? " infocard" : "");
+  card.innerHTML = ARCADIE[arcadieIndex].html;
+  void card.offsetWidth;
+  card.style.animation = "none";
+  void card.offsetWidth;
+  card.style.animation = "";
+}
+$("hsArcadieChair").addEventListener("click", function() {
+  arcadieIndex = 0;
+  renderArcadie();
+  openOverlay("arcadieOverlay");
+});
+$("arcadieCard").addEventListener("click", function() {
+  arcadieIndex = (arcadieIndex + 1) % ARCADIE.length;
+  renderArcadie();
+});
+
+/* Colour reveal */
+var REVEAL_COLORS = [
+  { name: "biru muda", css: "lightblue" },
+  { name: "tan/cokelat", css: "tan" },
+  { name: "krem/gading", css: "ivory" },
+  { name: "hijau terang", css: "limegreen" }
+];
+var revealStep = -1;
+var polaroidState = 0;
+$("hsReveal").addEventListener("click", function() {
+  if (state.found[5]) { openOverlay("revealOverlay"); return; }
+  state.interactionOpen = true;
+  setNotebookButtons(true);
+  revealStep = -1;
+  polaroidState = 0;
+  $("revealPolaroid").style.display = "none";
+  $("paintSpot").style.display = "none";
+  $("revealPhoto").textContent = "Tas Arcadie merah — klik tas untuk mengubah warnanya";
+  openOverlay("revealOverlay");
+});
+$("revealFrame").addEventListener("click", function() {
+  if (state.found[5]) return;
+  revealStep++;
+  if (revealStep < REVEAL_COLORS.length) {
+    var c = REVEAL_COLORS[revealStep];
+    $("revealPhoto").textContent = "Tas Arcadie " + c.name + " (close-up) — klik lagi untuk warna berikutnya";
+    var spot = $("paintSpot");
+    spot.style.display = "block";
+    spot.style.background = c.css;
+    if (revealStep === REVEAL_COLORS.length - 1) {
+      $("revealPolaroid").style.display = "block";
+    }
+  }
+});
+$("revealPolaroidCard").addEventListener("click", function() {
+  if (state.found[5]) return;
+  if (polaroidState === 0) {
+    polaroidState = 1;
+    $("revealPolaroidCard").querySelector(".ph").textContent = "Polaroid diperbesar: model berbaju biru memegang tas hijau di depan pintu merah";
+    $("revealPolaroidCard").querySelector("p").textContent = "Klik lagi untuk membalik polaroid.";
+  } else if (polaroidState === 1) {
+    polaroidState = 2;
+    $("revealPolaroidCard").querySelector(".ph").textContent = "Balik polaroid — tulisan tangan: It\u2019s a timeless essence.";
+    $("revealPolaroidCard").querySelector("p").textContent = "";
+    setTimeout(function() {
+      closeOverlay("revealOverlay");
+      completeInteraction(5, "hsReveal");
+    }, 600);
+  }
+});
+
+/* Craft */
+var CRAFT = [
+  { caption: "Matelass\u00e9 is a signature.", note: "Foto 1/5: tangan membuat sketsa tas dengan pensil putih di atas kertas hitam." },
+  { caption: "Soft leather, wadding, and elastic cloth stitched together", note: "Foto 2/5: tangan menekan kain wadding putih." },
+  { caption: "give the bag its padded look.", note: "Foto 3/5: jarum menjahit kulit tan. (Awal caption tidak tertangkap — BELUM TERAMATI.)" },
+  { caption: "Its unique finish.", note: "Foto 4/5: close-up kulit matelass\u00e9 tan yang sudah jadi." },
+  { caption: "It\u2019s all about contrast and sophistication.", note: "Foto 5/5: alat press logam di atas kulit tan." }
+];
+var craftIndex = 0;
+function renderCraft() {
+  $("craftCounter").textContent = (craftIndex + 1) + "/5";
+  $("craftCaption").textContent = CRAFT[craftIndex].caption;
+  $("craftNote").textContent = CRAFT[craftIndex].note;
+}
+$("hsCraft").addEventListener("click", function() {
+  if (state.found[4]) { openOverlay("craftOverlay"); return; }
+  state.interactionOpen = true;
+  setNotebookButtons(true);
+  craftIndex = 0;
+  renderCraft();
+  openOverlay("craftOverlay");
+});
+$("craftTap").addEventListener("click", function() {
+  if (state.found[4]) return;
+  if (craftIndex < 4) { craftIndex++; renderCraft(); }
+  else {
+    closeOverlay("craftOverlay");
+    completeInteraction(4, "hsCraft");
+  }
+});
+
+/* End page */
+$("closeEndBtn").addEventListener("click", function() {
+  state.currentRoom = "workshop";
+  showView("workshopView");
+});
+$("playVideoBtn").addEventListener("click", function() { openOverlay("videoOverlay"); });
+$("discoverBtn").addEventListener("click", function() {
+  showPopup("Tautan keluar ke storefront Miu Miu Arab Saudi — situs lain, tidak direplika.", "CONTINUE");
+});
+$("shareBtn").addEventListener("click", function() {
+  showPopup("Perilaku klik tombol ini tidak terverifikasi saat observasi.", "CONTINUE");
+});
+
+/* Init */
+updateChips();
+renderVM();
+renderCraft();
+</script>
+</body>
+</html>

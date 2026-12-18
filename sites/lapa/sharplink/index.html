@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignalBoard : Home</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: midnightblue; color: white; font-family: sans-serif; }
+  a, button { font-family: inherit; }
+  [data-dead] { cursor: default; text-decoration: none; color: inherit; background: none; border: none; font-size: inherit; }
+
+  /* Pemberitahuan cookie di ATAS */
+  .cookie { background: black; color: white; padding: 12px 48px 12px 24px; font-size: 13px; letter-spacing: 0.04em; position: relative; }
+  .cookie .x { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: none; border: none; color: white; font-size: 18px; }
+
+  /* Header */
+  header { position: sticky; top: 0; background: midnightblue; display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; z-index: 50; border-bottom: 1px solid darkblue; }
+  header .logo { font-size: 24px; font-weight: bold; }
+  header .logo::before { content: "❯❯ "; color: dodgerblue; }
+  header nav { display: flex; gap: 28px; font-size: 14px; letter-spacing: 0.08em; }
+  header nav a { color: white; }
+  header nav a.active { color: white; }
+  header nav a.active::before { content: "▪ "; color: dodgerblue; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  main { padding: 0 32px; }
+  section { padding: 72px 0; border-bottom: 1px solid darkblue; }
+  h2 { font-size: 44px; line-height: 1.1; font-weight: bold; margin-bottom: 20px; }
+  .blue { color: dodgerblue; }
+  .muted { color: lightgrey; font-size: 17px; line-height: 1.7; }
+  .btn { display: inline-block; padding: 14px 22px; font-size: 15px; letter-spacing: 0.05em; cursor: pointer; }
+  .btn-light { background: white; color: black; }
+  .btn-light .arr { color: dodgerblue; }
+  .btn-dark { background: transparent; color: white; border: 1px solid grey; }
+
+  /* Hero */
+  .hero { background: linear-gradient(160deg, midnightblue 0%, darkblue 55%, black 100%); text-align: left; position: relative; overflow: hidden; }
+  .hero .bigs { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 38vw; font-weight: bold; color: dodgerblue; opacity: 0.12; line-height: 1; pointer-events: none; }
+  .hero h1 { font-size: 9vw; line-height: 1; font-weight: bold; position: relative; animation: fadein 0.8s ease both; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .hero .btns { margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; position: relative; animation: fadein 0.8s ease both; }
+  .hero .bottom { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 72px; position: relative; }
+  .hero .bottom .listed { font-size: 14px; letter-spacing: 0.1em; }
+  .hero .bottom .listed .nasdaq { font-size: 28px; font-weight: bold; margin-top: 8px; }
+  .hero .bottom .intro { max-width: 520px; font-size: 17px; line-height: 1.7; color: lightgrey; }
+  .hero .newscard { background: black; border: 1px solid darkblue; padding: 20px; max-width: 340px; }
+  .hero .newscard .kicker { font-size: 12px; letter-spacing: 0.12em; color: lightgrey; }
+  .hero .newscard .date { font-size: 13px; margin-top: 10px; color: lightgrey; }
+  .hero .newscard .title { font-size: 16px; line-height: 1.5; margin-top: 8px; }
+  .hero .newscard .arr { color: dodgerblue; margin-top: 10px; display: block; }
+
+  /* Key Metrics */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .tab { background: black; color: white; border: 1px solid darkblue; padding: 10px 24px; font-size: 15px; }
+  .tab.sel { background: white; color: black; }
+  .metric-card { background: black; border: 1px solid darkblue; padding: 32px; }
+  .chart { height: 180px; border-bottom: 1px solid grey; border-left: 1px solid grey; position: relative; margin: 16px 0 24px 40px; }
+  .chart .axis { position: absolute; left: -40px; font-size: 13px; color: lightgrey; }
+  .chart svg { width: 100%; height: 100%; display: block; }
+  .metric-row { display: flex; gap: 48px; flex-wrap: wrap; }
+  .metric-row .m .k { font-size: 13px; letter-spacing: 0.1em; color: lightgrey; }
+  .metric-row .m .v { font-size: 32px; font-weight: bold; margin-top: 6px; }
+  .fine { font-size: 13px; color: lightgrey; margin-top: 20px; line-height: 1.8; }
+  .explore { margin-top: 28px; }
+
+  /* Kartu proposition */
+  .cards { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .card { flex: 1 1 260px; background: black; border: 1px solid darkblue; padding: 28px; }
+  .card .n { font-size: 15px; color: dodgerblue; }
+  .card h3 { font-size: 22px; margin: 12px 0; }
+  .card p { font-size: 16px; line-height: 1.7; color: lightgrey; }
+
+  /* Leadership */
+  .lead { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+  .photo { width: 280px; height: 340px; background: dimgrey; color: white; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; line-height: 1.6; }
+  .lead .who { font-size: 22px; font-weight: bold; margin-top: 16px; }
+  .lead .role { font-size: 15px; color: lightgrey; }
+
+  /* Opportunity */
+  .opp { position: relative; }
+  .orb { position: sticky; top: 120px; float: right; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, white, silver 45%, grey 75%, dimgrey); margin: 0 0 24px 24px; display: flex; align-items: center; justify-content: center; text-align: center; color: black; font-size: 13px; padding: 16px; }
+  .opp .bignum { font-size: 64px; font-weight: bold; margin-top: 32px; }
+  .opp .bignum small { font-size: 18px; font-weight: normal; color: lightgrey; }
+
+  /* CTA */
+  .cta { background: black; border: 1px solid darkblue; box-shadow: 0 0 40px dodgerblue; padding: 48px; text-align: center; }
+  .cta .btns { margin-top: 28px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* News */
+  .news-item { padding: 24px 0; border-bottom: 1px solid darkblue; }
+  .news-item .date { font-size: 14px; letter-spacing: 0.1em; color: lightgrey; }
+  .news-item .title { font-size: 21px; line-height: 1.5; margin: 10px 0; }
+  .news-item .view { font-size: 13px; letter-spacing: 0.1em; color: dodgerblue; }
+
+  /* Footer */
+  footer { background: black; padding: 56px 32px 32px 32px; }
+  footer .signup { font-size: 20px; margin-bottom: 16px; }
+  footer .signup-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  footer input { background: black; border: 1px solid grey; color: white; padding: 12px 16px; font-size: 15px; width: 280px; }
+  footer .signbtn { background: white; color: black; border: none; padding: 12px 20px; font-size: 14px; letter-spacing: 0.08em; }
+  footer .cols { display: flex; gap: 64px; flex-wrap: wrap; margin-top: 48px; }
+  footer .col h4 { font-size: 13px; letter-spacing: 0.12em; color: lightgrey; margin-bottom: 16px; }
+  footer .col div { font-size: 15px; line-height: 2.1; }
+  footer .copy { margin-top: 48px; font-size: 13px; letter-spacing: 0.08em; color: lightgrey; }
+  footer .backtop { margin-top: 24px; background: none; border: 1px solid grey; color: white; padding: 10px 18px; font-size: 14px; }
+
+  /* Dashboard */
+  .dash-grid { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 32px; }
+  .dash-card { flex: 1 1 260px; background: black; border: 1px solid darkblue; padding: 24px; }
+  .dash-card .k { font-size: 13px; letter-spacing: 0.1em; color: lightgrey; }
+  .dash-card .v { font-size: 34px; font-weight: bold; margin-top: 8px; }
+  .dash-card .d { font-size: 15px; margin-top: 6px; }
+  .dash-card .d.up { color: lightgreen; }
+  .dash-card .sub { font-size: 12px; color: lightgrey; margin-top: 8px; line-height: 1.6; }
+  .dash-card .notlive { color: pink; font-size: 13px; margin-top: 8px; }
+  .dash-card .info { float: right; color: dodgerblue; font-size: 14px; }
+  #dashLoading { font-size: 22px; padding: 40px 0; letter-spacing: 0.1em; }
+  .disclaimer { margin-top: 48px; }
+  .disclaimer .boldline { font-weight: bold; font-size: 17px; line-height: 1.7; }
+  .disclaimer .summary { margin-top: 16px; font-size: 15px; line-height: 1.8; color: lightgrey; }
+  .disclaimer .sumlabel { font-size: 13px; letter-spacing: 0.08em; color: lightgrey; margin-top: 16px; }
+  @media (max-width: 700px) { h2 { font-size: 32px; } main { padding: 0 20px; } }
+</style>
+</head>
+<body>
+
+<div class="cookie">THIS WEBSITE USES COOKIES TO IMPROVE YOUR EXPERIENCE. BY CONTINUING TO BROWSE THE SITE YOU AGREE TO OUR PRIVACY POLICY<button class="x" data-dead aria-label="Close">X</button></div>
+
+<header>
+  <a href="#" class="logo" id="logoHome" data-dead>SignalBoard</a>
+  <nav>
+    <a href="#" data-dead>ABOUT</a>
+    <a href="#" data-dead>INVESTORS</a>
+    <a href="#" data-dead>OPPORTUNITY</a>
+    <a href="#" data-dead>NEWS</a>
+    <a href="#" class="active" id="navDash">ETH DASHBOARD</a>
+  </nav>
+</header>
+
+<!-- ============ VIEW: HOMEPAGE ============ -->
+<div class="view active" id="viewHome">
+<main>
+  <section class="hero">
+    <div class="bigs">S</div>
+    <h1>Ethereum with an Edge</h1>
+    <div class="btns">
+      <button class="btn btn-light" id="btnDash1">EXPLORE THE DASHBOARD <span class="arr">→</span></button>
+      <button class="btn btn-dark" data-dead>SEE INVESTOR INFORMATION →</button>
+    </div>
+    <div class="bottom">
+      <div class="listed">PROUDLY LISTED ON<div class="nasdaq">Nasdaq</div></div>
+      <p class="intro">SignalBoard is the institutional-grade Ethereum treasury platform giving investors a smarter, more productive access vehicle to ETH.</p>
+      <div class="newscard">
+        <div class="kicker">COMPANY NEWS</div>
+        <div class="date">OCT 27, 2026</div>
+        <div class="title">SignalBoard to Host Q3 2026 Earnings Call November 9 at 8:30 AM ET</div>
+        <span class="arr">→</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Key Metrics</h2>
+    <div class="tabs">
+      <button class="tab sel">SBET</button>
+      <button class="tab" data-dead>ETH</button>
+    </div>
+    <div class="metric-card">
+      <div class="chart">
+        <span class="axis" style="top: 0;">$8</span>
+        <span class="axis" style="top: 25%;">$6</span>
+        <span class="axis" style="top: 50%;">$4</span>
+        <span class="axis" style="top: 75%;">$2</span>
+        <span class="axis" style="bottom: 0;">$0</span>
+        <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,150 80,120 160,140 240,90 320,110 400,60 480,80 600,30" fill="none" stroke="dodgerblue" stroke-width="3"></polyline>
+        </svg>
+      </div>
+      <div class="metric-row">
+        <div class="m"><div class="k">TOTAL ETH HOLDINGS</div><div class="v">896,476</div></div>
+        <div class="m"><div class="k">STAKING REWARDS</div><div class="v">32,293 ETH</div></div>
+      </div>
+      <p class="fine">Data as of Nov 23, 2026 09:00 AM ET<br>Source: Etherscan</p>
+      <div class="explore"><button class="btn btn-light" id="btnDash2">Explore the ETH Dashboard</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ethereum with an edge</h2>
+    <div class="cards">
+      <div class="card"><div class="n">01.</div><h3>Secure Foundation</h3><p>SignalBoard runs custody and governance to institutional standards across security, control, and risk.</p></div>
+      <div class="card"><div class="n">02.</div><h3>Nasdaq Listed</h3><p>SignalBoard, a Nasdaq-listed company, provides a familiar, transparent vehicle for ETH exposure.</p></div>
+      <div class="card"><div class="n">03.</div><h3>Built with Consensys</h3><p>We’re partners with Consensys, the leading Ethereum software company. SignalBoard has a strong relationship with its leadership team and is supported by Consensys leadership, including Chairman Joseph Lubin.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="blue">ETH</span>, the most promising asset class for the next decade</h2>
+    <p class="muted">ETH emergence as global rails for digital finance is now undeniable, with stablecoins and tokenized assets becoming the infrastructure for global finance. SignalBoard is building the premier institutional-grade Ethereum treasury, positioned at the heart of this transformation.</p>
+  </section>
+
+  <section>
+    <h2>Leadership</h2>
+    <div class="lead">
+      <div>
+        <div class="photo">Foto: Joseph Lubin, pria berjanggut berjas gelap, latar gelap, tangan terkatup</div>
+        <div class="who">Joseph Lubin</div>
+        <div class="role">Chairman</div>
+      </div>
+      <div style="flex: 1 1 300px;">
+        <p class="muted">SignalBoard is led by former BlackRock executive Joseph Chalom as Co-CEO, alongside Ethereum co-founder Joseph Lubin as Chairman of the Board and a world-class team of financial and crypto experts.</p>
+        <div style="margin-top: 28px;"><button class="btn btn-dark" data-dead>Learn more about us →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="opp">
+    <h2>Opportunity</h2>
+    <div class="orb">Objek 3D perak metalik besar (bentuk reflektif, berputar/cairan-logam)</div>
+    <div class="cards">
+      <div class="card"><h3>The Next-Gen Asset</h3><p>By combining native protocol rewards with disciplined capital management, SignalBoard targets the growth of its ETH per share over time, aiming to deliver sustainable value creation.</p></div>
+      <div class="card"><h3>Built to Compound</h3><p>ETH generates native yield from staking. SignalBoard takes a disciplined approach to this yield to grow its ETH per share, giving shareholders exposure to ETH while also increasing the amount of ETH behind every share over time.</p></div>
+      <div class="card"><h3>ETH Concentration</h3><p>This is SignalBoard's key metric. It represents the amount of ETH each share commands. It measures the ETH concentration — the ETH backing each share — and we aim to grow this figure through disciplined strategy and management.</p></div>
+    </div>
+    <div class="bignum">4.16 <small>ETH per 1,000 shares</small></div>
+  </section>
+
+  <section>
+    <div class="cta">
+      <h2>ETH Dashboard</h2>
+      <p class="muted">Discover our interactive ETH dashboard with real-time financial metrics, share price, and ETH holdings.</p>
+      <div class="btns">
+        <button class="btn btn-light" id="btnDash3">EXPLORE THE DASHBOARD <span class="arr">→</span></button>
+        <button class="btn btn-dark" data-dead>SEE INVESTOR INFORMATION →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>News</h2>
+    <div class="news-item"><div class="date">OCT 27, 2026</div><div class="title">SignalBoard to Host Q3 2026 Earnings Call November 9 at 8:30 AM ET</div><a href="#" class="view" data-dead>VIEW PRESS RELEASE</a></div>
+    <div class="news-item"><div class="date">OCT 24, 2026</div><div class="title">SignalBoard Receives Nasdaq Noncompliance Notice Regarding Minimum Bid Price Requirement</div><a href="#" class="view" data-dead>VIEW PRESS RELEASE</a></div>
+    <div class="news-item"><div class="date">OCT 23, 2026</div><div class="title">SignalBoard Announces Leadership Appointments to Deepen Digital-Asset Expertise</div><a href="#" class="view" data-dead>VIEW PRESS RELEASE</a></div>
+    <div class="news-item"><div class="date">OCT 22, 2026</div><div class="title">SignalBoard Announces Management Changes</div><a href="#" class="view" data-dead>VIEW PRESS RELEASE</a></div>
+    <div class="news-item"><div class="date">OCT 21, 2026</div><div class="title">SignalBoard Appoints Joseph Chalom as Co-Chief Executive Officer</div><a href="#" class="view" data-dead>VIEW PRESS RELEASE</a></div>
+    <div class="news-item"><div class="date">OCT 20, 2026</div><div class="title">SignalBoard Reports $10.5M in Q2 2026 Revenue and $1.6B Cash and Cash Equivalents as of September 30, 2026</div><a href="#" class="view" data-dead>VIEW PRESS RELEASE</a></div>
+  </section>
+
+  <section>
+    <h2>FAQ</h2>
+    <p class="muted" style="font-size: 13px;">[Heading saja — pertanyaan/jawaban FAQ tidak tertangkap di tampilan teks observasi; jangan dikarang.]</p>
+  </section>
+</main>
+</div>
+
+<!-- ============ VIEW: ETH DASHBOARD ============ -->
+<div class="view" id="viewDash">
+<main>
+  <section>
+    <h2>Key Metrics</h2>
+    <div id="dashLoading">LOADING...</div>
+    <div id="dashContent" style="display: none;">
+      <div class="dash-grid">
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">SBET PRICE</div><div class="v">$4.63</div><div class="d up">+$0.09 (+1.98%)</div><div class="sub">Grafik Mei–Nov, sumbu 4–12</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">ETH PRICE</div><div class="v">$1,686</div><div class="d up">+$27.34 (1.65%)</div><div class="sub">Grafik 1.5K–3K</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">MARKET CAP</div><div class="v">$997.18M</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">AVG DAILY VOLUME (30D)</div><div class="v">$62.65M</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">TOTAL ETH HOLDINGS</div><div class="v">896,476</div><div class="sub">*AS OF NOVEMBER 23, 2026 09:00 AM ET</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">STAKING REWARDS</div><div class="v">32,293 ETH</div><div class="sub">*AS OF NOVEMBER 23, 2026 09:00 AM ET</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">ETH NAV</div><div class="v">$1.51B</div><div class="sub">BASED ON CURRENT ETH PRICE</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">ETH CONCENTRATION (ETH PER 1,000 SHARES)</div><div class="v">4.16</div><div class="sub">*AS OF NOVEMBER 23, 2026 09:00 AM ET</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">SignalBoard NAV</div><div class="v">$1.55B</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">BASIC-EQUIVALENT NAV PER SHARE</div><div class="v">$7.19</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">BASIC MNAV</div><div class="v">0.64x</div><div class="notlive">NOT LIVE OUTSIDE MARKET HOURS</div></div>
+        <div class="dash-card"><span class="info" data-dead>More information (i)</span><div class="k">FULLY DILUTED MNAV</div><div class="v">0.70x</div><div class="notlive">NOT LIVE OUTSIDE MARKET HOURS</div></div>
+      </div>
+      <p class="fine">Securities market data last updated: November 25, 2026 7:59:34 PM ET</p>
+      <p class="fine">[Semua nilai di atas adalah snapshot data live saat observasi 26 Nov 2026 — sudah berubah sejak saat itu; jangan diklaim masih berlaku sekarang.]</p>
+    </div>
+    <div class="disclaimer">
+      <h2>Disclaimer</h2>
+      <p class="boldline">Tooltips are an integral part of this dashboard and should be read in conjunction when evaluating these metrics.</p>
+      <p class="sumlabel">RINGKASAN ISI DISCLAIMER (parafrase — BUKAN kutipan verbatim kata-per-kata):</p>
+      <p class="summary">Informasi dan metrik diberikan hanya untuk tujuan informasi dan tidak boleh diandalkan untuk keputusan investasi; tidak ada yang terkandung di sini merupakan saran pajak, hukum, asuransi, atau investasi, rekomendasi atau penawaran untuk menjual, atau ajakan penawaran untuk membeli, sekuritas apa pun; tren pasar historis bukan indikator yang dapat diandalkan atas perilaku pasar masa depan atau kinerja masa depan yang sebenarnya; semua investasi mengandung risiko dan tidak ada jaminan kinerja positif; periode waktu dan kondisi pasar yang berbeda dapat menghasilkan hasil yang jauh berbeda; instrumen yang disertakan tidak diasuransikan FDIC, dapat kehilangan nilai, dan tidak dijamin oleh bank mana pun; informasi pihak ketiga diperoleh dari sumber yang diyakini dapat diandalkan tetapi tidak dijamin; metrik mungkin tidak sepenuhnya mutakhir; kinerja masa lalu ETH, staking rewards, atau harga saham tidak boleh diandalkan sebagai indikasi kinerja masa depan. Disebutkan juga bahwa investor tidak boleh terlalu mengandalkan informasi dan harus meninjau faktor risiko dalam pengajuan perusahaan ke U.S. Securities and Exchange Commission ("SEC"), dan bahwa ETH Concentration, ETH NAV, dan metrik tertentu lainnya dapat dianggap "key performance indicators" ("KPIs") yang dihitung seperti yang ditentukan di dashboard, bukan sesuai dengan U.S. generally accepted accounting principles ("GAAP"), dengan keterbatasan inheren termasuk tidak memperhitungkan liabilitas yang ada dan masa depan, dan bahwa metrik tersebut tidak boleh dipahami sebagai ukuran kinerja keuangan, valuasi, atau likuiditas.</p>
+    </div>
+    <div style="margin-top: 32px;"><button class="btn btn-dark" id="btnBackHome">← Back to Home</button></div>
+  </section>
+</main>
+</div>
+
+<footer>
+  <div class="signup">Sign up to stay sharp:</div>
+  <div class="signup-row">
+    <input type="email" placeholder="Enter your email" aria-label="Enter your email">
+    <button class="signbtn" data-dead>SIGN UP SIGN UP</button>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <h4>SignalBoard IS PROUDLY LISTED ON</h4>
+      <div style="font-size: 28px; font-weight: bold;">NASDAQ</div>
+      <div style="font-size: 13px; color: lightgrey; margin-top: 8px;">UNDER THE TRADING SYMBOL</div>
+      <div style="font-size: 22px; font-weight: bold;">SBET</div>
+    </div>
+    <div class="col">
+      <h4>NAVIGATION</h4>
+      <div><a href="#" data-dead>Home</a></div>
+      <div><a href="#" data-dead>About</a></div>
+      <div><a href="#" data-dead>Contact</a></div>
+      <div><a href="#" data-dead>Investors</a></div>
+      <div><a href="#" data-dead>Opportunity</a></div>
+      <div><a href="#" id="footDash">ETH Dashboard</a></div>
+      <div><a href="#" data-dead>PRIVACY POLICY</a></div>
+      <div><a href="#" data-dead>TERMS OF USE</a></div>
+    </div>
+    <div class="col">
+      <h4>SOCIAL</h4>
+      <div><a href="#" data-dead>Facebook</a></div>
+      <div><a href="#" data-dead>Twitter</a></div>
+      <div><a href="#" data-dead>LinkedIn</a></div>
+    </div>
+  </div>
+  <button class="backtop" id="backTop">BACK TO TOP</button>
+  <div class="copy">© 2026 SignalBoard INC. ALL RIGHTS RESERVED</div>
+</footer>
+
+<script>
+  // Pergantian view homepage <-> ETH Dashboard
+  (function () {
+    var home = document.getElementById('viewHome');
+    var dash = document.getElementById('viewDash');
+    var loading = document.getElementById('dashLoading');
+    var content = document.getElementById('dashContent');
+    var dashShown = false;
+    function showDash(e) {
+      if (e) { e.preventDefault(); }
+      home.classList.remove('active');
+      dash.classList.add('active');
+      window.scrollTo(0, 0);
+      if (!dashShown) {
+        dashShown = true;
+        // Status LOADING... lalu nilai tampil (jeda adalah pilihan representasi; durasi asli tidak tercatat)
+        setTimeout(function () {
+          loading.style.display = 'none';
+          content.style.display = 'block';
+        }, 900);
+      }
+    }
+    function showHome(e) {
+      if (e) { e.preventDefault(); }
+      dash.classList.remove('active');
+      home.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('navDash').addEventListener('click', showDash);
+    document.getElementById('btnDash1').addEventListener('click', showDash);
+    document.getElementById('btnDash2').addEventListener('click', showDash);
+    document.getElementById('btnDash3').addEventListener('click', showDash);
+    document.getElementById('footDash').addEventListener('click', showDash);
+    document.getElementById('btnBackHome').addEventListener('click', showHome);
+    // Link data-dead: tidak mengarah ke mana-mana
+    var dead = document.querySelectorAll('[data-dead]');
+    for (var k = 0; k < dead.length; k++) {
+      dead[k].addEventListener('click', function (e) { e.preventDefault(); });
+    }
+    // BACK TO TOP
+    document.getElementById('backTop').addEventListener('click', function () {
+      window.scrollTo(0, 0);
+    });
+  })();
+</script>
+</body>
+</html>

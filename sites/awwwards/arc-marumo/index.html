@@ -1,0 +1,1998 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Henrik Solberg Two ©'26</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --crt-bg: #141414;
+      --surface: #1b1b1b;
+      --ink: #ece9e1;
+      --ink-bright: #f2f2f2;
+      --ink-dim: rgba(236, 233, 225, 0.56);
+      --accent: #ff3131;
+      --accent2: #2fa84f;
+      --chip: #222222;
+      --border: rgba(236, 233, 225, 0.14);
+      --border-strong: rgba(236, 233, 225, 0.28);
+      --font-sans: "Helvetica Neue", "Neue Montreal", Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "SFMono-Regular", "Cascadia Mono", Consolas, "Courier New", monospace;
+      --channel-ms: 900ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-expo: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-link: cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080808;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    a, button {
+      color: inherit;
+      font: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 1px solid var(--ink-bright);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Outer CRT Shell — equal edges across desktop, tablet, mobile */
+    .tv-frame {
+      width: 100%;
+      height: 100dvh;
+      padding: clamp(10px, 1.5vw, 22px);
+      background: radial-gradient(circle at 50% 45%, #191919 0%, #090909 100%);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .tv {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: clamp(14px, 2vw, 26px);
+      background: var(--crt-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 0 90px rgba(0, 0, 0, 0.88),
+        inset 0 0 24px rgba(0, 0, 0, 0.9),
+        0 20px 60px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      transition: filter 600ms ease;
+    }
+
+    .tv.is-bw {
+      filter: grayscale(1) contrast(1.16);
+    }
+
+    /* CRT Atmosphere Layers */
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.24) 3px,
+        rgba(0, 0, 0, 0.24) 4px
+      );
+      opacity: 0.58;
+    }
+
+    .crt-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 41;
+      background: radial-gradient(
+        ellipse at 50% 50%,
+        rgba(0, 0, 0, 0) 56%,
+        rgba(0, 0, 0, 0.42) 84%,
+        rgba(0, 0, 0, 0.82) 100%
+      );
+      animation: crt-flicker 120ms steps(2, end) infinite;
+    }
+
+    .crt-grain {
+      position: absolute;
+      inset: -12%;
+      pointer-events: none;
+      z-index: 42;
+      opacity: 0.065;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.9) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 0);
+      background-size: 24px 24px, 17px 17px;
+      background-position: 0 0, 9px 11px;
+      animation: grain-shift 900ms step-end infinite;
+    }
+
+    .crt-roll {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 110px;
+      pointer-events: none;
+      z-index: 43;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(236, 233, 225, 0.035) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: crt-roll 7s linear infinite;
+    }
+
+    .channel-snow {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0 2px, rgba(0,0,0,0.45) 2px 4px),
+        repeating-linear-gradient(90deg, rgba(255,49,49,0.12) 0 3px, rgba(47,168,79,0.12) 3px 6px);
+    }
+
+    .channel-snow.is-active {
+      animation: channel-snow 150ms steps(1, end) 6;
+    }
+
+    /* Brand Emblem */
+    .brand-mark {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .brand-word {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--ink-bright);
+      line-height: 0.95;
+    }
+
+    .rainbow-bar {
+      width: 100%;
+      height: 4px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .rainbow-bar span:nth-child(1) { background: #e03131; }
+    .rainbow-bar span:nth-child(2) { background: #f2c200; }
+    .rainbow-bar span:nth-child(3) { background: #2fa84f; }
+    .rainbow-bar span:nth-child(4) { background: #3b82f6; }
+    .rainbow-bar span:nth-child(5) { background: #5b2d8e; }
+
+    /* Top Header Bar */
+    .hud-top {
+      position: relative;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: clamp(14px, 2vw, 24px) clamp(18px, 2.8vw, 36px);
+      font-size: clamp(10px, 0.78vw, 12px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .hud-top.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 38px);
+      min-width: 0;
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .hud-center .brand-word {
+      font-size: clamp(13px, 1.15vw, 17px);
+      white-space: nowrap;
+    }
+
+    .hud-center .rainbow-bar {
+      width: min(148px, 100%);
+      height: 3px;
+    }
+
+    .hud-year {
+      font-size: 9px;
+      letter-spacing: 0.24em;
+      color: var(--ink-dim);
+      margin-top: 1px;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(12px, 2vw, 28px);
+      flex-wrap: wrap;
+    }
+
+    .hud-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 2px;
+      color: var(--ink);
+      transition: color 360ms step-end;
+      white-space: nowrap;
+    }
+
+    .hud-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 500ms var(--ease-link);
+    }
+
+    .hud-link:hover::after,
+    .hud-link.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .hud-link.is-active {
+      color: var(--ink-bright);
+    }
+
+    .timecode {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-dim);
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    /* Main Stage */
+    .stage {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .view-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .view-panel.is-visible {
+      display: flex;
+      animation: channel-in var(--channel-ms) steps(1, end) both;
+    }
+
+    /* Carousel Stage */
+    .carousel-view {
+      align-items: center;
+      justify-content: center;
+      padding: 0 clamp(18px, 2.8vw, 36px);
+    }
+
+    .carousel-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+    }
+
+    .tape-slot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: clamp(230px, 23vw, 340px);
+      aspect-ratio: 0.62;
+      transform-origin: center center;
+      transition:
+        transform 800ms var(--ease-out-expo),
+        opacity 420ms var(--ease-in-expo),
+        filter 500ms ease;
+      will-change: transform, opacity;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .tape-slot[data-pos="-2"] {
+      transform: translate(-50%, -50%) translateX(-185%) rotate(-18deg) scale(0.72);
+      opacity: 0;
+      z-index: 1;
+    }
+
+    .tape-slot[data-pos="-1"] {
+      transform: translate(-50%, -50%) translateX(-122%) rotate(-11deg) scale(0.84);
+      opacity: 0.62;
+      filter: brightness(0.76);
+      z-index: 5;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .tape-slot[data-pos="0"] {
+      transform: translate(-50%, -50%) translateX(0%) rotate(0deg) scale(1);
+      opacity: 1;
+      filter: brightness(1);
+      z-index: 10;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .tape-slot[data-pos="1"] {
+      transform: translate(-50%, -50%) translateX(122%) rotate(11deg) scale(0.84);
+      opacity: 0.62;
+      filter: brightness(0.76);
+      z-index: 5;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .tape-slot[data-pos="2"] {
+      transform: translate(-50%, -50%) translateX(185%) rotate(18deg) scale(0.72);
+      opacity: 0;
+      z-index: 1;
+    }
+
+    .tape-slot[data-pos="0"]:hover {
+      transform: translate(-50%, -50%) translateX(0%) rotate(0deg) scale(1.022);
+    }
+
+    /* Physical VHS Cassette Sleeve */
+    .vhs-sleeve {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(12px, 1.4vw, 18px);
+      gap: 10px;
+      color: var(--tape-fg, #f2f2f2);
+    }
+
+    /* Cardboard crease / sleeve texture */
+    .vhs-sleeve::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.06) 0%, transparent 4%, transparent 96%, rgba(0,0,0,0.4) 100%),
+        linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 8%, transparent 92%, rgba(0,0,0,0.45) 100%);
+      z-index: 3;
+    }
+
+    .sleeve-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--tape-accent, #f2f2f2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 8px;
+    }
+
+    .sleeve-art {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #0d0d0d;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sleeve-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sleeve-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 8px;
+    }
+
+    .sleeve-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.2vw, 31px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--tape-accent, #f2f2f2);
+    }
+
+    .sleeve-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    .vhs-badge {
+      padding: 2px 5px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      font-weight: 700;
+      font-size: 8px;
+      letter-spacing: 0.16em;
+      color: var(--tape-accent, #f2f2f2);
+    }
+
+    /* Hover [PLAY TAPE] Reticle */
+    .play-tape-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 17, 17, 0.42);
+      opacity: 0;
+      transition: opacity 200ms ease;
+      pointer-events: none;
+    }
+
+    .tape-slot[data-pos="0"]:hover .play-tape-overlay,
+    .tape-slot[data-pos="0"]:focus-visible .play-tape-overlay {
+      opacity: 1;
+    }
+
+    .play-tape-pill {
+      padding: 8px 14px;
+      background: rgba(17, 17, 17, 0.92);
+      border: 1px solid var(--ink-bright);
+      color: var(--ink-bright);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Carousel Arrow Controls (mobile/pointer friendly) */
+    .carousel-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      width: 38px;
+      height: 38px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(20, 20, 20, 0.78);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: border-color 240ms ease, background 240ms ease;
+    }
+
+    .carousel-nav-btn:hover {
+      border-color: var(--ink-bright);
+      background: rgba(34, 34, 34, 0.95);
+    }
+
+    .carousel-nav-prev { left: clamp(10px, 2vw, 24px); }
+    .carousel-nav-next { right: clamp(10px, 2vw, 24px); }
+
+    /* Bottom Status Bar */
+    .hud-bottom {
+      position: relative;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) minmax(260px, 2.2fr) minmax(160px, 1fr);
+      align-items: end;
+      gap: 16px;
+      padding: clamp(14px, 2vw, 24px) clamp(18px, 2.8vw, 36px);
+      font-size: clamp(10px, 0.78vw, 12px);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .hud-bottom.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .bw-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink);
+      width: fit-content;
+      transition: border-color 360ms step-end, color 360ms step-end;
+    }
+
+    .bw-toggle:hover {
+      border-color: var(--ink-bright);
+    }
+
+    .bw-toggle[aria-pressed="true"] {
+      border-color: var(--ink-bright);
+      background: var(--ink-bright);
+      color: #111111;
+    }
+
+    .vhs-caption {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .vhs-caption-name {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: clamp(14px, 1.3vw, 19px);
+      letter-spacing: 0.08em;
+      color: var(--ink-bright);
+    }
+
+    .vhs-caption-tagline {
+      font-size: clamp(10px, 0.76vw, 12px);
+      line-height: 1.4;
+      color: var(--ink);
+      max-width: 62ch;
+    }
+
+    .vhs-caption-meta {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--ink-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rv-i {
+      animation: caption-reveal 420ms var(--ease-out-expo) both;
+    }
+
+    .hud-status-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hud-source {
+      color: var(--ink-dim);
+      font-size: 10px;
+    }
+
+    /* Project Screening View (pj-zoom-in 400ms) */
+    .project-view {
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    .project-view.is-visible {
+      animation: pj-zoom-in 400ms var(--ease-out-expo) both;
+    }
+
+    .project-card {
+      width: min(960px, 100%);
+      max-height: 100%;
+      background: rgba(20, 20, 20, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: clamp(18px, 2.8vw, 34px);
+      display: grid;
+      grid-template-columns: minmax(200px, 0.75fr) 1.25fr;
+      gap: clamp(18px, 3vw, 36px);
+      align-items: center;
+      overflow-y: auto;
+    }
+
+    .project-art-frame {
+      aspect-ratio: 0.68;
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      background: #0d0d0d;
+    }
+
+    .project-art-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .project-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .project-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+    }
+
+    .project-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(28px, 3.6vw, 46px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--ink-bright);
+    }
+
+    .project-tagline {
+      font-size: 13px;
+      line-height: 1.55;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .project-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .project-spec-label {
+      color: var(--ink-dim);
+      font-size: 9px;
+      margin-bottom: 3px;
+    }
+
+    .project-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .crt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-bright);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 240ms ease, color 240ms ease, border-color 240ms ease;
+    }
+
+    .crt-btn:hover {
+      background: var(--ink-bright);
+      color: #111111;
+      border-color: var(--ink-bright);
+    }
+
+    /* Channel Views (Profile, News Watch, Contact) */
+    .channel-view {
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vw, 40px);
+    }
+
+    .channel-box {
+      width: min(860px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      background: rgba(20, 20, 20, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: clamp(20px, 3vw, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .channel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .channel-heading {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: clamp(24px, 3vw, 38px);
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: var(--ink-bright);
+      line-height: 1.05;
+    }
+
+    .channel-copy {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .tape-index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .tape-index-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      transition: border-color 220ms ease;
+    }
+
+    .tape-index-item:hover {
+      border-color: var(--ink-bright);
+    }
+
+    .tape-index-item strong {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-bright);
+    }
+
+    .tape-index-item span {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+    }
+
+    /* News Watch Ticker (nw-ticker 45s) */
+    .nw-ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      background: rgba(255, 49, 49, 0.08);
+    }
+
+    .nw-ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 40px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-bright);
+      animation: nw-ticker 45s linear infinite;
+    }
+
+    /* 404 CRT Channel (§5 & §6) */
+    .notfound-view {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: var(--crt-bg);
+    }
+
+    .nf-bars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      animation: nf-bars-in 1.4s var(--ease-out-expo) both;
+    }
+
+    .nf-bars span:nth-child(1) { background: #e4dfd9; }
+    .nf-bars span:nth-child(2) { background: #f2c200; }
+    .nf-bars span:nth-child(3) { background: #2fb8c9; }
+    .nf-bars span:nth-child(4) { background: #2fa84f; }
+    .nf-bars span:nth-child(5) { background: #a855f7; }
+    .nf-bars span:nth-child(6) { background: #e03131; }
+    .nf-bars span:nth-child(7) { background: #2563eb; }
+
+    .nf-code {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(110px, 24vw, 310px);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      color: var(--ink-bright);
+      text-shadow:
+        -5px 0 0 #e03131,
+        5px 0 0 #2fa84f;
+      margin-bottom: 18px;
+    }
+
+    .nf-label {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .nf-back {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      color: var(--ink-bright);
+    }
+
+    .nf-back:hover {
+      background: var(--ink-bright);
+      color: #111111;
+    }
+
+    /* VHS Preloader (§6 & §8A) */
+    .vhs-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: #0b0b0b;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(18px, 3vw, 38px);
+      opacity: 1;
+      transition: opacity 500ms ease;
+    }
+
+    .vhs-loader.is-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-top, .loader-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: clamp(10px, 0.85vw, 12px);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .loader-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .loader-center .brand-word {
+      font-size: clamp(22px, 3.2vw, 44px);
+    }
+
+    .loader-center .rainbow-bar {
+      width: min(280px, 72vw);
+      height: 5px;
+    }
+
+    .loader-sub {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    .loader-track-bar {
+      width: min(320px, 78vw);
+      height: 2px;
+      background: rgba(236, 233, 225, 0.15);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loader-track-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: var(--ink-bright);
+      animation: media-tracking 2.4s linear infinite;
+    }
+
+    .loader-blink {
+      animation: media-blink 1.1s step-end infinite;
+    }
+
+    /* Keyframes matching §8A */
+    @keyframes media-tracking {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
+
+    @keyframes media-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    @keyframes channel-in {
+      0% { opacity: 0.2; filter: contrast(1.6) brightness(1.4); }
+      20% { opacity: 0.85; filter: contrast(1.2) brightness(1.1); }
+      100% { opacity: 1; filter: none; }
+    }
+
+    @keyframes channel-snow {
+      0% { opacity: 0.55; transform: translateY(0); }
+      33% { opacity: 0.35; transform: translateY(-6px); }
+      66% { opacity: 0.5; transform: translateY(4px); }
+      100% { opacity: 0; transform: translateY(0); }
+    }
+
+    @keyframes pj-zoom-in {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes caption-reveal {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes grain-shift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1%); }
+      50% { transform: translate(1%, -2%); }
+      75% { transform: translate(2%, 2%); }
+      100% { transform: translate(-1%, -1%); }
+    }
+
+    @keyframes crt-flicker {
+      0% { opacity: 0.96; }
+      50% { opacity: 1; }
+      100% { opacity: 0.97; }
+    }
+
+    @keyframes crt-roll {
+      0% { transform: translateY(-130px); }
+      100% { transform: translateY(110dvh); }
+    }
+
+    @keyframes nw-ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes nf-bars-in {
+      0% { transform: scaleY(0); transform-origin: top; }
+      100% { transform: scaleY(1); transform-origin: top; }
+    }
+
+    /* Responsive Tablet (768px) & Mobile (390px) */
+    @media (max-width: 900px) {
+      .hud-top {
+        grid-template-columns: 1fr auto;
+        row-gap: 10px;
+      }
+
+      .hud-left {
+        order: 1;
+      }
+
+      .hud-center {
+        order: 3;
+        grid-column: 1 / -1;
+      }
+
+      .hud-right {
+        order: 2;
+      }
+
+      .tape-slot {
+        width: clamp(210px, 44vw, 290px);
+      }
+
+      .tape-slot[data-pos="-1"] {
+        transform: translate(-50%, -50%) translateX(-108%) rotate(-10deg) scale(0.78);
+      }
+
+      .tape-slot[data-pos="1"] {
+        transform: translate(-50%, -50%) translateX(108%) rotate(10deg) scale(0.78);
+      }
+
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+
+      .project-art-frame {
+        max-width: 210px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tv-frame {
+        padding: 8px;
+      }
+
+      .tv {
+        border-radius: 14px;
+      }
+
+      .hud-top {
+        padding: 12px 14px;
+        gap: 8px;
+        font-size: 9px;
+      }
+
+      .hud-left {
+        gap: 10px;
+      }
+
+      .hud-right {
+        gap: 10px;
+      }
+
+      .tape-slot {
+        width: min(64vw, 240px);
+      }
+
+      .tape-slot[data-pos="-1"] {
+        transform: translate(-50%, -50%) translateX(-96%) rotate(-9deg) scale(0.74);
+        opacity: 0.4;
+      }
+
+      .tape-slot[data-pos="1"] {
+        transform: translate(-50%, -50%) translateX(96%) rotate(9deg) scale(0.74);
+        opacity: 0.4;
+      }
+
+      .hud-bottom {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        padding: 12px 14px;
+        gap: 10px;
+        font-size: 9px;
+      }
+
+      .vhs-caption {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .bw-toggle {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .hud-status-right {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .carousel-nav-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .crt-vignette,
+      .crt-grain,
+      .crt-roll,
+      .loader-track-bar::after,
+      .loader-blink,
+      .nw-ticker-track {
+        animation: none !important;
+      }
+
+      .tape-slot,
+      .tv,
+      .vhs-loader,
+      .hud-link::after {
+        transition-duration: 0.01ms !important;
+      }
+
+      .view-panel.is-visible,
+      .rv-i {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tv-frame">
+    <main class="tv" id="tvScreen" aria-label="Henrik Solberg Two Television Portfolio">
+      <!-- CRT Effects -->
+      <div class="crt-scanlines" aria-hidden="true"></div>
+      <div class="crt-vignette" aria-hidden="true"></div>
+      <div class="crt-grain" aria-hidden="true"></div>
+      <div class="crt-roll" aria-hidden="true"></div>
+      <div class="channel-snow" id="channelSnow" aria-hidden="true"></div>
+
+      <!-- Accessible Keyboard Instruction -->
+      <p class="sr-only" id="carouselInstructions">
+        USE THE LEFT AND RIGHT ARROW KEYS TO MOVE BETWEEN PROJECTS, AND ENTER TO OPEN THE ONE IN THE CENTRE.
+      </p>
+
+      <!-- Top Header Bar -->
+      <header class="hud-top" id="hudTop">
+        <div class="hud-left">
+          <button class="hud-link is-active" id="navHome" data-view="home" type="button">≡ HOME</button>
+          <span class="timecode" id="timecode" aria-label="Tape timecode">00:00:00</span>
+        </div>
+
+        <div class="hud-center">
+          <div class="brand-mark">
+            <span class="brand-word">Henrik Solberg Two</span>
+            <span class="rainbow-bar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </span>
+          </div>
+          <span class="hud-year">YEAR 2026</span>
+        </div>
+
+        <nav class="hud-right" aria-label="Primary Navigation">
+          <button class="hud-link" data-view="profile" type="button">PROFILE</button>
+          <button class="hud-link" data-view="news" type="button">NEWS WATCH</button>
+          <button class="hud-link" data-view="contact" type="button">CONTACT</button>
+        </nav>
+      </header>
+
+      <!-- Center Stage -->
+      <section class="stage" aria-describedby="carouselInstructions">
+        <!-- View: Home Carousel -->
+        <div class="view-panel carousel-view is-visible" id="view-home">
+          <button class="carousel-nav-btn carousel-nav-prev" id="prevBtn" type="button" aria-label="Previous tape">←</button>
+          <div class="carousel-track" id="carouselTrack" role="region" aria-roledescription="carousel" aria-label="VHS Project Tapes"></div>
+          <button class="carousel-nav-btn carousel-nav-next" id="nextBtn" type="button" aria-label="Next tape">→</button>
+        </div>
+
+        <!-- View: Project Detail Screening -->
+        <div class="view-panel project-view" id="view-project" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+          <div class="project-card" id="projectCard"></div>
+        </div>
+
+        <!-- View: Profile -->
+        <div class="view-panel channel-view" id="view-profile">
+          <div class="channel-box">
+            <div class="channel-head">
+              <span>CH 02 — PROFILE</span>
+              <span>HENRIK SOLBERG TWO</span>
+            </div>
+            <h2 class="channel-heading">MULTIDISCIPLINARY DESIGNER &amp; FRONT-END DIRECTOR</h2>
+            <p class="channel-copy">
+              Independent digital practice crafting flagship websites, product systems, and brand identities across fintech, education, culture, and consumer platforms — engineered for tactile presence and real-world scale.
+            </p>
+            <div class="tape-index-grid" id="profileTapeIndex"></div>
+            <div>
+              <button class="crt-btn" data-view="home" type="button">[←]GO BACK</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View: News Watch -->
+        <div class="view-panel channel-view" id="view-news">
+          <div class="channel-box">
+            <div class="channel-head">
+              <span>CH 03 — NEWS WATCH</span>
+              <span id="newsClock">YEAR 2026</span>
+            </div>
+            <h2 class="channel-heading">STUDIO DISPATCHES &amp; RELEASE TAPE LOG</h2>
+            <div class="nw-ticker-wrap" aria-hidden="true">
+              <div class="nw-ticker-track">
+                <span>REMYSHOOTS RECOGNISED WITH FOUR CSSDA AWARDS</span>
+                <span>•</span>
+                <span>DEPTHFIRST SCALES FROM PRE-SEED TO $500M VALUATION</span>
+                <span>•</span>
+                <span>MAKEREIGN ACADEMY POWERS 10,000+ LEARNERS WORLDWIDE</span>
+                <span>•</span>
+                <span>RUMOR INFRASTRUCTURE LIVE FOR 1,000+ REAL-TIME GUESTS</span>
+                <span>•</span>
+                <span>REMYSHOOTS RECOGNISED WITH FOUR CSSDA AWARDS</span>
+                <span>•</span>
+                <span>DEPTHFIRST SCALES FROM PRE-SEED TO $500M VALUATION</span>
+                <span>•</span>
+                <span>MAKEREIGN ACADEMY POWERS 10,000+ LEARNERS WORLDWIDE</span>
+              </div>
+            </div>
+            <p class="channel-copy">
+              Selected broadcasts from Henrik Solberg Two Home Video archive: RemyShoots (001, 2026), Rumor (006, 2026), Refresh (004, 2024), DepthFirst (002, 2025), Pollen (007, 2025), Startup Club ZA (005, 2023), and MakeReign Academy (003, 2023).
+            </p>
+            <div>
+              <button class="crt-btn" data-view="home" type="button">[←]GO BACK</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View: Contact -->
+        <div class="view-panel channel-view" id="view-contact">
+          <div class="channel-box">
+            <div class="channel-head">
+              <span>CH 04 — CONTACT</span>
+              <span>SOURCE: LINUX</span>
+            </div>
+            <h2 class="channel-heading">DIRECT TRANSMISSION</h2>
+            <p class="channel-copy">
+              Available for selective 2026 brand systems, interactive web launches, and product design partnerships.
+            </p>
+            <div class="project-specs">
+              <div>
+                <div class="project-spec-label">ELECTRONIC MAIL</div>
+                <a href="mailto:hello@henriksolbergtwo.example">hello@henriksolbergtwo.example</a>
+              </div>
+              <div>
+                <div class="project-spec-label">DOMAIN</div>
+                <span>henriksolbergtwo.example</span>
+              </div>
+            </div>
+            <div class="project-actions">
+              <button class="crt-btn" data-view="home" type="button">[←]GO BACK</button>
+              <button class="crt-btn" data-view="404" type="button">TEST SIGNAL 404</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View: 404 Page Not Found (§5) -->
+        <div class="view-panel notfound-view" id="view-404" role="alert">
+          <div class="nf-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="nf-code">404</div>
+          <p class="nf-label">PAGE NOT FOUND</p>
+          <button class="nf-back" id="nfBackBtn" data-view="home" type="button">[←]GO BACK</button>
+        </div>
+      </section>
+
+      <!-- Bottom Status Bar -->
+      <footer class="hud-bottom" id="hudBottom">
+        <button class="bw-toggle" id="bwToggle" type="button" aria-pressed="false">
+          B&amp;W [<span id="bwState">OFF</span>]
+        </button>
+
+        <div class="vhs-caption" id="vhsCaption">
+          <h1 class="vhs-caption-name rv-i" id="captionName">REMYSHOOTS</h1>
+          <p class="vhs-caption-tagline rv-i" id="captionTagline">BUILT TO GET THE WORK SEEN, AND RECOGNISED WITH FOUR CSSDA AWARDS</p>
+          <div class="vhs-caption-meta rv-i">
+            <span id="captionNumber">001, 2026</span>
+            <span>—</span>
+            <span id="captionDiscipline">WEB DESIGN • DEVELOPMENT</span>
+          </div>
+        </div>
+
+        <div class="hud-status-right">
+          <span class="hud-source">SOURCE: LINUX</span>
+          <span id="sastClock">23:22SAST</span>
+        </div>
+      </footer>
+
+      <!-- Preloader (§6 & §8A) -->
+      <div class="vhs-loader" id="vhsLoader" role="status" aria-live="polite">
+        <div class="loader-top">
+          <span>LOADING <span id="loaderPct">00</span>%</span>
+          <span class="loader-blink" id="loaderState">SELECTING TAPE</span>
+        </div>
+
+        <div class="loader-center">
+          <div class="brand-mark">
+            <span class="brand-word">Henrik Solberg Two</span>
+            <span class="rainbow-bar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </span>
+          </div>
+          <p class="loader-sub">Henrik Solberg Two Home Video</p>
+          <div class="loader-track-bar" aria-hidden="true"></div>
+        </div>
+
+        <div class="loader-bottom">
+          <span id="loaderTransport">PLAY</span>
+          <span>YEAR 2026</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TAPES = [
+        {
+          id: "remyshoots",
+          title: "REMYSHOOTS",
+          coverTitle: "REMY\nSHOOTS",
+          code: "001, 2026",
+          year: "2026",
+          accent: "#E03131",
+          tagline: "BUILT TO GET THE WORK SEEN, AND RECOGNISED WITH FOUR CSSDA AWARDS",
+          discipline: "WEB DESIGN • DEVELOPMENT",
+          metric: "FOUR CSSDA AWARDS",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <defs>
+                  <linearGradient id="g-remy" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2b0909"/>
+                    <stop offset="62%" stop-color="#141414"/>
+                    <stop offset="100%" stop-color="#090909"/>
+                  </linearGradient>
+                </defs>
+                <rect width="240" height="210" fill="url(#g-remy)"/>
+                <circle cx="188" cy="42" r="24" fill="#E03131" opacity="0.9"/>
+                <path d="M0 148 L240 148" stroke="#E03131" stroke-width="1.5" opacity="0.55"/>
+                <!-- Classic Wedge Car Silhouette -->
+                <path d="M22 146 L48 118 L112 114 L152 96 L206 98 L224 126 L224 146 Z" fill="#1d1d1d" stroke="#E03131" stroke-width="2"/>
+                <path d="M84 116 L116 102 L150 102 L146 116 Z" fill="#0d0d0d" stroke="#ECE9E1" stroke-width="1"/>
+                <circle cx="66" cy="148" r="18" fill="#0b0b0b" stroke="#E03131" stroke-width="3"/>
+                <circle cx="66" cy="148" r="7" fill="#ECE9E1" opacity="0.7"/>
+                <circle cx="184" cy="148" r="18" fill="#0b0b0b" stroke="#E03131" stroke-width="3"/>
+                <circle cx="184" cy="148" r="7" fill="#ECE9E1" opacity="0.7"/>
+                <!-- Person leaning against car -->
+                <circle cx="106" cy="84" r="9" fill="#ECE9E1"/>
+                <path d="M98 94 L115 94 L122 128 L108 156 L99 156 L104 128 L94 156 L86 156 L94 118 Z" fill="#ECE9E1"/>
+                <rect x="14" y="16" width="84" height="18" rx="2" fill="#E03131"/>
+                <text x="22" y="29" fill="#141414" font-family="monospace" font-size="9" font-weight="700" letter-spacing="1.5">HOME VIDEO</text>
+                <text x="16" y="192" fill="#ECE9E1" font-family="monospace" font-size="9" letter-spacing="2" opacity="0.75">4X CSSDA WINNER</text>
+              </svg>
+            `;
+          }
+        },
+        {
+          id: "rumor",
+          title: "RUMOR",
+          coverTitle: "RUMOR",
+          code: "006, 2026",
+          year: "2026",
+          accent: "#DDDDDD",
+          tagline: "EVENT INFRASTRUCTURE POWERING 1,000+ GUESTS IN REAL TIME",
+          discipline: "UI/UX DESIGN",
+          metric: "1,000+ GUESTS",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <rect width="240" height="210" fill="#121212"/>
+                <g stroke="#DDDDDD" stroke-opacity="0.16" fill="none">
+                  <circle cx="120" cy="105" r="36"/>
+                  <circle cx="120" cy="105" r="58"/>
+                  <circle cx="120" cy="105" r="82"/>
+                </g>
+                <!-- Editorial portrait silhouette with dark sunglasses -->
+                <path d="M62 210 C64 162 84 146 120 146 C156 146 176 162 178 210 Z" fill="#232323" stroke="#DDDDDD" stroke-width="1.5"/>
+                <ellipse cx="120" cy="96" rx="34" ry="42" fill="#DDDDDD"/>
+                <path d="M86 84 C88 54 152 54 154 84 C142 74 98 74 86 84 Z" fill="#141414"/>
+                <!-- Sunglasses -->
+                <rect x="90" y="84" width="27" height="16" rx="2" fill="#090909" stroke="#141414" stroke-width="2"/>
+                <rect x="123" y="84" width="27" height="16" rx="2" fill="#090909" stroke="#141414" stroke-width="2"/>
+                <line x1="117" y1="89" x2="123" y2="89" stroke="#090909" stroke-width="3"/>
+                <line x1="94" y1="88" x2="105" y2="95" stroke="#ECE9E1" stroke-width="1.5" opacity="0.65"/>
+                <line x1="127" y1="88" x2="138" y2="95" stroke="#ECE9E1" stroke-width="1.5" opacity="0.65"/>
+                <text x="16" y="26" fill="#DDDDDD" font-family="monospace" font-size="9" letter-spacing="2">LIVE ACCESS 1,000+</text>
+              </svg>
+            `;
+          }
+        },
+        {
+          id: "refresh",
+          title: "REFRESH",
+          coverTitle: "REFRESH",
+          code: "004, 2024",
+          year: "2024",
+          accent: "#2FA84F",
+          tagline: "A WEBSITE RE-DESIGN THAT BRINGS FRESH EYES TO A 90-YEAR-OLD INSTITUTION",
+          discipline: "BRAND IDENTITY • WEB DESIGN",
+          metric: "90-YEAR-OLD INSTITUTION",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <rect width="240" height="210" fill="#0f1712"/>
+                <g stroke="#2FA84F" stroke-opacity="0.22">
+                  <line x1="0" y1="42" x2="240" y2="42"/>
+                  <line x1="0" y1="105" x2="240" y2="105"/>
+                  <line x1="0" y1="168" x2="240" y2="168"/>
+                  <line x1="60" y1="0" x2="60" y2="210"/>
+                  <line x1="120" y1="0" x2="120" y2="210"/>
+                  <line x1="180" y1="0" x2="180" y2="210"/>
+                </g>
+                <!-- Heritage Archway + Modern Green Vector -->
+                <path d="M54 176 L54 98 C54 58 186 58 186 98 L186 176" fill="none" stroke="#ECE9E1" stroke-width="2.5"/>
+                <rect x="74" y="102" width="16" height="74" fill="#1e2d23" stroke="#2FA84F" stroke-width="1.5"/>
+                <rect x="112" y="102" width="16" height="74" fill="#1e2d23" stroke="#2FA84F" stroke-width="1.5"/>
+                <rect x="150" y="102" width="16" height="74" fill="#1e2d23" stroke="#2FA84F" stroke-width="1.5"/>
+                <circle cx="120" cy="76" r="20" fill="#2FA84F"/>
+                <path d="M111 76 L129 76 M122 69 L129 76 L122 83" stroke="#0f1712" stroke-width="2.5" fill="none"/>
+                <text x="16" y="26" fill="#2FA84F" font-family="monospace" font-size="9" letter-spacing="2">HERITAGE • 90 YRS</text>
+              </svg>
+            `;
+          }
+        },
+        {
+          id: "depthfirst",
+          title: "DEPTHFIRST",
+          coverTitle: "DEPTH\nFIRST",
+          code: "002, 2025",
+          year: "2025",
+          accent: "#8E5CE6",
+          accentBg: "#5B2D8E",
+          tagline: "LEADING ALL DESIGN FROM PRE-SEED TO A $500M VALUATION",
+          discipline: "WEB DESIGN • WEB APP",
+          metric: "$500M VALUATION",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <rect width="240" height="210" fill="#160c24"/>
+                <!-- Isometric depth strata -->
+                <polygon points="120,34 204,76 120,118 36,76" fill="#5B2D8E" fill-opacity="0.45" stroke="#b694f6" stroke-width="1.5"/>
+                <polygon points="120,66 204,108 120,150 36,108" fill="#5B2D8E" fill-opacity="0.65" stroke="#d9c6ff" stroke-width="1.5"/>
+                <polygon points="120,98 204,140 120,182 36,140" fill="#5B2D8E" stroke="#ECE9E1" stroke-width="2"/>
+                <circle cx="120" cy="108" r="9" fill="#ECE9E1"/>
+                <text x="16" y="26" fill="#d9c6ff" font-family="monospace" font-size="9" letter-spacing="2">SERIES VALUATION $500M</text>
+              </svg>
+            `;
+          }
+        },
+        {
+          id: "pollen",
+          title: "POLLEN",
+          coverTitle: "POL\nLEN",
+          code: "007, 2025",
+          year: "2025",
+          accent: "#F2C200",
+          tagline: "RE-IMAGINING PARENTING FOR THE NEXT GENERATION OF FAMILIES",
+          discipline: "WEB DESIGN • WEB APP",
+          metric: "FAMILY PLATFORM",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <rect width="240" height="210" fill="#141414"/>
+                <circle cx="96" cy="106" r="46" fill="#F2C200"/>
+                <circle cx="152" cy="106" r="34" fill="none" stroke="#F2C200" stroke-width="3"/>
+                <circle cx="152" cy="106" r="14" fill="#141414" stroke="#F2C200" stroke-width="2"/>
+                <circle cx="96" cy="106" r="16" fill="#141414"/>
+                <rect x="20" y="170" width="200" height="20" rx="10" fill="#F2C200" fill-opacity="0.16" stroke="#F2C200" stroke-width="1"/>
+                <text x="16" y="26" fill="#F2C200" font-family="monospace" font-size="9" letter-spacing="2">NEXT GEN FAMILIES</text>
+              </svg>
+            `;
+          }
+        },
+        {
+          id: "scza",
+          title: "STARTUP CLUB ZA",
+          coverTitle: "STARTUP\nCLUB ZA",
+          code: "005, 2023",
+          year: "2023",
+          accent: "#DDDDDD",
+          tagline: "BUILDING A COMMUNITY OF FOUNDERS, CREATIVES & OPERATORS",
+          discipline: "BRAND IDENTITY",
+          metric: "SCZA COLLECTIVE",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <rect width="240" height="210" fill="#161616"/>
+                <g stroke="#DDDDDD" stroke-width="1.5">
+                  <line x1="60" y1="68" x2="120" y2="108"/>
+                  <line x1="180" y1="68" x2="120" y2="108"/>
+                  <line x1="60" y1="152" x2="120" y2="108"/>
+                  <line x1="180" y1="152" x2="120" y2="108"/>
+                  <rect x="44" y="52" width="152" height="116" fill="none" stroke-opacity="0.3"/>
+                </g>
+                <circle cx="120" cy="108" r="24" fill="#DDDDDD"/>
+                <text x="120" y="113" text-anchor="middle" fill="#141414" font-family="sans-serif" font-size="13" font-weight="900">SCZA</text>
+                <circle cx="60" cy="68" r="9" fill="#141414" stroke="#DDDDDD" stroke-width="2"/>
+                <circle cx="180" cy="68" r="9" fill="#141414" stroke="#DDDDDD" stroke-width="2"/>
+                <circle cx="60" cy="152" r="9" fill="#141414" stroke="#DDDDDD" stroke-width="2"/>
+                <circle cx="180" cy="152" r="9" fill="#141414" stroke="#DDDDDD" stroke-width="2"/>
+                <text x="16" y="26" fill="#DDDDDD" font-family="monospace" font-size="9" letter-spacing="2">FOUNDERS &amp; OPERATORS</text>
+              </svg>
+            `;
+          }
+        },
+        {
+          id: "makereign",
+          title: "MAKEREIGN ACADEMY",
+          coverTitle: "MAKEREIGN\nACADEMY",
+          code: "003, 2023",
+          year: "2023",
+          accent: "#9FD8B4",
+          tagline: "A GLOBAL EDUCATION PLATFORM POWERING 10,000+ LEARNERS",
+          discipline: "BRAND IDENTITY • WEB DESIGN",
+          metric: "10,000+ LEARNERS",
+          svg: function () {
+            return `
+              <svg viewBox="0 0 240 210" aria-hidden="true">
+                <rect width="240" height="210" fill="#101914"/>
+                <!-- Ascending curriculum bars & globe meridian -->
+                <circle cx="120" cy="102" r="54" fill="none" stroke="#9FD8B4" stroke-width="1.5" stroke-opacity="0.45"/>
+                <ellipse cx="120" cy="102" rx="24" ry="54" fill="none" stroke="#9FD8B4" stroke-width="1.5" stroke-opacity="0.45"/>
+                <rect x="44" y="132" width="24" height="44" fill="#9FD8B4" opacity="0.4"/>
+                <rect x="82" y="108" width="24" height="68" fill="#9FD8B4" opacity="0.65"/>
+                <rect x="120" y="84" width="24" height="92" fill="#9FD8B4" opacity="0.85"/>
+                <rect x="158" y="60" width="24" height="116" fill="#9FD8B4"/>
+                <text x="16" y="26" fill="#9FD8B4" font-family="monospace" font-size="9" letter-spacing="2">10,000+ LEARNERS</text>
+              </svg>
+            `;
+          }
+        }
+      ];
+
+      let activeIndex = 0;
+      let currentView = "home";
+      let isBw = false;
+      let wheelLock = false;
+      let touchStartX = null;
+
+      const tvScreen = document.getElementById("tvScreen");
+      const hudTop = document.getElementById("hudTop");
+      const hudBottom = document.getElementById("hudBottom");
+      const carouselTrack = document.getElementById("carouselTrack");
+      const channelSnow = document.getElementById("channelSnow");
+      const captionName = document.getElementById("captionName");
+      const captionTagline = document.getElementById("captionTagline");
+      const captionNumber = document.getElementById("captionNumber");
+      const captionDiscipline = document.getElementById("captionDiscipline");
+      const bwToggle = document.getElementById("bwToggle");
+      const bwState = document.getElementById("bwState");
+      const timecodeEl = document.getElementById("timecode");
+      const sastClockEl = document.getElementById("sastClock");
+      const projectCard = document.getElementById("projectCard");
+      const profileTapeIndex = document.getElementById("profileTapeIndex");
+
+      /* Build 7 VHS Cassette Slots */
+      function buildCarousel() {
+        carouselTrack.innerHTML = "";
+        TAPES.forEach((tape, idx) => {
+          const slot = document.createElement("article");
+          slot.className = "tape-slot";
+          slot.tabIndex = 0;
+          slot.dataset.index = String(idx);
+          slot.style.setProperty("--tape-accent", tape.accent);
+          slot.setAttribute("aria-label", tape.title + " — " + tape.code);
+
+          slot.innerHTML = `
+            <div class="vhs-sleeve">
+              <div class="sleeve-top">
+                <span>${tape.code}</span>
+                <span>E-180 • HI-FI</span>
+              </div>
+              <div class="sleeve-art">${tape.svg()}</div>
+              <div class="sleeve-bottom">
+                <div class="sleeve-title">${tape.coverTitle.replace("\n", "<br>")}</div>
+                <div class="sleeve-meta">
+                  <span>${tape.discipline}</span>
+                  <span class="vhs-badge">VHS</span>
+                </div>
+              </div>
+              <div class="play-tape-overlay" aria-hidden="true">
+                <span class="play-tape-pill">[PLAY TAPE]</span>
+              </div>
+            </div>
+          `;
+
+          slot.addEventListener("click", () => {
+            if (idx === activeIndex) {
+              openProject(idx);
+            } else {
+              goToIndex(idx);
+            }
+          });
+
+          carouselTrack.appendChild(slot);
+        });
+
+        /* Populate Profile Tape Index */
+        profileTapeIndex.innerHTML = "";
+        TAPES.forEach((tape, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tape-index-item";
+          btn.innerHTML = `<strong>${tape.title}</strong><span>${tape.code} — ${tape.discipline}</span>`;
+          btn.addEventListener("click", () => {
+            activeIndex = idx;
+            updateCarouselPositions();
+            openProject(idx);
+          });
+          profileTapeIndex.appendChild(btn);
+        });
+
+        updateCarouselPositions();
+      }
+
+      function relativeOffset(idx, center, total) {
+        let diff = idx - center;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        return diff;
+      }
+
+      function updateCarouselPositions() {
+        const total = TAPES.length;
+        const slots = carouselTrack.querySelectorAll(".tape-slot");
+
+        slots.forEach((slot, idx) => {
+          const offset = relativeOffset(idx, activeIndex, total);
+          const clamped = Math.max(-2, Math.min(2, offset));
+          slot.dataset.pos = String(clamped);
+          slot.setAttribute("aria-hidden", offset === 0 ? "false" : "true");
+          slot.tabIndex = offset === 0 ? 0 : -1;
+        });
+
+        const current = TAPES[activeIndex];
+        captionName.textContent = current.title;
+        captionTagline.textContent = current.tagline;
+        captionNumber.textContent = current.code;
+        captionDiscipline.textContent = current.discipline;
+
+        /* Re-trigger 420ms caption reveal */
+        [captionName, captionTagline, captionNumber, captionDiscipline].forEach((el) => {
+          const parent = el.closest(".rv-i") || el;
+          parent.classList.remove("rv-i");
+          void parent.offsetWidth;
+          parent.classList.add("rv-i");
+        });
+      }
+
+      function goToIndex(next) {
+        const total = TAPES.length;
+        activeIndex = ((next % total) + total) % total;
+        updateCarouselPositions();
+      }
+
+      function stepCarousel(delta) {
+        goToIndex(activeIndex + delta);
+      }
+
+      /* Snow Burst & View Switcher */
+      function triggerSnow() {
+        channelSnow.classList.remove("is-active");
+        void channelSnow.offsetWidth;
+        channelSnow.classList.add("is-active");
+      }
+
+      function setView(viewName) {
+        if (currentView !== viewName) {
+          triggerSnow();
+        }
+        currentView = viewName;
+
+        document.querySelectorAll(".view-panel").forEach((panel) => {
+          panel.classList.remove("is-visible");
+        });
+
+        const target = document.getElementById("view-" + viewName);
+        if (target) {
+          target.classList.add("is-visible");
+        }
+
+        const is404 = viewName === "404";
+        hudTop.classList.toggle("is-hidden", is404);
+        hudBottom.classList.toggle("is-hidden", is404);
+
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.view === viewName);
+        });
+      }
+
+      function openProject(idx) {
+        const tape = TAPES[idx];
+        projectCard.innerHTML = `
+          <div class="project-art-frame" style="--tape-accent:${tape.accent}">
+            ${tape.svg()}
+          </div>
+          <div class="project-body">
+            <div class="project-kicker">TAPE ${tape.code} • HENRIK SOLBERG TWO HOME VIDEO</div>
+            <h2 class="project-title" id="projectModalTitle" style="color:${tape.accent}">${tape.title}</h2>
+            <p class="project-tagline">${tape.tagline}</p>
+            <div class="project-specs">
+              <div>
+                <div class="project-spec-label">DISCIPLINE</div>
+                <div>${tape.discipline}</div>
+              </div>
+              <div>
+                <div class="project-spec-label">HIGHLIGHT</div>
+                <div>${tape.metric}</div>
+              </div>
+              <div>
+                <div class="project-spec-label">YEAR</div>
+                <div>${tape.year}</div>
+              </div>
+              <div>
+                <div class="project-spec-label">ARCHIVE FORMAT</div>
+                <div>VHS HI-FI STEREO</div>
+              </div>
+            </div>
+            <div class="project-actions">
+              <button class="crt-btn" id="ejectTapeBtn" type="button">[←]GO BACK</button>
+              <button class="crt-btn" id="nextTapeModalBtn" type="button">NEXT TAPE →</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("ejectTapeBtn").addEventListener("click", () => setView("home"));
+        document.getElementById("nextTapeModalBtn").addEventListener("click", () => {
+          stepCarousel(1);
+          openProject(activeIndex);
+        });
+
+        setView("project");
+      }
+
+      /* Navigation Clicks */
+      document.querySelectorAll("[data-view]").forEach((el) => {
+        el.addEventListener("click", () => {
+          setView(el.dataset.view);
+        });
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => stepCarousel(-1));
+      document.getElementById("nextBtn").addEventListener("click", () => stepCarousel(1));
+
+      /* B&W Switch */
+      bwToggle.addEventListener("click", () => {
+        isBw = !isBw;
+        tvScreen.classList.toggle("is-bw", isBw);
+        bwToggle.setAttribute("aria-pressed", String(isBw));
+        bwState.textContent = isBw ? "ON" : "OFF";
+      });
+
+      /* Wheel Navigation on Homepage Carousel */
+      window.addEventListener("wheel", (e) => {
+        if (currentView !== "home") return;
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(delta) < 12 || wheelLock) return;
+        wheelLock = true;
+        stepCarousel(delta > 0 ? 1 : -1);
+        window.setTimeout(() => {
+          wheelLock = false;
+        }, 380);
+      }, { passive: true });
+
+      /* Touch Swipe Navigation */
+      carouselTrack.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+
+      carouselTrack.addEventListener("touchend", (e) => {
+        if (touchStartX === null || currentView !== "home") return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 36) {
+          stepCarousel(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      /* Keyboard Navigation (§6 & §8) */
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && currentView !== "home") {
+          setView("home");
+          return;
+        }
+        if (currentView !== "home") return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          stepCarousel(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          stepCarousel(-1);
+        } else if (e.key === "Enter") {
+          const activeEl = document.activeElement;
+          if (activeEl && activeEl.tagName === "BUTTON") return;
+          e.preventDefault();
+          openProject(activeIndex);
+        }
+      });
+
+      /* Hash route support for 404 paths (/pricing, /about, /blog, /careers) */
+      function checkHashRoute() {
+        const hash = window.location.hash.replace(/^#\/?/, "").toLowerCase();
+        if (["pricing", "about", "blog", "careers", "404"].includes(hash)) {
+          setView("404");
+        }
+      }
+      window.addEventListener("hashchange", checkHashRoute);
+
+      /* Running Timecode & SAST Clock */
+      let elapsedSeconds = 0;
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function updateClocks() {
+        const hrs = Math.floor(elapsedSeconds / 3600);
+        const mins = Math.floor((elapsedSeconds % 3600) / 60);
+        const secs = elapsedSeconds % 60;
+        timecodeEl.textContent = pad2(hrs) + ":" + pad2(mins) + ":" + pad2(secs);
+
+        try {
+          const now = new Date();
+          const sast = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Africa/Johannesburg",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          }).format(now);
+          sastClockEl.textContent = sast + "SAST";
+        } catch (_) {
+          sastClockEl.textContent = "23:22SAST";
+        }
+      }
+
+      window.setInterval(() => {
+        elapsedSeconds += 1;
+        updateClocks();
+      }, 1000);
+
+      /* VHS Boot Preloader */
+      function runLoader() {
+        const loader = document.getElementById("vhsLoader");
+        const pctEl = document.getElementById("loaderPct");
+        const stateEl = document.getElementById("loaderState");
+        const transportEl = document.getElementById("loaderTransport");
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (reduced) {
+          pctEl.textContent = "100";
+          stateEl.textContent = "PLAYING";
+          transportEl.textContent = "PLAYING";
+          loader.classList.add("is-out");
+          window.setTimeout(() => { loader.style.display = "none"; }, 50);
+          return;
+        }
+
+        let pct = 0;
+        const timer = window.setInterval(() => {
+          pct = Math.min(100, pct + 14);
+          pctEl.textContent = pad2(pct);
+          if (pct >= 45 && pct < 85) {
+            stateEl.textContent = "PLAY";
+            transportEl.textContent = "PLAY";
+          } else if (pct >= 85) {
+            stateEl.textContent = "PLAYING";
+            transportEl.textContent = "PLAYING";
+          }
+          if (pct >= 100) {
+            window.clearInterval(timer);
+            window.setTimeout(() => {
+              loader.classList.add("is-out");
+              window.setTimeout(() => {
+                loader.style.display = "none";
+              }, 520);
+            }, 180);
+          }
+        }, 120);
+      }
+
+      buildCarousel();
+      updateClocks();
+      checkHashRoute();
+      runLoader();
+    })();
+  </script>
+</body>
+</html>

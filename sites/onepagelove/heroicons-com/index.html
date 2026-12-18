@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velora 95</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: white; color: black; font-family: sans-serif; }
+  body { line-height: 1.5; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  /* ---------- Header ---------- */
+  .topbar { background: aliceblue; padding: 14px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo { font-size: 26px; font-weight: bold; letter-spacing: -1px; }
+  .ver { font-size: 13px; color: dimgrey; border: 1px solid lightgrey; border-radius: 9999px; padding: 2px 10px; background: white; }
+  .topbar .right { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+  .topbar a:hover { text-decoration: underline; }
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding: 64px 24px 32px 24px; max-width: 900px; margin: 0 auto; }
+  .hero .tagline { font-size: 40px; line-height: 1.15; font-weight: bold; letter-spacing: -1px; margin-bottom: 16px; }
+  .hero .meta { font-size: 16px; color: dimgrey; margin-bottom: 28px; }
+  .hero .actions { display: flex; gap: 16px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; }
+  .btn-dark { background: black; color: white; padding: 12px 24px; border-radius: 8px; font-size: 15px; display: inline-block; }
+  .btn-outline { border: 1px solid lightgrey; padding: 12px 24px; border-radius: 8px; font-size: 15px; display: inline-block; background: white; }
+  .btn-dark:hover, .btn-outline:hover { text-decoration: underline; }
+  /* ---------- Search + tabs ---------- */
+  .search { max-width: 640px; margin: 0 auto 20px auto; padding: 0 24px; }
+  .search input { width: 100%; padding: 14px 18px; font-size: 16px; font-family: sans-serif; border: 1px solid lightgrey; border-radius: 8px; background: white; color: black; }
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .tabs button { padding: 8px 18px; border-radius: 9999px; border: 1px solid lightgrey; font-size: 14px; background: white; }
+  .tabs button.active { background: black; color: white; border-color: black; }
+  .tab-desc { text-align: center; font-size: 13px; color: dimgrey; margin-bottom: 32px; min-height: 20px; }
+  /* ---------- Icon grid ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-width: 1200px; margin: 0 auto; padding: 0 48px 64px 48px; }
+  .tile { position: relative; border-radius: 8px; padding: 20px 8px 14px 8px; text-align: center; cursor: pointer; background: white; }
+  .tile:hover { background: aliceblue; }
+  .tile .icon { display: inline-block; width: 24px; height: 24px; color: black; transition: transform 200ms ease-out; }
+  .tile .icon svg { width: 24px; height: 24px; display: block; }
+  .tile.copied .icon { transform: translateY(-12px); }
+  .tile .label { display: block; font-size: 12px; color: dimgrey; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .menu { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: black; color: white; border-radius: 8px; padding: 6px; display: flex; gap: 4px; z-index: 20; opacity: 0; pointer-events: none; transition: opacity 200ms ease-in-out; white-space: nowrap; }
+  .tile:hover .menu, .tile:focus-within .menu { opacity: 1; pointer-events: auto; transition: opacity 100ms ease-in-out; }
+  .tile .menu button { color: white; font-size: 13px; padding: 6px 10px; border-radius: 6px; }
+  .tile .menu button:hover { background: dimgrey; }
+  /* ---------- Toast ---------- */
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: black; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 300ms ease-out; z-index: 50; }
+  .toast.show { opacity: 1; }
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid lightgrey; padding: 32px 48px; display: flex; justify-content: space-between; gap: 24px; font-size: 14px; color: dimgrey; flex-wrap: wrap; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="logo">Velora 95</span>
+  <span class="right"><span class="ver">v2.1.5</span><a href="#" data-dead>Share on Twitter</a></span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="tagline">Beautiful hand-crafted SVG icons, by the makers of Tailwind CSS.</p>
+    <p class="meta">316 icons · MIT license · React &amp; Vue libraries</p>
+    <div class="actions">
+      <a class="btn-dark" href="#">Documentation</a>
+      <a class="btn-outline" href="#" data-dead>Get Figma File</a>
+    </div>
+  </section>
+
+  <div class="search">
+    <input id="search" type="text" placeholder="Search all icons..." aria-label="Search all icons...">
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="active" data-tab="Outline">Outline</button>
+    <button data-tab="Solid">Solid</button>
+    <button data-tab="Mini">Mini</button>
+    <button data-tab="Micro">Micro</button>
+  </div>
+  <p class="tab-desc" id="tabDesc">Outline 24×24, 1.5px stroke</p>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <span>By the makers of tailwindcss</span>
+  <a href="#" data-dead>Share on Twitter</a>
+</footer>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+var LABELS = ["academic-cap","adjustments-horizo...","adjustments-vertical","archive-box-arrow...","archive-box-x-mark","archive-box","arrow-down-circle","arrow-down-left","arrow-down-on-sq...","arrow-down-right","arrow-down-tray","arrow-down","arrow-left-circle","arrow-left-end-on-rectangle","arrow-left-start-on-rectangle","arrow-left","arrow-long-down","arrow-long-left","arrow-long-right","arrow-long-up","arrow-path-rounded-sq...","cloud-arrow-down","cloud-arrow-up","code-bracket-square","code-bracket","cog-6-tooth","cog-8-tooth","cog","command-line","computer-desktop","cpu-chip","paper-clip","pause-circle","pause","pencil-square","pencil","phone-arrow-down-left","phone-arrow-up-right","phone-x-mark","phone","photo","play-circle","play-pause","play","plus-circle","plus-small","plus","power","presentation-chart-bar","presentation-chart-line","printer","puzzle-piece","qr-code","question-mark-circle","queue-list","radio","receipt-percent","receipt-refund","receipt-tax","rectangle-group","rectangle-stack","rocket-launch","rss","scale","scissors","server-stack","server","share","shield-check","shield-exclamation","shopping-bag","shopping-cart","signal-slash","signal","sparkles","speaker-wave","speaker-x-mark","square-2-stack","square-3-stack-3d","squares-2x2","squares-plus","star","stop-circle","stop","sun","swatch","table-cells","ticket","trash","trophy","truck","tv","user-circle","user-group","user-minus","user-plus","user","users","variable","video-camera-slash","video-camera","view-columns","viewfinder-circle","wallet","wifi","window","wrench-screwdriver","wrench","x-circle","x-mark"];
+var grid = document.getElementById('grid');
+var toast = document.getElementById('toast');
+var toastTimer = null;
+
+function renderGrid(filter) {
+  grid.innerHTML = '';
+  var q = (filter || '').toLowerCase();
+  LABELS.forEach(function(label) {
+    if (q && label.toLowerCase().indexOf(q) === -1) return;
+    var tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.tabIndex = 0;
+    tile.innerHTML = '<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span>'
+      + '<span class="label">' + label + '</span>'
+      + '<span class="menu"><button type="button" data-copy="Copy SVG">Copy SVG</button><button type="button" data-copy="Copy JSX">Copy JSX</button></span>';
+    tile.querySelectorAll('[data-copy]').forEach(function(btn) {
+      btn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        tile.classList.add('copied');
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
+          toast.classList.remove('show');
+          tile.classList.remove('copied');
+        }, 1000);
+      });
+    });
+    grid.appendChild(tile);
+  });
+}
+renderGrid('');
+
+document.getElementById('search').addEventListener('input', function(ev) {
+  renderGrid(ev.target.value);
+});
+
+var tabDesc = document.getElementById('tabDesc');
+document.getElementById('tabs').querySelectorAll('button').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.getElementById('tabs').querySelectorAll('button').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    tabDesc.textContent = (btn.getAttribute('data-tab') === 'Outline') ? 'Outline 24×24, 1.5px stroke' : '';
+  });
+});
+
+document.querySelectorAll('[data-dead]').forEach(function(el) {
+  el.addEventListener('click', function(ev) { ev.preventDefault(); });
+});
+</script>
+</body>
+</html>

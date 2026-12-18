@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* Design tokens — measured from v0.app via terminal, 27 Nov 2026. Do not invent others. */
+@theme {
+  --color-fp-bg: #fafafa;
+  --color-fp-card: #ffffff;
+  --color-fp-ink: #171717;
+  --color-fp-border: #ebebeb;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Touch devices: a variant for "no mouse" (phones, tablets) so tap targets can grow without changing desktops. */
+@custom-variant coarse (@media (pointer: coarse));
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: #fafafa; color: #171717; }
+
+/* Keyboard focus: one clear ring everywhere (mouse and touch taps do not show it). */
+:focus-visible { outline: 2px solid #171717; outline-offset: 2px; border-radius: 4px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
+
+/* Phones: text fields under 16px make iOS Safari zoom the page when one is tapped. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+}
+
+/* Skip link: hidden until a keyboard user tabs to it. */
+.skip-link { position: absolute; left: 8px; top: -64px; z-index: 200; border-radius: 8px; background: #171717; color: #fff; padding: 10px 14px; font-size: 14px; font-weight: 500; }
+.skip-link:focus { top: 8px; }
+
+/* Prompt box: border-color only, 200ms cubic-bezier(0.31,0.1,0.08,0.96), delay 0ms */
+.prompt-box {
+  transition-property: border-color;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.31, 0.1, 0.08, 0.96);
+  transition-delay: 0ms;
+  will-change: border-color;
+}
+
+/* Accordion: 200ms ease-out (v0 FAQ) */
+.accordion-panel {
+  transition: grid-template-rows 200ms ease-out, opacity 200ms ease-out;
+}
+
+/* Dropdown slide+fade: 300ms cubic-bezier(.16,0,.13,1) */
+.dropdown-anim { animation: slideDownFade 300ms cubic-bezier(.16, 0, .13, 1); }
+@keyframes slideDownFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Skeleton loading: 1.5s ease-in-out infinite reverse (v0 loading-skeleton) */
+.skeleton {
+  background: linear-gradient(90deg, #f4f4f5 25%, #ebebeb 50%, #f4f4f5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-slide 1.5s ease-in-out infinite reverse;
+}
+@keyframes skeleton-slide { to { background-position: -200% 0; } }
+
+/* Shimmer: 2s linear infinite (v0 shimmer-bg) */
+.shimmer { animation: shimmer-bg 2s linear infinite; }
+@keyframes shimmer-bg { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Soft fade-in (enter): 300ms cubic-bezier(.455,.03,.515,.955) */
+.fade-in-soft { animation: fadeInSoft 300ms cubic-bezier(.455, .03, .515, .955); }
+@keyframes fadeInSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* The home usage card (components/SiteStats.tsx) is one jelly: a black card whose top edge grows into the
+   cat's head. Layers: rise (pops up when the card appears) > the reaction to a copy or a new Spec (Web
+   Animations in the component) > breathe (slow idle) > the eyelids (black ovals over the eye holes that
+   blink, and squint after a new Spec). With "reduce motion" the global rule at the end of this file cuts
+   every animation to one instant frame. */
+.stats-rise { transform-origin: 50% 100%; animation: statsRise 700ms cubic-bezier(.34, 1.56, .64, 1) backwards; }
+@keyframes statsRise { from { opacity: 0; transform: translateY(14px) scale(.9, .72); } to { opacity: 1; transform: none; } }
+.stats-breathe { transform-origin: 50% 100%; animation: statsBreathe 6s ease-in-out 1.4s infinite; }
+@keyframes statsBreathe {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(.996, 1.016) rotate(.5deg); }
+  50% { transform: scale(1, 1) rotate(0deg); }
+  75% { transform: scale(.996, 1.016) rotate(-.5deg); }
+}
+/* Happy eyes after a new Spec: the lids close halfway for a moment, then the normal blinking carries on. */
+.stats-happy .cat-eyelid { animation: catSquint 1100ms ease-in-out, catBlink 4.6s 1.4s infinite; }
+.cat-spark { opacity: 0; animation: catSpark 1100ms ease-out; }
+@keyframes catSpark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0) rotate(0deg); }
+  25% { opacity: 1; transform: translate(calc(var(--sx) * .6), calc(var(--sy) * .6)) scale(1.1) rotate(45deg); }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.4) rotate(120deg); }
+}
+/* A number changed: it pops, and "+N" floats up from it. */
+.stat-pop { animation: statPop 480ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes statPop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.stat-plus { opacity: 0; animation: statPlus 1500ms ease-out; }
+@keyframes statPlus {
+  0% { opacity: 0; transform: translate(-50%, 14px) scale(.6); }
+  18% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+  70% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -32px) scale(1); }
+}
+.live-dot { animation: liveDot 2s ease-out infinite; }
+@keyframes liveDot { 0% { transform: scale(1); opacity: .6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+.cat-idle { transform-origin: 50% 90%; animation: catIdle 8s ease-in-out 1.4s infinite; }
+@keyframes catIdle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  10% { transform: translateY(-2px) rotate(0deg); }
+  20% { transform: translateY(0) rotate(0deg); }
+  38%, 46% { transform: translateY(0) rotate(-5deg); }
+  58% { transform: translateY(0) rotate(0deg); }
+  74%, 82% { transform: translateY(0) rotate(5deg); }
+  94% { transform: translateY(0) rotate(0deg); }
+}
+.cat-eyelid { transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0); animation: catBlink 4.6s 1.2s infinite; }
+@keyframes catBlink { 0%, 90%, 100% { transform: scaleY(0); } 93%, 95.5% { transform: scaleY(1); } }
+
+/* The helper cat (components/AnimatedCat.tsx, the corner button and the chat header). It lives in a small
+   black circle, so every move stays inside it: --lift is how far it may jump (px) on that cat's size.
+   One-shot moods replay when their layer is re-keyed; loops (think, work, nudge) run while the state lasts.
+   Transform and opacity only, so it costs the phone almost nothing; "reduce motion" cuts all of it. */
+.cat-pop { animation: catPop 650ms 200ms cubic-bezier(.34, 1.56, .64, 1) backwards; }
+@keyframes catPop { from { opacity: 0; transform: scale(.35) translateY(10px); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
+.cat-m { transform-origin: 50% 85%; }
+.cat-m-hop { animation: catMHop 560ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes catMHop { 0%, 100% { transform: none; } 35% { transform: translateY(calc(var(--lift, 6px) * -1)) rotate(-6deg) scale(1.06); } }
+.cat-m-cheer { animation: catMCheer 1100ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes catMCheer {
+  0%, 100% { transform: none; }
+  15% { transform: translateY(calc(var(--lift, 6px) * -1)) rotate(-12deg) scale(1.1); }
+  35% { transform: translateY(calc(var(--lift, 6px) * -.4)) rotate(12deg) scale(1.1); }
+  55% { transform: translateY(calc(var(--lift, 6px) * -.9)) rotate(-8deg) scale(1.06); }
+  80% { transform: translateY(0) rotate(4deg) scale(1.02); }
+}
+.cat-m-oops { animation: catMOops 640ms ease-in-out; }
+@keyframes catMOops { 0%, 100% { transform: none; } 15% { transform: rotate(-13deg); } 35% { transform: rotate(11deg); } 55% { transform: rotate(-8deg); } 75% { transform: rotate(5deg); } }
+.cat-m-wave { animation: catMWave 950ms ease-in-out; }
+@keyframes catMWave {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(calc(var(--lift, 6px) * -.5)) rotate(-14deg); }
+  40% { transform: translateY(calc(var(--lift, 6px) * -.5)) rotate(12deg); }
+  60% { transform: translateY(calc(var(--lift, 6px) * -.3)) rotate(-10deg); }
+  80% { transform: rotate(6deg); }
+}
+/* Thinking (a search is running): the head sways side to side. */
+.cat-m-think { animation: catMThink 1.5s ease-in-out infinite; }
+@keyframes catMThink { 0%, 100% { transform: rotate(-8deg); } 50% { transform: translateY(-1px) rotate(8deg); } }
+/* Working (a Spec is being written): a steady little bob, like typing. */
+.cat-m-work { animation: catMWork 620ms ease-in-out infinite alternate; }
+@keyframes catMWork { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(calc(var(--lift, 6px) * -.35)) rotate(2deg) scale(1.03); } }
+/* Something is waiting (an unread message): a small wiggle every few seconds. */
+.cat-m-nudge { animation: catMNudge 4.5s ease-in-out infinite; }
+@keyframes catMNudge { 0%, 78%, 100% { transform: none; } 82% { transform: translateY(calc(var(--lift, 6px) * -.6)) rotate(-9deg); } 88% { transform: rotate(8deg); } 94% { transform: rotate(-4deg); } }
+/* Happy eyes: the lids close halfway for a moment. */
+.cat-squint .cat-eyelid { animation: catSquint 1200ms ease-in-out; }
+@keyframes catSquint { 0%, 100% { transform: scaleY(0); } 20%, 75% { transform: scaleY(.55); } }
+/* The chat panel is carried in and out by a liquid blob (components/LiquidMorph.tsx). While it moves the panel is
+   see-through and its content is hidden; the content fades in when the liquid is nearly full, then the panel's own
+   white background, border and shadow fade in under it. Results and chips pop in one after another. */
+.cat-panel { transition: background-color 180ms ease, border-color 180ms ease, box-shadow 260ms ease; }
+.cat-panel > * { transition: opacity 220ms ease; }
+.cat-panel[data-liquid="true"] { background-color: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
+.cat-panel[data-reveal="false"] > * { opacity: 0; }
+.pop-in { animation: popIn 320ms cubic-bezier(.34, 1.4, .64, 1) backwards; }
+@keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Caret blink: 1.25s ease-out (v0) */
+.caret-blink { animation: caretBlink 1.25s ease-out infinite; }
+@keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Spinner: 1.5s linear infinite (v0) */
+.spinner { animation: spin 1.5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Logo hover: transition-all 300ms ease-out, opacity 65% -> 100% (v0) */
+.logo-hover { transition: all 300ms ease-out; opacity: 0.65; }
+.logo-hover:hover { opacity: 1; }
+
+/* Card hover lift + shadow: 150ms cubic-bezier(.4,0,.2,1) (v0 most common easing) */
+.v0-hover { transition: transform 150ms cubic-bezier(.4, 0, .2, 1), box-shadow 150ms cubic-bezier(.4, 0, .2, 1); }
+@media (hover: hover) { .v0-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(23, 23, 23, 0.08); } }
+
+/* --- Live preview (PreviewSite) motion — all v0 values --- */
+/* Scroll reveal: 300ms cubic-bezier(.455,.03,.515,.955) */
+.pv-reveal { opacity: 0; transform: translateY(12px); transition: opacity 300ms cubic-bezier(.455, .03, .515, .955), transform 300ms cubic-bezier(.455, .03, .515, .955); }
+.pv-reveal-visible { opacity: 1; transform: translateY(0); }
+/* Preview card hover: 150ms cubic-bezier(.4,0,.2,1) */
+.pv-card { transition: transform 150ms cubic-bezier(.4, 0, .2, 1), box-shadow 150ms cubic-bezier(.4, 0, .2, 1); }
+@media (hover: hover) { .pv-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(23, 23, 23, 0.08); } }
+/* Preview row hover: 150ms cubic-bezier(.4,0,.2,1) */
+.pv-row { transition: background-color 150ms cubic-bezier(.4, 0, .2, 1); }
+.pv-row:hover { filter: brightness(0.96); }
+/* Preview chart bars: 700ms cubic-bezier(.22,1,.36,1) */
+.pv-bar { transition: height 700ms cubic-bezier(.22, 1, .36, 1); }
+.pv-bar-h { transition: width 700ms cubic-bezier(.22, 1, .36, 1); }
+/* Preview marquee: 30s linear infinite */
+.pv-marquee { animation: pvMarquee 30s linear infinite; }
+@keyframes pvMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Preview accordion chevron: 200ms ease-out */
+.pv-chevron { transition: transform 200ms ease-out; }
+/* Preview nav link hover: 150ms */
+.pv-link { transition: opacity 150ms cubic-bezier(.4, 0, .2, 1); }
+.pv-link:hover { opacity: 0.6; }
+
+/* Adcker (INSPEKSI TERMINAL): ease-custom-less — the exact cubic-bezier
+   is NOT in the HTML (CSS download failed), so the CSS `ease` keyword is
+   the honest fallback, never presented as measured. Used for the menu-link
+   1000ms transition and the Showreel 700ms label shift. */
+.ease-custom-less { transition-timing-function: ease; }
+.adcker-showreel { transition: transform 700ms ease; }
+.group:hover .adcker-showreel { transform: translateX(8px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

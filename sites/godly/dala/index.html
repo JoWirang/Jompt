@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrik Prime</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: white; font-family: sans-serif; font-size: 16px; line-height: 1.6; }
+  a, button { cursor: pointer; }
+
+  /* ---- Header fixed (layout teramati; sticky §8A r8 BELUM) ---- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 32px; background: black;
+  }
+  header .logo { font-size: 26px; font-weight: bold; color: white; }
+  header nav { display: flex; align-items: center; gap: 28px; font-size: 13px; letter-spacing: 1px; }
+  header nav span { color: white; }
+  .btn {
+    background: violet; color: white; border: none; border-radius: 50px;
+    padding: 12px 26px; font-size: 13px; font-family: sans-serif; letter-spacing: 1px;
+  }
+
+  /* ---- Particle field: canvas fixed full-viewport di belakang konten ---- */
+  #particles { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
+  /* ---- Hero ---- */
+  .hero {
+    position: relative; z-index: 2; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 32px 80px; max-width: 1100px;
+  }
+  .hero .eyebrow { color: gold; font-size: 14px; letter-spacing: 2px; margin-bottom: 24px; }
+  .hero h1 { font-size: 72px; line-height: 1.05; font-weight: bold; color: white; margin-bottom: 28px; }
+  /* §8A r3: sub-heading reveal — splitTextRotateIn, 1 detik, delay 1 detik, rotate 7°, ease expo.out */
+  .hero h2 {
+    font-size: 34px; line-height: 1.2; font-weight: bold; color: gold;
+    margin-bottom: 28px; overflow: hidden;
+  }
+  .hero h2 .line {
+    display: block; opacity: 0;
+    transform: translateY(100%) rotate(7deg); transform-origin: left top;
+    transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: 1s;
+  }
+  body.revealed .hero h2 .line { opacity: 1; transform: translateY(0) rotate(0deg); }
+  .hero p { font-size: 18px; line-height: 1.6; color: lightgrey; max-width: 560px; margin-bottom: 36px; }
+  .hero .btn { align-self: flex-start; }
+
+  /* ---- Urutan scroll: hanya particle field (section bawah hero TIDAK PERNAH terlihat, tidak dibangun) ---- */
+  .scroll-field { position: relative; z-index: 2; height: 250vh; }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+  <span class="logo">Metrik Prime</span>
+  <nav>
+    <span>MANIFESTO</span>
+    <span>TEAM</span>
+    <span>BLOG</span>
+    <button class="btn">REQUEST ACCESS</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Unlock collective wisdom.</h1>
+  <h2>
+    <span class="line">STOP MANAGING KNOWLEDGE.</span>
+    <span class="line">START USING IT.</span>
+  </h2>
+  <p>Plug into your team's shared brainpower. Ask Metrik Prime to instantly find anything or anyone from any workplace system. Focus on doing your best work with context, conviction and clarity.</p>
+  <button class="btn">REQUEST ACCESS</button>
+</section>
+
+<!-- Scroll panjang: hanya particle field yang terlihat (sesuai observasi).
+     Section bawah hero tidak dibangun karena tidak pernah terlihat. -->
+<div class="scroll-field"></div>
+
+<script>
+  // §8A r3: sub-heading reveal dimulai setelah delay 1 detik (class ditambah saat load).
+  window.addEventListener('load', function () {
+    document.body.classList.add('revealed');
+  });
+
+  // §8A r4: particle field — segitiga kecil berwarna, morph 3 detik
+  // (Power0.easeNone) antar bentuk (sphere, D-shape, scattered cloud)
+  // + rotasi kontinu per-frame (0,0005–0,0015 rad/frame/sumbu).
+  var canvas = document.getElementById('particles');
+  var ctx = canvas.getContext('2d');
+  var W, H, CX, CY;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    CX = W * 0.68; CY = H * 0.5;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var COLORS = ['yellow', 'violet', 'teal', 'white', 'pink'];
+  var N = 320;
+  var particles = [];
+  function shapePoint(shape, i) {
+    var t = (i / N) * Math.PI * 2;
+    var u = (i * 0.6180339887) % 1; // sebaran pseudo-acak deterministik
+    var r = 150 + (u - 0.5) * 90;
+    if (shape === 0) { // sphere
+      var phi = Math.acos(2 * u - 1);
+      var theta = t * 3;
+      return [r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta) * 0.8, r * Math.cos(phi) * 0.6];
+    }
+    if (shape === 1) { // D-shape: setengah bola (sisi datar di kiri)
+      var phi2 = Math.acos(2 * u - 1);
+      var theta2 = t * 3;
+      var x = r * Math.sin(phi2) * Math.cos(theta2);
+      var y = r * Math.sin(phi2) * Math.sin(theta2) * 0.8;
+      var z = r * Math.cos(phi2) * 0.6;
+      if (x < 0) x = x * 0.15;
+      return [x, y, z];
+    }
+    // scattered cloud: tersebar acak
+    return [(u - 0.5) * 700, ((i * 0.7548776662) % 1 - 0.5) * 500, ((i * 0.56984029) % 1 - 0.5) * 300];
+  }
+  for (var i = 0; i < N; i++) {
+    particles.push({ i: i, color: COLORS[i % COLORS.length], size: 3 + (i % 4) });
+  }
+
+  var shapes = [0, 1, 2, 0];
+  var shapeIdx = 0;
+  var morphStart = performance.now();
+  var MORPH_MS = 3000; // morph 3 detik
+  var HOLD_MS = 2500;
+  var rotX = 0, rotY = 0, rotZ = 0;
+  var SPEED = 0.001; // rad/frame, dalam rentang terukur 0,0005–0,0015
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function draw(now) {
+    var cycle = MORPH_MS + HOLD_MS;
+    var phase = (now - morphStart) % (cycle * shapes.length);
+    var seg = Math.floor(phase / cycle);
+    var segT = (phase % cycle) / MORPH_MS; // 0..1 selama morph, >1 saat hold
+    var from = shapes[seg % shapes.length];
+    var to = shapes[(seg + 1) % shapes.length];
+    var t = Math.min(segT, 1); // linear (Power0.easeNone)
+
+    rotX += SPEED; rotY += SPEED; rotZ += SPEED;
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+    ctx.clearRect(0, 0, W, H);
+    for (var k = 0; k < N; k++) {
+      var p = particles[k];
+      var a = shapePoint(from, p.i), b = shapePoint(to, p.i);
+      var x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t), z = lerp(a[2], b[2], t);
+      // rotasi kontinu per-frame (sumbu X lalu Y)
+      var y1 = y * cosX - z * sinX, z1 = y * sinX + z * cosX;
+      var x2 = x * cosY + z1 * sinY, z2 = -x * sinY + z1 * cosY;
+      var scale = 1 / (1 + z2 / 900);
+      var px = CX + x2 * scale, py = CY + y1 * scale;
+      var s = Math.max(1, p.size * scale);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(px, py - s);
+      ctx.lineTo(px + s, py + s);
+      ctx.lineTo(px - s, py + s);
+      ctx.closePath();
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+</script>
+</body>
+</html>

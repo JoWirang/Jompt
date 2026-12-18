@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAI Camille Laurent Lab Camille Laurent Lab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .home { position: relative; min-height: 100vh; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; padding: 20px 28px; font-size: 14px; letter-spacing: 1px; }
+  header span { cursor: pointer; }
+  .film { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 80px 320px 120px 320px; background: dimgray; color: white; }
+  .film .inner { font-size: 15px; line-height: 1.8; }
+  .film .inner b { display: block; font-size: 18px; margin-bottom: 8px; }
+  .list { position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 10; font-size: 14px; line-height: 2.1; }
+  .list .item { color: silver; cursor: pointer; display: block; background: none; border: none; padding: 0; font-size: 14px; text-align: left; }
+  .list .item.active { color: white; font-weight: bold; }
+  .filters { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 10; display: flex; gap: 24px; font-size: 14px; }
+  .filters span { color: silver; cursor: pointer; }
+  .filters span.active { color: white; font-weight: bold; }
+  .filters span:hover { color: white; }
+  .credits { position: fixed; right: 28px; bottom: 28px; z-index: 10; font-size: 13px; line-height: 1.7; text-align: right; color: white; }
+  /* Project view */
+  .player { background: black; color: white; min-height: 100vh; position: relative; }
+  .player .top { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 28px; font-size: 14px; }
+  .player .top .mid { display: flex; gap: 28px; }
+  .player .top span, .player .top button { cursor: pointer; background: none; border: none; color: white; font-size: 14px; padding: 0; }
+  .player .frame { background: lightsteelblue; color: black; margin: 0 28px; height: 62vh; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 1.8; padding: 24px; }
+  .player .time { text-align: center; padding: 24px; font-size: 15px; }
+  .player h1 { padding: 0 28px 32px; font-size: 20px; }
+</style>
+</head>
+<body>
+
+<div class="view active" id="viewHome">
+  <div class="home">
+    <header><span>KAI Camille Laurent Lab Camille Laurent Lab</span><span>Information</span></header>
+    <div class="film" id="filmBox">
+      <div class="inner" id="filmInner"><b>[VIDEO] film Practice Magazine — loop</b>Film proyek aktif, fullscreen, berputar tanpa durasi terukur.</div>
+    </div>
+    <div class="list" id="projectList"></div>
+    <div class="filters"><span class="active">Selected</span><span>Branded</span><span>Music</span><span>Special</span><span>Beauty</span></div>
+    <div class="credits" id="creditsBox">Director Rawtape<br>Production Smuggler</div>
+  </div>
+</div>
+
+<div class="view" id="viewProject">
+  <div class="player">
+    <div class="top">
+      <span>Info</span>
+      <span class="mid"><button type="button">Pause</button><button type="button">Unmute</button><button type="button">Fullscreen</button></span>
+      <button type="button" id="btnClose">Close</button>
+    </div>
+    <h1>Tom Odell: Don't Let Me Go</h1>
+    <div class="frame">[VIDEO] Tom Odell: Don't Let Me Go<br>Band di studio biru pucat — video tetap 0:00</div>
+    <div class="time">0:00</div>
+  </div>
+</div>
+
+<script>
+  var projects = [
+    { title: 'Prada: Multiple Views', credit: 'Director Martine Syms<br>Production Partner Films Ltd', frame: '[VIDEO] film Prada: Multiple Views — loop<br>Film proyek aktif, fullscreen, berputar tanpa durasi terukur.' },
+    { title: 'Nike: PSG', credit: 'Director Suzie &amp; Leo<br>Production WeFolk', frame: '[VIDEO] film Nike: PSG — loop<br>Film proyek aktif, fullscreen, berputar tanpa durasi terukur.' },
+    { title: 'Fred Perry: Dear Sheffield', credit: 'Director Aria Shahrokhshahi<br>Production Object and Animal', frame: '[VIDEO] film Fred Perry: Dear Sheffield — loop<br>Close-up profil, lalu adegan gym, lalu lengan terangkat dengan langit mendung.' },
+    { title: 'Tom Odell: Don\'t Let Me Go', credit: 'Director Alex Legatt &amp; Tom Odell<br>Production Untold Studio', frame: '[VIDEO] film Tom Odell: Don\'t Let Me Go — loop<br>Band di studio biru pucat.' },
+    { title: 'Practice Magazine', credit: 'Director Rawtape<br>Production Smuggler', frame: '[VIDEO] film Practice Magazine — loop<br>Film proyek aktif, fullscreen, berputar tanpa durasi terukur.' },
+    { title: 'Jorja Smith: Feelings', credit: 'Director Femi Ladi<br>Production Somesuch', frame: '[VIDEO] film Jorja Smith: Feelings — loop<br>Close-up Jorja Smith.' },
+    { title: 'Prada: Cass', credit: '', frame: '[VIDEO] film Prada: Cass — loop<br>Film proyek aktif, fullscreen, berputar tanpa durasi terukur.' },
+    { title: 'IWOYI: Within The Echo', credit: 'Director Tayo Rapoport &amp; Rohan Ayinde<br>Production Noir', frame: '[VIDEO] film IWOYI: Within The Echo — loop<br>Film proyek aktif, fullscreen, berputar tanpa durasi terukur.' }
+  ];
+  var listEl = document.getElementById('projectList');
+  var filmInner = document.getElementById('filmInner');
+  var creditsBox = document.getElementById('creditsBox');
+  var activeIndex = 4; /* Practice Magazine aktif di final reload */
+  function setActive(i) {
+    activeIndex = i;
+    var items = listEl.querySelectorAll('.item');
+    for (var k = 0; k < items.length; k++) items[k].classList.toggle('active', k === i);
+    filmInner.innerHTML = '<b>' + projects[i].frame.split('<br>')[0] + '</b>' + projects[i].frame.split('<br>').slice(1).join('<br>');
+    creditsBox.innerHTML = projects[i].credit;
+  }
+  projects.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item' + (i === activeIndex ? ' active' : '');
+    b.textContent = p.title;
+    b.addEventListener('mouseenter', function () { setActive(i); });
+    b.addEventListener('click', function () {
+      setActive(i);
+      if (p.title.indexOf('Tom Odell') === 0) showView('viewProject');
+    });
+    listEl.appendChild(b);
+  });
+  function showView(id) {
+    var views = document.querySelectorAll('.view');
+    for (var j = 0; j < views.length; j++) views[j].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('btnClose').addEventListener('click', function () { showView('viewHome'); });
+  setActive(activeIndex);
+</script>
+</body>
+</html>

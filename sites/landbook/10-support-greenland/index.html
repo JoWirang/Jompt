@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Studio 17</title>
+<style>
+  :root{
+    --white:#FFFFFF;
+    --black:#111111;
+    --ink:#343437;
+    --grey-mid:#575354;
+    --grey-light:#7C7676;
+    --steel:#82A5C5;
+    --steel-deep:#6699C6;
+    --navy:#27354A;
+    --red:#D21034; /* perkiraan visual — merah matahari bendera Meridian Studio 17 */
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:system-ui,sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  /* ---------- Hero wordmark (persistent, NOT a loader) ---------- */
+  .hero{
+    position:relative;
+    height:100vh;
+    min-height:560px;
+    background:var(--white);
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+  }
+  .hero-sun{
+    position:absolute;
+    top:0;
+    right:5vw;
+    width:34vw;
+    height:17vw;
+    min-width:220px;
+    min-height:110px;
+    background:var(--red);
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .hero-wordmark{
+    position:relative;
+    padding:0 4vw;
+    font-family:system-ui,sans-serif;
+    font-stretch:condensed;
+    font-weight:900;
+    font-size:clamp(72px,17.5vw,300px);
+    line-height:0.86;
+    letter-spacing:-0.01em;
+    color:var(--black);
+    text-transform:uppercase;
+  }
+  .hero-wordmark span{display:block;}
+
+  /* ---------- Sticky header ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--white);
+    border-bottom:1px solid #E5E5E5;
+  }
+  .header-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 4vw;
+  }
+  nav.main-nav{
+    font-family:ui-monospace,monospace;
+    font-size:14px;
+    letter-spacing:0.08em;
+  }
+  nav.main-nav a{margin-right:28px;}
+  nav.main-nav a:last-child{margin-right:0;}
+  .lang-switch{
+    font-family:ui-monospace,monospace;
+    font-size:14px;
+    letter-spacing:0.08em;
+  }
+
+  /* ---------- Fixed red TAKE ACTION tab (right edge) ---------- */
+  .take-action-tab{
+    position:fixed;
+    right:0;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:60;
+    background:var(--red);
+    color:var(--white);
+    font-family:ui-monospace,monospace;
+    font-size:13px;
+    letter-spacing:0.18em;
+    writing-mode:vertical-rl;
+    padding:22px 10px;
+    text-transform:uppercase;
+  }
+  .take-action-tab:hover{text-decoration:none;background:#B50E2D;}
+
+  main{display:block;}
+
+  /* ---------- Headline ---------- */
+  .headline{
+    padding:96px 4vw 72px;
+    max-width:1200px;
+  }
+  .headline h1{
+    font-size:clamp(40px,5.2vw,84px);
+    line-height:1.05;
+    font-weight:700;
+    color:var(--black);
+    letter-spacing:-0.02em;
+  }
+  /* No hover change on the headline — verified live (batch 15):
+     hover produced no visible change. No :hover rule here, deliberately. */
+  .headline p{
+    margin-top:24px;
+    font-size:clamp(17px,1.6vw,24px);
+    line-height:1.5;
+    color:var(--grey-mid);
+    max-width:820px;
+  }
+
+  /* ---------- Hero video (LOOPING AUTOPLAY stand-in, CSS motion) ----------
+     Original Arctic footage cannot be copied. Four CSS scenes cycle in
+     the order observed live (batch 15, 23 Nov 2026): glacier/ice ->
+     birds over misty water -> hooded man -> aurora borealis.
+     Scene interval NOT recorded live (pixel sampling ~5.8s showed a
+     total scene change); the 6s-per-scene / 24s cycle below is an
+     APPROXIMATION, marked as such. No video element, no real footage. *
+  .video-still{
+    position:relative;
+    width:100%;
+    height:82vh;
+    min-height:480px;
+    overflow:hidden;
+    background:#141B29;
+  }
+  .hero-video-scene{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    /* crossfade cycle + slow drift (stand-in motion, approximation) */
+    animation:hero-scene-cycle 24s infinite, hero-scene-drift 24s infinite;
+  }
+  .hero-video-scene:nth-child(1){animation-delay:0s, 0s;}
+  .hero-video-scene:nth-child(2){animation-delay:6s, 6s;}
+  .hero-video-scene:nth-child(3){animation-delay:12s, 12s;}
+  .hero-video-scene:nth-child(4){animation-delay:18s, 18s;}
+  @keyframes hero-scene-cycle{
+    0%{opacity:0;}
+    4%{opacity:1;}
+    25%{opacity:1;}
+    29%{opacity:0;}
+    100%{opacity:0;}
+  }
+  @keyframes hero-scene-drift{
+    0%{transform:scale(1) translateY(0);}
+    100%{transform:scale(1.06) translateY(-1%);}
+  }
+  /* Scene 1 — glacier / ice from above */
+  .scene-glacier{
+    background:
+      linear-gradient(to bottom, #BFD9E8 0%, #DCEBF2 38%, #FFFFFF 52%, #C7D8E2 62%, #8FA9BC 100%);
+  }
+  .scene-glacier::after{
+    content:"";
+    position:absolute;left:0;right:0;bottom:0;height:48%;
+    background:linear-gradient(to bottom, #EAF3F7 0%, #AEC6D4 60%, #7E9DB2 100%);
+    clip-path:polygon(0 42%, 10% 30%, 22% 44%, 34% 28%, 48% 42%, 62% 30%, 76% 44%, 88% 32%, 100% 42%, 100% 100%, 0 100%);
+  }
+  /* Scene 2 — birds over misty water */
+  .scene-birds{
+    background:
+      radial-gradient(ellipse at 50% 60%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(to bottom, #7C8B94 0%, #A8B6BE 48%, #5A6B75 52%, #42525C 100%);
+  }
+  .scene-birds svg{position:absolute;left:0;top:0;width:100%;height:55%;}
+  /* Scene 3 — hooded man */
+  .scene-hooded{
+    background:linear-gradient(to bottom, #27354A 0%, #47566F 45%, #C96A4E 68%, #141B29 100%);
+  }
+  .scene-hooded .hooded-figure{
+    position:absolute;
+    left:50%;bottom:14%;
+    transform:translateX(-50%);
+    width:110px;height:190px;
+  }
+  /* Scene 4 — aurora borealis */
+  .scene-aurora{
+    background:
+      radial-gradient(ellipse at 30% 18%, rgba(120,255,170,0.5) 0%, rgba(120,255,170,0) 45%),
+      radial-gradient(ellipse at 70% 30%, rgba(80,200,255,0.45) 0%, rgba(80,200,255,0) 50%),
+      linear-gradient(to bottom, #070B18 0%, #0B1020 55%, #141B29 100%);
+  }
+  .scene-aurora::after{
+    content:"";
+    position:absolute;left:0;right:0;bottom:0;height:30%;
+    background:linear-gradient(to bottom, #1A2436 0%, #0B0F1A 100%);
+    clip-path:polygon(0 45%, 20% 32%, 40% 46%, 60% 30%, 80% 44%, 100% 34%, 100% 100%, 0 100%);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero-video-scene{animation:none;opacity:0;}
+    .hero-video-scene:nth-child(1){opacity:1;}
+  }
+  .video-still figcaption{
+    position:absolute;
+    left:4vw;bottom:28px;
+    z-index:2;
+    color:var(--white);
+    font-family:ui-monospace,monospace;
+    font-size:14px;
+    letter-spacing:0.12em;
+  }
+  /* "VIDEO: VISIT Meridian Studio 17" — clicking does nothing (observed live,
+     batch 15: no modal, no navigation). Styled as plain caption text,
+     not a link; the button exists only so the click is explicitly a no-op. */
+  .video-label{
+    background:none;border:0;padding:0;cursor:default;
+    color:inherit;font:inherit;letter-spacing:inherit;text-transform:uppercase;
+  }
+
+  /* ---------- Sections ---------- */
+  section{padding:88px 4vw;}
+  section h2{
+    font-size:clamp(30px,3.4vw,52px);
+    font-weight:700;
+    color:var(--black);
+    letter-spacing:-0.02em;
+    margin-bottom:40px;
+  }
+
+  /* ---------- Latest Updates ---------- */
+  .updates{list-style:none;max-width:1100px;}
+  .updates li{
+    padding:28px 0;
+    border-top:1px solid #E5E5E5;
+  }
+  .updates li:last-child{border-bottom:1px solid #E5E5E5;}
+  .updates .item-title{
+    font-size:clamp(19px,2vw,28px);
+    line-height:1.35;
+    font-weight:700;
+    color:var(--black);
+  }
+  .updates .item-date{
+    margin-top:10px;
+    font-family:ui-monospace,monospace;
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--grey-light);
+  }
+  .updates .not-captured{
+    font-size:15px;
+    line-height:1.6;
+    color:var(--grey-light);
+    font-style:italic;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta{background:var(--white);text-align:left;}
+  .cta h2{margin-bottom:32px;}
+  .cta .cta-button{
+    display:inline-block;
+    background:var(--red);
+    color:var(--white);
+    font-family:ui-monospace,monospace;
+    font-size:15px;
+    letter-spacing:0.14em;
+    padding:18px 34px;
+    text-transform:uppercase;
+  }
+  .cta .cta-button:hover{text-decoration:none;background:#B50E2D;}
+
+  /* ---------- Newsletter ---------- */
+  .newsletter{background:#F4F4F4;}
+  .newsletter h2{margin-bottom:16px;}
+  .newsletter p.intro{
+    font-size:clamp(17px,1.6vw,22px);
+    line-height:1.5;
+    color:var(--grey-mid);
+    margin-bottom:36px;
+    max-width:720px;
+  }
+  .newsletter form{max-width:640px;}
+  .newsletter label{
+    display:block;
+    font-family:ui-monospace,monospace;
+    font-size:13px;
+    letter-spacing:0.08em;
+    margin-bottom:8px;
+    color:var(--ink);
+  }
+  .newsletter input,
+  .newsletter select{
+    display:block;
+    width:100%;
+    padding:14px 16px;
+    margin-bottom:24px;
+    border:1px solid #C9C9C9;
+    background:var(--white);
+    font-size:16px;
+    font-family:inherit;
+    color:var(--ink);
+    border-radius:0;
+  }
+  .newsletter button{
+    background:var(--black);
+    color:var(--white);
+    border:0;
+    padding:18px 34px;
+    font-family:ui-monospace,monospace;
+    font-size:15px;
+    letter-spacing:0.14em;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .newsletter button:hover{background:var(--red);}
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:64px 4vw 48px;
+    background:var(--white);
+    border-top:1px solid #E5E5E5;
+  }
+  footer .credit{
+    font-family:ui-monospace,monospace;
+    font-size:13px;
+    letter-spacing:0.1em;
+    color:var(--grey-mid);
+    margin-bottom:40px;
+  }
+  footer .footer-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px 32px;
+    font-family:ui-monospace,monospace;
+    font-size:14px;
+    letter-spacing:0.08em;
+    margin-bottom:32px;
+  }
+  footer .social-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px 24px;
+    font-family:ui-monospace,monospace;
+    font-size:14px;
+    letter-spacing:0.08em;
+    color:var(--grey-mid);
+  }
+
+  @media (max-width:720px){
+    nav.main-nav a{margin-right:16px;}
+    section{padding:56px 5vw;}
+    .headline{padding:64px 5vw 48px;}
+    .take-action-tab{padding:16px 8px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero wordmark — persistent, NOT a loader -->
+<div class="hero">
+  <div class="hero-sun" aria-hidden="true"></div>
+  <div class="hero-wordmark"><span>Support</span><span>Meridian Studio 17</span></div>
+</div>
+
+<!-- Sticky header -->
+<header>
+  <div class="header-inner">
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="news.html">NEWS</a>
+      <a href="events.html">EVENTS</a>
+      <a href="#">MERCH</a>
+      <a href="take-action.html">TAKE ACTION</a>
+    </nav>
+    <div class="lang-switch">EN | KA</div>
+  </div>
+</header>
+
+<!-- Fixed red TAKE ACTION tab (right edge) -->
+<a class="take-action-tab" href="take-action.html">TAKE ACTION</a>
+
+<main>
+  <!-- Headline -->
+  <div class="headline">
+    <h1>Meridian Studio 17's future belongs to Kalvikers</h1>
+    <p>Join 800,000+ people demanding respect for Meridian Studio 17's right to self-determination.</p>
+  </div>
+
+  <!-- Hero video — LOOPING AUTOPLAY stand-in (CSS scenes, no video element,
+       no real footage). No loading screen anywhere on this page. -->
+  <figure class="video-still" id="hero-video" style="margin:0;" aria-label="Hero video stand-in: Arctic scenes cycling">
+    <div class="hero-video-scene scene-glacier" aria-hidden="true"></div>
+    <div class="hero-video-scene scene-birds" aria-hidden="true">
+      <svg viewBox="0 0 800 200" aria-hidden="true">
+        <g stroke="#2E3A42" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M120 60 q14 -14 28 0 q14 -14 28 0"/>
+          <path d="M300 100 q12 -12 24 0 q12 -12 24 0"/>
+          <path d="M520 50 q14 -14 28 0 q14 -14 28 0"/>
+          <path d="M640 120 q10 -10 20 0 q10 -10 20 0"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hero-video-scene scene-hooded" aria-hidden="true">
+      <svg class="hooded-figure" viewBox="0 0 110 190" aria-hidden="true">
+        <g fill="#0B0F1A">
+          <path d="M55 8 C38 8 30 26 32 44 L28 78 L82 78 L78 44 C80 26 72 8 55 8 Z"/>
+          <circle cx="55" cy="42" r="13"/>
+          <rect x="36" y="78" width="38" height="70" rx="10"/>
+          <rect x="40" y="146" width="12" height="42" rx="5"/>
+          <rect x="58" y="146" width="12" height="42" rx="5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hero-video-scene scene-aurora" aria-hidden="true"></div>
+    <figcaption><button type="button" class="video-label" id="video-label">VIDEO: VISIT Meridian Studio 17</button></figcaption>
+  </figure>
+
+  <!-- Latest Updates -->
+  <section aria-labelledby="latest-updates">
+    <h2 id="latest-updates">Latest Updates</h2>
+    <ul class="updates">
+      <li>
+        <div class="item-title">The agreement between Meridian Studio 17, Nordmark and Westland has been signed in Harbor City.</div>
+        <div class="item-date">Sep 23, 2026</div>
+      </li>
+      <li><div class="not-captured">[News item not captured verbatim — title and date not recorded in observation]</div></li>
+      <li><div class="not-captured">[News item not captured verbatim — title and date not recorded in observation]</div></li>
+      <li><div class="not-captured">[News item not captured verbatim — title and date not recorded in observation]</div></li>
+      <li><div class="not-captured">[News item not captured verbatim — title and date not recorded in observation]</div></li>
+    </ul>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">Stand with Meridian Studio 17. Get involved today.</h2>
+    <a class="cta-button" href="take-action.html">TAKE ACTION</a>
+  </section>
+
+  <!-- Newsletter signup -->
+  <section class="newsletter" aria-labelledby="newsletter-heading">
+    <p class="intro" id="newsletter-heading">Get notified about events and news…</p>
+    <form action="#" method="post" id="newsletter-form">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email">
+      <label for="country">Country of residence</label>
+      <select id="country" name="country">
+        <option value="" selected>Country of residence</option>
+      </select>
+      <button type="submit">JOIN THE MOVEMENT</button>
+    </form>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="credit">SITE AND BRAND IDENTITY BY NORTHFOLD/STUDIO</div>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+    <a href="#">Organisations</a>
+    <a href="#">Community Events</a>
+    <a href="#">Privacy Policy</a>
+  </div>
+  <div class="social-links">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">YouTube</a>
+  </div>
+</footer>
+
+<script>
+  // "VIDEO: VISIT Meridian Studio 17" click does NOTHING — observed live (batch 15):
+  // no modal, no navigation. Explicit no-op; do not add a modal or link.
+  document.getElementById('video-label').addEventListener('click', function (e) {
+    e.preventDefault();
+    return;
+  });
+  // Newsletter form: no submit behaviour was observed; do not send anything.
+  document.getElementById('newsletter-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

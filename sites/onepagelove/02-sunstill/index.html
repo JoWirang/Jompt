@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EchoShift Works</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: system-ui, sans-serif;
+    color: #111111;
+    background: #ffffff;
+  }
+
+  
+  .wall {
+    position: fixed; inset: 0;
+    background: linear-gradient(115deg, #fff8ec 0%, #ffffff 45%, #fff3da 100%);
+    overflow: hidden;
+  }
+  
+  .wall .light {
+    position: absolute; inset: -20%;
+    background:
+      radial-gradient(ellipse 70% 55% at var(--sun-x, 68%) var(--sun-y, 30%),
+        rgba(255, 196, 107, 0.55) 0%,
+        rgba(255, 214, 140, 0.28) 45%,
+        rgba(255, 214, 140, 0) 75%);
+    transition: background 0.15s linear;
+    pointer-events: none;
+  }
+  
+  .wall .shadows {
+    position: absolute; inset: -30%;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(90, 70, 50, 0.20) 0px,
+      rgba(90, 70, 50, 0.20) 26px,
+      rgba(90, 70, 50, 0) 26px,
+      rgba(90, 70, 50, 0) 78px
+    );
+    transform: rotate(var(--shadow-angle, 24deg));
+    opacity: var(--shadow-opacity, 0.8);
+    transition: transform 0.15s linear, opacity 0.3s ease;
+    pointer-events: none;
+  }
+  
+  .wall.pattern-2 .shadows { 
+    background:
+      repeating-linear-gradient(90deg, rgba(90,70,50,0.22) 0 14px, rgba(90,70,50,0) 14px 190px),
+      repeating-linear-gradient(0deg, rgba(90,70,50,0.22) 0 14px, rgba(90,70,50,0) 14px 150px);
+  }
+  .wall.pattern-4 .shadows { 
+    background: repeating-linear-gradient(0deg,
+      rgba(90,70,50,0.28) 0 10px, rgba(90,70,50,0) 10px 34px);
+  }
+  .wall.pattern-5 .shadows { 
+    background:
+      radial-gradient(ellipse 34% 62% at 50% 78%, rgba(255, 220, 150, 0.30) 0 62%, rgba(255, 220, 150, 0) 64%),
+      repeating-linear-gradient(0deg, rgba(90,70,50,0.16) 0 8px, rgba(90,70,50,0) 8px 90px);
+    opacity: 0.9;
+  }
+  .wall.pattern-3 .shadows { 
+    background:
+      linear-gradient(115deg, rgba(255,255,255,0.35) 0 22%, rgba(90,70,50,0) 22% 48%, rgba(255,220,150,0.25) 48% 60%, rgba(90,70,50,0) 60%),
+      repeating-linear-gradient(115deg, rgba(90,70,50,0.14) 0 10px, rgba(90,70,50,0) 10px 64px);
+  }
+  .wall.pattern-6 .shadows { background: repeating-linear-gradient(45deg, rgba(90,70,50,0.18) 0 18px, rgba(90,70,50,0) 18px 90px); }
+  .wall.pattern-7 .shadows { background: repeating-linear-gradient(90deg, rgba(90,70,50,0.20) 0 20px, rgba(90,70,50,0) 20px 120px); }
+  .wall.pattern-8 .shadows { 
+    background:
+      radial-gradient(circle 26px at 18% 30%, rgba(120,110,95,0.20) 0 24px, rgba(120,110,95,0) 26px),
+      radial-gradient(circle 18px at 42% 62%, rgba(120,110,95,0.18) 0 16px, rgba(120,110,95,0) 18px),
+      radial-gradient(circle 30px at 66% 24%, rgba(120,110,95,0.16) 0 28px, rgba(120,110,95,0) 30px),
+      radial-gradient(circle 14px at 82% 70%, rgba(120,110,95,0.18) 0 12px, rgba(120,110,95,0) 14px),
+      radial-gradient(circle 22px at 30% 82%, rgba(120,110,95,0.14) 0 20px, rgba(120,110,95,0) 22px);
+    opacity: 0.9;
+  }
+  .wall.pattern-9 .shadows { background: repeating-linear-gradient(0deg, rgba(90,70,50,0.14) 0 8px, rgba(90,70,50,0) 8px 16px); }
+  .wall.pattern-10 .shadows { background: repeating-linear-gradient(90deg, rgba(90,70,50,0.16) 0 8px, rgba(90,70,50,0) 8px 46px); }
+  .wall.pattern-11 .shadows { background: repeating-linear-gradient(0deg, rgba(90,70,50,0.20) 0 60px, rgba(90,70,50,0) 60px 140px); }
+  .wall.pattern-12 .shadows { background: repeating-linear-gradient(30deg, rgba(90,70,50,0.18) 0 12px, rgba(90,70,50,0) 12px 60px); }
+  .wall.pattern-13 .shadows { background: repeating-linear-gradient(0deg, rgba(90,70,50,0.22) 0 16px, rgba(90,70,50,0) 16px 48px); }
+  .wall.pattern-14 .shadows { background: repeating-linear-gradient(90deg, rgba(90,70,50,0.22) 0 30px, rgba(90,70,50,0) 30px 70px); }
+  .wall.pattern-15 .shadows { background: repeating-linear-gradient(0deg, rgba(90,70,50,0.12) 0 4px, rgba(90,70,50,0) 4px 12px); }
+  .wall.pattern-16 .shadows { background: repeating-linear-gradient(60deg, rgba(90,70,50,0.20) 0 22px, rgba(90,70,50,0) 22px 100px); }
+  
+  .wall.overcast .light { opacity: 0.15; }
+  .wall.overcast .shadows { opacity: 0.08; }
+  .wall.overcast::after {
+    content: ""; position: absolute; inset: 0;
+    background: rgba(128, 128, 128, 0.35); 
+    pointer-events: none;
+  }
+  
+  .wall.pattern-3::before {
+    content: ""; position: absolute; left: 0; bottom: 0;
+    width: 38%; height: 46%; z-index: 1;
+    background: linear-gradient(135deg,
+      rgba(255, 0, 0, 0.45) 0%, rgba(255, 165, 0, 0.45) 18%,
+      rgba(255, 235, 0, 0.45) 36%, rgba(0, 200, 80, 0.45) 54%,
+      rgba(0, 120, 255, 0.45) 72%, rgba(150, 0, 255, 0.45) 90%);
+    filter: blur(3px); 
+    border-radius: 0 60% 0 0;
+    pointer-events: none;
+  }
+  
+  .wall.after-1730 .light {
+    background:
+      radial-gradient(ellipse 75% 50% at var(--sun-x, 78%) var(--sun-y, 62%),
+        rgba(255, 170, 80, 0.60) 0%,
+        rgba(255, 190, 110, 0.30) 45%,
+        rgba(255, 190, 110, 0) 75%);
+  }
+
+  
+  .wall-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video-error {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    font-size: 13px; font-weight: 600; color: rgba(0, 0, 0, 0.55);
+    background: rgba(255, 255, 255, 0.65); padding: 6px 12px; border-radius: 999px;
+    pointer-events: none; z-index: 2; white-space: nowrap;
+  }
+  .menubar {
+    position: fixed; top: 0; left: 0; right: 0; height: 28px;
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 14px; padding: 0 14px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    font-size: 13px; font-weight: 600; color: #111;
+    z-index: 20;
+  }
+  .menubar .syslogo { font-size: 15px; line-height: 1; }
+  .menubar svg { display: block; }
+  .menubar .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  
+  .intro {
+    position: fixed; top: 52px; left: 32px; z-index: 10; max-width: 560px;
+  }
+  .intro .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; margin-bottom: 14px; }
+  .intro h1 { font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
+  .intro .tagline { margin-top: 18px; font-size: 21px; line-height: 1.35; font-weight: 500; color: #222; }
+  .intro .tagline .sunlight {
+    font-family: serif;
+    font-style: italic; font-weight: 400; font-size: 1.35em;
+  }
+
+  
+  .panel {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+    width: min(560px, calc(100vw - 32px));
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(60, 45, 20, 0.18);
+    padding: 18px 20px 16px;
+    z-index: 15;
+  }
+  .panel h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+  .panel .subhead { font-size: 13.5px; color: #555; margin-top: 2px; margin-bottom: 14px; }
+
+  .patterns {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    margin-bottom: 14px;
+  }
+  .thumb {
+    appearance: none; border: 1px solid rgba(0,0,0,0.08); border-radius: 10px;
+    aspect-ratio: 1; cursor: pointer; padding: 0; position: relative;
+    background: linear-gradient(135deg, #fff6e0, #ffe3ae);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5);
+  }
+  .thumb span {
+    position: absolute; left: 4px; bottom: 3px; font-size: 10px; font-weight: 700; color: #333;
+  }
+  .thumb .pname {
+    position: absolute; left: 0; right: 0; top: -18px; font-size: 10px; font-weight: 600;
+    color: #444; white-space: nowrap; text-align: center; display: none;
+  }
+  .thumb:hover .pname, .thumb.active .pname { display: block; }
+  .thumb.active { outline: 2px solid #111; outline-offset: 1px; }
+  .thumb[data-pattern="2"] { background: linear-gradient(90deg, #fff6e0 46%, #d8c49a 46% 54%, #fff6e0 54%); }
+  .thumb[data-pattern="4"] { background: repeating-linear-gradient(0deg, #ffe9bd 0 4px, #cbb27f 4px 6px); }
+  .thumb[data-pattern="5"] { background: radial-gradient(circle 5px at 30% 35%, #b7a586 0 4px, transparent 5px), radial-gradient(circle 4px at 65% 60%, #b7a586 0 3px, transparent 4px), linear-gradient(135deg, #eef2f5, #dfe9ee); }
+
+  .toggles { display: flex; gap: 28px; margin-bottom: 14px; }
+  .toggle-row { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+  .switch {
+    appearance: none; width: 46px; height: 28px; border-radius: 999px; cursor: pointer;
+    background: rgba(0,0,0,0.18); position: relative; transition: background 0.2s ease; flex: none;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    transition: left 0.2s ease;
+  }
+  .switch:checked { background: #34c759; }
+  .switch:checked::after { left: 20px; }
+
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row .sun-icon { flex: none; }
+  .slider-row input[type="range"] {
+    flex: 1; appearance: none; -webkit-appearance: none; height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, #ffd98a, #ff9e4f); outline: none; cursor: pointer;
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 1px solid rgba(0,0,0,0.12); box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+  }
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 1px solid rgba(0,0,0,0.12); box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+  }
+  .slider-time { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+  .slider-labels {
+    display: flex; justify-content: space-between; margin-top: 7px;
+    font-size: 12px; font-weight: 600; color: #555; font-variant-numeric: tabular-nums;
+  }
+  .after-label {
+    display: none; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #8a5a12;
+  }
+  .after-label.show { display: block; }
+
+  
+  .corner-note {
+    position: fixed; left: 32px; bottom: 28px; z-index: 10; font-size: 13px; color: #444;
+  }
+  .corner-note a { color: #111; font-weight: 600; }
+  .corner-legal {
+    position: fixed; right: 32px; bottom: 28px; z-index: 10; font-size: 13px;
+  }
+  .corner-legal a { color: #444; text-decoration: none; }
+  .corner-legal a:hover { text-decoration: underline; }
+
+  
+  .download {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    z-index: 15;
+    display: inline-block;
+    background: #111; color: #fff; text-decoration: none;
+    font-size: 14px; font-weight: 700;
+    padding: 11px 22px; border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+  }
+  
+  @media (max-width: 1100px) {
+    .corner-note, .corner-legal { display: none; }
+    .intro h1 { font-size: 34px; }
+  }
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+  
+  <div class="wall pattern-1" id="wall" aria-hidden="true">
+    <div class="wall-video" aria-hidden="true"></div>
+    <p class="video-error" id="video-error">Unable to play media.</p>
+    <div class="light"></div>
+    <div class="shadows"></div>
+  </div>
+
+  
+  <div class="menubar">
+    <span class="syslogo" aria-hidden="true">&#9679;</span>
+    <span>EchoShift Works</span>
+    <span aria-hidden="true">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+        <path d="M8 9.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM8 6.2c-1.5 0-2.9.6-3.9 1.6l1.4 1.4A3.6 3.6 0 0 1 8 8.4c1 0 1.9.3 2.5.8l1.4-1.4A5.6 5.6 0 0 0 8 6.2zM8 2.8c-2.4 0-4.7 1-6.3 2.6l1.4 1.4A7 7 0 0 1 8 5c1.9 0 3.6.7 4.9 1.8l1.4-1.4A9 9 0 0 0 8 2.8zM8 0C4.7 0 1.7 1.3-.5 3.5l1.4 1.4A10.4 10.4 0 0 1 8 2.2c2.8 0 5.4 1.1 7.3 2.7l1.4-1.4A12.4 12.4 0 0 0 8 0z" fill="#111"/>
+      </svg>
+    </span>
+    <span aria-hidden="true">
+      <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="18" height="11" rx="3" stroke="#111" opacity="0.4"/>
+        <rect x="2" y="2" width="13" height="8" rx="1.5" fill="#111"/>
+        <path d="M20 4v4a2 2 0 0 0 0-4z" fill="#111" opacity="0.5"/>
+      </svg>
+    </span>
+    <span class="clock" id="menubar-clock">Sun 21 Jun 06:30</span>
+  </div>
+
+  
+  <div class="intro">
+    <div class="wordmark">EchoShift Works</div>
+    <h1>Sunlight on your desktop.</h1>
+    <p class="tagline">A live wallpaper of sunlight on a wall. It follows the real sun where you are, from first light to night.</p>
+  </div>
+
+  
+  <section class="panel" aria-label="EchoShift Works">
+    <h2>EchoShift Works</h2>
+    <p class="subhead">Your new favorite way to chase the sun.</p>
+
+    <div class="patterns" id="patterns" role="group" aria-label="Light patterns">
+      <button class="thumb active" data-pattern="1" aria-label="Olive"><span class="pname">Olive</span><span>1</span></button>
+      <button class="thumb" data-pattern="2" aria-label="Blinds"><span class="pname">Blinds</span><span>2</span></button>
+      <button class="thumb" data-pattern="3" aria-label="Prism"><span class="pname">Prism</span><span>3</span></button>
+      <button class="thumb" data-pattern="4" aria-label="Suncatcher"><span class="pname">Suncatcher</span><span>4</span></button>
+      <button class="thumb" data-pattern="5" aria-label="Arch"><span class="pname">Arch</span><span>5</span></button>
+      <button class="thumb" data-pattern="6" aria-label="Komorebi"><span class="pname">Komorebi</span><span>6</span></button>
+      <button class="thumb" data-pattern="7" aria-label="Tidal"><span class="pname">Tidal</span><span>7</span></button>
+      <button class="thumb" data-pattern="8" aria-label="Rainlight"><span class="pname">Rainlight</span><span>8</span></button>
+      <button class="thumb" data-pattern="9" aria-label="Copper"><span class="pname">Copper</span><span>9</span></button>
+      <button class="thumb" data-pattern="10" aria-label="Opaline"><span class="pname">Opaline</span><span>10</span></button>
+      <button class="thumb" data-pattern="11" aria-label="Jali"><span class="pname">Jali</span><span>11</span></button>
+      <button class="thumb" data-pattern="12" aria-label="Shoji"><span class="pname">Shoji</span><span>12</span></button>
+      <button class="thumb" data-pattern="13" aria-label="Glassblock"><span class="pname">Glassblock</span><span>13</span></button>
+      <button class="thumb" data-pattern="14" aria-label="Porthole"><span class="pname">Porthole</span><span>14</span></button>
+      <button class="thumb" data-pattern="15" aria-label="Ribbon"><span class="pname">Ribbon</span><span>15</span></button>
+      <button class="thumb" data-pattern="16" aria-label="Shutters"><span class="pname">Shutters</span><span>16</span></button>
+    </div>
+
+    <div class="toggles">
+      <label class="toggle-row">
+        <input type="checkbox" class="switch" id="toggle-follow">
+        Follow the sun
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" class="switch" id="toggle-overcast">
+        Overcast
+      </label>
+    </div>
+
+    <div class="slider-row">
+      <span class="sun-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" fill="#f5a623"/>
+          <g stroke="#f5a623" stroke-width="2" stroke-linecap="round">
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>
+          </g>
+        </svg>
+      </span>
+      <input type="range" id="time-slider" min="313" max="1277" value="390" step="1" aria-label="Time of day">
+      <span class="slider-time" id="slider-time">06:30</span>
+    </div>
+    <div class="slider-labels">
+      <span>Sunrise 05:13</span>
+      <span>08:42</span>
+      <span>Sunset 21:17</span>
+    </div>
+    <p class="after-label" id="after-label">After 17:30</p>
+  </section>
+
+  
+  <div class="corner-note">
+    A note about the demo &middot; <a href="/thanks/">Lost?</a>
+  </div>
+
+  
+  <div class="corner-legal">
+    <a href="legal.html">Legal</a>
+  </div>
+
+  
+  <a class="download" href="#">Download on the Desktop App Store</a>
+
+<script>
+(function () {
+  var wall = document.getElementById('wall');
+  var slider = document.getElementById('time-slider');
+  var sliderTime = document.getElementById('slider-time');
+  var afterLabel = document.getElementById('after-label');
+  var toggleFollow = document.getElementById('toggle-follow');
+  var toggleOvercast = document.getElementById('toggle-overcast');
+  var clockEl = document.getElementById('menubar-clock');
+
+  var SUNRISE = 313;   // 05:13 (live, Sun 21 Jun, Munich — §8A #2)
+  var SUNSET = 1277;   // 21:17 (live, Sun 21 Jun, Munich — §8A #2)
+  var DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function fmt(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m);
+  }
+
+  function applyTime(mins) {
+    // Sun travels left -> right, high at midday, low near sunrise/sunset.
+    var t = (mins - SUNRISE) / (SUNSET - SUNRISE); // 0..1 across the day
+    var sunX = 12 + t * 72;                          // 12% .. 84%
+    var sunY = 62 - Math.sin(t * Math.PI) * 44;      // low at ends, high at noon
+    var angle = -38 + t * 76;                        // shadow angle sweeps with the sun
+    var shadowOpacity = 0.55 + Math.sin(t * Math.PI) * 0.3;
+    wall.style.setProperty('--sun-x', sunX.toFixed(1) + '%');
+    wall.style.setProperty('--sun-y', sunY.toFixed(1) + '%');
+    wall.style.setProperty('--shadow-angle', angle.toFixed(1) + 'deg');
+    wall.style.setProperty('--shadow-opacity', shadowOpacity.toFixed(2));
+    sliderTime.textContent = fmt(mins);
+    var after = mins > 1050; // after 17:30
+    wall.classList.toggle('after-1730', after);
+    afterLabel.classList.toggle('show', after);
+  }
+
+  slider.addEventListener('input', function () {
+    applyTime(parseInt(slider.value, 10));
+  });
+
+  // Pattern thumbnails: click changes the projected light pattern on the wall.
+  document.getElementById('patterns').addEventListener('click', function (e) {
+    var btn = e.target.closest('.thumb');
+    if (!btn) return;
+    document.querySelectorAll('.thumb').forEach(function (t) { t.classList.remove('active'); });
+    btn.classList.add('active');
+    wall.className = 'wall pattern-' + btn.dataset.pattern +
+      (toggleOvercast.checked ? ' overcast' : '') +
+      (parseInt(slider.value, 10) > 1050 ? ' after-1730' : '');
+  });
+
+  // Overcast toggle: diffuses the light, shadows fade.
+  toggleOvercast.addEventListener('change', function () {
+    wall.classList.toggle('overcast', toggleOvercast.checked);
+  });
+
+  // Follow the sun toggle (§8A #2): when switched on, the displayed time
+  // advances RAPIDLY and the sun patch moves, changes shape and colour —
+  // live: 06:30 at load, then 07:20, 12:34 after ~10 s, 14:50, 15:44.
+  // Exact advance rate was NOT measured (§8A #11), so the rate below is an
+  // APPROXIMATION chosen to match the observed order of magnitude
+  // (~30 demo-minutes per real second: 3 min per 100 ms tick).
+  var followTimer = null;
+  function startFollowing() {
+    stopFollowing();
+    followTimer = setInterval(function () {
+      var mins = parseInt(slider.value, 10) + 3; // approx. rate — see comment above
+      if (mins >= SUNSET) { mins = SUNSET; stopFollowing(); toggleFollow.checked = false; }
+      slider.value = mins;
+      applyTime(mins);
+    }, 100);
+  }
+  function stopFollowing() {
+    if (followTimer) { clearInterval(followTimer); followTimer = null; }
+  }
+  toggleFollow.addEventListener('change', function () {
+    if (toggleFollow.checked) { startFollowing(); } else { stopFollowing(); }
+  });
+
+  // Video element (§8A #7): no playable source, never played — it stays in
+  // failed-play state ("Unable to play media."). The error text is shown
+  // from load; the video is never started (no play() call anywhere).
+  var wallVideo = document.getElementById('wall-video');
+  var videoError = document.getElementById('video-error');
+  function showVideoError() { if (videoError) videoError.style.display = 'block'; }
+  if (wallVideo) {
+    wallVideo.addEventListener('error', showVideoError);
+    var wallSrc = wallVideo.querySelector('source');
+    if (wallSrc) wallSrc.addEventListener('error', showVideoError);
+    wallVideo.load(); // triggers the failed-load state; never plays
+    showVideoError();
+  }
+
+  // Single viewport (§8A #8): scrolling does nothing — no scroll, no
+  // parallax, no marquee. overflow:hidden already locks the page; belt and
+  // braces: swallow wheel/touch scroll attempts.
+  window.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  window.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+  // Real-time clock in the fake menu bar (live load snapshot: Sun 21 Jun 06:30).
+  function tickClock() {
+    var now = new Date();
+    var hh = now.getHours(), mm = now.getMinutes();
+    clockEl.textContent = DAY[now.getDay()] + ' ' + now.getDate() + ' ' + MONTH[now.getMonth()] +
+      ' ' + (hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm);
+  }
+  tickClock();
+  setInterval(tickClock, 10000);
+
+  applyTime(parseInt(slider.value, 10));
+  if (toggleFollow.checked) { startFollowing(); }
+})();
+</script>
+</body>
+</html>

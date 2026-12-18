@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Color Fieldnotes Two</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: white; color: black; font-family: sans-serif; }
+  a { color: black; text-decoration: none; }
+  button, input { font-family: sans-serif; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; }
+  .logo { font-size: 24px; font-weight: 700; letter-spacing: -1px; }
+  nav a { margin-left: 28px; font-size: 15px; color: grey; }
+  nav a.active { color: black; }
+  nav a:hover { color: black; font-weight: 700; }
+
+  /* ---------- HERO SLIDER ---------- */
+  .hero { display: grid; grid-template-columns: 140px 1fr 200px; gap: 16px; padding: 0 40px; align-items: stretch; }
+  .hero .caption { font-size: 15px; line-height: 1.5; padding-top: 8px; }
+  .hero .caption .title { font-size: 18px; font-weight: 700; }
+  .hero .olive { background: olive; height: 220px; display: flex; align-items: flex-end; justify-content: center; color: white; font-size: 13px; padding: 10px; }
+  .hero .phone { background: lightgrey; height: 420px; display: flex; align-items: center; justify-content: center; color: black; font-size: 13px; padding: 10px; text-align: center; }
+  .video { position: relative; height: 420px; background: whitesmoke; overflow: hidden; }
+  .video .label { position: absolute; left: 12px; bottom: 10px; font-size: 13px; background: white; padding: 3px 8px; z-index: 5; }
+  .blob { position: absolute; border-radius: 50%; }
+  .blob.b1 { width: 260px; height: 200px; background: olive; left: 12%; top: 18%; animation: morph1 6s ease-in-out infinite alternate; }
+  .blob.b2 { width: 200px; height: 180px; background: saddlebrown; right: 14%; top: 30%; animation: morph2 6s ease-in-out infinite alternate; }
+  .blob.b3 { width: 170px; height: 150px; background: grey; left: 38%; bottom: 8%; animation: morph3 6s ease-in-out infinite alternate; }
+  .blob.circle { width: 60px; height: 60px; background: white; border: 1px solid grey; left: 55%; top: 12%; animation: drift 6s ease-in-out infinite alternate; }
+  @keyframes morph1 { from { transform: translate(0, 0) scale(1); border-radius: 50%; } to { transform: translate(40px, 30px) scale(1.25); border-radius: 42% 58% 55% 45%; } }
+  @keyframes morph2 { from { transform: translate(0, 0) scale(1); border-radius: 50%; } to { transform: translate(-50px, -20px) scale(0.85); border-radius: 58% 42% 45% 55%; } }
+  @keyframes morph3 { from { transform: translate(0, 0) scale(1); border-radius: 50%; } to { transform: translate(30px, -35px) scale(1.15); border-radius: 45% 55% 60% 40%; } }
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-60px, 120px); } }
+
+  .slider-controls { display: flex; gap: 24px; padding: 16px 40px; font-size: 15px; }
+  .slider-controls span { cursor: pointer; }
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta { padding: 80px 40px 40px; font-size: 24px; line-height: 1.6; }
+  .cta .who { font-size: 15px; line-height: 1.7; margin-top: 16px; }
+  footer { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 40px; border-top: 1px solid grey; font-size: 15px; line-height: 1.9; }
+  footer .col h4 { font-size: 15px; margin-bottom: 6px; }
+
+  /* ---------- STUDIO ---------- */
+  .studio { padding: 0 40px 40px; }
+  .studio-intro { font-size: 24px; line-height: 1.5; max-width: 760px; padding: 40px 0 24px; }
+  .studio-intro p { margin-bottom: 16px; }
+  .studio-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 48px; }
+  .studio-photos .photo { background: lightgrey; height: 300px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .studio h2 { font-size: 24px; margin: 40px 0 16px; }
+  .studio h3 { font-size: 18px; margin: 24px 0 8px; }
+  .studio p { font-size: 16px; line-height: 1.65; max-width: 760px; margin-bottom: 12px; }
+  .studio ul { list-style: none; font-size: 16px; line-height: 2; columns: 2; max-width: 760px; }
+  .studio .qa { max-width: 760px; }
+  .studio .qa h3 { margin-top: 28px; }
+  .side { position: fixed; right: 24px; bottom: 24px; width: 320px; z-index: 10; }
+  .newsletter { background: whitesmoke; border: 1px solid grey; padding: 20px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
+  .newsletter h3 { font-size: 16px; margin-bottom: 8px; }
+  .newsletter input { width: 100%; font-size: 14px; padding: 8px 10px; border: 1px solid black; background: white; margin: 10px 0; }
+  .newsletter button { font-size: 14px; padding: 8px 18px; border: 1px solid black; background: black; color: white; }
+  .aaron { background: white; border: 1px solid grey; border-radius: 500px; padding: 10px 18px; font-size: 14px; display: inline-block; }
+  @media (prefers-reduced-motion: reduce) { *, .blob { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE ============ -->
+<section id="home" class="view active">
+  <header>
+    <span class="logo">Fieldnotes Two</span>
+    <nav>
+      <a class="active" data-view="home">Work</a>
+      <a data-view="studio">Studio</a>
+      <a data-dead>Observations</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="caption"><span class="title">Kota</span><br>Brand, Web</div>
+      <div class="olive">Olive image</div>
+    </div>
+    <div class="video" aria-label="Hero video">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+      <div class="blob circle"></div>
+      <span class="label">Kota — hero video</span>
+    </div>
+    <div class="phone">Phone image</div>
+  </div>
+
+  <div class="slider-controls">
+    <span data-dead>← Previous slide</span>
+    <span data-dead>Next slide →</span>
+  </div>
+
+  <div class="cta">
+    <p>Got something to work on? Let&rsquo;s talk.</p>
+    <div class="who">
+      Soren Ellsworth<br>
+      Co-Founder<br>
+      <a data-dead>Book 30 minutes</a><br>
+      <a data-dead>Send an email</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="col">
+      <h4>Find Us</h4>
+      A Color Fieldnotes Two<br>
+      Kanalstrasse 00<br>
+      00000 Rivertown
+    </div>
+    <div class="col">
+      <h4>Contact</h4>
+      <a data-dead>hello@fieldnotestwo.example</a><br>
+      <a data-dead>Instagram</a><br>
+      <a data-dead>LinkedIn</a><br>
+      <a data-dead>Legal Notice</a><br>
+      <a data-dead>Code of Conduct</a><br>
+      <a data-dead>Privacy Policy</a>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section id="studio" class="view">
+  <header>
+    <span class="logo">Fieldnotes Two</span>
+    <nav>
+      <a data-view="home">Work</a>
+      <a class="active" data-view="studio">Studio</a>
+      <a data-dead>Observations</a>
+    </nav>
+  </header>
+
+  <div class="studio">
+    <div class="studio-intro">
+      <p>A Color Fieldnotes Two is a design studio in Rivertown.</p>
+      <p>We do brand and product. Preferably together, because brands that don&rsquo;t shape the product are decoration and products without brand thinking won&rsquo;t stick.</p>
+      <p>We&rsquo;re industry-agnostic, with a sweet spot for complex stuff: new technologies, crowded markets, hard-to-get audiences.</p>
+      <p>We work with small, senior teams, fast iterations, and zero overhead. No layers between you and the people doing the work.</p>
+    </div>
+
+    <div class="studio-photos">
+      <div class="photo">Studio photo 1</div>
+      <div class="photo">Studio photo 2</div>
+    </div>
+
+    <h2>Our Signatures</h2>
+    <h3>Memorable first products</h3>
+    <p>We help early-stage teams go beyond minimum viable and design first products that leave a mark.</p>
+    <h3>Standout challenger brands</h3>
+    <p>We nail your positioning, sharpen the story, and design identities that cut through without being off.</p>
+    <h3>Ecommerce that sells and sticks</h3>
+    <p>We build shopping experiences people actually want to come back to blending content, community, and commerce</p>
+    <h3>Evolve digital icons</h3>
+    <p>Not everything needs to be new. We preserve what works, rethink what&rsquo;s broken, add what&rsquo;s missing.</p>
+
+    <h2>Our Capabilities</h2>
+    <h3>Product</h3>
+    <ul>
+      <li>End-to-end Product Development</li>
+      <li>UX &amp; UI Design</li>
+      <li>Design Systems</li>
+      <li>Frontend and Backend Development</li>
+      <li>Product Discovery</li>
+      <li>Prototyping</li>
+    </ul>
+    <h3>Brand</h3>
+    <ul>
+      <li>Brand Positioning and Strategy</li>
+      <li>Brand Design</li>
+      <li>Tone of Voice Development</li>
+      <li>Naming</li>
+      <li>Copywriting</li>
+      <li>Website Design and Development</li>
+    </ul>
+
+    <h2>Selected Clients</h2>
+    <ul>
+      <li>Loopwerk</li>
+      <li>Halle Neun</li>
+      <li>Workline WIP</li>
+      <li>Fotohalle</li>
+      <li>Streetnotes</li>
+      <li>Radix</li>
+      <li>Wavecloud</li>
+      <li>Quickmail</li>
+      <li>Tunestream</li>
+      <li>Modemarkt</li>
+      <li>DIE WOCHE</li>
+    </ul>
+
+    <h2>Common questions</h2>
+    <div class="qa">
+      <h3>We already have a design team. Can you work with them?</h3>
+      <p>Yes. We can bring an outside perspective or help your team bring a brand, website or product to launch. That might mean developing a brand foundation they can apply, exploring a product direction together or taking on the website while they focus on the product.</p>
+      <p>Companies also bring us in to put momentum behind initiatives that span teams and touchpoints. When brand, marketing and product sit in separate parts of the organisation, we can help connect the work and move it forward together.</p>
+      <h3>Do we need a full rebrand?</h3>
+      <p>It depends. First, we look at what&rsquo;s getting in the way. The positioning might need work, or the identity might have fallen behind the business. You might already have the right ingredients and need to use them better.</p>
+      <p>We look at what people recognise and what still works before deciding how much needs to change.</p>
+      <h3>Can you just do the website?</h3>
+      <p>Yes. We can work with an existing identity and focus on the website: what it needs to communicate, how people find their way around and what they should be able to do.</p>
+      <p>We can design and build the site, or work alongside your developers. We agree the split at the start.</p>
+      <h3>Who will actually work on our project?</h3>
+      <p>We deliberately put together a small, senior team around what your project needs. Everyone on it brings their expertise and does hands-on work. We don&rsquo;t have account or project managers—you work directly with the people doing the work. As founders, we stay involved throughout.</p>
+      <h3>How do you price projects?</h3>
+      <p>We offer fixed fees for clearly scoped projects and time and materials for exploratory work, such as product design, where the scope develops as we go.</p>
+      <p>Tell us what you want to make and what you&rsquo;re looking to invest. We&rsquo;ll work out which model fits and what we can do within your budget.</p>
+      <h3>We have a launch date. Can you work towards it?</h3>
+      <p>Most likely, yes. Tell us your launch date and we&rsquo;ll see what&rsquo;s realistic. We can move quickly and stagger workstreams. What we need from you: clear priorities, direct access to decision makers and timely feedback.</p>
+      <h3>What do you hand over at the end of a project?</h3>
+      <p>Yes. We hand over editable files, guidelines and tools—for humans and agents alike—and walk your team through how to use everything. We want you to be able to run with it. We&rsquo;re also happy to stay involved and help the brand or product evolve.</p>
+      <h3>What if we don&rsquo;t have a brief yet?</h3>
+      <p>No brief needed. The first conversation is about understanding where you are and what you want to achieve. We can help shape the scope from there. If more discovery is needed, we agree that as part of the paid project.</p>
+    </div>
+
+    <div class="side">
+      <div class="newsletter">
+        <h3>Sign up for our newsletter</h3>
+        <p>We send it at irregular intervals: observations, links, half-formed ideas, and the things we&rsquo;re noticing as we go.</p>
+        <label>Email address</label>
+        <input type="email" placeholder="hello@fieldnotestwo.example" aria-label="Email address">
+        <button data-dead>Sign Up</button>
+        <p><a data-dead>See our Privacy Policy.</a></p>
+      </div>
+      <span class="aaron" data-dead>Arlo posted in #random, open feed</span>
+    </div>
+
+    <div class="cta">
+      <p>Got something to work on? Let&rsquo;s talk.</p>
+      <div class="who">
+        Soren Ellsworth<br>
+        Co-Founder<br>
+        <a data-dead>Book 30 minutes</a><br>
+        <a data-dead>Send an email</a>
+      </div>
+    </div>
+
+    <footer>
+      <div class="col">
+        <h4>Find Us</h4>
+        A Color Fieldnotes Two<br>
+        Kanalstrasse 00<br>
+        00000 Rivertown
+      </div>
+      <div class="col">
+        <h4>Contact</h4>
+        <a data-dead>hello@fieldnotestwo.example</a><br>
+        <a data-dead>Instagram</a><br>
+        <a data-dead>LinkedIn</a><br>
+        <a data-dead>Legal Notice</a><br>
+        <a data-dead>Code of Conduct</a><br>
+        <a data-dead>Privacy Policy</a>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  (function () {
+    function show(id) {
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('[data-view]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(el.getAttribute('data-view'));
+      });
+    });
+    document.querySelectorAll('[data-dead]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); });
+    });
+  })();
+</script>
+</body>
+</html>

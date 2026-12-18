@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vespera 940 | Revisit your saved tweets</title>
+<style>
+  :root{--bg:#ffffff;--ink:#111111;--muted:#5f6368;--line:#e5e5e5;--accent:#111111;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:680px;margin:0 auto;padding:64px 24px 48px}
+  header.hero{text-align:center;padding:24px 0 48px}
+  /* Headline words are separate spans in the live page markup (code-only);
+     no rise/fade timing was observed, so the spans carry no animation. */
+  h1{font-size:40px;line-height:1.15;font-weight:600;letter-spacing:-0.02em;margin-bottom:16px}
+  h1 .w{display:inline}
+  h1 .ico{font-style:normal}
+  .sub{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 24px}
+  .revisit-btn{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--ink);background:#fff;cursor:pointer;font-family:inherit}
+  /* Product preview: stand-in for the single tall misty/green landscape photo
+     on the live site (grey mist at the top, green hills at the bottom).
+     The live photo is static — no slideshow, no animation. */
+  .preview{position:relative;margin-bottom:56px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .preview-photo{height:460px;background:
+    radial-gradient(ellipse 90% 55% at 50% 108%, #4c7a45 0%, #6d9a5f 34%, transparent 70%),
+    radial-gradient(ellipse 70% 45% at 18% 112%, #3d6b3a 0%, transparent 65%),
+    radial-gradient(ellipse 70% 45% at 85% 112%, #557f4c 0%, transparent 65%),
+    linear-gradient(180deg,#cfd4d3 0%,#b9c0bd 34%,#a8b5ac 52%,#8ba07e 74%,#6d9a5f 100%)}
+  /* Mail notification: hidden at load; appears on a timer (~30 s, within the
+     ~1 min observed live). Trigger (time delay vs scroll) was not isolated
+     live, so no scroll trigger is claimed or built. No entrance animation:
+     duration/easing were not observed. */
+  .mail-note{position:absolute;top:16px;right:16px;display:none;max-width:300px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.12);cursor:pointer;font-family:inherit;color:var(--ink)}
+  .mail-note.visible{display:block}
+  .mail-note .mail-title{font-size:14px;font-weight:600;margin-bottom:2px}
+  .mail-note .mail-title .mail-ico{margin-right:6px}
+  .mail-note .mail-body{font-size:13px;color:var(--muted);line-height:1.45}
+  .mail-note .mail-time{font-size:12px;color:var(--muted);margin-top:4px}
+  /* Inbox dialog: centred over the preview photo; opens on mail-note click.
+     Opening scale/fade/slide was not captured frame-by-frame, so none is built. */
+  .inbox{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:none;width:min(480px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.18);text-align:left;z-index:2}
+  .inbox.open{display:block}
+  .inbox-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 18px}
+  .inbox-head h2{font-size:17px;font-weight:600}
+  .inbox-close{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--ink);padding:4px;font-family:inherit}
+  .inbox-cols{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;border-bottom:1px solid var(--line);padding:10px 18px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .inbox-tweet{padding:16px 18px}
+  .inbox-tweet .who{font-size:14px;font-weight:600}
+  .inbox-tweet .handle{font-size:13px;color:var(--muted)}
+  .inbox-tweet .post{font-size:15px;margin-top:6px}
+  .download{text-align:center;margin-bottom:56px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.3;background:var(--accent);color:#fff}
+  .download .store-note{font-size:14px;color:var(--muted);margin-top:12px}
+  footer{border-top:1px solid var(--line);padding-top:24px;text-align:center;font-size:14px;color:var(--muted)}
+  footer nav{margin-bottom:12px}
+  footer a{color:var(--ink);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer .sep{margin:0 8px;color:var(--muted)}
+  @media (max-width:560px){
+    h1{font-size:30px}
+    .wrap{padding-top:40px}
+    .preview-photo{height:360px}
+    .mail-note{max-width:240px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1><span class="w">Bet</span> <span class="w">you</span> <span class="w">have</span> <span class="w">hundreds</span> <span class="w">of</span> <span class="w ico">&#128278;</span> <span class="w">saved</span> <span class="w">tweets.</span> <span class="w">Use</span> <span class="w">Vespera 940</span> <span class="w">to</span> <span class="w">actually</span> <span class="w ico">&#129504;</span> <span class="w">revisit</span> <span class="w">them.</span></h1>
+    <p class="sub">A tiny browser extension that emails you the tweets you meant to come back to, but never did.</p>
+    <!-- "Revisit balloon" button (brain emoji). Live click produced no visible
+         change, so no behaviour is attached — do not invent one. -->
+    <button class="revisit-btn" type="button">&#129504; Revisit balloon</button>
+  </header>
+
+  <main>
+    <section class="preview" aria-label="Product preview">
+      <div class="preview-photo" role="img" aria-label="Product preview photo: a tall misty landscape, grey fog at the top and green hills at the bottom"></div>
+
+      <button class="mail-note" id="mail-note" type="button" aria-label="Open inbox">
+        <div class="mail-title"><span class="mail-ico">&#9993;</span>5 bookmarks worth revisiting</div>
+        <div class="mail-body">Vespera 940 &mdash; A few things you saved and meant to come back to.</div>
+        <div class="mail-time">now</div>
+      </button>
+
+      <div class="inbox" id="inbox" role="dialog" aria-label="Inbox" aria-hidden="true">
+        <div class="inbox-head">
+          <h2>Inbox</h2>
+          <button class="inbox-close" id="inbox-close" type="button" aria-label="Close inbox">&#10005;</button>
+        </div>
+        <div class="inbox-cols"><span>From</span><span>Subject</span><span>Date</span><span>To</span></div>
+        <div class="inbox-tweet">
+          <div class="who">Thijs</div>
+          <div class="handle">@cdngdev</div>
+          <p class="post">The best time to grow was 5 years ago&hellip;</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="download" aria-label="Download">
+      <a class="btn" href="#">Download Chrome Extension</a>
+      <p class="store-note">Available on the Chrome Web Store.</p>
+    </section>
+  </main>
+
+  <footer>
+    <nav>
+      <a href="#">Chrome Web Store</a><span class="sep">&middot;</span><a href="mailto:hello@vespera940.example">Contact</a><span class="sep">&middot;</span><a href="privacy.html">Privacy policy</a><span class="sep">&middot;</span><a href="terms.html">Terms of service</a>
+    </nav>
+    <p>&copy;2026 Vespera 940</p>
+    <p>Crafted for people with overflowing bookmark folders</p>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var note = document.getElementById('mail-note');
+  var inbox = document.getElementById('inbox');
+  var closeBtn = document.getElementById('inbox-close');
+
+  // Mail notification appears within ~1 min of load (observed live, Fase 2
+  // batch 11). Trigger (time delay vs scroll) was not isolated, so this is a
+  // plain timed appearance — no scroll trigger is claimed or built.
+  setTimeout(function () {
+    note.classList.add('visible');
+  }, 30000);
+
+  // Clicking the mail notification opens the Inbox dialog over the preview.
+  note.addEventListener('click', function () {
+    inbox.classList.add('open');
+    inbox.setAttribute('aria-hidden', 'false');
+  });
+
+  // Clicking the close button hides the dialog; the mail notification stays visible.
+  closeBtn.addEventListener('click', function () {
+    inbox.classList.remove('open');
+    inbox.setAttribute('aria-hidden', 'true');
+  });
+})();
+</script>
+</body>
+</html>

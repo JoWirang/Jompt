@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris Lindholm 85</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: black; font-family: sans-serif; line-height: 1.5; overflow-x: hidden; }
+  a { color: black; text-decoration: none; }
+  /* Intro canvas: first load only (skipped on reload within the session) */
+  .intro-wrap { height: 220vh; background: black; }
+  .intro-wrap.hidden { display: none; }
+  .intro { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: black; color: white; }
+  .spread { display: flex; gap: 8px; width: 78vw; max-width: 1000px; will-change: transform; }
+  .page { flex: 1; background: white; color: black; min-height: 62vh; padding: 40px 32px; display: flex; flex-direction: column; justify-content: space-between; }
+  .page .big { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: 1px; }
+  .page .small { font-size: 16px; letter-spacing: 1px; }
+  .page .brand { font-size: 28px; font-weight: 800; letter-spacing: 4px; }
+  .rotator { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
+  .rotator.on { opacity: 1; }
+  /* Rotating word field: 12s per revolution is a stand-in simulation; original duration not recorded */
+  .orbit { position: relative; width: 340px; height: 340px; animation: spinwords 12s linear infinite; }
+  @keyframes spinwords { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .orbit .dot { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: white; border-radius: 50%; }
+  .orbit span { position: absolute; font-size: 17px; letter-spacing: 3px; color: white; white-space: nowrap; }
+  .orbit .w1 { top: 0; left: 50%; transform: translateX(-50%); }
+  .orbit .w2 { bottom: 12%; left: 0; }
+  .orbit .w3 { bottom: 12%; right: 0; }
+  /* Header */
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; padding: 24px 40px; background: white; }
+  header .statement { font-size: 17px; max-width: 520px; }
+  header nav { display: flex; gap: 28px; font-size: 16px; white-space: nowrap; }
+  header nav a { padding: 6px 12px; border-radius: 9999px; }
+  header nav a.instagram:hover { background: lightgray; }
+  /* Grid fade-in: 600ms is a stand-in simulation; original duration not recorded */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1240px; margin: 0 auto; padding: 40px; }
+  .project { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 600ms ease; }
+  .project.in { opacity: 1; transform: translateY(0); }
+  .project .thumb { background: lightgray; aspect-ratio: 4 / 3; border: 1px solid gainsboro; }
+  .project h2 { font-size: 18px; font-weight: 400; margin-top: 12px; }
+  .project h2 a:hover { text-decoration: underline; }
+  .end-space { height: 120px; background: white; }
+  /* Filter bar */
+  .filterbar { position: sticky; bottom: 0; z-index: 40; background: white; border-top: 1px solid gainsboro; display: flex; gap: 8px; padding: 14px 40px; flex-wrap: wrap; }
+  .filterbar button { background: none; border: none; font-family: sans-serif; font-size: 15px; padding: 8px 16px; border-radius: 9999px; cursor: pointer; color: black; }
+  .filterbar button.active { background: lightgray; }
+  /* Studio */
+  .studio { max-width: 1240px; margin: 0 auto; padding: 100px 40px 140px; }
+  .studio .statement { font-size: 30px; line-height: 1.3; max-width: 720px; margin-bottom: 40px; }
+  .studio p.body { font-size: 17px; max-width: 720px; margin-bottom: 20px; }
+  .studio .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 48px 0; }
+  .studio .photo .frame { background: lightgray; aspect-ratio: 4 / 3; border: 1px solid gainsboro; }
+  .studio .photo figcaption { font-size: 14px; color: dimgray; margin-top: 10px; }
+  .studio .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 60px; }
+  .studio h2 { font-size: 15px; letter-spacing: 3px; margin-bottom: 20px; }
+  .studio ul { list-style: none; }
+  .studio li { font-size: 16px; padding: 6px 0; border-bottom: 1px solid gainsboro; }
+  .fade { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 600ms ease; }
+  .fade.in { opacity: 1; transform: translateY(0); }
+  @media (max-width: 800px) {
+    .grid, .studio .photos, .studio .cols { grid-template-columns: 1fr; }
+    header { flex-direction: column; }
+    .spread { width: 92vw; }
+    .page .big { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="intro-wrap" id="introWrap">
+  <div class="intro" id="intro">
+    <div class="spread" id="spread">
+      <div class="page">
+        <p class="big">NO LIMITS</p>
+        <p class="small">Mikey Ojeda</p>
+        <p class="small">Bleach Design Werks</p>
+      </div>
+      <div class="page">
+        <p class="brand">Iris Lindholm 85</p>
+        <p class="small">CURATED BY BEFO</p>
+      </div>
+    </div>
+    <div class="rotator" id="rotator">
+      <div class="orbit">
+        <span class="w1">PROCESS</span>
+        <span class="w2">PERSPECTIVE</span>
+        <span class="w3">PERFORMANCE</span>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <p class="statement">Iris Lindholm 85 is a creative studio exploring the intersection of brand and culture.</p>
+  <nav>
+    <a href="#studio">Studio</a>
+    <a href="#studio">Contact</a>
+    <a href="#studio">Store</a>
+    <a href="#studio" class="instagram">Instagram</a>
+  </nav>
+</header>
+
+<main class="grid" id="grid">
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Hector's Neon</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Surf Hotel</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">P.Johnson</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">BASSIKE</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Le Royale</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Hector's Bakery</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Total Fiction</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">The French Exit</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Afloat Sol Rio</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Manifold</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Muck Floral</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Hunted+Gathered</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Baker of Things</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Sarah Nedovic</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">MAN–TLE</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Mecca Cosmetica, Sun Dressed</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Readings</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">CROP</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Olivia Bond</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Neptune's Grotto</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">The Man Cave</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Summer Reading Guide</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Libertine Parfumerie</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Hector's Deli</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Supply</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Wildebeest</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Shop Ramen</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">MAAP LaB</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Pan After</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Wildflower</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Interwoven</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Jack Murat</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Made For</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Lucy Folk</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Hillwood Whisky</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">OK Motels</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Signage</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Olaver</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">MAAP OTF</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Blackhearts &amp; Sparrows</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">CLO Studios</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">RUSSH Home, Issue 1</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Harvey Sutherland</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Before</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Oyster Magazine</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Tamsin Johnson</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">RUSSH Home, Issue 2</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">DARL'</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Sporting Club Hotel</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Mecca Cosmetica, Your Skin Starts Here</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Human Rights Law Centre</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Lagoon Dining</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Elka Collective</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Book of Girls</a></h2></article>
+  <article class="project"><div class="thumb"></div><h2><a href="#grid">Supercheese</a></h2></article>
+</main>
+
+<div class="end-space"></div>
+
+<div class="filterbar" id="filterbar">
+  <button type="button" class="active">All</button>
+  <button type="button">Creative Direction</button>
+  <button type="button">Campaign</button>
+  <button type="button">Digital</button>
+  <button type="button">Publication</button>
+  <button type="button">Packaging</button>
+</div>
+
+<section class="studio" id="studio">
+  <p class="statement fade">Iris Lindholm 85 is a creative studio exploring the intersection of brand and culture. We take a considered approach to visual identity and storytelling, working across brand, content, retail and digital.</p>
+  <p class="body fade">We believe great design should be a celebration, not a conversation. Every project, regardless of scale, is approached with rigour and a desire to make something meaningful. At the heart of every project are our three core pillars: process, perspective and performance.</p>
+  <div class="photos">
+    <figure class="photo fade"><div class="frame"></div><figcaption>Photograph: a person in a pale room</figcaption></figure>
+    <figure class="photo fade"><div class="frame"></div><figcaption>Photograph: a group in a studio</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div class="fade">
+      <h2>CAPABILITIES</h2>
+      <ul>
+        <li>Strategy</li><li>Art Direction</li><li>Campaign</li><li>Creative Direction</li><li>Naming</li><li>Print</li><li>Digital</li><li>Packaging</li><li>Editorial</li>
+      </ul>
+    </div>
+    <div class="fade">
+      <h2>CLIENTS</h2>
+      <ul>
+        <li>Afterpay</li><li>Altina</li><li>Bassike</li><li>Before</li><li>Blackhearts &amp; Sparrows</li><li>CLO</li><li>Dinosaur Designs</li><li>Dover Street Market</li><li>Elka Collective</li><li>Fine</li><li>Gelato Messina</li><li>Harvey Sutherland</li><li>Hector's Deli</li><li>Human Rights Law Centre</li><li>Jack Murat</li><li>Kinnon</li><li>Libertine Parfumerie</li><li>Lucy Folk</li><li>MAAP</li><li>Maccas</li><li>MAN–TLE</li><li>Mecca</li><li>Neptune's Grotto</li><li>Nudie Jeans</li><li>Pan After</li><li>P Johnson</li><li>Readings</li><li>RUSSH</li><li>Sarah Nedovic</li><li>Shop Ramen</li><li>Signet</li><li>The Great Outdoors</li><li>The Man Cave</li><li>Tamsin Johnson</li><li>The French Exit</li><li>The Surry</li><li>Totem</li><li>Wildflower</li><li>Workplace Journal</li><li>Yeti</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var introWrap = document.getElementById('introWrap');
+  var spread = document.getElementById('spread');
+  var rotator = document.getElementById('rotator');
+  var introSeen = false;
+  try { introSeen = window.sessionStorage.getItem('tricIntroSeen') === '1'; } catch (e) { introSeen = false; }
+  if (introSeen) {
+    introWrap.classList.add('hidden');
+  } else {
+    try { window.sessionStorage.setItem('tricIntroSeen', '1'); } catch (e) {}
+  }
+
+  function onScroll() {
+    if (introWrap.classList.contains('hidden')) { return; }
+    var max = introWrap.offsetHeight - window.innerHeight;
+    var progress = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+    var scale = 1 + progress * 0.9;
+    spread.style.transform = 'scale(' + scale.toFixed(3) + ')';
+    spread.style.opacity = progress > 0.75 ? String((1 - (progress - 0.75) / 0.25).toFixed(2)) : '1';
+    if (progress > 0.45) { rotator.classList.add('on'); } else { rotator.classList.remove('on'); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); observer.unobserve(entry.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.project, .fade').forEach(function (el) { observer.observe(el); });
+
+  var filterbar = document.getElementById('filterbar');
+  filterbar.querySelectorAll('button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterbar.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>

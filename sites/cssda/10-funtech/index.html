@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinder Works Press</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #000; }
+  body { font-family: ui-monospace,monospace; color: #33ff66; overflow-x: hidden; }
+
+  /* ============ BOOT LOADER (observed live) ============ */
+  .boot {
+    position: relative;
+    min-height: 100vh;
+    background: #000;
+    padding: 6vh 5vw 8vh;
+    overflow: hidden;
+  }
+  /* scanlines */
+  .boot::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.035) 0px,
+      rgba(255,255,255,0.035) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+  .boot::before {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  }
+  .boot-log { position: relative; font-size: clamp(13px, 1.35vw, 19px); line-height: 1.9; letter-spacing: 0.02em; text-shadow: 0 0 8px rgba(51,255,102,0.55); white-space: pre-wrap; }
+  .boot-log .dim { opacity: 0.55; }
+  .boot-progress {
+    position: relative;
+    margin-top: 4vh;
+    font-size: clamp(13px, 1.35vw, 19px);
+    text-shadow: 0 0 8px rgba(51,255,102,0.55);
+  }
+  .boot-prompt {
+    position: relative;
+    margin-top: 5vh;
+    font-size: clamp(18px, 2.6vw, 34px);
+    line-height: 1;
+    font-weight: 400;
+    text-shadow: 0 0 18px rgba(0,255,65,0.8), 0 0 42px rgba(0,255,65,0.35);
+  }
+  .boot-prompt[hidden], .boot-btn[hidden] { display: none; }
+  .cursor {
+    display: inline-block;
+    width: 0.62em; height: 0.82em;
+    background: #00ff41;
+    margin-left: 0.12em;
+    vertical-align: -0.08em;
+    box-shadow: 0 0 18px rgba(0,255,65,0.9), 0 0 46px rgba(0,255,65,0.45);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+  .boot-btn {
+    position: relative;
+    margin-top: 6vh;
+    display: inline-block;
+    font-family: inherit;
+    font-size: clamp(13px, 1.35vw, 19px);
+    color: #33ff66;
+    background: transparent;
+    border: 1px solid rgba(51,255,102,0.6);
+    padding: 14px 22px;
+    letter-spacing: 0.02em;
+    cursor: default;
+    text-shadow: 0 0 8px rgba(51,255,102,0.55);
+  }
+  /* No :hover rule on .boot-btn by design: hovering the boot button shows
+     no visible change (verified, observer browser 23 Nov 2026). No click/key
+     handler either: the prompt is shown but starts nothing (no audio). */
+  .boot-hints {
+    position: absolute; left: 5vw; bottom: 3vh; z-index: 2;
+    font-size: clamp(11px, 1.1vw, 15px);
+    letter-spacing: 0.12em;
+    color: #33ff66; opacity: 0.6;
+    text-shadow: 0 0 8px rgba(51,255,102,0.55);
+  }
+  .boot-timer {
+    position: absolute; right: 5vw; bottom: 3vh; z-index: 2;
+    font-size: clamp(11px, 1.1vw, 15px);
+    letter-spacing: 0.08em;
+    color: #33ff66;
+    text-shadow: 0 0 8px rgba(51,255,102,0.55);
+  }
+
+  /* ============ SCENE REPRESENTATION (from CSSDA capture notes — approximation, not WebGL) ============ */
+  .scene {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #050508;
+    font-family: system-ui,sans-serif;
+  }
+  .scene-controls {
+    position: absolute; top: 22px; right: 26px; z-index: 5;
+    display: flex; align-items: center; gap: 18px;
+    color: #fff; font-size: 14px; letter-spacing: 0.14em; font-weight: 600;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+  .scene-controls .watch {
+    background: #ff6a00; color: #fff; border: none;
+    font: inherit; font-size: 14px; letter-spacing: 0.06em;
+    padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 0 22px rgba(255,106,0,0.55);
+  }
+  .hud {
+    position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 5;
+    background: rgba(10,10,14,0.82);
+    color: #fff; font-size: clamp(15px, 1.4vw, 20px); letter-spacing: 0.02em;
+    padding: 14px 26px; border-radius: 10px; white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  }
+  .hud .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #00e5ff; margin-right: 12px; box-shadow: 0 0 10px #00e5ff; vertical-align: 1px; }
+
+  /* --- Alley scene --- */
+  .alley { background: linear-gradient(180deg, #07070f 0%, #0b0a1a 55%, #050508 100%); }
+  .alley .sky-glow {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 30% at 50% 88%, rgba(0,200,255,0.20), transparent 70%),
+      radial-gradient(ellipse 40% 26% at 18% 30%, rgba(255,46,99,0.16), transparent 70%),
+      radial-gradient(ellipse 36% 24% at 84% 26%, rgba(255,0,51,0.14), transparent 70%);
+  }
+  .building { position: absolute; bottom: 0; background: #0a0a14; border: 1px solid rgba(255,255,255,0.05); }
+  .building.left { left: 0; width: 24%; height: 78%; }
+  .building.right { right: 0; width: 24%; height: 84%; }
+  .sign {
+    position: absolute; border-radius: 4px;
+    font-family: ui-monospace,monospace;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #fff; font-weight: 700; line-height: 1.25;
+  }
+  .sign.pink { background: #ff2e63; box-shadow: 0 0 24px rgba(255,46,99,0.85), 0 0 60px rgba(255,46,99,0.4); }
+  .sign.cyan { background: #00c8ff; box-shadow: 0 0 24px rgba(0,200,255,0.85), 0 0 60px rgba(0,200,255,0.4); color: #04121a; }
+  .sign.red { background: #ff0033; box-shadow: 0 0 24px rgba(255,0,51,0.85), 0 0 60px rgba(255,0,51,0.4); }
+  .sign.s1 { left: 3%; top: 12%; width: 15%; height: 16%; font-size: clamp(11px, 1.1vw, 18px); writing-mode: vertical-rl; }
+  .sign.s2 { left: 20%; top: 26%; width: 9%; height: 22%; font-size: clamp(10px, 1vw, 16px); writing-mode: vertical-rl; }
+  .sign.s3 { right: 3%; top: 10%; width: 15%; height: 14%; font-size: clamp(11px, 1.1vw, 18px); }
+  .sign.s4 { right: 19%; top: 30%; width: 8%; height: 20%; font-size: clamp(10px, 1vw, 16px); writing-mode: vertical-rl; }
+  .lantern {
+    position: absolute; width: 44px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #ff5a5a, #d40000 70%);
+    box-shadow: 0 0 26px rgba(255,30,30,0.9), 0 0 60px rgba(255,30,30,0.45);
+  }
+  .lantern::before, .lantern::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); width: 16px; height: 6px; background: #8a0000; border-radius: 2px; }
+  .lantern::before { top: -5px; } .lantern::after { bottom: -5px; }
+  .lantern.l1 { left: 26%; top: 16%; }
+  .lantern.l2 { right: 27%; top: 12%; transform: scale(0.85); }
+  .lantern.l3 { left: 33%; top: 34%; transform: scale(0.7); }
+  .lantern.l4 { right: 33%; top: 30%; transform: scale(0.7); }
+  .street {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 34%;
+    background: linear-gradient(180deg, rgba(10,10,20,0) 0%, #0a0a16 40%, #050508 100%);
+  }
+  .street::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 46% 55% at 50% 100%, rgba(0,200,255,0.28), transparent 70%);
+  }
+  .robot-stage { position: absolute; left: 50%; bottom: 16vh; transform: translateX(-50%); z-index: 3; text-align: center; }
+  .ring {
+    width: clamp(220px, 26vw, 360px); height: clamp(220px, 26vw, 360px);
+    border-radius: 50%;
+    border: 3px solid #00e5ff;
+    box-shadow: 0 0 30px rgba(0,229,255,0.9), 0 0 80px rgba(0,229,255,0.45), inset 0 0 30px rgba(0,229,255,0.35);
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 62%, rgba(0,200,255,0.30), rgba(0,60,120,0.12) 55%, transparent 75%);
+  }
+  .disc {
+    position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+    width: 72%; height: 34px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0,229,255,0.85), rgba(0,120,255,0.35) 55%, transparent 75%);
+    filter: blur(2px);
+    box-shadow: 0 0 40px rgba(0,229,255,0.7);
+  }
+  .robot { width: 58%; height: auto; filter: drop-shadow(0 0 14px rgba(0,229,255,0.35)); }
+
+  /* --- Monument scene --- */
+  .monument { background: linear-gradient(180deg, #06060c 0%, #0d0b18 60%, #050508 100%); }
+  .monument .sky-glow {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 55% 32% at 50% 20%, rgba(120,90,255,0.16), transparent 70%),
+      radial-gradient(ellipse 50% 26% at 50% 92%, rgba(0,200,255,0.14), transparent 70%);
+  }
+  .statues { position: absolute; left: 50%; bottom: 18vh; transform: translateX(-50%); z-index: 3; display: flex; align-items: flex-end; gap: clamp(30px, 6vw, 90px); }
+  .statue { text-align: center; }
+  .statue svg { display: block; filter: drop-shadow(0 0 10px rgba(150,160,255,0.25)); }
+  .statue .pedestal { width: 120px; height: 26px; margin: 0 auto; background: linear-gradient(180deg, #1c1c28, #0c0c14); border: 1px solid rgba(255,255,255,0.12); }
+  .monolith {
+    position: absolute; left: 50%; top: 12vh; transform: translateX(-50%);
+    width: clamp(120px, 14vw, 190px); height: 46vh; z-index: 2;
+    background: linear-gradient(180deg, #232332, #101018);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 0 60px rgba(120,90,255,0.25), inset 0 0 40px rgba(0,0,0,0.6);
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  }
+  .ground-line { position: absolute; left: 0; right: 0; bottom: 18vh; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,229,255,0.5), transparent); z-index: 2; }
+
+  @media (max-width: 700px) {
+    .building.left, .building.right { width: 20%; }
+    .scene-controls { gap: 10px; font-size: 12px; right: 14px; top: 14px; }
+    .scene-controls .watch { padding: 8px 12px; font-size: 12px; }
+    .hud { white-space: normal; text-align: center; width: 86%; }
+    .lantern { transform: scale(0.7); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= BOOT LOADER — observed live ================= -->
+<section class="boot" id="boot" aria-label="Cinder Works Press OS boot loader">
+  <div class="boot-log" id="bootLog"></div>
+  <div class="boot-progress" id="bootProgress"></div>
+  <div class="boot-prompt" id="bootPrompt" hidden>&gt; BOOT Cinder Works Press.EXE<span class="cursor"></span></div>
+  <button class="boot-btn" id="bootBtn" type="button" hidden>Boot Cinder Works Press.EXE (with sound) — ENTER to boot</button>
+  <div class="boot-hints">F1 HELP / F2 PASSES / F10 RENDER</div>
+  <div class="boot-timer" id="bootTimer">00:00:00:00</div>
+</section>
+
+<!-- ================= SCENE 1 — neon alley (CSSDA capture representation) ================= -->
+<section class="scene alley" aria-label="Neon alley scene">
+  <div class="sky-glow"></div>
+  <div class="building left"></div>
+  <div class="building right"></div>
+  <div class="sign pink s1">Cinder Works Press</div>
+  <div class="sign cyan s2">NEON</div>
+  <div class="sign red s3">Cinder Works Press</div>
+  <div class="sign pink s4">TOKYO</div>
+  <div class="lantern l1"></div>
+  <div class="lantern l2"></div>
+  <div class="lantern l3"></div>
+  <div class="lantern l4"></div>
+  <div class="street"></div>
+
+  <div class="scene-controls">
+    <span>EN</span>
+    <span>SOUND OFF</span>
+    <button class="watch" type="button">&#9654; Watch the film</button>
+  </div>
+
+  <div class="robot-stage">
+    <div class="ring">
+      <!-- Robot character wearing headphones — silhouette stand-in (original 3D model not reusable) -->
+      <svg class="robot" viewBox="0 0 200 240" role="img" aria-label="Robot character wearing headphones">
+        <!-- headphones -->
+        <path d="M62 78 Q62 30 100 30 Q138 30 138 78" fill="none" stroke="#0e2a3a" stroke-width="10" stroke-linecap="round"/>
+        <rect x="52" y="72" width="20" height="34" rx="9" fill="#0e2a3a"/>
+        <rect x="128" y="72" width="20" height="34" rx="9" fill="#0e2a3a"/>
+        <!-- head -->
+        <rect x="66" y="52" width="68" height="58" rx="16" fill="#12303f"/>
+        <circle cx="90" cy="80" r="8" fill="#00e5ff"/>
+        <circle cx="112" cy="80" r="8" fill="#00e5ff"/>
+        <rect x="88" y="96" width="26" height="4" rx="2" fill="#00e5ff" opacity="0.7"/>
+        <!-- antenna -->
+        <line x1="100" y1="52" x2="100" y2="34" stroke="#0e2a3a" stroke-width="5"/>
+        <circle cx="100" cy="30" r="6" fill="#ff2e63"/>
+        <!-- body -->
+        <path d="M72 118 h56 a10 10 0 0 1 10 10 v52 a10 10 0 0 1 -10 10 h-56 a10 10 0 0 1 -10 -10 v-52 a10 10 0 0 1 10 -10 z" fill="#12303f"/>
+        <rect x="86" y="134" width="28" height="18" rx="4" fill="#00e5ff" opacity="0.85"/>
+        <circle cx="100" cy="143" r="4" fill="#04121a"/>
+        <!-- arms -->
+        <rect x="44" y="122" width="16" height="52" rx="8" fill="#0e2a3a"/>
+        <rect x="140" y="122" width="16" height="52" rx="8" fill="#0e2a3a"/>
+        <!-- legs -->
+        <rect x="76" y="192" width="18" height="34" rx="7" fill="#0e2a3a"/>
+        <rect x="106" y="192" width="18" height="34" rx="7" fill="#0e2a3a"/>
+      </svg>
+    </div>
+    <div class="disc"></div>
+  </div>
+
+  <div class="hud"><span class="dot"></span>Hold to dance — 2.7 m to go</div>
+</section>
+
+<!-- ================= SCENE 2 — monument (CSSDA capture representation) ================= -->
+<section class="scene monument" aria-label="Monument scene">
+  <div class="sky-glow"></div>
+  <div class="monolith"></div>
+  <div class="ground-line"></div>
+
+  <div class="scene-controls">
+    <span>EN</span>
+    <span>SOUND OFF</span>
+    <button class="watch" type="button">&#9654; Watch the film</button>
+  </div>
+
+  <div class="statues">
+    <div class="statue">
+      <svg width="90" height="170" viewBox="0 0 90 170" aria-label="Statue-like character">
+        <circle cx="45" cy="26" r="18" fill="#2a2a3a"/>
+        <path d="M28 48 h34 l6 78 a8 8 0 0 1 -8 8 h-30 a8 8 0 0 1 -8 -8 z" fill="#232332"/>
+        <rect x="20" y="58" width="10" height="46" rx="5" fill="#232332"/>
+        <rect x="60" y="58" width="10" height="46" rx="5" fill="#232332"/>
+      </svg>
+      <div class="pedestal"></div>
+    </div>
+    <div class="statue">
+      <svg width="110" height="210" viewBox="0 0 110 210" aria-label="Statue-like character">
+        <circle cx="55" cy="30" r="22" fill="#2e2e40"/>
+        <path d="M34 58 h42 l8 96 a10 10 0 0 1 -10 10 h-38 a10 10 0 0 1 -10 -10 z" fill="#262636"/>
+        <rect x="24" y="70" width="12" height="56" rx="6" fill="#262636"/>
+        <rect x="74" y="70" width="12" height="56" rx="6" fill="#262636"/>
+        <rect x="48" y="168" width="14" height="30" rx="5" fill="#262636"/>
+      </svg>
+      <div class="pedestal"></div>
+    </div>
+    <div class="statue">
+      <svg width="90" height="170" viewBox="0 0 90 170" aria-label="Statue-like character">
+        <circle cx="45" cy="26" r="18" fill="#2a2a3a"/>
+        <path d="M28 48 h34 l6 78 a8 8 0 0 1 -8 8 h-30 a8 8 0 0 1 -8 -8 z" fill="#232332"/>
+        <rect x="20" y="58" width="10" height="46" rx="5" fill="#232332"/>
+        <rect x="60" y="58" width="10" height="46" rx="5" fill="#232332"/>
+      </svg>
+      <div class="pedestal"></div>
+    </div>
+  </div>
+
+  <div class="hud"><span class="dot"></span>Walk to the monument — 23 m to go</div>
+</section>
+
+<script>
+(function () {
+  // Boot sequence — §8A, verified in observer browser 23 Nov 2026 (replaces the old
+  // 22 Nov observation: boot no longer stalls at 70%, GPU is WEBGPU OK, and
+  // the boot prompt appears after READY). Verbatim lines only.
+  // Timing is an APPROXIMATION: only the ~45 s total to READY and the 10 s
+  // gap between "Loading 70%" and "Loading 82%" were observed. Lines appear
+  // whole and then stay static; only the timer ticks and the block cursor
+  // blinks. No audio, no input handling: the boot prompt is shown but
+  // starts nothing — nothing exists after boot in this build.
+  var logEl = document.getElementById('bootLog');
+  var progEl = document.getElementById('bootProgress');
+  var promptEl = document.getElementById('bootPrompt');
+  var btnEl = document.getElementById('bootBtn');
+  var timerEl = document.getElementById('bootTimer');
+
+  function addLine(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    logEl.appendChild(div);
+    return div;
+  }
+
+  // Bottom-right timer ticks continuously (HH:MM:SS:FF, approx. 25 fps).
+  var frames = 0;
+  setInterval(function () {
+    frames++;
+    var f = frames % 25;
+    var s = Math.floor(frames / 25) % 60;
+    var m = Math.floor(frames / 1500) % 60;
+    var h = Math.floor(frames / 90000);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    timerEl.textContent = p(h) + ':' + p(m) + ':' + p(s) + ':' + p(f);
+  }, 40);
+
+  var shaderLine, passLine;
+  var schedule = [
+    [1000, function () { addLine('Cinder Works Press OS 26.09 \u00B7 TTY1 \u00B7 (C) 2026 Cinder Works Press INC.'); }],
+    [2000, function () { addLine('CLOCK 174 BPM \u00B7 GPU WEBGPU OK \u00B7 MEM 65536M OK'); }],
+    [5000, function () { addLine('Decoding audio 34/34'); }],
+    [8000, function () { shaderLine = addLine('Compiling shaders 120/125'); }],
+    [16000, function () { shaderLine.textContent = 'Compiling shaders 246/250'; }],
+    [24000, function () { shaderLine.textContent = 'Compiling shaders 407/408'; }],
+    [25000, function () { progEl.textContent = 'Loading 70%'; }],
+    [28000, function () { passLine = addLine('Pass 1 of 5: WIREFRAME'); }],
+    [32000, function () { passLine.textContent = 'Pass 4 of 5: CHROME\u2026'; }],
+    [35000, function () {
+      addLine('warming BOOT / VOLT / MUSEUM / NEON / POSTER / BREAKOUT / RUN / SHATTER / LOGO \u2026 ok');
+      progEl.textContent = 'Loading 82%';
+    }],
+    [41000, function () { progEl.textContent = 'Loading 94%'; }],
+    [45000, function () {
+      progEl.textContent = 'Loading 100% READY';
+      promptEl.hidden = false;
+      btnEl.hidden = false;
+    }]
+  ];
+  schedule.forEach(function (step) { setTimeout(step[1], step[0]); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Laporan Beda — Aurelia Lab Digital (gabungan No. 1085)
+
+Perbandingan antara situs asli (laporan inspeksi batch 177) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Navigasi | "HOME" / "WORK" / "LIBRARY" / "EXPERIMENTS" / "CONTACT"; nav TIDAK sticky (hilang dari tampilan saat scroll ke footer) | Dibangun apa adanya; nav berada di aliran normal halaman, tidak sticky | Tidak |
+| 2 | Homepage | Hero | "Aurelia Lab Digital is a designer, storyteller and lover of airplane window seats." / "HE IS CURRENTLY BUILDING PRODUCT AT AIRBNB." / "PAST AGENCIES" / "Ueno" / "AKQA" / "fuseproject" / "CLIENT LIST" / "Spotify" / "Twitter" / "Apple" / "Prolific Interactive" / "Butler, Shine, Stern" / "& Partners" / "Samsung" / "Lululemon" / "Crossfit" | Dibangun apa adanya, termasuk "fuseproject" sebagai satu kata | Tidak |
+| 3 | Homepage | Marquee "ENOUGH TALK SHOW ME THE WORK" | Teks berulang, terpotong di tepi | Dibangun sebagai strip teks statis (berulang, terpotong di tepi), tanpa animasi — hanya r1 yang Terverifikasi bergerak | Tidak |
+| 4 | Homepage | Featured | "Featured – Featured – Featured" / Twitter Developer Platform / Twitter Tweet Tiles / Amp Fitness ("Mobility Over Bulk", "35", "LBS") / Spotify Backstage / Forme Life Mirror ("Sunrise Flow", "YOUR WEDNESDAY MORNING WORKOUT", "4-WEEK STREAK", "1 day left", "Arm Burner", "TYPE — Yoga", "TIME — 15 min", "LEVEL — Advanced", "EQUIPMENT — Matt, Bench, Arms, Barre", "SEE MORE") | Dibangun apa adanya; media sebagai placeholder berlabel [GAMBAR ...] | Tidak |
+| 5 | Homepage | Design Deep Dive | "DESIGN DEEP DIVE" / "Forme Life" / "Workout Builder" / "We built a web based platform that would automatically sync with the Forme Life Workout Mirror. Athletes and trainers could adjust subscription settings, create custom workouts and manage their workout library on any computer with an internet connection." / "ART DIRECTION" / "PRODUCT DESIGN" / "CASE STUDY ↗" | Dibangun apa adanya; media berupa area hitam besar kosong sebagai placeholder berlabel [MEDIA ...] | Tidak |
+| 6 | Homepage | Marquee "TOO MUCH SCROLLING. SHOW ME MORE BUT LESS." | Strip marquee | Dibangun sebagai strip teks statis, tanpa animasi — hanya r1 yang Terverifikasi bergerak | Tidak |
+| 7 | Homepage | Project Library | "Project Library – Project Library" / "INDEX" / "PROJECT" / "CATEGORY" / "02" / "Lululemon" / "Web" / "ANIMATION" / "09" / "Thoughts & Articles" / "Medium" (terpotong); hanya satu baris per tinggi viewport | Dibangun apa adanya; setiap baris menempati satu tinggi viewport; "Medium" dibiarkan terpotong | Tidak |
+| 8 | Homepage | Marquee diagonal "OKAY, BUT WHAT ELSE YOU GOT?" | Teks bergeser horizontal sepanjang strip (§8A r1 Terverifikasi) | Dibangun sebagai strip diagonal beranimasi otonom, satu siklus 80 detik (dua leg 40 detik, x −500px → +500px → −500px) (§8A r1, fill terminal) | Tidak — §8A r1 Terverifikasi, fill diterapkan |
+| 9 | Homepage | Heading "Sandbox & Experiments" | Sebagian tertumpuk strip marquee (§8A r4 BELUM) | Dibangun apa adanya; strip miring menutupi sebagian heading | Tidak — §8A r4 BELUM |
+| 10 | Homepage | Sandbox & Experiments | "EDITOR'S NOTE" + eksperimen 01–09 ("01 • Experiments with light and reflections", "02 • Glass and light material study.", "03 · Movement and motion studies with light and glass.", "04 ‣ See In Black", "05 ‣ Foldable screen UI", "06 • Habits for dummies.", "07 • Mindset on repeat.", "08 • Please give a damn!", "09 • Upward Spirals"); "Things I want to do." / "TAKE AWAY FRICTION HERE" / "ADD FRICTION HERE" / "Things I don't want to do." / "Complain often" / "REPEAT" / "Stay grateful" / "Please, just" / "give a damn" / "A LITTLE GOES A LONG WAY!" / "THE BROADEN-AND-BUILD THEORY HYPOTHESES" / "UPWARD SPIRALS" / "(FREDRICKSON, 1998, 2001)" | Dibangun apa adanya; media eksperimen 01–03 berupa kotak abu-abu gelap kosong sebagai placeholder berlabel [MEDIA ...] | Tidak |
+| 11 | Homepage | Bonus | "Still here? Might as well browse some bonus content." / "This is bonus content that Phil wasn't quite sure if you'd be interested in. That's why he put it at the end." / "HE DRAWS SOMETIMES" / "HE TAKES PHOTOS" / ""PHOTOS," NOT PICTURES. SOUNDS MORE ARTSY." / "HE LIKES TO READ" / "HE TALKS ABOUT HIS THOUGHTS" / "EDITOR'S NOTE" (vertikal, berulang pada kartu-kartu) | Dibangun apa adanya | Tidak |
+| 12 | Homepage | Footer | "Say hi or internet stalk him s'more." / "EMAIL PHIL ↗" / "DRIBBBLE ↗" / "INSTAGRAM ↗" / "DRIBBBLE ↗" / "TWITTER ↗" / "PHOTOGRAPHY ↗" / "MEDIUM ↗" / "LINKEDIN ↗" | Dibangun apa adanya, termasuk "DRIBBBLE" (dua kali) | Tidak |
+| 13 | Homepage | Pill "WORK" | Pill terisi krem saat hover, pill lain tetap outline (§8A r2 BELUM) | Dibangun sebagai colour swap instan saat hover, tanpa gerak | Tidak — §8A r2 BELUM |
+| 14 | Homepage | Pill "CASE STUDY ↗" | Tidak ada perubahan terlihat saat hover (§8A r3 BELUM) | Dibangun statis, tanpa perubahan hover | Tidak — §8A r3 BELUM |
+| 15 | Twitter | Halaman kedua | "BACK HOME" / "Twitter" / "Case Study" / "[ 1 ] THE CHALLENGE" / "Define and develop the Developer Platform rebrand through multiple mediums across Twitter." / "[ 2 ] THE BASICS" / "Creative direction and design for web, print and motion graphics." / "[ 3 ] THE DETAILS" / "Twitter 2021-2022, 10 months" | Dibangun sebagai view terpisah di file yang sama | Tidak |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Foto, media eksperimen, dan media Forme Life Workout Builder asli — dibangun sebagai placeholder berlabel [GAMBAR ...] / [MEDIA ...]; media eksperimen 01–03 dan media Workout Builder memang kosong di situs asli (kotak abu-abu gelap kosong / area hitam besar kosong).
+- Tidak ada teks cookie yang terlihat — tidak ada banner/panel cookie yang dibangun.
+- Marquee diagonal (§8A r1, Terverifikasi): fill terminal diterapkan — 40 detik/leg, x −500px → +500px → −500px, PAGE_START otonom, easing tidak dinyatakan; build memakai satu siklus 80 detik (dua leg 40 detik).
+- Marquee "ENOUGH TALK SHOW ME THE WORK" dan "TOO MUCH SCROLLING. SHOW ME MORE BUT LESS." — hanya r1 yang Terverifikasi bergerak; kedua strip lain dibangun statis.
+- Strip marquee menumpuk heading (§8A r4, BELUM): overlap/layout — build menumpuk strip miring di atas heading "Sandbox & Experiments" apa adanya.
+- Project Library: hanya satu baris per tinggi viewport — build memakai satu tinggi viewport per baris.
+- Navigasi TIDAK sticky — build menempatkan nav di aliran normal halaman.
+- Pill "WORK" (§8A r2, BELUM): terisi krem saat hover — build memakai colour swap instan, tanpa gerak.
+- Pill "CASE STUDY ↗" (§8A r3, BELUM): tanpa perubahan terlihat saat hover — build statis.
+- Footer mengeja "DRIBBBLE" (dua kali) dan "fuseproject" sebagai satu kata — dibangun verbatim, tanpa diperbaiki.
+- "Medium" pada baris 09 Project Library terpotong di tepi — dibiarkan terpotong, tidak dilengkapi.

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrik One Remote Device Management</title>
+<style>
+  :root {
+    --orange: #ff6a1a; --brand: #293890; --green: #00b873; --ink: #1f2733; --ink2: #454e60;
+    --n1: #f9f9fc; --n2: #edeff1; --n3: #d1d8dc; --n5: #94a4ad; --n7: #5a6d79; --dark: #293238;
+    --sans: system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); color: var(--ink); background: #fff; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button, input { font: inherit; }
+  .skip { position: absolute; left: -999px; }
+  .view { display: none; } .view.on { display: block; }
+  .c { max-width: 64rem; margin: 0 auto; padding: 0 24px; }
+  .btn { display: inline-block; border-radius: 8px; padding: 12px 20px; font-weight: 600; border: 2px solid var(--orange); }
+  .btn.o { background: var(--orange); color: #fff; }
+  .btn.l { background: #fff; color: var(--ink); border-color: var(--ink); }
+  .or { color: var(--orange); }
+  .eyebrow { font-size: .85rem; color: var(--n7); margin-bottom: 8px; }
+  h1 { font-size: 3.5rem; line-height: 1.08; letter-spacing: -.02em; }
+  h2 { font-size: 2.4rem; line-height: 1.15; margin-bottom: 14px; }
+  h3 { font-size: 1.2rem; margin: 14px 0 8px; }
+  section { padding: 80px 0; }
+  .alt { background: var(--n1); }
+  .cut::after { content: " [cut off]"; color: var(--n5); font-size: .8em; }
+
+  .bar { background: var(--orange); color: #fff; text-align: center; padding: 10px; font-size: .95rem; }
+  header.site { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--n2); transition: transform .2s ease; }
+  header.site[data-hidden] { transform: translateY(-100%); }
+  .nav { max-width: 80rem; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 28px; }
+  .logo { font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .logo i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--green), var(--brand), var(--green)); }
+  .links { display: flex; gap: 22px; font-size: .95rem; }
+  .dd::after { content: " ▾"; font-size: .7em; }
+  .new { background: var(--orange); color: #fff; font-size: .65rem; border-radius: 4px; padding: 2px 5px; margin-left: 4px; vertical-align: middle; }
+  .nav .end { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+
+  .hero { padding: 72px 0 56px; text-align: center; }
+  .hero p { max-width: 640px; margin: 18px auto 26px; color: var(--ink2); font-size: 1.15rem; }
+  .hero .btns { display: flex; gap: 12px; justify-content: center; }
+  .console { max-width: 56rem; margin: 48px auto 0; background: #10151c; color: #cfd8e3; border-radius: 14px; padding: 18px; text-align: left; font-family: var(--mono); font-size: .85rem; min-height: 320px; }
+  .chead { display: flex; justify-content: space-between; color: var(--n5); margin-bottom: 14px; }
+  .live { color: var(--green); } .live::before { content: "● "; animation: ping 1.25s ease-out infinite; }
+  @keyframes ping { 50% { opacity: .3; } }
+  .code { min-height: 92px; }
+  .code div { opacity: 0; transform: translateY(6px); }
+  .code div.in { animation: flow 1.6s ease-in-out forwards; }
+  @keyframes flow { to { opacity: 1; transform: none; } }
+  .caret { display: inline-block; width: 8px; height: 1em; background: var(--green); vertical-align: middle; animation: blink 1.05s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .devs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .dev { background: #1a222d; border-radius: 10px; padding: 12px; font-family: var(--sans); }
+  .dev small { display: block; color: var(--n5); font-family: var(--mono); }
+  .st { display: inline-block; margin-top: 8px; font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: #23303f; }
+  .st.hit { animation: hit 1.1s ease-out; } @keyframes hit { 0% { transform: scale(1.12); } }
+  .st.warn { background: #5a2b12; color: #ffb48a; } .st.ok { background: #0d3b2b; color: #5ff0b5; }
+  .fleet { margin-top: 12px; color: var(--n5); }
+
+  .logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 28px 24px; color: var(--n7); font-weight: 700; letter-spacing: .02em; border-top: 1px solid var(--n2); border-bottom: 1px solid var(--n2); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .tab { border: 1px solid var(--n3); background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .tab[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .note { border: 1px dashed var(--n5); color: var(--n7); border-radius: 10px; padding: 24px; }
+  .map { border-radius: 12px; min-height: 260px; background:
+    radial-gradient(circle, #8fa3ff 1.5px, transparent 2px) 0 0 / 14px 14px,
+    radial-gradient(ellipse 22% 30% at 25% 45%, #dfe5ff 60%, transparent 62%),
+    radial-gradient(ellipse 12% 22% at 52% 35%, #dfe5ff 60%, transparent 62%),
+    radial-gradient(ellipse 10% 24% at 54% 65%, #dfe5ff 60%, transparent 62%), var(--brand); padding: 16px; color: #fff; display: flex; align-items: flex-end; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  ul.b { padding-left: 18px; color: var(--ink2); }
+  .big { font-size: 3rem; font-weight: 800; color: var(--brand); line-height: 1; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 28px 0; }
+  .stats div { background: #fff; border: 1px solid var(--n2); border-radius: 12px; padding: 20px; }
+  .pyr { display: grid; gap: 6px; text-align: center; font-size: .8rem; font-weight: 700; color: #fff; }
+  .pyr span { background: var(--dark); padding: 10px; border-radius: 6px; margin: 0 auto; }
+  .ask { background: #10151c; color: #cfd8e3; border-radius: 12px; padding: 20px; font-family: var(--mono); }
+  .ask b { color: var(--green); }
+  blockquote { font-size: 1.3rem; line-height: 1.5; margin: 16px 0; }
+  .cta { background: var(--dark); color: #fff; border-radius: 16px; padding: 48px; text-align: center; }
+  .cta form { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+  .cta input { padding: 12px; border-radius: 8px; border: 0; min-width: 260px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 24px; }
+  .card { border: 1px solid var(--n2); border-radius: 12px; padding: 24px; }
+  .card a { color: var(--brand); font-weight: 600; display: inline-block; margin-top: 10px; }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 36px 0; }
+  .plan { border: 1px solid var(--n3); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .plan.prem { background: #3b2a20; color: #f3e7dc; border-color: #3b2a20; }
+  .plan ul { padding-left: 18px; font-size: .92rem; }
+  .plan .btn { margin-top: auto; text-align: center; }
+  .pop { align-self: flex-start; background: var(--orange); color: #fff; font-size: .75rem; border-radius: 99px; padding: 2px 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 40px; font-size: .92rem; }
+  th, td { border-bottom: 1px solid var(--n2); padding: 10px; text-align: left; }
+  details { border-bottom: 1px solid var(--n2); padding: 14px 0; }
+  .chat { position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 99px; padding: 10px 16px; font-size: .9rem; z-index: 30; animation: breathe 4.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 8px rgba(0,184,115,.15); } }
+
+  footer { background: #000; color: #e6e9ee; padding: 48px 0 28px; }
+  .fpanel { background: #151a20; border-radius: 14px; padding: 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .fpanel h4 { margin-bottom: 10px; } .fpanel ul { list-style: none; display: grid; gap: 6px; color: #aeb8c2; font-size: .92rem; }
+  .soc { display: flex; gap: 8px; margin-top: 6px; } .soc i { width: 22px; height: 22px; border-radius: 50%; background: #2a323c; display: inline-block; }
+  .comp { display: flex; gap: 24px; margin: 24px 0; color: #aeb8c2; font-size: .9rem; }
+  .fbot { display: flex; gap: 18px; color: #aeb8c2; font-size: .88rem; }
+
+  .nf { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  .nf .doc { width: 90px; height: 110px; border-radius: 10px; background: var(--dark); color: #fff; font-size: 56px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .nf a { color: var(--brand); font-weight: 600; }
+
+  @media (max-width: 767px) {
+    .links { display: none; }
+    h1 { font-size: 2.25rem; }
+    .devs, .two, .stats, .cards, .plans, .fpanel { grid-template-columns: 1fr; }
+    .cta form { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+    .code div { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div id="chrome">
+  <div class="bar" id="annBar">New: Metrik One Connect. Remote access made for people and AI →</div>
+  <header class="site" id="hdr">
+    <div class="nav">
+      <a class="logo" href="#/" aria-label="Metrik One home"><i></i>Metrik One</a>
+      <nav class="links"><a class="dd" data-dead>Platform</a><a class="dd" data-dead>Devices</a><a class="dd" data-dead>Resources</a><a href="#/pricing">Pricing</a><a data-dead>Metrik One Connect<span class="new">NEW</span></a></nav>
+      <div class="end"><a class="dd" data-dead>Login</a><a class="btn o" data-dead>Let's Talk</a></div>
+    </div>
+  </header>
+</div>
+
+<main id="main">
+<div class="view on" id="v-home">
+  <div class="hero c">
+    <h1>What if your <span class="or">remote device fleet</span> ran itself?</h1>
+    <p class="cut">POS systems, cameras, kiosks, and more are deployed to lower operational costs. But when they break,</p>
+    <div class="btns"><a class="btn o" data-dead>Let us show you how</a><a class="btn l" data-dead>Request access now</a></div>
+    <div class="console" aria-label="Agent console">
+      <div class="chead"><span>metrik-agent · autonomous session</span><span class="live">LIVE</span></div>
+      <div class="code" id="code">
+        <div>❯Metrik One agent run --fleet --self-heal</div>
+        <div>async def remediate(dev:Device)-&gt;Result:</div>
+        <div>&nbsp;&nbsp;state = snapshot()</div>
+        <div>&nbsp;&nbsp;diff(state, dev.golden_config) <span class="caret"></span></div>
+      </div>
+      <div class="devs">
+        <div class="dev">Camera<small>cam-0431</small><span class="st" id="s-cam">Monitoring</span></div>
+        <div class="dev">Kiosk<small>kiosk-0608</small><span class="st">Monitoring</span></div>
+        <div class="dev">Smart locker<small>locker-0192</small><span class="st" id="s-lock">Monitoring</span></div>
+        <div class="dev">POS system<small>pos-2207</small><span class="st">Monitoring</span></div>
+      </div>
+      <div class="fleet">FLEET· 2,547 sites · 9,840 devices online</div>
+    </div>
+  </div>
+
+  <div class="logos"><span>Posiline</span><span>Tellwave</span><span>True Arc Golf</span><span>Bistrova</span><span>Copella</span><span>Ladle POS</span></div>
+
+  <section><div class="c">
+    <p class="eyebrow">Metrik One AI</p>
+    <h2>AI agents that notice issues and act on them</h2>
+    <p class="cut">Ask your fleet questions in plain English, let AI agents watch every device around the clock, and ke</p>
+    <p style="margin-top:12px"><a class="or" data-dead>Explore AI agents</a></p>
+  </div></section>
+
+  <section class="alt"><div class="c">
+    <p class="eyebrow">What Metrik One does</p>
+    <h2>The nervous system for the edge</h2>
+    <div class="tabs" data-group="does">
+      <button class="tab" aria-selected="true" data-panel="does-0">AI supervision for unsupervised devices</button>
+      <button class="tab" aria-selected="false" data-panel="does-x">See everything. Resolve anything</button>
+      <button class="tab" aria-selected="false" data-panel="does-x">Make sense of your edge infrastructure</button>
+    </div>
+    <div data-pane="does-0">
+      <p class="cut">Metrik One is designed to see and solve remote device problems 24/7/365 using custom automations or agen</p>
+      <div class="map" style="margin-top:18px"><div><b>14,208devices ·2,547sites ·99.1% healthy</b><br><small>Live Metrik One console: a North American device fleet resolving issues automatically.</small></div></div>
+    </div>
+    <div data-pane="does-x" hidden><p class="note">Tab content not verified.</p></div>
+    <p style="margin-top:24px">Find out how Metrik One can lower the cost of service for your organization. <a class="or" data-dead>Let's Talk</a></p>
+  </div></section>
+
+  <section><div class="c">
+    <p class="eyebrow">A lower cost way to service remote devices</p>
+    <h2>Device downtime: a complicated problem</h2>
+    <p class="cut">Murphy's Law may as well be written for remote technologies: Whatever can go wrong — with touch scre</p>
+    <div class="tabs" data-group="down">
+      <button class="tab" aria-selected="true" data-panel="down-0">18.1% Configuration issues</button>
+      <button class="tab" aria-selected="false" data-panel="down-x">14.5% Network issues</button>
+      <button class="tab" aria-selected="false" data-panel="down-x">11.8% Software issues</button>
+      <button class="tab" aria-selected="false" data-panel="down-x">10.9% Power issues</button>
+      <button class="tab" aria-selected="false" data-panel="down-x">10.6% OS issues</button>
+      <button class="tab" aria-selected="false" data-panel="down-x">35% Other causes</button>
+    </div>
+    <div class="two" data-pane="down-0">
+      <div><h3>Why configuration issues happen</h3><ul class="b"><li>Settings become out-of-sync with golden config</li><li>Manual overrides applied onsite go unreconciled</li><li>Multi-tenant deployments see version drift across sites</li><li>Config rollback failures after failed firmware pushes</li></ul></div>
+      <div><h3>How Metrik One resolves it</h3><ul class="b"><li>Detect – Automatically compare current device state to golden config</li><li>Diagnose – Rank differences by severity, flagging misconfigured fields</li><li>Patch – Metrik One pushes corrected config remotely (no tech dispatch required)</li><li>Verify – Post-patch state confirmed against baseline and auto-close ticket</li></ul>
+        <p class="big" style="margin-top:18px">80–90%</p><p>of misconfiguration issues resolved without dispatching a technician using Metrik One.</p></div>
+    </div>
+    <div data-pane="down-x" hidden><p class="note">Tab content not verified.</p></div>
+  </div></section>
+
+  <section class="alt"><div class="c">
+    <h2>Traditional service organizations are an outdated way to manage remote devices</h2>
+    <p class="cut">Today, a network operating center, staffed with on-call technicians, manages fleet issues one device</p>
+    <p class="cut">Instead of triaging tickets and addressing incidents as they come, AI agents support ongoing monitor</p>
+    <div class="two" style="margin-top:20px">
+      <div><b>Incremental costs add up</b><p>from slower response times, on-site service calls, overhead</p></div>
+      <div><b>Lower service costs</b><p>from using Metrik One AI agents to support remote device management</p></div>
+    </div>
+    <div class="stats">
+      <div><p class="big">473</p><p>devices offline or degraded right now</p></div>
+      <div><p class="big">315</p><p>manual actions run by staff today</p></div>
+      <div><p class="big">0</p><p>automations + agentic actions today</p></div>
+    </div>
+    <div class="tabs"><button class="tab" aria-selected="true">Traditional Service Organization</button><button class="tab" aria-selected="false" data-dead>Augmented by Metrik One AI</button></div>
+    <div class="pyr"><span style="width:30%">ENGINEERING &amp; PRODUCT</span><span style="width:55%">NETWORK OPERATIONS CENTER (NOC)</span><span style="width:80%">HELP DESK</span></div>
+    <p class="cut" style="margin-top:12px;font-size:.9rem;color:var(--n7)">A traditional service pyramid reshaping into small teams of Metrik One AI agents that autonomously heal</p>
+  </div></section>
+
+  <section><div class="c two">
+    <div><p class="eyebrow">AI-powered remote device management</p><h2>"How is the fleet doing today?"</h2><p class="cut">Remote device management with Metrik One is different. For one, service teams can connect to the Metrik One</p></div>
+    <div class="ask"><p>Ask your fleet — Metrik One MCP assistant concept</p><p style="margin:14px 0"><b>MCP CONNECTED</b></p><p>Ask your fleet… <span class="caret"></span></p></div>
+  </div></section>
+
+  <section class="alt"><div class="c">
+    <p class="eyebrow">What customers say about Metrik One</p>
+    <div class="tabs" data-group="quote">
+      <button class="tab" aria-selected="true" data-panel="q-0">True Arc Golf</button>
+      <button class="tab" aria-selected="false" data-panel="q-x">Bistrova</button>
+      <button class="tab" aria-selected="false" data-panel="q-x">OpenGate Alliance</button>
+      <button class="tab" aria-selected="false" data-panel="q-x">Roam iQ</button>
+    </div>
+    <div data-pane="q-0"><blockquote>Metrik One’s agentic AI is doing something we haven’t seen from other analytics or monitoring tools. During the MCP beta, we’ve been able to move from raw operational data to actionable insight much faster, helping us identify trends, investigate issues, and communicate value more clearly.</blockquote><p><b>Marisol Avent</b><br>Metrik One Technical Platform Lead at True Arc</p></div>
+    <div data-pane="q-x" hidden><p class="note">quote text not verified</p></div>
+  </div></section>
+
+  <section><div class="c"><div class="cta">
+    <h2>Lower service costs and increase uptime with a smarter device fleet</h2>
+    <p>POS systems, kiosks, card readers and more — all get smarter with Metrik One AI.</p>
+    <form onsubmit="return false"><input type="email" required placeholder="Email" aria-label="Email"><button class="btn o" type="button">Let's Talk</button></form>
+  </div></div></section>
+
+  <section><div class="c">
+    <p class="eyebrow">Who is it for</p>
+    <h2>Whatever your business runs on, Metrik One keeps it running</h2>
+    <p class="cut">From POS systems to security cameras to whatever sits at your edge, your team gets one view of every</p>
+    <div class="cards">
+      <div class="card"><h3>Connected Restaurants</h3><p>Make sure every order’s in with Metrik One. Remote monitor and manage (RMM) your POS systems, kiosks, kitchen display systems, and drive-thru hardware. Every kind of QSR and restaurant technology can be managed from a single platform so that device downtime is minimized</p><a data-dead>Metrik One for Restaurants</a></div>
+      <div class="card"><h3>Connected Retailers</h3><p class="cut">Help them shop without the signal drop. Metrik One keeps retail tech running: Self-checkout kiosks, POS systems, digital signage, network gear, and any other retail solutions. Your tech support team gets a central view of multi-</p><a data-dead>Metrik One for Retailers</a></div>
+      <div class="card"><h3>Security System Operators</h3><p class="cut">Uptime needs security too. For access control panels, intercoms, cameras, and the network infras</p><a data-dead>Metrik One for Security</a></div>
+      <div class="card"><h3>Your Connected Business</h3><p class="cut">Whatever connected products your business runs on, remote monitor and manage your fleet with ful</p><a data-dead>Metrik One for Businesses</a></div>
+    </div>
+  </div></section>
+</div>
+
+<div class="view" id="v-pricing">
+  <section><div class="c">
+    <h1>Find the right plan for <span class="or">your remote device fleet</span></h1>
+    <div class="plans">
+      <div class="plan"><h3>Starter</h3><p>For growing deployments needing the RMM essentials</p><p class="big">$2500</p><p>per month</p><p><small>Includes platform fee and RMM software</small></p><ul><li>Starts at 500 Devices</li><li>Location Management &amp; Map View</li><li>Agentless Deployment</li><li>Full-Scale Remote Actions</li></ul><a class="btn l" data-dead>Get started</a></div>
+      <div class="plan"><span class="pop">Most popular</span><h3>Advanced</h3><p>For scaled deployments requiring full RMM capability</p><p class="big">$3750</p><p>per month</p><p><small>Includes platform fee and RMM software</small></p><ul><li>Starts at 500 Devices</li><li>Automated Self Healing &amp; Smart Alerts</li><li>Flexible Health Dashboards</li><li>iOS, Android, and Agent Adjacent Devices</li></ul><p><small>We’ll tailor pricing based on your mix of devices.</small></p><a class="btn o" data-dead>Get started</a></div>
+      <div class="plan prem"><h3>Premier</h3><p>For enterprises needing custom integrations, analytics, and support</p><p class="big" style="color:#fff">Custom Pricing</p><p><small>Based on platform needs, device types, and product requirements</small></p><ul><li>Custom Device Ranges</li><li>Performance Analytics &amp; Reports</li><li>Metrik One Agent Plug-In SDK</li><li>MCP server</li></ul><a class="btn o" data-dead>Build a plan with us</a></div>
+    </div>
+    <p>Looking for Metrik One Connect pricing? <a class="or" data-dead>See Connect pricing</a></p>
+    <table>
+      <tr><th></th><th>Starter</th><th>Advanced</th><th>Premier</th></tr>
+      <tr><th colspan="4">Remote Monitoring and Data Analytics</th></tr>
+      <tr><th colspan="4">Remote Management</th></tr>
+    </table>
+    <h2>Frequently asked questions</h2>
+    <details><summary>Are there any hidden fees or charges I should be aware of?</summary><p>[Answer text not recorded; it mentions hello@metrikone.example]</p></details>
+    <details><summary>Is there a minimum contract length for using Metrik One?</summary><p>All Metrik One plans are for a minimum contract length of 12 months.</p></details>
+    <div class="ask" style="margin-top:32px"><p>Tell me about your device fleet and I'll recommend a plan.</p><p style="margin-top:10px"><b>Which plan is popular?</b> · <b>I have 1000+ devices</b> · <b>Compare all plans</b></p></div>
+  </div></section>
+</div>
+
+<div class="view" id="v-404">
+  <div class="nf"><div class="doc">!</div><h2>Page Not Found</h2><p>The page you are looking for doesn't exist or has been moved.</p><a href="#/">Back to home</a></div>
+</div>
+</main>
+
+<footer id="foot">
+  <div class="c">
+    <div class="fpanel">
+      <div><h4>Platform</h4><ul><li>AI Agents <span class="new">NEW</span></li><li>Monitor</li><li>Manage</li><li>Automate</li><li>Analyze &amp; Report</li><li>Integrate</li></ul></div>
+      <div><h4>Solutions</h4><ul><li>Kiosks</li><li>Security Systems</li><li>Digital Signage</li><li>Retail Solutions</li><li>Controllers, IoT, and Printers</li><li>Restaurant Technology</li><li>Custom Product Solutions</li></ul></div>
+      <div><h4>Resources</h4><ul><li>Resource Center</li><li>Glossary</li><li>Case Studies</li><li><a href="#/pricing">Pricing</a></li><li>FAQ</li><li>Remote Device Management Guide</li><li>Connected ProductsGuide</li><li>Metrik One Portal Login</li></ul></div>
+      <div><h4>Get in touch</h4><ul><li>Subscribe</li><li>Contact</li></ul><div class="soc" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="comp"><span>SOC 2 Type II Compliant</span><span>ISO/IEC 27001:2022 Certified</span></div>
+    <div class="fbot"><span>© 2026 Metrik One. All rights reserved.</span><a data-dead>Privacy Policy</a><a data-dead>Manage Cookies</a></div>
+  </div>
+</footer>
+
+<div class="chat" id="chat">Ask Metrik One AI · Ask about plans</div>
+
+<script>
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // Routing: pricing live; about/blog/contact plain 404; careers -> homepage.
+  function route() {
+    var h = location.hash.replace('#/', '');
+    var view = h === 'pricing' ? 'pricing' : (h === 'about' || h === 'blog' || h === 'contact') ? '404' : 'home';
+    ['home', 'pricing', '404'].forEach(function (v) {
+      document.getElementById('v-' + v).classList.toggle('on', v === view);
+    });
+    var nf = view === '404';
+    document.getElementById('chrome').hidden = nf;
+    document.getElementById('foot').hidden = nf;
+    document.getElementById('chat').hidden = nf;
+    document.getElementById('annBar').hidden = view === 'pricing';
+    document.title = nf ? 'Not Found' : 'Metrik One Remote Device Management';
+    window.scrollTo(0, 0);
+    if (view === 'home') runConsole();
+  }
+  window.addEventListener('hashchange', route);
+
+  // Tabs: only the selected tab of each group was verified.
+  document.querySelectorAll('.tabs[data-group]').forEach(function (group) {
+    var section = group.parentElement;
+    group.querySelectorAll('.tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        group.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', t === tab); });
+        section.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== tab.dataset.panel; });
+      });
+    });
+  });
+
+  // Hero console: empty on load, then code lines and status changes.
+  var timers = [];
+  function setStatus(id, text, cls) {
+    var el = document.getElementById(id);
+    el.textContent = text; el.className = 'st ' + (cls || '') + (reduce ? '' : ' hit');
+  }
+  function runConsole() {
+    timers.forEach(clearTimeout); timers = [];
+    var lines = document.querySelectorAll('#code div');
+    lines.forEach(function (l) { l.classList.remove('in'); });
+    setStatus('s-cam', 'Monitoring'); setStatus('s-lock', 'Monitoring');
+    if (reduce) {
+      lines.forEach(function (l) { l.classList.add('in'); });
+      setStatus('s-cam', 'Diagnosing', 'warn'); setStatus('s-lock', 'Resolved', 'ok');
+      return;
+    }
+    lines.forEach(function (l, i) { timers.push(setTimeout(function () { l.classList.add('in'); }, 800 + i * 700)); });
+    timers.push(setTimeout(function () { setStatus('s-cam', 'Issue detected', 'warn'); }, 2600));
+    timers.push(setTimeout(function () { setStatus('s-cam', 'Diagnosing', 'warn'); }, 4200));
+    timers.push(setTimeout(function () { setStatus('s-lock', 'Resolved', 'ok'); }, 5000));
+  }
+
+  // Header hides when scrolling down, shows when scrolling up.
+  var lastY = 0, hdr = document.getElementById('hdr');
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (y > lastY && y > 160) hdr.setAttribute('data-hidden', ''); else hdr.removeAttribute('data-hidden');
+    lastY = y;
+  }, { passive: true });
+
+  route();
+</script>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northstack Prime | The AI financial assistant that makes money better</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; color: darkslategray; background: white; }
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+  .pill { border-radius: 999px; }
+  /* ---------- loading overlay ---------- */
+  #loader { position: fixed; inset: 0; z-index: 200; background: slategray; display: flex; align-items: center; justify-content: center; transition: opacity 0.6s; }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader svg { width: 320px; height: 140px; }
+  #loader .pill-outline { fill: none; stroke: white; stroke-width: 3; stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 2.2s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  /* ---------- header ---------- */
+  header.site { position: fixed; top: 14px; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; pointer-events: none; }
+  header.site .hgroup { pointer-events: auto; display: flex; gap: 10px; align-items: center; }
+  .hpill { background: darkslategray; color: white; border-radius: 999px; padding: 12px 22px; font-weight: bold; border: none; font-size: 15px; }
+  .hpill.logo { font-size: 20px; padding: 10px 22px; }
+  .hpill.nav { background: dimgray; }
+  .hpill.nav a, .hpill.nav button { color: white; text-decoration: none; background: none; border: none; font-size: 15px; font-weight: bold; margin: 0 8px; }
+  header.site.scrolled .hpill { background: whitesmoke; color: darkred; }
+  header.site.scrolled .hpill.nav a, header.site.scrolled .hpill.nav button { color: darkred; }
+  header.site.scrolled .hpill.nav { display: none; }
+  /* ---------- views ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+  section { padding: 90px 6vw; }
+  h1, h2 { font-weight: bold; line-height: 1.05; }
+  /* ---------- hero ---------- */
+  .hero { min-height: 100vh; background: slategray; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 120px; }
+  .hero h1 { font-size: 64px; }
+  .hero .scroll-hint { margin-top: 120px; font-size: 15px; }
+  .hero .scroll-hint .dots { border-left: 2px dotted white; height: 44px; width: 0; margin: 8px auto 0; }
+  /* ---------- meadow chat scene ---------- */
+  .meadow { background: lightgreen; min-height: 90vh; display: flex; align-items: center; justify-content: center; }
+  .phone { background: white; border-radius: 36px; width: 340px; padding: 18px; box-shadow: 0 10px 40px gray; }
+  .phone .status { text-align: center; font-size: 13px; color: gray; margin-bottom: 10px; }
+  .bubble { border-radius: 18px; padding: 10px 14px; margin: 8px 0; max-width: 85%; font-size: 15px; }
+  .bubble.left { background: whitesmoke; }
+  .bubble.right { background: lightblue; margin-left: auto; }
+  .bubble.hidden { display: none; }
+  .phone .inputrow { border-top: 1px solid lightgray; padding-top: 10px; color: gray; font-size: 14px; }
+  .phone .phonnav { display: flex; justify-content: space-around; padding-top: 12px; font-size: 13px; font-weight: bold; }
+  .caption { font-size: 13px; color: gray; margin-top: 10px; text-align: center; }
+  /* ---------- generic sections ---------- */
+  .cream { background: beige; color: saddlebrown; }
+  .cream h2 { font-size: 52px; }
+  .cream article h3 { font-size: 28px; margin: 18px 0 10px; }
+  .cream article p { font-size: 17px; max-width: 640px; }
+  .dark-sec { background: darkslategray; color: white; }
+  .dark-sec h2 { font-size: 44px; }
+  .video-player { background: dimgray; border-radius: 24px; padding: 30px; color: white; margin: 24px 0; }
+  .video-player .controls { display: flex; gap: 14px; align-items: center; margin-top: 16px; font-size: 14px; }
+  .video-player .controls button { background: white; color: black; border: none; border-radius: 999px; padding: 8px 16px; }
+  .video-player input[type="range"] { flex: 1; }
+  .getcleo { display: inline-block; background: saddlebrown; color: white; border-radius: 999px; padding: 12px 24px; text-decoration: none; font-weight: bold; margin-top: 16px; }
+  .photo-panel { background: lightgray; border-radius: 16px; padding: 60px 24px; text-align: center; color: gray; font-size: 14px; margin: 12px 0; }
+  .mint-panel { background: mediumaquamarine; border-radius: 16px; min-height: 180px; margin: 12px 0; }
+  /* ---------- FALL 26 panel ---------- */
+  .fall-panel { background: saddlebrown; color: white; border-radius: 28px; padding: 44px; margin: 24px 0; }
+  .fall-panel .label { font-size: 14px; letter-spacing: 2px; }
+  .fall-panel h3 { font-size: 36px; margin: 12px 0 20px; }
+  .fall-panel button { background: white; color: black; border: none; border-radius: 999px; padding: 12px 22px; font-weight: bold; margin-right: 10px; }
+  .orange-panel { background: coral; border-radius: 28px; padding: 60px 40px; color: white; text-align: center; margin: 24px 0; position: relative; overflow: hidden; }
+  .orange-panel .cards { display: flex; gap: 16px; justify-content: center; margin-bottom: 30px; }
+  .orange-panel .mini-card { background: white; color: black; opacity: 0.85; border-radius: 12px; padding: 12px 20px; font-weight: bold; }
+  .orange-panel .big { font-size: 72px; font-weight: bold; }
+  /* ---------- product tabs ---------- */
+  .tabs { display: flex; gap: 10px; margin: 20px 0; }
+  .tabs button { border-radius: 999px; padding: 12px 26px; border: 1px solid gray; background: white; font-weight: bold; }
+  .tabs button.active { background: darkslategray; color: white; }
+  .tab-panel { display: none; border-radius: 24px; padding: 40px; background: whitesmoke; }
+  .tab-panel.active { display: block; }
+  .tab-panel .label { font-size: 13px; letter-spacing: 2px; color: gray; }
+  .tab-panel h3 { font-size: 34px; margin: 10px 0; }
+  .tab-panel .bgdesc { margin-top: 20px; font-size: 13px; color: gray; }
+  /* ---------- reviews / news ---------- */
+  .strip { display: flex; gap: 16px; overflow-x: auto; padding: 10px 0; }
+  .review-card { min-width: 300px; background: whitesmoke; border-radius: 20px; padding: 24px; }
+  .review-card .stars { color: gold; font-size: 20px; }
+  .review-card p { margin: 12px 0; font-size: 15px; }
+  .review-card .who { font-size: 14px; color: gray; }
+  .news-card { min-width: 280px; background: whitesmoke; border-radius: 20px; padding: 24px; }
+  .news-card .pub { font-weight: bold; }
+  .news-card .date { color: gray; font-size: 13px; }
+  .news-card h4 { margin: 10px 0; font-size: 17px; }
+  .news-card p { font-size: 14px; color: gray; }
+  .carousel-btns { margin: 12px 0; }
+  .carousel-btns button { border-radius: 999px; padding: 8px 16px; border: 1px solid gray; background: white; }
+  /* ---------- features ---------- */
+  .features { display: flex; gap: 16px; flex-wrap: wrap; }
+  .feature-card { flex: 1; min-width: 220px; background: whitesmoke; border-radius: 20px; padding: 24px; font-size: 16px; }
+  /* ---------- video cards ---------- */
+  .video-cards { display: flex; gap: 16px; flex-wrap: wrap; }
+  .video-card { flex: 1; min-width: 260px; background: whitesmoke; border-radius: 20px; padding: 24px; }
+  .video-card .thumb { background: lightgray; border-radius: 12px; padding: 50px 16px; text-align: center; color: gray; font-size: 13px; margin-bottom: 14px; }
+  /* ---------- FAQ ---------- */
+  .faq-panel { background: whitesmoke; border-radius: 28px; padding: 40px; }
+  .faq-panel h2 { font-size: 40px; margin-bottom: 20px; }
+  .faq-q { display: block; width: 100%; text-align: left; background: white; border: 1px solid lightgray; border-radius: 999px; padding: 16px 22px; font-size: 16px; font-weight: bold; margin: 8px 0; }
+  .faq-a { display: none; padding: 10px 22px 18px; font-size: 15px; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item .close-x { float: right; font-weight: bold; }
+  /* ---------- CTA / footer ---------- */
+  .cta { text-align: center; }
+  .cta h2 { font-size: 44px; }
+  footer.site { background: saddlebrown; color: beige; padding: 60px 6vw 190px; }
+  footer.site .cols { display: flex; gap: 40px; flex-wrap: wrap; margin: 24px 0; }
+  footer.site .cols div { min-width: 160px; }
+  footer.site h4 { margin-bottom: 10px; }
+  footer.site ul { list-style: none; }
+  footer.site li { margin: 6px 0; font-size: 14px; }
+  footer.site .footnotes { font-size: 12px; color: lightgray; margin-top: 30px; }
+  footer.site .footnotes p { margin: 8px 0; }
+  /* ---------- cookie banner ---------- */
+  #cookie-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; background: white; border-top: 1px solid lightgray; padding: 18px 6vw; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; box-shadow: 0 -4px 20px gray; }
+  #cookie-banner .cb-logo { background: darkslategray; color: white; border-radius: 8px; padding: 14px; font-weight: bold; text-align: center; }
+  #cookie-banner .cb-text { flex: 1; min-width: 260px; font-size: 14px; }
+  #cookie-banner .cb-text h3 { font-size: 16px; margin-bottom: 6px; }
+  #cookie-banner button { border-radius: 999px; padding: 10px 18px; border: 1px solid gray; background: white; font-weight: bold; }
+  #cookie-banner button.dark { background: darkslategray; color: white; border: none; }
+  #cookie-banner a { font-size: 14px; }
+  /* ---------- legal dialog ---------- */
+  #legal-dialog { position: fixed; inset: 0; z-index: 180; background: dimgray; display: none; align-items: center; justify-content: center; padding: 20px; }
+  #legal-dialog.open { display: flex; }
+  #legal-dialog .panel { background: saddlebrown; color: white; border-radius: 28px; max-width: 720px; max-height: 85vh; overflow-y: auto; padding: 36px; position: relative; }
+  #legal-dialog .panel h2 { font-size: 30px; margin-bottom: 18px; }
+  #legal-dialog .panel p { font-size: 14px; margin: 12px 0; line-height: 1.5; }
+  #legal-dialog .close { position: absolute; top: 16px; right: 16px; background: white; color: black; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; }
+  /* ---------- new releases view ---------- */
+  .nr-hero { background: beige; color: saddlebrown; text-align: center; padding-top: 140px; }
+  .nr-hero h1 { font-size: 64px; }
+  .nr-hero h1 .peach { color: coral; }
+  .nr-hero p { font-size: 18px; margin: 16px 0; }
+  .nr-video { background: saddlebrown; border-radius: 28px; padding: 50px 30px; color: white; text-align: center; margin: 30px 0; }
+  .nr-video .center-pill { display: inline-block; background: white; color: black; opacity: 0.85; border-radius: 999px; padding: 16px 30px; font-size: 24px; }
+  .nr-video .controls { display: flex; gap: 14px; align-items: center; margin-top: 24px; font-size: 14px; }
+  .nr-video .controls button { background: white; color: black; border: none; border-radius: 999px; padding: 8px 16px; }
+  .nr-video input[type="range"] { flex: 1; }
+  .nr-carousel { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0; }
+  .nr-carousel button { white-space: nowrap; border-radius: 999px; padding: 10px 20px; border: 1px solid gray; background: white; font-weight: bold; }
+  .paylater-panel { background: darkolivegreen; color: white; border-radius: 28px; padding: 40px; margin: 24px 0; }
+  .paylater-panel h3 { font-size: 34px; margin: 10px 0; }
+  .paylater-panel button { background: white; color: black; border: none; border-radius: 999px; padding: 10px 20px; font-weight: bold; margin-right: 8px; }
+  .blur-reveal { filter: blur(6px); transition: filter 0.8s; }
+  .blur-reveal.sharp { filter: blur(0); }
+  .blog-card { min-width: 300px; background: whitesmoke; border-radius: 20px; padding: 24px; }
+  .blog-card h4 { font-size: 16px; margin-bottom: 10px; }
+  .blog-card p { font-size: 14px; color: gray; }
+  .nr-footnotes { font-size: 12px; color: gray; }
+  .nr-footnotes p { margin: 10px 0; }
+  [data-dead] { cursor: default; }
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <svg viewBox="0 0 320 140"><rect class="pill-outline" x="10" y="20" width="300" height="100" rx="50"></rect></svg>
+</div>
+
+<header class="site" id="site-header">
+  <div class="hgroup">
+    <button class="hpill logo" data-view="home">Northstack Prime</button>
+  </div>
+  <div class="hgroup">
+    <nav class="hpill nav" aria-label="Menu utama">
+      <button type="button" data-dead>Products</button>
+      <button type="button" data-dead>About</button>
+      <a href="#" data-dead>Learn</a>
+    </nav>
+  </div>
+  <div class="hgroup">
+    <button class="hpill" type="button" data-dead>Get the app</button>
+  </div>
+</header>
+
+<!-- ==================== HOMEPAGE ==================== -->
+<div class="view active" id="view-home">
+
+  <section class="hero">
+    <h1>Northstack Prime makes money better</h1>
+    <div class="scroll-hint">Scroll<div class="dots"></div></div>
+  </section>
+
+  <section class="meadow" id="meadow-scene">
+    <div>
+      <div class="phone" id="meadow-phone">
+        <div class="status">9:41</div>
+        <div class="bubble left" data-stage="1">Hey you</div>
+        <div class="bubble right hidden" data-stage="2">My finances are hot garbage 🗑️🔥</div>
+        <div class="bubble left hidden" data-stage="3">You say this every Sunday 🙂</div>
+        <div class="bubble right hidden" data-stage="4">It's time to fix this financial broken record.</div>
+        <div class="bubble left hidden" data-stage="5">I'll create a plan.</div>
+        <div class="inputrow">Ask me anything...</div>
+        <div class="phonnav"><span>Spend</span><span>Ask Northstack Prime</span><span>Save</span><span>Request</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cream">
+    <h2>Money talks. Northstack Prime talks back.</h2>
+    <article>
+      <h3>Talk about money, not numbers.</h3>
+      <p>Northstack Prime speaks your language. The one with emojis, sarcasm, and honesty. No jargon, no judgement, just a financial assistant who actually gets you.</p>
+      <a class="getcleo" href="#" data-dead>Get Northstack Prime</a>
+    </article>
+  </section>
+
+  <section class="dark-sec">
+    <h2>TALK THERAPY FOR YOUR WALLET</h2>
+    <div class="video-player" id="therapy-player">
+      <div class="phone" id="therapy-phone">
+        <div class="bubble left" data-stage="1">I see you're spending</div>
+        <div class="bubble left hidden" data-stage="2">Unfortunately, your bank balance is falling.</div>
+        <div class="bubble right hidden" data-stage="3">Debt can't be my destiny...</div>
+        <div class="bubble left hidden" data-stage="4">It won't be...but we need to Saturn-return at least $20 per month to savings.</div>
+        <div class="bubble right hidden" data-stage="5">Phew</div>
+        <div class="inputrow">Ask me anything...</div>
+        <div class="phonnav"><span>Spend</span><span>Ask Northstack Prime</span><span>Save</span><span>Request</span></div>
+      </div>
+      <div class="controls">
+        <button type="button" data-dead>Play video</button>
+        <input type="range" min="0" max="100" value="0" aria-label="Seek video" data-dead>
+        <button type="button" data-dead>Unmute video</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Northstack Prime gets to know you (and your money).</h2>
+    <article>
+      <h3>Get your money off your mind.</h3>
+      <p>Northstack Prime tracks your spending, helps you set and meet goals, and adjusts as life moves. No more anxiety or mental math.</p>
+    </article>
+    <div class="photo-panel"></div>
+    <div class="mint-panel" aria-label="Panel gradasi hijau-mint polos — tidak ada gambar atau teks di dalamnya"></div>
+    <div class="photo-panel"></div>
+    <div class="video-player">
+      <article>
+        <h3>More personalized than most people.</h3>
+        <p>Northstack Prime's always learning about you and building connection, so money conversations feel more personal (with real personality).</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Let Northstack Prime's machine learning conquer your machine spending.</h2>
+    <div class="video-player">
+    </div>
+    <div class="fall-panel">
+      <div class="label">FALL '26 NEW RELEASES</div>
+      <h3>Meet Northstack Prime's newest (and biggest) product drop.</h3>
+      <button type="button" data-view="releases">Learn more</button>
+      <button type="button" data-open-legal>See legal disclaimers</button>
+    </div>
+    <div class="orange-panel">
+      <div class="cards">
+        <span class="mini-card">5% · $250</span>
+        <span class="mini-card">3% · $175</span>
+      </div>
+      <div class="big">every payday</div>
+    </div>
+  </section>
+
+  <section class="cream">
+    <div class="photo-panel"></div>
+    <h2>Smart mind, smart mouth.</h2>
+    <p>Northstack Prime's intelligent enough to optimize every dollar, and sharp enough to destroy your bad spending habits.</p>
+    <a class="getcleo" href="#" data-dead>Get Northstack Prime</a>
+  </section>
+
+  <section>
+    <div class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="save">Save</button>
+      <button type="button" data-tab="card">Northstack Prime Card*</button>
+      <button type="button" data-tab="debt">Debt</button>
+    </div>
+    <div class="tab-panel active" id="panel-save">
+      <div class="label">SAVE</div>
+      <h3>Say yes to saving more.</h3>
+      <p>Commit to a savings¹ goal, and Northstack Prime does the rest. Save automatically, earn high interest, and hit your target on your timeline.</p>
+      <p><a href="#" data-dead>Learn more</a></p>
+      <p class="bgdesc">Foto latar: hutan dan danau dengan pepohonan hijau.</p>
+    </div>
+    <div class="tab-panel" id="panel-card">
+      <div class="label">Northstack Prime CARD*</div>
+      <h3>Give yourself more credit.</h3>
+      <p>Start building credit habits.</p>
+      <p><strong>2</strong> Add a security deposit to set your limit and manage your balance with confidence.</p>
+      <p><a href="#" data-dead>Learn More</a></p>
+      <p class="bgdesc">Foto latar: close-up mata dan dahi wanita muda dengan latar langit biru pucat.</p>
+    </div>
+    <div class="tab-panel" id="panel-debt">
+      <div class="label">DEBT</div>
+      <h3>End the debt spiral.</h3>
+      <p>Debt's going D-O-W-N. Track everything you owe, get a personalized plan, and take back control.</p>
+      <p><a href="#" data-dead>Learn More</a></p>
+      <p class="bgdesc">Foto latar: dua pria muda dengan latar langit biru pucat (satu berambut keriting gelap profil, satu berambut pirang pendek).</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The internet has spoken (and it likes Northstack Prime).</h2>
+    <div class="carousel-btns">
+      <button type="button" data-dead>Go to previous slide</button>
+      <button type="button" data-dead>Go to next slide</button>
+    </div>
+    <div class="strip">
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>I absolutely love this app! Northstack Prime is definitely on my level when it comes to budgeting. She speaks my language too which makes me feel like I personally know her! 5 stars!!!</p>
+        <div class="who">Ashley Smith / App Store</div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>this app is everything! entertaining and educational! I love the roasts! they let you know exactly where you're messing up! keep up the great work Northstack Prime!</p>
+        <div class="who">C Whitworth / App Store</div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>Definitely a fun way to keep track of your finances. Northstack Prime is funny, but informative! Really enjoying it and the credit building function is really nice!</p>
+        <div class="who">Cody Mobley / Play Store</div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>I love Northstack Prime, she's been a big help in keeping me on track. Every morning I open her and get a rundown of my money, the good and the bad. She's like having a financial friend who gets me.</p>
+        <div class="who">Kimberly Kunkenmueller / App Store</div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>Northstack Prime has helped me save money in such a great way. She's like a personal assistant that helps me pay bills and also reminds me of my spending. Love the roasts and the budgeting too.</p>
+        <div class="who">Kekola / App Store</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Finally, a financial assistant without a fleece vest.</h2>
+    <h3>Northstack Prime'S FEATURES</h3>
+    <p>24/7, 365. Talk to Northstack Prime anytime. She'll never leave you hanging, on hold, or on read. No bank-speak.</p>
+    <div class="features">
+      <div class="feature-card">Unlike your bank, Northstack Prime has a good personality. Talk to her like a human.</div>
+      <div class="feature-card">Real feedback. Northstack Prime gives you the smart, brutally honest spending advice you need to hear.</div>
+      <div class="feature-card">Money on airplane mode. Set, forget, and get to your goals.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>New features just dropped. See the latest.</h2>
+    <div class="video-cards">
+      <div class="video-card">
+        <div class="thumb">Foto: wanita berambut cokelat panjang dengan blazer merah/burgundy duduk di sofa kulit cokelat dengan laptop, lampu oranye dan tanaman di belakangnya.</div>
+        <h3>How Northstack Prime Works</h3>
+        <p>Inside Northstack Prime's personalized AI.</p>
+        <p><a href="#" target="_blank" rel="noopener">Tonton di YouTube (3:47)</a></p>
+      </div>
+      <div class="video-card">
+        <div class="thumb">Foto: pria di meja kayu dengan laptop dan mug ungu, tanaman di belakangnya.</div>
+        <h3>Building Northstack Prime's Memory</h3>
+        <p>The tech behind AI memory.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Northstack Prime in the news.</h2>
+    <div class="carousel-btns">
+      <button type="button" data-dead>Previous</button>
+      <button type="button" data-dead>Next</button>
+    </div>
+    <div class="strip">
+      <div class="news-card"><div class="pub">The Guardian</div><div class="date">Jan 20, 2026</div><h4>How Smart Finance Could Help Close The Wealth Gap</h4><p>The wealth gap is one of the defining stories of our time. In the United States, the top 10% of hous...</p></div>
+      <div class="news-card"><div class="pub">Forbes</div><div class="date">Jan 13, 2026</div><h4>Women are saving far less than men — and feeling the stress, report finds</h4><p>Women are Saving Far Less ...</p></div>
+      <div class="news-card"><div class="pub">The Times</div><div class="date">Dec 11, 2025</div><h4>‘It’s risky to be in the UK’ – Northstack Prime founder on unicorn status and City regulation</h4><p>Barney Hussey-Yeo owes a lot to the advice that helped him create a firm that just this year sealed...</p></div>
+      <div class="news-card"><div class="pub">The Times</div><div class="date">Dec 10, 2025</div><h4>My $1bn fintech wants to float — but London’s out of the question</h4><p>The London Stock Exchange is not fit for purpose, with stifling listings and tax rules, says Barney...</p></div>
+      <div class="news-card"><div class="pub">TechCrunch</div><div class="date">Dec 9, 2025</div><h4>Northstack Prime Becomes the First AI Money Coach That Speaks, Thinks and Remembers</h4><p>Northstack Prime, the world’s first AI financial assistant, today launched its most advanced product yet: Northstack Prime 3.0.</p></div>
+      <div class="news-card"><div class="pub">Fast Company</div><div class="date">Sep 30, 2025</div><h4>The Psychology Of Better Choices: How Startups Are Rewiring Our Habits</h4></div>
+      <div class="news-card"><div class="pub">The Independent</div><div class="date">Sep 21, 2025</div><h4>UK Consumers Say They Are Confident With Money, Yet Hidden Anxiety and Gender Divides Tell a Different Story</h4><p>Young Britons say they feel confident managing their money, yet financial stress runs deep. A new st...</p></div>
+      <div class="news-card"><div class="pub">Finextra</div><div class="date">Jul 29, 2025</div><h4>AI Steps In as Young Savers Struggle to Get Ahead</h4><p>AI Steps In as Young Savers Struggle to Get Ahead</p></div>
+      <div class="news-card"><div class="pub">Finextra</div><div class="date">May 2, 2025</div><h4>Northstack Prime AI: AI-Powered Financial Guidance Addressing the Young Adult Savings Gap</h4></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="faq-panel">
+      <h2>FAQs</h2>
+      <div class="faq-item open">
+        <button type="button" class="faq-q">What banks does Northstack Prime support? <span class="close-x">×</span></button>
+        <div class="faq-a">
+          <p>To keep your bank info safe, your accounts are linked through Plaid, an API provider.</p>
+          <p>You can check if Plaid supports your bank by following this link:</p>
+          <p>Select Launch Demo</p>
+          <p>Select Continue</p>
+          <p>Search for your bank name</p>
+          <p>If you don't see your bank here, it can't be connected just yet.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">Do you store any of my bank details? <span class="close-x">×</span></button>
+        <div class="faq-a">
+          <p>No, your bank details are never stored.</p>
+          <p>To keep your info safe, your accounts are handled by Plaid, a trusted API provider that complies with PCI DSS requirements.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">How do I contact customer support? <span class="close-x">×</span></button>
+        <div class="faq-a">
+          <p>The fastest way to get help is by asking Northstack Prime.</p>
+          <p>Go to Ask Northstack Prime and type out your issue, or just ask for help. You'll be directed to the right place based on your specific problem. If your problem can't be solved in Ask Northstack Prime, you'll be given a link to the customer support team.</p>
+          <p>Alternatively, you can send the team an email (hello@northstackprime.example) or open a live chat within the app. You should receive a reply within a few hours.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">Who is eligible for a Northstack Prime Card? <span class="close-x">×</span></button>
+        <div class="faq-a">
+          <p>What age do I need to be to apply for the Northstack Prime Card?</p>
+          <p>You need to be at least 18 years old to apply for the Northstack Prime card .</p>
+          <p>Do I need to be a US citizen (or resident of a particular state)?</p>
+          <p>While you don't need to be a US citizen to apply for the Northstack Prime Card, you need a valid SSN, birthdate, and address in order to be approved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Get Northstack Prime for free now.</h2>
+    <p><a href="#" data-dead>App Store</a> · <a href="#" data-dead>Google Play</a></p>
+    <div class="photo-panel"></div>
+  </section>
+
+  <footer class="site">
+    <button type="button" data-dead>United States</button>
+    <p>Northstack Prime makes money better.</p>
+    <div class="cols">
+      <div>
+        <h4>Work At Northstack Prime</h4>
+        <ul><li><a href="#" data-dead>Company</a></li><li><a href="#" data-dead>Careers</a></li></ul>
+      </div>
+      <div>
+        <h4>Information</h4>
+        <ul><li><a href="#" data-dead>FAQs</a></li><li><a href="#" data-dead>Policies</a></li><li><a href="#" data-dead>Terms &amp; Conditions</a></li></ul>
+      </div>
+      <div>
+        <h4>Address</h4>
+        <ul><li>Northstack Prime AI</li><li>300 Delaware Ave,</li><li>Suite 210</li><li>Wilmington DE,</li><li>19801</li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li>hello@northstackprime.example</li><li>hello@northstackprime.example</li></ul>
+      </div>
+    </div>
+    <p>© Northstack Prime AI Ltd. 2026. All Rights Reserved.</p>
+    <div class="footnotes">
+      <p>1. Northstack Prime is a financial technology company and is not an FDIC-insured bank. Direct Deposit banking servi…</p>
+      <p>*Northstack Prime Card issued by WebBank, Member FDIC. Subject to approval. $1 minimum deposit required.</p>
+      <p>2. Credit outcomes vary based on individual behavior and credit profile.</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ==================== NEW RELEASES ==================== -->
+<div class="view" id="view-releases">
+
+  <section class="nr-hero">
+    <h1>Your money deserves<br><span class="peach">a stacked lineup.</span></h1>
+    <p>Meet Northstack Prime's 2026 fall drop.</p>
+    <p><button type="button" class="hpill" data-dead>Scroll to see what's new</button></p>
+  </section>
+
+  <section>
+    <div class="nr-video" id="nr-video">
+      <div class="center-pill">Oh hey, it's you</div>
+      <div class="controls">
+        <button type="button" id="nr-play-btn">Play video</button>
+        <input type="range" id="nr-seek" min="0" max="60" value="0" step="0.1" aria-label="Seek video">
+        <span id="nr-seek-label">0</span>
+        <button type="button" data-dead>Unmute video</button>
+      </div>
+    </div>
+    <p>
+      <button type="button" class="hpill" data-open-legal>See legal disclaimers</button>
+      <a class="getcleo" href="#" data-dead>Get Northstack Prime</a>
+    </p>
+    <div class="carousel-btns">
+      <button type="button" data-dead>Go to previous slide</button>
+      <button type="button" data-dead>Go to next slide</button>
+    </div>
+    <div class="nr-carousel" id="nr-carousel"></div>
+
+    <div class="paylater-panel">
+      <div class="phone">
+        <div class="phonnav"><span>Spend</span><span>Plan</span><span>Ask Northstack Prime</span><span>Save</span><span>Request</span></div>
+      </div>
+      <h3>Meet Northstack Prime Pay Later.¹</h3>
+      <p>Buy now and pay when you're paid.</p>
+      <p>
+        <button type="button" data-dead>Learn more</button>
+        <button type="button" data-dead>Get Northstack Prime</button>
+      </p>
+    </div>
+
+    <h2 class="blur-reveal" id="split-heading">Split up with credit cards. Split up payments with Northstack Prime Pay Later.</h2>
+    <p>Buy what you need now, and sync payments to your payday.</p>
+    <p><a href="#" data-dead>Explore Pay Later</a></p>
+
+    <h2>Start investing, without spending hours learning how.</h2>
+    <p>Get an expert-built portfolio designed around your preferences, managed automatically.</p>
+    <p><a href="#" data-dead>Explore Invest</a></p>
+
+    <h2>Think less, save more. Meet Northstack Prime Savings.</h2>
+    <p>Your money deserves a better way to save.</p>
+    <p>
+      <a href="#" data-dead>Explore Savings</a>
+      <button type="button" class="hpill" data-open-legal>See legal disclaimers</button>
+    </p>
+
+    <h2>New ways to spend, save, and invest with Northstack Prime.</h2>
+    <p><a href="#" data-dead>Read the blog</a></p>
+    <h3>Go under the hood.</h3>
+    <div class="carousel-btns">
+      <button type="button" data-dead>Previous</button>
+      <button type="button" data-dead>Next</button>
+    </div>
+    <div class="strip">
+      <div class="blog-card"><h4>NEW WAYS TO SPEND, SAVE, AND INVEST WITH Northstack Prime</h4><p>Now you can pay later, save, and invest with Northstack Prime. All with your AI financial assistant by your side to help you make sense of your money.</p></div>
+      <div class="blog-card"><h4>WHY WE BUILT PAY LATER WITH PAY SCHEDULES IN MIND</h4><p>The standard pay-in-four schedule can put repayments on the wrong side of payday, so we designed Northstack Prime's version to consider when users get paid.</p></div>
+      <div class="blog-card"><h4>HOW WE REBUILT RECURRING BILL DETECTION AT Northstack Prime</h4><p>Rebuilding detection around merchant and amount nearly tripled the share of users for whom we catch every single bill.</p></div>
+      <div class="blog-card"><h4>THE DIFFERENCE BETWEEN GIVING FINANCIAL ADVICE AND CHANGING FINANCIAL BEHAVIOR</h4><p>Northstack Prime's in-house financial expert, Robinson Torres, explains why good advice alone rarely changes behavior and how to make better money habits stick.</p></div>
+      <div class="blog-card"><h4>HOW WE TAUGHT Northstack Prime TO TALK BACK</h4><p>When extending Northstack Prime's chat engine to real-time voice, we needed to keep Northstack Prime's personality and tone while maintaining high accuracy and low latency.</p></div>
+      <div class="blog-card"><h4>FINE-TUNING A SMALLER MODEL FOR QUICK REPLIES</h4><p>Northstack Prime's quick replies only help if they arrive before users start typing, so we fine-tuned a specialized small model to reduce latency.</p></div>
+      <div class="blog-card"><h4>INTRODUCING Northstack Prime'S CUSTOM ROUTER, TRAINED ON OUR OWN DATA</h4><p>It's part of a larger system that keeps message classification accurate as user behavior shifts and new agents come online.</p></div>
+      <div class="blog-card"><h4>INSIDE Northstack Prime'S MULTI-AGENT ARCHITECTURE</h4><p>Specialization lets us match the right agent to each task.</p></div>
+    </div>
+
+    <p>Download Northstack Prime and explore all-new features. <a class="getcleo" href="#" data-dead>Get Northstack Prime</a></p>
+
+    <div class="nr-footnotes">
+      <p>1. Northstack Prime Pay Later loans are originated by WebBank and subject to credit approval. For example, for a $250.00 Pay Later Loan, the Amount Financed would be $250.00. You would make one $70.00 payment due at purchase, which includes the $7.50 Finance Charge (Transaction Fee). The second installment payment of $62.50 is due on your next pay date that is at least 18 days following the purchase date, followed by two payments of $62.50 due every two weeks on your corresponding pay dates. The Total of Payments would be $257.50 at an Annual Percentage Rate (APR) of 47.0%. Actual terms, fees, and payment dates are provided after final loan amount determination. Late fees may apply. For covered borrowers under the Military Lending Act, no Finance Charge (Transaction Fee) or late fee applies. Certain merchant, product, goods, and service restrictions apply. See the Northstack Prime Pay Later Loan Agreement and FAQs for complete terms and details.</p>
+      <p>2. Northstack Prime has engaged Atomic Invest LLC ("Atomic"), an SEC-registered investment adviser, to bring you the opportunity to open an investment advisory account with Atomic. Companies which are engaged by Atomic receive compensation of 0% to 1.15% of assets under management annualized, payable monthly, for each referred client who opens an Atomic account and may receive a percentage of margin and free cash interest earned by clients, which creates a conflict of interest. See the Atomic Invest Promoter Disclosure Statement. Images are for illustrative purposes only. Does not represent actual client performance or predict future results.</p>
+      <p>3. Brokerage services for Atomic are provided by Atomic Brokerage LLC, a registered broker-dealer and member of FINRA and SIPC, and an affiliate of Atomic, which creates a conflict of interest. For more details about Atomic, please see the Form CRS, Form ADV Part 2A, and Privacy Policy. For more details about Atomic Brokerage, please see the Form CRS, General Disclosures, and fee schedule. You can check the background of Atomic Brokerage on FINRA's BrokerCheck. Neither Atomic Invest nor Atomic Brokerage, nor any of their affiliates is a bank. Investments in securities: Not FDIC Insured, Not Bank Guaranteed, May Lose Value. Investing involves risk, including the possible loss of principal. Before investing, consider your investment objectives and the fees and expenses charged. Advisory services through Atomic are not to be construed as tax advice or financial planning and do not take into consideration investments that clients may hold outside of Atomic.</p>
+      <p>4. Northstack Prime is a financial technology company and is not an FDIC-insured bank. Banking services provided by Thread Bank, Member FDIC.</p>
+      <p>5. The interest rate on your account is 2.64% with an Annual Percentage Yield (APY) of 2.67% (Free tier) / 2.74% interest, 2.78% APY (Plus tier) / 2.91% interest, 2.95% APY (Pro/Builder tiers), effective as of September 17, 2026. Rate is variable, based on your subscription tier, and is subject to change after account opening. Minimum deposit of $1.00 is required to open your account. Fees may reduce earnings. Images are for illustrative purposes only. Does not represent actual client performance or predict future results.</p>
+    </div>
+  </section>
+
+  <footer class="site">
+    <button type="button" data-dead>United States</button>
+    <p>Northstack Prime makes money better.</p>
+    <div class="cols">
+      <div>
+        <h4>Work At Northstack Prime</h4>
+        <ul><li><a href="#" data-dead>Company</a></li><li><a href="#" data-dead>Careers</a></li></ul>
+      </div>
+      <div>
+        <h4>Information</h4>
+        <ul><li><a href="#" data-dead>FAQs</a></li><li><a href="#" data-dead>Policies</a></li><li><a href="#" data-dead>Terms &amp; Conditions</a></li></ul>
+      </div>
+      <div>
+        <h4>Address</h4>
+        <ul><li>Northstack Prime AI</li><li>300 Delaware Ave,</li><li>Suite 210</li><li>Wilmington DE,</li><li>19801</li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li>hello@northstackprime.example</li><li>hello@northstackprime.example</li></ul>
+      </div>
+    </div>
+    <p>© Northstack Prime AI Ltd. 2026. All Rights Reserved.</p>
+    <div class="footnotes">
+      <p>1. Northstack Prime is a financial technology company and is not an FDIC-insured bank. Direct Deposit banking servi…</p>
+      <p>*Northstack Prime Card issued by WebBank, Member FDIC. Subject to approval. $1 minimum deposit required.</p>
+      <p>2. Credit outcomes vary based on individual behavior and credit profile.</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ==================== COOKIE BANNER (dibuka, tidak di-Accept) ==================== -->
+<div id="cookie-banner">
+  <div class="cb-logo">Northstack Prime<br><span style="font-size:11px;font-weight:normal">Cookiebot by Usercentrics</span></div>
+  <div class="cb-text">
+    <h3>This website uses cookies</h3>
+    <p>We use cookies to personalise content and ads, to provide social media features and to analyse our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you've provided to them or that they've collected from your use of their services.</p>
+  </div>
+  <button type="button" class="dark" data-dead>OK</button>
+  <button type="button" data-dead>Do not sell or share my personal information</button>
+  <a href="#" data-dead>Show details →</a>
+</div>
+
+<!-- ==================== LEGAL DISCLAIMERS DIALOG ==================== -->
+<div id="legal-dialog" role="dialog" aria-label="Legal disclaimers">
+  <div class="panel">
+    <button type="button" class="close" data-close-legal aria-label="Close">×</button>
+    <h2>Legal disclaimers</h2>
+    <p>Northstack Prime Pay Later Virtual Cards are issued by WebBank pursuant to a license VISA U.S.A. Inc. See User Agreement for details. Northstack Prime provides access to financing in the form of installment loans. Northstack Prime is not a bank.</p>
+    <p>Northstack Prime Pay Later loans are originated by WebBank and subject to credit approval. For example, for a 250 USD Pay Later Loan, you would make one 70 USD payment due at purchase, which includes the 7.5 USD Finance Charge (Transaction Fee). Assuming the second installment payment of 63 USD is due 18 days after purchase, you would make that payment, followed by two additional payments of 63 USD due every two weeks. The Total of Payments would be 260 USD at an Annual Percentage Rate (APR) of 47.0%. Actual terms, fees, and payment dates are provided after final loan amount determination. Late fees may apply. For covered borrowers under the Military Lending Act, no Finance Charge (Transaction Fee) or late fee applies. Certain merchant, product, goods, and service restrictions apply. See the Northstack Prime Pay Later Loan Agreement and FAQs for complete terms and details.</p>
+    <p>Northstack Prime is a financial technology company and is not an FDIC-insured bank. Banking services provided by Thread Bank, Member FDIC.</p>
+    <p>The interest rate on your account is 2.64% with an Annual Percentage Yield (APY) of 2.67% (Free tier) / 2.74% interest, 2.78% APY (Plus tier) / 2.95% APY (Pro/Builder tiers), effective as of [today's date]. Rate is variable, based on your subscription tier, and is subject to change after account opening. Minimum deposit of $1.00 is required to open your account. Fees may reduce earnings.</p>
+    <p>Northstack Prime is paid by Atomic Invest for referrals, which creates a conflict of interest. Content provided for informational purposes only and not intended as investment advice. All investments involve risk, including possible loss of principal. Investment services provided by Atomic Invest, an SEC-registered investment adviser. Brokerage services provided by Atomic Brokerage, member FINRA/SIPC. More info: www.atomicinvest.com.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Loading overlay: outline pill menggambar, lalu overlay memudar
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      document.getElementById('loader').classList.add('done');
+    }, 2300);
+  });
+
+  // Header: pill nav tengah hilang + pill berubah terang/transparan setelah scroll
+  var header = document.getElementById('site-header');
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 120) { header.classList.add('scrolled'); }
+    else { header.classList.remove('scrolled'); }
+  }, { passive: true });
+
+  // View switching: homepage <-> New Releases
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    if (name === 'releases') { startNrVideo(); }
+  }
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      showView(el.getAttribute('data-view'));
+    });
+  });
+
+  // Scroll-driven chat: bubble muncul bertahap saat section di-scroll
+  function stagePhone(phoneId) {
+    var phone = document.getElementById(phoneId);
+    if (!phone) { return; }
+    var bubbles = phone.querySelectorAll('.bubble');
+    function update() {
+      var rect = phone.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var progress = 1 - Math.max(0, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.2) / (vh * 0.8)));
+      var stage = Math.min(5, Math.max(1, Math.ceil(progress * 5)));
+      bubbles.forEach(function (b) {
+        var s = parseInt(b.getAttribute('data-stage'), 10);
+        if (s <= stage) { b.classList.remove('hidden'); } else { b.classList.add('hidden'); }
+      });
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+  stagePhone('meadow-phone');
+  stagePhone('therapy-phone');
+
+  // Product tabs: Save / Northstack Prime Card* / Debt
+  document.querySelectorAll('[data-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+      document.getElementById('panel-' + btn.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
+  // FAQ accordion: klik memperluas + menampilkan tombol tutup "×"
+  document.querySelectorAll('.faq-q').forEach(function (q) {
+    q.addEventListener('click', function () {
+      q.closest('.faq-item').classList.toggle('open');
+    });
+  });
+
+  // Legal disclaimers dialog
+  var dialog = document.getElementById('legal-dialog');
+  document.querySelectorAll('[data-open-legal]').forEach(function (b) {
+    b.addEventListener('click', function () { dialog.classList.add('open'); });
+  });
+  document.querySelectorAll('[data-close-legal]').forEach(function (b) {
+    b.addEventListener('click', function () { dialog.classList.remove('open'); });
+  });
+
+  // New Releases carousel: 3 tombol pill, masing-masing diulang 10 kali (rendering infinite-loop)
+  var carousel = document.getElementById('nr-carousel');
+  var pillLabels = ["View Save³ with Northstack Prime.", "View Meet Northstack Prime Pay Later.¹", "View Invest² with Northstack Prime."];
+  for (var i = 0; i < 10; i++) {
+    pillLabels.forEach(function (label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-dead', '');
+      b.textContent = label;
+      carousel.appendChild(b);
+    });
+  }
+
+  // Blur-to-sharp reveal: "Split up with credit cards."
+  var splitHeading = document.getElementById('split-heading');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { splitHeading.classList.add('sharp'); }
+    });
+  }, { threshold: 0.5 });
+  io.observe(splitHeading);
+
+  // New Releases hero video: autoplay — kontrol "Play video" -> "Pause video", seek maju 3 -> 14.8
+  var nrStarted = false;
+  function startNrVideo() {
+    if (nrStarted) { return; }
+    nrStarted = true;
+    var btn = document.getElementById('nr-play-btn');
+    var seek = document.getElementById('nr-seek');
+    var label = document.getElementById('nr-seek-label');
+    var value = 3;
+    btn.textContent = 'Pause video';
+    seek.value = value;
+    label.textContent = value;
+    var timer = setInterval(function () {
+      value = Math.round((value + 0.4) * 10) / 10;
+      if (value >= 14.8) {
+        value = 14.8;
+        clearInterval(timer);
+      }
+      seek.value = value;
+      label.textContent = value;
+    }, 200);
+  }
+})();
+</script>
+</body>
+</html>

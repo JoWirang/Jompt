@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule & Space Press</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* top bar */
+  #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: white; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid lightgray; transition: opacity .3s ease; }
+  #topbar.hidden { opacity: 0; pointer-events: none; }
+  .wordmark { font-weight: bold; font-size: 18px; line-height: 1.1; }
+  .top-actions { display: flex; gap: 10px; align-items: center; }
+  .pill { border: 1px solid black; border-radius: 999px; padding: 6px 14px; font-size: 14px; background: white; color: black; }
+  .pill.solid { background: black; color: white; }
+  main { padding-top: 60px; }
+  section { padding: 48px 24px; }
+  /* hero */
+  .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { font-size: 20px; font-weight: bold; }
+  .hero .sub { font-size: 20px; margin-top: 8px; }
+  .hero-words { display: flex; gap: 40px; align-items: flex-start; margin-top: 40px; }
+  .hero-words .vertical { writing-mode: vertical-rl; font-size: 120px; font-weight: bold; line-height: .9; }
+  .hero-words .big { font-size: 120px; font-weight: bold; line-height: .9; }
+  /* blank viewport */
+  .blank-viewport { height: 100vh; background: white; padding: 0; }
+  /* intro */
+  .intro p { font-size: 22px; line-height: 1.5; max-width: 900px; }
+  .intro a { display: inline-block; margin-top: 20px; border: 1px solid black; border-radius: 999px; padding: 8px 16px; }
+  h2 { font-size: 32px; margin-bottom: 20px; }
+  /* project cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { border: 1px solid lightgray; }
+  .card .photo { height: 220px; display: flex; align-items: flex-end; padding: 16px; font-weight: bold; }
+  .card .photo.red { background: red; color: white; }
+  .card .photo.blue { background: blue; color: white; }
+  .card .photo.yellow { background: yellow; color: black; }
+  .card .photo.paleblue { background: lightblue; color: black; }
+  .card .photo.paleyellow { background: lightyellow; color: black; }
+  .card .body { padding: 16px; }
+  .card .body h3 { font-size: 20px; margin-bottom: 10px; }
+  .card .body p { font-size: 15px; line-height: 1.5; }
+  .card .body a { display: inline-block; margin-top: 12px; text-decoration: underline; }
+  .all-link { display: inline-block; margin-top: 24px; border: 1px solid black; border-radius: 999px; padding: 8px 16px; }
+  /* horizontal panels */
+  .hscroll-wrap { height: 300vh; padding: 0; position: relative; }
+  .hscroll-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+  .hscroll-track { display: flex; gap: 0; will-change: transform; }
+  .hpanel { min-width: 80vw; height: 70vh; padding: 40px; border-right: 1px solid lightgray; display: flex; flex-direction: column; justify-content: center; }
+  .hpanel h3 { font-size: 48px; margin-bottom: 16px; }
+  .hpanel p { font-size: 18px; line-height: 1.5; max-width: 500px; }
+  .hpanel.band { background: black; color: white; }
+  .hpanel.band h3 { font-size: 72px; }
+  /* articles / discover */
+  .article-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .article { border: 1px solid lightgray; padding: 20px; }
+  .article .tag { font-size: 13px; color: dimgray; }
+  .article h3 { font-size: 22px; margin: 10px 0; line-height: 1.3; }
+  .link-list { list-style: none; }
+  .link-list li { padding: 14px 0; border-bottom: 1px solid lightgray; font-size: 20px; }
+  /* cta */
+  .cta { text-align: left; }
+  .cta p { font-size: 28px; font-weight: bold; max-width: 700px; line-height: 1.3; }
+  .cta a { display: inline-block; margin-top: 20px; background: black; color: white; border-radius: 999px; padding: 12px 24px; }
+  /* footer */
+  footer { background: black; color: white; padding: 48px 24px; }
+  footer nav { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; font-size: 18px; }
+  footer .cols { display: flex; gap: 60px; flex-wrap: wrap; }
+  footer .cols h4 { font-size: 14px; color: lightgray; margin-bottom: 10px; font-weight: normal; }
+  footer .cols p { font-size: 16px; line-height: 1.6; }
+  footer .band { margin-top: 40px; font-size: 64px; font-weight: bold; overflow: hidden; white-space: nowrap; }
+  /* second page */
+  .page2 { padding: 48px 24px; min-height: 80vh; }
+  .page2 h1 { font-size: 64px; margin-bottom: 20px; }
+  .page2 p { font-size: 20px; line-height: 1.5; max-width: 800px; }
+</style>
+</head>
+<body>
+<header id="topbar">
+  <a class="wordmark" data-goto="home">Rule & Space Press<br>Design Rule & Space Press</a>
+  <div class="top-actions">
+    <a class="pill" data-dead>NL</a>
+    <a class="pill solid" data-dead>Menu</a>
+  </div>
+</header>
+
+<main>
+<!-- ============ VIEW: HOME ============ -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <h1>Rule & Space Press</h1>
+    <p class="sub">Ontdek design</p>
+    <p class="sub">in Rule & Space Press</p>
+    <div class="hero-words">
+      <span class="vertical">Design</span>
+      <span class="big">Rule & Space Press</span>
+    </div>
+  </section>
+
+  <section class="blank-viewport" aria-label="Viewport kosong"></section>
+
+  <section class="intro">
+    <p>Rule & Space Press is een initiatief van gemeente Rule & Space Press, Dutch Design Foundation en Eindhoven365. Samen werken we aan een leefbare stad waarin design een belangrijke rol speelt. We zetten ons in voor de openbare ruimte, kennisdeling en samenwerking tussen ontwerpers, bewoners en ondernemers.</p>
+    <a data-dead>Meer over Rule & Space Press</a>
+  </section>
+
+  <section>
+    <h2>Projecten</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="photo red">[GAMBAR] Toolbox bewegingsvrijheid</div>
+        <div class="body">
+          <h3>Toolbox bewegingsvrijheid</h3>
+          <p>In onze volle steden is steeds minder plek voor de auto. (Nieuwbouw)wijken experimenteren volop met alternatieven voor de auto. De toolbox bewegingsvrijheid helpt daarbij: met concrete maatregelen voor gemeenten en projectontwikkelaars.</p>
+          <a data-dead>Lees meer</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="photo blue">[GAMBAR] Infomarkers Rule & Space Press — WIST JE DAT...</div>
+        <div class="body">
+          <h3>Infomarkers Rule & Space Press</h3>
+          <p>WIST JE DAT...</p>
+          <a data-dead>Lees meer</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="photo yellow">[GAMBAR] Erfgoedputdeksels</div>
+        <div class="body">
+          <h3>Erfgoedputdeksels</h3>
+          <p>WADI BETRE</p>
+          <a data-dead>Lees meer</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="photo paleblue">[GAMBAR] Pretty Plastic</div>
+        <div class="body">
+          <h3>Pretty Plastic</h3>
+          <a data-dead>Lees meer</a>
+        </div>
+      </div>
+    </div>
+    <a class="all-link" data-goto="projecten">Alle projecten</a>
+  </section>
+
+  <section class="hscroll-wrap" id="hscrollWrap">
+    <div class="hscroll-sticky">
+      <div class="hscroll-track" id="hscrollTrack">
+        <div class="hpanel">
+          <h3>Ontdek design met de Designroute Strijp</h3>
+          <p>Ontdek design in Rule & Space Press</p>
+        </div>
+        <div class="hpanel">
+          <h3>Wat kun je met speculatief ontwerp?</h3>
+          <p>Listen to the podcast</p>
+        </div>
+        <div class="hpanel">
+          <h3>7x Design areas &amp; broedplaatsen</h3>
+          <p>Check out our tips</p>
+        </div>
+        <div class="hpanel band">
+          <h3>Rule & Space Press Rule & Space Press</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Artikelen</h2>
+    <div class="article-list">
+      <div class="article">
+        <p class="tag">Interview</p>
+        <h3>Experiment is essentieel voor een gezond makersklimaat in Rule & Space Press</h3>
+      </div>
+      <div class="article">
+        <p class="tag">Artikel</p>
+        <h3>Ontdek design in Rule & Space Press</h3>
+      </div>
+    </div>
+    <a class="all-link" data-dead>Zie alle artikelen</a>
+  </section>
+
+  <section>
+    <h2>Ontdek design in Rule & Space Press</h2>
+    <ul class="link-list">
+      <li><a data-dead>Visit Thisiseindhoven.com</a></li>
+      <li><a data-dead>Ontdek design met de Designroute Strijp</a></li>
+      <li><a data-dead>Wat kun je met speculatief ontwerp?</a></li>
+      <li><a data-dead>Listen to the podcast</a></li>
+      <li><a data-dead>7x Design areas &amp; broedplaatsen</a></li>
+      <li><a data-dead>Check out our tips</a></li>
+    </ul>
+  </section>
+
+  <section class="cta">
+    <p>Wil je weten hoe jij ontwerpkracht inzet voor jouw project?</p>
+    <a data-dead>Neem contact op</a>
+  </section>
+
+  <footer id="siteFooter">
+    <nav>
+      <a data-dead>Over EDD</a>
+      <a data-goto="projecten">Projecten</a>
+      <a data-dead>Artikelen</a>
+      <a data-dead>Routes</a>
+      <a data-dead>Contact</a>
+    </nav>
+    <div class="cols">
+      <div>
+        <h4>Een initiatief van</h4>
+        <p>Dutch Design Foundation<br>Gemeente Rule & Space Press<br>Eindhoven365</p>
+      </div>
+      <div>
+        <h4>Mede mogelijk gemaakt door</h4>
+        <p>Regio Deal Brainport Rule & Space Press</p>
+      </div>
+    </div>
+    <div class="band">Rule & Space Press Rule & Space Press</div>
+  </footer>
+</div>
+
+<!-- ============ VIEW: PROJECTEN ============ -->
+<div class="view" id="view-projecten">
+  <section class="page2">
+    <h1>Projecten</h1>
+    <p>Rule & Space Press is dé plek waar design en de stad samenkomen. Ontdek projecten die laten zien hoe design bijdraagt aan een leefbare, duurzame en inspirerende stad.</p>
+    <p style="margin-top:24px;"><a data-goto="home">&larr; Rule & Space Press</a></p>
+  </section>
+</div>
+</main>
+
+<script>
+  // view switching
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    var target = document.getElementById('view-' + name);
+    if (target) target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () { showView(el.getAttribute('data-goto')); });
+  });
+  // horizontal panels driven by vertical scroll position (no timed duration)
+  var wrap = document.getElementById('hscrollWrap');
+  var track = document.getElementById('hscrollTrack');
+  function onScroll() {
+    var rect = wrap.getBoundingClientRect();
+    var total = rect.height - window.innerHeight;
+    var progress = Math.min(1, Math.max(0, -rect.top / total));
+    var maxShift = track.scrollWidth - window.innerWidth;
+    track.style.transform = 'translateX(' + (-progress * maxShift) + 'px)';
+    // top bar disappears near the bottom of the page
+    var footer = document.getElementById('siteFooter');
+    var topbar = document.getElementById('topbar');
+    if (footer) {
+      var fr = footer.getBoundingClientRect();
+      if (fr.top < window.innerHeight * 0.9) { topbar.classList.add('hidden'); }
+      else { topbar.classList.remove('hidden'); }
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>

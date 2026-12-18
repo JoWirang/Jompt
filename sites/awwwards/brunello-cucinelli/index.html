@@ -1,0 +1,2879 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nori Pantry North</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --stone: #f3f1ec;
+      --chip: #f1efeb;
+      --ink: #262626;
+      --ink-strong: #212529;
+      --muted: #6c757d;
+      --accent: #262626;
+      --accent2: #7c6e5d;
+      --border: rgba(38, 38, 38, 0.14);
+      --border-strong: rgba(38, 38, 38, 0.35);
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --ease-std: cubic-bezier(0.4, 0, 0.4, 1);
+      --container-pad: clamp(16px, 4vw, 64px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       VIEW SWITCHING (CORPORATE DEFAULT + SUBPAGES)
+       ========================================================================== */
+    .app-view {
+      display: none;
+    }
+
+    .app-view.is-active {
+      display: block;
+      animation: fadeInView 220ms ease-in-out;
+    }
+
+    @keyframes fadeInView {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .npn-container {
+      width: 100%;
+      max-width: 1360px;
+      margin-inline: auto;
+      padding-inline: var(--container-pad);
+    }
+
+    /* ==========================================================================
+       CORPORATE HEADER
+       ========================================================================== */
+    .corp-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .corp-header-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 82px;
+      padding-inline: var(--container-pad);
+      max-width: 1920px;
+      margin-inline: auto;
+    }
+
+    .menu-trigger {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 4px;
+      transition: opacity 150ms ease-in-out;
+    }
+
+    .menu-trigger:hover {
+      opacity: 0.65;
+    }
+
+    .menu-lines {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 18px;
+    }
+
+    .menu-lines span {
+      display: block;
+      height: 1px;
+      width: 100%;
+      background-color: var(--ink);
+    }
+
+    .corp-logo-heading {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .corp-logo-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+    }
+
+    .corp-logo-crest {
+      width: 156px;
+      height: 44px;
+      display: block;
+    }
+
+    .corp-logo-text {
+      font-family: var(--font-serif);
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .corp-header-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .corp-return-btn {
+      display: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: color 150ms ease-in-out, border-color 150ms ease-in-out;
+    }
+
+    .corp-return-btn.is-visible {
+      display: inline-block;
+    }
+
+    .corp-return-btn:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* ==========================================================================
+       CORPORATE MENU OVERLAY (220ms ease-in-out)
+       ========================================================================== */
+    .corp-menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: var(--bg);
+      color: var(--ink);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 220ms ease-in-out, visibility 220ms ease-in-out;
+      overflow-y: auto;
+    }
+
+    .corp-menu-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .corp-menu-topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 82px;
+      padding-inline: var(--container-pad);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-close-btn {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 4px;
+      transition: opacity 150ms ease-in-out;
+    }
+
+    .menu-close-btn:hover {
+      opacity: 0.65;
+    }
+
+    .corp-menu-body {
+      max-width: 1320px;
+      margin-inline: auto;
+      padding: clamp(32px, 5vw, 64px) var(--container-pad) 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: clamp(32px, 6vw, 88px);
+      align-items: start;
+    }
+
+    .corp-menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .corp-menu-item-btn {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+      font-weight: 400;
+      line-height: 1.35;
+      text-align: left;
+      color: var(--ink);
+      padding: 4px 0;
+      transition: color 150ms ease-in-out, transform 220ms ease-out;
+      display: inline-block;
+    }
+
+    .corp-menu-item-btn:hover,
+    .corp-menu-item-btn.is-highlighted {
+      color: var(--accent2);
+      transform: translateX(4px);
+    }
+
+    .corp-submenu-panel {
+      border-left: 1px solid var(--border);
+      padding-left: clamp(20px, 4vw, 48px);
+      position: sticky;
+      top: 112px;
+    }
+
+    .corp-submenu-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .corp-submenu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .corp-submenu-link {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--ink);
+      text-align: left;
+      padding: 2px 0;
+      position: relative;
+      display: inline-block;
+      transition: color 150ms ease-in-out;
+    }
+
+    .corp-submenu-link:hover {
+      color: var(--accent2);
+    }
+
+    /* ==========================================================================
+       CORPORATE HERO 2x2 PHOTO GRID (§7.3)
+       ========================================================================== */
+    .corp-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, minmax(260px, 42vh));
+      gap: 2px;
+      background-color: var(--bg);
+      width: 100%;
+    }
+
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--surface);
+    }
+
+    .hero-panel-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transform: scale(1.015);
+      transition: opacity 750ms ease-in-out, transform 1100ms ease-in-out;
+    }
+
+    .hero-panel.is-decoded .hero-panel-art {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ==========================================================================
+       CORPORATE EDITORIAL SECTIONS (§7.4 - §7.8)
+       ========================================================================== */
+    .corp-section {
+      padding: clamp(64px, 9vw, 120px) var(--container-pad);
+      text-align: center;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .corp-section--stone {
+      background-color: var(--surface);
+    }
+
+    .corp-section-inner {
+      max-width: 820px;
+      margin-inline: auto;
+    }
+
+    .corp-label {
+      margin: 0 0 22px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .corp-heading {
+      margin: 0 0 28px;
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.18;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .corp-attribution {
+      display: block;
+      margin-top: 14px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+      color: var(--muted);
+    }
+
+    .anim-underline-link {
+      position: relative;
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 6px 2px;
+    }
+
+    .anim-underline-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background-color: var(--ink);
+      transform: scaleX(0.35);
+      transform-origin: center;
+      transition: transform 600ms var(--ease-std);
+    }
+
+    .anim-underline-link:hover::after,
+    .anim-underline-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    /* ==========================================================================
+       FINAL FULL-WIDTH MONUMENT SECTION (§7.9)
+       ========================================================================== */
+    .corp-monument {
+      position: relative;
+      width: 100%;
+      min-height: clamp(360px, 56vh, 620px);
+      overflow: hidden;
+      background-color: #1f1f1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .corp-monument-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .corp-monument-cta-wrap {
+      position: relative;
+      z-index: 2;
+      padding: 20px 36px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(38, 38, 38, 0.18);
+    }
+
+    /* ==========================================================================
+       CORPORATE FOOTER (§7.10)
+       ========================================================================== */
+    .corp-footer {
+      background-color: var(--bg);
+      color: var(--ink);
+      border-top: 1px solid var(--border);
+      padding: clamp(48px, 6vw, 76px) var(--container-pad) 36px;
+    }
+
+    .corp-footer-grid {
+      max-width: 1360px;
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 36px;
+      align-items: start;
+    }
+
+    .corp-footer-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .corp-footer-link {
+      font-size: 0.875rem;
+      color: var(--ink);
+      transition: color 150ms ease-in-out;
+      text-align: left;
+    }
+
+    .corp-footer-link:hover {
+      color: var(--muted);
+    }
+
+    .corp-footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      height: 100%;
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .social-icon-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: opacity 150ms ease-in-out;
+    }
+
+    .social-icon-btn:hover {
+      opacity: 0.6;
+    }
+
+    .lang-btn {
+      border: 1px solid var(--border-strong);
+      padding: 8px 18px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      background: var(--bg);
+      transition: border-color 150ms ease-in-out, background-color 150ms ease-in-out;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    .corp-footer-bottom {
+      max-width: 1360px;
+      margin: 44px auto 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       ORIGINS PAGE VIEW (§7.16)
+       ========================================================================== */
+    .origins-main {
+      max-width: 1080px;
+      margin-inline: auto;
+      padding: clamp(40px, 6vw, 76px) var(--container-pad) 96px;
+    }
+
+    .breadcrumb {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin: 0 0 24px;
+    }
+
+    .breadcrumb button,
+    .breadcrumb a {
+      color: var(--muted);
+      transition: color 150ms ease-in-out;
+    }
+
+    .breadcrumb button:hover,
+    .breadcrumb a:hover {
+      color: var(--ink);
+    }
+
+    .origins-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight: 300;
+      margin: 0 0 36px;
+      line-height: 1.15;
+    }
+
+    .origins-media-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #eceae5;
+      margin-bottom: 40px;
+      overflow: hidden;
+    }
+
+    .origins-narrative {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: start;
+    }
+
+    .origins-prose p {
+      margin: 0 0 20px;
+      font-size: 1rem;
+      line-height: 1.78;
+      color: var(--ink);
+    }
+
+    .origins-quote {
+      margin: 32px 0 0;
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .origins-facts {
+      background-color: var(--surface);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .origins-facts h3 {
+      margin: 0 0 18px;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .origins-fact-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.88rem;
+    }
+
+    .origins-fact-list li {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .origins-fact-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* ==========================================================================
+       SHOP HEADER & ANNOUNCEMENT BAR (§7.12)
+       ========================================================================== */
+    .shop-announcement {
+      background-color: var(--ink);
+      color: #ffffff;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .shop-announcement-inner {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 8px var(--container-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ann-nav-btn {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      transition: color 150ms ease-in-out;
+    }
+
+    .ann-nav-btn:hover {
+      color: #ffffff;
+    }
+
+    .ann-text {
+      margin: 0;
+      text-align: center;
+      flex: 1;
+    }
+
+    .shop-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shop-utility-bar {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 8px var(--container-pad);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shop-utility-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .shop-utility-btn {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .shop-utility-btn:hover {
+      color: var(--accent2);
+    }
+
+    .shop-main-bar {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 14px var(--container-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .shop-brand-btn {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .shop-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .shop-nav-btn {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color 150ms ease-in-out;
+    }
+
+    .shop-nav-btn:hover,
+    .shop-nav-btn.is-active {
+      border-bottom-color: var(--ink);
+    }
+
+    .shop-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       SHOP HERO CAROUSEL (§7.13 — 600ms ease-in-out)
+       ========================================================================== */
+    .shop-hero {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--stone);
+    }
+
+    .shop-carousel-track {
+      display: flex;
+      transition: transform 600ms ease-in-out;
+      width: 100%;
+    }
+
+    .shop-carousel-slide {
+      flex: 0 0 100%;
+      position: relative;
+      min-height: clamp(340px, 54vh, 560px);
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .shop-carousel-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .shop-carousel-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: clamp(24px, 4vw, 48px) var(--container-pad);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .shop-slide-card {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 24px 28px;
+      max-width: 460px;
+      border: 1px solid var(--border);
+    }
+
+    .shop-slide-card h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+      font-weight: 400;
+    }
+
+    .shop-slide-card p {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+
+    .carousel-arrow-btn {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      transition: background-color 150ms ease-in-out;
+    }
+
+    .carousel-arrow-btn:hover {
+      background-color: var(--surface);
+    }
+
+    /* ==========================================================================
+       WOMEN'S COLLECTION & PRODUCT GRID (§7.14)
+       ========================================================================== */
+    .shop-section {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: clamp(48px, 6vw, 80px) var(--container-pad);
+    }
+
+    .collection-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .collection-header h1,
+    .collection-header h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      font-weight: 300;
+      margin: 0 0 12px;
+    }
+
+    .collection-desc {
+      max-width: 680px;
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .collection-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sharp-btn {
+      border: 1px solid var(--ink);
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: 10px 20px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+    }
+
+    .sharp-btn:hover,
+    .sharp-btn.is-active {
+      background-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .sharp-btn--dark {
+      background-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .sharp-btn--dark:hover {
+      background-color: #3d3d3d;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .product-tile {
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 150ms ease-in-out;
+    }
+
+    .product-tile:hover {
+      border-color: var(--ink);
+    }
+
+    .product-tile-visual {
+      aspect-ratio: 3 / 4;
+      background-color: var(--stone);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .product-tile-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .product-tile-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 400;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .product-tile-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .wishlist-btn {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+    }
+
+    .wishlist-btn:hover,
+    .wishlist-btn.is-saved {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .winter-banner {
+      margin-top: 48px;
+      padding: 36px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .winter-banner h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 300;
+    }
+
+    /* ==========================================================================
+       PRODUCT DETAIL PAGE (§7.15)
+       ========================================================================== */
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: start;
+    }
+
+    .pdp-gallery-main {
+      aspect-ratio: 4 / 5;
+      background-color: var(--stone);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .pdp-thumbs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pdp-thumb {
+      aspect-ratio: 3 / 4;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      padding: 0;
+      overflow: hidden;
+      opacity: 0.65;
+      transition: opacity 150ms ease-in-out, border-color 150ms ease-in-out;
+    }
+
+    .pdp-thumb.is-active,
+    .pdp-thumb:hover {
+      opacity: 1;
+      border-color: var(--ink);
+    }
+
+    .pdp-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      font-weight: 300;
+      margin: 0 0 12px;
+      line-height: 1.18;
+    }
+
+    .pdp-price {
+      font-size: 1.25rem;
+      margin: 0 0 18px;
+      font-weight: 400;
+    }
+
+    .pdp-color {
+      font-size: 0.85rem;
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .pdp-color strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .size-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 22px;
+    }
+
+    .size-chip {
+      min-width: 48px;
+      height: 40px;
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      transition: background-color 150ms ease-in-out, color 150ms ease-in-out, border-color 150ms ease-in-out;
+    }
+
+    .size-chip.is-selected,
+    .size-chip:hover {
+      border-color: var(--ink);
+      background-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .pdp-help-links {
+      margin-top: 28px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pdp-help-item {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .pdp-help-trigger {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+
+    .pdp-help-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pdp-help-body.is-open {
+      display: block;
+    }
+
+    .related-section {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .related-section h2 {
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0 0 24px;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       FAQ & CONTACT PAGES (§7.17, §7.18)
+       ========================================================================== */
+    .faq-list {
+      max-width: 820px;
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      text-align: left;
+    }
+
+    .faq-panel {
+      display: none;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .faq-panel.is-open {
+      display: block;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: clamp(28px, 5vw, 64px);
+      margin-top: 32px;
+      align-items: start;
+    }
+
+    .contact-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field--full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .contact-channels {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .contact-box {
+      padding: 24px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .contact-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       SHOP FOOTER (§7.19)
+       ========================================================================== */
+    .shop-footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: clamp(44px, 6vw, 72px) var(--container-pad) 36px;
+    }
+
+    .shop-footer-inner {
+      max-width: 1440px;
+      margin-inline: auto;
+    }
+
+    .shop-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .shop-footer-col h4 {
+      margin: 0 0 14px;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .shop-footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .shop-footer-col button,
+    .shop-footer-col a {
+      text-align: left;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .shop-footer-col button:hover,
+    .shop-footer-col a:hover {
+      color: var(--ink);
+    }
+
+    .newsletter-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .newsletter-form input {
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      font-size: 0.86rem;
+      background-color: var(--bg);
+    }
+
+    .shop-footer-bottom {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       COOKIE DIALOG (§7.11)
+       ========================================================================== */
+    .cookie-dialog {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: min(680px, calc(100% - 32px));
+      background-color: #ffffff;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+      padding: 22px 24px;
+      transition: opacity 220ms ease-in-out, transform 220ms ease-in-out;
+    }
+
+    .cookie-dialog.is-centered {
+      bottom: auto;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .cookie-dialog.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+    }
+
+    .cookie-dialog h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 400;
+    }
+
+    .cookie-dialog p {
+      margin: 0 0 16px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .cookie-prefs-panel {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .cookie-prefs-panel.is-open {
+      display: grid;
+      gap: 8px;
+    }
+
+    .cookie-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cookie-btn {
+      padding: 9px 14px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+    }
+
+    .cookie-btn:hover {
+      background: var(--surface);
+    }
+
+    .cookie-btn--primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .cookie-btn--primary:hover {
+      background: #3d3d3d;
+    }
+
+    /* ==========================================================================
+       TOAST / STATUS NOTICE
+       ========================================================================== */
+    .status-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 95;
+      background-color: var(--ink);
+      color: #ffffff;
+      padding: 12px 18px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 200ms ease-in-out, transform 200ms ease-in-out;
+    }
+
+    .status-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE (DESKTOP 1440, TABLET 768, MOBILE 390)
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .related-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .shop-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .shop-main-bar {
+        flex-wrap: wrap;
+      }
+      .shop-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .corp-menu-body,
+      .origins-narrative,
+      .pdp-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+      .corp-submenu-panel {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 24px;
+        position: static;
+      }
+      .corp-hero-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, minmax(220px, 34vh));
+      }
+      .corp-footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .corp-footer-right {
+        align-items: flex-start;
+      }
+      .pdp-thumbs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .related-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .contact-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .corp-logo-crest {
+        width: 124px;
+        height: 36px;
+      }
+      .corp-logo-text {
+        font-size: 0.72rem;
+        letter-spacing: 0.16em;
+      }
+      .product-grid,
+      .shop-footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .cookie-dialog {
+        padding: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .hero-panel-art {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CORPORATE MENU OVERLAY (§7.2) -->
+  <div id="corpMenuOverlay" class="corp-menu-overlay" role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden="true">
+    <div class="corp-menu-topbar">
+      <button type="button" id="closeMenuBtn" class="menu-close-btn" aria-label="Close navigation menu">
+        <span aria-hidden="true">&times;</span> CLOSE
+      </button>
+      <div class="corp-logo-heading" aria-hidden="true">
+        <span class="corp-logo-text">Nori Pantry North</span>
+      </div>
+      <div></div>
+    </div>
+    <div class="corp-menu-body">
+      <ul class="corp-menu-list" id="corpMenuList">
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-philosophy">Philosophy</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-philosophy">Beauty</button></li>
+        <li><button type="button" class="corp-menu-item-btn is-highlighted" data-nav="origins">The Company</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-investor">Humanistic Capitalism and Human Sustainability</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-ai">Technology, Humanism and Artificial Intelligence</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="origins">The Nori Pantry North and Federica Nori Pantry North Foundation and the Foro delle Arti</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="origins">The Universal Library of Solomeo</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-philosophy">Thoughts on the Contemporary World</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="origins">My Life</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="origins">Nori Pantry North: the Gracious Visionary</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="origins">The Family</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="origins">Solomeo</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="contact">Human Resources</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-creations">Our Campaigns</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-investor">Press and Media</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="corp-investor">Investor Relations</button></li>
+        <li><button type="button" class="corp-menu-item-btn" data-nav="shop">Online Boutique</button></li>
+      </ul>
+      <div class="corp-submenu-panel" aria-label="The Company sub-navigation">
+        <p class="corp-submenu-eyebrow">The Company</p>
+        <ul class="corp-submenu-list">
+          <li><button type="button" class="corp-submenu-link" data-nav="origins">The Origins of the Company</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="origins">The Company</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="corp-investor">Nori Pantry North S.p.A.</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="corp-investor">Board of Directors</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="origins">Solomeo School of Arts and Crafts</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="corp-investor">Corporate Social Responsibility</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="corp-investor">Human Sustainability</button></li>
+          <li><button type="button" class="corp-submenu-link" data-nav="corp-investor">Environmental Sustainability</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CORPORATE SHELL HEADER (VISIBLE ON CORPORATE & ORIGINS VIEWS)
+       ======================================================================== -->
+  <header id="corpHeader" class="corp-header">
+    <div class="corp-header-inner">
+      <button type="button" id="openMenuBtn" class="menu-trigger" aria-expanded="false" aria-controls="corpMenuOverlay">
+        <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+        MENU
+      </button>
+      <h1 class="corp-logo-heading">
+        <a href="#corporate" id="corpLogoLink" class="corp-logo-link" aria-label="Nori Pantry North Corporate Homepage">
+          <svg class="corp-logo-crest" viewBox="0 0 156 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M78 4L88 10V26C88 33 78 39 78 39C78 39 68 33 68 26V10L78 4Z" stroke="#262626" stroke-width="1.2"/>
+            <path d="M72 14H84M74 18V27M78 14V27M82 18V27" stroke="#262626" stroke-width="1"/>
+            <path d="M60 21C56 17 55 12 58 8M96 21C100 17 101 12 98 8" stroke="#7c6e5d" stroke-width="1" stroke-linecap="round"/>
+            <path d="M62 29C54 27 49 22 48 16M94 29C102 27 107 22 108 16" stroke="#7c6e5d" stroke-width="1" stroke-linecap="round"/>
+            <line x1="20" y1="22" x2="42" y2="22" stroke="#262626" stroke-width="0.7" opacity="0.35"/>
+            <line x1="114" y1="22" x2="136" y2="22" stroke="#262626" stroke-width="0.7" opacity="0.35"/>
+          </svg>
+          <span class="corp-logo-text">Nori Pantry North</span>
+        </a>
+      </h1>
+      <div class="corp-header-right">
+        <button type="button" id="returnCorpBtn" class="corp-return-btn" data-nav="corporate">Corporate Home</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       VIEW 1: CORPORATE HOMEPAGE (§6.1, §7.3 - §7.10)
+       ======================================================================== -->
+  <main id="view-corporate" class="app-view is-active">
+    <!-- 2x2 Photo Grid Hero (No headline, no subtext, no hero button) -->
+    <section class="corp-hero-grid" aria-label="Editorial visual grid">
+      <!-- Panel 1: Woman in a field -->
+      <div class="hero-panel" data-panel="1">
+        <svg class="hero-panel-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Woman walking in a sunlit meadow field">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e9e4da"/>
+              <stop offset="55%" stop-color="#d8d1c3"/>
+              <stop offset="100%" stop-color="#c6bca9"/>
+            </linearGradient>
+            <linearGradient id="field1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a59d82"/>
+              <stop offset="55%" stop-color="#8b8265"/>
+              <stop offset="100%" stop-color="#696149"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="520" fill="url(#sky1)"/>
+          <path d="M0 245 Q190 210 380 238 T800 220 L800 520 L0 520 Z" fill="#b7ae95"/>
+          <path d="M0 285 Q240 265 480 292 T800 278 L800 520 L0 520 Z" fill="url(#field1)"/>
+          <!-- Soft golden sunlight glow -->
+          <circle cx="620" cy="128" r="68" fill="#f7f1e3" opacity="0.55"/>
+          <!-- Silhouette of woman in draped neutral cashmere -->
+          <g transform="translate(360, 178)">
+            <ellipse cx="42" cy="18" rx="14" ry="17" fill="#4f4338"/>
+            <path d="M26 36 C16 62 12 108 16 154 L72 154 C74 108 68 62 56 36 Z" fill="#ebe6dc"/>
+            <path d="M28 38 C36 68 42 102 44 154" stroke="#cbc2b2" stroke-width="2" fill="none"/>
+            <path d="M18 152 L10 238 L78 238 L70 152 Z" fill="#d9d1c3"/>
+            <path d="M54 44 L76 92 L67 98 L48 56" fill="#e4ded2"/>
+          </g>
+          <!-- Tall meadow grass strokes -->
+          <g stroke="#d9d0b8" stroke-width="1.4" opacity="0.72" fill="none">
+            <path d="M48 520 Q56 430 42 365"/><path d="M92 520 Q85 445 104 380"/><path d="M148 520 Q162 420 144 352"/>
+            <path d="M210 520 Q196 440 218 372"/><path d="M284 520 Q296 435 280 370"/><path d="M510 520 Q495 430 518 360"/>
+            <path d="M590 520 Q608 425 588 358"/><path d="M668 520 Q654 442 678 378"/><path d="M742 520 Q754 432 732 368"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Panel 2: Hilltop architecture & cypress landscape -->
+      <div class="hero-panel" data-panel="2">
+        <svg class="hero-panel-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stone hamlet and cypress hills">
+          <defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f2efe9"/>
+              <stop offset="100%" stop-color="#ded8cc"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="520" fill="url(#sky2)"/>
+          <path d="M0 320 Q210 250 420 290 T800 260 L800 520 L0 520 Z" fill="#c7c0b2"/>
+          <path d="M0 370 Q260 320 510 355 T800 335 L800 520 L0 520 Z" fill="#9a9586"/>
+          <!-- Limestone hamlet roofs and tower -->
+          <g transform="translate(225, 195)">
+            <rect x="0" y="65" width="90" height="55" fill="#d9d1c2"/>
+            <polygon points="-6,65 45,42 96,65" fill="#b49e88"/>
+            <rect x="92" y="45" width="115" height="75" fill="#e5dfd3"/>
+            <polygon points="88,45 148,22 212,45" fill="#aa937d"/>
+            <rect x="195" y="10" width="44" height="110" fill="#d5cdbd"/>
+            <polygon points="191,10 217,-6 243,10" fill="#9e8772"/>
+            <rect x="239" y="55" width="110" height="65" fill="#ded7c8"/>
+            <polygon points="235,55 294,35 355,55" fill="#b29c86"/>
+            <rect x="212" y="34" width="10" height="22" rx="5" fill="#7a7267"/>
+          </g>
+          <!-- Cypress trees -->
+          <g fill="#5b6150">
+            <ellipse cx="145" cy="298" rx="14" ry="64"/>
+            <ellipse cx="182" cy="312" rx="12" ry="54"/>
+            <ellipse cx="628" cy="285" rx="15" ry="70"/>
+            <ellipse cx="668" cy="306" rx="12" ry="56"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Panel 3: Cashmere atelier & weaving frame -->
+      <div class="hero-panel" data-panel="3">
+        <svg class="hero-panel-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Artisan atelier interior with arched window">
+          <rect width="800" height="520" fill="#ebe7df"/>
+          <rect x="0" y="370" width="800" height="150" fill="#d4cdc0"/>
+          <!-- Tall arched atelier window -->
+          <path d="M120 370 L120 140 A110 110 0 0 1 340 140 L340 370 Z" fill="#f7f5f0"/>
+          <path d="M120 370 L120 140 A110 110 0 0 1 340 140 L340 370" stroke="#bdb4a4" stroke-width="4" fill="none"/>
+          <line x1="230" y1="30" x2="230" y2="370" stroke="#bdb4a4" stroke-width="3"/>
+          <line x1="120" y1="205" x2="340" y2="205" stroke="#bdb4a4" stroke-width="3"/>
+          <!-- Sunbeam -->
+          <polygon points="120,370 340,370 590,520 210,520" fill="#ffffff" opacity="0.38"/>
+          <!-- Wooden weaving table & cashmere yarn cones -->
+          <rect x="420" y="295" width="260" height="16" fill="#8b7763"/>
+          <rect x="442" y="311" width="14" height="105" fill="#736150"/>
+          <rect x="644" y="311" width="14" height="105" fill="#736150"/>
+          <polygon points="468,295 478,242 496,242 506,295" fill="#dfd7c8"/>
+          <polygon points="522,295 532,238 550,238 560,295" fill="#c7b9a5"/>
+          <polygon points="576,295 586,248 604,248 614,295" fill="#a28f7a"/>
+        </svg>
+      </div>
+
+      <!-- Panel 4: Travertine courtyard colonnade -->
+      <div class="hero-panel" data-panel="4">
+        <svg class="hero-panel-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stone courtyard colonnade in soft light">
+          <rect width="800" height="520" fill="#dcd6ca"/>
+          <rect x="0" y="355" width="800" height="165" fill="#c6bfb2"/>
+          <!-- Perspective colonnade arches -->
+          <rect x="80" y="80" width="640" height="275" fill="#ece7dd"/>
+          <path d="M130 355 L130 190 A55 55 0 0 1 240 190 L240 355 Z" fill="#9e9688"/>
+          <path d="M295 355 L295 190 A55 55 0 0 1 405 190 L405 355 Z" fill="#9e9688"/>
+          <path d="M460 355 L460 190 A55 55 0 0 1 570 190 L570 355 Z" fill="#9e9688"/>
+          <path d="M625 355 L625 190 A55 55 0 0 1 735 190 L735 355 Z" fill="#9e9688"/>
+          <!-- Deep architectural shadows -->
+          <polygon points="130,355 240,355 185,520 55,520" fill="#b4aca0" opacity="0.55"/>
+          <polygon points="295,355 405,355 350,520 220,520" fill="#b4aca0" opacity="0.55"/>
+          <polygon points="460,355 570,355 515,520 385,520" fill="#b4aca0" opacity="0.55"/>
+          <line x1="80" y1="115" x2="720" y2="115" stroke="#c8c0b2" stroke-width="3"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 1: Philosophy, History, Company & Solomeo (§7.4) -->
+    <section id="corp-philosophy" class="corp-section">
+      <div class="corp-section-inner">
+        <p class="corp-label">Philosophy, History, Company &amp; Solomeo</p>
+        <h2 class="corp-heading">
+          “Beauty is the symbol of the morally good”
+          <span class="corp-attribution">I. Kant</span>
+        </h2>
+        <button type="button" class="anim-underline-link" data-nav="origins">EXPLORE</button>
+      </div>
+    </section>
+
+    <!-- Section 2: Nori Pantry North AI (§7.5) -->
+    <section id="corp-ai" class="corp-section corp-section--stone">
+      <div class="corp-section-inner">
+        <p class="corp-label">Nori Pantry North AI</p>
+        <h2 class="corp-heading">Where Human and Artificial Intelligence meet</h2>
+        <button type="button" class="anim-underline-link" data-nav="shop">DISCOVER MORE</button>
+      </div>
+    </section>
+
+    <!-- Section 3: Nori Pantry North Creations (§7.6) -->
+    <section id="corp-creations" class="corp-section">
+      <div class="corp-section-inner">
+        <p class="corp-label">Nori Pantry North Creations</p>
+        <h2 class="corp-heading">Our Taste, our Collections</h2>
+        <button type="button" class="anim-underline-link" data-nav="shop">ONLINE BOUTIQUE</button>
+      </div>
+    </section>
+
+    <!-- Section 4: Our Online Boutique AI (§7.7) -->
+    <section id="corp-boutique-ai" class="corp-section corp-section--stone">
+      <div class="corp-section-inner">
+        <p class="corp-label">Our Online Boutique AI</p>
+        <h2 class="corp-heading">A personalised journey into the style of Nori Pantry North</h2>
+        <button type="button" class="anim-underline-link" data-nav="shop">DISCOVER THE NEW WEBSITE</button>
+      </div>
+    </section>
+
+    <!-- Section 5: Investor Relations (§7.8) -->
+    <section id="corp-investor" class="corp-section">
+      <div class="corp-section-inner">
+        <p class="corp-label">Investor Relations</p>
+        <h2 class="corp-heading">The company and the value of human dignity</h2>
+        <button type="button" class="anim-underline-link" data-nav="origins">VISIT THE WEBSITE</button>
+      </div>
+    </section>
+
+    <!-- Final Full-Width Black-and-White Monument (§7.9) -->
+    <section class="corp-monument" aria-label="Stone monument arcade">
+      <svg class="corp-monument-svg" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Black and white stone arcade monument">
+        <defs>
+          <linearGradient id="bwSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c2c2c"/>
+            <stop offset="100%" stop-color="#5c5c5c"/>
+          </linearGradient>
+          <linearGradient id="bwStone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d9d9d9"/>
+            <stop offset="100%" stop-color="#a8a8a8"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="620" fill="url(#bwSky)"/>
+        <!-- Stone ground perspective -->
+        <polygon points="0,475 1600,475 1600,620 0,620" fill="#777777"/>
+        <line x1="250" y1="475" x2="80" y2="620" stroke="#525252" stroke-width="2"/>
+        <line x1="550" y1="475" x2="460" y2="620" stroke="#525252" stroke-width="2"/>
+        <line x1="800" y1="475" x2="800" y2="620" stroke="#525252" stroke-width="2"/>
+        <line x1="1050" y1="475" x2="1140" y2="620" stroke="#525252" stroke-width="2"/>
+        <line x1="1350" y1="475" x2="1520" y2="620" stroke="#525252" stroke-width="2"/>
+        <!-- Classical stone facade & frieze -->
+        <rect x="140" y="95" width="1320" height="380" fill="url(#bwStone)"/>
+        <rect x="120" y="75" width="1360" height="34" fill="#e6e6e6"/>
+        <rect x="140" y="109" width="1320" height="48" fill="#c7c7c7"/>
+        <text x="800" y="141" text-anchor="middle" fill="#262626" font-family="Georgia, serif" font-size="22" letter-spacing="6">TRIBVTO ALLA DIGNITA' DELL'VOMO</text>
+        <!-- Five Roman stone arches -->
+        <path d="M210 475 L210 275 A75 75 0 0 1 360 275 L360 475 Z" fill="#303030"/>
+        <path d="M455 475 L455 275 A75 75 0 0 1 605 275 L605 475 Z" fill="#303030"/>
+        <path d="M715 475 L715 265 A85 85 0 0 1 885 265 L885 475 Z" fill="#222222"/>
+        <path d="M995 475 L995 275 A75 75 0 0 1 1145 275 L1145 475 Z" fill="#303030"/>
+        <path d="M1240 475 L1240 275 A75 75 0 0 1 1390 275 L1390 475 Z" fill="#303030"/>
+        <!-- Pilasters -->
+        <rect x="385" y="160" width="42" height="315" fill="#e2e2e2"/>
+        <rect x="635" y="160" width="42" height="315" fill="#e2e2e2"/>
+        <rect x="923" y="160" width="42" height="315" fill="#e2e2e2"/>
+        <rect x="1173" y="160" width="42" height="315" fill="#e2e2e2"/>
+      </svg>
+      <div class="corp-monument-cta-wrap">
+        <button type="button" class="anim-underline-link" data-nav="origins">VISIT THE WEBSITE</button>
+      </div>
+    </section>
+
+    <!-- Corporate Footer (§7.10) -->
+    <footer class="corp-footer">
+      <div class="corp-footer-grid">
+        <ul class="corp-footer-list">
+          <li><button type="button" class="corp-footer-link" data-nav="shop">Online Boutique</button></li>
+          <li><button type="button" class="corp-footer-link" data-nav="origins">Investor Relations</button></li>
+          <li><button type="button" class="corp-footer-link" data-nav="contact">Contacts</button></li>
+          <li><button type="button" class="corp-footer-link" data-nav="contact">Human Resources</button></li>
+        </ul>
+        <ul class="corp-footer-list">
+          <li><button type="button" class="corp-footer-link" data-open-cookie="true">Privacy Policy</button></li>
+          <li><button type="button" class="corp-footer-link" data-open-cookie="true">Cookie Policy</button></li>
+          <li><button type="button" class="corp-footer-link" data-toast="Legal Notes — Nori Pantry North SpA">Legal Notes</button></li>
+        </ul>
+        <div class="corp-footer-right">
+          <div class="social-row" aria-label="Social channels">
+            <button type="button" class="social-icon-btn" aria-label="Instagram" data-toast="Instagram — @noripantrynorth">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+            <button type="button" class="social-icon-btn" aria-label="Facebook" data-toast="Facebook — Nori Pantry North">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 9h3V5h-3c-2.2 0-4 1.8-4 4v3H7v4h3v6h4v-6h3l1-4h-4V9c0-.6.4-1 1-1z"/>
+              </svg>
+            </button>
+            <button type="button" class="social-icon-btn" aria-label="LinkedIn" data-toast="LinkedIn — Nori Pantry North">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 11v6M8 8v.5M12 17v-6c0-1.5 1-2 2-2s2 .8 2 2v6"/>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="lang-btn" id="corpLangBtn" data-toast="Language: English (International)">English</button>
+        </div>
+      </div>
+      <div class="corp-footer-bottom">
+        Copyright 2026 Nori Pantry North SpA - All Rights Reserved - VAT 01886120540
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 2: THE ORIGINS OF THE COMPANY (§7.16)
+       ======================================================================== -->
+  <section id="view-origins" class="app-view" aria-label="The Origins of the Company">
+    <div class="origins-main">
+      <p class="breadcrumb">
+        <button type="button" data-nav="corporate">The Company</button> &gt; <span>The Origins of the Company</span>
+      </p>
+      <h1 class="origins-title">The Origins of the Company</h1>
+
+      <div class="origins-media-box">
+        <svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome historical view of Solomeo from the main street to the hamlet, 1913">
+          <defs>
+            <linearGradient id="histSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dedcd6"/>
+              <stop offset="100%" stop-color="#b7b4ad"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="675" fill="url(#histSky)"/>
+          <path d="M0 440 Q350 380 720 420 T1200 390 L1200 675 L0 675 Z" fill="#8b8882"/>
+          <!-- Main road leading toward the stone hamlet -->
+          <polygon points="340,675 560,445 645,445 880,675" fill="#cac7bf"/>
+          <!-- 1913 hilltop silhouette -->
+          <g fill="#595753">
+            <rect x="430" y="330" width="90" height="115"/>
+            <polygon points="424,330 475,305 526,330"/>
+            <rect x="520" y="300" width="120" height="145"/>
+            <rect x="640" y="265" width="46" height="180"/>
+            <polygon points="635,265 663,240 691,265"/>
+            <rect x="686" y="335" width="105" height="110"/>
+          </g>
+          <!-- Vintage cypress accents -->
+          <g fill="#3a3936">
+            <ellipse cx="388" cy="395" rx="14" ry="58"/>
+            <ellipse cx="820" cy="388" rx="16" ry="64"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="origins-narrative">
+        <div class="origins-prose">
+          <p>View of Solomeo from the main street to the hamlet, 1913 — a hillside village whose stones, artisans, and civic rhythm shaped the founding vision of Nori Pantry North.</p>
+          <p>Hired as a model at age 24, the founder decided at age 25 to craft colored cashmere sweaters exclusively for women. Beginning with roughly 20 kg of ecru cashmere yarn sufficient for around sixty garments, the earliest pieces drew the attention of first customer Albert Franz from Naturno, whose initial order of fifty-three cashmere sweaters established Germany as the first country the workshop served.</p>
+          <p>The subsequent purchase of the Solomeo castle rooted the enterprise in a living medieval hamlet, culminating in the May 1996 conviction that “We need a new Humanism” and later documented in the 2001 Bocconi University study on Solomeo. Daily work is structured around balanced hours from 8:00 A.M. to 5:30 P.M., without clocking in or out.</p>
+          <blockquote class="origins-quote">
+            “Only the just man is happy.” — Socrates
+          </blockquote>
+        </div>
+
+        <aside class="origins-facts" aria-label="Recorded historical milestones">
+          <h3>Recorded Milestones</h3>
+          <ul class="origins-fact-list">
+            <li><strong>Age 24 &amp; 25:</strong> Hired as a model at 24; decided at 25 to make colored cashmere sweaters only for women.</li>
+            <li><strong>First Yarn &amp; Order:</strong> About 20 kg of ecru cashmere yarn for ~60 sweaters; first order of 53 sweaters placed by Albert Franz from Naturno.</li>
+            <li><strong>First Market:</strong> Germany as the first country worked in.</li>
+            <li><strong>Hamlet Restoration:</strong> Purchase of the Solomeo castle; May 1996 Humanism milestone; Bocconi University 2001 study on Solomeo.</li>
+            <li><strong>Working Day:</strong> 8:00 A.M. to 5:30 P.M., without clocking in or out.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SHOP SHELL (VIEWS 3, 4, 5, 6: SHOP / PDP / FAQ / CONTACT)
+       ======================================================================== -->
+  <div id="shopShell" class="app-view">
+    <!-- Rotating Announcement Bar (§7.12) -->
+    <div class="shop-announcement">
+      <div class="shop-announcement-inner">
+        <button type="button" id="annPrevBtn" class="ann-nav-btn" aria-label="Previous message">&larr; Previous message</button>
+        <p id="annText" class="ann-text">A new digital experience: explore our new Online Boutique AI</p>
+        <button type="button" id="annNextBtn" class="ann-nav-btn" aria-label="Next message">Next message &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Shop Header (§7.12) -->
+    <header class="shop-header">
+      <div class="shop-utility-bar">
+        <div class="shop-utility-group">
+          <button type="button" class="shop-utility-btn" data-nav="corporate">&larr; Corporate</button>
+          <button type="button" class="shop-utility-btn" data-nav="contact">CONTACT US</button>
+          <button type="button" class="shop-utility-btn" data-toast="Boutique availability checked across North America &amp; Europe">Boutique availability</button>
+          <span>+1 646-760-3432</span>
+        </div>
+        <div class="shop-utility-group">
+          <button type="button" class="shop-utility-btn" data-toast="Region: United States (/en-us/)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+            </svg>
+            Change Country/Language
+          </button>
+          <button type="button" class="shop-utility-btn" data-scroll-footer="true">Subscribe to Newsletter</button>
+        </div>
+      </div>
+
+      <div class="shop-main-bar">
+        <button type="button" class="shop-brand-btn" data-nav="shop">Nori Pantry North</button>
+        <nav class="shop-nav" aria-label="Online Boutique Categories">
+          <button type="button" class="shop-nav-btn" data-nav="shop">NEW ARRIVALS</button>
+          <button type="button" class="shop-nav-btn is-active" data-nav="shop">WOMEN</button>
+          <button type="button" class="shop-nav-btn" data-nav="shop">MEN</button>
+          <button type="button" class="shop-nav-btn" data-nav="shop">GIFTS</button>
+          <button type="button" class="shop-nav-btn" data-nav="shop">FRAGRANCES</button>
+          <button type="button" class="shop-nav-btn" data-nav="shop">EYEWEAR</button>
+          <button type="button" class="shop-nav-btn" data-nav="shop">KIDS</button>
+          <button type="button" class="shop-nav-btn" data-nav="shop">LIFESTYLE</button>
+          <button type="button" class="shop-nav-btn" data-nav="origins">OUR WORLD</button>
+        </nav>
+        <div class="shop-actions">
+          <button type="button" class="shop-utility-btn" data-toast="Search boutique catalog">Search</button>
+          <button type="button" class="shop-utility-btn" id="wishlistCounterBtn">WishList (<span id="wishlistCount">0</span>)</button>
+          <button type="button" class="shop-utility-btn" data-toast="Client account sign-in">Log in</button>
+          <button type="button" class="shop-utility-btn" id="cartCounterBtn" aria-live="polite">
+            <span id="cartStatusLabel">0 items in the cart</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SUB-VIEW: SHOP HOMEPAGE + WOMEN'S COLLECTION (§7.13, §7.14) -->
+    <div id="subview-shop" class="shop-subview">
+      <!-- Hero Carousel (Still image, NO <video> element) -->
+      <section class="shop-hero" aria-label="Featured seasonal carousel">
+        <div id="shopCarouselTrack" class="shop-carousel-track">
+          <!-- Slide 1: Fairground dusk still -->
+          <div class="shop-carousel-slide">
+            <svg class="shop-carousel-art" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fairground evening carousel still">
+              <defs>
+                <linearGradient id="fairSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#222a38"/>
+                  <stop offset="65%" stop-color="#4e4651"/>
+                  <stop offset="100%" stop-color="#8b7367"/>
+                </linearGradient>
+              </defs>
+              <rect width="1440" height="540" fill="url(#fairSky)"/>
+              <rect x="0" y="420" width="1440" height="120" fill="#2b2728"/>
+              <!-- Warm fairground pavilion & ferris wheel silhouette -->
+              <circle cx="980" cy="240" r="148" fill="none" stroke="#d8c39f" stroke-width="2" opacity="0.65"/>
+              <circle cx="980" cy="240" r="118" fill="none" stroke="#d8c39f" stroke-width="1" opacity="0.45"/>
+              <line x1="980" y1="240" x2="915" y2="420" stroke="#c5ad89" stroke-width="4"/>
+              <line x1="980" y1="240" x2="1045" y2="420" stroke="#c5ad89" stroke-width="4"/>
+              <polygon points="320,420 500,260 680,420" fill="#3a3335"/>
+              <rect x="360" y="340" width="280" height="80" fill="#524644"/>
+              <circle cx="500" cy="260" r="6" fill="#f1dec0"/>
+              <circle cx="420" cy="340" r="4" fill="#f1dec0"/>
+              <circle cx="580" cy="340" r="4" fill="#f1dec0"/>
+            </svg>
+            <div class="shop-carousel-overlay">
+              <div class="shop-slide-card">
+                <h2>The Winter Collection</h2>
+                <p>Still editorial study — refined cashmere, mohair knitwear, and structured tailoring.</p>
+                <button type="button" class="sharp-btn" data-scroll-collection="true">EXPLORE THE COLLECTION</button>
+              </div>
+              <div class="carousel-controls">
+                <button type="button" class="carousel-arrow-btn" id="carouselPrevBtn">Previous slide</button>
+                <span id="carouselStatus">Image carousel, 1 of 4 slides</span>
+                <button type="button" class="carousel-arrow-btn" id="carouselNextBtn">Next slide</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="shop-carousel-slide">
+            <svg class="shop-carousel-art" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cashmere Atelier Lookbook">
+              <rect width="1440" height="540" fill="#dcd6cb"/>
+              <rect x="180" y="90" width="1080" height="360" fill="#ede9e1"/>
+              <rect x="520" y="130" width="400" height="290" fill="#c7b8a3"/>
+            </svg>
+            <div class="shop-carousel-overlay">
+              <div class="shop-slide-card">
+                <h2>Iconic Cashmere &amp; Leather</h2>
+                <p>Natural ecru, warm chestnut, and tactile mohair silhouettes crafted in Italy.</p>
+                <button type="button" class="sharp-btn" data-nav="product">VIEW FEATURED PIECE</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="shop-carousel-slide">
+            <svg class="shop-carousel-art" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Solomeo Evening Capsule">
+              <rect width="1440" height="540" fill="#32302d"/>
+              <circle cx="720" cy="250" r="190" fill="#46423d"/>
+              <rect x="580" y="150" width="280" height="260" fill="#6b5e50" opacity="0.6"/>
+            </svg>
+            <div class="shop-carousel-overlay">
+              <div class="shop-slide-card">
+                <h2>Dazzling Net Craftsmanship</h2>
+                <p>Open-work mohair construction paired with luminous metallic threads.</p>
+                <button type="button" class="sharp-btn" data-nav="product">SHOP CARDIGAN</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 4 -->
+          <div class="shop-carousel-slide">
+            <svg class="shop-carousel-art" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Online Boutique AI Experience">
+              <rect width="1440" height="540" fill="#eceae4"/>
+              <path d="M0 380 L1440 240 L1440 540 L0 540 Z" fill="#d3cdc2"/>
+            </svg>
+            <div class="shop-carousel-overlay">
+              <div class="shop-slide-card">
+                <h2>Online Boutique AI</h2>
+                <p>A personalised journey into the style of Nori Pantry North.</p>
+                <button type="button" class="sharp-btn" data-scroll-collection="true">EXPLORE THE COLLECTION</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Women's Collection (§7.14) -->
+      <section id="womensCollectionSection" class="shop-section">
+        <div class="collection-header">
+          <div>
+            <h1>Women's Collection</h1>
+            <p class="collection-desc">Discover the new collection for women: a refined and timeless look, iconic cashmere and leather pieces, and clothing and accessories that express the timeless elegance of Nori Pantry North.</p>
+          </div>
+          <button type="button" class="sharp-btn" data-nav="product">EXPLORE THE COLLECTION</button>
+        </div>
+
+        <div class="collection-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="sharp-btn" id="filterToggleBtn">Filters</button>
+            <span style="font-size:0.8rem;color:var(--muted);">Showing 4 curated pieces</span>
+          </div>
+          <div class="toolbar-group">
+            <label for="sortSelect" style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;">SORT BY</label>
+            <select id="sortSelect" style="padding:9px 14px;border:1px solid var(--border-strong);border-radius:0;font-size:0.8rem;background:#fff;">
+              <option value="featured">Sort by: Featured</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="price-asc">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="womensProductGrid" class="product-grid">
+          <article class="product-tile" data-price="5400" data-index="0">
+            <div class="product-tile-visual" data-nav="product">
+              <svg viewBox="0 0 360 480" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dazzling net cardigan in mohair">
+                <rect width="360" height="480" fill="#f2efe9"/>
+                <path d="M105 110 L150 95 L180 120 L210 95 L255 110 L285 260 L250 270 L235 165 L235 390 L184 390 L184 190 L176 190 L176 390 L125 390 L125 165 L110 270 L75 260 Z" fill="#bfa78e"/>
+                <path d="M135 170 H225 M135 205 H225 M135 240 H225 M135 275 H225 M135 310 H225 M135 345 H225" stroke="#e9dfd2" stroke-width="1.2" stroke-dasharray="4 4"/>
+              </svg>
+            </div>
+            <div class="product-tile-body">
+              <h2 class="product-tile-title" data-nav="product">Dazzling net cardigan in mohair</h2>
+              <div class="product-tile-meta">
+                <span>$5,400</span>
+                <button type="button" class="wishlist-btn" data-wishlist="p1">Add to Wishlist</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-tile" data-price="750" data-index="1">
+            <div class="product-tile-visual" data-nav="product">
+              <svg viewBox="0 0 360 480" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cashmere accessory piece">
+                <rect width="360" height="480" fill="#f5f3ef"/>
+                <rect x="115" y="130" width="130" height="220" fill="#d8cfc1"/>
+                <line x1="115" y1="350" x2="115" y2="380" stroke="#8b7d6b" stroke-width="2"/>
+                <line x1="140" y1="350" x2="140" y2="380" stroke="#8b7d6b" stroke-width="2"/>
+                <line x1="165" y1="350" x2="165" y2="380" stroke="#8b7d6b" stroke-width="2"/>
+                <line x1="195" y1="350" x2="195" y2="380" stroke="#8b7d6b" stroke-width="2"/>
+                <line x1="220" y1="350" x2="220" y2="380" stroke="#8b7d6b" stroke-width="2"/>
+                <line x1="245" y1="350" x2="245" y2="380" stroke="#8b7d6b" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="product-tile-body">
+              <h2 class="product-tile-title" data-nav="product">Cashmere &amp; silk stole</h2>
+              <div class="product-tile-meta">
+                <span>$750</span>
+                <button type="button" class="wishlist-btn" data-wishlist="p2">Add to Wishlist</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-tile" data-price="1900" data-index="2">
+            <div class="product-tile-visual" data-nav="product">
+              <svg viewBox="0 0 360 480" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fine knitwear pullover">
+                <rect width="360" height="480" fill="#efede7"/>
+                <path d="M110 120 L155 105 C170 122 190 122 205 105 L250 120 L278 255 L245 262 L230 168 L230 375 L130 375 L130 168 L115 262 L82 255 Z" fill="#9e9589"/>
+              </svg>
+            </div>
+            <div class="product-tile-body">
+              <h2 class="product-tile-title" data-nav="product">Virgin wool &amp; cashmere knit</h2>
+              <div class="product-tile-meta">
+                <span>$1,900</span>
+                <button type="button" class="wishlist-btn" data-wishlist="p3">Add to Wishlist</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-tile" data-price="2000" data-index="3">
+            <div class="product-tile-visual" data-nav="product">
+              <svg viewBox="0 0 360 480" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tailored wool trousers">
+                <rect width="360" height="480" fill="#f3f1ec"/>
+                <path d="M128 115 H232 L248 395 H198 L180 230 L162 395 H112 Z" fill="#6f6962"/>
+              </svg>
+            </div>
+            <div class="product-tile-body">
+              <h2 class="product-tile-title" data-nav="product">Tailored flannel trousers</h2>
+              <div class="product-tile-meta">
+                <span>$2,000</span>
+                <button type="button" class="wishlist-btn" data-wishlist="p4">Add to Wishlist</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="winter-banner">
+          <div>
+            <h3>The Winter Collection</h3>
+            <p style="margin:6px 0 0;color:var(--muted);font-size:0.9rem;">Explore signature seasonal silhouettes in mohair, cashmere, and brushed wool.</p>
+          </div>
+          <button type="button" class="sharp-btn" data-nav="product">Discover more</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- SUB-VIEW: PRODUCT PAGE (§7.15) -->
+    <div id="subview-product" class="shop-subview" style="display:none;">
+      <section class="shop-section">
+        <p class="breadcrumb">
+          <button type="button" data-nav="shop">Home</button> / <button type="button" data-nav="shop">Women</button> / Ready to Wear / Knitwear / <span>Dazzling net cardigan in mohair</span>
+        </p>
+
+        <div class="pdp-grid">
+          <div>
+            <div class="pdp-gallery-main">
+              <svg id="pdpMainSvg" viewBox="0 0 640 800" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dazzling net cardigan in mohair in Light Brown">
+                <rect width="640" height="800" fill="#f3f0ea"/>
+                <path d="M180 175 L260 150 L320 198 L380 150 L460 175 L520 440 L452 458 L420 270 L420 675 L328 675 L328 320 L312 320 L312 675 L220 675 L220 270 L188 458 L120 440 Z" fill="#baa287"/>
+                <g stroke="#efe7dc" stroke-width="1.5" stroke-dasharray="5 5">
+                  <line x1="230" y1="260" x2="410" y2="260"/><line x1="230" y1="320" x2="410" y2="320"/>
+                  <line x1="230" y1="380" x2="410" y2="380"/><line x1="230" y1="440" x2="410" y2="440"/>
+                  <line x1="230" y1="500" x2="410" y2="500"/><line x1="230" y1="560" x2="410" y2="560"/>
+                  <line x1="230" y1="620" x2="410" y2="620"/>
+                </g>
+              </svg>
+            </div>
+            <div class="pdp-thumbs" aria-label="6 Images">
+              <button type="button" class="pdp-thumb is-active" data-img-index="0" aria-label="Image 1 of 6">
+                <svg viewBox="0 0 90 120" width="100%" height="100%"><rect width="90" height="120" fill="#f3f0ea"/><rect x="26" y="22" width="38" height="76" fill="#baa287"/></svg>
+              </button>
+              <button type="button" class="pdp-thumb" data-img-index="1" aria-label="Image 2 of 6">
+                <svg viewBox="0 0 90 120" width="100%" height="100%"><rect width="90" height="120" fill="#ece8e0"/><circle cx="45" cy="60" r="24" fill="#baa287"/></svg>
+              </button>
+              <button type="button" class="pdp-thumb" data-img-index="2" aria-label="Image 3 of 6">
+                <svg viewBox="0 0 90 120" width="100%" height="100%"><rect width="90" height="120" fill="#f1eee8"/><rect x="20" y="34" width="50" height="52" fill="#ad9479"/></svg>
+              </button>
+              <button type="button" class="pdp-thumb" data-img-index="3" aria-label="Image 4 of 6">
+                <svg viewBox="0 0 90 120" width="100%" height="100%"><rect width="90" height="120" fill="#eae6de"/><path d="M18 90 L45 25 L72 90 Z" fill="#baa287"/></svg>
+              </button>
+              <button type="button" class="pdp-thumb" data-img-index="4" aria-label="Image 5 of 6">
+                <svg viewBox="0 0 90 120" width="100%" height="100%"><rect width="90" height="120" fill="#f3f0ea"/><line x1="15" y1="30" x2="75" y2="90" stroke="#9e856a" stroke-width="6"/></svg>
+              </button>
+              <button type="button" class="pdp-thumb" data-img-index="5" aria-label="Image 6 of 6">
+                <svg viewBox="0 0 90 120" width="100%" height="100%"><rect width="90" height="120" fill="#ebe7df"/><rect x="30" y="18" width="30" height="84" fill="#c3ac92"/></svg>
+              </button>
+            </div>
+            <p style="margin:10px 0 0;font-size:0.76rem;color:var(--muted);">6 Images</p>
+          </div>
+
+          <div>
+            <h1 class="pdp-title">Dazzling net cardigan in mohair</h1>
+            <p class="pdp-price">$5,400.00</p>
+            <p class="pdp-color">Color: <strong>Light Brown</strong></p>
+            <p style="font-size:0.94rem;line-height:1.7;margin:0 0 24px;">This cardigan is crafted from precious mohair, featuring a dazzling net construction that gives it a refined and contemporary look.</p>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:500;">Select Size</span>
+                <button type="button" class="wishlist-btn" data-toast="Size Guide: Italian women's knitwear sizing (XS–XL)">Size Guide</button>
+              </div>
+              <div class="size-row" role="radiogroup" aria-label="Select Size">
+                <button type="button" class="size-chip" data-size="XS">XS</button>
+                <button type="button" class="size-chip" data-size="S">S</button>
+                <button type="button" class="size-chip" data-size="M">M</button>
+                <button type="button" class="size-chip" data-size="L">L</button>
+                <button type="button" class="size-chip" data-size="XL">XL</button>
+              </div>
+              <p id="selectedSizeHint" style="margin:0 0 16px;font-size:0.8rem;color:var(--muted);">Select a size</p>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <button type="button" id="addToCartBtn" class="sharp-btn sharp-btn--dark" style="flex:1;min-width:220px;">ADD TO CART</button>
+              <button type="button" class="sharp-btn" data-nav="contact">MAY WE HELP YOU?</button>
+            </div>
+
+            <div class="pdp-help-links">
+              <div class="pdp-help-item">
+                <button type="button" class="pdp-help-trigger" data-acc="details">Details <span>+</span></button>
+                <div class="pdp-help-body" id="acc-details">Crafted in precious mohair with open-work dazzling net stitch. Light Brown finish.</div>
+              </div>
+              <div class="pdp-help-item">
+                <button type="button" class="pdp-help-trigger" data-acc="shipping">Packaging and Shipping <span>+</span></button>
+                <div class="pdp-help-body" id="acc-shipping">Presented in signature seasonal packaging with complimentary express delivery.</div>
+              </div>
+              <div class="pdp-help-item">
+                <button type="button" class="pdp-help-trigger" data-acc="boutique">FIND IN BOUTIQUE <span>+</span></button>
+                <div class="pdp-help-body" id="acc-boutique">Available across select flagship boutiques. Contact Customer Care at +1 646-760-3432 for appointment booking.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="related-section">
+          <h2>YOU MAY ALSO LIKE</h2>
+          <div class="related-grid">
+            <article class="product-tile">
+              <div class="product-tile-visual"><svg viewBox="0 0 240 320" width="100%" height="100%"><rect width="240" height="320" fill="#f3f0ea"/><rect x="65" y="75" width="110" height="170" fill="#b79f87"/></svg></div>
+              <div class="product-tile-body"><span>Cashmere cardigan</span><span>$5,900</span></div>
+            </article>
+            <article class="product-tile">
+              <div class="product-tile-visual"><svg viewBox="0 0 240 320" width="100%" height="100%"><rect width="240" height="320" fill="#efece6"/><rect x="65" y="75" width="110" height="170" fill="#8f867b"/></svg></div>
+              <div class="product-tile-body"><span>Silk blend knit</span><span>$4,900</span></div>
+            </article>
+            <article class="product-tile">
+              <div class="product-tile-visual"><svg viewBox="0 0 240 320" width="100%" height="100%"><rect width="240" height="320" fill="#f5f3ef"/><rect x="65" y="75" width="110" height="170" fill="#cfc4b4"/></svg></div>
+              <div class="product-tile-body"><span>Mohair coat</span><span>$4,300</span></div>
+            </article>
+            <article class="product-tile">
+              <div class="product-tile-visual"><svg viewBox="0 0 240 320" width="100%" height="100%"><rect width="240" height="320" fill="#eae6de"/><rect x="65" y="75" width="110" height="170" fill="#6d645b"/></svg></div>
+              <div class="product-tile-body"><span>Shearling outerwear</span><span>$10,500</span></div>
+            </article>
+            <article class="product-tile">
+              <div class="product-tile-visual"><svg viewBox="0 0 240 320" width="100%" height="100%"><rect width="240" height="320" fill="#f2efe9"/><rect x="65" y="75" width="110" height="170" fill="#a79887"/></svg></div>
+              <div class="product-tile-body"><span>Embellished knitwear</span><span>$4,200</span></div>
+            </article>
+            <article class="product-tile">
+              <div class="product-tile-visual"><svg viewBox="0 0 240 320" width="100%" height="100%"><rect width="240" height="320" fill="#f4f2ed"/><rect x="65" y="75" width="110" height="170" fill="#857c70"/></svg></div>
+              <div class="product-tile-body"><span>Cashmere poncho</span><span>$3,400</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SUB-VIEW: FAQ (§7.17) -->
+    <div id="subview-faq" class="shop-subview" style="display:none;">
+      <section class="shop-section">
+        <p class="breadcrumb"><button type="button" data-nav="shop">Home</button> / <span>FAQ</span></p>
+        <h1 style="font-family:var(--font-serif);font-size:clamp(2.1rem,4vw,3.2rem);font-weight:300;margin:0 0 10px;">Frequently Asked Questions</h1>
+        <p style="margin:0;font-size:1rem;color:var(--muted);">How can we help you?</p>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-faq="faq-orders">Orders and Payments <span>+</span></button>
+            <div class="faq-panel" id="faq-orders">Questions regarding online boutique orders, billing, and accepted payment methods.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-faq="faq-shipments">Shipments and Deliveries <span>+</span></button>
+            <div class="faq-panel" id="faq-shipments">Information on dispatch schedules, signature delivery, and tracking updates.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-faq="faq-returns">Returns and Refunds <span>+</span></button>
+            <div class="faq-panel" id="faq-returns">Guidelines for initiating a return request and refund processing timelines.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-faq="faq-product">Product Information <span>+</span></button>
+            <div class="faq-panel" id="faq-product">Care instructions for cashmere, mohair, leather, and fine seasonal garments.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-faq="faq-other">Other <span>+</span></button>
+            <div class="faq-panel" id="faq-other">General inquiries and boutique appointment assistance. For direct help, reach us via <button type="button" style="text-decoration:underline;" data-nav="contact">Contact Us</button>.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SUB-VIEW: CONTACT (§7.18) -->
+    <div id="subview-contact" class="shop-subview" style="display:none;">
+      <section class="shop-section">
+        <p class="breadcrumb"><button type="button" data-nav="shop">Home</button> / <span>Contact Us</span></p>
+        <h1 style="font-family:var(--font-serif);font-size:clamp(2.1rem,4vw,3.2rem);font-weight:300;margin:0 0 10px;">Contact Us</h1>
+        <p style="margin:0 0 6px;font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;font-weight:500;">MAY WE HELP YOU?</p>
+        <p style="margin:0 0 28px;color:var(--muted);">Our Customer Care will be happy to assist you with your requests.</p>
+
+        <div class="contact-grid">
+          <div>
+            <h2 style="font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;margin:0 0 6px;">WRITE US YOUR REQUEST</h2>
+            <p style="margin:0 0 20px;font-size:0.9rem;color:var(--muted);">We will reply to you via e-mail as soon as possible.</p>
+
+            <form id="contactForm" class="contact-form">
+              <div class="form-field">
+                <label for="cReq">Type of request *</label>
+                <select id="cReq" required>
+                  <option value="">Select...</option>
+                  <option value="orders">Orders and Shipments</option>
+                  <option value="product">Product Information</option>
+                  <option value="boutique">Boutique Services</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="cTitle">Title *</label>
+                <select id="cTitle" required>
+                  <option value="">Select...</option>
+                  <option value="Ms">Ms</option>
+                  <option value="Mr">Mr</option>
+                  <option value="Mx">Mx</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="cFirst">First Name *</label>
+                <input id="cFirst" type="text" required />
+              </div>
+              <div class="form-field">
+                <label for="cLast">Last Name *</label>
+                <input id="cLast" type="text" required />
+              </div>
+              <div class="form-field">
+                <label for="cEmail">E-mail *</label>
+                <input id="cEmail" type="email" required placeholder="hello@noripantrynorth.example" />
+              </div>
+              <div class="form-field">
+                <label for="cPhone">Phone</label>
+                <input id="cPhone" type="tel" />
+              </div>
+              <div class="form-field form-field--full">
+                <label for="cLang">Language *</label>
+                <select id="cLang" required>
+                  <option value="English" selected>English</option>
+                </select>
+              </div>
+              <div class="form-field form-field--full">
+                <label for="cMsg">Write your message here</label>
+                <textarea id="cMsg" rows="4" placeholder="Write your message here"></textarea>
+              </div>
+              <div class="form-field form-field--full">
+                <p style="margin:0;font-size:0.76rem;color:var(--muted);">Fields marked with an asterisk (*) are required</p>
+                <p style="margin:4px 0 12px;font-size:0.74rem;color:var(--muted);">This site is protected by reCAPTCHA</p>
+                <button type="submit" class="sharp-btn sharp-btn--dark">SEND US AN E-MAIL</button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="contact-channels">
+            <div class="contact-box">
+              <h3>WhatsApp</h3>
+              <p style="margin:0 0 16px;font-size:0.88rem;color:var(--muted);">Our Customer Service is available Monday through Saturday.</p>
+              <button type="button" class="sharp-btn" data-toast="WhatsApp service channel">SEND US A MESSAGE</button>
+            </div>
+            <div class="contact-box">
+              <h3>TELEPHONE SUPPORT</h3>
+              <p style="margin:0 0 14px;font-size:0.88rem;color:var(--muted);">Our Customer Service is available Monday through Friday, from 8:30 a.m. to 8:30 p.m. and Saturday</p>
+              <p style="margin:0 0 14px;font-size:1rem;font-weight:500;">+1 646-760-3432</p>
+              <button type="button" class="sharp-btn" data-toast="Telephone support: +1 646-760-3432">CALL US</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- Shop Footer (§7.19) -->
+    <footer id="shopFooter" class="shop-footer">
+      <div class="shop-footer-inner">
+        <div class="shop-footer-grid">
+          <div class="shop-footer-col">
+            <h4>Customer Care</h4>
+            <ul>
+              <li><button type="button" data-nav="shop">Exclusive services</button></li>
+              <li><button type="button" data-nav="contact">Book an Appointment</button></li>
+              <li><button type="button" data-nav="origins">Casa Nori Pantry North</button></li>
+              <li><button type="button" data-nav="faq">Orders and Returns</button></li>
+              <li><button type="button" data-nav="product">Size Guide</button></li>
+              <li><button type="button" data-nav="faq">Shipment</button></li>
+              <li><button type="button" data-nav="contact">Contact Us</button></li>
+              <li><button type="button" data-toast="Boutique Locator">Boutique Locator</button></li>
+              <li><button type="button" data-nav="shop">Wishlist</button></li>
+              <li><button type="button" data-nav="faq">Frequently Asked Questions / FAQ</button></li>
+            </ul>
+          </div>
+          <div class="shop-footer-col">
+            <h4>Philosophy</h4>
+            <ul>
+              <li><button type="button" data-nav="corporate">Beauty</button></li>
+              <li><button type="button" data-nav="origins">The Company</button></li>
+              <li><button type="button" data-nav="origins">Craftsmanship and Manual Skills</button></li>
+              <li><button type="button" data-nav="origins">Solomeo</button></li>
+            </ul>
+          </div>
+          <div class="shop-footer-col">
+            <h4>General Information</h4>
+            <ul>
+              <li><button type="button" data-toast="Legal Area">Legal Area</button></li>
+              <li><button type="button" data-open-cookie="true">Privacy Policy</button></li>
+              <li><button type="button" data-open-cookie="true">Cookie Policy</button></li>
+              <li><button type="button" data-open-cookie="true">Cookie Settings</button></li>
+              <li><button type="button" data-nav="corporate">Investor Relations</button></li>
+              <li><button type="button" data-toast="Accessibility Statement">Accessibility Statement</button></li>
+            </ul>
+          </div>
+          <div class="shop-footer-col">
+            <h4>Follow us on</h4>
+            <ul>
+              <li><button type="button" data-toast="instagram">instagram</button></li>
+              <li><button type="button" data-toast="linkedin">linkedin</button></li>
+              <li><button type="button" data-toast="facebook">facebook</button></li>
+              <li><button type="button" data-toast="pintrest">pintrest</button></li>
+              <li><button type="button" data-toast="youtube">youtube</button></li>
+              <li><button type="button" data-toast="tiktok">tiktok</button></li>
+              <li><button type="button" data-toast="spotify">spotify</button></li>
+            </ul>
+          </div>
+          <div class="shop-footer-col">
+            <h4>Newsletter</h4>
+            <form id="newsletterForm" class="newsletter-form">
+              <input id="newsletterEmail" type="email" placeholder="Enter e-mail" aria-label="Enter e-mail" required />
+              <button type="submit" class="sharp-btn sharp-btn--dark">SUBSCRIBE</button>
+            </form>
+          </div>
+        </div>
+        <div class="shop-footer-bottom">
+          2026&copy; Nori Pantry North USA INC TAX ID 13-3500321
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- COOKIE DIALOG (§7.11) -->
+  <aside id="cookieDialog" class="cookie-dialog" role="dialog" aria-labelledby="cookieHeading" aria-modal="false">
+    <h2 id="cookieHeading">Our commitment to protecting Human Privacy</h2>
+    <p id="cookieBodyText">
+      We use technical or similar first- and third-party cookies, and, subject to your prior consent, analytics, functional and profiling cookies to manage and improve our website, enhance its functionality, customize your experience, conduct analyses and provide dedicated content. For more information about our cookie policy, <button type="button" id="cookieInlineLink" style="text-decoration:underline;font-size:inherit;color:var(--ink);">click here</button>.
+    </p>
+    <div id="cookiePrefsPanel" class="cookie-prefs-panel">
+      <label><input type="checkbox" checked disabled /> Technical &amp; Essential Cookies (Always Active)</label>
+      <label><input type="checkbox" id="prefAnalytics" /> Analytics &amp; Functional Cookies</label>
+      <label><input type="checkbox" id="prefProfiling" /> Profiling &amp; Personalisation Cookies</label>
+    </div>
+    <div class="cookie-actions">
+      <button type="button" id="cookieManageBtn" class="cookie-btn">MANAGE PREFERENCES</button>
+      <button type="button" id="cookieRejectBtn" class="cookie-btn">CONTINUE WITHOUT ACCEPTING</button>
+      <button type="button" id="cookieAcceptBtn" class="cookie-btn cookie-btn--primary">ACCEPT ALL</button>
+    </div>
+  </aside>
+
+  <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const views = {
+        corporate: document.getElementById('view-corporate'),
+        origins: document.getElementById('view-origins'),
+        shop: document.getElementById('shopShell')
+      };
+      const corpHeader = document.getElementById('corpHeader');
+      const returnCorpBtn = document.getElementById('returnCorpBtn');
+      const menuOverlay = document.getElementById('corpMenuOverlay');
+      const openMenuBtn = document.getElementById('openMenuBtn');
+      const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+      const shopSubviews = {
+        shop: document.getElementById('subview-shop'),
+        product: document.getElementById('subview-product'),
+        faq: document.getElementById('subview-faq'),
+        contact: document.getElementById('subview-contact')
+      };
+
+      const cookieDialog = document.getElementById('cookieDialog');
+      const cookieBodyText = document.getElementById('cookieBodyText');
+      const cookiePrefsPanel = document.getElementById('cookiePrefsPanel');
+      const statusToast = document.getElementById('statusToast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        statusToast.textContent = msg;
+        statusToast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          statusToast.classList.remove('is-visible');
+        }, 2600);
+      }
+
+      // Progressive panel decode on load (§8A #1)
+      const heroPanels = document.querySelectorAll('.hero-panel');
+      heroPanels.forEach(function (panel, idx) {
+        setTimeout(function () {
+          panel.classList.add('is-decoded');
+        }, 90 + idx * 140);
+      });
+
+      // Corporate Menu Overlay (§8A #5 — 220ms ease-in-out)
+      function openMenu() {
+        menuOverlay.classList.add('is-open');
+        menuOverlay.setAttribute('aria-hidden', 'false');
+        openMenuBtn.setAttribute('aria-expanded', 'true');
+        closeMenuBtn.focus();
+      }
+
+      function closeMenu() {
+        menuOverlay.classList.remove('is-open');
+        menuOverlay.setAttribute('aria-hidden', 'true');
+        openMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      openMenuBtn.addEventListener('click', openMenu);
+      closeMenuBtn.addEventListener('click', closeMenu);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menuOverlay.classList.contains('is-open')) {
+          closeMenu();
+        }
+      });
+
+      // Cookie wording switches between corporate and shop (§7.11)
+      const CORP_COOKIE_HTML = 'We use technical or similar first- and third-party cookies, and, subject to your prior consent, analytics, functional and profiling cookies to manage and improve our website, enhance its functionality, customize your experience, conduct analyses and provide dedicated content. For more information about our cookie policy, <button type="button" id="cookieInlineLink" style="text-decoration:underline;font-size:inherit;color:var(--ink);">click here</button>.';
+      const SHOP_COOKIE_HTML = 'We use first- and third-party cookies and other tracking tools. Specifically, we use technical cookies or tools equated therewith, which are necessary for the Website to operate. With your prior consent, we also use analytical, function and profiling cookies, as well as passive tracking tools for marketing and profiling purposes that allow information generated while browsing to be detected and linked without necessarily storing cookies on your device. If you would like more information about how cookies active on the site work, <button type="button" id="cookieInlineLink" style="text-decoration:underline;font-size:inherit;color:var(--ink);">click here</button>.';
+
+      function setView(target) {
+        closeMenu();
+
+        if (target.startsWith('corp-')) {
+          showTopView('corporate');
+          const sec = document.getElementById(target);
+          if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        if (target === 'corporate' || target === 'origins') {
+          showTopView(target);
+          cookieBodyText.innerHTML = CORP_COOKIE_HTML;
+          bindCookieInlineLink();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        if (shopSubviews[target]) {
+          showTopView('shop');
+          Object.keys(shopSubviews).forEach(function (k) {
+            shopSubviews[k].style.display = k === target ? 'block' : 'none';
+          });
+          cookieBodyText.innerHTML = SHOP_COOKIE_HTML;
+          bindCookieInlineLink();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function showTopView(key) {
+        Object.keys(views).forEach(function (k) {
+          views[k].classList.toggle('is-active', k === key);
+        });
+        const isShop = key === 'shop';
+        corpHeader.style.display = isShop ? 'none' : 'block';
+        returnCorpBtn.classList.toggle('is-visible', key === 'origins');
+      }
+
+      document.querySelectorAll('[data-nav]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          setView(el.getAttribute('data-nav'));
+        });
+      });
+
+      document.getElementById('corpLogoLink').addEventListener('click', function (e) {
+        e.preventDefault();
+        setView('corporate');
+      });
+
+      document.querySelectorAll('[data-toast]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          showToast(el.getAttribute('data-toast'));
+        });
+      });
+
+      document.querySelectorAll('[data-scroll-collection]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          document.getElementById('womensCollectionSection').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-scroll-footer]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          document.getElementById('shopFooter').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // Cookie Dialog Controls (§7.11)
+      function bindCookieInlineLink() {
+        const inline = document.getElementById('cookieInlineLink');
+        if (inline) {
+          inline.addEventListener('click', function () {
+            cookiePrefsPanel.classList.add('is-open');
+          });
+        }
+      }
+      bindCookieInlineLink();
+
+      document.getElementById('cookieManageBtn').addEventListener('click', function () {
+        cookiePrefsPanel.classList.toggle('is-open');
+        cookieDialog.classList.toggle('is-centered', cookiePrefsPanel.classList.contains('is-open'));
+      });
+
+      document.getElementById('cookieRejectBtn').addEventListener('click', function () {
+        cookieDialog.classList.add('is-hidden');
+        cookieDialog.classList.remove('is-centered');
+        showToast('Continuing with essential technical cookies only.');
+      });
+
+      document.getElementById('cookieAcceptBtn').addEventListener('click', function () {
+        cookieDialog.classList.add('is-hidden');
+        cookieDialog.classList.remove('is-centered');
+        showToast('Cookie preferences saved.');
+      });
+
+      document.querySelectorAll('[data-open-cookie]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cookieDialog.classList.remove('is-hidden');
+          cookieDialog.classList.add('is-centered');
+          cookiePrefsPanel.classList.add('is-open');
+        });
+      });
+
+      // Shop Announcement Bar Rotation (§7.12, §8A #3)
+      const announcements = [
+        'A new digital experience: explore our new Online Boutique AI',
+        'Complimentary express delivery and signature seasonal packaging',
+        'The Winter Collection — Women & Men Cashmere Creations'
+      ];
+      let annIndex = 0;
+      const annTextEl = document.getElementById('annText');
+
+      document.getElementById('annPrevBtn').addEventListener('click', function () {
+        annIndex = (annIndex - 1 + announcements.length) % announcements.length;
+        annTextEl.textContent = announcements[annIndex];
+      });
+
+      document.getElementById('annNextBtn').addEventListener('click', function () {
+        annIndex = (annIndex + 1) % announcements.length;
+        annTextEl.textContent = announcements[annIndex];
+      });
+
+      // Shop Hero Carousel (§7.13, §8A #2 — 600ms ease-in-out)
+      let slideIndex = 0;
+      const totalSlides = 4;
+      const carouselTrack = document.getElementById('shopCarouselTrack');
+      const carouselStatus = document.getElementById('carouselStatus');
+
+      function updateCarousel() {
+        carouselTrack.style.transform = 'translateX(-' + (slideIndex * 100) + '%)';
+        carouselStatus.textContent = 'Image carousel, ' + (slideIndex + 1) + ' of ' + totalSlides + ' slides';
+      }
+
+      document.getElementById('carouselPrevBtn').addEventListener('click', function () {
+        slideIndex = (slideIndex - 1 + totalSlides) % totalSlides;
+        updateCarousel();
+      });
+
+      document.getElementById('carouselNextBtn').addEventListener('click', function () {
+        slideIndex = (slideIndex + 1) % totalSlides;
+        updateCarousel();
+      });
+
+      // Women's Collection Sort & Wishlist (§7.14)
+      const productGrid = document.getElementById('womensProductGrid');
+      const sortSelect = document.getElementById('sortSelect');
+      const wishlistCountEl = document.getElementById('wishlistCount');
+      const savedWishlist = new Set();
+
+      sortSelect.addEventListener('change', function () {
+        const tiles = Array.from(productGrid.querySelectorAll('.product-tile'));
+        const mode = sortSelect.value;
+        tiles.sort(function (a, b) {
+          if (mode === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+          if (mode === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+          return Number(a.dataset.index) - Number(b.dataset.index);
+        });
+        tiles.forEach(function (tile) { productGrid.appendChild(tile); });
+      });
+
+      document.querySelectorAll('[data-wishlist]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-wishlist');
+          if (savedWishlist.has(id)) {
+            savedWishlist.delete(id);
+            btn.classList.remove('is-saved');
+            btn.textContent = 'Add to Wishlist';
+          } else {
+            savedWishlist.add(id);
+            btn.classList.add('is-saved');
+            btn.textContent = 'Saved to Wishlist';
+          }
+          wishlistCountEl.textContent = String(savedWishlist.size);
+        });
+      });
+
+      // Product Page Gallery, Size Selection & Cart (§7.15)
+      const pdpColors = ['#f3f0ea', '#ece8e0', '#f1eee8', '#eae6de', '#f3f0ea', '#ebe7df'];
+      const pdpMainSvg = document.getElementById('pdpMainSvg');
+      document.querySelectorAll('.pdp-thumb').forEach(function (thumb) {
+        thumb.addEventListener('click', function () {
+          document.querySelectorAll('.pdp-thumb').forEach(function (t) { t.classList.remove('is-active'); });
+          thumb.classList.add('is-active');
+          const idx = Number(thumb.getAttribute('data-img-index'));
+          const bgRect = pdpMainSvg.querySelector('rect');
+          if (bgRect) bgRect.setAttribute('fill', pdpColors[idx] || '#f3f0ea');
+        });
+      });
+
+      let chosenSize = '';
+      const selectedSizeHint = document.getElementById('selectedSizeHint');
+      document.querySelectorAll('.size-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('.size-chip').forEach(function (c) { c.classList.remove('is-selected'); });
+          chip.classList.add('is-selected');
+          chosenSize = chip.getAttribute('data-size');
+          selectedSizeHint.textContent = 'Selected size: ' + chosenSize;
+        });
+      });
+
+      let cartCount = 0;
+      const cartStatusLabel = document.getElementById('cartStatusLabel');
+      document.getElementById('addToCartBtn').addEventListener('click', function () {
+        if (!chosenSize) {
+          selectedSizeHint.textContent = 'Please select a size (XS–XL) first.';
+          showToast('Select a size before adding to cart.');
+          return;
+        }
+        cartCount += 1;
+        cartStatusLabel.textContent = cartCount === 1 ? '1 item in the cart' : cartCount + ' items in the cart';
+        showToast('Added Dazzling net cardigan in mohair (' + chosenSize + ') — $5,400.00');
+      });
+
+      // Accordions on PDP & FAQ (§7.15, §7.17)
+      document.querySelectorAll('[data-acc]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const panel = document.getElementById('acc-' + btn.getAttribute('data-acc'));
+          if (panel) panel.classList.toggle('is-open');
+        });
+      });
+
+      document.querySelectorAll('[data-faq]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const panel = document.getElementById(btn.getAttribute('data-faq'));
+          if (panel) panel.classList.toggle('is-open');
+        });
+      });
+
+      // Forms (Contact & Newsletter)
+      document.getElementById('contactForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        showToast('Request received. Customer Care will reply via e-mail.');
+        e.target.reset();
+      });
+
+      document.getElementById('newsletterForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        showToast('Subscribed to Nori Pantry North newsletter.');
+        e.target.reset();
+      });
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

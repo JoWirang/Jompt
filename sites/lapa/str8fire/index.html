@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Studio 41 — Tokenizing Entertainment</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: midnightblue; color: white; }
+  body.gated { overflow: hidden; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  /* ---- GATE / INTRO ---- */
+  #view-gate { min-height: 100vh; position: relative; overflow: hidden; }
+  .room { position: absolute; inset: 0; background: darkslategray; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: roomLoop 10.03s linear infinite; }
+  @keyframes roomLoop {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.12); }
+  }
+  .room .tv { width: 420px; height: 240px; background: black; border: 4px solid dimgray; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; color: lightblue; }
+  .room .sign { margin-top: 24px; font-size: 32px; font-weight: bold; color: lightblue; }
+  .gate-ui { position: relative; z-index: 5; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 32px; }
+  .gate-ui header { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: bold; }
+  .gate-ui header .brand { color: lightblue; font-size: 28px; }
+  .gate-hero h1 { font-size: 72px; line-height: 1.05; font-weight: bold; color: lightblue; max-width: 900px; }
+  .gate-hero p { font-size: 16px; line-height: 1.6; margin-top: 20px; max-width: 640px; letter-spacing: 1px; }
+  .gate-hero .skip { display: inline-block; margin-top: 24px; font-size: 15px; letter-spacing: 2px; cursor: pointer; border: 1px solid white; border-radius: 999px; padding: 10px 20px; background: transparent; color: white; }
+  .enter-wrap { display: flex; justify-content: center; padding: 32px 0; }
+  .enter-btn { width: 180px; height: 180px; border-radius: 50%; border: 2px solid lightblue; background: midnightblue; color: lightblue; font-size: 18px; font-weight: bold; letter-spacing: 2px; cursor: pointer; }
+  .community-pill { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; background: white; color: midnightblue; border-radius: 999px; padding: 10px 24px; font-size: 14px; font-weight: bold; letter-spacing: 2px; white-space: nowrap; }
+  /* ---- TRANSITION OVERLAY ---- */
+  #transitionOverlay { position: fixed; inset: 0; z-index: 90; background: black; display: none; align-items: center; justify-content: center; color: lightblue; font-size: 40px; font-weight: bold; }
+  #transitionOverlay.playing { display: flex; animation: enterZoom 6s ease-in forwards; }
+  @keyframes enterZoom {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  /* ---- MAIN ---- */
+  #view-main header { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; background: midnightblue; font-size: 20px; font-weight: bold; }
+  #view-main header .brand { color: lightblue; font-size: 28px; }
+  .hero-main { padding: 80px 32px; }
+  .hero-main h1 { font-size: 88px; line-height: 1.02; font-weight: bold; color: lightblue; }
+  .hero-main h1.slide-out { animation: headingOut 1.5s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+  @keyframes headingOut {
+    to { transform: translateY(-120%); opacity: 0; }
+  }
+  .hero-main p { font-size: 16px; line-height: 1.6; margin-top: 24px; max-width: 680px; letter-spacing: 1px; }
+  .scroll-down { display: inline-block; margin-top: 32px; font-size: 15px; letter-spacing: 2px; }
+  .about { padding: 80px 32px; border-top: 1px solid dimgray; }
+  .about .kicker { font-size: 15px; letter-spacing: 2px; color: lightblue; }
+  .about h2 { font-size: 64px; line-height: 1.1; font-weight: bold; color: lightblue; margin-top: 24px; max-width: 1000px; }
+  .offer { display: flex; gap: 48px; padding: 80px 32px; border-top: 1px solid dimgray; align-items: flex-start; }
+  .offer-text { flex: 1; }
+  .offer-text .kicker { font-size: 15px; letter-spacing: 2px; color: lightblue; }
+  .offer-text .num { font-size: 56px; font-weight: bold; color: lightblue; margin-top: 16px; }
+  .offer-text .big { font-size: 72px; font-weight: bold; color: lightblue; }
+  .offer-text p { font-size: 18px; line-height: 1.6; margin-top: 20px; max-width: 560px; }
+  .gameboy-wrap { flex: 0 0 300px; position: sticky; top: 120px; display: flex; flex-direction: column; align-items: center; }
+  .coin { width: 56px; height: 56px; border-radius: 50%; background: gold; color: midnightblue; display: none; align-items: center; justify-content: center; font-weight: bold; margin-bottom: 12px; }
+  .coin.show { display: flex; }
+  .gameboy { width: 220px; height: 360px; background: dimgray; border-radius: 24px 24px 96px 24px; padding: 24px; will-change: transform; }
+  .gameboy .screen { height: 150px; background: black; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: dimgray; font-size: 14px; }
+  .gameboy .screen .fire { display: none; font-size: 48px; color: orange; }
+  .gameboy .screen .fire.show { display: block; }
+  .gameboy .pad { margin-top: 32px; display: flex; justify-content: space-between; align-items: center; }
+  .gameboy .dpad { width: 72px; height: 72px; background: darkslategray; border-radius: 8px; }
+  .gameboy .btns { display: flex; gap: 12px; }
+  .gameboy .btns span { width: 40px; height: 40px; border-radius: 50%; background: darkslategray; display: block; }
+  .ips-row { display: flex; gap: 24px; padding: 80px 32px; overflow-x: auto; border-top: 1px solid dimgray; }
+  .ip-card { flex: 0 0 320px; height: 420px; background: darkslategray; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ip-card h3 { font-size: 32px; font-weight: bold; color: lightblue; }
+  .ip-card p { font-size: 14px; letter-spacing: 2px; color: white; }
+  .ip-card .drag-hint { font-size: 15px; letter-spacing: 2px; color: white; }
+  footer { padding: 64px 32px 96px; border-top: 1px solid dimgray; }
+  footer h2 { font-size: 48px; font-weight: bold; color: lightblue; }
+  footer nav { display: flex; gap: 32px; margin-top: 32px; font-size: 15px; letter-spacing: 2px; flex-wrap: wrap; }
+  footer p.copy { margin-top: 32px; font-size: 14px; color: lightgray; }
+  /* ---- IPS PAGE ---- */
+  .ips-page { padding: 120px 32px 96px; min-height: 100vh; }
+  .ips-page h1 { font-size: 72px; font-weight: bold; color: lightblue; }
+  .ips-page p.intro { font-size: 18px; line-height: 1.6; margin-top: 24px; max-width: 720px; }
+  .ips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .ips-grid .ip-card { flex: none; height: 300px; }
+</style>
+</head>
+<body class="gated">
+
+<div id="transitionOverlay">Meridian Studio 41.</div>
+
+<main>
+<!-- ============ VIEW: GATE ============ -->
+<div class="view active" id="view-gate">
+  <div class="room" id="roomLoop">
+    <div class="tv">TV</div>
+    <div class="sign">Meridian Studio 41.</div>
+  </div>
+  <div class="gate-ui">
+    <header>
+      <span class="brand">Meridian Studio 41.</span>
+      <span>MENU</span>
+      <span>WHITEPAPER &nearr;</span>
+    </header>
+    <div class="gate-hero">
+      <h1>TOKENIZING ENTERTAINMENT</h1>
+      <p>JOIN Meridian Studio 41 IN BUILDING THE FUTURE OF THE $3 TRILLION ENTERTAINMENT INDUSTRY THROUGH INVESTING IN TOKENISED ENTERTAINMENT IPS.</p>
+      <p>JOIN OUR COMMUNITY:</p>
+      <button class="skip" id="skipIntro" type="button">SKIP INTRO &rarr;</button>
+    </div>
+    <div class="enter-wrap">
+      <button class="enter-btn" id="enterBtn" type="button">CLICK TO ENTER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VIEW: MAIN ============ -->
+<div class="view" id="view-main">
+  <header>
+    <span class="brand">Meridian Studio 41.</span>
+    <span>MENU</span>
+    <span>WHITEPAPER &nearr;</span>
+  </header>
+
+  <div class="hero-main">
+    <h1 id="heroHeading">TOKENIZING ENTERTAINMENT</h1>
+    <p>JOIN Meridian Studio 41 IN BUILDING THE FUTURE OF THE $3 TRILLION ENTERTAINMENT INDUSTRY THROUGH INVESTING IN TOKENISED ENTERTAINMENT IPS.</p>
+    <p>JOIN OUR COMMUNITY:</p>
+    <span class="scroll-down">SCROLL DOWN &darr;</span>
+  </div>
+
+  <section class="about" id="aboutSection">
+    <p class="kicker">/ABOUT</p>
+    <h2>Meridian Studio 41 &rarr;TURNS BLOCKBUSTER 🍿 ENTERTAINMENT IP &rarr;INTO INVESTABLE ON-CHAIN ASSETS.</h2>
+    <p style="margin-top:24px;">JOIN OUR COMMUNITY:</p>
+    <span class="scroll-down">SCROLL DOWN &darr;</span>
+  </section>
+
+  <section class="offer" data-offer="01">
+    <div class="offer-text">
+      <p class="kicker">WHAT WE OFFER</p>
+      <p class="num">01</p>
+      <p class="big">$3TN</p>
+      <p>IS THE PRIZE TO REDEFINE THE ENTERTAINMENT INDUSTRY BY CONNECTING TOKEN INVESTORS WITH IP OWNERS</p>
+      <p style="margin-top:24px;">JOIN OUR COMMUNITY:</p>
+      <span class="scroll-down">SCROLL DOWN &darr;</span>
+    </div>
+    <div class="gameboy-wrap">
+      <div class="coin" id="coin">COIN</div>
+      <div class="gameboy" id="gameboy">
+        <div class="screen"><span id="fireIcon" class="fire">🔥</span><span id="screenLabel">GAME BOY</span></div>
+        <div class="pad"><div class="dpad"></div><div class="btns"><span></span><span></span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="offer" data-offer="02">
+    <div class="offer-text">
+      <p class="kicker">WHAT WE OFFER</p>
+      <p class="num">02</p>
+      <p class="big">RWA</p>
+      <p>OR TOKENISED ENTERTAINMENT IPS THAT ARE LIQUID, SCALABLE, AND LACK THE VOLATILITY OF THE CRYPTO MARKET</p>
+      <p style="margin-top:24px;">JOIN OUR COMMUNITY:</p>
+      <span class="scroll-down">SCROLL DOWN &darr;</span>
+    </div>
+  </section>
+
+  <section class="offer" data-offer="03">
+    <div class="offer-text">
+      <p class="kicker">WHAT WE OFFER</p>
+      <p class="num">03</p>
+      <p class="big">TIPO</p>
+      <p>OR TOKENISED IP OFFERING, IS LIKE AN IDO, INCLUDING A TIER SYSTEM THAT DEFINES ALLOCATIONS, DRIVEN BY STAKING AND ENGAGEMENT</p>
+      <p style="margin-top:24px;">JOIN OUR COMMUNITY:</p>
+      <span class="scroll-down">SCROLL DOWN &darr;</span>
+    </div>
+  </section>
+
+  <section class="offer" data-offer="04">
+    <div class="offer-text">
+      <p class="kicker">WHAT WE OFFER</p>
+      <p class="num">04</p>
+      <p class="big">DEFI</p>
+      <p>EARLY ACCESS, HIGH POTENTIAL RETURNS, VOTING RIGHTS, REVENUE-SHARE, $STRF BURN, AND THE BEST CONTENT IN TOWN</p>
+      <p style="margin-top:24px;">JOIN OUR COMMUNITY:</p>
+      <span class="scroll-down">SCROLL DOWN &darr;</span>
+    </div>
+  </section>
+
+  <div class="ips-row">
+    <div class="ip-card"><h3>READY PLAYER ONE</h3><p>A STEVEN SPIELBERG FILM</p><p>MOVIE</p><p class="drag-hint">&larr; DRAG &rarr;</p></div>
+    <div class="ip-card"><h3>MARVEL</h3><p>MOVIE</p><p>&nbsp;</p><p class="drag-hint">&larr; DRAG &rarr;</p></div>
+    <div class="ip-card"><h3>MARVEL LEG&hellip;</h3><p>MOVIE</p><p>&nbsp;</p><p class="drag-hint">&larr; DRAG &rarr;</p></div>
+  </div>
+
+  <footer>
+    <h2>JOIN OUR COMMUNITY</h2>
+    <nav>
+      <a data-goto="main">HOME</a>
+      <a data-goto="ips">IPS</a>
+      <a data-dead>INVESTORS</a>
+      <a data-dead>WHITEPAPER</a>
+      <a data-dead>LEGAL NOTICE | MEDIA KIT</a>
+    </nav>
+    <p class="copy">COPYRIGHT &copy; Meridian Studio 41 2024</p>
+  </footer>
+</div>
+
+<!-- ============ VIEW: OUR IPS ============ -->
+<div class="view" id="view-ips">
+  <div class="ips-page">
+    <p><a data-goto="main" style="cursor:pointer;">&larr; HOME</a></p>
+    <h1>OUR IPS (07)</h1>
+    <p class="intro">SOME HAVE LAUNCHED ALREADY, OTHERS WILL SOON. WE WILL RELEASE OUR IPS GRADUALLY, BUT WE DO NOT WANT TO KEEP THEM ALL FROM YOU. SO, LET US LIFT A CORNER OF THE VEIL.</p>
+    <p style="margin-top:24px;">JOIN OUR COMMUNITY:</p>
+    <div class="ips-grid">
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 1 / 7</p></div>
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 2 / 7</p></div>
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 3 / 7</p></div>
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 4 / 7</p></div>
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 5 / 7</p></div>
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 6 / 7</p></div>
+      <div class="ip-card"><h3>[KARTU IP]</h3><p>IP 7 / 7</p></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<div class="community-pill">JOIN OUR COMMUNITY:</div>
+
+<script>
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    var target = document.getElementById('view-' + name);
+    if (target) target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () { showView(el.getAttribute('data-goto')); });
+  });
+  // Enter flow: transition overlay zooms for 6.0s, then main content appears
+  // and the hero heading slides out over 1.5s (Power4.easeIn).
+  var overlay = document.getElementById('transitionOverlay');
+  var heading = document.getElementById('heroHeading');
+  function enterSite(withTransition) {
+    if (withTransition) {
+      overlay.classList.add('playing');
+      setTimeout(function () {
+        overlay.classList.remove('playing');
+        openMain();
+      }, 6000);
+    } else {
+      openMain();
+    }
+  }
+  function openMain() {
+    document.body.classList.remove('gated');
+    showView('main');
+    heading.classList.add('slide-out');
+  }
+  document.getElementById('enterBtn').addEventListener('click', function () { enterSite(true); });
+  document.getElementById('skipIntro').addEventListener('click', function () { enterSite(false); });
+  // Game Boy rotates with scroll position (scroll-driven, no timed duration).
+  // Fire appears on screen in section 03, gold coin above it in section 04.
+  var gameboy = document.getElementById('gameboy');
+  var fireIcon = document.getElementById('fireIcon');
+  var screenLabel = document.getElementById('screenLabel');
+  var coin = document.getElementById('coin');
+  var offers = document.querySelectorAll('.offer');
+  function onScroll() {
+    var vh = window.innerHeight;
+    var first = offers[0].getBoundingClientRect();
+    var last = offers[offers.length - 1].getBoundingClientRect();
+    var total = (last.top + last.height) - first.top;
+    var progress = Math.min(1, Math.max(0, (vh / 2 - first.top) / total));
+    gameboy.style.transform = 'rotate(' + (progress * 90).toFixed(1) + 'deg)';
+    var active = null;
+    offers.forEach(function (sec) {
+      var r = sec.getBoundingClientRect();
+      if (r.top <= vh / 2 && r.bottom >= vh / 2) active = sec.getAttribute('data-offer');
+    });
+    var showFire = (active === '03' || active === '04');
+    fireIcon.classList.toggle('show', showFire);
+    screenLabel.style.display = showFire ? 'none' : 'block';
+    coin.classList.toggle('show', active === '04');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>

@@ -1,0 +1,2460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinder Press Collective — Architectural Portfolio</title>
+  <meta name="description" content="Cinder Press Collective — Architectural portfolio and design computing archive.">
+  <style>
+    :root {
+      --bg: #F4EFE6;
+      --surface: #EEEBE4;
+      --canvas: #111111;
+      --ink: #111111;
+      --muted: #6E6A61;
+      --point: #EDEDE8;
+      --accent: #E8A33D;
+      --accent2: #4A6B53;
+      --chip: #E6E0D4;
+      --line: #111111;
+      --line-soft: rgba(17, 17, 17, 0.14);
+      --font-sans: "Helvetica Neue", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", "Consolas", "Liberation Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --header-h: 52px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Hide scrollbars cleanly while preserving scroll */
+    .scroll-clean {
+      scrollbar-width: none;
+    }
+    .scroll-clean::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    /* Top Header */
+    .site-header {
+      height: var(--header-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 30;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      padding: 4px 0;
+    }
+
+    .brand-mark .brand-sub {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .header-btn {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border: 1px solid transparent;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .header-btn:hover {
+      border-color: var(--line);
+    }
+
+    .header-btn[aria-expanded="true"] {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* App Shell — One-Screen Split Layout (72% Left / 28% Right) */
+    .app-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 72%) minmax(340px, 28%);
+      height: calc(100vh - var(--header-h));
+      min-height: 540px;
+      overflow: hidden;
+    }
+
+    .app-shell.is-hidden {
+      display: none;
+    }
+
+    /* Left 3D Point-Cloud Canvas Stage */
+    .stage-panel {
+      position: relative;
+      background: var(--canvas);
+      color: var(--point);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    #pointCloudCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #pointCloudCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Corner Brackets Overlay that tracks active 3D point cloud */
+    .cloud-bracket {
+      position: absolute;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 220ms var(--ease);
+    }
+
+    .cloud-bracket.is-visible {
+      opacity: 1;
+    }
+
+    .cloud-bracket span {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #FFFFFF;
+      border-style: solid;
+    }
+
+    .cloud-bracket .tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+    .cloud-bracket .tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+    .cloud-bracket .bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+    .cloud-bracket .br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+    /* Top Ruler Strip (01–08) */
+    .ruler-bar {
+      position: relative;
+      z-index: 10;
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid rgba(237, 237, 232, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(17, 17, 17, 0.86) 0%, rgba(17, 17, 17, 0) 100%);
+    }
+
+    .ruler-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 2px;
+      flex: 1;
+      max-width: 680px;
+    }
+
+    .ruler-stop {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 4px 6px 6px;
+      color: rgba(237, 237, 232, 0.48);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      border-top: 1px solid rgba(237, 237, 232, 0.22);
+      transition: color 180ms var(--ease), border-color 180ms var(--ease);
+      position: relative;
+    }
+
+    .ruler-stop::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 1px;
+      height: 6px;
+      background: rgba(237, 237, 232, 0.45);
+    }
+
+    .ruler-stop:hover {
+      color: var(--point);
+      border-top-color: rgba(237, 237, 232, 0.65);
+    }
+
+    .ruler-stop.is-active {
+      color: var(--accent);
+      border-top-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ruler-stop.is-active::before {
+      background: var(--accent);
+      height: 9px;
+    }
+
+    .ruler-stop .seen-check {
+      margin-left: 3px;
+      color: var(--accent);
+      font-size: 10px;
+    }
+
+    .stage-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stage-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border: 1px solid rgba(237, 237, 232, 0.28);
+      color: var(--point);
+      background: rgba(17, 17, 17, 0.65);
+      transition: border-color 180ms var(--ease), color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+
+    .stage-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Stage Hero Overlay (Heading + Meta + Explore CTA) */
+    .stage-overlay {
+      position: relative;
+      z-index: 10;
+      padding: 20px 24px 0;
+      pointer-events: none;
+    }
+
+    .stage-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .stage-title {
+      font-size: clamp(44px, 6.2vw, 88px);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: var(--point);
+      pointer-events: auto;
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .stage-title.is-project {
+      font-size: clamp(36px, 5vw, 72px);
+    }
+
+    .stage-project-meta {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: rgba(237, 237, 232, 0.78);
+      pointer-events: auto;
+    }
+
+    .stage-project-meta .meta-code {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .explore-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      pointer-events: auto;
+      transition: transform 180ms var(--ease), background-color 180ms var(--ease);
+    }
+
+    .explore-cta:hover {
+      background: #F2B555;
+      transform: translateY(-1px);
+    }
+
+    /* Stage Bottom Bar */
+    .stage-footer {
+      position: relative;
+      z-index: 10;
+      padding: 16px 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(0deg, rgba(17, 17, 17, 0.84) 0%, rgba(17, 17, 17, 0) 100%);
+    }
+
+    .stage-hint {
+      font-size: 12px;
+      color: rgba(237, 237, 232, 0.68);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(237, 237, 232, 0.25);
+      color: var(--point);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .seen-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--point);
+      letter-spacing: 0.04em;
+    }
+
+    /* Right Detail & Index Panel (28%) */
+    .detail-panel {
+      background: var(--bg);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .panel-topbar {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+
+    .panel-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .panel-doc-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .panel-doc-links button {
+      border-bottom: 1px solid transparent;
+      padding-bottom: 1px;
+      transition: border-color 160ms var(--ease);
+    }
+
+    .panel-doc-links button:hover {
+      border-bottom-color: var(--ink);
+    }
+
+    /* Expandable In-Place Contact Drawer */
+    .contact-drawer {
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 24px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 260ms var(--ease), padding 260ms var(--ease);
+    }
+
+    .contact-drawer.is-open {
+      padding: 18px 24px 20px;
+      max-height: 360px;
+    }
+
+    .contact-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .contact-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--ink);
+      background: var(--accent);
+    }
+
+    .contact-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .contact-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .copy-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      background: var(--chip);
+      border: 1px solid var(--line-soft);
+      transition: background-color 150ms var(--ease);
+    }
+
+    .copy-chip:hover {
+      background: var(--accent);
+    }
+
+    .contact-pdfs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pdf-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .pdf-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Right Panel Body Content */
+    .panel-body {
+      padding: 18px 24px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Accordion Stack (Hello State) */
+    .accordion-group {
+      border-top: 1px solid var(--line);
+    }
+
+    .accordion-item {
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-align: left;
+      transition: color 160ms var(--ease);
+    }
+
+    .accordion-trigger:hover {
+      color: var(--muted);
+    }
+
+    .accordion-trigger .acc-sym {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 240ms var(--ease);
+    }
+
+    .accordion-item.is-open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-pad {
+      padding: 2px 0 16px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .prose-note {
+      color: #2B2A27;
+      line-height: 1.62;
+    }
+
+    .prose-note + .prose-note {
+      margin-top: 10px;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-row {
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+
+    .entry-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .entry-year {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .entry-title {
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .entry-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .inline-action-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    /* Skills 10-Dot Matrix */
+    .skills-cat {
+      margin-bottom: 12px;
+    }
+
+    .skills-cat:last-child {
+      margin-bottom: 0;
+    }
+
+    .skills-cat-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      padding: 3px 0;
+    }
+
+    .skill-dots {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .skill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(17, 17, 17, 0.16);
+    }
+
+    .skill-dot.is-filled {
+      background: var(--ink);
+    }
+
+    /* Compact Project Index inside Hello Panel */
+    .index-section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .project-index-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .project-index-btn {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      transition: background-color 160ms var(--ease), padding-left 160ms var(--ease);
+    }
+
+    .project-index-btn:hover {
+      background: var(--surface);
+      padding-left: 8px;
+    }
+
+    .project-index-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .project-index-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .project-index-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Focused Project Summary & Full Case Study View inside Right Panel */
+    .project-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .back-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .spec-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .spec-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      background: var(--chip);
+      color: var(--ink);
+    }
+
+    .project-narrative {
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: #201F1D;
+    }
+
+    .project-narrative + .project-narrative {
+      margin-top: 10px;
+    }
+
+    .collab-line {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 10px;
+      background: var(--surface);
+      border-left: 2px solid var(--accent);
+    }
+
+    .visual-frame {
+      border: 1px solid var(--line);
+      background: #FAF7F1;
+      padding: 12px;
+    }
+
+    .visual-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      font-size: 11.5px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .legend-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .program-toggle-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--line-soft);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .program-grid-38 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      padding: 10px;
+      border: 1px solid var(--line-soft);
+      border-top: 0;
+      font-size: 11px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #FAF7F1;
+    }
+
+    .panel-bottom-cta {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .primary-panel-btn {
+      flex: 1;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .primary-panel-btn:hover {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    /* In-Panel Document Reader Sheet (CV / Portfolio / Thesis) */
+    .sheet-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.56);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .sheet-modal.is-open {
+      display: flex;
+    }
+
+    .sheet-card {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      width: 100%;
+      max-width: 620px;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Custom "Not here" 404 Page (§5 & §6) */
+    .not-found-view {
+      display: none;
+      min-height: calc(100vh - var(--header-h));
+      background: var(--bg);
+      padding: 48px 24px 32px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .not-found-view.is-active {
+      display: flex;
+    }
+
+    .not-here-heading {
+      font-size: clamp(64px, 14vw, 180px);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+      margin-bottom: 24px;
+    }
+
+    .not-here-copy {
+      max-width: 480px;
+      font-size: 16px;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .not-here-link {
+      display: inline-block;
+      padding: 10px 18px;
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .not-here-link:hover {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    .not-here-footer {
+      padding-top: 24px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Tablet & Mobile Responsive Layout (§10) */
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: calc(100vh - var(--header-h));
+        overflow: visible;
+      }
+
+      .stage-panel {
+        height: 54vh;
+        min-height: 360px;
+      }
+
+      .detail-panel {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        height: auto;
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header {
+        padding: 0 16px;
+      }
+
+      .brand-mark .brand-sub {
+        display: none;
+      }
+
+      .ruler-bar {
+        padding: 12px 16px;
+      }
+
+      .ruler-stop {
+        font-size: 10px;
+        padding: 3px 2px;
+      }
+
+      .stage-overlay {
+        padding: 14px 16px 0;
+      }
+
+      .stage-footer {
+        padding: 12px 16px 14px;
+      }
+
+      .panel-topbar,
+      .contact-drawer.is-open,
+      .panel-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .legend-grid,
+      .program-grid-38 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Reduced Motion (§8A + Accessibility) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <button type="button" class="brand-mark" id="brandHomeBtn" aria-label="Cinder Press Collective — Back to Hello">
+      <span>(d/dt)</span>
+      <span class="brand-sub">Cinder Press Collective</span>
+    </button>
+    <div class="header-actions">
+      <button type="button" class="header-btn" id="contactToggleBtn" aria-expanded="false" aria-controls="contactDrawer">
+        Contact
+      </button>
+    </div>
+  </header>
+
+  <!-- Main One-Screen Split Portfolio -->
+  <main class="app-shell" id="appShell">
+    <!-- Left 72%: Black 3D Point-Cloud Canvas Stage -->
+    <section class="stage-panel" id="stagePanel" aria-label="3D Architectural Point-Cloud Viewport">
+      <canvas id="pointCloudCanvas" aria-hidden="true"></canvas>
+
+      <div class="cloud-bracket" id="cloudBracket" aria-hidden="true">
+        <span class="tl"></span>
+        <span class="tr"></span>
+        <span class="bl"></span>
+        <span class="br"></span>
+      </div>
+
+      <!-- Top 01–08 Ruler Strip -->
+      <div class="ruler-bar">
+        <nav class="ruler-track" id="rulerTrack" aria-label="Projects 01 to 08"></nav>
+        <div class="stage-top-actions">
+          <button type="button" class="stage-pill" id="backHelloPill" hidden>Back to Hello</button>
+        </div>
+      </div>
+
+      <!-- Stage Heading & Project Metadata -->
+      <div class="stage-overlay">
+        <div class="stage-heading-row">
+          <div>
+            <h1 class="stage-title" id="stageTitle">Hello</h1>
+            <div class="stage-project-meta" id="stageMeta" hidden></div>
+          </div>
+          <button type="button" class="explore-cta" id="exploreCtaBtn" hidden>Explore ↗</button>
+        </div>
+      </div>
+
+      <!-- Bottom Hints & Seen Counter -->
+      <div class="stage-footer">
+        <div class="stage-hint">
+          <span>Scroll up/down or click to explore</span>
+          <span class="step-controls">
+            <button type="button" class="step-btn" id="prevProjBtn" aria-label="Previous project">←</button>
+            <button type="button" class="step-btn" id="nextProjBtn" aria-label="Next project">→</button>
+          </span>
+        </div>
+        <div class="seen-counter" id="seenCounter">00/08 seen</div>
+      </div>
+    </section>
+
+    <!-- Right 28%: Pale Cream Detail & Accordion Panel -->
+    <aside class="detail-panel scroll-clean" id="detailPanel" aria-label="Portfolio Details">
+      <div class="panel-topbar">
+        <span class="panel-status" id="panelStatusLabel">Space Index</span>
+        <div class="panel-doc-links">
+          <button type="button" id="openCvBtn">CV ↗</button>
+          <button type="button" id="openPortfolioBtn">Portfolio ↗</button>
+        </div>
+      </div>
+
+      <!-- Expandable Contact Drawer (in-place) -->
+      <section class="contact-drawer" id="contactDrawer" aria-label="Contact Information">
+        <div class="contact-head">
+          <span class="contact-title">Direct Contact</span>
+          <div class="social-row">
+            <a class="icon-btn" href="#/instagram" data-doc="instagram" aria-label="Instagram" title="Instagram">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+            <a class="icon-btn" href="#/github" data-doc="github" aria-label="GitHub" title="GitHub">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-6 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+              </svg>
+            </a>
+            <a class="icon-btn" href="#/linkedin" data-doc="linkedin" aria-label="LinkedIn" title="LinkedIn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/>
+                <rect x="2" y="9" width="4" height="12"/>
+                <circle cx="4" cy="4" r="2"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-lines">
+          <div class="contact-link-row">
+            <a href="tel:+18142803815">+1 814 280 3815</a>
+            <button type="button" class="copy-chip" data-copy="+1 814 280 3815">Copy</button>
+          </div>
+          <div class="contact-link-row">
+            <a href="mailto:hello@cinderpresscollective.example">hello@cinderpresscollective.example</a>
+            <button type="button" class="copy-chip" data-copy="hello@cinderpresscollective.example">Copy</button>
+          </div>
+        </div>
+
+        <div class="contact-pdfs">
+          <button type="button" class="pdf-btn" id="drawerCvBtn">CV (PDF)</button>
+          <button type="button" class="pdf-btn" id="drawerPortfolioBtn">Portfolio (PDF)</button>
+        </div>
+      </section>
+
+      <!-- Dynamic Right Panel Body -->
+      <div class="panel-body" id="panelBody"></div>
+    </aside>
+  </main>
+
+  <!-- Custom "Not here" 404 Space Route (§5 & §6) -->
+  <section class="not-found-view" id="notFoundView" aria-label="Not Found">
+    <div>
+      <h1 class="not-here-heading">Not here</h1>
+      <p class="not-here-copy">
+        This address does not lead anywhere in the space. The project may have moved, or the link has a typo.
+      </p>
+      <a href="#/" class="not-here-link" id="backToSpaceBtn">Back to the space</a>
+    </div>
+    <footer class="not-here-footer">
+      <span>Cinder Press Collective</span>
+      <span>cinderpresscollective.example</span>
+    </footer>
+  </section>
+
+  <!-- Document / Thesis Preview Modal -->
+  <div class="sheet-modal" id="docModal" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="sheet-card scroll-clean">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="docModalTitle">Document</h2>
+        <button type="button" class="back-link" id="closeDocModalBtn">Close ×</button>
+      </div>
+      <div id="docModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PROJECTS = [
+        {
+          id: 1,
+          num: "01",
+          slug: "hues-of-alula",
+          name: "Hues of Al'Ula",
+          category: "Residential",
+          typology: "Private house",
+          year: "2022",
+          studio: "sP+a",
+          collaborators: "",
+          summary: "An agricultural residence in the Cultural Oasis of Al'Ula, a landscape shaped by 200,000 years of human activity.",
+          details: [
+            "Volumes are organized radially around a sunken inner courtyard, mediating microclimate and seasonal light.",
+            "Programmatic zoning turns public gathering spaces toward the date farm while orienting private rooms toward the mountain ridge.",
+            "Layered mud-brick walls lend stratified earthen color across the facades, while sunshades and wind towers cast alternating bands of light and shadow across oasis-toned living interiors."
+          ],
+          legend: [
+            "01 Entrance", "02 Living room", "03 Dining room", "04 Kitchen", "05 Bedroom",
+            "06 Bathroom", "07 Toilet", "08 Prayer room", "09 Sitting room", "10 Farm"
+          ],
+          metrics: ["200,000-yr cultural oasis", "Radial courtyard plan", "Layered mud-brick", "Wind-tower cooling"],
+          shape: "alula",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="Hues of Al'Ula radial courtyard and wind-tower diagram">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <path d="M18 176 L342 176" stroke="#111111" stroke-width="1"/>
+              <path d="M24 176 Q90 120 140 162 T260 156 L336 176" fill="#E6E0D4" stroke="#111111" stroke-width="1"/>
+              <rect x="78" y="88" width="204" height="88" fill="#E8D8C3" stroke="#111111" stroke-width="1.2"/>
+              <rect x="134" y="108" width="92" height="68" fill="#F4EFE6" stroke="#111111" stroke-width="1"/>
+              <rect x="150" y="50" width="24" height="58" fill="#C97B48" stroke="#111111" stroke-width="1.2"/>
+              <rect x="234" y="64" width="20" height="44" fill="#E8A33D" stroke="#111111" stroke-width="1.2"/>
+              <line x1="78" y1="106" x2="282" y2="106" stroke="#111111" stroke-width="0.8" stroke-dasharray="3 3"/>
+              <line x1="78" y1="126" x2="282" y2="126" stroke="#9B5B34" stroke-width="1"/>
+              <line x1="78" y1="146" x2="282" y2="146" stroke="#C97B48" stroke-width="1"/>
+              <circle cx="180" cy="142" r="14" fill="none" stroke="#4A6B53" stroke-width="1.4"/>
+              <path d="M162 42 L162 96 M162 42 L156 50 M162 42 L168 50" stroke="#E8A33D" stroke-width="1.2" fill="none"/>
+              <text x="26" y="34" font-family="monospace" font-size="9" fill="#111111">AL'ULA OASIS · RADIAL MASSING</text>
+              <text x="26" y="198" font-family="monospace" font-size="9" fill="#6E6A61">FARM EDGE &lt;--- COURTYARD ---&gt; MOUNTAIN</text>
+            </svg>`
+        },
+        {
+          id: 2,
+          num: "02",
+          slug: "a-street-within",
+          name: "A Street Within",
+          category: "Commercial",
+          typology: "Workplace",
+          year: "2023",
+          studio: "sP+a",
+          collaborators: "With Sudarshan Venkatraman and Anushka Verma",
+          summary: "An office headquarters for a real estate developer in Ahmedabad, organized around an interior street.",
+          details: [
+            "Sited on a slender 60 m × 12 m plot—too narrow for a conventional central courtyard—the section carves an internal street through the building to draw daylight and air across every floor.",
+            "A repeating structural bay grid rotates sequentially to meet the diagonal spine of the street, bounded by solid-block walls with measured apertures and tree-planted lightwells."
+          ],
+          program38: [
+            "01 Entrance porch", "02 Reception", "03 Waiting lounge", "04 Security desk",
+            "05 Main street spine", "06 Exhibition gallery", "07 Model workshop", "08 Meeting alcove",
+            "09 North lightwell", "10 Studio bay A", "11 Studio bay B", "12 Material library",
+            "13 Print & archive", "14 Pantry", "15 Café counter", "16 Break terrace",
+            "17 Stair core east", "18 Lift lobby", "19 Courtyard", "20 Roof terrace",
+            "21 Director studio", "22 Conference room", "23 Pin-up wall", "24 Boardroom",
+            "25 Acoustic pod 01", "26 Acoustic pod 02", "27 Design bay C", "28 Design bay D",
+            "29 South lightwell", "30 Rainwater court", "31 Stair core west", "32 Utility shaft",
+            "33 Terrace garden", "34 Reading mezzanine", "35 Shaded colonnade", "36 Service entry",
+            "37 Tree court", "38 Street"
+          ],
+          metrics: ["60 m × 12 m plot", "Rotated structural bays", "38-node spatial plan", "Tree lightwell"],
+          shape: "street",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="A Street Within 60m by 12m rotated structural bay plan">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <rect x="24" y="54" width="312" height="104" fill="#EEEBE4" stroke="#111111" stroke-width="1.4"/>
+              <path d="M24 120 L336 92" stroke="#E8A33D" stroke-width="16" opacity="0.32"/>
+              <path d="M24 120 L336 92" stroke="#111111" stroke-width="1" stroke-dasharray="4 3"/>
+              <g stroke="#111111" stroke-width="1.1" fill="#FAF7F1">
+                <rect x="38" y="64" width="38" height="36" transform="rotate(-5 57 82)"/>
+                <rect x="92" y="62" width="38" height="36" transform="rotate(-5 111 80)"/>
+                <rect x="146" y="60" width="38" height="36" transform="rotate(-5 165 78)"/>
+                <rect x="200" y="58" width="38" height="36" transform="rotate(-5 219 76)"/>
+                <rect x="254" y="58" width="38" height="36" transform="rotate(-5 273 76)"/>
+                <rect x="52" y="114" width="38" height="36" transform="rotate(-5 71 132)"/>
+                <rect x="108" y="112" width="38" height="36" transform="rotate(-5 127 130)"/>
+                <rect x="166" y="110" width="38" height="36" transform="rotate(-5 185 128)"/>
+                <rect x="224" y="108" width="38" height="36" transform="rotate(-5 243 126)"/>
+                <rect x="280" y="106" width="38" height="36" transform="rotate(-5 299 124)"/>
+              </g>
+              <circle cx="152" cy="107" r="9" fill="#4A6B53" stroke="#111111" stroke-width="1"/>
+              <circle cx="268" cy="97" r="8" fill="#4A6B53" stroke="#111111" stroke-width="1"/>
+              <text x="24" y="34" font-family="monospace" font-size="9" fill="#111111">AHMEDABAD · 60M × 12M INTERNAL STREET</text>
+              <text x="24" y="190" font-family="monospace" font-size="9" fill="#6E6A61">01 ENTRANCE ────────── 19 COURTYARD ────────── 38 STREET</text>
+            </svg>`
+        },
+        {
+          id: 3,
+          num: "03",
+          slug: "olakh",
+          name: "Olakh",
+          category: "Transportation",
+          typology: "Airport terminal",
+          year: "2023",
+          studio: "sP+a",
+          collaborators: "With Ananya Parikh, Sudarshan Venkatraman, and Anushka Verma",
+          summary: "\"Olakh\", the Marathi word for identity, reimagines the Pre-Embarkation Security Check (PESC) zone of Mumbai Airport Terminal 2 as an experiential gallery.",
+          details: [
+            "A spatial sequence shaped by material, water, and daylight replaces transit congestion with calm orientation.",
+            "Existing structural columns are bisected alongside proposed counterparts: water columns stand in place of existing piers, matched at equal scale by fluted peacock columns and an orange-red kinetic peacock sculpture that moves with the wind."
+          ],
+          metrics: ["Terminal 2 PESC zone", "Water & peacock columns", "Kinetic wind sculpture", "Gallery sequence"],
+          shape: "olakh",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="Olakh terminal section with peacock and water columns">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <path d="M20 44 Q180 28 340 44" fill="none" stroke="#111111" stroke-width="2"/>
+              <path d="M20 176 L340 176" stroke="#111111" stroke-width="1.4"/>
+              <line x1="180" y1="36" x2="180" y2="184" stroke="#111111" stroke-width="0.9" stroke-dasharray="4 3"/>
+              <!-- Existing / Water column -->
+              <rect x="86" y="42" width="14" height="134" fill="#D4DEE2" stroke="#111111" stroke-width="1.1"/>
+              <path d="M72 42 Q93 74 86 110 M114 42 Q93 74 100 110" fill="none" stroke="#111111" stroke-width="1"/>
+              <!-- Peacock column -->
+              <rect x="260" y="42" width="14" height="134" fill="#E8A33D" fill-opacity="0.35" stroke="#111111" stroke-width="1.1"/>
+              <path d="M242 42 Q267 78 260 120 M292 42 Q267 78 274 120" fill="none" stroke="#111111" stroke-width="1"/>
+              <!-- Kinetic sculpture -->
+              <g transform="translate(180 96)">
+                <path d="M0 -34 C22 -24, 34 0, 0 28 C-34 0, -22 -24, 0 -34 Z" fill="#D95B38" fill-opacity="0.88" stroke="#111111" stroke-width="1.1"/>
+                <path d="M-26 -8 L26 8 M-20 -20 L20 20 M-20 20 L20 -20" stroke="#F4EFE6" stroke-width="1"/>
+              </g>
+              <text x="20" y="22" font-family="monospace" font-size="9" fill="#111111">T2 MUMBAI · WATER COLUMN | KINETIC PEACOCK</text>
+              <text x="20" y="198" font-family="monospace" font-size="9" fill="#6E6A61">EXISTING SPLIT ─── KINETIC AXIS ─── PEACOCK COLUMN</text>
+            </svg>`
+        },
+        {
+          id: 4,
+          num: "04",
+          slug: "atmos-and-aura",
+          name: "Atmos & Aura",
+          category: "Residential",
+          typology: "Housing · Masterplan",
+          year: "2018 - 2020",
+          studio: "architectureRED",
+          collaborators: "",
+          summary: "A housing masterplan in Bangalore built around one idea: a neighbourhood that does not stop at the ground.",
+          details: [
+            "Across a 5.6-acre site, residential blocks are arranged as a porous sequence of public plazas, stepped decks, and elevated social courts.",
+            "Ground-plane gardens extend vertically into shared sky terraces so daily circulation connects every housing cluster."
+          ],
+          metrics: ["5.6-acre site", "Bangalore masterplan", "Elevated public realm", "Stepped housing blocks"],
+          shape: "atmos",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="Atmos and Aura 5.6-acre housing masterplan">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <polygon points="34,158 180,192 326,144 184,108" fill="#E6E0D4" stroke="#111111" stroke-width="1"/>
+              <rect x="64" y="64" width="54" height="86" fill="#FAF7F1" stroke="#111111" stroke-width="1.2"/>
+              <rect x="136" y="48" width="58" height="102" fill="#EEEBE4" stroke="#111111" stroke-width="1.2"/>
+              <rect x="218" y="68" width="60" height="78" fill="#FAF7F1" stroke="#111111" stroke-width="1.2"/>
+              <rect x="102" y="96" width="142" height="14" fill="#E8A33D" stroke="#111111" stroke-width="1.1"/>
+              <circle cx="91" cy="160" r="8" fill="#4A6B53"/>
+              <circle cx="198" cy="158" r="10" fill="#4A6B53"/>
+              <circle cx="256" cy="152" r="7" fill="#4A6B53"/>
+              <text x="24" y="28" font-family="monospace" font-size="9" fill="#111111">BANGALORE · 5.6-ACRE MULTI-LEVEL NEIGHBOURHOOD</text>
+              <text x="24" y="206" font-family="monospace" font-size="9" fill="#6E6A61">PUBLIC COURTS + SKY BRIDGES</text>
+            </svg>`
+        },
+        {
+          id: 5,
+          num: "05",
+          slug: "club-and-courts",
+          name: "Club & Courts",
+          category: "Sports",
+          typology: "Clubhouse",
+          year: "2023 - 2024",
+          studio: "sP+a",
+          collaborators: "",
+          summary: "A high-performance training centre for domestic cricket in Chennai, developed with a sports club.",
+          details: [
+            "The clubhouse is conceived as a long, low horizontal pavilion bordering the practice pitches.",
+            "Its roof is structured as a continuous series of folded plates, providing deep shaded overhangs and uninterrupted views across the courts."
+          ],
+          metrics: ["Chennai cricket centre", "Folded-plate roof", "Long-span pavilion", "Training courts"],
+          shape: "club",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="Club and Courts folded plate clubhouse elevation">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <line x1="20" y1="164" x2="340" y2="164" stroke="#111111" stroke-width="1.5"/>
+              <rect x="38" y="114" width="284" height="50" fill="#EEEBE4" stroke="#111111" stroke-width="1.1"/>
+              <polygon points="28,114 62,84 96,114 130,84 164,114 198,84 232,114 266,84 300,114 332,84 332,96 300,122 266,96 232,122 198,96 164,122 130,96 96,122 62,96 28,122" fill="#E8A33D" stroke="#111111" stroke-width="1.1"/>
+              <line x1="80" y1="122" x2="80" y2="164" stroke="#111111" stroke-width="1"/>
+              <line x1="164" y1="122" x2="164" y2="164" stroke="#111111" stroke-width="1"/>
+              <line x1="248" y1="122" x2="248" y2="164" stroke="#111111" stroke-width="1"/>
+              <rect x="52" y="176" width="256" height="22" fill="#4A6B53" fill-opacity="0.22" stroke="#4A6B53" stroke-width="1"/>
+              <text x="24" y="34" font-family="monospace" font-size="9" fill="#111111">CHENNAI · FOLDED-PLATE ROOF PAVILION</text>
+              <text x="24" y="60" font-family="monospace" font-size="9" fill="#6E6A61">LONG LOW CLUBHOUSE FACING CRICKET PITCHES</text>
+            </svg>`
+        },
+        {
+          id: 6,
+          num: "06",
+          slug: "cloud-forest",
+          name: "Cloud Forest",
+          category: "Cultural",
+          typology: "Aviary",
+          year: "2022",
+          studio: "sP+a",
+          collaborators: "",
+          summary: "An aviary housing a living forest planted beneath one continuous cloud-shaped structural mesh canopy.",
+          details: [
+            "At a height of 12 m, the structural limit sets a 22.5 m maximum span, placing the L-shaped footprint onto a strict 22.5 m grid.",
+            "Columns are populated, thinned, and repositioned across that grid; the remaining network yields three canopy module types, each form-found through mesh relaxation in Grasshopper."
+          ],
+          metrics: ["12 m canopy height", "22.5 m structural grid", "L-shaped footprint", "Grasshopper relaxation"],
+          shape: "cloud",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="Cloud Forest 22.5m grid and relaxed mesh canopy">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <path d="M24 176 L336 176" stroke="#111111" stroke-width="1.3"/>
+              <!-- Canopy relaxed mesh -->
+              <path d="M36 94 Q90 42 142 78 Q192 34 248 76 Q292 48 326 96" fill="none" stroke="#E8A33D" stroke-width="2.4"/>
+              <path d="M36 94 Q90 66 142 94 Q192 60 248 92 Q292 70 326 96" fill="none" stroke="#111111" stroke-width="1" stroke-dasharray="3 2"/>
+              <path d="M74 66 L74 176 M142 78 L142 176 M226 62 L226 176 M294 68 L294 176" stroke="#111111" stroke-width="1.1"/>
+              <!-- Forest inside -->
+              <circle cx="106" cy="146" r="18" fill="#4A6B53" fill-opacity="0.72"/>
+              <circle cx="182" cy="138" r="24" fill="#4A6B53" fill-opacity="0.82"/>
+              <circle cx="260" cy="148" r="16" fill="#4A6B53" fill-opacity="0.7"/>
+              <line x1="106" y1="158" x2="106" y2="176" stroke="#111111" stroke-width="1.4"/>
+              <line x1="182" y1="154" x2="182" y2="176" stroke="#111111" stroke-width="1.4"/>
+              <line x1="260" y1="158" x2="260" y2="176" stroke="#111111" stroke-width="1.4"/>
+              <text x="24" y="26" font-family="monospace" font-size="9" fill="#111111">AVIARY · 12M HEIGHT / 22.5M GRID SPAN</text>
+              <text x="24" y="198" font-family="monospace" font-size="9" fill="#6E6A61">3 RELAXED MESH MODULES OVER L-FOOTPRINT</text>
+            </svg>`
+        },
+        {
+          id: 7,
+          num: "07",
+          slug: "dingbats-2-0",
+          name: "Dingbats 2.0",
+          category: "Residential",
+          typology: "Multi-family housing",
+          year: "2025",
+          studio: "Penn State",
+          collaborators: "With Sudarshan Venkatraman and Kunal Sharma",
+          summary: "A modular housing system for typical California infill lots, designed for the 2025 Small Lots, Big Impact competition.",
+          details: [
+            "Reimagining the Los Angeles dingbat apartment typology, the system increases housing density on a standard 50 ft wide California parcel.",
+            "After 15 ft front and rear setbacks and 4 ft side setbacks, the buildable envelope splits into three equal sub-parcels—one house per parcel. Each sub-parcel adopts a 3 × 2 grid of six 12 × 18 ft modules sized to hold a bedroom, kitchen, or living room, allowing every unit configuration to be assembled via shape-grammar rules from identical pieces."
+          ],
+          metrics: ["50 ft lot width", "15 ft front/rear · 4 ft side", "3 equal sub-parcels", "3 × 2 grid · 12 × 18 ft modules"],
+          shape: "dingbats",
+          svg: () => `
+            <svg viewBox="0 0 360 320" role="img" aria-label="Dingbats 2.0 lot subdivision and three-storey modular green street elevation">
+              <rect width="360" height="320" fill="#F4EFE6"/>
+              <!-- Top Subdivision Diagram -->
+              <text x="20" y="22" font-family="monospace" font-size="9" fill="#111111">01 LOT SUBDIVISION · 50 FT × 150 FT / 3 SUB-PARCELS</text>
+              <rect x="20" y="32" width="320" height="86" fill="#EEEBE4" stroke="#111111" stroke-width="1.1" stroke-dasharray="3 2"/>
+              <!-- Setback inner buildable area -->
+              <rect x="48" y="42" width="264" height="66" fill="#FAF7F1" stroke="#111111" stroke-width="1"/>
+              <!-- Three sub-parcels with 3x2 12x18ft grid -->
+              <g stroke="#111111" stroke-width="0.9">
+                <rect x="54" y="48" width="76" height="54" fill="#4A6B53" fill-opacity="0.22"/>
+                <line x1="79" y1="48" x2="79" y2="102"/><line x1="104" y1="48" x2="104" y2="102"/>
+                <line x1="54" y1="75" x2="130" y2="75"/>
+
+                <rect x="142" y="48" width="76" height="54" fill="#4A6B53" fill-opacity="0.34"/>
+                <line x1="167" y1="48" x2="167" y2="102"/><line x1="192" y1="48" x2="192" y2="102"/>
+                <line x1="142" y1="75" x2="218" y2="75"/>
+
+                <rect x="230" y="48" width="76" height="54" fill="#4A6B53" fill-opacity="0.46"/>
+                <line x1="255" y1="48" x2="255" y2="102"/><line x1="280" y1="48" x2="280" y2="102"/>
+                <line x1="230" y1="75" x2="306" y2="75"/>
+              </g>
+              <text x="54" y="132" font-family="monospace" font-size="8.5" fill="#6E6A61">15 FT SETBACK · 3×2 GRID (12×18 FT MODULES) · SHAPE GRAMMAR</text>
+
+              <!-- Bottom Street Elevation: Three-storey green modular house with exterior stairs -->
+              <text x="20" y="158" font-family="monospace" font-size="9" fill="#111111">02 STREET ELEVATION · THREE-STOREY MODULAR HOUSE</text>
+              <line x1="20" y1="292" x2="340" y2="292" stroke="#111111" stroke-width="1.6"/>
+              <!-- 3 Floors -->
+              <rect x="74" y="248" width="166" height="44" fill="#4A6B53" stroke="#111111" stroke-width="1.2"/>
+              <rect x="74" y="204" width="166" height="44" fill="#5B7E65" stroke="#111111" stroke-width="1.2"/>
+              <rect x="118" y="166" width="122" height="38" fill="#6E9278" stroke="#111111" stroke-width="1.2"/>
+              <!-- Windows & Warm Interiors -->
+              <rect x="92" y="260" width="32" height="32" fill="#E8A33D" stroke="#111111" stroke-width="1"/>
+              <rect x="148" y="258" width="66" height="20" fill="#F4EFE6" stroke="#111111" stroke-width="1"/>
+              <rect x="92" y="214" width="52" height="22" fill="#F4EFE6" stroke="#111111" stroke-width="1"/>
+              <rect x="164" y="214" width="52" height="22" fill="#F4EFE6" stroke="#111111" stroke-width="1"/>
+              <rect x="138" y="176" width="44" height="18" fill="#F4EFE6" stroke="#111111" stroke-width="1"/>
+              <rect x="194" y="176" width="30" height="18" fill="#E8A33D" stroke="#111111" stroke-width="1"/>
+              <!-- Exterior Staircase -->
+              <g stroke="#111111" stroke-width="1.4" fill="none">
+                <polyline points="240,292 278,248 240,248"/>
+                <polyline points="240,248 278,204 240,204"/>
+                <polyline points="240,204 268,166 240,166"/>
+                <line x1="278" y1="204" x2="278" y2="292"/>
+                <line x1="268" y1="166" x2="268" y2="204"/>
+              </g>
+              <!-- Street tree silhouette -->
+              <circle cx="44" cy="252" r="14" fill="#111111" fill-opacity="0.12" stroke="#111111" stroke-width="1"/>
+              <line x1="44" y1="266" x2="44" y2="292" stroke="#111111" stroke-width="1.2"/>
+            </svg>`
+        },
+        {
+          id: 8,
+          num: "08",
+          slug: "terraces",
+          name: "Terraces",
+          category: "Residential",
+          typology: "Staff & student housing",
+          year: "2022",
+          studio: "sP+a",
+          collaborators: "",
+          summary: "Staff and student housing for the Urban Excellence Centre in Telangana, India, integrated into a 100-acre campus masterplan.",
+          details: [
+            "At the edge of the 100-acre campus, the housing is organized as a series of terraces stepping down the valley, carved with shared courtyards and shaded walkways.",
+            "Each stepped tier frames long views across the topography while sheltering common gathering terraces below."
+          ],
+          metrics: ["100-acre campus", "Telangana, India", "Stepped valley section", "Shared courtyards"],
+          shape: "terraces",
+          svg: () => `
+            <svg viewBox="0 0 360 220" role="img" aria-label="Terraces stepped valley housing section">
+              <rect width="360" height="220" fill="#F4EFE6"/>
+              <path d="M20 76 L92 76 L156 108 L224 140 L292 172 L340 186" fill="none" stroke="#111111" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <rect x="40" y="54" width="76" height="26" fill="#EEEBE4" stroke="#111111" stroke-width="1.2"/>
+              <rect x="102" y="80" width="84" height="28" fill="#FAF7F1" stroke="#111111" stroke-width="1.2"/>
+              <rect x="168" y="108" width="88" height="30" fill="#EEEBE4" stroke="#111111" stroke-width="1.2"/>
+              <rect x="234" y="138" width="90" height="32" fill="#E8A33D" fill-opacity="0.4" stroke="#111111" stroke-width="1.2"/>
+              <circle cx="130" cy="74" r="6" fill="#4A6B53"/>
+              <circle cx="198" cy="102" r="6" fill="#4A6B53"/>
+              <circle cx="268" cy="132" r="6" fill="#4A6B53"/>
+              <text x="24" y="26" font-family="monospace" font-size="9" fill="#111111">TELANGANA · 100-ACRE CAMPUS VALLEY EDGE</text>
+              <text x="24" y="202" font-family="monospace" font-size="9" fill="#6E6A61">TERRACED STEPS DESCENDING INTO VALLEY COURTYARDS</text>
+            </svg>`
+        }
+      ];
+
+      const ACCORDIONS = [
+        {
+          id: "about",
+          title: "About",
+          render: () => `
+            <p class="prose-note">
+              Looking back across years of architectural work—some built, others remaining as unrealized propositions—what endures is rarely a precise drawing or model, but impressions, forms, moments, and conversations.
+            </p>
+            <p class="prose-note">
+              This space is an effort to hold those projects as they are remembered now: arranged not by scale, chronology, or completeness, but by the lasting impression each left behind.
+            </p>
+          `
+        },
+        {
+          id: "experience",
+          title: "Experience",
+          render: () => {
+            const items = [
+              ["2025–26", "Institute for Computational and Data Sciences", "Research Assistant · Penn State"],
+              ["2024–25", "Stuckeman Center for Design Computing", "Research Assistant · Penn State"],
+              ["2021–24", "Sameep Padora and Associates", "Project Architect"],
+              ["2018–20", "architecture RED", "Architect"],
+              ["2021", "Madras Talkies", "Assistant Production Designer"],
+              ["2016–17", "Triple O Studio", "Architectural Intern"],
+              ["2016", "DI Comics", "Concept and Storyboard Artist Intern"]
+            ];
+            return `<div class="entry-list">${items.map(([y, t, s]) => `
+              <div class="entry-row">
+                <span class="entry-year">${y}</span>
+                <div class="entry-title">${t}</div>
+                <div class="entry-sub">${s}</div>
+              </div>`).join("")}</div>`;
+          }
+        },
+        {
+          id: "education",
+          title: "Education",
+          render: () => `
+            <div class="entry-list">
+              <div class="entry-row">
+                <span class="entry-year">2024–26</span>
+                <div class="entry-title">Pennsylvania State University</div>
+                <div class="entry-sub">MSc Architecture (Design Computing), GPA 3.91</div>
+              </div>
+              <div class="entry-row">
+                <span class="entry-year">2013–18</span>
+                <div class="entry-title">Thiagarajar College of Engineering</div>
+                <div class="entry-sub">Bachelors in Architecture, GPA 7.18</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "featured",
+          title: "Featured",
+          render: () => {
+            const items = [
+              ["Distinguished Master's Thesis Award", "Penn State Arts & Architecture"],
+              ["Top student teams awarded funding, Nittany AI Challenge", "Penn State News"],
+              ["Embedding Intelligence in 3D Modeling Workflows", "Penn State ICDS, Rising Researchers"],
+              ["On Humanizing Fictional Worlds", "SCI-Arc"]
+            ];
+            return `<div class="entry-list">${items.map(([t, s]) => `
+              <div class="entry-row">
+                <div class="entry-title">${t}</div>
+                <div class="entry-sub">${s}</div>
+              </div>`).join("")}</div>`;
+          }
+        },
+        {
+          id: "research",
+          title: "Research",
+          render: () => `
+            <div class="entry-list">
+              <div class="entry-row">
+                <span class="entry-year">2026</span>
+                <div class="entry-title">Embedding Intelligence in 3D Modeling Workflows</div>
+                <div class="entry-sub">Model in Rhino just by describing what you want to build—a thesis on natural language, code and the modelling workflows of architects.</div>
+                <button type="button" class="inline-action-link" data-doc-trigger="thesis">Read the thesis ↗</button>
+              </div>
+              <div class="entry-row">
+                <span class="entry-year">2026</span>
+                <div class="entry-title">Graph-based Floor Plan Maker</div>
+                <div class="entry-sub">A generative floor plan tool built on a graph of rooms.</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "teaching",
+          title: "Teaching",
+          render: () => {
+            const items = [
+              ["2025", "Pennsylvania State University", "Felted Fibers"],
+              ["2022", "Academy of Architecture", "Introduction to Parametric Design"],
+              ["2022", "Digital Futures Conference", "Hyper Visual Compositions"]
+            ];
+            return `<div class="entry-list">${items.map(([y, t, s]) => `
+              <div class="entry-row">
+                <span class="entry-year">${y}</span>
+                <div class="entry-title">${t}</div>
+                <div class="entry-sub">${s}</div>
+              </div>`).join("")}</div>`;
+          }
+        },
+        {
+          id: "skills",
+          title: "Skills",
+          render: () => {
+            const groups = [
+              ["3D Modeling", [["Rhino 3D", 10], ["Grasshopper 3D", 10], ["AutoCAD", 9], ["SketchUp", 9], ["Houdini", 8], ["Blender", 8], ["Maya", 8], ["Revit", 7]]],
+              ["Programming", [["Python", 8], ["JavaScript / TypeScript", 7], ["React", 6], ["Three.js", 7], ["WebGL / WebGPU / Shaders", 8], ["C#", 6], ["HoloLens / Mixed Reality", 7]]],
+              ["Visualization", [["Corona", 8], ["D5 Render", 7], ["Enscape", 9], ["KeyShot", 9], ["Twinmotion", 9], ["Unreal Engine 5", 7]]],
+              ["Presentation", [["Photoshop", 9], ["Illustrator", 7], ["InDesign", 8], ["Figma", 6], ["Lightroom", 7]]]
+            ];
+            return groups.map(([cat, list]) => `
+              <div class="skills-cat">
+                <div class="skills-cat-title">${cat}</div>
+                ${list.map(([label, score]) => {
+                  let dots = "";
+                  for (let i = 1; i <= 10; i++) {
+                    dots += `<span class="skill-dot${i <= score ? " is-filled" : ""}"></span>`;
+                  }
+                  return `<div class="skill-row"><span>${label}</span><span class="skill-dots" aria-label="${score} out of 10">${dots}</span></div>`;
+                }).join("")}
+              </div>`).join("");
+          }
+        }
+      ];
+
+      // Application State
+      const state = {
+        mode: "hello", // "hello" | "preview" | "explore" | "notfound"
+        activeIndex: -1, // 0..7 when focused, -1 in Hello state
+        openAccordion: null,
+        contactOpen: false,
+        seenIds: new Set(),
+        showProgram38: false
+      };
+
+      // DOM References
+      const appShell = document.getElementById("appShell");
+      const notFoundView = document.getElementById("notFoundView");
+      const rulerTrack = document.getElementById("rulerTrack");
+      const stageTitle = document.getElementById("stageTitle");
+      const stageMeta = document.getElementById("stageMeta");
+      const exploreCtaBtn = document.getElementById("exploreCtaBtn");
+      const backHelloPill = document.getElementById("backHelloPill");
+      const seenCounter = document.getElementById("seenCounter");
+      const panelStatusLabel = document.getElementById("panelStatusLabel");
+      const panelBody = document.getElementById("panelBody");
+      const contactDrawer = document.getElementById("contactDrawer");
+      const contactToggleBtn = document.getElementById("contactToggleBtn");
+      const brandHomeBtn = document.getElementById("brandHomeBtn");
+      const prevProjBtn = document.getElementById("prevProjBtn");
+      const nextProjBtn = document.getElementById("nextProjBtn");
+      const stagePanel = document.getElementById("stagePanel");
+      const canvas = document.getElementById("pointCloudCanvas");
+      const ctx = canvas.getContext("2d");
+      const cloudBracket = document.getElementById("cloudBracket");
+      const docModal = document.getElementById("docModal");
+      const docModalTitle = document.getElementById("docModalTitle");
+      const docModalBody = document.getElementById("docModalBody");
+
+      // Build 3D Point-Cloud Geometry for all 8 Projects
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function generateCloudPoints(project, index) {
+        const rand = seededRand((index + 1) * 9173);
+        const pts = [];
+        const count = 210;
+
+        for (let i = 0; i < count; i++) {
+          let x = 0, y = 0, z = 0;
+          if (project.shape === "alula") {
+            const ring = (i % 5) + 1;
+            const a = (i / count) * Math.PI * 6 + rand() * 0.4;
+            const r = 18 + ring * 10 + rand() * 8;
+            x = Math.cos(a) * r;
+            z = Math.sin(a) * r;
+            y = (i % 9 === 0) ? -34 + rand() * 20 : -12 + rand() * 24;
+          } else if (project.shape === "street") {
+            const bay = (i % 10) - 4.5;
+            const side = (i % 2 === 0 ? 1 : -1) * (10 + rand() * 14);
+            x = bay * 12 + (rand() - 0.5) * 6;
+            z = side + bay * 1.4;
+            y = -14 + rand() * 28;
+          } else if (project.shape === "olakh") {
+            if (i < 90) {
+              const t = (i / 90) * Math.PI * 2;
+              const rad = 22 + Math.sin(t * 3) * 14;
+              x = Math.cos(t) * rad;
+              y = Math.sin(t) * rad - 6;
+              z = (rand() - 0.5) * 14;
+            } else {
+              const col = (i % 4) - 1.5;
+              x = col * 24 + (rand() - 0.5) * 4;
+              y = -32 + rand() * 64;
+              z = (rand() - 0.5) * 18;
+            }
+          } else if (project.shape === "atmos") {
+            const block = i % 3;
+            const cx = (block - 1) * 28;
+            x = cx + (rand() - 0.5) * 22;
+            y = (block === 1 ? -34 : -22) + rand() * 48;
+            z = (rand() - 0.5) * 28;
+          } else if (project.shape === "club") {
+            const t = (i / count) * 110 - 55;
+            const fold = Math.abs(((t + 100) % 18) - 9) * 1.8;
+            x = t;
+            y = -18 + fold + (i % 3 === 0 ? 16 : 0);
+            z = (rand() - 0.5) * 26;
+          } else if (project.shape === "cloud") {
+            const u = (rand() - 0.5) * 90;
+            const v = (rand() - 0.5) * 70;
+            const dome = Math.cos(u * 0.04) * Math.cos(v * 0.045) * 24;
+            x = u;
+            z = v;
+            y = i < 155 ? -dome + (rand() - 0.5) * 5 : -8 + rand() * 34;
+          } else if (project.shape === "dingbats") {
+            const parcel = (i % 3) - 1;
+            const floor = Math.floor(rand() * 3);
+            x = parcel * 30 + (rand() - 0.5) * 20;
+            y = 24 - floor * 22 + (rand() - 0.5) * 14;
+            z = (rand() - 0.5) * 28;
+          } else {
+            const step = i % 4;
+            x = (step - 1.5) * 24 + (rand() - 0.5) * 22;
+            y = -24 + step * 14 + (rand() - 0.5) * 12;
+            z = (rand() - 0.5) * 32;
+          }
+          pts.push({ x, y, z, size: 1.3 + rand() * 1.4 });
+        }
+        return pts;
+      }
+
+      const cloudClusters = PROJECTS.map((p, idx) => {
+        const angle = (idx / PROJECTS.length) * Math.PI * 2;
+        return {
+          index: idx,
+          points: generateCloudPoints(p, idx),
+          baseAngle: angle,
+          screenBox: null
+        };
+      });
+
+      // Render Top Ruler
+      function renderRuler() {
+        rulerTrack.innerHTML = PROJECTS.map((p, idx) => {
+          const active = state.activeIndex === idx;
+          const seen = state.seenIds.has(p.id);
+          return `
+            <button type="button" class="ruler-stop${active ? " is-active" : ""}" data-index="${idx}" aria-label="Project ${p.num} ${p.name}">
+              <span>${p.num}${seen ? '<span class="seen-check">✓</span>' : ""}</span>
+            </button>`;
+        }).join("");
+      }
+
+      function updateSeenCounter() {
+        const count = String(state.seenIds.size).padStart(2, "0");
+        seenCounter.textContent = `${count}/08 seen`;
+      }
+
+      // Render Right Panel Content
+      function renderPanel() {
+        if (state.mode === "hello" || state.activeIndex === -1) {
+          panelStatusLabel.textContent = "Index · 07 Sections";
+          panelBody.innerHTML = `
+            <div class="accordion-group" id="accordionGroup">
+              ${ACCORDIONS.map(acc => {
+                const isOpen = state.openAccordion === acc.id;
+                return `
+                  <div class="accordion-item${isOpen ? " is-open" : ""}" data-acc-id="${acc.id}">
+                    <button type="button" class="accordion-trigger" aria-expanded="${isOpen}">
+                      <span>${acc.title}</span>
+                      <span class="acc-sym">${isOpen ? "−" : "+"}</span>
+                    </button>
+                    <div class="accordion-content">
+                      <div class="accordion-inner">
+                        <div class="accordion-pad">${acc.render()}</div>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join("")}
+            </div>
+            <div>
+              <div class="index-section-label">Selected Works (01–08)</div>
+              <div class="project-index-list">
+                ${PROJECTS.map((p, idx) => {
+                  const seen = state.seenIds.has(p.id);
+                  return `
+                    <button type="button" class="project-index-btn" data-jump-index="${idx}">
+                      <span class="project-index-num">${p.num}${seen ? " ✓" : ""}</span>
+                      <span class="project-index-name">${p.name}</span>
+                      <span class="project-index-meta">${p.year}</span>
+                    </button>`;
+                }).join("")}
+              </div>
+            </div>`;
+          return;
+        }
+
+        const proj = PROJECTS[state.activeIndex];
+        const isExplore = state.mode === "explore";
+        panelStatusLabel.textContent = isExplore ? `Project ${proj.num} · Open` : `Project ${proj.num} · Selected`;
+
+        const legendHtml = proj.legend
+          ? `<div class="legend-grid">${proj.legend.map(item => {
+              const [n, ...rest] = item.split(" ");
+              return `<div class="legend-item"><span class="legend-num">${n}</span><span>${rest.join(" ")}</span></div>`;
+            }).join("")}</div>`
+          : "";
+
+        const program38Html = proj.program38
+          ? `<div>
+              <button type="button" class="program-toggle-btn" id="toggleProgram38Btn" aria-expanded="${state.showProgram38}">
+                <span>Floor Plan Key (01–38)</span>
+                <span>${state.showProgram38 ? "−" : "+"}</span>
+              </button>
+              ${state.showProgram38 ? `<div class="program-grid-38 scroll-clean">${proj.program38.map(item => {
+                const [n, ...rest] = item.split(" ");
+                return `<div class="legend-item"><span class="legend-num">${n}</span><span>${rest.join(" ")}</span></div>`;
+              }).join("")}</div>` : ""}
+            </div>`
+          : "";
+
+        panelBody.innerHTML = `
+          <div class="project-card-head">
+            <span class="panel-status">${proj.num} / 08 · ${proj.studio}</span>
+            <button type="button" class="back-link" id="panelCloseBtn">
+              ${isExplore ? "Close the project" : "Back to Hello"}
+            </button>
+          </div>
+
+          <div class="spec-chip-row">
+            <span class="spec-chip">${proj.category}</span>
+            <span class="spec-chip">${proj.typology}</span>
+            <span class="spec-chip">${proj.year}</span>
+          </div>
+
+          <p class="project-narrative"><strong>${proj.summary}</strong></p>
+
+          ${proj.collaborators ? `<div class="collab-line">${proj.collaborators}</div>` : ""}
+
+          ${isExplore ? `
+            <div class="visual-frame">${proj.svg()}</div>
+            ${proj.details.map(d => `<p class="project-narrative">${d}</p>`).join("")}
+            <div class="spec-chip-row">
+              ${proj.metrics.map(m => `<span class="spec-chip">${m}</span>`).join("")}
+            </div>
+            ${legendHtml}
+            ${program38Html}
+          ` : `
+            <p class="project-narrative">${proj.details[0]}</p>
+            <div class="visual-frame">${proj.svg()}</div>
+          `}
+
+          <div class="panel-bottom-cta">
+            ${isExplore
+              ? `<button type="button" class="primary-panel-btn" id="bottomCloseProjectBtn">Close the project</button>`
+              : `<button type="button" class="primary-panel-btn" id="panelExploreBtn">Explore ↗</button>`}
+          </div>
+        `;
+      }
+
+      // Sync Stage Overlay & URL Hash
+      function syncUI() {
+        const isNotFound = state.mode === "notfound";
+        appShell.classList.toggle("is-hidden", isNotFound);
+        notFoundView.classList.toggle("is-active", isNotFound);
+
+        if (isNotFound) return;
+
+        renderRuler();
+        updateSeenCounter();
+
+        if (state.mode === "hello" || state.activeIndex === -1) {
+          stageTitle.textContent = "Hello";
+          stageTitle.classList.remove("is-project");
+          stageMeta.hidden = true;
+          exploreCtaBtn.hidden = true;
+          backHelloPill.hidden = true;
+        } else {
+          const p = PROJECTS[state.activeIndex];
+          stageTitle.textContent = p.name;
+          stageTitle.classList.add("is-project");
+          stageMeta.hidden = false;
+          stageMeta.innerHTML = `
+            <span class="meta-code">${p.num}</span>
+            <span>${p.category} · ${p.typology} · ${p.year} · ${p.studio}</span>
+          `;
+          exploreCtaBtn.hidden = state.mode === "explore";
+          backHelloPill.hidden = false;
+        }
+
+        renderPanel();
+      }
+
+      function selectProject(index, openExplore = false) {
+        const wrapped = ((index % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+        state.activeIndex = wrapped;
+        state.showProgram38 = false;
+        if (openExplore) {
+          state.mode = "explore";
+          state.seenIds.add(PROJECTS[wrapped].id);
+          history.replaceState(null, "", `#/projects/${PROJECTS[wrapped].slug}`);
+        } else {
+          state.mode = "preview";
+          history.replaceState(null, "", `#/${PROJECTS[wrapped].slug}`);
+        }
+        syncUI();
+      }
+
+      function goHello() {
+        state.mode = "hello";
+        state.activeIndex = -1;
+        state.showProgram38 = false;
+        history.replaceState(null, "", "#/");
+        syncUI();
+      }
+
+      // Hash Router (supports #/pricing, #/about, #/blog, #/contact, #/careers -> Not here)
+      function applyRouteFromHash() {
+        const h = window.location.hash.replace(/^#/, "") || "/";
+        const notFoundPaths = ["/pricing", "/about", "/blog", "/contact", "/careers"];
+        if (notFoundPaths.includes(h)) {
+          state.mode = "notfound";
+          document.title = "Not found | Cinder Press Collective";
+          syncUI();
+          return;
+        }
+        document.title = "Cinder Press Collective — Architectural Portfolio";
+        if (h.startsWith("/projects/")) {
+          const slug = h.replace("/projects/", "");
+          const idx = PROJECTS.findIndex(p => p.slug === slug);
+          if (idx >= 0) {
+            selectProject(idx, true);
+            return;
+          }
+        }
+        const previewIdx = PROJECTS.findIndex(p => `/${p.slug}` === h);
+        if (previewIdx >= 0) {
+          selectProject(previewIdx, false);
+          return;
+        }
+        if (h === "/" || h === "") {
+          state.mode = "hello";
+          state.activeIndex = -1;
+          syncUI();
+          return;
+        }
+        state.mode = "notfound";
+        document.title = "Not found | Cinder Press Collective";
+        syncUI();
+      }
+
+      window.addEventListener("hashchange", applyRouteFromHash);
+
+      // Event Listeners
+      brandHomeBtn.addEventListener("click", () => {
+        state.contactOpen = false;
+        contactDrawer.classList.remove("is-open");
+        contactToggleBtn.setAttribute("aria-expanded", "false");
+        goHello();
+      });
+
+      backHelloPill.addEventListener("click", goHello);
+
+      document.getElementById("backToSpaceBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        goHello();
+      });
+
+      contactToggleBtn.addEventListener("click", () => {
+        state.contactOpen = !state.contactOpen;
+        contactDrawer.classList.toggle("is-open", state.contactOpen);
+        contactToggleBtn.setAttribute("aria-expanded", String(state.contactOpen));
+      });
+
+      rulerTrack.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-index]");
+        if (!btn) return;
+        selectProject(Number(btn.dataset.index), state.mode === "explore");
+      });
+
+      exploreCtaBtn.addEventListener("click", () => {
+        if (state.activeIndex >= 0) {
+          selectProject(state.activeIndex, true);
+        }
+      });
+
+      prevProjBtn.addEventListener("click", () => {
+        const nextIdx = state.activeIndex === -1 ? PROJECTS.length - 1 : state.activeIndex - 1;
+        selectProject(nextIdx, false);
+      });
+
+      nextProjBtn.addEventListener("click", () => {
+        const nextIdx = state.activeIndex === -1 ? 0 : state.activeIndex + 1;
+        selectProject(nextIdx, false);
+      });
+
+      // Delegated Clicks inside Right Panel
+      panelBody.addEventListener("click", (e) => {
+        const accBtn = e.target.closest(".accordion-trigger");
+        if (accBtn) {
+          const item = accBtn.closest("[data-acc-id]");
+          const id = item.dataset.accId;
+          state.openAccordion = state.openAccordion === id ? null : id;
+          renderPanel();
+          return;
+        }
+
+        const jumpBtn = e.target.closest("[data-jump-index]");
+        if (jumpBtn) {
+          selectProject(Number(jumpBtn.dataset.jumpIndex), false);
+          return;
+        }
+
+        if (e.target.id === "panelExploreBtn") {
+          selectProject(state.activeIndex, true);
+          return;
+        }
+
+        if (e.target.id === "panelCloseBtn" || e.target.id === "bottomCloseProjectBtn") {
+          if (state.mode === "explore") {
+            selectProject(state.activeIndex, false);
+          } else {
+            goHello();
+          }
+          return;
+        }
+
+        if (e.target.id === "toggleProgram38Btn") {
+          state.showProgram38 = !state.showProgram38;
+          renderPanel();
+          return;
+        }
+
+        const docBtn = e.target.closest("[data-doc-trigger]");
+        if (docBtn) {
+          openDocumentSheet(docBtn.dataset.docTrigger);
+        }
+      });
+
+      // Copy buttons inside Contact Drawer
+      contactDrawer.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest("[data-copy]");
+        if (copyBtn) {
+          const val = copyBtn.dataset.copy;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(() => {});
+          }
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = "Copied";
+          setTimeout(() => { copyBtn.textContent = orig; }, 1200);
+          return;
+        }
+        const social = e.target.closest("[data-doc]");
+        if (social) {
+          e.preventDefault();
+          openDocumentSheet(social.dataset.doc);
+        }
+      });
+
+      // Document Modal (CV / Portfolio / Thesis / Social Preview)
+      function openDocumentSheet(type) {
+        const docs = {
+          cv: {
+            title: "Curriculum Vitae — Cinder Press Collective",
+            body: `
+              <p class="project-narrative" style="margin-bottom:12px;"><strong>MSc Architecture (Design Computing), Penn State (2024–26, GPA 3.91) · B.Arch, Thiagarajar College of Engineering (2013–18, GPA 7.18)</strong></p>
+              <p class="project-narrative" style="margin-bottom:12px;">Research Assistant at ICDS (2025–26) and Stuckeman Center for Design Computing (2024–25). Former Project Architect at Sameep Padora and Associates (2021–24) and Architect at architecture RED (2018–20).</p>
+              <p class="project-narrative">Core tools: Rhino 3D, Grasshopper 3D, Python, Three.js, WebGL/WebGPU, Houdini, Unreal Engine 5.</p>
+            `
+          },
+          portfolio: {
+            title: "Selected Architectural Works (2018–2026)",
+            body: `
+              <p class="project-narrative" style="margin-bottom:12px;">Eight spatial studies spanning residential, commercial, aviation, cultural, and modular housing research across India, Saudi Arabia, and the United States.</p>
+              <div class="project-index-list">
+                ${PROJECTS.map(p => `
+                  <div class="project-index-btn" style="cursor:default;">
+                    <span class="project-index-num">${p.num}</span>
+                    <span class="project-index-name">${p.name}</span>
+                    <span class="project-index-meta">${p.studio} · ${p.year}</span>
+                  </div>`).join("")}
+              </div>
+            `
+          },
+          thesis: {
+            title: "Embedding Intelligence in 3D Modeling Workflows (2026)",
+            body: `
+              <p class="project-narrative" style="margin-bottom:12px;">Master of Science Thesis — Pennsylvania State University · Distinguished Master's Thesis Award.</p>
+              <p class="project-narrative">Investigates natural language interfaces paired with deterministic geometry code inside Rhino 3D and Grasshopper, enabling architects to articulate, iterate, and audit spatial models conversationally without sacrificing geometric precision.</p>
+            `
+          },
+          instagram: {
+            title: "Instagram — @cinderpresscollective",
+            body: `<p class="project-narrative">Visual archive of point-cloud experiments, physical fabrication studies, and architectural site sketches.</p>`
+          },
+          github: {
+            title: "GitHub — cinderpresscollective",
+            body: `<p class="project-narrative">Open computational design tools including Graph-based Floor Plan Maker (2026) and Rhino natural-language modeling prototypes.</p>`
+          },
+          linkedin: {
+            title: "LinkedIn — Cinder Press Collective",
+            body: `<p class="project-narrative">Computational design research, teaching workshops, and architectural practice milestones across Penn State and India.</p>`
+          }
+        };
+        const chosen = docs[type] || docs.portfolio;
+        docModalTitle.textContent = chosen.title;
+        docModalBody.innerHTML = chosen.body;
+        docModal.classList.add("is-open");
+      }
+
+      document.getElementById("openCvBtn").addEventListener("click", () => openDocumentSheet("cv"));
+      document.getElementById("drawerCvBtn").addEventListener("click", () => openDocumentSheet("cv"));
+      document.getElementById("openPortfolioBtn").addEventListener("click", () => openDocumentSheet("portfolio"));
+      document.getElementById("drawerPortfolioBtn").addEventListener("click", () => openDocumentSheet("portfolio"));
+      document.getElementById("closeDocModalBtn").addEventListener("click", () => docModal.classList.remove("is-open"));
+      docModal.addEventListener("click", (e) => {
+        if (e.target === docModal) docModal.classList.remove("is-open");
+      });
+
+      // Wheel Carousel over Left Stage (§8: 01->08 circular, single step per deliberate scroll)
+      let wheelAccum = 0;
+      let wheelCooldown = 0;
+      stagePanel.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const now = performance.now();
+        if (now < wheelCooldown) return;
+        wheelAccum += e.deltaY;
+        if (Math.abs(wheelAccum) >= 55) {
+          const dir = wheelAccum > 0 ? 1 : -1;
+          wheelAccum = 0;
+          wheelCooldown = now + 260;
+          if (state.activeIndex === -1) {
+            selectProject(dir > 0 ? 0 : PROJECTS.length - 1, false);
+          } else {
+            selectProject(state.activeIndex + dir, state.mode === "explore");
+          }
+        }
+      }, { passive: false });
+
+      // Keyboard Navigation
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (docModal.classList.contains("is-open")) {
+            docModal.classList.remove("is-open");
+            return;
+          }
+          if (state.contactOpen) {
+            state.contactOpen = false;
+            contactDrawer.classList.remove("is-open");
+            contactToggleBtn.setAttribute("aria-expanded", "false");
+            return;
+          }
+        }
+        if (state.mode === "notfound") return;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          const next = state.activeIndex === -1 ? 0 : state.activeIndex + 1;
+          selectProject(next, state.mode === "explore");
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          const prev = state.activeIndex === -1 ? PROJECTS.length - 1 : state.activeIndex - 1;
+          selectProject(prev, state.mode === "explore");
+        }
+      });
+
+      // 3D Point-Cloud Canvas Engine
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let yaw = 0.4;
+      let targetYaw = 0.4;
+      let pitch = 0.24;
+      let pointerX = 0;
+      let pointerY = 0;
+      let dragActive = false;
+      let dragMoved = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      function resizeCanvas() {
+        const rect = stagePanel.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      stagePanel.addEventListener("pointerdown", (e) => {
+        if (e.target !== canvas) return;
+        dragActive = true;
+        dragMoved = false;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        const rect = stagePanel.getBoundingClientRect();
+        pointerX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+        pointerY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+        if (dragActive) {
+          const dx = e.clientX - lastPointerX;
+          const dy = e.clientY - lastPointerY;
+          if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+          targetYaw += dx * 0.008;
+          pitch = Math.max(-0.55, Math.min(0.65, pitch + dy * 0.005));
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        dragActive = false;
+      });
+
+      // Click directly on a 3D point cloud cluster to select it
+      canvas.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        let hit = -1;
+        let bestDist = Infinity;
+        for (const c of cloudClusters) {
+          if (!c.screenBox) continue;
+          const b = c.screenBox;
+          if (cx >= b.minX - 18 && cx <= b.maxX + 18 && cy >= b.minY - 18 && cy <= b.maxY + 18) {
+            const centerX = (b.minX + b.maxX) * 0.5;
+            const centerY = (b.minY + b.maxY) * 0.5;
+            const d = Math.hypot(cx - centerX, cy - centerY);
+            if (d < bestDist) {
+              bestDist = d;
+              hit = c.index;
+            }
+          }
+        }
+        if (hit >= 0) {
+          selectProject(hit, false);
+        }
+      });
+
+      let focusYawOffset = 0;
+
+      function renderLoop() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle architectural grid dots in deep background
+        ctx.fillStyle = "rgba(237, 237, 232, 0.06)";
+        const step = 48;
+        for (let gx = step; gx < w; gx += step) {
+          for (let gy = step; gy < h; gy += step) {
+            ctx.fillRect(gx, gy, 1, 1);
+          }
+        }
+
+        if (!reducedMotion && !dragActive) {
+          targetYaw += 0.0014;
+        }
+
+        const desiredFocus = state.activeIndex >= 0
+          ? -cloudClusters[state.activeIndex].baseAngle + Math.PI * 0.5
+          : focusYawOffset;
+
+        if (state.activeIndex >= 0) {
+          focusYawOffset += (desiredFocus - focusYawOffset) * (reducedMotion ? 1 : 0.08);
+          yaw = focusYawOffset + pointerX * 0.14;
+        } else {
+          yaw += (targetYaw - yaw) * (reducedMotion ? 1 : 0.08);
+        }
+
+        const effPitch = pitch + pointerY * 0.08;
+        const cosP = Math.cos(effPitch);
+        const sinP = Math.sin(effPitch);
+
+        const orbitRadius = state.activeIndex >= 0 ? Math.min(w, h) * 0.27 : Math.min(w, h) * 0.30;
+        const fov = 560;
+        const camZ = 420;
+        const centerY = h * 0.56;
+        const centerX = w * 0.5;
+
+        const projectedClusters = [];
+
+        for (const c of cloudClusters) {
+          const isActive = c.index === state.activeIndex;
+          const theta = c.baseAngle + yaw;
+          const cx3 = Math.cos(theta) * orbitRadius;
+          const cz3 = Math.sin(theta) * orbitRadius;
+          const cy3 = Math.sin(c.baseAngle * 2) * 18;
+
+          const localScale = isActive ? 1.55 : (state.activeIndex === -1 ? 1.0 : 0.78);
+          const rotLocal = yaw * 0.7 + c.index * 0.8;
+          const cosL = Math.cos(rotLocal);
+          const sinL = Math.sin(rotLocal);
+
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          const drawPts = [];
+
+          for (const p of c.points) {
+            const lx = (p.x * cosL - p.z * sinL) * localScale;
+            const lz = (p.x * sinL + p.z * cosL) * localScale;
+            const ly = p.y * localScale;
+
+            const wx = cx3 + lx;
+            const wy0 = cy3 + ly;
+            const wz0 = cz3 + lz;
+
+            // Pitch rotation
+            const wy = wy0 * cosP - wz0 * sinP;
+            const wz = wy0 * sinP + wz0 * cosP;
+
+            const depth = camZ + wz;
+            if (depth <= 40) continue;
+            const scale = fov / depth;
+            const sx = centerX + wx * scale;
+            const sy = centerY + wy * scale;
+
+            if (sx < minX) minX = sx;
+            if (sy < minY) minY = sy;
+            if (sx > maxX) maxX = sx;
+            if (sy > maxY) maxY = sy;
+
+            drawPts.push({ sx, sy, size: p.size * scale, depth });
+          }
+
+          c.screenBox = drawPts.length ? { minX, minY, maxX, maxY } : null;
+          projectedClusters.push({ cluster: c, isActive, cz: cz3, drawPts });
+        }
+
+        // Depth sort back-to-front
+        projectedClusters.sort((a, b) => b.cz - a.cz);
+
+        for (const item of projectedClusters) {
+          const { isActive, drawPts } = item;
+          const alphaBase = state.activeIndex === -1 ? 0.85 : (isActive ? 0.96 : 0.34);
+
+          for (const pt of drawPts) {
+            ctx.fillStyle = isActive
+              ? `rgba(232, 163, 61, ${alphaBase})`
+              : `rgba(237, 237, 232, ${alphaBase})`;
+            const r = Math.max(1.1, Math.min(3.2, pt.size));
+            ctx.fillRect(pt.sx - r * 0.5, pt.sy - r * 0.5, r, r);
+          }
+        }
+
+        // Update white corner brackets around active cluster
+        if (state.activeIndex >= 0 && cloudClusters[state.activeIndex].screenBox) {
+          const b = cloudClusters[state.activeIndex].screenBox;
+          const pad = 16;
+          cloudBracket.style.left = `${Math.max(12, b.minX - pad)}px`;
+          cloudBracket.style.top = `${Math.max(58, b.minY - pad)}px`;
+          cloudBracket.style.width = `${Math.min(w - 24, (b.maxX - b.minX) + pad * 2)}px`;
+          cloudBracket.style.height = `${Math.min(h - 90, (b.maxY - b.minY) + pad * 2)}px`;
+          cloudBracket.classList.add("is-visible");
+        } else {
+          cloudBracket.classList.remove("is-visible");
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      applyRouteFromHash();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Bridgeport Pay — Курортний дизайн-готель у Яремче</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: tan; color: black; font-family: sans-serif; }
+  a { color: black; text-decoration: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .preloader { position: fixed; inset: 0; background: dimgrey; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+  .preloader .word { font-family: monospace; font-size: 64px; letter-spacing: 10px; color: gold; }
+  .preloader .sheep { font-size: 40px; }
+  header { position: sticky; top: 0; background: tan; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 16px 26px; border-bottom: 1px solid dimgrey; }
+  header .left, header .right { display: flex; gap: 18px; align-items: center; font-size: 13px; letter-spacing: 2px; }
+  .wordmark { font-family: monospace; font-size: 26px; letter-spacing: 6px; color: black; }
+  .pill { background: black; color: white; padding: 10px 20px; border-radius: 999px; letter-spacing: 1px; cursor: pointer; border: none; font-size: 13px; }
+  .back-btn { background: none; border: none; cursor: pointer; font-size: 14px; letter-spacing: 2px; }
+  .hero { min-height: 84vh; background: darkgoldenrod; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 30px; }
+  .hero .badge { font-size: 13px; letter-spacing: 4px; border: 1px solid white; padding: 8px 16px; margin-bottom: 26px; }
+  .hero .bigword { font-family: monospace; font-size: 72px; letter-spacing: 12px; color: gold; }
+  .hero h1 { font-family: serif; font-size: 44px; letter-spacing: 4px; line-height: 1.3; margin-top: 26px; max-width: 900px; }
+  .hero .sub { margin-top: 16px; font-size: 14px; letter-spacing: 2px; }
+  section { padding: 70px 40px; border-top: 1px solid dimgrey; max-width: 1000px; margin: 0 auto; }
+  h2 { font-family: serif; font-weight: normal; font-size: 38px; letter-spacing: 3px; line-height: 1.25; margin-bottom: 22px; }
+  p.body { font-size: 15px; line-height: 1.8; margin-bottom: 14px; }
+  .stats { display: flex; gap: 34px; flex-wrap: wrap; margin-top: 26px; }
+  .stat b { display: block; font-family: serif; font-weight: normal; font-size: 44px; }
+  .stat span { font-size: 12px; letter-spacing: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 24px; }
+  .item { border: 1px solid dimgrey; padding: 20px; font-size: 14px; letter-spacing: 1px; line-height: 1.6; }
+  .item b { display: block; letter-spacing: 2px; margin-bottom: 8px; }
+  .walk { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
+  .walk span { border: 1px solid black; padding: 10px 16px; font-size: 13px; letter-spacing: 1px; }
+  .quote { font-family: serif; font-size: 24px; line-height: 1.5; margin-top: 10px; }
+  .quote cite { display: block; font-family: sans-serif; font-size: 13px; letter-spacing: 3px; font-style: normal; margin-top: 12px; }
+  .partners { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 24px; font-size: 15px; letter-spacing: 3px; }
+  .stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }
+  .story { border: 1px solid dimgrey; padding: 22px; }
+  .story b { display: block; font-size: 15px; line-height: 1.6; margin-bottom: 12px; }
+  .story a { text-decoration: underline; font-size: 13px; letter-spacing: 1px; }
+  form.req { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; max-width: 480px; }
+  form.req input { padding: 12px; border: 1px solid black; background: beige; font-size: 14px; }
+  form.req button { background: black; color: white; border: none; padding: 14px; cursor: pointer; letter-spacing: 2px; font-size: 14px; }
+  footer { padding: 50px 40px; border-top: 1px solid dimgrey; font-size: 13px; line-height: 2; letter-spacing: 1px; }
+  footer .cols { display: flex; gap: 50px; flex-wrap: wrap; }
+  .article-date { font-size: 13px; letter-spacing: 2px; color: dimgrey; }
+  .article h1 { font-family: serif; font-size: 52px; line-height: 1.15; letter-spacing: 2px; margin: 18px 0; }
+  .article h3 { font-family: serif; font-size: 24px; letter-spacing: 2px; margin: 34px 0 14px; }
+  .reveal { opacity: 0; transform: scale(1.04); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .note { font-size: 12px; color: dimgrey; letter-spacing: 1px; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<div class="preloader" id="preloader">
+  <div class="word">Bridgeport Pay</div>
+  <div class="sheep">🐑 [pixel-art sheep placeholder]</div>
+</div>
+
+<header>
+  <div class="left"><span>☰</span><a href="#" data-dead>МЕНЮ</a><a href="#" data-dead>АЕРОТУР</a><span id="back-slot"></span></div>
+  <div class="wordmark">Bridgeport Pay</div>
+  <div class="right"><a href="#" data-dead>EN</a><button class="pill" type="button" data-dead-btn>ДІЗНАТИСЯ БІЛЬШЕ</button></div>
+</header>
+
+<main>
+<div class="view active" id="view-home">
+  <div class="hero reveal" id="hero">
+    <div class="badge">ПРЕМІАЛЬНИЙ ДИЗАЙН-ГОТЕЛЬ У ЯРЕМЧЕ</div>
+    <div class="bigword">Bridgeport Pay</div>
+    <h1>ПРЕМІАЛЬНИЙ ДИЗАЙН-ГОТЕЛЬ, КУРОРТНИЙ КОМПЛЕКС У ЯРЕМЧЕ</h1>
+    <p class="sub">[Photo / render placeholder: hotel at sunset in the mountains — warm orange-pink sky, dark mountain silhouettes, lit hotel]</p>
+  </div>
+
+  <section class="reveal">
+    <p class="body">ВІТАЄМО В Bridgeport Pay — МІСЦЕ, ДЕ ВІДПОЧИНОК СТАЄ ІНВЕСТИЦІЄЮ</p>
+    <p class="body">ЯРЕМЧЕ — ЦЕ НЕ ПРОСТО КАРПАТИ. ЦЕ МІСЦЕ, ДЕ ЧАС СПОВІЛЬНЮЄТЬСЯ, А ПОВІТРЯ СТАЄ ЧИСТІШИМ.</p>
+    <p class="body">Bridgeport Pay — ЦЕ ПРОСТІР ДЛЯ ТИХ, ХТО ЦІНУЄ ЯКІСТЬ, КОМФОРТ І НОВІ МОЖЛИВОСТІ.</p>
+    <p class="body">ВИ КУПУЄТЕ АПАРТАМЕНТИ — І ВОНИ ПРАЦЮЮТЬ НА ВАС: ПРИНОСЯТЬ ДОХІД, ЗБЕРІГАЮТЬ ВАРТІСТЬ І ДАРУЮТЬ МОЖЛИВІСТЬ ВІДПОЧИВАТИ У ВЛАСНОМУ ГОТЕЛІ.</p>
+    <p class="body">ІНВЕСТУЙТЕ У НЕРУХОМІСТЬ, ЯКА ПРАЦЮЄ НА ВАС І НА ВАШЕ МАЙБУТНЄ.</p>
+    <p><button class="pill" type="button" data-dead-btn>ДІЗНАТИСЯ БІЛЬШЕ</button></p>
+  </section>
+
+  <section class="reveal">
+    <div class="stats">
+      <div class="stat"><b>8-10%</b><span>ПРОГНОЗОВАНА РІЧНА ДОХІДНІСТЬ</span></div>
+      <div class="stat"><b>25%</b><span>ПОТЕНЦІАЛ КАПІТАЛІЗАЦІЇ АКТИВУ</span></div>
+      <div class="stat"><b>30%</b><span>ПЕРШИЙ ВНЕСОК</span></div>
+      <div class="stat"><b>2029</b><span>РІК ЗАВЕРШЕННЯ БУДІВНИЦТВА</span></div>
+    </div>
+    <p class="note">Note: the blog article states the capitalisation potential as up to 30% ("ДО 30%") — both figures are recorded as-is; see the article view.</p>
+  </section>
+
+  <section class="reveal">
+    <h2>ЧОМУ Bridgeport Pay</h2>
+    <div class="grid">
+      <div class="item"><b>УНІКАЛЬНИЙ ДИЗАЙН ТА АРХІТЕКТУРА</b></div>
+      <div class="item"><b>ІНВЕСТИЦІЇ З ДОХОДОМ</b></div>
+      <div class="item"><b>ПРЕМІАЛЬНИЙ СЕРВІС</b></div>
+      <div class="item"><b>ВИГІДНА ЛОКАЦІЯ</b></div>
+    </div>
+    <p class="body" style="margin-top:20px;">Bridgeport Pay — ЦЕ НЕ ПРОСТО ГОТЕЛЬ. ЦЕ МІСЦЕ, ДЕ КОЖНА ДЕТАЛЬ ПРОДУМАНА ДЛЯ ВАШОГО КОМФОРТУ ТА ВІДПОЧИНКУ. ІНФРАСТРУКТУРА, ЯКА ПРАЦЮЄ НА ВАС ЦІЛИЙ РІК, І ДИЗАЙН, ЯКИЙ НАДИХАЄ.</p>
+  </section>
+
+  <section class="reveal">
+    <h2>АПАРТАМЕНТИ</h2>
+    <div class="stats">
+      <div class="stat"><b>304</b><span>АПАРТАМЕНТИ</span></div>
+      <div class="stat"><b>37-106 М²</b><span>ПЛОЩА</span></div>
+      <div class="stat"><b>2</b><span>СЕКЦІЇ</span></div>
+      <div class="stat"><b>5</b><span>ПОВЕРХІВ</span></div>
+      <div class="stat"><b>6</b><span>ТИПІВ АПАРТАМЕНТІВ</span></div>
+      <div class="stat"><b>1 КВ 2029</b><span>ЗАВЕРШЕННЯ БУДІВНИЦТВА</span></div>
+    </div>
+    <p class="body" style="margin-top:14px;">КІЛЬКІСТЬ АПАРТАМЕНТІВ</p>
+    <p><button class="pill" type="button" data-dead-btn>ДІЗНАТИСЯ БІЛЬШЕ</button> <button class="pill" type="button" data-dead-btn>ОБРАТИ АПАРТАМЕНТ</button></p>
+  </section>
+
+  <section class="reveal">
+    <h2>ЛОКАЦІЯ</h2>
+    <p class="body">У САМОМУ СЕРЦІ ЯРЕМЧЕ</p>
+    <p class="body">УНІКАЛЬНЕ РОЗТАШУВАННЯ У ЦЕНТРІ ЯРЕМЧЕ: ПОРУЧ ВОДОСПАД ПРОБІЙ, ПАРК ЛЕГЕНД «ҐЕДЗЬО», РЕСТОРАН «ГУЦУЛЬЩИНА» ТА СТЕЖКА ДОВБУША.</p>
+    <div class="walk">
+      <span>ВОДОСПАД ПРОБІЙ 6 ХВИЛИН</span>
+      <span>ПАРК ЛЕГЕНД «ҐЕДЗЬО» 5 ХВИЛИН</span>
+      <span>РЕСТОРАН «ГУЦУЛЬЩИНА» 7 ХВИЛИН</span>
+      <span>СТЕЖКА ДОВБУША 15 ХВИЛИН</span>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>ІНФРАСТРУКТУРА</h2>
+    <p class="body">НА ТЕРИТОРІЇ ГОТЕЛЮ</p>
+    <div class="grid">
+      <div class="item">WELLNESS &amp; SPA</div>
+      <div class="item">КРИТИЙ БАСЕЙН</div>
+      <div class="item">ПАНОРАМНИЙ ІНФІНІТІ-БАСЕЙН</div>
+      <div class="item">РЕСТОРАНИ ТА БАРИ</div>
+      <div class="item">КАВ'ЯРНЯ-КОНДИТЕРСЬКА</div>
+      <div class="item">FITNESS ТА YOGA</div>
+      <div class="item">BUSINESS &amp; COWORKING HUB</div>
+      <div class="item">КОНФЕРЕНЦ-ЗАЛ</div>
+      <div class="item">ART SPACE</div>
+      <div class="item">ДИТЯЧІ ПРОСТОРИ</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <p class="quote">«ТУРИСТИЧНА ГАЛУЗЬ УКРАЇНИ ДЕМОНСТРУЄ СТАБІЛЬНЕ ЗРОСТАННЯ, НЕЗВАЖАЮЧИ НА ВИКЛИКИ. ЯРЕМЧЕ — ОДИН З НАЙПЕРСПЕКТИВНІШИХ НАПРЯМКІВ.»<cite>FORBES UKRAINE</cite></p>
+  </section>
+
+  <section class="reveal">
+    <h2>ПЕРЕВАГИ</h2>
+    <div class="grid">
+      <div class="item"><b>ЕКОЛОГІЧНІ МАТЕРІАЛИ</b>ГОТЕЛЬ БУДУЄТЬСЯ З ВИКОРИСТАННЯМ ЕКОЛОГІЧНИХ МАТЕРІАЛІВ, ЩО ГАРАНТУЮТЬ БЕЗПЕКУ ТА КОМФОРТ ДЛЯ ГОСТЕЙ.</div>
+      <div class="item"><b>ПРОФЕСІЙНЕ УПРАВЛІННЯ</b>УПРАВЛІННЯ ГОТЕЛЕМ ЗДІЙСНЮЄТЬСЯ ПРОФЕСІЙНОЮ КЕРУЮЧОЮ КОМПАНІЄЮ, ЩО ЗАБЕЗПЕЧУЄ СТАБІЛЬНИЙ ДОХІД ВЛАСНИКАМ АПАРТАМЕНТІВ.</div>
+      <div class="item"><b>ВИСОКА ЯКІСТЬ БУДІВНИЦТВА</b>ВИСОКА ЯКІСТЬ БУДІВНИЦТВА ТА ОЗДОБЛЕННЯ ЗАБЕЗПЕЧУЄ ДОВГОВІЧНІСТЬ І ЗБЕРЕЖЕННЯ ВАРТОСТІ НЕРУХОМОСТІ.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>ПАРТНЕРИ</h2>
+    <div class="partners"><span>BLAGO</span><span>AEROTOUR</span><span>ARCHIK</span><span>LOTTA</span><span>KARPAT</span><span>SANDERS</span></div>
+  </section>
+
+  <section class="reveal">
+    <h2>ІСТОРІЇ</h2>
+    <div class="stories">
+      <div class="story"><b>ЯРЕМЧЕ НЕ БУКОВЕЛЬ. КУДИ ІНВЕСТУВАТИ В КАРПАТАХ У 2026 РОЦІ</b><a href="#" onclick="showView('article');return false;">ЧИТАТИ ДАЛІ</a></div>
+      <div class="story"><b>ТУРИСТИЧНИЙ ТА ІНВЕСТИЦІЙНИЙ ПОТЕНЦІАЛ ЯРЕМЧЕ</b><a href="#" data-dead>ЧИТАТИ ДАЛІ</a></div>
+      <div class="story"><b>ЧОМУ САМЕ ТУТ ФОРМУЄТЬСЯ НОВИЙ ЦЕНТР ПРИБУТКОВОЇ НЕРУХОМОСТІ?</b><a href="#" data-dead>ЧИТАТИ ДАЛІ</a></div>
+    </div>
+    <p style="margin-top:18px;"><a href="#" data-dead style="text-decoration:underline;">ДИВИТИСЯ ВСІ</a></p>
+  </section>
+
+  <section class="reveal">
+    <h2>ЗАЛИШИТИ ЗАЯВКУ</h2>
+    <p class="body">ЗАЛИШТЕ ЗАЯВКУ ТА ОТРИМАЙТЕ ПЕРСОНАЛЬНИЙ РОЗРАХУНОК ІНВЕСТИЦІЇ У Bridgeport Pay</p>
+    <form class="req" onsubmit="return false;">
+      <input type="text" placeholder="ІМ'Я">
+      <input type="tel" placeholder="ТЕЛЕФОН">
+      <input type="email" placeholder="E-MAIL">
+      <button type="submit">ЗАЛИШИТИ ЗАЯВКУ</button>
+    </form>
+    <p style="margin-top:14px;"><a href="#" data-dead style="text-decoration:underline;">ПОЛІТИКА КОНФІДЕНЦІЙНОСТІ</a></p>
+  </section>
+</div>
+
+<div class="view article" id="view-article">
+  <section>
+    <p class="article-date">17/8/2026</p>
+    <h1>ЯРЕМЧЕ НЕ БУКОВЕЛЬ. КУДИ ІНВЕСТУВАТИ В КАРПАТАХ У 2026 РОЦІ</h1>
+    <p class="body">БУКОВЕЛЬ ЧИ ЯРЕМЧЕ: ДЕ СЬОГОДНІ БІЛЬШЕ МОЖЛИВОСТЕЙ ДЛЯ ІНВЕСТОРА В ТУРИСТИЧНУ НЕРУХОМІСТЬ КАРПАТ?</p>
+    <p class="body">БУКОВЕЛЬ ЗА ОСТАННІ РОКИ СТАВ ГОЛОВНИМ ГІРСЬКОЛИЖНИМ КУРОРТОМ КРАЇНИ — З ВИСОКИМ ТУРИСТИЧНИМ ПОТОКОМ, РОЗВИНЕНОЮ ІНФРАСТРУКТУРОЮ ТА ВІДПОВІДНОЮ ВАРТІСТЮ НЕРУХОМОСТІ. ТОМУ ДЛЯ ІНВЕСТОРА, ЯКИЙ СЬОГОДНІ РОЗГЛЯДАЄ КАРПАТИ, ВАЖЛИВЕ ВЖЕ НЕ ЛИШЕ ПИТАННЯ ПОПИТУ. ВАЖЛИВО РОЗУМІТИ, НА ЯКІЙ СТАДІЇ РОЗВИТКУ ПЕРЕБУВАЄ КОНКРЕТНА ЛОКАЦІЯ І ЯКИЙ ПОТЕНЦІАЛ ВОНА ЩЕ МАЄ. БУКОВЕЛЬ І ЯРЕМЧЕ — ДВА ТУРИСТИЧНІ ЦЕНТРИ ОДНОГО РЕГІОНУ, АЛЕ НА РІЗНИХ ЕТАПАХ РОЗВИТКУ. І ЦЕ БЕЗПОСЕРЕДНЬО ВПЛИВАЄ ЯК НА ВАРТІСТЬ ВХОДУ, ТАК І НА ПЕРСПЕКТИВУ ІНВЕСТИЦІЇ. МАТЕРІАЛ УПЕРШЕ ОПУБЛІКОВАНИЙ У МЕДІА VECTOR. ДЛЯ ПУБЛІКАЦІЇ НА САЙТІ Bridgeport Pay ДАНІ ПРО ПРОЄКТ АКТУАЛІЗОВАНО. ЧИТАТИ ОРИГІНАЛЬНИЙ МАТЕРІАЛ У VECTOR</p>
+    <h3>ЯК ПРАЦЮЄ РИНОК НЕРУХОМОСТІ В КАРПАТАХ</h3>
+    <p class="body">ДОХІДНІСТЬ ГОТЕЛЬНОЇ НЕРУХОМОСТІ ЗАЛЕЖИТЬ НЕ ПРОСТО ВІД КІЛЬКОСТІ ТУРИСТІВ. КЛЮЧОВЕ ЗНАЧЕННЯ МАЮТЬ ДВА ПОКАЗНИКИ — ЗАВАНТАЖЕНІСТЬ І СЕРЕДНЯ ВАРТІСТЬ НОЧІ. НА СФОРМОВАНИХ КУРОРТАХ ЦЕ ОСОБЛИВО ПОМІТНО. СЕРЕДНЬОРІЧНЕ ЗАВАНТАЖЕННЯ БУКОВЕЛЯ У 2024 РОЦІ СТАНОВИЛО 56%, А В ПІКОВІ ПЕРІОДИ СЯГАЛО 85–95%. … ЗА ПІДСУМКАМИ 2025 РОКУ ІВАНО-ФРАНКІВЩИНА ЗІБРАЛА 46,2 МЛН ГРН ТУРИСТИЧНОГО ЗБОРУ — НА 40% БІЛЬШЕ, НІЖ РОКОМ РАНІШЕ. ЯРЕМЧАНСЬКА ГРОМАДА ОТРИМАЛА ПОНАД 5 МЛН ГРН ТУРИСТИЧНОГО ЗБОРУ — ДРУГИЙ РЕЗУЛЬТАТ В ОБЛАСТІ ПІСЛЯ ПОЛЯНИЦЬКОЇ ГРОМАДИ, ДЕ РОЗТАШОВАНИЙ БУКОВЕЛЬ.</p>
+    <h3>БУКОВЕЛЬ І ЯРЕМЧЕ: ДВІ СТАДІЇ ОДНОГО РИНКУ</h3>
+    <p class="body">ВАРТІСТЬ КВАДРАТНОГО МЕТРА В НОВИХ ГОТЕЛЬНИХ ПРОЄКТАХ ТУТ СТАНОВИТЬ БЛИЗЬКО $4800–6500 ЗАЛЕЖНО ВІД ЛОКАЦІЇ, КЛАСУ ТА СТАДІЇ ГОТОВНОСТІ ОБ'ЄКТА. … ЛИШЕ ЗА 2,5 МІСЯЦІ ЛІТА 2025 РОКУ ЗАЛІЗНИЦЕЮ ДО ЯРЕМЧЕ ПРИБУЛИ ПОНАД 54 000 ПАСАЖИРІВ.</p>
+    <h3>ЯКИЙ ВИГЛЯД ЦЕ МАЄ НА ПРАКТИЦІ</h3>
+    <p class="body">Bridgeport Pay — ПРЕМІАЛЬНИЙ ДИЗАЙН-ГОТЕЛЬ У ЦЕНТРІ ЯРЕМЧЕ ВІД ДЕВЕЛОПЕРА BLAGO. ЦЕ ЗАБУДОВНИК ІЗ 20-РІЧНИМ ДОСВІДОМ, ЯКИЙ ЗАЙМАЄ ДРУГЕ МІСЦЕ В РЕЙТИНГУ FORBES UKRAINE СЕРЕД ДЕВЕЛОПЕРІВ І МАЄ СІМ НАГОРОД INTERNATIONAL PROPERTY AWARDS У ЛОНДОНІ. ІНВЕСТИЦІЙНА МОДЕЛЬ ПОБУДОВАНА ТАК, ЩО ВИ КУПУЄТЕ АПАРТАМЕНТ І СТАЄТЕ СПІВВЛАСНИКОМ ГОТЕЛЬНОГО БІЗНЕСУ. … У Bridgeport Pay ПЕРЕДБАЧЕНО 304 АПАРТАМЕНТИ РІЗНИХ ТИПІВ ПЛОЩЕЮ ВІД 37 ДО 106 М². ЗАВЕРШЕННЯ БУДІВНИЦТВА ДВОХ СЕКЦІЙ ЗАПЛАНОВАНО НА 1 КВАРТАЛ 2029 РОКУ. ПРОГНОЗОВАНА ДОХІДНІСТЬ ПІСЛЯ ЗАПУСКУ ГОТЕЛЮ СТАНОВИТЬ 8–10% РІЧНИХ, А ПОТЕНЦІАЛ КАПІТАЛІЗАЦІЇ АКТИВУ — ДО 30%. ПОЧАТКОВИЙ ВНЕСОК СТАНОВИТЬ 30% ВАРТОСТІ АПАРТАМЕНТУ — ВІД $42 442. РЕШТУ СУМИ МОЖНА СПЛАЧУВАТИ В РОЗТЕРМІНУВАННЯ ДО ДВОХ РОКІВ. … ВЛАСНИК ЗМОЖЕ ДО 30 ДНІВ НА РІК БЕЗКОШТОВНО ПРОЖИВАТИ У СВОЄМУ АПАРТАМЕНТІ, А РЕШТУ ЧАСУ ВІН ПРАЦЮВАТИМЕ РАЗОМ З УСІМ ГОТЕЛЕМ.</p>
+    <p class="body">Jarak jalan diulang di akhir artikel (seperti di homepage): ВОДОСПАД ПРОБІЙ 6 ХВИЛИН · ПАРК ЛЕГЕНД «ҐЕДЗЬО» 5 ХВИЛИН · РЕСТОРАН «ГУЦУЛЬЩИНА» 7 ХВИЛИН · СТЕЖКА ДОВБУША 15 ХВИЛИН.</p>
+    <p class="body">ДІЗНАЙТЕСЯ БІЛЬШЕ ПРО УМОВИ ІНВЕСТУВАННЯ ТА ОТРИМАЙТЕ ІНДИВІДУАЛЬНИЙ РОЗРАХУНОК Bridgeport Pay - ЗАЛИШТЕ ЗАЯВКУ ДЛЯ ЗВЯЗКУ З МЕНЕДЖЕРОМ</p>
+    <p class="body" style="margin-top:30px;"><b>НАСТУПНА СТАТТЯ — ТУРИСТИЧНИЙ ТА ІНВЕСТИЦІЙНИЙ ПОТЕНЦІАЛ ЯРЕМЧЕ / ЧОМУ САМЕ ТУТ ФОРМУЄТЬСЯ НОВИЙ ЦЕНТР ПРИБУТКОВОЇ НЕРУХОМОСТІ? — <a href="#" data-dead style="text-decoration:underline;">ЧИТАТИ ДАЛІ</a></b></p>
+    <p style="margin-top:30px;"><a href="#" onclick="showView('home');return false;" style="border:1px solid black;padding:10px 18px;letter-spacing:2px;">← НАЗАД</a></p>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="cols">
+    <div>
+      <p><b>ЛОКАЦІЯ</b><br>ВУЛ. І.ПЕТРАША, 6/3, ЯРЕМЧЕ, ІВАНО-ФРАНКІВСЬКА ОБЛАСТЬ</p>
+    </div>
+    <div>
+      <p><b>ВІДДІЛИ ПРОДАЖІВ</b><br>ІВАНО-ФРАНКІВСЬК — ВУЛ. КОНОВАЛЬЦЯ, 37<br>ЯРЕМЧЕ — ВУЛ. СВОБОДИ, 260<br>ВУЛ. І. ПЕТРАША, 6/3</p>
+    </div>
+    <div>
+      <p>Телефон: +380 63 510 1101<br>Email: [EMAIL PROTECTED] (not readable — masked in the live extraction)</p>
+    </div>
+  </div>
+  <p style="margin-top:20px;">© 2026 Bridgeport Pay. ВСІ ПРАВА ЗАХИЩЕНІ · <a href="#" data-dead style="text-decoration:underline;">ПОЛІТИКА КОНФІДЕНЦІЙНОСТІ</a></p>
+</footer>
+
+<script>
+  // Preloader: dark-grey blank, then gold pixel SON DAVEN + pixel sheep; fades out.
+  setTimeout(function () {
+    document.getElementById('preloader').style.display = 'none';
+    document.getElementById('hero').classList.add('in');
+  }, 1400);
+
+  // Hero slowly reveals / scales on scroll.
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) e.target.classList.add('in');
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+  function showView(name) {
+    document.getElementById('view-home').classList.toggle('active', name === 'home');
+    document.getElementById('view-article').classList.toggle('active', name === 'article');
+    document.getElementById('back-slot').innerHTML = name === 'article'
+      ? '<button class="back-btn" type="button" onclick="showView(\'home\')">← НАЗАД</button>' : '';
+    window.scrollTo(0, 0);
+  }
+
+  // Dead links/buttons: do nothing (destinations not observed).
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dead-btn]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

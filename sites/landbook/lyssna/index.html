@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadline One — Test what users think, before you ship</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: white; color: black; }
+  header { display: flex; align-items: center; gap: 24px; padding: 16px 40px; background: white; flex-wrap: wrap; }
+  .logo { font-size: 26px; font-weight: 900; color: teal; }
+  nav { display: flex; gap: 22px; margin: 0 auto; flex-wrap: wrap; font-size: 15px; }
+  nav span, nav button { cursor: pointer; background: none; border: none; font-size: 15px; font-family: sans-serif; color: black; }
+  .login { background: white; border: 1px solid gray; border-radius: 6px; padding: 9px 18px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .signup { background: teal; color: white; border: none; border-radius: 6px; padding: 10px 18px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .hero { padding: 56px 40px 40px; text-align: center; }
+  .pill { display: inline-block; background: teal; color: white; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: bold; }
+  .hero .report { margin-top: 14px; font-size: 15px; }
+  .hero h1 { margin: 18px auto 0; font-size: 52px; line-height: 1.1; max-width: 820px; }
+  .hero h1 u { color: teal; }
+  .hero .sub { margin: 18px auto 0; font-size: 18px; line-height: 1.6; max-width: 720px; }
+  .hero .cta { margin-top: 24px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-teal { background: teal; color: white; border: none; border-radius: 6px; padding: 13px 26px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-outline { background: white; color: black; border: 1px solid gray; border-radius: 6px; padding: 13px 26px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .hero .fine { margin-top: 14px; font-size: 14px; color: dimgray; }
+  .hero-panel { margin: 32px auto 0; max-width: 980px; min-height: 300px; background: whitesmoke; border: 1px solid lightgray; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; line-height: 1.7; color: dimgray; }
+  section { padding: 56px 40px; }
+  section h2 { font-size: 32px; line-height: 1.2; }
+  section p { margin-top: 12px; font-size: 16px; line-height: 1.6; }
+  .center { text-align: center; max-width: 780px; margin: 0 auto; }
+  .imgbox { min-height: 140px; background: whitesmoke; border: 1px solid lightgray; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 15px; line-height: 1.6; color: dimgray; margin-top: 24px; }
+  .steps { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .step { flex: 1 1 240px; }
+  .step b.num { display: block; font-size: 28px; color: teal; }
+  .step h3 { margin-top: 8px; font-size: 19px; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .chips span { background: whitesmoke; border: 1px solid lightgray; border-radius: 999px; padding: 8px 16px; font-size: 14px; }
+  .cards { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .card { flex: 1 1 260px; background: whitesmoke; border-radius: 8px; padding: 24px; }
+  .card.blue { background: aliceblue; }
+  .card.cream { background: cornsilk; }
+  .card h3 { font-size: 18px; }
+  .card .who { margin-top: 14px; font-size: 14px; font-weight: bold; }
+  .card .role { font-size: 14px; color: dimgray; }
+  .green { background: honeydew; }
+  .green-flex { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .green-flex > div { flex: 1 1 300px; }
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown > button { background: white; border: 1px solid teal; border-radius: 6px; padding: 6px 12px; font-size: 32px; font-weight: bold; color: teal; cursor: pointer; }
+  .dropdown ul { display: none; position: absolute; left: 0; top: 100%; background: white; border: 1px solid lightgray; border-radius: 6px; list-style: none; min-width: 220px; z-index: 5; }
+  .dropdown.open ul { display: block; }
+  .dropdown ul li button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; font-size: 15px; cursor: pointer; font-family: sans-serif; }
+  .bullets { margin-top: 20px; line-height: 2; font-size: 16px; }
+  .sec-list { margin-top: 24px; line-height: 2; font-size: 16px; }
+  .cta-band { background: teal; color: white; text-align: center; padding: 64px 40px; }
+  .cta-band h2 { font-size: 36px; }
+  footer { background: teal; color: white; padding: 48px 40px 32px; }
+  footer .cols { display: flex; gap: 28px; flex-wrap: wrap; }
+  footer .cols div { flex: 1 1 150px; font-size: 13px; line-height: 2; }
+  footer .cols b { display: block; font-size: 14px; }
+  footer .copy { margin-top: 28px; font-size: 13px; }
+  .plans { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
+  .plan { flex: 1 1 240px; border: 1px solid lightgray; border-radius: 8px; padding: 24px; }
+  .plan h3 { font-size: 20px; }
+  .plan .price { margin-top: 10px; font-size: 26px; font-weight: bold; }
+  .plan ul { margin-top: 16px; line-height: 2; font-size: 15px; padding-left: 18px; }
+  .note { padding: 24px 40px; font-size: 14px; color: dimgray; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">Threadline One</span>
+  <span style="font-size: 13px;">Get paid to test</span>
+  <nav>
+    <span>Platform</span>
+    <span>Customers</span>
+    <span>Solutions</span>
+    <button type="button" onclick="showView('pricing')">Pricing</button>
+    <span>Resources</span>
+  </nav>
+  <button class="login" type="button">Log in</button>
+  <button class="signup" type="button">Sign up</button>
+</header>
+
+<div id="view-home" class="view active">
+  <div class="hero">
+    <span class="pill">NEW</span>
+    <p class="report">AI in user research: Your 2025 benchmark report is here.</p>
+    <h1>Test what users think, <u>before you ship</u></h1>
+    <p class="sub">Understand, validate, and optimize every decision — with the all-in-one user research platform that takes you from idea to impact.</p>
+    <div class="cta">
+      <button class="btn-teal" type="button">Sign up for free</button>
+      <button class="btn-outline" type="button">Book a demo</button>
+    </div>
+    <p class="fine">No credit card required &nbsp;·&nbsp; 4.5/5 rating</p>
+    <div class="hero-panel">[GAMBAR &mdash; layar survei dan test, dengan tiga kursor bundar kecil; nama yang terlihat: Kamilla, John, Melissa, Kate]</div>
+  </div>
+
+  <section>
+    <div class="center">
+      <p>Trusted by 320,000+ designers, marketers, researchers, and product leaders to validate their decisions</p>
+      <p>Threadline One&rsquo;s test panel gives you access to 690,000+ verified participants around the world – filtered by age, gender, location, and more, for fast, accurate responses.</p>
+      <p>Set up a study in minutes — no expertise needed</p>
+      <p>Run a free test to see why over 320,000 teams trust Threadline One</p>
+      <p>Test your prototype</p>
+      <button class="btn-teal" type="button">Start testing</button>
+      <p>No credit card required</p>
+    </div>
+    <div class="imgbox">[GAMBAR &mdash; baris logo perusahaan]</div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b class="num">1</b><h3>Create your study in minutes</h3><p>Set up interviews, surveys, or usability tests. Combine multiple methodologies.</p></div>
+      <div class="step"><b class="num">2</b><h3>Find your target audience with ease</h3><p>690,000+ verified participants, with filters and screeners to reach exactly the users you need.</p></div>
+      <div class="step"><b class="num">3</b><h3>Get actionable results to share</h3><p>See feedback in minutes, synthesize insights, and share clear reports to guide your decisions.</p></div>
+    </div>
+    <p><button class="btn-outline" type="button">Explore the platform</button></p>
+  </section>
+
+  <section>
+    <h2>User insight, at every stage</h2>
+    <p>Whether you&rsquo;re exploring new ideas, improving usability, or aligning teams, Threadline One helps you run the</p>
+    <div class="chips">
+      <span>Understand users and their context</span>
+      <span>Validate ideas before you build</span>
+      <span>Improve usability and remove friction</span>
+      <span>Optimize conversion and performance</span>
+      <span>Shape products and feature prioritization</span>
+      <span>Improve messaging and positioning</span>
+      <span>Evaluate impact after launch</span>
+      <span>Align teams around user evidence</span>
+    </div>
+    <p>Move beyond assumptions and build a shared understanding of who your users are and how their world a</p>
+    <div class="imgbox">[GAMBAR &mdash; gambar besar section user insight]</div>
+  </section>
+
+  <section>
+    <h2>Trusted by leading teams</h2>
+    <p>From startups to global enterprises, leading teams rely on Threadline One to validate ideas, run studies, an</p>
+    <div class="cards">
+      <div class="card blue"><p>&ldquo;After conducting a card sort, I realized I had designed the navigation completely wrong. The feedba</p><p class="who">Eden Sinclair</p><p class="role">UX designer</p><p>RSPCA improves navigation and accessibility</p></div>
+      <div class="card cream"><p>&ldquo;We gained insights into which USPs were most relevant to our users. This informed our strategy of s</p><p class="who">Sonal Malhotra</p><p class="role">UX Research Lead at Klarna</p><p>Klarna gets same-day insights to guide decisions</p></div>
+      <div class="card blue"><p>&ldquo;Not only did we see better engagement – it translated into sales.&rdquo; FORM boosted engagement by 89% B</p><p class="who">Blaze Jemc</p><p class="role">Director of eCommerce at FORM</p></div>
+      <div class="card cream"><p>&ldquo;It&rsquo;s incredible that Threadline One can unblock a decision I&rsquo;m trying to make in just a matter of hours.&rdquo; N</p><p class="who">Ali Maggioncalda</p><p class="role">Lead Product Manager</p><p>Nuna cut onboarding time by 80%</p></div>
+    </div>
+  </section>
+
+  <section class="green">
+    <div class="green-flex">
+      <div>
+        <h2>Solutions tailored for
+          <span class="dropdown" id="roleDropdown">
+            <button type="button" onclick="toggleDropdown()" aria-haspopup="true">designers &#9662;</button>
+            <ul>
+              <li><button type="button" onclick="pickRole('designers')">designers</button></li>
+              <li><button type="button" onclick="pickRole('marketers')">marketers</button></li>
+              <li><button type="button" onclick="pickRole('product managers')">product managers</button></li>
+              <li><button type="button" onclick="pickRole('researchers')">researchers</button></li>
+            </ul>
+          </span>
+        </h2>
+        <p>Design better product experiences with real user feedback.</p>
+        <ul class="bullets">
+          <li>Understand user needs and behaviors to inform design decisions.</li>
+          <li>Validate prototypes and design concepts before development.</li>
+          <li>Improve usability so users can navigate and complete tasks with ease.</li>
+        </ul>
+        <p><button class="btn-outline" type="button">Learn more</button></p>
+      </div>
+      <div class="imgbox">[GAMBAR &mdash; gambar section solutions]</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Skip starting from scratch</h2>
+    <p>Explore our template library to discover a wide range of pre-designed templates.</p>
+    <div class="cards">
+      <div class="card"><h3>Usability Testing Platform</h3><p>Test the online shopping experience</p><p>Test how easily users can find specific products and return information on your ecommerce site.</p><p><button class="btn-outline" type="button">Use this template</button></p></div>
+      <div class="card"><h3>User Testing Platform</h3><p>Assess early prototypes</p><p>Evaluate and refine early stage app or website prototypes by gathering valuable user insights.</p></div>
+      <div class="card"><h3>Evaluate pricing models for your product</h3><p>Refine pricing strategies, gauge sensitivity, and maximize revenue with surveys tailored to your tar</p></div>
+      <div class="card"><h3>Improve information architecture</h3><p>Assess content categorization and navigation with closed card sorting for improved information archi</p></div>
+      <div class="card"><h3>Optimize your email subject lines</h3><p>Uncover the perfect email subject lines to improve open rates, sentiment scores, and click-through r</p></div>
+    </div>
+    <p><button class="btn-outline" type="button">See all templates</button></p>
+  </section>
+
+  <section>
+    <h2>Security &amp; compliance your CTO will love</h2>
+    <ul class="sec-list">
+      <li><b>Team management</b> — Easily invite, add, and remove team members from a single location.</li>
+      <li><b>SOC 2 compliant</b> — Our software has passed the security of the strictest enterprises worldwide.</li>
+      <li><b>GDPR compliant</b> — We are committed to protecting the security, confidentiality, and privacy of personal data we proces</li>
+      <li><b>Single sign-on</b> — We offer support for single sign-on (Google SSO, SAML).</li>
+      <li><b>Custom password policy</b> — Enforce password complexity rules that will apply to all team members on your account.</li>
+      <li><b>Agreements &amp; oversight</b> — Built in controls for legal agreements, access controls, and budget management.</li>
+    </ul>
+    <div class="imgbox">[GAMBAR &mdash; logo-logo keamanan]</div>
+    <div class="imgbox">[GAMBAR &mdash; logo-logo perusahaan]</div>
+  </section>
+
+  <div class="cta-band">
+    <h2>Wondering what your users will say? Just ask</h2>
+  </div>
+</div>
+
+<div id="view-pricing" class="view">
+  <section>
+    <h2>Plans and pricing</h2>
+    <p>Our platform is priced to suit teams of all sizes.</p>
+    <p>Collecting responses from our participant panel is priced separately on all plans.</p>
+    <p>Billed Annually &nbsp;·&nbsp; Billed Monthly</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0 USD / month</p>
+        <p>For small teams starting their experience research journey.</p>
+        <p><button class="btn-teal" type="button">Sign up for free</button></p>
+        <p>No credit card required</p>
+        <ul>
+          <li>Plan limits</li>
+          <li>Unlimited quick studies</li>
+          <li>3 seats included</li>
+          <li>15 self-recruited test and survey responses</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>Growth</h3>
+        <p class="price">$166 USD / month</p>
+        <p>For teams scaling research across their organization.</p>
+        <p><button class="btn-teal" type="button">Get started for free</button></p>
+        <ul>
+          <li>5 in-depth studies per month</li>
+          <li>5 seats included</li>
+          <li>Unlimited self-recruited test and survey</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>Enterprise</h3>
+        <p class="price">Talk to sales</p>
+        <p>For large organizations that need tailored support and security.</p>
+        <p><button class="btn-outline" type="button">Book a demo</button></p>
+        <ul>
+          <li>Custom in-depth studies</li>
+          <li>Unlimited seats</li>
+        </ul>
+      </div>
+    </div>
+    <p><button class="btn-outline" type="button" onclick="showView('home')">Back to homepage</button></p>
+  </section>
+</div>
+
+<footer>
+  <div class="cols">
+    <div><b>Company</b>About us<br>Careers<br>Cookie settings<br>Customers<br>LLM info<br>Privacy policy<br>Security information<br>Status page<br>Terms &amp; conditions<br>Trust centre</div>
+    <div><b>Integrations</b>Figma<br>Google Calendar<br>Google Meet<br>Microsoft Outlook<br>Microsoft Teams<br>Zoom</div>
+    <div><b>Platform</b>Overview<br>Analysis features<br>Card sorting<br>First click testing<br>Five second testing<br>Live website testing<br>MCP server<br>Mobile testing<br>Observer rooms<br>Panel order calculator<br>Preference testing<br>Prototype testing<br>Recordings<br>Research AI<br>Research panel<br>Screeners<br>Self recruitment<br>Spaces &amp; wallets<br>Surveys<br>Tree testing<br>User interviews<br>Sign in</div>
+    <div><b>Solutions for</b>Concept testing<br>Desirability testing<br>Enterprise UX<br>Financial services<br>Gaming industry<br>Insurance<br>Marketers<br>Market research<br>Product designers<br>Product managers<br>Retail &amp; eCommerce<br>Software &amp; SaaS<br>Travel industry<br>Usability testing<br>User research</div>
+    <div><b>Support</b>Book demo<br>Contact us<br>Help centre<br>Professional Services</div>
+    <div><b>Resources</b>Resources hub<br>AI skills<br>Blog<br>Events<br>Guides<br>Reports<br>Sample size calculator<br>Templates<br>Videos</div>
+    <div><b>Compare</b>Threadline One vs Dscout<br>Threadline One vs Lookback<br>Threadline One vs Maze<br>Threadline One vs Optimal Workshop<br>Threadline One vs Userlytics<br>Threadline One vs UserTesting</div>
+  </div>
+  <div class="imgbox">[GAMBAR &mdash; gambar award kecil]</div>
+  <p class="copy">&copy; 2026 Threadline One.</p>
+</footer>
+
+<p class="note">Heading section hijau pucat adalah dropdown pilih-peran (klik), bukan kata berputar otomatis &mdash; koreksi inspeksi terminal. Bullet yang tampil adalah bullet untuk peran &ldquo;designers&rdquo;.</p>
+
+<script>
+  function showView(name) {
+    document.getElementById('view-home').classList.toggle('active', name === 'home');
+    document.getElementById('view-pricing').classList.toggle('active', name === 'pricing');
+    window.scrollTo(0, 0);
+  }
+  function toggleDropdown() {
+    document.getElementById('roleDropdown').classList.toggle('open');
+  }
+  function pickRole(role) {
+    var btn = document.querySelector('#roleDropdown > button');
+    btn.innerHTML = role + ' \u25BE';
+    document.getElementById('roleDropdown').classList.remove('open');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable &amp; Co Group — Product Engineer</title>
+<style>
+:root{--bg:#070707;--ink:#ecebe6;--ink1:#c6c5c0;--ink2:#c3cbd6;--ink3:#a6b0be;--line:#1c1c1b;--cold:#bcd8ff;--g:24px;
+ --sans:system-ui,"Segoe UI",Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+canvas#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glow{position:fixed;left:50%;top:50%;width:70vmin;height:70vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,79,134,.22),rgba(188,216,255,.08) 40%,transparent 70%);z-index:0;pointer-events:none}
+.brand{position:fixed;top:22px;left:var(--g);z-index:10;font-size:15px;font-weight:500;letter-spacing:.01em}
+#rail{position:fixed;top:22px;right:var(--g);z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px}
+#rail a{display:flex;align-items:center;gap:10px;color:var(--ink3);height:20px;transition:height .45s cubic-bezier(.2,.7,.1,1),color .3s}
+#rail a span{transition:opacity .25s,transform .25s}
+#rail a i{display:block;height:1px;width:10px;background:var(--line);transition:width .3s,background .3s}
+#rail a:hover{color:var(--ink)}
+#rail a:hover span{background:linear-gradient(90deg,#ffc6a0,#c6adff 45%,#a4deff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#rail a:hover i{background:var(--cold)}
+#rail a.on{color:var(--ink);height:26px}
+#rail a.on i{background:var(--cold);width:28px;box-shadow:0 0 8px var(--cold)}
+main{position:relative;z-index:2}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);padding:0 var(--g)}
+section.grid{padding-top:150px;padding-bottom:60px;min-height:100vh;align-content:start}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.ttl{grid-column:1/-1;font:500 clamp(72px,10.5vw,176px)/.85 var(--sans);letter-spacing:-.035em;margin:18px 0 40px}
+.ttl span{display:inline-block;opacity:0;filter:blur(.22em);transform:translateY(-.42em) scale(.98);transition:opacity .45s ease-in,filter .45s ease-in,transform .55s cubic-bezier(.5,0,.9,.4)}
+.ttl.on span{opacity:1;filter:blur(0);transform:none;transition:opacity .7s ease-out .28s,filter .9s ease-out .28s,transform 1s cubic-bezier(.16,.8,.2,1) .28s}
+.lead{grid-column:1/span 6;font-size:22px;line-height:1.35;color:var(--ink1)}
+.tags{grid-column:1/-1;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink2);margin-top:40px}
+.cue{grid-column:1/-1;margin-top:60px;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--ink3);display:flex;align-items:center;gap:12px}
+.cue i{width:6px;height:6px;border-radius:50%;background:var(--cold);animation:cuedot 2.8s ease-in-out infinite}
+@keyframes cuedot{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(8px)}}
+.col{grid-column:span 4;border-top:1px solid var(--line);padding-top:16px;margin-top:30px;color:var(--ink1)}
+.col b{display:block;color:var(--ink);font-weight:500;margin-bottom:6px}
+.princ{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.princ span{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14.5px;color:var(--ink1);background:rgba(7,7,7,.6)}
+.tl{grid-column:1/span 8;margin-top:40px;border-top:1px solid var(--line)}
+.tl div{display:grid;grid-template-columns:160px 100px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink1)}
+.tl b{color:var(--ink);font-weight:500}
+.plate{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);margin-top:80px;position:relative}
+.plate .img{grid-column:1/span 8;aspect-ratio:16/10;border-radius:24px;overflow:hidden;position:relative;padding:34px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.plate .meta{grid-column:9/span 4;align-self:end}
+.plate h3{font:500 54px/.95 var(--sans);letter-spacing:-.03em;margin:10px 0 16px}
+.plate p{color:var(--ink1);margin-bottom:18px}
+.plate .w{display:inline-block;border:1px solid var(--line);border-radius:2px;padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin-right:8px;color:var(--ink2)}
+.plate .open{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink)}
+.notes{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g);margin-top:28px}
+.note{border-left:1px solid var(--cold);padding-left:14px;color:var(--ink1);font-size:14.5px;opacity:0;transform:translateY(20px);transition:opacity .7s ease-out .95s,transform .8s cubic-bezier(.16,.8,.2,1) .95s}
+.note.on{opacity:1;transform:none}
+.note b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink);margin-bottom:6px;font-weight:400}
+.rec{grid-column:1/span 9;margin-top:30px}
+.rec div{display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rec span:first-child{color:var(--ink)}.rec span{color:var(--ink1)}
+.made{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);margin-top:30px}
+.made div{border-top:1px solid var(--line);padding-top:16px}
+.made .n{display:block;font:300 clamp(56px,6.4vw,104px)/.94 var(--sans);letter-spacing:-.03em;margin:10px 0}
+.made p{color:var(--ink1);font-size:14.5px}
+#end h1{grid-column:1/-1;font:300 clamp(56px,6.4vw,104px)/.94 var(--sans);letter-spacing:-.02em;margin:24px 0 40px}
+.contact-row{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.contact-row a,.contact-row button{border:1px solid var(--line);border-radius:999px;padding:12px 20px;color:var(--ink);background:rgba(7,7,7,.6);font:inherit;cursor:pointer}
+.contact-row .c{margin-left:auto;color:var(--ink3);border:0;padding:0}
+.serif{font-family:var(--serif);font-style:italic}
+@media (max-width:860px){#rail{display:none}.lead,.tl,.rec,.plate .img,.plate .meta{grid-column:1/-1}.col{grid-column:1/-1}.notes,.made{grid-template-columns:1fr 1fr}.tl div,.rec div{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ttl span,.note{opacity:1;filter:none;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+<a class="brand" href="#noise">Sable &amp; Co Group</a>
+<nav id="rail" aria-label="Sections">
+ <a href="#noise"><span>01 Noise</span><i></i></a><a href="#core"><span>02 Core</span><i></i></a><a href="#whole"><span>03 Whole</span><i></i></a><a href="#live"><span>04 Live</span><i></i></a>
+ <a href="#about"><span>About</span><i></i></a><a href="#work"><span>Work</span><i></i></a><a href="#pl01"><span>Price of Principle</span><i></i></a><a href="#pl02"><span>Orbit OS</span><i></i></a>
+ <a href="#work"><span>Knight Hopper</span><i></i></a><a href="#pl04"><span>Kraiove</span><i></i></a><a href="#made"><span>This site</span><i></i></a><a href="#work"><span>More work</span><i></i></a>
+ <a href="#recognition"><span>Recognition</span><i></i></a><a href="#recognition"><span>Experience</span><i></i></a><a href="#end"><span>Contact</span><i></i></a>
+</nav>
+<main>
+ <section class="grid" id="noise">
+  <div class="label" style="grid-column:1/-1">01 NOISE</div>
+  <h2 class="ttl"><span>Starting in the noise</span></h2>
+  <p class="lead">I am Sable &amp; Co Group, a product engineer. Every product starts as a hundred loose thoughts; for fifteen years I have turned them into things people use.</p>
+  <div class="tags">NORTHWAVE CAMPAIGN · ORBIT OS · CORVEX · VAULTCOIN</div>
+  <div class="cue"><i></i>SCROLL</div>
+ </section>
+
+ <section class="grid" id="about">
+  <div class="label" style="grid-column:1/-1">ABOUT</div>
+  <h2 class="ttl"><span>What I do</span></h2>
+  <p class="lead">For fifteen years I have built products for screens and software that quietly runs behind them. My work is design-led and engineering-deep: I design, build and ship products end to end.</p>
+  <p class="lead" style="grid-column:7/span 6;font-size:17px;margin-top:20px">For each product, a hundred decisions become one clear story — design, interaction, performance, release.</p>
+  <div class="princ"><span>Own the whole product</span><span>Keep it light</span><span>Design in systems</span><span>Make it last</span><span>Ship what matters</span></div>
+  <div class="tags" id="work">SELECTED WORK &nbsp;·&nbsp; 05 PLATES · 05 MORE BELOW</div>
+ </section>
+
+ <section class="grid" id="core">
+  <div class="label" style="grid-column:1/-1">02 CORE</div>
+  <h2 class="ttl"><span>Finding the core</span></h2>
+  <p class="lead">One person for every layer of the product: design, interaction, front end, back end, apps.</p>
+  <div class="col"><b>Own it end to end.</b>Concept, architecture, release.</div>
+  <div class="col"><b>Keep it fast.</b>Performance is part of the feature.</div>
+  <div class="col"><b>One room.</b>Design, product and engineering agree before the code.</div>
+  <div class="tags">TYPESCRIPT · REACT · REACT NATIVE · NEXT.JS · NODE · GRAPHQL · WEBGL</div>
+ </section>
+
+ <section class="grid" id="whole">
+  <div class="label" style="grid-column:1/-1">03 WHOLE</div>
+  <h2 class="ttl"><span>Making it whole</span></h2>
+  <p class="lead">A working whole first, polish second, on whatever screen it lives: a browser, a TV, a phone.</p>
+  <div class="col"><b>Prove it early.</b>Rough MVPs that test the idea.</div>
+  <div class="col"><b>Build all of it.</b>Site, API and app from scratch.</div>
+  <div class="col"><b>Lead it.</b>React Native lead at VaultCoin, team lead at Clover Labs.</div>
+  <div class="tags">WEB · TV · IOS · ANDROID</div>
+ </section>
+
+ <section class="grid" id="live">
+  <div class="label" style="grid-column:1/-1">04 LIVE</div>
+  <h2 class="ttl"><span>Letting it live</span></h2>
+  <p class="lead">Shipped, and still changing: a Northwave campaign that won a Web Honor, a TV platform with 18 million users and a crypto app that still ships.</p>
+  <div class="tl">
+   <div><b>Crown Studio</b><span>2023–24</span><span>A Northwave campaign, Last Round: The Challenge. Web Honor 2024.</span></div>
+   <div><b>Orbit OS</b><span>2025–now</span><span>A TV launcher where features and experiments ship without a firmware release.</span></div>
+   <div><b>Corvex</b><span>2022–23</span><span>Internal tools for traders.</span></div>
+   <div><b>VaultCoin</b><span>2018–20</span><span>Led the mobile app for a custodial crypto wallet.</span></div>
+  </div>
+  <div class="tags">WEB HONORS · SITE LAURELS · STYLE DESIGN PRIZE · KAF ×2</div>
+
+  <article class="plate" id="pl01">
+   <div class="img" style="background:radial-gradient(circle at 70% 30%,rgba(243,178,60,.35),transparent 50%),linear-gradient(150deg,#1e8f78,#0b3b33 60%,#070707)">
+    <span>ON AVERAGE, PEOPLE WOULD LEAVE THEIR DOG'S POOP ON THE SIDEWALK FOR $100</span>
+    <span style="font-size:30px;letter-spacing:-.01em;font-family:var(--sans);font-weight:500">EVERYONE HAD A PRICE.</span>
+    <span>HOW MUCH WOULD IT TAKE FOR YOU TO DO WHAT YOU SWORE YOU'D NEVER DO?</span>
+    <span style="color:#f3b23c">LAST ROUND: THE CHALLENGE</span>
+   </div>
+   <div class="meta">
+    <div class="label">PL01</div>
+    <h3>Price of Principle</h3>
+    <p>A Northwave campaign that asked the internet a question: how much is your integrity worth?</p>
+    <p class="label">PRICE OF PRINCIPLE, NORTHWAVE, THE PRICE OF PRINCIPLE</p>
+    <span class="w">ROLE · RESULT · STACK +</span> <a class="open" href="#">OPEN THE CASE ↗</a>
+   </div>
+   <div class="notes">
+    <div class="note"><b>DELIVERY</b>A one-day delivery made of motion, not a static page. Built to be played with, not to be stared at.</div>
+    <div class="note"><b>MOTION</b>Movement on a grid and 1,000+ pieces of debris that scatter, regroup and explode.</div>
+    <div class="note"><b>DATA DRIVEN MEDIA</b>Video and images generated, then cut together automatically from a data model.</div>
+   </div>
+  </article>
+
+  <article class="plate" id="pl02">
+   <div class="img" style="background:radial-gradient(circle at 30% 70%,rgba(198,173,255,.4),transparent 55%),linear-gradient(160deg,#1a1d2b,#0a0b12)">
+    <span>THE WAY YOU WATCH</span>
+    <span style="font-size:44px;font-family:var(--sans);font-weight:500;letter-spacing:-.02em">ORBIT OS</span>
+    <span>AN OPERATING SYSTEM FOR SMART TV THAT HELPS YOU DISCOVER WHAT TO WATCH — YOUR TIME. YOUR CHOICE.</span>
+    <span>WATCH A SHORT DEMO &nbsp;·&nbsp; NO ADS · NO TRACKING · NO SPAM &nbsp;·&nbsp; FREE IN 1 CLICK</span>
+   </div>
+   <div class="meta">
+    <div class="label">PL02</div>
+    <h3>ORBIT OS</h3>
+    <p>The TV OS that treats new features like websites: experiments, new screens and apps go live without a firmware release.</p>
+    <span class="w">ROLE · RESULT · STACK +</span>
+   </div>
+  </article>
+
+  <article class="plate" id="pl04">
+   <div class="img" style="background:linear-gradient(180deg,#2f5fb3 0 50%,#f3c93c 50% 100%)">
+    <span style="font-size:64px;font-family:var(--sans);font-weight:600;color:#070707;margin-left:-60px;white-space:nowrap">UKRAINE'S</span>
+    <span style="font-size:64px;font-family:var(--sans);font-weight:600;color:#070707;margin-right:-80px;text-align:right;white-space:nowrap;overflow:hidden">KRAIOVE</span>
+   </div>
+   <div class="meta">
+    <div class="label">PL04</div>
+    <h3>KRAIOVE</h3>
+    <p>The story of Ukraine, told with no words at all.</p>
+    <a class="open" href="#">OPEN THE WEBSITE ↗</a><br><br>
+    <span class="w">ROLE · RESULT · STACK +</span>
+   </div>
+  </article>
+ </section>
+
+ <section class="grid" id="recognition">
+  <div class="label" style="grid-column:1/-1">RECOGNITION</div>
+  <h2 class="ttl" style="font-size:clamp(40px,5vw,80px)"><span>LAST ROUND: THE CHALLENGE</span></h2>
+  <div class="rec">
+   <div><span>Web Honors · People's Voice</span><span>Last Round: The Challenge</span><span>Nortwhave · 2024 · Winner</span></div>
+   <div><span>Web Honors · Winner</span><span>Last Round: The Challenge</span><span>Northwave · 2024 · Winner</span></div>
+   <div><span>Site Laurels · Site of the Day</span><span>Last Round: The Challenge</span><span>Northwave · 2024 · Winner</span></div>
+   <div><span>Style Design Prize · Website of the Day</span><span>Last Round: The Challenge</span><span>Northwave · 2024 · Winner</span></div>
+   <div><span>Web Honors · People's Voice</span><span></span><span>VaultCoin · 2020 · Nominee</span></div>
+   <div><span>KAF · Silver</span><span></span><span>Kraiove · 2022 · Winner</span></div>
+   <div><span>KAF · Silver</span><span></span><span>Knight Hopper · 2021 · Winner</span></div>
+   <div><span>FWD · Site of the Day</span><span></span><span>VaultCoin · 2019 · Winner</span></div>
+  </div>
+ </section>
+
+ <section class="grid" id="made">
+  <div class="label" style="grid-column:1/-1">HOW THIS PAGE IS MADE</div>
+  <h2 class="ttl" style="font-size:clamp(40px,5vw,80px)"><span class="serif">Read live from the scene</span></h2>
+  <div class="label" style="grid-column:1/-1">READ LIVE FROM THE SCENE</div>
+  <div class="made">
+   <div><span class="label">RUNTIME DEPENDENCIES</span><span class="n">0</span><p>Raw WebGL and GLSL, nothing else at runtime.</p></div>
+   <div><span class="label">FRAME RATE, THIS DEVICE</span><span class="n">1</span><p>Measured in your browser right now.</p></div>
+   <div><span class="label">GLASS SPHERES SIMULATED</span><span class="n">1050</span><p>Schooling and collisions computed every frame.</p></div>
+   <div><span class="label">TRANSFER</span><span class="n">383 KB</span><p>Everything this visit has downloaded so far. Pictures arrive as you reach them, so it grows.</p></div>
+  </div>
+ </section>
+
+ <section class="grid" id="end" style="min-height:80vh">
+  <div class="label" style="grid-column:1/-1">CONTACT</div>
+  <h1>studio.sable<br>@sablecogroup.example</h1>
+  <div class="contact-row"><button type="button">COPY EMAIL</button><a href="#">LINKEDIN</a><a href="#noise">THE FILM, AGAIN</a><span class="c">© 2026</span></div>
+ </section>
+</main>
+
+<script>
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var cv=document.getElementById('field'),cx=cv.getContext('2d'),W,H,dpr=Math.min(2,window.devicePixelRatio||1),balls=[];
+ function size(){W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;}
+ size();addEventListener('resize',size);
+ for(var i=0;i<140;i++){balls.push({x:Math.random(),y:Math.random(),r:4+Math.random()*16,vx:(Math.random()-.5)*.0006,vy:(Math.random()-.5)*.0006,z:Math.random()});}
+ var shift=0;
+ function draw(){
+  cx.clearRect(0,0,W,H);
+  balls.forEach(function(b){
+   if(!reduce){b.x+=b.vx;b.y+=b.vy;if(b.x<-.05)b.x=1.05;if(b.x>1.05)b.x=-.05;if(b.y<-.05)b.y=1.05;if(b.y>1.05)b.y=-.05;}
+   var x=b.x*W,y=((b.y+shift*b.z*.3)%1.1)*H,r=b.r*dpr*(.6+b.z);
+   var g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);
+   g.addColorStop(0,'rgba(236,235,230,.55)');g.addColorStop(.5,'rgba(188,216,255,.12)');g.addColorStop(1,'rgba(188,216,255,.02)');
+   cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();
+   cx.strokeStyle='rgba(236,235,230,.12)';cx.lineWidth=dpr*.6;cx.stroke();
+  });
+  if(!reduce)requestAnimationFrame(draw);
+ }
+ draw();
+ addEventListener('scroll',function(){shift=scrollY/innerHeight*.15;if(reduce)draw();},{passive:true});
+ var rail=document.querySelectorAll('#rail a');
+ var ttl=document.querySelectorAll('.ttl'),notes=document.querySelectorAll('.note');
+ if(!('IntersectionObserver' in window)){ttl.forEach(function(t){t.classList.add('on')});notes.forEach(function(n){n.classList.add('on')});return;}
+ var io=new IntersectionObserver(function(en){en.forEach(function(e){e.target.classList.toggle('on',e.isIntersecting)})},{threshold:.35});
+ ttl.forEach(function(t){io.observe(t)});
+ var io2=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting)e.target.classList.add('on')})},{threshold:.4});
+ notes.forEach(function(n){io2.observe(n)});
+ var spyTargets=['noise','about','core','whole','live','pl01','pl02','pl04','recognition','made','end'].map(function(id){return document.getElementById(id)});
+ var spy=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){var id='#'+e.target.id;rail.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')===id)})}})},{rootMargin:'-45% 0px -50% 0px'});
+ spyTargets.forEach(function(s){spy.observe(s)});
+})();
+</script>
+</body>
+</html>

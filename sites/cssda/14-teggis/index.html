@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelDrift Collective | PixelDrift Collective</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#F5EFE0;font-family:sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.pre{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .8s}
+.pre.gone{opacity:0;pointer-events:none}
+.pre b{font-size:clamp(28px,4vw,48px);letter-spacing:-.02em;font-stretch:condensed}
+.bar{width:min(420px,70vw);height:1px;background:#222}.bar i{display:block;height:100%;width:30%;background:#fff;transition:width .3s}
+.sea{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#0E3A40,#0B2E33 50%,#041417);overflow:hidden}
+.world{position:absolute;left:50%;top:50%;width:0;height:0}
+.isl{position:absolute;border-radius:50%;background:#06181C;box-shadow:0 0 0 6px #0a2226}
+.wharf{position:absolute;width:26px;height:8px;background:#F2C14E;box-shadow:0 0 22px 6px #f2c14e88;border-radius:2px}
+.glint{position:absolute;inset:-50%;background:radial-gradient(circle,#ffffff22 1px,transparent 2px) 0 0/38px 38px;opacity:.5}
+.ship{position:fixed;left:50%;top:55%;width:60px;height:90px;margin:-45px 0 0 -30px;z-index:5;transition:none}
+.wake{position:fixed;left:50%;top:55%;width:6px;height:0;margin-left:-3px;background:linear-gradient(#ffffff66,transparent);z-index:4;transform-origin:top}
+.hud{position:fixed;z-index:10;inset:0;pointer-events:none}
+.hud>*{pointer-events:auto}
+.logo{position:absolute;left:26px;top:22px;font-weight:800;font-size:20px;font-stretch:condensed}
+.hero{position:absolute;left:26px;bottom:40px}
+.hero h1{font-size:clamp(36px,6vw,84px);line-height:.9;font-weight:900;font-stretch:condensed;letter-spacing:-.02em}
+.hero p{margin-top:12px}
+.tr{position:absolute;right:22px;top:18px;display:flex;gap:10px}
+.tr button{border:1px solid #F5EFE066;border-radius:999px;padding:8px 14px}
+.tr button[aria-pressed=true]{background:#F5EFE0;color:#06181C}
+.dd{position:absolute;right:22px;top:62px;background:#06181Cee;border:1px solid #F5EFE033;border-radius:12px;padding:8px;display:none;min-width:190px}
+.dd.open{display:block}
+.dd button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px}
+.dd button:hover{background:#ffffff14}
+.modal{position:fixed;inset:0;z-index:20;background:#000a;display:none;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.box{background:#F5EFE0;color:#06181C;border-radius:16px;padding:30px;width:min(520px,90vw);position:relative}
+.box h2{font-size:28px;font-stretch:condensed;margin-bottom:12px}
+.box p{line-height:1.5}
+.box .x{position:absolute;right:16px;top:14px}
+.act{margin-top:20px;display:flex;justify-content:space-between;align-items:center}
+.act .go{background:#06181C;color:#F5EFE0;border-radius:999px;padding:10px 20px}
+.pager{display:flex;gap:6px}.pager i{width:7px;height:7px;border-radius:50%;background:#06181C33}.pager i.on{background:#06181C}
+.keys{position:absolute;right:22px;bottom:26px;display:none;grid-template-columns:repeat(3,40px);gap:6px}
+.keys button{border:1px solid #F5EFE066;border-radius:8px;height:40px}
+@media(hover:none){.keys{display:grid}}
+@media(prefers-reduced-motion:reduce){.pre,.bar i{transition:none}.glint{display:none}}
+</style>
+</head>
+<body>
+<div class="pre" id="pre"><b>PixelDrift Collective</b><div class="bar"><i id="fill"></i></div></div>
+<div class="sea" id="sea"><div class="glint" id="glint"></div><div class="world" id="world"></div></div>
+<div class="wake" id="wake"></div>
+<svg class="ship" id="ship" viewBox="0 0 60 90" aria-label="Galleon"><path d="M12 62 L48 62 L42 84 L18 84Z" fill="#3a2414"/><line x1="30" y1="10" x2="30" y2="64" stroke="#2a1a10" stroke-width="2"/><path d="M14 18 Q30 12 46 18 L44 38 Q30 32 16 38Z" fill="#fff"/><path d="M16 42 Q30 37 44 42 L42 58 Q30 54 18 58Z" fill="#fff"/><path d="M30 6 L40 10 L30 13Z" fill="#E04848"/></svg>
+<div class="hud">
+  <div class="logo">PixelDrift Collective</div>
+  <div class="tr"><button aria-pressed="true" class="mono">Audio</button><button id="mb" class="mono">Menu</button></div>
+  <nav class="dd mono" id="dd"><button data-m="About us">About us</button><button data-m="Games">Games</button><button data-m="Animated films">Animated films</button><button data-m="Contact">Contact</button><button data-m="Awards">Awards</button><button data-m="Tutorial">Tutorial</button></nav>
+  <div class="hero"><h1>DIVE INTO OUR WORLDS</h1><p class="mono">START HERE</p></div>
+  <div class="keys mono" id="keys"><span></span><button data-k="w">W</button><span></span><button data-k="a">A</button><button data-k="s">S</button><button data-k="d">D</button></div>
+</div>
+<div class="modal" id="modal"><div class="box" role="dialog" aria-modal="true"><button class="x mono" id="x">Close</button><h2 id="mt"></h2><p id="mp"></p><div class="act"><div class="pager" id="pg"></div><button class="go mono" id="go"></button></div></div></div>
+<script>
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fill=document.getElementById('fill'),pre=document.getElementById('pre'),p=30;
+var t=setInterval(function(){p+=reduce?70:9;fill.style.width=Math.min(p,100)+'%';if(p>=100){clearInterval(t);setTimeout(function(){pre.classList.add('gone');openDialog(0)},300)}},180);
+var world=document.getElementById('world'),h='';
+var isl=[[-300,-400,180,120],[260,-700,240,150],[-520,-1100,160,200],[380,-1400,300,180],[-100,-1800,220,140],[520,-200,140,110],[-600,-300,120,90]];
+isl.forEach(function(i,k){h+='<div class="isl" style="left:'+i[0]+'px;top:'+i[1]+'px;width:'+i[2]+'px;height:'+i[3]+'px"></div><div class="wharf" style="left:'+(i[0]+i[2]/2)+'px;top:'+(i[1]+i[3]+4)+'px"></div>'});
+world.innerHTML=h;
+var x=0,y=0,ang=0,v=0,keys={},ship=document.getElementById('ship'),wake=document.getElementById('wake'),glint=document.getElementById('glint');
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=1});addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
+document.querySelectorAll('#keys button').forEach(function(b){b.onpointerdown=function(){keys[b.dataset.k]=1};b.onpointerup=b.onpointerleave=function(){keys[b.dataset.k]=0}});
+function loop(){if(keys.w)v=Math.min(v+.12,4);if(keys.s)v=Math.max(v-.12,-2);v*=.985;if(keys.a)ang-=.03;if(keys.d)ang+=.03;
+x+=Math.sin(ang)*v;y-=Math.cos(ang)*v;world.style.transform='rotate('+(-ang)+'rad) translate('+(-x)+'px,'+(-y)+'px)';
+wake.style.height=Math.abs(v)*30+'px';glint.style.opacity=reduce?0:(.3+Math.min(Math.abs(v),3)*.15);glint.style.backgroundPosition=(-x*.5)+'px '+(-y*.5)+'px';requestAnimationFrame(loop)}
+loop();
+var M=document.getElementById('modal'),mt=document.getElementById('mt'),mp=document.getElementById('mp'),pg=document.getElementById('pg'),go=document.getElementById('go'),mode='',step=0;
+var D=[["Sail the bay","W and S to move forward and back, A and D to turn.","Next"],["Open the sections","Pull up to a lit wharf to open its section. Or use the dropdown menu.","Close"]];
+var G=[["Emberroot: The Crimson Saga","Fantasy/RPG · PC/Console X/Console P · In development"],["Starfall Vanguard: Cosmic Legion","Action/Adventure · 2026 · PC · Coming soon"]];
+for(var n=3;n<=9;n++)G.push(["Game "+n,"Project details"]);
+function dots(c,i){var s='';for(var k=0;k<c;k++)s+='<i class="'+(k==i?'on':'')+'"></i>';pg.innerHTML=s}
+function openDialog(i){mode='d';step=i;mt.textContent=D[i][0];mp.textContent=D[i][1];go.textContent=D[i][2];dots(2,i);M.classList.add('open')}
+function openGames(i){mode='g';step=i;mt.textContent=G[i][0];mp.textContent=G[i][1];go.textContent='Next';dots(9,i);M.classList.add('open')}
+go.onclick=function(){if(mode=='d'){if(step==0)openDialog(1);else M.classList.remove('open')}else if(mode=='g')openGames((step+1)%9);else M.classList.remove('open')};
+document.getElementById('x').onclick=function(){M.classList.remove('open')};
+var dd=document.getElementById('dd');document.getElementById('mb').onclick=function(){dd.classList.toggle('open')};
+dd.querySelectorAll('button').forEach(function(b){b.onclick=function(){dd.classList.remove('open');var m=b.dataset.m;if(m=='Tutorial')openDialog(0);else if(m=='Games')openGames(0);else{mode='o';mt.textContent=m;mp.textContent='PixelDrift Collective — game, animation and VFX work.';go.textContent='Close';pg.innerHTML='';M.classList.add('open')}}});
+})();
+</script>
+</body>
+</html>

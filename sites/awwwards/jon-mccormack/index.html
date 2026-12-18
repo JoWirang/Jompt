@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns - Forma Studio One</title>
+<style>
+:root{--ink:#111;--serif:Garamond,"Hoefler Text",Georgia,serif;--e:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.6 system-ui,sans-serif;color:var(--ink);background:#fff;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none;transition:opacity .25s}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #2e7d7b;outline-offset:3px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 34px}
+header>a{font-size:clamp(20px,2.4vw,34px);letter-spacing:-.01em}
+nav{display:flex;gap:26px;flex-wrap:wrap;font-size:clamp(12px,1.2vw,17px);letter-spacing:.08em}
+nav b{font-weight:800}
+footer{border-top:1px solid var(--ink)}
+.fs{width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:italic 20px var(--serif)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.view{display:none}.view.on{display:block}
+.strip{display:flex;gap:22px;overflow-x:auto;padding:16px 34px 26px;scrollbar-width:thin}
+.tile{flex:0 0 min(62vh,23.4vw);aspect-ratio:1;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:box-shadow .7s var(--e)}
+.tile:hover{box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--bg);color:#fff;font:11px/1.6 ui-monospace,Consolas,monospace;transition:transform .9s var(--e)}
+.ph::after{content:"";position:absolute;inset:14px;border:1px dashed rgba(255,255,255,.7)}
+.ph::before{content:"";width:34px;height:26px;border:1.5px solid currentColor;background:linear-gradient(135deg,transparent 52%,currentColor 53% 61%,transparent 62%)}
+.tile:hover .ph,.tile:focus-visible .ph{transform:scale(1.07)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(0,0,0,.3);color:#fff;font:italic clamp(22px,2.4vw,36px) var(--serif);opacity:0;transition:opacity .3s ease}
+.tile:hover .ov,.tile:focus-visible .ov{opacity:1}
+.form{max-width:640px;margin:0 auto;padding:40px 24px}
+h1{font:italic 400 clamp(46px,7vw,96px)/1 var(--serif);margin-bottom:30px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;margin-top:18px;font-weight:600}
+label small{display:block;font-weight:400;color:#666}
+input[type=text],input[type=email],textarea{display:block;width:100%;border:1px solid #bbb;padding:10px 12px;margin-top:4px}
+.cap{border:1px solid #d3d3d3;background:#fafafa;width:300px;max-width:100%;padding:16px;display:flex;gap:12px;align-items:center;margin-top:6px}
+.cap span:last-child{margin-left:auto;font-size:10px;color:#777}
+.btn{margin-top:22px;border:1px solid var(--ink);background:#fff;padding:11px 34px;border-radius:9999px;cursor:pointer;transition:all .3s ease-in-out}
+.btn:hover{background:var(--ink);color:#fff}
+.nf{text-align:center;padding:60px 24px}
+.splash{position:fixed;inset:0;z-index:10;display:none}
+.splash.on{display:block}
+.splash .ph{justify-content:flex-start;padding-top:14vh}
+.splash .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;text-align:center;color:#fff;padding:24px}
+.splash h2{font:400 clamp(28px,5vw,72px)/1.2 var(--serif);letter-spacing:.08em;max-width:14em;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.splash button{background:none;border:1px solid #fff;color:#fff;border-radius:9999px;padding:12px 40px;cursor:pointer}
+.splash button:hover{background:#fff;color:#000}
+.loading{position:fixed;inset:0;background:#fff;z-index:11;display:none;place-items:center;font:400 clamp(1.2rem,6vw,4.5rem) var(--serif);letter-spacing:.2em}
+.loading.on{display:grid}
+@media(max-width:850px){.tile{flex-basis:78vw}header,footer,.strip{padding-left:18px;padding-right:18px}.row{grid-template-columns:1fr}nav{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover .ph{transform:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading">LOADING</div>
+<div class="splash" id="splash">
+  <div class="ph" id="sph" style="--bg:#d98ba0">PHOTO PLACEHOLDER<br>flamingos in shallow pink water</div>
+  <div class="in"><h2>WONDER IS THE BEGINNING OF CARE</h2><button type="button" id="enter" aria-label="Enter site">Enter</button></div>
+</div>
+<header><a href="#/">Forma Studio One</a><nav aria-label="Primary"><a href="#/"><b>PATTERNS</b></a><a href="#/">NEWS</a><a href="#/">TALKS</a><a href="#/">BOOK</a><a href="#/">BIO</a></nav></header>
+<main>
+  <div class="view" data-v="home"><div class="strip" id="strip" aria-label="Pattern galleries"></div></div>
+  <div class="view" data-v="contact"><form class="form" onsubmit="return false"><h1>Contact</h1><label>Name*</label><div class="row"><label style="margin-top:0"><input type="text"><small>First</small></label><label style="margin-top:0"><input type="text"><small>Last</small></label></div><label>Email*<input type="email"></label><label>Message*<textarea rows="5"></textarea></label><label>CAPTCHA</label><div class="cap"><input type="checkbox" aria-label="I'm not a robot">I'm not a robot<span>botCHECK</span></div><button type="button" class="btn">Submit</button></form></div>
+  <div class="view" data-v="nf"><div class="nf"><h1>404</h1><p>The page your are looking for cannot be found.</p><a class="btn" href="#/" style="display:inline-block">Return Home</a></div></div>
+</main>
+<footer><span class="fs" role="img" aria-label="FS logo">FS</span><nav><a href="#/contact-forma">CONTACT</a><a href="#/">INSTAGRAM</a><a href="#/">SUBSTACK</a><a href="#/">NEWSLETTER</a></nav></footer>
+
+<script>
+(function(){
+  var G=[["Aerial Patterns","#7a8a99","aerial river delta, grey-blue"],["Tiny Patterns","#2e7d7b","microscopic plant cells, teal"],["Polar Patterns","#9fc3da","polar ice, pale blue and white"],["Small Patterns","#8a6fb0","abstract close-up, violet and gold"],["Patterns in Plants","#4f8560","leaf and stem geometry"],["Familiar Patterns","#c9a227","everyday forms in warm gold"]];
+  var h="";
+  for(var r=0;r<3;r++)G.forEach(function(g){h+='<a class="tile" href="#/" aria-label="'+g[0]+'"'+(r?' tabindex="-1"':"")+'><div class="ph" style="--bg:'+g[1]+'">PHOTO PLACEHOLDER<br>'+g[2]+'</div><div class="ov">'+g[0]+"</div></a>";});
+  var strip=document.getElementById("strip");strip.innerHTML=h;
+  addEventListener("wheel",function(e){
+    if(!strip.offsetParent||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    strip.scrollLeft+=e.deltaY;e.preventDefault();
+  },{passive:false});
+  var splash=document.getElementById("splash"),loading=document.getElementById("loading"),n=0;
+  try{n=+sessionStorage.getItem("fs1")||0;sessionStorage.setItem("fs1",n+1);}catch(e){}
+  document.getElementById("enter").onclick=function(){splash.classList.remove("on");};
+  if(!location.hash||location.hash==="#/"){
+    if(n===0)splash.classList.add("on");
+    else if(n===1){
+      var p=document.getElementById("sph");p.style.setProperty("--bg","#6f8090");p.innerHTML="PHOTO PLACEHOLDER<br>aerial river and sand patterns, grey-blue";
+      loading.classList.add("on");setTimeout(function(){loading.classList.remove("on");splash.classList.add("on");},1200);
+    }
+  }
+  function route(){
+    var r=location.hash,v=r==="#/contact-forma"?"contact":/^#\/(pricing|about|blog|careers)$/.test(r)?"nf":"home";
+    document.querySelectorAll(".view").forEach(function(x){x.classList.toggle("on",x.dataset.v===v);});
+    document.title={home:"Patterns - Forma Studio One",contact:"Contact - Forma Studio One",nf:"Page not found - Forma Studio One"}[v];
+    if(v!=="home"){splash.classList.remove("on");}
+    scrollTo(0,0);
+  }
+  addEventListener("hashchange",route);route();
+})();
+</script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

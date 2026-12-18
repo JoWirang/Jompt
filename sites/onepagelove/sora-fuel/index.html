@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ridgeline 472</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  a[data-dead], button[data-dead] { cursor: default; }
+
+  /* ---------- header ---------- */
+  header { position: sticky; top: 0; z-index: 50; background: white;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px; }
+  header .wordmark { font-size: 20px; font-weight: 300; letter-spacing: .04em; }
+  header .right { display: flex; align-items: center; gap: 18px; font-size: 13px; letter-spacing: .12em; }
+  header .wing { font-size: 18px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 92vh; background: lightskyblue; overflow: hidden; }
+  .hero .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: dimgrey; font-size: 15px; padding: 20px;
+    background: linear-gradient(180deg, lightskyblue 0%, lavenderblush 70%, mistyrose 100%); }
+  .hero h1 { position: relative; z-index: 2; font-weight: 300; font-size: 64px; line-height: 1.15;
+    letter-spacing: .06em; padding: 120px 40px 60px; max-width: 900px; }
+  .hero h1 span { display: block; }
+
+  /* ---------- sections ---------- */
+  section { padding: 90px 40px; max-width: 1200px; margin: 0 auto; }
+  .label { font-family: monospace; font-size: 12px; letter-spacing: .18em; margin-bottom: 24px; }
+  h2 { font-weight: 300; font-size: 44px; line-height: 1.2; letter-spacing: .05em; }
+  h2.big { font-size: 56px; }
+  p.body { font-size: 16px; line-height: 1.7; max-width: 760px; margin-top: 24px; }
+  .link { display: inline-block; margin-top: 28px; font-size: 13px; letter-spacing: .14em;
+    border-bottom: 1px solid black; padding-bottom: 4px; }
+  .feedline { font-size: 16px; line-height: 1.7; margin-top: 18px; }
+
+  .points { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 40px; }
+  .points .pt { font-size: 18px; font-weight: 300; letter-spacing: .04em; line-height: 1.5; }
+  .points .pt a { border-bottom: 1px solid black; }
+
+  .partners { display: flex; flex-wrap: wrap; gap: 20px 48px; margin-top: 40px; align-items: center; }
+  .partners .plogo { font-size: 16px; color: dimgrey; }
+  .partners .plogo.unknown { font-size: 14px; font-style: italic; }
+
+  .filters { display: flex; gap: 12px; margin-top: 36px; }
+  .filters button { font-family: sans-serif; font-size: 13px; letter-spacing: .1em;
+    padding: 10px 22px; border-radius: 999px; border: 1px solid black; background: white; cursor: default; }
+  .filters button.pressed { background: black; color: white; }
+  .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 48px; }
+  .articles h3 { font-weight: 300; font-size: 22px; line-height: 1.35; letter-spacing: .03em; }
+  .articles p { font-size: 14px; line-height: 1.6; color: dimgrey; margin-top: 14px; }
+
+  .team-photo { margin-top: 40px; height: 380px; background: lightgrey; display: flex;
+    align-items: center; justify-content: center; color: dimgrey; font-size: 14px; text-align: center; padding: 20px; }
+
+  /* ---------- footer ---------- */
+  footer { background: black; color: white; padding: 80px 40px 40px; }
+  footer .fwrap { max-width: 1200px; margin: 0 auto; }
+  footer .fword { font-size: 28px; font-weight: 300; letter-spacing: .04em; }
+  footer .fclaim { font-size: 15px; margin-top: 16px; max-width: 520px; line-height: 1.6; }
+  footer .fcols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 56px; }
+  footer .fcols h4 { font-size: 13px; letter-spacing: .14em; font-weight: normal; margin-bottom: 18px; }
+  footer .fcols a { display: block; font-size: 14px; margin-top: 10px; }
+  footer .fbot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    margin-top: 64px; padding-top: 24px; border-top: 1px solid dimgrey; font-size: 13px; }
+  footer .fbot .links { display: flex; gap: 24px; }
+
+  /* ---------- technology view ---------- */
+  .tech-head { padding: 80px 40px 20px; max-width: 1200px; margin: 0 auto; text-align: right; }
+  .tech-head h1 { font-weight: 300; font-size: 96px; letter-spacing: .05em; line-height: 1; }
+  .diagram { margin: 48px auto 0; max-width: 1200px; background: black; color: white;
+    padding: 48px 40px; }
+  .diagram h3 { font-weight: 300; font-size: 18px; letter-spacing: .14em; margin-bottom: 32px; }
+  .diagram .nodes { display: flex; flex-wrap: wrap; gap: 14px 28px; font-family: monospace;
+    font-size: 13px; letter-spacing: .08em; }
+  .diagram .nodes span { border: 1px solid white; padding: 10px 16px; }
+  .diagram .small { margin-top: 28px; font-size: 13px; line-height: 1.8; color: lightgrey; }
+  .how p { font-size: 16px; line-height: 1.75; max-width: 820px; margin-top: 22px; }
+  .benefits { display: grid; grid-template-columns: 1fr; gap: 36px; margin-top: 40px; }
+  .benefits h3 { font-weight: 300; font-size: 24px; letter-spacing: .04em; }
+  .benefits p { font-size: 15px; line-height: 1.65; color: dimgrey; margin-top: 10px; max-width: 720px; }
+  .benefits .bnum { font-family: monospace; font-size: 13px; letter-spacing: .14em; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" data-view-link="home">Ridgeline 472</a>
+  <div class="right"><a data-dead>MENU</a><span class="wing" aria-hidden="true">~</span></div>
+</header>
+
+<!-- ======================= HOME ======================= -->
+<main id="view-home" class="view active">
+
+  <div class="hero">
+    <div class="ph">[photo: underside of an aircraft wing and Ridgeline 472 hoses against a pale sky with pink clouds]</div>
+    <h1><span>Ridgeline 472 from just</span><span>air,</span><span>water,</span><span>and renewable energy</span></h1>
+  </div>
+
+  <section>
+    <p class="label">AIR IN</p>
+    <h2>Direct Air Conversion&trade;</h2>
+    <p class="feedline">Air as an infinite free feedstock</p>
+    <p class="feedline">Air as an infinite free feedstock</p>
+    <p class="feedline">Air as an infinite free feedstock</p>
+    <a class="link" data-dead>Inside the technology</a>
+  </section>
+
+  <section>
+    <p class="label">Ridgeline 472 OUT</p>
+    <p class="body">Our proprietary process is the only complete, closed-loop capture-and-conversion system in the world</p>
+    <a class="link" data-dead>INSIDE THE TECHNOLOGY</a>
+  </section>
+
+  <section>
+    <h2>Produced with free feedstock</h2>
+    <p class="body">Producing sustainable aviation and diesel Ridgeline 472 with the world's only unlimited and free carbon source &ndash; air &ndash; makes the unit economics of our products better than any other scalable options.</p>
+    <a class="link" data-dead>HOW IT WORKS</a>
+    <div class="points">
+      <p class="pt">01. Air As Infinite Feedstock</p>
+      <p class="pt">02. 100% Carbon-negative</p>
+      <p class="pt">03. Integrated Capture &amp; Conversion</p>
+      <p class="pt">04. Drop-in <a data-dead>Jet A</a> &amp; <a data-dead>Diesel</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Backed &amp; built with</h2>
+    <div class="partners">
+      <span class="plogo">Wireframe Ventures</span>
+      <span class="plogo">Engine Ventures</span>
+      <span class="plogo">Leitmotif</span>
+      <span class="plogo">Inspired</span>
+      <span class="plogo unknown">[Partner logo &mdash; name not readable]</span>
+      <span class="plogo unknown">[Partner logo &mdash; name not readable]</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>THE LATEST</h2>
+    <div class="filters">
+      <button class="pressed" data-dead>All</button>
+      <button data-dead>News</button>
+      <button data-dead>Blog</button>
+      <a class="link" data-dead style="margin-top:0;align-self:center;">View All</a>
+    </div>
+    <div class="articles">
+      <article>
+        <h3>Why Renewable Diesel Is Harder Than It Looks, and Completely Worth It</h3>
+        <p>In 2025, the world consumed 29.2 million barrels of diesel and gasoil a day, compared with 7.8 milli&hellip;</p>
+        <a class="link" data-dead>Read the Article</a>
+      </article>
+      <article>
+        <h3>Angie Ackroyd, Climate Tech and Advanced Manufacturing Executive, Joins Ridgeline 472 as VP of Engineeri&hellip;</h3>
+        <p>Veteran engineering leader brings decades of climate tech, hydrogen, and advanced manufacturing expe&hellip;</p>
+        <a class="link" data-dead>Read the Article</a>
+      </article>
+      <article>
+        <h3>There Isn't Enough Used Cooking Oil in the World to Scale SAF</h3>
+        <p>The cooking-oil shortage is real, and it isn't going away. The answer has been in the air all along.</p>
+        <a class="link" data-dead>Read the Article</a>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="big">Join the Ridgeline 472 Team</h2>
+    <a class="link" data-dead>OPEN ROLES</a>
+    <div class="team-photo">[photo: The Ridgeline 472 team in a lab]</div>
+  </section>
+
+  <footer>
+    <div class="fwrap">
+      <p class="fword">Ridgeline 472</p>
+      <p class="fclaim">Jet and diesel Ridgeline 472 from just air, water, and renewable energy.</p>
+      <div class="fcols">
+        <div><h4>Products</h4>
+          <a data-dead>Ridgeline 472 Jet SK1224</a>
+          <a data-dead>Ridgeline 472 Diesel SD0826</a>
+          <a data-dead>Other Hydrocarbon Products</a>
+        </div>
+        <div><h4>Company</h4>
+          <a data-dead>About</a>
+          <a data-view-link="technology">Technology</a>
+          <a data-dead>News</a>
+          <a data-dead>Careers</a>
+        </div>
+        <div><h4>Connect</h4>
+          <a data-dead>Contact</a>
+          <a data-dead>LinkedIn</a>
+        </div>
+      </div>
+      <div class="fbot">
+        <span>&copy; 2026 Ridgeline 472</span>
+        <span class="links"><a data-dead>Privacy</a><a data-dead>Terms</a></span>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<!-- ======================= TECHNOLOGY ======================= -->
+<main id="view-technology" class="view">
+
+  <div class="tech-head"><h1>Technology</h1></div>
+
+  <section>
+    <p class="body">Ridgeline 472's technology captures CO&#8322; from ambient air at a fraction of the cost of conventional Direct Air Capture (DAC).</p>
+    <div class="diagram">
+      <h3>Current Technology</h3>
+      <div class="nodes">
+        <span>AIR ABSORBER</span>
+        <span>REGENERATOR</span>
+        <span>COMPRESSOR</span>
+        <span>CARBONATE ELECTROLYZER</span>
+        <span>CO2 ELECTROLYZER or RWGS</span>
+      </div>
+      <p class="small">regenerated sorbent<br>captured carbon<br>Up to 90% of process energy, majority of capex for DAC<br>pasteurized CO2</p>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p>We achieve Direct Air Conversion&trade; through a novel liquid (bi)carbonate electrolyzer that integrates capture and syngas production in a single closed-loop process, eliminating the energy-intensive regeneration step that dominates traditional DAC costs.</p>
+    <p>Ridgeline 472's technology captures CO&#8322; from ambient air at below $50 per ton, which is a fraction of the $600&ndash;$1,000+ that conventional DAC costs today.</p>
+    <p>Our system can run on intermittent renewable energy. That means we can locate production wherever solar or wind is cheapest. This typically means remote locations where power purchase agreements can run 60% below industrially available grid electricity, and where costs continue to fall. We don't need to compete with data centers or industrial grids for power.</p>
+    <p>The result is a SAF pathway with only two feedstocks: air and water. They are ubiquitous, inexhaustible, and effectively free. When your carbon source costs under $50 per ton instead of $600&ndash;$1,000, it doesn't just improve unit economics, it changes the fundamental business model.</p>
+  </section>
+
+  <section>
+    <h2>BENEFITS</h2>
+    <div class="benefits">
+      <div>
+        <h3>Lower cost of delivered carbon</h3>
+        <p>CO&#8322; is sourced from air &mdash; the only free and unlimited feedstock for producing hydrocarbons.</p>
+      </div>
+      <div>
+        <p class="bnum">01</p>
+        <h3>Minimal supply chain risk</h3>
+        <p>No reliance on biomass or industrial sources of CO&#8322; and H&#8322;.</p>
+      </div>
+      <div>
+        <p class="bnum">02</p>
+        <h3>Simpler plant</h3>
+        <p>Patented electrolyzer produces Ridgeline 472 with fewer inputs and in a single, closed-loop process.</p>
+      </div>
+      <div>
+        <p class="bnum">03</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fwrap">
+      <p class="fword">Ridgeline 472</p>
+      <p class="fclaim">Jet and diesel Ridgeline 472 from just air, water, and renewable energy.</p>
+      <div class="fcols">
+        <div><h4>Products</h4>
+          <a data-dead>Ridgeline 472 Jet SK1224</a>
+          <a data-dead>Ridgeline 472 Diesel SD0826</a>
+          <a data-dead>Other Hydrocarbon Products</a>
+        </div>
+        <div><h4>Company</h4>
+          <a data-dead>About</a>
+          <a data-view-link="technology">Technology</a>
+          <a data-dead>News</a>
+          <a data-dead>Careers</a>
+        </div>
+        <div><h4>Connect</h4>
+          <a data-dead>Contact</a>
+          <a data-dead>LinkedIn</a>
+        </div>
+      </div>
+      <div class="fbot">
+        <span>&copy; 2026 Ridgeline 472</span>
+        <span class="links"><a data-dead>Privacy</a><a data-dead>Terms</a></span>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script>
+  var views = { home: document.getElementById('view-home'), technology: document.getElementById('view-technology') };
+  function showView(name) {
+    views.home.classList.toggle('active', name === 'home');
+    views.technology.classList.toggle('active', name === 'technology');
+    window.scrollTo(0, 0);
+  }
+  var links = document.querySelectorAll('[data-view-link]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function (e) {
+      e.preventDefault();
+      showView(this.getAttribute('data-view-link'));
+    });
+  }
+  var dead = document.querySelectorAll('[data-dead]');
+  for (var j = 0; j < dead.length; j++) {
+    dead[j].addEventListener('click', function (e) { e.preventDefault(); });
+  }
+</script>
+</body>
+</html>

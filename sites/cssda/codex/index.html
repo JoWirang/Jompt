@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeaconStack 48 — Build with real-time crypto market data</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a, span { color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+  header { position: sticky; top: 0; display: flex; align-items: center; gap: 24px; padding: 16px 32px; flex-wrap: wrap; background: black; z-index: 20; border-bottom: 1px solid dimgray; }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
+  nav { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; font-size: 13px; letter-spacing: 1px; }
+  nav span { cursor: pointer; color: lightgray; }
+  .btn { margin-left: auto; background: greenyellow; color: black; border: none; border-radius: 999px; padding: 10px 22px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .hero { padding: 96px 32px 64px; text-align: center; max-width: 1040px; margin: 0 auto; position: relative; overflow: hidden; }
+  .globe { position: absolute; top: 20px; right: 40px; font-size: 120px; color: yellowgreen; opacity: 0.5; letter-spacing: 4px; line-height: 0.8; }
+  .hero h1 { font-size: 72px; line-height: 1; font-weight: 500; letter-spacing: -2px; }
+  .hero h1 .line { display: block; }
+  .hero h1 .line1 { animation: heroFade 2s cubic-bezier(.16,1,.3,1) both, heroSweep 0.95s cubic-bezier(.37,0,.63,1) both; }
+  .hero h1 .line2 { animation: heroFade 2s cubic-bezier(.16,1,.3,1) 0.14s both, heroSweep 0.95s cubic-bezier(.37,0,.63,1) 0.14s both; }
+  .hero h1 .accent { color: greenyellow; }
+  @keyframes heroFade { from { opacity: 0.4; } to { opacity: 1; } }
+  @keyframes heroSweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+  .hero .sub { font-size: 19px; margin-top: 24px; color: lightgray; animation: blurFade 0.85s cubic-bezier(.16,1,.3,1) 0.6s both; }
+  @keyframes blurFade { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+  .hero .cta { margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-ghost { background: transparent; color: white; border: 1px solid gray; border-radius: 999px; padding: 12px 24px; font-size: 15px; cursor: pointer; }
+  section { padding: 56px 32px; max-width: 1100px; margin: 0 auto; }
+  section h2 { font-size: 40px; font-weight: 700; line-height: 1.1; }
+  section h2 .dim { color: dimgray; display: block; }
+  section .lede { font-size: 17px; margin-top: 12px; color: lightgray; line-height: 1.6; }
+  .cats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .cat { border: 1px solid dimgray; border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .card { background: dimgray; border: 1px solid gray; border-radius: 10px; padding: 20px; }
+  .card h3 { font-size: 18px; margin-bottom: 12px; }
+  .card p, .card li { font-size: 15px; line-height: 1.7; color: white; list-style: none; }
+  .card .muted { color: lightgray; }
+  .card .pct { color: greenyellow; font-size: 28px; font-weight: 700; }
+  .up { color: greenyellow; }
+  .down { color: tomato; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .tab { border: 1px solid dimgray; border-radius: 8px; padding: 8px 14px; font-size: 13px; letter-spacing: 1px; cursor: pointer; }
+  .tab.on { background: white; color: black; }
+  .panel { background: dimgray; border: 1px solid gray; border-radius: 10px; padding: 20px; margin-top: 16px; font-family: monospace; font-size: 14px; line-height: 1.8; }
+  .panel .k { color: lightgray; }
+  .bench { margin-top: 24px; }
+  .bench .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid dimgray; font-size: 16px; }
+  .bench .row b { color: greenyellow; }
+  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .feat div { border: 1px solid dimgray; border-radius: 10px; padding: 20px; font-size: 16px; line-height: 1.5; }
+  .quote { background: dimgray; border: 1px solid gray; border-radius: 10px; padding: 28px; margin-top: 24px; }
+  .quote p { font-size: 20px; line-height: 1.5; }
+  .quote .who { margin-top: 14px; color: lightgray; font-size: 15px; }
+  .car-nav { margin-top: 16px; display: flex; gap: 10px; }
+  .car-nav button { background: transparent; color: white; border: 1px solid gray; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+  .stats div { font-size: 15px; color: lightgray; line-height: 1.5; }
+  .stats b { display: block; font-size: 28px; color: white; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .plan { border: 1px solid dimgray; border-radius: 10px; padding: 24px; }
+  .plan h3 { font-size: 20px; }
+  .plan .price { font-size: 32px; font-weight: 700; margin: 12px 0; }
+  .plan p { color: lightgray; font-size: 15px; line-height: 1.6; }
+  .strip { border-top: 1px solid dimgray; border-bottom: 1px solid dimgray; padding: 20px 32px; text-align: center; font-size: 16px; line-height: 2; color: lightgray; }
+  .strip b { color: white; }
+  .cta-end { text-align: center; padding: 72px 32px; }
+  .cta-end h2 { font-size: 44px; }
+  footer { border-top: 1px solid dimgray; padding: 48px 32px; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 24px; font-size: 15px; line-height: 2; color: lightgray; }
+  footer h4 { color: white; font-size: 13px; letter-spacing: 1px; }
+  footer .copy { grid-column: 1 / -1; color: dimgray; font-size: 14px; }
+  .faq { margin-top: 24px; }
+  .faq div { padding: 14px 0; border-bottom: 1px solid dimgray; font-size: 17px; }
+  @media (max-width: 800px) { .grid, .feat, .plans, .stats { grid-template-columns: 1fr; } .hero h1 { font-size: 44px; } footer { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div id="view-home" class="view active">
+<header>
+  <span class="logo" data-nav="home">BeaconStack 48</span>
+  <nav>
+    <span data-dead>PRODUCTS</span>
+    <span data-nav="pricing">PRICING</span>
+    <span data-dead>ABOUT</span>
+    <span data-dead>BLOG</span>
+    <span data-dead>DOCS</span>
+  </nav>
+  <button class="btn" data-dead>GET STARTED</button>
+</header>
+<div class="hero">
+  <div class="globe" aria-hidden="true">⠿⠿⠿<br>⠿⠿⠿</div>
+  <h1><span class="line line1">Build with <span class="accent">real-time</span></span><span class="line line2">crypto market data.</span></h1>
+  <p class="sub">The fastest APIs for crypto businesses and prediction markets.</p>
+  <div class="cta"><button class="btn" data-dead>Start building for free</button><button class="btn-ghost" data-dead>Read the docs</button></div>
+</div>
+<section>
+  <h2>Everything you need <span class="dim">for on chain data</span></h2>
+  <div class="cats"><span class="cat">Token prices</span><span class="cat">Prediction markets</span><span class="cat">Wallet balances</span><span class="cat">Aggregated data</span><span class="cat">Webhooks &amp; alerts</span></div>
+  <div class="grid">
+    <div class="card"><h3>Token prices</h3><ul>
+      <li>Bitcoin $63,063.45 <span class="down">↘0.64%</span></li>
+      <li>Ethereum $1,872.93 <span class="down">↘0.88%</span></li>
+      <li>Solana $75.52 <span class="down">↘0.16%</span></li>
+      <li>Hyperliquid $57.54 <span class="up">↗1.85%</span></li>
+      <li>BNB $607.22 <span class="down">↘0.46%</span></li>
+      <li>Pump $0.002806 <span class="up">↗2.51%</span></li>
+    </ul></div>
+    <div class="card"><h3>Prediction markets</h3><p>Will Bitcoin close above $150k by year-end?</p><p class="pct">41%</p><p class="muted">chance</p><p>No &nbsp; Yes</p></div>
+    <div class="card"><h3>Wallet balances</h3><p class="muted">WALLET VALUE</p><p><b>$101,687.31</b></p><p class="muted">LAST 24H −$485.25</p><p>Assets</p><ul>
+      <li>21.4 ETH — USD VALUE $40,081</li>
+      <li>312.1 SOL — USD VALUE $23,570</li>
+      <li>32.7 BNB — USD VALUE $19,856</li>
+      <li>18,200 USDT — USD VALUE $18,181</li>
+    </ul></div>
+  </div>
+</section>
+<section>
+  <h2>See our API in action</h2>
+  <div class="tabs"><span class="tab on">CHART DATA</span><span class="tab">TRENDING DATA</span><span class="tab">HOLDERS DATA</span><span class="tab">PREDICTIONS DATA</span><span class="tab">RISK DATA</span></div>
+  <div class="panel"><span class="k">SOL&nbsp; ETH&nbsp; BNB&nbsp; HYPE</span><br>QUERY<br>GRAPHQL<br>RESPONSE<br>FETCHING…</div>
+</section>
+<section>
+  <h2>Ranked #1 for speed on OpenChainBench</h2>
+  <p class="lede">OpenChainBench times how long each data API takes to deliver a swap after it lands onchain, live from the mempool.</p>
+  <p class="lede">Solana head lag — <b>#1</b> of 6</p>
+  <p class="lede">BeaconStack 48 reports most Solana trades first. The next feed, Metastreams, lands 8ms behind the first report</p>
+  <div class="bench">
+    <div class="row"><span>Metastreams</span><b>+8ms</b></div>
+    <div class="row"><span>Serialized</span><b>+20ms</b></div>
+    <div class="row"><span>Mobula</span><b>+22ms</b></div>
+    <div class="row"><span>OKX</span><b>+240ms</b></div>
+    <div class="row"><span>Birdeye</span><b>+548ms</b></div>
+  </div>
+  <p class="lede">Base #1 of 5 &nbsp;·&nbsp; BNB Chain #1 of 6 &nbsp;·&nbsp; Robinhood Chain #1 of 4</p>
+</section>
+<section>
+  <h2>How top apps use BeaconStack 48</h2>
+  <p class="lede">The industry's most trusted platforms, from DeFi to Fortune 500, build on BeaconStack 48.</p>
+  <h2 style="margin-top:40px">Built to plug into anything</h2>
+  <div class="feat"><div>Queries</div><div>Websockets</div><div>Webhooks</div><div>AI Friendly tools</div><div>Comprehensive docs</div><div>GraphQL explorer</div></div>
+</section>
+<section>
+  <h2>BeaconStack 48 powers industry leaders</h2>
+  <p class="lede">Learn how BeaconStack 48 saves the world's leading apps time, money, and a whole lot of on-call shifts.</p>
+  <div class="quote"><p>"TradingView, and their 50 million users, rely on BeaconStack 48 as the sole source of truth for all onchain data."</p><p class="who">Alex T. — Head of Product, Crypto</p><p class="who">Read story</p></div>
+  <div class="car-nav"><button type="button" data-dead>Previous</button><button type="button" data-dead>Next</button></div>
+</section>
+<section>
+  <h2>Ship products not infrastructure</h2>
+  <div class="feat"><div>Coverage without the maintenance</div><div>Battle-tested reliability</div><div>Build the app, not the backend</div></div>
+  <h2 style="margin-top:48px">Simple, scalable pricing</h2>
+  <div class="plans">
+    <div class="plan"><h3>Almost free</h3><p>For personal &amp; hobby projects</p><p class="price">$0 / mo</p></div>
+    <div class="plan"><h3>Growth plan</h3><p>For teams &amp; startups</p><p class="price">$360 / mo</p></div>
+    <div class="plan"><h3>Enterprise plan</h3><p>Tailored for large companies</p><p class="price">Custom</p></div>
+  </div>
+  <div class="stats">
+    <div><b>Sub 1s</b>Data freshness</div>
+    <div><b>1,000+</b>Requests per second</div>
+    <div><b>10B+</b>API requests per month</div>
+    <div><b>99.9%</b>Uptime SLA</div>
+  </div>
+  <h2 style="margin-top:48px">The most comprehensive coverage</h2>
+  <div class="stats">
+    <div><b>112M+</b>tokens</div>
+    <div><b>80+</b>networks</div>
+    <div><b>3B+</b>wallets</div>
+    <div><b>58B+</b>events</div>
+  </div>
+  <p class="lede">87 launchpads</p>
+  <h2 style="margin-top:48px">Our other API endpoints</h2>
+  <p class="lede">Predictions Explore &nbsp;·&nbsp; Wallets Explore &nbsp;·&nbsp; Scam detection Explore &nbsp;·&nbsp; Launchpads Explore</p>
+</section>
+<div class="strip"><b>10,000 free compute units / mo</b> &nbsp;·&nbsp; $1 one-time signup fee &nbsp;·&nbsp; <b>Start building in minutes</b></div>
+<div class="cta-end"><h2>Ready to have the fastest onchain data?</h2><div class="cta" style="margin-top:24px"><button class="btn" data-dead>Start building for free</button></div></div>
+<footer>
+  <div><p>The fastest, most reliable API for digital asset data.</p></div>
+  <div><h4>PRODUCT</h4><p>Pricing<br>Docs<br>GraphQL explorer</p></div>
+  <div><h4>PARTNERS</h4><p>TradingView</p></div>
+  <div><h4>COMPANY</h4><p>About<br>Blog</p></div>
+  <div><h4>CONNECT</h4><p>Pricing<br>Sitemap<br>Terms<br>Privacy</p></div>
+  <p class="copy">©2026 BeaconStack 48 Data Inc. All rights reserved. &nbsp; Sitemap &nbsp; Terms &nbsp; Privacy</p>
+</footer>
+</div>
+<div id="view-pricing" class="view">
+<header>
+  <span class="logo" data-nav="home">BeaconStack 48</span>
+  <nav>
+    <span data-dead>PRODUCTS</span>
+    <span data-nav="pricing">PRICING</span>
+    <span data-dead>ABOUT</span>
+    <span data-dead>BLOG</span>
+    <span data-dead>DOCS</span>
+  </nav>
+  <button class="btn" data-dead>GET STARTED</button>
+</header>
+<section>
+  <h2>Simple, transparent pricing</h2>
+  <p class="lede">Pay only for what you use — billed per compute unit.</p>
+  <div class="plans">
+    <div class="plan"><h3>Almost free</h3><p class="price">$0 / mo</p><p>for 10,000 compute units/month, after a one-time $1 signup activation fee</p></div>
+    <div class="plan"><h3>Growth</h3><p class="price">$360 / mo</p><p>per million compute units</p></div>
+    <div class="plan"><h3>Enterprise</h3><p class="price">Custom</p><p>per million compute units</p></div>
+  </div>
+  <h2 style="margin-top:48px">Compare plans</h2>
+  <h2 style="margin-top:48px">Questions? Check our FAQ</h2>
+  <div class="faq">
+    <div>What is a compute unit?</div>
+    <div>Will you charge me if I exceed my plan?</div>
+    <div>Do unused compute units roll over?</div>
+    <div>Can I cancel anytime?</div>
+    <div>What payment methods do you accept?</div>
+    <div>Is there an SLA?</div>
+  </div>
+  <div class="cta" style="margin-top:32px"><button class="btn" data-dead>Get started</button><button class="btn-ghost" data-dead>Docs</button></div>
+</section>
+</div>
+<script>
+  document.querySelectorAll('[data-nav]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var target = el.getAttribute('data-nav') === 'pricing' ? 'view-pricing' : 'view-home';
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+      document.getElementById(target).classList.add('active');
+      window.scrollTo(0,0);
+    });
+  });
+</script>
+</body>
+</html>

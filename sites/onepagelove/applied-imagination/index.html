@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OrbitDesk 79</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; color: black; background: lightblue; transition: background 0.6s; }
+  body.stage1 { background: beige; }
+  body.stage2 { background: khaki; }
+  body.stage3 { background: palegoldenrod; }
+  body.stage4 { background: darkgreen; color: black; }
+  .view { display: none; }
+  .view.active { display: block; }
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+  
+  #elev { position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 20; font-size: 12px; letter-spacing: 2px; background: white; padding: 10px 8px; border: 1px solid black; }
+  #elev .num { display: block; font-size: 15px; font-weight: bold; letter-spacing: 0; margin-top: 4px; }
+  
+  .hero { min-height: 100vh; padding: 40px 20px 60px; text-align: center; position: relative; animation: heroIn 1.2s ease both; }
+  @keyframes heroIn { from { opacity: 0; } to { opacity: 1; } }
+  .hero .gpc { position: absolute; top: 20px; left: 20px; font-weight: bold; letter-spacing: 2px; }
+  .hero h1 { font-size: 72px; line-height: 1.02; margin: 120px 0 24px; font-weight: bold; }
+  .hero h1 span { display: block; }
+  .hero .wave { font-size: 40px; margin: 0 0 30px; }
+  .hero .sub { font-size: 22px; max-width: 700px; margin: 0 auto 40px; line-height: 1.5; }
+  .hero .meta { font-size: 13px; letter-spacing: 2px; line-height: 2; }
+  .hero .scrollhint { position: absolute; right: 24px; bottom: 24px; font-size: 13px; letter-spacing: 2px; }
+  .hero .elevhero { position: absolute; left: 24px; bottom: 24px; font-size: 13px; letter-spacing: 2px; }
+  .cloud { position: absolute; background: white; border-radius: 50%; opacity: 0.9; animation: drift 24s linear infinite; }
+  .cloud.c1 { width: 180px; height: 60px; top: 12%; left: 8%; }
+  .cloud.c2 { width: 140px; height: 48px; top: 22%; right: 10%; animation-duration: 32s; }
+  .cloud.c3 { width: 220px; height: 70px; top: 38%; left: 55%; animation-duration: 40s; }
+  @keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+  .plane { display: inline-block; border: 1px dashed black; padding: 8px 14px; font-size: 13px; margin-top: 30px; background: white; }
+  
+  .essay { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  .essay section { margin: 90px 0; }
+  .essay h2 { font-size: 44px; line-height: 1.15; margin: 0 0 24px; font-weight: bold; }
+  .essay h2.orange { color: orangered; text-shadow: 2px 2px 0 orange; }
+  .essay p { font-size: 21px; line-height: 1.7; margin: 0 0 22px; }
+  .essay .eyebrow { font-size: 13px; letter-spacing: 2px; margin: 0 0 16px; }
+  .essay .cut { font-size: 13px; color: dimgrey; }
+  .reveal span.w { color: lightgrey; filter: blur(2px); transition: color 0.4s, filter 0.4s; }
+  .reveal span.w.on { color: black; filter: blur(0); }
+  .illus { border: 2px solid black; background: white; padding: 30px 20px; text-align: center; margin: 30px 0; }
+  .illus .lbl { font-weight: bold; letter-spacing: 2px; font-size: 15px; }
+  .illus .desc { font-size: 14px; color: dimgrey; margin-top: 8px; }
+  .chart { border: 2px solid black; background: white; padding: 24px; margin: 30px 0; }
+  .chart .row { display: flex; justify-content: space-between; font-size: 14px; letter-spacing: 1px; padding: 6px 0; border-bottom: 1px solid lightgrey; }
+  .chart .cap { font-size: 15px; margin-top: 14px; line-height: 1.5; }
+  
+  .bars { margin: 30px 0; }
+  .bars .barlabel { font-size: 13px; letter-spacing: 1px; margin: 0 0 4px; }
+  .bars .bartrack { background: white; border: 1px solid black; height: 34px; margin-bottom: 16px; }
+  .bars .barfill { height: 100%; width: 0; }
+  .bars .f1 { background: salmon; } .bars .f2 { background: lavender; }
+  .bars .f3 { background: peachpuff; } .bars .f4 { background: palegoldenrod; }
+  .bars .barval { font-size: 15px; font-weight: bold; }
+  
+  .papers { display: flex; gap: 20px; flex-wrap: wrap; margin: 30px 0; }
+  .paper { flex: 1; min-width: 260px; border: 2px solid black; background: white; padding: 24px; }
+  .paper h3 { margin: 0 0 8px; font-size: 20px; }
+  .paper .g { font-size: 13px; letter-spacing: 2px; margin: 0 0 12px; }
+  .paper .sketch { border: 1px dashed black; padding: 40px 10px; text-align: center; font-size: 14px; color: dimgrey; margin: 14px 0; }
+  .paper button { display: block; width: 100%; margin: 8px 0; padding: 10px; border: 1px solid black; background: white; font-size: 15px; }
+  
+  .maya { border: 2px solid black; background: white; padding: 24px; margin: 30px 0; }
+  .maya input[type=range] { width: 100%; }
+  .maya .ends { display: flex; justify-content: space-between; font-size: 14px; }
+  
+  .contact { display: flex; flex-wrap: wrap; border: 2px solid black; margin: 40px 0; }
+  .contact .left { flex: 1; min-width: 280px; background: beige; padding: 30px; }
+  .contact .right { flex: 1; min-width: 280px; background: purple; color: white; padding: 30px; }
+  .contact h2 { font-size: 30px; margin: 0 0 16px; }
+  .contact label { display: block; font-size: 13px; letter-spacing: 2px; margin: 18px 0 6px; }
+  .contact input, .contact textarea { width: 100%; padding: 10px; border: 1px solid black; font-family: inherit; font-size: 15px; }
+  .contact button { margin-top: 18px; padding: 12px 26px; border: 1px solid black; font-size: 15px; font-weight: bold; }
+  .contact .send { background: orange; }
+  .contact .sub { background: yellow; }
+  footer.essayfoot { max-width: 760px; margin: 0 auto; padding: 0 20px 60px; text-align: center; line-height: 2.2; }
+  footer.essayfoot .pill { display: inline-block; background: yellow; border: 1px solid black; padding: 2px 12px; font-size: 13px; letter-spacing: 1px; }
+  
+  .privacy { background: beige; color: black; min-height: 100vh; }
+  .privacy .topbar { background: orange; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+  .privacy nav { display: flex; gap: 22px; align-items: center; padding: 18px 20px; border-bottom: 1px solid black; flex-wrap: wrap; }
+  .privacy nav .logo { font-weight: bold; font-size: 22px; letter-spacing: 1px; }
+  .privacy nav .cta { margin-left: auto; background: orange; border: 1px solid black; padding: 8px 18px; font-size: 15px; }
+  .privacy .body { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
+  .privacy h1 { font-size: 48px; margin: 0 0 10px; }
+  .privacy h2 { font-size: 26px; margin: 40px 0 12px; }
+  .privacy p, .privacy li { font-size: 17px; line-height: 1.65; }
+  .privacy ul { padding-left: 22px; }
+  .privacy .pfoot { display: flex; gap: 40px; flex-wrap: wrap; border-top: 1px solid black; margin-top: 60px; padding-top: 30px; }
+  .privacy .pfoot h3 { font-size: 14px; letter-spacing: 2px; margin: 0 0 10px; }
+  .privacy .pfoot div { line-height: 2; font-size: 15px; }
+  .cookie { position: fixed; right: 16px; bottom: 16px; width: 320px; background: white; border: 2px solid black; padding: 16px; font-size: 14px; line-height: 1.5; z-index: 30; }
+  .cookie button { margin: 8px 6px 0 0; padding: 8px 14px; border: 1px solid black; background: white; font-size: 14px; }
+  .cookie .acc { background: black; color: white; }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div id="elev">ELEVATION<span class="num" id="elevnum">30,000 FT</span></div>
+
+
+<div class="view active" id="view-essay">
+  <header class="hero">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="gpc">OrbitDesk 79</div>
+    <h1><span>OrbitDesk 79</span><span>OrbitDesk 79</span></h1>
+    <div class="wave">∿∿∿</div>
+    <p class="sub">The breakthrough starts when we stop asking AI to work like us and start reimagining the work itself</p>
+    <p class="meta">AN ESSAY BY PELL SANTOS<br>AUGUST 2026<br>12 MIN READ</p>
+    <div class="plane">[placeholder: small plane in the sky]</div>
+    <div class="scrollhint">SCROLL</div>
+    <div class="elevhero">ELEVATION 30,000 FT</div>
+  </header>
+
+  <main class="essay">
+    <section class="reveal">
+      <p>I'm sitting on a Skyline Air flight, 30,000 feet in the sky, when I realize everything I'm doing right now with AI is incredibly stupid.</p>
+      <p>No, I don't mean I'm contributing to the downfall of society, burning down trees, or destroying communities through AI</p>
+      <p>The thought that pops into my head is that we keep trying to tap into artificial intelligence, and we wonder why companie</p>
+      <p>Now, I say this not to be a jerk, but because for the last three years, I've been going into companies from two-person team</p>
+    </section>
+
+    <section class="reveal">
+      <h2>People are not unlocking the true value of AI.</h2>
+      <h2>They're burning themselves out with it.</h2>
+      <div class="illus"><div class="lbl">WASTING DOLLARS</div><div class="desc">[placeholder: parachuting suitcase spilling gold coins]</div></div>
+      <div class="illus"><div class="lbl">WORKING HARDER</div><div class="desc">[placeholder: burning trash can]</div></div>
+    </section>
+
+    <section class="reveal">
+      <h2>They're building a bunch of pilots that don't turn into anything.</h2>
+      <p>Or worse, they are like the guy on a forum who was giving convincing numbers to the board that were entirely made up by AI ha</p>
+      <p>And I think it's not because of the technology. The technology is actually there. It's been there for a long time. I think</p>
+    </section>
+
+    <section class="reveal">
+      <h2>Artificial Intelligence becomes OrbitDesk 79.</h2>
+      <h2>I was sitting at my desk just last week...</h2>
+      <p>and I typed "AI" into a shared document. I realize it's not AI that is the problem. It's not artificial intelligence that</p>
+      <p>And I think the thing about OrbitDesk 79 that really has me sparked is that every single one of us, from a young age, is crea</p>
+      <div class="chart">
+        <div class="row"><span>QUESTION ASKING</span><span>0% – 100%</span></div>
+        <div class="row"><span>READING</span><span>age 2 – 18</span></div>
+        <div class="row"><span>WRITING</span><span>age 2 – 18</span></div>
+        <p class="cap">Question asking peaks at four, then falls away through childhood as reading and writing climb.</p>
+      </div>
+      <p>I think what happens in life, especially in work, is that we're trying to rule out the number of different possibilities</p>
+    </section>
+
+    <section class="reveal" id="future">
+      <h2>The future of work is changing.</h2>
+      <p>Illustrative next-token probabilities</p>
+      <div class="bars">
+        <p class="barlabel">CHANGING <span class="barval" data-target="45">0%</span></p>
+        <div class="bartrack"><div class="barfill f1" data-target="45"></div></div>
+        <p class="barlabel">HUMAN <span class="barval" data-target="31">0%</span></p>
+        <div class="bartrack"><div class="barfill f2" data-target="31"></div></div>
+        <p class="barlabel">ALREADY <span class="barval" data-target="17">0%</span></p>
+        <div class="bartrack"><div class="barfill f3" data-target="17"></div></div>
+        <p class="barlabel">WEIRD <span class="barval" data-target="7">0%</span></p>
+        <div class="bartrack"><div class="barfill f4" data-target="7"></div></div>
+      </div>
+      <p>THE MOST LIKELY ANSWER IS RARELY THE MOST IMAGINATIVE ONE.</p>
+    </section>
+
+    <section class="reveal">
+      <p>Now, the thing with AI is it's read the entire internet. It's read every single book. So, of course, the output will be the</p>
+      <p>So, I think what that means for us, whether we're using these technologies, our brains, or hopefully a combination of th</p>
+      <h2>Companies are building entire teams around OrbitDesk 79 AI</h2>
+      <h2>But they're applying the wrong kind of AI.</h2>
+      <p>They're applying the same old mental models for how work works, and they're not reimagining how work actually works.</p>
+      <p>We're not thinking in systems.</p>
+      <p>We're not thinking creatively.</p>
+      <p>We're not thinking imaginatively.</p>
+      <p>And what I'm positing here is that by injecting more OrbitDesk 79 into our work, by rethinking what work is altogether, w</p>
+    </section>
+
+    <section class="reveal">
+      <p class="eyebrow">02 / THE EXERCISE</p>
+      <h2>Design thinking is the right answer with the wrong name</h2>
+      <p>Simply uttering the phrase "design thinking" in most circles will spark cringe and scoffing. And while it's not as envo</p>
+      <p>I remember one of the first exercises I taught in a guest lecture I was giving at a well-known university. I'd gather a bunch of people togethe</p>
+      <p>You see, in design thinking, we have two different frames. We have divergent thinking, where everything is expansive,</p>
+      <p>So, I've got this group together, and I've separated the class into two groups of people.</p>
+      <p>Now, the thing you have to understand is that these are all top-tier business people going through a masterclass on crea</p>
+      <p>I divide the class into two sections and give both groups a prompt.</p>
+      <div class="papers">
+        <div class="paper">
+          <p class="g">GROUP 1</p>
+          <h3>Draw a refrigerator</h3>
+          <div class="sketch">[placeholder: Group 1 sheet, hand-drawn fridge, pen on top]</div>
+          <button type="button" data-dead>Crumple the Group 1 sheet of paper</button>
+          <button type="button" data-dead>Pick up and draw with the fountain pen</button>
+        </div>
+        <div class="paper">
+          <p class="g">GROUP 2</p>
+          <h3>Stop food from decomposing</h3>
+          <div class="sketch">[placeholder: Group 2 sheet]</div>
+          <button type="button" data-dead>Crumple the Group 2 sheet of paper</button>
+          <button type="button" data-dead>Pick up the scissors and cut a sheet of paper</button>
+        </div>
+      </div>
+      <p>And then I wait.</p>
+      <p>I wait a couple of minutes, and the timer goes off. Everyone in that class starts presenting their ideas to me.</p>
+      <p>And then I see it.</p>
+      <p>The group that I gave the refrigerator prompt to gave me a bunch of rectangles. They gave me a bunch of boxes. They added wi</p>
+      <p>Then I go to the other group, and they have some incredibly different ideas. Some are storing things underground. Some a</p>
+      <p>And I like that because it reminds me that OrbitDesk 79 is truly the thing we need more of in business.</p>
+      <p>And so, three years ago, when I started my company OrbitDesk 79, we wanted to help people train, adopt, deploy, and maintain AI int</p>
+      <p>What we realized is that if we were going to succeed, we had to start by applying OrbitDesk 79 and applying AI in an entirel</p>
+    </section>
+
+    <section class="reveal">
+      <p class="eyebrow">03 / BEHAVIOR CHANGE</p>
+      <h2>MAYA. A designer's framework for innovation.</h2>
+      <p>I think the problem with most people when they're trying to roll out AI initiatives is that they're jumping in and trying</p>
+      <p>And I think if we've seen anything from product design over the years, it's that we have to tap into a principle coined MAY</p>
+      <p>I stole this idea from Raymond Lorne, the famous American designer.</p>
+      <p>MAYA:</p>
+      <h2>Most advanced yet acceptable</h2>
+      <p>Push people forward without losing them.</p>
+      <h2 class="orange">Too familiar to too radical</h2>
+      <div class="maya">
+        <p>Move between too familiar and too radical</p>
+        <input type="range" min="0" max="100" value="50" disabled>
+        <div class="ends"><span>Too familiar</span><span>50</span><span>Too radical</span></div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <p>And when you think about it, what that basically means is that we can only push the market so far forward. If we take too big</p>
+      <p>And I think that's why, right now, the chat interface is the main way we integrate and talk to AI.</p>
+      <p>Speaking of MAYA, most advanced yet acceptable. When ChatBox launched, it brought us a familiar thing and added in a new</p>
+      <p>That was the thing that lived in the background. That was the thing that most people still say they don't understand. How</p>
+      <p>So, I think what's really powerful, what's really potent, and what we have to think about when we're exploring this idea</p>
+      <h2>300 people. One multibillion-dollar company. One very simple realization.</h2>
+      <p>What I'm realizing when I teach people how to use AI, and I just got back from teaching 300 people at a multibillion-dolla</p>
+      <p>I would say, "An agent is just a text file. And a skill file is just a set of instructions."</p>
+      <p>And at first, people were like, "Yeah, this guy's crazy."</p>
+      <p>But then I would show them. I would teach them. We would do it together.</p>
+      <p>And now, since leaving that workshop less than a week ago, I'm getting emails from people, text messages, and thank-you</p>
+      <p>You see, I think the problem right now with AI is that most people are jumping into vibe-coding a crazy prototype or reima</p>
+      <p>But I think, in some cases, we need to take a step back and say, "Why do we actually do that report? What information do we ac</p>
+      <p>I think the thing we need to realize with AI is that AI has allowed us to think about all the things we never have to do again.</p>
+      <p>And we've probably heard the tropes. Nobody wants AI to write their screenplay. We all want AI to do our dishes. That sort</p>
+      <p>These are all very true things because I think, as humans, we are creative creatures. Meaning-making and seeking machi</p>
+      <p>So, when we strip away a human's ability to be creative, to belong, and to create and be part of a community, that's where w</p>
+      <p>I think we need to stop revolting against AI and yelling at people for AI-written content, saying, "It's not X, it's Y."</p>
+      <p>I think we need to attack the actual problem.</p>
+      <h2>The problem isn't laziness.</h2>
+      <p>That is merely the symptom sitting on every surface we stare at on our backlit rectangles.</p>
+      <h2>The real problem is a lack of OrbitDesk 79 .</h2>
+      <p>And if we re-inject OrbitDesk 79 into our work and our lives, I believe that AI will be the most fundamentally transformat</p>
+      <p>So, I'm imagining a visual.</p>
+      <p>I'm sitting at my desk, and I type the word "AI" into a shared doc. I'm imagining the A and the I fanning out, animating, and</p>
+      <p>They say that in the next era, we're going to have few-person companies building billion-dollar companies.</p>
+      <p>I believe that's true, but I don't believe it's because of AI.</p>
+      <p>I believe it's because we're stripping away bureaucracy. Replacing edemawith agency. We're getting back to basics. W</p>
+    </section>
+
+    <section class="reveal">
+      <h2>Human nature isn't changing. Technology is.</h2>
+      <p>And how we tap into that technology and help it expand and extend our humanity. That's what the next</p>
+    </section>
+
+    <section>
+      <div class="contact">
+        <div class="left">
+          <h2>Looking to apply more OrbitDesk 79 in your company?</h2>
+          <p>If this way of thinking resonates, I'd love to hear from you.</p>
+          <label>EMAIL</label>
+          <input type="email" placeholder="hello@orbitdesk79.example">
+          <label>MESSAGE optional</label>
+          <textarea rows="4" placeholder="What are you trying to reimagine?"></textarea>
+          <button type="button" class="send" data-dead>SEND IT</button>
+        </div>
+        <div class="right">
+          <p>PELL SANTOS</p>
+          <h2>Follow along on Letterpost</h2>
+          <p>More on OrbitDesk 79, AI, and putting creativity to work inside your business.</p>
+          <button type="button" class="sub" data-dead>SUBSCRIBE</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="essayfoot">
+    <span class="pill">DESIGN BY THE HALFTONE</span><br>
+    © 2026 OrbitDesk 79 GENERAL ORBIT CONSULTING<br>
+    <a href="#" id="privacy-link">PRIVACY POLICY</a>
+  </footer>
+</div>
+
+
+<div class="view privacy" id="view-privacy">
+  <div class="topbar"><span>Get your personalized AI roadmap Learn More</span><button type="button" data-dead>X</button></div>
+  <nav>
+    <span class="logo">OrbitDesk 79</span>
+    <a href="#" data-dead>Services</a>
+    <a href="#" data-dead>Process</a>
+    <a href="#" data-dead>Why Us</a>
+    <a href="#" data-dead>Case Studies</a>
+    <button type="button" class="cta" data-dead>Book a Call</button>
+  </nav>
+  <div class="body">
+    <h1>Privacy Policy</h1>
+    <p>Effective Date: August 24, 2026</p>
+    <p>This Privacy Policy describes how General Orbit Consulting LLC, located at 12 Example Lane, Harbourton 00000, Northmere ("OrbitDesk 79", "we", "us", or "our"), collects, uses, shares, and protects your personal information when you visit or interact with orbitdesk79.example (the "Site" or "Service").</p>
+
+    <h2>Information We Collect</h2>
+    <p>We gather the following categories of personal data:</p>
+    <ul>
+      <li>Name</li>
+      <li>Email address</li>
+      <li>Company name and role (if submitted)</li>
+      <li>Social media profile (when interacting via a professional network or other platforms)</li>
+      <li>IP address and browser/device information (automatically via cookies or analytics tools)</li>
+      <li>Activity and usage patterns on the website</li>
+    </ul>
+
+    <h2>How We Use Your Information</h2>
+    <p>We use personal data for these purposes:</p>
+    <ul>
+      <li>Respond to inquiries and provide customer support</li>
+      <li>Deliver marketing and promotional communications (with consent)</li>
+      <li>Provide and personalize your experience with the Site or Services</li>
+      <li>Improve website performance and usability</li>
+      <li>Enable targeted advertising on major ad and social platforms</li>
+      <li>Maintain legal compliance and security standards</li>
+    </ul>
+    <p>We do not sell your personal information.</p>
+
+    <h2>Legal Bases for Processing (GDPR Compliance)</h2>
+    <ul>
+      <li>Your consent (for marketing communications)</li>
+      <li>Legitimate interest in improving services and maintaining security</li>
+      <li>Performance of a contract (delivering requested services)</li>
+      <li>Compliance with legal obligations</li>
+    </ul>
+
+    <h2>Sharing Your Information</h2>
+    <ul>
+      <li>With service providers for advertising, analytics, CRM, and communication</li>
+      <li>With legal authorities if required by law</li>
+      <li>During a business merger, acquisition, or asset sale, subject to confidentiality protections</li>
+    </ul>
+
+    <h2>Data Retention</h2>
+    <ul>
+      <li>Marketing leads: up to 24 months of inactivity</li>
+      <li>Support or service interactions: as long as needed to fulfill contractual or legal obligations</li>
+      <li>Analytics data: stored in anonymized or aggregated form where possible</li>
+    </ul>
+
+    <h2>Your Rights</h2>
+    <ul>
+      <li>Access your personal data</li>
+      <li>Rectify inaccurate information</li>
+      <li>Request deletion of your data</li>
+      <li>Restrict or object to processing</li>
+      <li>Withdraw consent at any time</li>
+      <li>Request data portability</li>
+      <li>Lodge a complaint with a data protection authority</li>
+    </ul>
+    <p>Contact hello@orbitdesk79.example to exercise these rights.</p>
+
+    <h2>Cookies and Tracking</h2>
+    <p>We use cookies and similar technologies to:</p>
+    <ul>
+      <li>Ensure site functionality</li>
+      <li>Analyze site usage and improve performance</li>
+      <li>Deliver personalized ads</li>
+    </ul>
+
+    <h2>Security</h2>
+    <h2>Updates to This Policy</h2>
+    <h2>Contact Us</h2>
+    <p>General Orbit Consulting LLC</p>
+    <p>12 Example Lane, Harbourton 00000, Northmere</p>
+    <p>Email: hello@orbitdesk79.example</p>
+
+    <h2>Meet us on a discovery call.</h2>
+    <p>Give us 30 minutes. And we will map where your adoption stopped (or didn't even start). If we're not</p>
+    <button type="button" data-dead>Book a Call</button>
+
+    <div class="pfoot">
+      <div><h3>SERVICES</h3>AI Training &amp; Fluency<br>AI Workflow Assessment<br>AI Adoption<br>AI Mechanic</div>
+      <div><h3>COMPANY</h3>Process<br>Why Us<br>Case Studies<br>Contact Us<br>Careers</div>
+      <div><h3>Get an AI summary</h3><a href="#" data-dead>Summarize this page with ChatBox</a><br><a href="#" data-dead>Summarize this page with AskEngine</a><br><a href="#" data-dead>Summarize this page with HelperBot</a></div>
+    </div>
+    <p>© 2026 OrbitDesk 79 General Orbit Consulting</p>
+    <p>Privacy Policy · Preferences · Brand Design &amp; Development by Studio Lumen</p>
+    <p><a href="#" id="back-link">← Back to the essay</a></p>
+  </div>
+</div>
+
+<div class="cookie" id="cookie" style="display:none">
+  By clicking "Accept", you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts. View our Privacy Policy for more information.
+  <br>
+  <button type="button" data-dead>Preferences</button>
+  <button type="button" data-dead>Reject</button>
+  <button type="button" class="acc" data-dead>Accept</button>
+</div>
+
+<script>
+(function () {
+  var elevValues = [30000, 28600, 24500, 23200, 12200, 6800, 0];
+  var elevNum = document.getElementById('elevnum');
+  function fmt(n) { return n.toLocaleString('en-US') + ' FT'; }
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? h.scrollTop / max : 0;
+    var idx = Math.min(elevValues.length - 1, Math.floor(p * elevValues.length));
+    elevNum.textContent = fmt(elevValues[idx]);
+    var stage = Math.min(4, Math.floor(p * 5));
+    document.body.className = stage === 0 ? '' : 'stage' + stage;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('span.w').forEach(function (w) { w.classList.add('on'); });
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(function (sec) {
+    sec.querySelectorAll('p, h2').forEach(function (el) {
+      var nodes = Array.prototype.slice.call(el.childNodes);
+      nodes.forEach(function (node) {
+        if (node.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          node.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var s = document.createElement('span');
+            s.className = 'w';
+            s.textContent = part;
+            frag.appendChild(s);
+          });
+          el.replaceChild(frag, node);
+        }
+      });
+    });
+    io.observe(sec);
+  });
+
+  var barsDone = false;
+  var barsIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting && !barsDone) {
+        barsDone = true;
+        document.querySelectorAll('.barfill').forEach(function (f) {
+          var t = parseInt(f.getAttribute('data-target'), 10);
+          f.style.width = t + '%';
+        });
+        document.querySelectorAll('.barval').forEach(function (v) {
+          var t = parseInt(v.getAttribute('data-target'), 10);
+          var cur = 0;
+          var step = setInterval(function () {
+            cur += 1;
+            if (cur >= t) { cur = t; clearInterval(step); }
+            v.textContent = cur + '%';
+          }, 30);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  var future = document.getElementById('future');
+  if (future) barsIO.observe(future);
+
+  var essay = document.getElementById('view-essay');
+  var privacy = document.getElementById('view-privacy');
+  var cookie = document.getElementById('cookie');
+  var elev = document.getElementById('elev');
+  document.getElementById('privacy-link').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    essay.classList.remove('active');
+    privacy.classList.add('active');
+    document.title = 'Privacy Policy | General Orbit Consulting';
+    document.body.className = '';
+    elev.style.display = 'none';
+    cookie.style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('back-link').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    privacy.classList.remove('active');
+    essay.classList.add('active');
+    document.title = 'OrbitDesk 79';
+    elev.style.display = 'block';
+    cookie.style.display = 'none';
+    window.scrollTo(0, 0);
+    onScroll();
+  });
+
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { ev.preventDefault(); });
+  });
+})();
+</script>
+</body>
+</html>

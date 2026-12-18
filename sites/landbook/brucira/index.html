@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio Essays Lab — GO BEYOND DESIGN</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .announce { background: white; color: black; text-align: center; font-size: 13px; padding: 10px 40px 10px 16px; position: relative; }
+  .announce .read { font-weight: bold; margin-left: 12px; cursor: pointer; }
+  .announce .close { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; }
+  header { background: black; color: white; padding: 20px 32px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; }
+  header .logo { font-size: 22px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
+  header nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  header nav span { background: white; color: black; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  header nav span.ghost { background: black; color: white; }
+  .hero { background: black; color: white; text-align: center; padding: 32px 32px 0; }
+  .hero h1 { font-size: 64px; line-height: 1.05; font-weight: 900; }
+  .hero h1 .line2 { display: block; }
+  .hero-frame { max-width: 1000px; margin: 32px auto 0; min-height: 420px; border-radius: 24px; background: dimgray; color: white; display: flex; align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 16px; line-height: 1.8; }
+  .hero-frame .inner { max-width: 560px; }
+  .hero-frame .tag { font-size: 13px; letter-spacing: 2px; color: lightgray; }
+  .ticker { background: yellow; color: black; overflow: hidden; white-space: nowrap; padding: 12px 0; font-size: 14px; font-weight: bold; }
+  .ticker-track { display: inline-block; animation: marqueeLeft 80s linear infinite; }
+  .ticker-track span { margin: 0 24px; }
+  @keyframes marqueeLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  section { padding: 72px 32px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .dark { background: black; color: white; }
+  .light { background: white; color: black; }
+  .statement { font-size: 44px; font-weight: 700; line-height: 1.15; max-width: 1000px; }
+  .statement .dim { color: lightgray; }
+  .clients-label { margin-top: 48px; font-size: 15px; color: lightgray; }
+  .logo-marquee { overflow: hidden; white-space: nowrap; margin-top: 24px; padding: 8px 0; }
+  .logo-track { display: inline-block; animation: marqueeLeft 80s linear infinite; }
+  .logo-chip { display: inline-block; margin: 0 12px; padding: 16px 28px; border-radius: 12px; font-size: 18px; font-weight: 900; vertical-align: middle; }
+  .c-black { background: dimgray; color: white; }
+  .c-white { background: white; color: black; }
+  .c-blue { background: blue; color: white; }
+  .c-yellow { background: yellow; color: black; }
+  .c-green { background: green; color: white; }
+  .c-pink { background: pink; color: black; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .sec-head h2 { font-size: 44px; font-weight: 800; }
+  .sec-head .all { font-size: 15px; font-weight: bold; cursor: pointer; }
+  .work-grid { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 40px; }
+  .work-card { flex: 1 1 300px; }
+  .work-card .thumb { background: lightgray; border-radius: 20px; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: dimgray; font-size: 14px; line-height: 1.7; }
+  .work-card h3 { font-size: 20px; margin-top: 16px; line-height: 1.4; }
+  .work-card .tags { margin-top: 10px; font-size: 13px; color: dimgray; line-height: 1.9; }
+  .work-card .tags span { background: whitesmoke; border-radius: 999px; padding: 4px 10px; margin: 0 4px 4px 0; display: inline-block; }
+  .services-list { margin-top: 32px; font-size: 20px; line-height: 2.2; }
+  .services-list .num { color: lightgray; margin-right: 12px; }
+  .clients-note { margin-top: 40px; font-size: 18px; line-height: 1.7; color: lightgray; max-width: 720px; }
+  .clients-note .all { color: white; font-weight: bold; cursor: pointer; }
+  .quotes { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 40px; }
+  .quote-card { flex: 1 1 320px; background: beige; border-radius: 20px; padding: 32px; }
+  .quote-card blockquote { font-size: 18px; line-height: 1.7; }
+  .quote-card .who { margin-top: 20px; font-size: 14px; font-weight: bold; }
+  .quote-card .role { font-size: 13px; color: dimgray; margin-top: 4px; }
+  .closing { text-align: center; }
+  .closing p { font-size: 32px; line-height: 1.5; max-width: 900px; margin: 0 auto; }
+  .closing .cta { margin-top: 32px; font-size: 44px; font-weight: 900; cursor: pointer; }
+  footer { background: black; color: white; padding: 56px 32px; }
+  .foot-grid { display: flex; gap: 24px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; font-size: 14px; line-height: 2.2; }
+  .foot-grid div { flex: 1 1 140px; }
+  .foot-grid b { display: block; }
+  .foot-grid span { display: block; cursor: pointer; }
+  .foot-bottom { max-width: 1100px; margin: 32px auto 0; font-size: 13px; color: lightgray; display: flex; gap: 24px; flex-wrap: wrap; }
+  /* Work view */
+  .work-hero { background: black; color: white; padding: 56px 32px 24px; }
+  .work-hero h1 { font-size: 56px; font-weight: 900; }
+  .filters { background: black; color: white; padding: 0 32px 24px; }
+  .filters .row { max-width: 1100px; margin: 0 auto; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filters b { font-size: 14px; letter-spacing: 2px; margin-right: 8px; }
+  .filters span { background: white; color: black; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .filters .search { background: black; color: white; border: 1px solid white; }
+  .work-list { background: white; color: black; padding: 48px 32px 72px; }
+  .work-list .item { max-width: 1100px; margin: 0 auto; padding: 20px 0; border-bottom: 1px solid lightgray; font-size: 19px; line-height: 1.6; }
+  .back { cursor: pointer; font-weight: bold; }
+  .back-row { text-align: center; padding: 0 32px 48px; background: white; color: black; }
+</style>
+</head>
+<body>
+
+<div id="view-home" class="view active">
+  <div class="announce">Folio Essays Lab Wins at India's Best Design Awards 2026 <span class="read">Read Blog</span><span class="close">X</span></div>
+  <header>
+    <nav>
+      <span data-goto="work">WORK</span>
+      <span>SERVICES</span>
+      <span>ABOUT</span>
+      <span>CLIENTS</span>
+    </nav>
+    <span class="logo" data-goto="home">Folio Essays Lab</span>
+    <nav>
+      <span class="ghost">GO BEYOND DESIGN</span>
+      <span>FUTURE</span>
+      <span>CONTACT</span>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>GO BEYOND DESIGN<span class="line2">FUTURE</span></h1>
+    <div class="hero-frame" id="hero-frame">
+      <div class="inner" id="hero-frame-inner">
+        <p class="tag">[VIDEO — frame 1 dari 4]</p>
+        <p>ponsel, aplikasi event</p>
+        <p>Search for an event — Mumbai</p>
+        <p>TOP EVENTS AROUND — GUNS N' ROSES — MARTIN GARRIX</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <span>Folio Essays Lab wins Foxglove Award for Best Visual Design for their work with Oppo •</span><span>Yoga Bar saw a 100% boost in average conversion rate following Folio Essays Lab's web redesign •</span><span>Folio Essays Lab partners with Kwikpay to design their distinctive logo •</span>
+      <span>Folio Essays Lab wins Foxglove Award for Best Visual Design for their work with Oppo •</span><span>Yoga Bar saw a 100% boost in average conversion rate following Folio Essays Lab's web redesign •</span><span>Folio Essays Lab partners with Kwikpay to design their distinctive logo •</span>
+    </div>
+  </div>
+
+  <section class="dark">
+    <div class="wrap">
+      <p class="statement">We help ramp up design capacity, speed up product development &amp;</p>
+      <p class="statement dim" style="margin-top:16px;">We are a global design &amp; technology agency that works with ambitious brands and promising startups.</p>
+      <p class="clients-label">( Featured Clients )</p>
+      <div class="logo-marquee">
+        <div class="logo-track">
+          <span class="logo-chip c-black">SAMSUNG</span><span class="logo-chip c-white">Disney+</span><span class="logo-chip c-blue">Walmart</span><span class="logo-chip c-black">MERCEDES</span><span class="logo-chip c-white">DHL</span><span class="logo-chip c-yellow">PINE LABS</span><span class="logo-chip c-green">Google</span><span class="logo-chip c-pink">GoDaddy</span><span class="logo-chip c-white">bitpay</span><span class="logo-chip c-blue">boAt</span><span class="logo-chip c-yellow">Yoga Bar</span><span class="logo-chip c-green">SWIGGY</span>
+          <span class="logo-chip c-black">SAMSUNG</span><span class="logo-chip c-white">Disney+</span><span class="logo-chip c-blue">Walmart</span><span class="logo-chip c-black">MERCEDES</span><span class="logo-chip c-white">DHL</span><span class="logo-chip c-yellow">PINE LABS</span><span class="logo-chip c-green">Google</span><span class="logo-chip c-pink">GoDaddy</span><span class="logo-chip c-white">bitpay</span><span class="logo-chip c-blue">boAt</span><span class="logo-chip c-yellow">Yoga Bar</span><span class="logo-chip c-green">SWIGGY</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Work</h2>
+        <span class="all" data-goto="work">See all work</span>
+      </div>
+      <div class="work-grid">
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: brand fintech Super Money]</div>
+          <h3>Creating a modern fintech brand for Super Money</h3>
+          <p class="tags"><span>3D Illustrations</span><span>Development</span><span>Motion Design</span><span>Web Design</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: Disney+ Hotstar]</div>
+          <h3>Increasing reach for Disney+ Hotstar through inclusive vernacular design</h3>
+          <p class="tags"><span>Animation</span><span>Campaign</span><span>Graphic Design</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: logistics provider]</div>
+          <h3>Digitizing the sales experience for a leading logistics provider, saving millions in print costs</h3>
+          <p class="tags"><span>Development</span><span>Iconography &amp; Illustrations</span><span>Web Design</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: quick delivery application]</div>
+          <h3>Building India's first quick delivery application</h3>
+          <p class="tags"><span>Animation</span><span>App Design</span><span>Iconography &amp; Illustrations</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: Oppo]</div>
+          <h3>Boosting CTR by 4% through a localized content strategy for Oppo</h3>
+          <p class="tags"><span>Campaign</span><span>Iconography &amp; Illustrations</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: Ren Payments]</div>
+          <h3>Enhancing Financial Services: A Redesign of Ren Payments</h3>
+          <p class="tags"><span>Development</span><span>Iconography &amp; Illustrations</span><span>Web Design</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: event discovery]</div>
+          <h3>Redesigning event discovery for intuitive exploration</h3>
+          <p class="tags"><span>Animation</span><span>App Design</span><span>Iconography &amp; Illustrations</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: organic-led visuals]</div>
+          <h3>Strengthening the digital presence with organic-led visuals</h3>
+          <p class="tags"><span>Animation</span><span>App Design</span><span>Iconography &amp; Illustrations</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: brand personality]</div>
+          <h3>Shaping a refined brand personality for millions</h3>
+          <p class="tags"><span>3D Illustrations</span><span>Animation</span><span>App Design</span><span>Iconography &amp; Illustrations</span><span>Visual Direction</span><span>Web Design</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: time management]</div>
+          <h3>Simplifying team workflows through intelligent time management.</h3>
+          <p class="tags"><span>App Design</span><span>Iconography &amp; Illustrations</span><span>Web Design</span></p>
+        </div>
+        <div class="work-card">
+          <div class="thumb">[GAMBAR — work: premium brand experience]</div>
+          <h3>Crafting a unified, premium brand experience across all devices.</h3>
+          <p class="tags"><span>Photography</span><span>Styling</span><span>Visual Direction</span><span>Web Responsive Design</span><span>Website Redesign</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="wrap">
+      <p class="statement">Speed up product development &amp; reduce go-to-market time.</p>
+      <div class="services-list">
+        <p><span class="num">05</span> AI/ML</p>
+        <p><span class="num">06</span> Framer Development</p>
+      </div>
+      <p class="clients-note">Our clients are forward thinkers, aiming to shape the future with bold ideas. <span class="all">See all clients</span></p>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap">
+      <div class="quotes">
+        <div class="quote-card">
+          <blockquote>OPPO's main goal was to connect with their Indian audience. Folio Essays Lab's Illustrations brought out the essence through its well crafted concepts and creatives. OPPO were able to measure and observe a significant rise in</blockquote>
+          <p class="who">blair feng</p>
+          <p class="role">Design Supervisor, Oppo</p>
+        </div>
+        <div class="quote-card">
+          <blockquote>It has been a pleasure to work with Folio Essays Lab as we watch our new brand develop with Folio Essays Lab's creativity and expertise. Our team is absolutely thrilled with our new library of over 40 illustrations. Folio Essays Lab was able to capture</blockquote>
+          <p class="who">Chelsea Raerek</p>
+          <p class="role">Visual Designer, Kaggle</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark closing">
+    <div class="wrap">
+      <p>We view every project as a partnership, where our passion for innovation meets our clients' drive for progress, creating transformative results together.</p>
+      <p class="cta">Let's Collaborate</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <div><b data-goto="work">WORK (36)</b><span>ABOUT STUDIO</span></div>
+      <div><b>SERVICES</b><span>SERVICES</span></div>
+      <div><b>CLIENTS</b><span>CORE</span></div>
+      <div><b>AWARDS</b><span>CORE</span></div>
+      <div><b>FUTURE</b><span>CORE</span></div>
+      <div><b>BLOG</b><span>RESOURCES</span></div>
+      <div><b>CONTACT</b><span>CORE</span></div>
+      <div><b>RESOURCES</b><span>CORE</span></div>
+      <div><b>CAREERS</b><span>CORE</span></div>
+      <div><b>Hello @folioessayslab.com</b><span>dribbble</span><span>Linkedin</span><span>Instagram</span></div>
+    </div>
+    <div class="foot-bottom">
+      <span>Privacy Policy</span><span>Sitemap</span><span>©2026, Folio Essays Lab. All Rights Reserved.</span>
+    </div>
+  </footer>
+</div>
+
+<div id="view-work" class="view">
+  <div class="announce">Folio Essays Lab Wins at India's Best Design Awards 2026 <span class="read">Read Blog</span><span class="close">X</span></div>
+  <header>
+    <nav>
+      <span>WORK</span>
+      <span>SERVICES</span>
+      <span>ABOUT</span>
+      <span>CLIENTS</span>
+    </nav>
+    <span class="logo" data-goto="home">Folio Essays Lab</span>
+    <nav>
+      <span class="ghost">GO BEYOND DESIGN</span>
+      <span>FUTURE</span>
+      <span>CONTACT</span>
+    </nav>
+  </header>
+  <div class="work-hero">
+    <h1>OUR WORK</h1>
+  </div>
+  <div class="filters">
+    <div class="row">
+      <b>FILTERS</b>
+      <span>All Categories</span><span>Branding</span><span>Website</span><span>Mobile App</span><span>Digital Marketing</span><span>Space Design</span><span>Explainer Videos</span><span>Agentic</span><span>Motion Design</span>
+      <span class="search">Search</span>
+    </div>
+  </div>
+  <div class="work-list">
+    <p class="item">Yoga Bar saw a 100% boost in average conversion rate following Folio Essays Lab's web redesign</p>
+    <p class="item">Folio Essays Lab wins Foxglove Award for Best Visual Design for their work with Oppo</p>
+    <p class="item">Folio Essays Lab partners with Kwikpay to design their distinctive logo</p>
+  </div>
+  <div class="back-row"><span class="back" data-goto="home">← Back to homepage</span></div>
+</div>
+
+<script>
+  // Toggle view homepage <-> /work
+  function showView(name) {
+    document.getElementById('view-home').classList.toggle('active', name === 'home');
+    document.getElementById('view-work').classList.toggle('active', name === 'work');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () { showView(el.getAttribute('data-goto')); });
+  });
+  // Hero video stand-in (§11): 4 frame teramati berganti tiap 3 detik, siklus penuh 12 detik.
+  // Bukan nilai terukur — §8A r1 tetap "tidak tercatat".
+  var frames = [
+    '<p class="tag">[VIDEO — frame 1 dari 4]</p><p>ponsel, aplikasi event</p><p>Search for an event — Mumbai</p><p>TOP EVENTS AROUND — GUNS N\' ROSES — MARTIN GARRIX</p>',
+    '<p class="tag">[VIDEO — frame 2 dari 4]</p><p>koper biru</p>',
+    '<p class="tag">[VIDEO — frame 3 dari 4]</p><p>cincin bercahaya di latar hitam</p><p>Hey, How can I guide you today?</p>',
+    '<p class="tag">[VIDEO — frame 4 dari 4]</p><p>dispenser</p>'
+  ];
+  var frameIndex = 0;
+  setInterval(function () {
+    frameIndex = (frameIndex + 1) % frames.length;
+    document.getElementById('hero-frame-inner').innerHTML = frames[frameIndex];
+  }, 3000);
+</script>
+</body>
+</html>

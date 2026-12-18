@@ -1,0 +1,32 @@
+# Laporan Beda — Fennel & Rye (gabungan No. 461)
+
+Perbandingan antara situs asli (laporan observasi batch 53 + inspeksi terminal) dan build replika di `index.html`.
+
+| No. | Halaman | Elemen | Situs asli | Build | Perlu diperbaiki? |
+| 1 | Homepage | Ticker atas | "[terpotong]NORTHCOTE, MELBOURNE! SERVING Fennel & Rye SINCE 1995! VEGETARIAN, VEGAN & MEAT OPTIONS! STAY SPICY! Fennel & Rye! INDIAN RESTAURANT IN NORTHCOTE, MELBOUR[terpotong]" — berjalan | Sama, verbatim sebagai fragmen terlihat (tanpa penanda terpotong, sesuai aturan build); berjalan 25s linear infinite, pause saat hover | Tidak |
+| 2 | Homepage | Ticker bawah | "[terpotong].30PM–9.30PM! DINE IN, INDIAN TAKEAWAY & DELIVERY! ORDER ONLINE! STAY SPICY! NORTHCOTE! OPEN 7 DAYS 5.30PM–9.30PM! DINE IN, INDIAN TAKEAWAY & D[terpotong]" — berjalan | Sama, verbatim sebagai fragmen terlihat; berjalan 25s linear infinite (keyframes arah berlawanan), pause saat hover | Tidak |
+| 3 | Homepage | Hero | Foto split (kiri papan "AKRITI JEWELLERS"; kanan pegunungan, palem, perempuan bersari biru); wordmark putih ber-outline "Fennel & Rye"; aksara non-Latin di atas wordmark | Foto sebagai dua blok placeholder kuning (foto sempat blank kuning saat load, §7); wordmark "Fennel & Rye" putih ber-outline; aksara non-Latin tidak dibangun (tidak ditranskripsi) | Tidak — foto tanpa aset; aksara tidak teramati |
+| 4 | Homepage | Rel kiri/kanan | Rel kiri oranye vertikal (LOCATIONS, MENU, SHOP, SPICY NEWSLETTER, ikon Facebook/Instagram); rel kanan hijau (ORDER TAKEAWAY, RESERVATIONS) | Sama, verbatim; ikon sosial sebagai kotak kosong tanpa label; rel dibangun sebagai kolom samping, bukan fixed | Tidak |
+| 5 | Homepage | Intro | Paragraf intro verbatim (§2) | Sama, verbatim | Tidak |
+| 6 | Homepage | Sponsor | "BROUGHT TO YOU BY THE KIND FOLK AT" / "SNAKECHARMER PRODUCTIONS" / "STAY SPICY, MELBOURNE, MCMXX ©" | Sama, verbatim | Tidak |
+| 7 | Homepage | Locations | "— Locations —", foto, "73 HIGH STREET, NORTHCOTE VIC 3070", "OPENING HOURS", "MONDAY → SUNDAY", "5.30PM TO 9.30PM", "03 9489 9066", tombol "Call 03 9489 9066" dan "Get directions" | Sama, verbatim; foto sebagai blok placeholder kuning; "Call" memakai tautan tel:; "Get directions" data-dead | Tidak |
+| 8 | Homepage | Menus/Bookings | "— Menus —", "$10 HAPPY HOUR Fennel & Rye MENU", "SUNDAY 6.00–7.00PM", "VIEW MENU", "— BOOKINGS —", "MAKE A BOOKING", "Fennel & Rye CAFE-NORTHCOTE" | Sama, verbatim; "VIEW MENU" membuka view Takeaway Menu; "MAKE A BOOKING" dan "Fennel & Rye CAFE-NORTHCOTE" data-dead (efek klik tidak teramati) | Tidak |
+| 9 | Homepage | Order | "— ORDER TAKEAWAY —", "ORDER ONLINE", "OUR TAKEAWAY HOURS ARE:", "5.30PM—9.30PM", "MON–SUN", paragraf order, foto-foto makanan | Sama, verbatim; "ORDER ONLINE" membuka view Takeaway Menu; foto makanan sebagai blok placeholder kuning | Tidak |
+| 10 | Homepage | FAQ | Accordion 9 pertanyaan; item pertama "WHERE CAN I PARK? −" terbuka dengan jawaban terlihat sebagian "You'll find street parking along High Street and off-street parking on [terpotong]"; sisanya "+" dan jawabannya tidak terlihat | Sama, verbatim; details/summary native, item pertama terbuka dengan jawaban fragmen apa adanya (tanpa dilengkapi); 8 item lain hanya pertanyaan, tanpa jawaban karangan; tanda +/− diperbarui JS saat toggle | Tidak — jawaban lain tidak teramati |
+| 11 | Homepage | STAY SPICY band | "STAY SPICY" dengan starburst badges; "It's extra spicy" | Sama, verbatim; starburst sebagai bentuk clip-path kosong | Tidak |
+| 12 | Homepage | Footer | "— SPONSORED BY —", "@fennelrye", "CALL US", "GOOD TIMES", "DRINK THUMBS UP", "MORE", "MISTER KYLE MAC", "SNAKECHARMER PRODUCTIONS", "Website design by MORE Studio", "Artwork by Kyle Mac", "Follow Fennel & Rye on Instagram"; huruf grafis besar di bawah terpotong | Sama, verbatim; huruf grafis besar yang terpotong sebagai blok dekoratif kosong (tidak ada huruf yang ditranskripsi) | Tidak — huruf grafis tidak terbaca |
+| 13 | Homepage | Hover | Hover ×2 (MENU, ORDER TAKEAWAY): tidak ada perubahan terlihat | Tidak ada efek hover pada kedua item di build | Tidak |
+| 14 | Homepage | Foto load lambat | Foto besar muncul/fade-in hanya setelah scroll (§8A.3 BELUM, durasi tidak tercatat) | Foto dibangun sebagai placeholder statis tanpa animasi fade-in (gerakan tidak terverifikasi) | Tidak — durasi tidak tercatat |
+| 15 | Takeaway Menu | Halaman kedua | "STAY SPICY", "← BACK TO WEBSITE", "ORDER T/A ↗", "CALL US", "— NORTHCOTE · TAKEAWAY MENU —", "Fennel & Rye", "73 HIGH STREET, NORTHCOTE", "SERVING Fennel & Rye SINCE 1995", "TAKEAWAY MENU", "SNAKE CHARMINGLY GOOD.", "CLASSIC CURRIES, CHARCOAL BBQ & VEGGIE FAVOURITES.", "OPEN 7 DAYS · 5.30PM–9.30PM · DINE IN, TAKEAWAY & DELIVERY", 9 tab kategori, dua catatan harga/CHAAP, "VEGETARIAN SAMOSA", "$12.00", "TRADITIONAL PASTRY STUFFED WITH SPICED POTATOES & GREEN [terpotong]" | Dibangun sebagai view kedua; semua teks verbatim, deskripsi samosa sebagai fragmen apa adanya; tab kategori tampil, hanya SMALL yang punya item teramati; tab lain data-dead | Tidak — item menu lain tidak teramati |
+| 16 | Semua | Cookie banner | Tidak ada banner cookie/consent terlihat | Tidak ada di build | Tidak |
+| 17 | Semua | Kontradiksi internal | "MCMXX ©" (1920) vs "SERVING Fennel & Rye SINCE 1995"; tidak ada h1 di HTML mentah vs CSS mendefinisikan h1 36px | Kedua versi dicatat dua arah di §10, tidak direkonsiliasi; build memakai headline browser | Tidak — sesuai aturan |
+
+## Yang tidak bisa direplika (dan kenapa)
+
+- Foto hero, foto locations, dan foto-foto makanan: tidak ada aset gambar di build; diganti blok placeholder kuning (merujuk cacat load §7: foto sempat blank kuning).
+- Aksara non-Latin di atas wordmark hero: tidak ditranskripsi — tidak dibangun.
+- Huruf grafis besar di bawah footer: terpotong dan tidak terbaca — dibangun sebagai blok dekoratif kosong.
+- Jawaban FAQ item 2–9: tidak terlihat di observasi — tidak dibangun; hanya pertanyaan yang tampil.
+- Durasi animasi selain kedua ticker (spin 20s, music 2s, scale-up 1s, blink 0.5s, transisi Vue 0.4s, slideshow 2s): nilai CSS yang gerakannya TIDAK teramati di browser — tidak dipakai di §8A maupun build.
+- Warna ticker strip tidak dirinci di laporan — strip dibangun oranye-merah dengan teks kuning mengikuti palet situs; dicatat di sini sebagai interpretasi, bukan observasi.
+- Build memakai warna bernama CSS dan generic font-family saja: nol hex, nol rgba()/rgb(), nol nama font, tanpa audio.

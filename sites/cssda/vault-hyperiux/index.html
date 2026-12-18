@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote Guild One — The Interaction Layer Your Website Is Missing.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; cursor: none; }
+  a, button { cursor: none; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+  .mono { font-family: monospace; font-size: 12px; letter-spacing: .08em; }
+  .strip { background: black; color: white; text-align: center; padding: 10px 16px; font-size: 13px; border-bottom: 1px solid dimgray; }
+  header { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding: 14px 24px; background: black; color: white; position: sticky; top: 0; z-index: 100; }
+  header.scrolled { transform: skewX(-6deg) scaleY(1.5); opacity: .85; }
+  header .logo { color: orange; font-weight: 900; font-size: 18px; letter-spacing: .06em; }
+  header nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; }
+  header .signin { margin-left: auto; background: orange; color: black; border: none; padding: 10px 18px; font-size: 13px; font-weight: bold; }
+  .hero { background: black; background-image: radial-gradient(dimgray 1px, transparent 1.5px); background-size: 22px 22px; color: white; min-height: 100vh; padding: 64px 24px; display: flex; flex-direction: column; }
+  .hero h1 { font-size: 7vw; line-height: 1.05; font-weight: 900; max-width: 900px; }
+  .hero h1 .orange { color: orange; }
+  .hero .lede { margin-top: 24px; font-size: 17px; line-height: 1.6; max-width: 640px; color: lightgray; }
+  .hero .actions { margin-top: 32px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .hero .actions .docs { background: black; color: white; border: 1px solid white; padding: 14px 22px; font-size: 14px; }
+  .hero .actions .browse { background: white; color: black; border: 1px solid white; padding: 14px 22px; font-size: 14px; font-weight: bold; }
+  .marquee { background: black; color: white; padding: 32px 24px; border-top: 1px solid dimgray; border-bottom: 1px solid dimgray; }
+  .marquee .label { font-size: 14px; color: lightgray; margin-bottom: 16px; }
+  .marquee .row { display: flex; gap: 32px; overflow-x: auto; font-size: 20px; font-weight: bold; white-space: nowrap; padding-bottom: 8px; }
+  section { padding: 80px 24px; }
+  .why { background: black; color: white; }
+  .why h2 { font-size: 4vw; line-height: 1.05; font-weight: 900; }
+  .why .tagline { margin-top: 16px; font-size: 17px; color: lightgray; }
+  .why .brand-line { margin-top: 8px; font-size: 22px; font-weight: bold; }
+  .why .brand-line .orange { color: orange; }
+  .why-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 32px; margin-top: 40px; }
+  .why-list p { padding: 16px 0; border-top: 1px solid dimgray; font-size: 17px; }
+  .why-list p.active { color: white; font-weight: bold; }
+  .why-list p.inactive { color: gray; }
+  .preview-card { border: 1px solid dimgray; background: black; padding: 20px; }
+  .preview-card .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .preview-card .tabs span { border: 1px solid dimgray; padding: 8px 14px; font-size: 13px; }
+  .preview-card .tabs span.active { background: white; color: black; }
+  .preview-area { background: black; border: 1px solid dimgray; min-height: 260px; position: relative; overflow: hidden; }
+  .glow { position: absolute; border-radius: 50%; }
+  .glow.g1 { width: 120px; height: 120px; background: orange; left: 20%; top: 30%; opacity: .8; }
+  .glow.g2 { width: 70px; height: 70px; background: gold; left: 55%; top: 55%; opacity: .8; }
+  .glow.g3 { width: 46px; height: 46px; background: yellow; left: 70%; top: 20%; opacity: .8; }
+  .effects { background: black; color: white; }
+  .effects h2 { font-size: 4vw; font-weight: 900; margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .effect-card { border: 1px solid dimgray; padding: 24px; min-height: 160px; background: black; }
+  .effect-card p { font-size: 13px; color: lightgray; }
+  .pricing { background: black; color: white; }
+  .pricing h2 { font-size: 4vw; font-weight: 900; margin-bottom: 32px; }
+  .price-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .price-card { padding: 28px; border: 1px solid dimgray; }
+  .price-card.pro { background: white; color: black; }
+  .price-card.proplus { background: black; color: white; border: 1px solid white; }
+  .price-card h3 { font-size: 20px; letter-spacing: .08em; }
+  .price-card .billed { margin: 16px 0; font-size: 15px; }
+  .price-card ul { list-style: none; }
+  .price-card li { font-size: 14px; line-height: 1.6; padding: 6px 0; }
+  .price-card .cta { display: inline-block; margin-top: 20px; padding: 12px 20px; font-size: 14px; font-weight: bold; border: 1px solid orange; }
+  .price-card.pro .cta { background: black; color: white; }
+  .price-card.proplus .cta { background: orange; color: black; }
+  .price-card .accent { color: orange; }
+  .assurances { margin-top: 32px; display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: lightgray; }
+  .faq { background: black; color: white; }
+  .faq h2 { font-size: 4vw; font-weight: 900; margin-bottom: 32px; }
+  .faq .q { padding: 20px 0; border-top: 1px solid dimgray; font-size: 18px; }
+  .faq .more { margin-top: 24px; font-size: 14px; border-bottom: 1px solid white; display: inline-block; }
+  .closing { background: black; color: white; text-align: center; }
+  .closing h2 { font-size: 5vw; line-height: 1.05; font-weight: 900; }
+  .closing .actions { margin-top: 32px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .closing .actions .b1 { background: white; color: black; border: 1px solid white; padding: 14px 22px; font-size: 14px; font-weight: bold; }
+  .closing .actions .b2 { background: orange; color: black; border: 1px solid orange; padding: 14px 22px; font-size: 14px; font-weight: bold; }
+  footer { background: black; color: white; padding: 64px 24px 32px; border-top: 1px solid dimgray; }
+  footer .cols { display: flex; gap: 48px; flex-wrap: wrap; margin-bottom: 32px; }
+  footer .cols h3 { font-size: 14px; letter-spacing: .08em; margin-bottom: 12px; }
+  footer .cols p { font-size: 13px; color: lightgray; line-height: 1.8; }
+  footer .legal { font-size: 12px; color: gray; display: flex; gap: 20px; flex-wrap: wrap; }
+  footer .free { margin-top: 16px; font-size: 14px; }
+  #cursor { position: fixed; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: black; border: 1px solid white; box-shadow: 0 0 28px orange; pointer-events: none; z-index: 9500; }
+  #cursorBar { position: fixed; left: 0; top: 0; width: 120px; height: 6px; background: orange; pointer-events: none; z-index: 9500; display: none; }
+  #view-effects { background: black; color: white; min-height: 100vh; padding: 24px; }
+  #view-effects .crumb { font-size: 13px; color: lightgray; }
+  #view-effects h1 { font-size: 6vw; line-height: 1; font-weight: 900; margin: 16px 0; }
+  #view-effects h1 .orange { color: orange; }
+  #view-effects .cols { display: grid; grid-template-columns: 220px 1fr; gap: 32px; margin-top: 32px; }
+  #view-effects .side p { font-size: 14px; line-height: 2.2; color: lightgray; }
+  #view-effects .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  #view-effects .filters span { border: 1px solid dimgray; padding: 8px 14px; font-size: 13px; }
+  #view-effects .back { font-family: monospace; font-size: 12px; letter-spacing: .08em; border-bottom: 1px solid white; display: inline-block; margin-bottom: 16px; }
+  @media (max-width: 760px) { .grid, .price-cards, .why-grid, #view-effects .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="cursor" aria-hidden="true"></div>
+<div id="cursorBar" aria-hidden="true"></div>
+
+<main id="view-home">
+<p class="strip">Psst, the first sentence is hiding something.</p>
+<header id="topnav">
+  <span class="logo">Fieldnote Guild One</span>
+  <nav>
+    <a href="#effects">Effects +</a>
+    <a href="#effects">Templates</a>
+    <a href="#faq">Docs +</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#footer">Community</a>
+    <a href="#footer">Blog</a>
+  </nav>
+  <button class="signin" type="button">Sign In</button>
+</header>
+
+<section class="hero">
+  <h1>The Interaction Layer Your Website Is <span class="orange">Missing.</span></h1>
+  <p class="lede">Source-first scroll systems, cursor effects, text reveals, page transitions, loaders, backgrounds, and WebGL scenes for React and Next.js. Installed as real files in your project, not a dependency you rent.</p>
+  <div class="actions">
+    <button class="docs" type="button">Read Docs →</button>
+    <button class="browse" type="button" id="browseHome">■ Browse All Effects</button>
+  </div>
+</section>
+
+<div class="marquee">
+  <p class="label">Built on tools you already trust:</p>
+  <div class="row">
+    <span>React</span><span>NEXT.js</span><span>GSAP</span><span>Three.js</span><span>WebGL</span><span>Lenis</span><span>Motion</span><span>React</span><span>NEXT.js</span><span>GSAP</span><span>Three.js</span><span>WebGL</span><span>Lenis</span><span>Motion</span>
+  </div>
+</div>
+
+<section class="why">
+  <h2>WHY Fieldnote Guild One</h2>
+  <p class="tagline">Production-grade motion, without the production complexity.</p>
+  <p class="brand-line">Built for Teams Where the Frontend <span class="orange">is the Brand.</span></p>
+  <div class="why-grid">
+    <div class="why-list">
+      <p class="active">180+ effects</p>
+      <p class="inactive">Code you own</p>
+      <p class="inactive">Tune everything</p>
+    </div>
+    <div class="preview-card">
+      <div class="tabs"><span class="active">Preview</span><span>Scroll</span><span>Cursor</span><span>Text</span></div>
+      <div class="preview-area">
+        <div class="glow g1"></div>
+        <div class="glow g2"></div>
+        <div class="glow g3"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="effects" id="effects">
+  <h2>EFFECTS</h2>
+  <div class="grid">
+    <div class="effect-card"><p>[Kartu efek] Nama efek tidak terbaca di screenshot</p></div>
+    <div class="effect-card"><p>[Kartu efek] Nama efek tidak terbaca di screenshot</p></div>
+    <div class="effect-card"><p>[Kartu efek] Nama efek tidak terbaca di screenshot</p></div>
+    <div class="effect-card"><p>[Kartu efek] Nama efek tidak terbaca di screenshot</p></div>
+    <div class="effect-card"><p>[Kartu efek] Nama efek tidak terbaca di screenshot</p></div>
+    <div class="effect-card"><p>[Kartu efek] Nama efek tidak terbaca di screenshot</p></div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <h2>PRICING</h2>
+  <div class="price-cards">
+    <article class="price-card pro">
+      <h3>PRO</h3>
+      <p class="billed">Billed $27 every 3 months</p>
+      <ul>
+        <li>Go yearly for 3 template credits a year</li>
+      </ul>
+      <span class="cta">Start Pro</span>
+    </article>
+    <article class="price-card proplus">
+      <h3>PRO+</h3>
+      <p class="billed">Billed $57 every 3 months</p>
+      <ul>
+        <li>Everything: every component &amp; the full template catalogue</li>
+        <li>10 installs a day · copies, CLI &amp; MCP</li>
+        <li>1 template credit every quarter · full catalogue</li>
+        <li>Occasional freebies, on the house</li>
+        <li>Priority access to new drops</li>
+        <li>Code you own · commercial use</li>
+      </ul>
+      <span class="cta">Get Pro+</span>
+      <p class="accent" style="margin-top:16px">Your credits are worth more than the plan.</p>
+    </article>
+  </div>
+  <div class="assurances">
+    <span>Cancel anytime</span>
+    <span>Installed code stays in its projects if you cancel</span>
+    <span>INR pricing for India, plus GST</span>
+    <span>Secure self-serve checkout</span>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <h2>Questions, Answered.</h2>
+  <p class="q">Why use Fieldnote Guild One if I already kno…</p>
+  <p class="q">Do I own the code?</p>
+  <p class="q">Will Fieldnote Guild One effects hurt performance?</p>
+  <p class="q">Does Fieldnote Guild One support reduced motion?</p>
+  <span class="more">View More ↓</span>
+</section>
+
+<section class="closing">
+  <h2>Build the Interaction Layer Your Website is Missing.</h2>
+  <div class="actions">
+    <button class="b1" type="button" id="browseClosing">Browse All Effects</button>
+    <button class="b2" type="button">Upgrade to Pro</button>
+  </div>
+</section>
+
+<footer id="footer">
+  <div class="cols">
+    <div><h3>Navigation</h3><p>Effects<br>Templates<br>Docs<br>Pricing</p></div>
+    <div><h3>Fieldnote Guild One</h3><p>Community<br>Blog<br>AI Component Catalogue</p></div>
+    <div><h3>Resources</h3><p>Privacy Policy<br>Terms of Service<br>Refund Policy</p></div>
+  </div>
+  <div class="legal"><span>© 2026 Fieldnote Guild One. All Rights Reserved.</span><span>Privacy Policy</span><span>Terms of Service</span><span>Refund Policy</span><span>AI Component Catalogue</span></div>
+  <p class="free">70+ effects free, forever. No credit card.</p>
+</footer>
+</main>
+
+<main id="view-effects" hidden>
+  <span class="back" id="backHome">← BACK TO HOME</span>
+  <p class="crumb">Home / Effects</p>
+  <h1>Browse the <span class="orange">Fieldnote Guild One.</span></h1>
+  <p style="color:lightgray;line-height:1.6;max-width:640px">Production-ready interaction effects for React and Next.js. Preview any of them live, then copy or install with one command.</p>
+  <div class="cols">
+    <div class="side">
+      <p>All Effects<br>Effect Categories<br>Templates<br>Documentation<br>Legal<br>Pricing<br>Github<br>NPM<br>MCP</p>
+    </div>
+    <div>
+      <p class="mono" style="margin-bottom:16px">Trending this Week</p>
+      <div class="filters"><span>All</span><span>Free</span><span>Pro</span><span>Featured</span><span>185 Effects</span></div>
+      <div class="grid">
+        <div class="effect-card"><p>Pixel Text Fill</p><p>Text 8</p></div>
+        <div class="effect-card"><p>Spider Particles Backgro…</p><p>Backgrounds 29</p></div>
+        <div class="effect-card"><p>Arrow Fill Button</p><p>Buttons 22</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var cursor = document.getElementById('cursor');
+  var bar = document.getElementById('cursorBar');
+  var nav = document.getElementById('topnav');
+  var scrollTimer = null;
+  document.addEventListener('mousemove', function (e) {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    bar.style.left = (e.clientX - 60) + 'px';
+    bar.style.top = (e.clientY + 30) + 'px';
+  });
+  document.querySelectorAll('footer a, footer .cols p').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { bar.style.display = 'block'; });
+    el.addEventListener('mouseleave', function () { bar.style.display = 'none'; });
+  });
+  window.addEventListener('scroll', function () {
+    nav.classList.add('scrolled');
+    if (scrollTimer) { clearTimeout(scrollTimer); }
+    scrollTimer = setTimeout(function () { nav.classList.remove('scrolled'); }, 200);
+  }, { passive: true });
+  var home = document.getElementById('view-home');
+  var fx = document.getElementById('view-effects');
+  function openFx() { home.hidden = true; fx.hidden = false; window.scrollTo(0, 0); }
+  document.getElementById('browseHome').addEventListener('click', openFx);
+  document.getElementById('browseClosing').addEventListener('click', openFx);
+  document.getElementById('backHome').addEventListener('click', function () {
+    fx.hidden = true; home.hidden = false; window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northbound 73 — Nous concevons la performance.</title>
+<style>
+  :root{
+    --navy:#092130; --navy2:#142D3B; --teal:#0F3C46; --teal2:#143839;
+    --ink:#141C1F; --ink2:#252E31; --grey:#959A9F; --grey2:#767A7E;
+    --light:#EEF0F2; --orange:#F26A1B; --brown:#43261C; --white:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--light);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;letter-spacing:.14em}
+  .label{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.18em;color:var(--grey2);text-transform:uppercase}
+  .label.on-dark{color:#B9C4C9}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 48px}
+  .not-captured{border:1px dashed var(--grey);color:var(--grey2);background:rgba(149,154,159,.08);padding:14px 16px;font-size:13px;line-height:1.6}
+
+  /* ---------- Header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 48px;background:transparent;color:#fff;transition:background .3s}
+  header.scrolled{background:rgba(9,33,48,.92)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:.08em;color:#fff}
+  .logo svg{width:26px;height:26px}
+  nav.main{display:flex;align-items:center;gap:34px;font-size:14px}
+  nav.main a{color:#E8ECEE;padding:6px 0;border-bottom:1px solid transparent}
+  nav.main a:hover{border-bottom-color:#fff}
+  .dropdown{position:relative}
+  .dropdown>button{background:none;border:0;color:#E8ECEE;font:inherit;cursor:pointer;padding:6px 0}
+  .dropdown .menu{position:absolute;top:100%;left:0;min-width:230px;background:var(--navy);border:1px solid rgba(255,255,255,.16);
+    padding:8px 0;display:none}
+  .dropdown.open .menu,.dropdown:hover .menu{display:block}
+  .dropdown .menu a{display:block;padding:10px 18px;font-size:14px}
+  .dropdown .menu a:hover{background:rgba(255,255,255,.08)}
+  .head-right{display:flex;align-items:center;gap:22px}
+  .search-btn{background:none;border:0;color:#fff;font-size:19px;cursor:pointer;line-height:1}
+  .lang{display:flex;gap:8px;font-size:13px;letter-spacing:.08em}
+  .lang button{background:none;border:0;color:#C7CFD3;cursor:pointer;font:inherit;letter-spacing:.08em}
+  .lang button.active{color:#fff;border-bottom:1px solid var(--orange)}
+  .btn-contact{background:var(--orange);color:#fff;font-weight:700;font-size:13px;letter-spacing:.12em;
+    padding:12px 26px;border-radius:999px;border:1px solid var(--orange)}
+  .btn-contact:hover{background:transparent;color:#fff}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;min-height:100vh;background:#000;color:#fff;overflow:hidden;display:flex;flex-direction:column}
+  .hero-media{position:absolute;inset:0;overflow:hidden;background:#000}
+  /* Hero stand-in frames (no real video footage): four stills observed live 23 Nov 2026 —
+     engine/steering close-up → driver and passenger → race car on a track curve → CAD screens.
+     Hero stays BLACK for the first ~5 s and frames appear only after the cookie banner is
+     dismissed (both observed). Frame timing below is an approximation (durations not recorded). */
+  .hero-frame{position:absolute;inset:0;opacity:0;transition:opacity 1s ease /* approximation */}
+  .hero-frame svg{width:100%;height:100%;display:block}
+  .hero-media.live .hero-frame.active{opacity:1}
+  .hero-media.paused .hero-frame{transition:none}
+  .hero-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;
+    max-width:1440px;width:100%;margin:0 auto;padding:140px 48px 40px}
+  .hero h1{font-size:clamp(44px,6.4vw,96px);line-height:1.02;letter-spacing:-.03em;font-weight:700;max-width:12ch}
+  .ticker{position:relative;z-index:2;display:flex;align-items:center;gap:18px;border-top:1px solid rgba(255,255,255,.28);
+    padding:16px 48px;color:#fff;font-size:14px}
+  .ticker .tag{font-family:ui-monospace,monospace;letter-spacing:.14em;font-size:12px}
+  .ticker .news{letter-spacing:.04em}
+  .ticker .pause{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.4);color:#fff;
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1}
+
+  /* ---------- Sections ---------- */
+  /* Scroll reveal (observed live 23 Nov 2026): sections fade/slide in on entry.
+     Durations not recorded — 0.6 s ease is an approximation. */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease /* approximation */}
+  .reveal.in{opacity:1;transform:none}
+  section{padding:96px 0}
+  section.dark{background:var(--navy);color:#fff}
+  section.light{background:var(--light);color:var(--ink)}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:40px}
+  h2{font-size:clamp(34px,4vw,56px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+
+  /* Intro */
+  .intro p.lede{font-size:clamp(20px,2.2vw,28px);line-height:1.45;max-width:900px;margin-top:28px;color:var(--ink2)}
+
+  /* Piliers */
+  .pillars{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .pillar{position:relative;display:block;min-height:520px;overflow:hidden;color:#fff;background:var(--navy2)}
+  .pillar .ph{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0}
+  .pillar .ph svg{width:100%;height:100%}
+  .pillar .body{position:absolute;left:0;right:0;bottom:0;padding:28px;background:linear-gradient(180deg,transparent,rgba(9,33,48,.85))}
+  .pillar h3{font-size:32px;letter-spacing:-.01em}
+  .pillar .body .label{color:#D5DEE2}
+  .pillar .arrow{position:absolute;top:24px;right:24px;width:44px;height:44px;border:1px solid rgba(255,255,255,.6);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+  /* No hover zoom or colour change on pillar cards (observed live 23 Nov 2026:
+     hovering the "Constructeur" card only scrolls it into view). */
+  .car-count{font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.14em;color:var(--grey2)}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;border-top:1px solid rgba(255,255,255,.18);padding-top:40px}
+  .stat b{display:block;font-size:clamp(30px,3.2vw,48px);letter-spacing:-.02em;font-weight:700}
+  .stat span{font-size:14px;color:#B9C4C9}
+
+  /* Partners */
+  .partners-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+  .carousel{position:relative}
+  .carousel .track{display:flex;gap:16px;overflow:hidden;scroll-behavior:smooth}
+  .brand{flex:0 0 200px;height:120px;border:1px solid #D3D8DB;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--ink2)}
+  .brand.more{flex-basis:260px;font-size:12px;font-weight:400;letter-spacing:.04em;color:var(--grey2);text-align:center;padding:0 18px;line-height:1.6}
+  .car-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--grey);background:#fff;cursor:pointer;font-size:16px}
+  .car-btn:hover{border-color:var(--ink)}
+
+  /* News */
+  #newsTrack .news-card{flex:0 0 380px}
+  .news-card{background:#fff;border:1px solid #DCE0E2;display:flex;flex-direction:column;min-height:340px}
+  .news-card .thumb{height:170px;background:linear-gradient(135deg,#143839,#0F3C46 55%,#43261C);position:relative;overflow:hidden}
+  .news-card .thumb svg{width:100%;height:100%;opacity:.85}
+  .news-card .body{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .news-card .tag{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.14em;color:var(--teal)}
+  .news-card .date{font-size:13px;color:var(--grey2)}
+  .news-card h3{font-size:18px;line-height:1.35}
+  .news-card .yt{margin-top:auto;font-size:13px;color:var(--teal);text-decoration:underline}
+
+  /* Footer */
+  footer{background:var(--navy);color:#fff;padding:80px 0 0}
+  .foot-word{font-size:clamp(80px,15.5vw,230px);line-height:.85;font-weight:800;letter-spacing:-.02em;text-align:center;color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:24px;user-select:none}
+  .foot-cols{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;padding:56px 0}
+  .foot-cols h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#B9C4C9;margin-bottom:16px}
+  .foot-cols a{display:block;font-size:14px;color:#E8ECEE;padding:5px 0}
+  .foot-cols a:hover{text-decoration:underline}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,.16);padding:22px 0;display:flex;flex-wrap:wrap;gap:18px;
+    align-items:center;justify-content:space-between;font-size:13px;color:#B9C4C9}
+  .foot-bottom .legal{display:flex;gap:20px;flex-wrap:wrap}
+  .foot-bottom a:hover{color:#fff}
+
+  /* Cookie card */
+  .cookie{position:fixed;right:24px;bottom:24px;z-index:60;width:340px;background:#fff;color:var(--ink);
+    padding:22px 22px 18px;box-shadow:0 18px 50px rgba(9,33,48,.35);
+    clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%)}
+  .cookie h5{font-size:15px;margin-bottom:8px}
+  .cookie p{font-size:13px;line-height:1.6;color:var(--ink2)}
+  .cookie .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:18px;cursor:pointer;color:var(--grey2)}
+  .cookie .actions{margin-top:14px;display:flex;gap:10px}
+  .cookie .actions button{cursor:pointer;font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;
+    padding:10px 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff}
+  /* Cookie banner overlays the hero pause control until dismissed (observed live 23 Nov 2026):
+     fixed bottom-right, z-index 60, above the ticker pause button. */
+
+  @media (max-width:900px){
+    .wrap{padding:0 20px}
+    header{padding:14px 20px}
+    nav.main{display:none}
+    .pillars{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    #newsTrack .news-card{flex-basis:300px}
+    .foot-cols{grid-template-columns:repeat(2,1fr)}
+    .cookie{left:16px;right:16px;width:auto}
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <a class="logo" href="index.html" aria-label="Northbound 73 — Accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 L19 12 L30 12 L21 18.5 L24.5 30 L16 23 L7.5 30 L11 18.5 L2 12 L13 12 Z" fill="#fff"/><path d="M16 1 L19 12 L13 12 Z" fill="#F26A1B"/></svg>
+    Northbound 73
+  </a>
+  <nav class="main" aria-label="Navigation principale">
+    <span class="dropdown">
+      <button type="button" aria-haspopup="true">Groupe</button>
+      <span class="menu">
+        <a href="#">Le groupe Northbound 73</a>
+        <a href="histoire.html">Histoire</a>
+        <a href="#">Nos engagements</a>
+        <a href="#">Fonds de dotation</a>
+      </span>
+    </span>
+    <a href="constructeur.html">Constructeur</a>
+    <a href="#">Agence</a>
+    <a href="actualites.html">Newsroom</a>
+    <a href="#">Carrières</a>
+    <a href="#">Contact</a>
+  </nav>
+  <div class="head-right">
+    <button class="search-btn" type="button" aria-label="Recherche" title="Recherche">&#8981;</button>
+    <span class="lang" aria-label="Langue"><button type="button" class="active">FR</button><button type="button" data-lang="EN">EN</button></span>
+    <a class="btn-contact" href="#">CONTACT</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-media" id="heroMedia">
+    <!-- Stand-in hero frames (no real video footage — original video is copyrighted).
+         Frame 1: engine/steering close-up. Frame 2: driver and passenger in a car.
+         Frame 3: race car on a track curve. Frame 4: CAD design screens. -->
+    <div class="hero-frame active" data-frame="0" aria-hidden="true">
+      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice"><rect width="1440" height="800" fill="#0A2233"/><circle cx="720" cy="400" r="260" fill="none" stroke="#2A4A5C" stroke-width="10"/><circle cx="720" cy="400" r="180" fill="none" stroke="#3D6478" stroke-width="4"/><circle cx="720" cy="400" r="60" fill="#14384A" stroke="#D7DEE2" stroke-width="3"/><g stroke="#D7DEE2" stroke-width="6"><path d="M720 400 L720 150 M720 400 L500 540 M720 400 L940 540"/></g><g fill="#F26A1B"><circle cx="720" cy="150" r="8"/><circle cx="500" cy="540" r="8"/><circle cx="940" cy="540" r="8"/></g></svg>
+    </div>
+    <div class="hero-frame" data-frame="1" aria-hidden="true">
+      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice"><rect width="1440" height="800" fill="#0F2A3A"/><path d="M180 620 Q720 180 1260 620" fill="none" stroke="#3D6478" stroke-width="6"/><circle cx="560" cy="380" r="90" fill="#1E4256"/><circle cx="880" cy="380" r="90" fill="#1E4256"/><path d="M470 620 Q480 470 560 470 Q640 470 650 620 Z" fill="#24485C"/><path d="M790 620 Q800 470 880 470 Q960 470 970 620 Z" fill="#24485C"/><rect x="520" y="540" width="400" height="14" rx="7" fill="#F26A1B" opacity=".85"/></svg>
+    </div>
+    <div class="hero-frame" data-frame="2" aria-hidden="true">
+      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice"><rect width="1440" height="800" fill="#0A2233"/><path d="M-80 640 C360 420 700 620 1520 380" fill="none" stroke="#3D6478" stroke-width="10" stroke-dasharray="26 18"/><path d="M-80 700 C360 480 700 680 1520 440" fill="none" stroke="#24485C" stroke-width="6"/><g fill="none" stroke="#D7DEE2" stroke-width="3" opacity=".9"><path d="M420 540 C520 520 580 510 660 495 C760 478 840 495 920 520 C950 530 960 545 955 555 L420 555 Z"/><circle cx="560" cy="556" r="34"/><circle cx="820" cy="556" r="34"/><path d="M640 498 L720 460 L800 512"/></g><rect x="540" y="452" width="6" height="10" fill="#F26A1B"/></svg>
+    </div>
+    <div class="hero-frame" data-frame="3" aria-hidden="true">
+      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice"><rect width="1440" height="800" fill="#0B2B3D"/><g stroke="#2A5A70" stroke-width="1.5"><path d="M0 200 H1440 M0 400 H1440 M0 600 H1440 M360 0 V800 M720 0 V800 M1080 0 V800"/></g><rect x="180" y="140" width="460" height="300" fill="none" stroke="#D7DEE2" stroke-width="2"/><path d="M220 400 C320 360 400 340 480 320 C560 300 600 320 620 360" fill="none" stroke="#F26A1B" stroke-width="3"/><circle cx="480" cy="320" r="26" fill="none" stroke="#D7DEE2" stroke-width="2"/><rect x="800" y="140" width="460" height="300" fill="none" stroke="#D7DEE2" stroke-width="2"/><path d="M840 380 L940 260 L1060 380 L1160 240" fill="none" stroke="#D7DEE2" stroke-width="2"/><rect x="180" y="500" width="1080" height="120" fill="none" stroke="#D7DEE2" stroke-width="2"/><path d="M220 560 H1220" stroke="#3D6478" stroke-width="2"/></svg>
+    </div>
+  </div>
+  <div class="hero-inner">
+    <h1>Nous concevons la performance.</h1>
+  </div>
+  <div class="ticker">
+    <span class="tag">[NEWS]</span>
+    <span class="news">[16/09/26] Northbound 73 LANCE «&nbsp;BUILD TO WIN&nbsp;»</span>
+    <button class="pause" id="pauseBtn" type="button" aria-label="Lecture / pause">&#10074;&#10074;</button>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section class="light reveal" id="le-groupe">
+  <div class="wrap">
+    <span class="label">[LE GROUPE]</span>
+    <p class="lede not-captured" style="margin-top:28px">[Texte d'introduction non capturé verbatim lors de l'observation — voir spécification §12. Ne pas inventer.]</p>
+  </div>
+</section>
+
+<!-- DEUX PILIERS -->
+<section class="light reveal" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><h2>Deux piliers</h2><span class="label">[PILIERS]</span></div>
+    <div class="pillars">
+      <a class="pillar" href="constructeur.html" id="pillarConstructeur">
+        <span class="ph">
+          <svg viewBox="0 0 700 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="700" height="520" fill="#142D3B"/>
+            <rect y="380" width="700" height="140" fill="#0F3C46"/>
+            <g fill="none" stroke="#D7DEE2" stroke-width="3" opacity=".8">
+              <path d="M90 380 C200 360 280 340 380 320 C480 300 560 320 620 350 L620 380 Z"/>
+              <circle cx="230" cy="382" r="42"/><circle cx="520" cy="382" r="42"/>
+              <path d="M330 322 L420 280 L520 316"/>
+            </g>
+            <g fill="#F26A1B"><rect x="150" y="120" width="6" height="60"/><rect x="520" y="90" width="6" height="60"/></g>
+          </svg>
+        </span>
+        <span class="arrow" aria-hidden="true">&#8599;</span>
+        <span class="body"><span class="label">Constructeur</span><h3>Constructeur</h3></span>
+      </a>
+      <a class="pillar" href="#">
+        <span class="ph">
+          <svg viewBox="0 0 700 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="700" height="520" fill="#143839"/>
+            <rect y="380" width="700" height="140" fill="#0F3C46"/>
+            <g fill="none" stroke="#D7DEE2" stroke-width="3" opacity=".8">
+              <path d="M80 300 L180 180 L300 300 M220 300 L320 140 L430 300 M380 300 L480 190 L590 300"/>
+              <circle cx="180" cy="180" r="10"/><circle cx="320" cy="140" r="10"/><circle cx="480" cy="190" r="10"/>
+            </g>
+            <g fill="#F26A1B"><circle cx="180" cy="180" r="4"/><circle cx="320" cy="140" r="4"/><circle cx="480" cy="190" r="4"/></g>
+          </svg>
+        </span>
+        <span class="arrow" aria-hidden="true">&#8599;</span>
+        <span class="body"><span class="label">Agence</span><h3>Agence</h3></span>
+      </a>
+    </div>
+    <p class="not-captured" style="margin-top:24px">[Texte des cartes «&nbsp;Deux piliers&nbsp;» non capturé verbatim — Constructeur&nbsp;: fabrication de voitures de course&nbsp;; Agence&nbsp;: événements / communication (résumé de la recherche, pas un texte du site). Voir spécification §12.]</p>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="dark reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="label on-dark">[0C]</span><span class="label on-dark">[0H]</span></div>
+    <!-- Key figures at their final values (observed live 23 Nov 2026). No animated
+         ramp on entry was captured — figures are shown statically at final values. -->
+    <div class="stats">
+      <div class="stat"><b>+50</b><span>ans d'histoire</span></div>
+      <div class="stat"><b>+450</b><span>collaborateurs</span></div>
+      <div class="stat"><b>+300</b><span>événements par an</span></div>
+      <div class="stat"><b>+20</b><span>plateformes e-commerces opérées sous licence</span></div>
+      <div class="stat"><b>+500</b><span>courses gagnées</span></div>
+      <div class="stat"><b>05</b><span>sites</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTENAIRES -->
+<section class="light reveal">
+  <div class="wrap">
+    <div class="partners-head">
+      <!-- Carousel position observed live 23 Nov 2026: "8 sur 26" to "15 sur 26". -->
+      <span class="car-count" id="partnersCount">8 sur 26</span>
+      <span>
+        <button class="car-btn" id="prevPartners" type="button" aria-label="Précédent">&#8592;</button>
+        <button class="car-btn" id="nextPartners" type="button" aria-label="Suivant">&#8594;</button>
+      </span>
+    </div>
+    <div class="carousel"><div class="track" id="partnersTrack">
+      <div class="brand">ACURA</div>
+      <div class="brand">ALFA ROMEO</div>
+      <div class="brand">ALPINE</div>
+      <div class="brand">AUDI</div>
+      <div class="brand">BUGATTI</div>
+      <div class="brand">CITROËN</div>
+      <div class="brand">DS</div>
+      <div class="brand">FERRARI</div>
+      <!-- Brands at positions 9–15, observed live 23 Nov 2026 (Ferrari is position 8). -->
+      <div class="brand">FRANCE RUGBY</div>
+      <div class="brand">FIAT</div>
+      <div class="brand">FORD</div>
+      <div class="brand">GENESIS</div>
+      <div class="brand">HYUNDAI</div>
+      <div class="brand">JEEP</div>
+      <div class="brand">LEXUS</div>
+      <div class="brand more">[11 autres marques du carrousel (26 au total) — noms non capturés verbatim. Voir spécification §12.]</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ACTUALITÉS -->
+<section class="light reveal" style="padding-top:0">
+  <div class="wrap">
+    <div class="partners-head">
+      <!-- News carousel position observed live 23 Nov 2026: "1 sur 6" to "3 sur 6". -->
+      <span class="car-count" id="newsCount">1 sur 6</span>
+      <span>
+        <button class="car-btn" id="prevNews" type="button" aria-label="Précédent">&#8592;</button>
+        <button class="car-btn" id="nextNews" type="button" aria-label="Suivant">&#8594;</button>
+      </span>
+    </div>
+    <div class="carousel"><div class="track" id="newsTrack">
+      <article class="news-card">
+        <div class="thumb"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#0F3C46"/><path d="M20 140 C120 120 200 100 380 60" stroke="#D7DEE2" stroke-width="2" fill="none" opacity=".7"/><circle cx="300" cy="80" r="18" fill="none" stroke="#F26A1B" stroke-width="2"/></svg></div>
+        <div class="body"><span class="tag">[GROUPE]</span><span class="date">12 Nov 2026</span><h3>[Titre non capturé verbatim — voir spécification §12.]</h3></div>
+      </article>
+      <article class="news-card">
+        <div class="thumb"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#143839"/><path d="M20 60 L120 140 L220 60 L320 140" stroke="#D7DEE2" stroke-width="2" fill="none" opacity=".7"/></svg></div>
+        <div class="body"><span class="tag">[EVENTS]</span><span class="date">[Date non capturée]</span><h3>[Titre non capturé verbatim — voir spécification §12.]</h3></div>
+      </article>
+      <article class="news-card">
+        <div class="thumb"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#43261C"/><path d="M40 140 C140 100 260 120 360 50" stroke="#D7DEE2" stroke-width="2" fill="none" opacity=".7"/></svg></div>
+        <div class="body"><span class="tag">[MOTORSPORT]</span><span class="date">[Date non capturée]</span><h3>[Titre non capturé verbatim — voir spécification §12.]</h3></div>
+      </article>
+      <article class="news-card">
+        <div class="thumb"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#142D3B"/><circle cx="200" cy="85" r="46" fill="none" stroke="#D7DEE2" stroke-width="2" opacity=".7"/><circle cx="200" cy="85" r="10" fill="#F26A1B"/></svg></div>
+        <div class="body"><span class="tag">[GROUPE]</span><span class="date">[Date non capturée]</span><h3>[Titre non capturé verbatim — voir spécification §12.]</h3></div>
+      </article>
+      <article class="news-card">
+        <div class="thumb"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#0F3C46"/><path d="M20 140 L200 40 L380 140" stroke="#D7DEE2" stroke-width="2" fill="none" opacity=".7"/></svg></div>
+        <div class="body"><span class="tag">[EVENTS]</span><span class="date">[Date non capturée]</span><h3>[Titre non capturé verbatim — voir spécification §12.]</h3></div>
+      </article>
+      <article class="news-card">
+        <div class="thumb"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#092130"/><rect x="150" y="55" width="100" height="60" fill="none" stroke="#D7DEE2" stroke-width="2" opacity=".8"/><path d="M175 85 L195 75 L195 95 Z" fill="#F26A1B"/></svg></div>
+        <div class="body"><span class="tag">[MOTORSPORT]</span><span class="date">[Date non capturée]</span><h3>[Titre non capturé verbatim — voir spécification §12.]</h3><span class="yt">Northbound 73 Inside — série YouTube</span></div>
+      </article>
+    </div></div>
+    <p class="not-captured" style="margin-top:24px">[Titres et dates des 6 cartes non capturés verbatim (sauf un item daté du 12 Nov 2026 et un item lié à la série YouTube «&nbsp;Northbound 73 Inside&nbsp;») — l'attribution exacte des tags et des dates par carte n'est pas vérifiée. Voir spécification §12.]</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-word" aria-hidden="true">Northbound 73</div>
+    <div class="foot-cols">
+      <div>
+        <h4>Groupe</h4>
+        <a href="#">Le groupe Northbound 73</a>
+        <a href="histoire.html">Histoire</a>
+        <a href="#">Nos engagements</a>
+        <a href="#">Fonds de dotation</a>
+      </div>
+      <div><h4>Constructeur</h4><a href="constructeur.html">Constructeur</a></div>
+      <div><h4>Agence</h4><a href="#">Agence</a></div>
+      <div><h4>Carrières</h4><a href="#">Carrières</a></div>
+      <div><h4>Newsroom</h4><a href="actualites.html">Newsroom</a></div>
+      <div><h4>Contact</h4><a href="#">Contact</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026</span>
+      <span class="legal">
+        <a href="#">CGU</a><a href="#">Charte données personnelles</a>
+        <a href="#">Politique cookies</a><a href="#">Recueil des signalements</a>
+      </span>
+      <span class="lang"><button type="button" class="active">FR</button><button type="button" data-lang="EN">EN</button></span>
+      <span>Site by Pam</span>
+    </div>
+  </div>
+</footer>
+
+<!-- COOKIE CARD -->
+<aside class="cookie" id="cookieCard" role="dialog" aria-label="Cookies">
+  <button class="x" id="cookieClose" type="button" aria-label="Fermer">&#215;</button>
+  <p>[Texte du bandeau cookies non capturé verbatim lors de l'observation — voir spécification §12. Ne pas inventer.]</p>
+  <div class="actions"><button id="cookieRefuse" type="button">Refuser</button></div>
+</aside>
+
+<script>
+  // Header background once scrolled past the hero top
+  var header = document.getElementById('siteHeader');
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  // Hero stand-in sequence (§8A rows 1–2, observed live 23 Nov 2026):
+  // hero is BLACK for the first ~5 s; frames appear only after the cookie banner is
+  // dismissed; the four still frames auto-advance (muted autoplay). Frame interval is
+  // an approximation — only "distinct frames across about a minute" was recorded.
+  var media = document.getElementById('heroMedia');
+  var frames = Array.prototype.slice.call(media.querySelectorAll('.hero-frame'));
+  var frameIdx = 0, heroTimer = null, heroPaused = false;
+  var cookieDismissed = false, heroReadyAt = Date.now() + 5000; // ~5 s black, observed
+  function showFrame(i){
+    frameIdx = i;
+    frames.forEach(function(f, j){ f.classList.toggle('active', j === i); });
+  }
+  function startHero(){
+    if(heroTimer || heroPaused) return;
+    media.classList.add('live');
+    heroTimer = setInterval(function(){
+      showFrame((frameIdx + 1) % frames.length);
+    }, 15000); // approximation: 4 frames across ~1 minute
+  }
+  function tryStartHero(){
+    if(!cookieDismissed) return;
+    var wait = heroReadyAt - Date.now();
+    if(wait <= 0){ startHero(); }
+    else { setTimeout(startHero, wait); }
+  }
+
+  // "Lecture / pause" toggles the hero sequence. Observed: after clicking, the frame
+  // changed to the CAD screens (frame 4) and then stayed pixel-identical through a
+  // 3 s wait — pause freezes the sequence on the CAD frame.
+  var pauseBtn = document.getElementById('pauseBtn');
+  pauseBtn.addEventListener('click', function(){
+    if(!heroPaused){
+      heroPaused = true;
+      if(heroTimer){ clearInterval(heroTimer); heroTimer = null; }
+      showFrame(3); // CAD screens frame, as observed on pause
+      media.classList.add('paused');
+      pauseBtn.innerHTML = '&#9654;';
+      pauseBtn.setAttribute('aria-label', 'Lecture de la vidéo');
+    } else {
+      heroPaused = false;
+      media.classList.remove('paused');
+      pauseBtn.innerHTML = '&#10074;&#10074;';
+      pauseBtn.setAttribute('aria-label', 'Pause la vidéo');
+      startHero();
+    }
+  });
+
+  // Cookie banner: dismissing it reveals the hero frames. "Refuser" (§8A row 12)
+  // also jumps the page to the "[LE GROUPE]" section.
+  var cookieCard = document.getElementById('cookieCard');
+  function dismissCookie(){
+    cookieCard.style.display = 'none';
+    cookieDismissed = true;
+    tryStartHero();
+  }
+  document.getElementById('cookieClose').addEventListener('click', dismissCookie);
+  document.getElementById('cookieRefuse').addEventListener('click', function(){
+    dismissCookie();
+    document.getElementById('le-groupe').scrollIntoView({behavior:'smooth'});
+  });
+
+  // Scroll reveal (§8A row 10): sections fade/slide in on entry.
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.12});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // Hover "Constructeur" pillar (§8A row 11): hovering scrolls the card into view;
+  // no zoom or colour change (none is defined in CSS for .pillar:hover).
+  var pillar = document.getElementById('pillarConstructeur');
+  if(pillar){
+    pillar.addEventListener('mouseenter', function(){
+      var r = pillar.getBoundingClientRect();
+      if(r.top < 0 || r.bottom > window.innerHeight){
+        pillar.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    });
+  }
+
+  // Groupe dropdown (click toggles; hover also opens via CSS)
+  document.querySelectorAll('.dropdown > button').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+  document.addEventListener('click', function(){
+    document.querySelectorAll('.dropdown.open').forEach(function(d){ d.classList.remove('open'); });
+  });
+
+  // Carousels: Previous / Next scroll the track and update the position label.
+  // Partners observed range "8 sur 26" to "15 sur 26"; news "1 sur 6" to "3 sur 6"
+  // (exact click/scroll model not recorded — step of one position per click is an approximation).
+  function wireCarousel(prevId, nextId, trackId, countId, total, minPos, maxPos){
+    var track = document.getElementById(trackId);
+    var prev = document.getElementById(prevId), next = document.getElementById(nextId);
+    var countEl = document.getElementById(countId);
+    if(!track || !prev || !next) return;
+    var pos = minPos;
+    function render(){ if(countEl) countEl.textContent = pos + ' sur ' + total; }
+    prev.addEventListener('click', function(){
+      pos = Math.max(minPos, pos - 1); render();
+      track.scrollBy({left:-440, behavior:'smooth'});
+    });
+    next.addEventListener('click', function(){
+      pos = Math.min(maxPos, pos + 1); render();
+      track.scrollBy({left:440, behavior:'smooth'});
+    });
+    render();
+  }
+  wireCarousel('prevPartners','nextPartners','partnersTrack','partnersCount',26,8,15);
+  wireCarousel('prevNews','nextNews','newsTrack','newsCount',6,1,3);
+
+  // Language toggle: FR/EN switch active state only — EN content was not captured, so no translation is applied
+  document.querySelectorAll('.lang button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var group = btn.closest('.lang');
+      group.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+  });
+
+  // (Cookie dismiss handlers are defined above with the hero sequence.)
+</script>
+</body>
+</html>

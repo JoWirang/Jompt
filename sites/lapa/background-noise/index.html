@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BACKGROUND Vectora Digital</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: midnightblue;
+    color: lightgrey;
+    font-family: sans-serif;
+  }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+  /* Blank dark screen first, then the hero appears (observed behaviour) */
+  .blank {
+    position: fixed; inset: 0; z-index: 50;
+    background: midnightblue;
+  }
+  body.loaded .blank { display: none; }
+
+  .hero-inner, .site-nav {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  body.loaded .hero-inner, body.loaded .site-nav {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  /* Top navigation: thin bordered bar divided into equal cells */
+  .site-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+    border-bottom: 1px solid grey;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .site-nav > * {
+    padding: 16px 12px;
+    text-align: center;
+    border-right: 1px solid grey;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .site-nav > *:last-child { border-right: none; }
+  .site-nav .logo { font-weight: bold; font-size: 16px; letter-spacing: 0.12em; }
+  .site-nav .cta {
+    background: lime;
+    color: black;
+    font-weight: bold;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 60px 20px;
+  }
+  .burst {
+    position: absolute;
+    left: 50%; top: 46%;
+    width: 720px; height: 720px;
+    transform: translate(-50%, -50%) scale(0.55);
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg,
+      red 0deg 15deg, orange 15deg 30deg, yellow 30deg 45deg,
+      green 45deg 60deg, blue 60deg 75deg, purple 75deg 90deg);
+    -webkit-mask-image: radial-gradient(circle, black 0%, transparent 68%);
+    mask-image: radial-gradient(circle, black 0%, transparent 68%);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  body.loaded .burst {
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.8s ease;
+  }
+  .hero h1 {
+    position: relative;
+    font-family: sans-serif;
+    font-weight: 900;
+    font-stretch: condensed;
+    font-size: clamp(72px, 13vw, 200px);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: lightgrey;
+  }
+  .hero .tagline {
+    position: relative;
+    margin-top: 28px;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    color: white;
+  }
+  .hero .startup {
+    position: relative;
+    margin-top: 60px;
+    font-size: clamp(48px, 8vw, 120px);
+    font-weight: 900;
+    line-height: 1;
+    color: lightgrey;
+  }
+
+  section { padding: 80px 4vw; }
+
+  /* Expertise */
+  .expertise { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; border-top: 1px solid grey; }
+  .expertise h2 {
+    font-size: clamp(56px, 8vw, 128px);
+    line-height: 0.95;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 2px lightgrey;
+  }
+  .exp-row { border-bottom: 1px solid grey; padding: 18px 16px; }
+  .exp-row:hover { background: whitesmoke; color: black; }
+  .exp-row h3 { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+  .exp-row ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 24px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+  .exp-row .learn { font-size: 14px; font-weight: bold; letter-spacing: 0.08em; }
+
+  /* Clients */
+  .clients h2 { font-size: 14px; letter-spacing: 0.2em; margin-bottom: 24px; color: white; }
+  .logo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid grey;
+    border-left: 1px solid grey;
+  }
+  .logo-grid span {
+    border-right: 1px solid grey;
+    border-bottom: 1px solid grey;
+    padding: 34px 12px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: white;
+  }
+
+  /* Testimonials */
+  .testimonials { border-top: 1px solid grey; text-align: center; }
+  .testimonials blockquote {
+    max-width: 820px;
+    margin: 0 auto;
+    font-size: clamp(20px, 2.4vw, 30px);
+    line-height: 1.4;
+    color: white;
+  }
+  .testimonials .who { margin-top: 24px; font-size: 14px; letter-spacing: 0.14em; }
+  .testimonials .controls { margin-top: 32px; display: flex; gap: 16px; justify-content: center; align-items: center; }
+  .testimonials .controls button {
+    border: 1px solid grey;
+    padding: 10px 18px;
+    font-size: 16px;
+    color: white;
+  }
+
+  /* CTA + footer */
+  .cta-big { border-top: 1px solid grey; text-align: center; }
+  .cta-big h2 {
+    font-size: clamp(36px, 5.5vw, 84px);
+    line-height: 1.05;
+    font-weight: 900;
+    color: lightgrey;
+  }
+  .cta-big .contact {
+    display: inline-block;
+    margin-top: 36px;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    border: 1px solid lightgrey;
+    padding: 14px 28px;
+    color: white;
+  }
+  .badge {
+    margin: 40px auto 0;
+    width: 180px;
+    border: 1px dashed grey;
+    padding: 26px 10px;
+    font-size: 13px;
+    color: grey;
+    text-align: center;
+  }
+  footer {
+    border-top: 1px solid grey;
+    padding: 32px 4vw;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: space-between;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: white;
+  }
+  footer nav { display: flex; flex-wrap: wrap; gap: 24px; }
+
+  /* About view */
+  .about { display: none; }
+  body.about-view .home-view { display: none; }
+  body.about-view .about { display: block; }
+  .about-hero { text-align: center; padding: 80px 4vw 40px; position: relative; }
+  .about-hero h1 {
+    font-size: clamp(72px, 13vw, 200px);
+    font-weight: 900;
+    line-height: 0.95;
+    color: lightgrey;
+  }
+  .about-hero .hero-img {
+    margin: 30px auto 0;
+    width: 220px; height: 140px;
+    border: 1px dashed grey;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: grey;
+  }
+  .about-mission {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 4vw;
+    font-size: clamp(20px, 2.4vw, 30px);
+    line-height: 1.4;
+    color: white;
+    text-align: center;
+  }
+  .about-big {
+    text-align: center;
+    padding: 40px 4vw;
+    font-size: clamp(40px, 6vw, 96px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: lightgrey;
+  }
+  .about-belief {
+    text-align: center;
+    padding: 0 4vw 60px;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    color: white;
+  }
+  .leaders {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 0 4vw 80px;
+  }
+  .leader { border: 1px solid grey; }
+  .leader .band { padding: 10px 14px; font-size: 13px; font-weight: bold; letter-spacing: 0.1em; color: black; }
+  .leader .band.yellow { background: yellow; }
+  .leader .band.lime { background: lime; }
+  .leader .band.orange { background: orange; }
+  .leader .photo {
+    height: 300px;
+    background: dimgrey;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: lightgrey; text-align: center; padding: 12px;
+  }
+  .leader h3 { padding: 18px 14px 4px; font-size: 22px; color: white; }
+  .leader p { padding: 0 14px 18px; font-size: 13px; letter-spacing: 0.1em; color: lightgrey; }
+</style>
+</head>
+<body>
+<div class="blank" aria-hidden="true"></div>
+
+<nav class="site-nav">
+  <a class="logo" href="#" data-go="home">BGN</a>
+  <a href="#" data-go="about">ABOUT BGN</a>
+  <a href="#testimonials">TESTIMONIALS</a>
+  <a href="#">BLOGS</a>
+  <a href="#">SONIC</a>
+  <a class="cta" href="#footer-cta">GET IN TOUCH</a>
+</nav>
+
+<!-- ============ HOME ============ -->
+<main class="home-view">
+  <header class="hero">
+    <div class="burst" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <h1>BACKGROUND<br>Vectora Digital</h1>
+      <p class="tagline">A BIPOC AND FEMALE-LED MARKETING AND BUSINESS CONSULTING AGENCY</p>
+      <p class="startup">STARTUP TO</p>
+    </div>
+  </header>
+
+  <section class="expertise">
+    <h2>VETERAN<br>EXPERTISE</h2>
+    <div>
+      <div class="exp-row">
+        <h3>RESEARCH AND ANALYTICS</h3>
+        <ul>
+          <li>MARKET RESEARCH</li>
+          <li>AUDIENCE SEGMENTATION</li>
+          <li>CONSUMER JOURNEY DEVELOPMENT</li>
+          <li>CONVERSATION TRACKING &amp; SENTIMENT ANALYSIS</li>
+          <li>MEASUREMENT PLANS</li>
+          <li>PERFORMANCE REPORTS</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <h3>STRATEGY</h3>
+        <ul>
+          <li>BUSINESS GROWTH STRATEGY</li>
+          <li>BRAND STRATEGY</li>
+          <li>CONTENT STRATEGY</li>
+          <li>PRODUCT STRATEGY</li>
+          <li>COMMERCE STRATEGY</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <h3>PAID MEDIA</h3>
+        <ul>
+          <li>SEARCH</li>
+          <li>SOCIAL</li>
+          <li>PROGRAMMATIC</li>
+          <li>DIRECT BUYS</li>
+          <li>OLV</li>
+          <li>AUDIO</li>
+          <li>OOH</li>
+          <li>PRINT</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <h3>SONIC : PERFORMANCE-BASED CREATOR CAMPAIGNS</h3>
+        <ul>
+          <li>WE MANAGE END-TO-END OF THE CREATOR WORKFLOW</li>
+          <li>CREATOR STRATEGY</li>
+          <li>CREATOR MANAGEMENT</li>
+          <li>CREATIVE DEVELOPMENT</li>
+          <li>PAID AMPLIFICATION</li>
+          <li>MEASUREMENT &amp; REPORTING</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <span class="learn">LEARN MORE ABOUT SONIC</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="clients">
+    <h2>CLIENTS</h2>
+    <div class="logo-grid">
+      <span>Rebundle</span>
+      <span>Larken</span>
+      <span>Dr Naana Beauty</span>
+      <span>Relay</span>
+      <span>Cruff Mike</span>
+      <span>Dear Georgie</span>
+      <span>pllay</span>
+      <span>Emmotiv</span>
+      <span>Cecred</span>
+      <span>Taco Bell</span>
+      <span>Boka</span>
+    </div>
+  </section>
+
+  <section class="testimonials" id="testimonials">
+    <blockquote>Background Vectora Digital has completely transformed our paid media strategy. Their expertise and dedication has allowed us to scale our business to new heights. The team is truly an extension of ours, and we highly recommend them to anyone looking to elevate their marketing efforts.</blockquote>
+    <p class="who">TINA<br>LARKEN</p>
+    <div class="controls">
+      <button type="button" aria-label="Previous testimonial">&lt;</button>
+      <button type="button" aria-label="Next testimonial">&gt;</button>
+      <button type="button">VIEW ALL TESTIMONIALS</button>
+    </div>
+  </section>
+
+  <section class="cta-big" id="footer-cta">
+    <h2>A BIPOC AND FEMALE-LED MARKETING AND BUSINESS CONSULTING AGENCY</h2>
+    <a class="contact" href="#">CONTACT US</a>
+    <div class="badge">[GAMBAR] Women owned badge</div>
+  </section>
+
+  <footer>
+    <nav>
+      <a href="#">CONTACT US</a>
+      <a href="#">LinkedIn</a>
+      <a href="#" data-go="about">ABOUT BGN</a>
+      <a href="#testimonials">TESTIMONIALS</a>
+      <a href="#">BLOGS</a>
+      <a href="#">SONIC</a>
+    </nav>
+  </footer>
+</main>
+
+<!-- ============ ABOUT ============ -->
+<main class="about">
+  <div class="about-hero">
+    <h1>A B O U T<br>B G N</h1>
+    <div class="hero-img">[GAMBAR] About hero image</div>
+  </div>
+  <p class="about-mission">USING THE PRIVILEGE OF OUR SEATS AT LEADERSHIP TABLES, OUR GOAL IS TO PROMOTE DIVERSITY THROUGH INCLUSIVE STRATEGIES, ENSURING THAT CHARACTERS AND NARRATIVES GENUINELY ENCOMPASS THE FULL SPECTRUM OF HUMAN EXPERIENCES.</p>
+  <div class="about-big">M A K I N G<br>A<br>D I F F E R E N C E<br>O N E<br>C L I E N T<br>A T<br>A<br>T I M E</div>
+  <p class="about-belief">L E A D E R S H I P<br><br>OUR TEAM BELIEVES THAT PARTNERSHIP SHOULD BE ACCESSIBLE TO EVERYONE.</p>
+  <div class="leaders">
+    <div class="leader">
+      <div class="band yellow">CHIEF EXECUTIVE OFFICER</div>
+      <div class="photo">[GAMBAR] Portrait hitam-putih Anar Shah</div>
+      <h3>ANAR SHAH</h3>
+      <p>CHIEF EXECUTIVE OFFICER</p>
+    </div>
+    <div class="leader">
+      <div class="band lime">CHIEF STRATEGY &amp; INNOVATION OFFICER</div>
+      <div class="photo">[GAMBAR] Portrait hitam-putih Alexis Toney</div>
+      <h3>ALEXIS TONEY</h3>
+      <p>CHIEF STRATEGY &amp; INNOVATION OFFICER</p>
+    </div>
+    <div class="leader">
+      <div class="band orange">CHIEF MARKETING OFFICER</div>
+      <div class="photo">[GAMBAR] Portrait hitam-putih Grace Kwak</div>
+      <h3>GRACE KWAK</h3>
+      <p>CHIEF MARKETING OFFICER</p>
+    </div>
+  </div>
+
+  <section class="expertise">
+    <h2>VETERAN<br>EXPERTISE</h2>
+    <div>
+      <div class="exp-row">
+        <h3>RESEARCH AND ANALYTICS</h3>
+        <ul>
+          <li>MARKET RESEARCH</li>
+          <li>AUDIENCE SEGMENTATION</li>
+          <li>CONSUMER JOURNEY DEVELOPMENT</li>
+          <li>CONVERSATION TRACKING &amp; SENTIMENT ANALYSIS</li>
+          <li>MEASUREMENT PLANS</li>
+          <li>PERFORMANCE REPORTS</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <h3>STRATEGY</h3>
+        <ul>
+          <li>BUSINESS GROWTH STRATEGY</li>
+          <li>BRAND STRATEGY</li>
+          <li>CONTENT STRATEGY</li>
+          <li>PRODUCT STRATEGY</li>
+          <li>COMMERCE STRATEGY</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <h3>PAID MEDIA</h3>
+        <ul>
+          <li>SEARCH</li>
+          <li>SOCIAL</li>
+          <li>PROGRAMMATIC</li>
+          <li>DIRECT BUYS</li>
+          <li>OLV</li>
+          <li>AUDIO</li>
+          <li>OOH</li>
+          <li>PRINT</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <h3>SONIC : PERFORMANCE-BASED CREATOR CAMPAIGNS</h3>
+        <ul>
+          <li>WE MANAGE END-TO-END OF THE CREATOR WORKFLOW</li>
+          <li>CREATOR STRATEGY</li>
+          <li>CREATOR MANAGEMENT</li>
+          <li>CREATIVE DEVELOPMENT</li>
+          <li>PAID AMPLIFICATION</li>
+          <li>MEASUREMENT &amp; REPORTING</li>
+        </ul>
+      </div>
+      <div class="exp-row">
+        <span class="learn">LEARN MORE ABOUT SONIC</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-big">
+    <h2>A BIPOC AND FEMALE-LED MARKETING AND BUSINESS CONSULTING AGENCY</h2>
+    <a class="contact" href="#">CONTACT US</a>
+    <div class="badge">[GAMBAR] Women owned badge</div>
+  </section>
+
+  <footer>
+    <nav>
+      <a href="#">CONTACT US</a>
+      <a href="#">LinkedIn</a>
+      <a href="#" data-go="about">ABOUT BGN</a>
+      <a href="#" data-go="home">TESTIMONIALS</a>
+      <a href="#">BLOGS</a>
+      <a href="#">SONIC</a>
+    </nav>
+  </footer>
+</main>
+
+<script>
+  // Observed behaviour: first load shows a blank dark screen, then the hero
+  // appears with the burst (fade/slide-in + burst growing). Duration not recorded.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      document.body.classList.add('loaded');
+    }, 1500);
+  });
+
+  // Home / About view switching (single-file replica of the two observed pages)
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (el.getAttribute('data-go') === 'about') {
+        document.body.classList.add('about-view');
+      } else {
+        document.body.classList.remove('about-view');
+      }
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>

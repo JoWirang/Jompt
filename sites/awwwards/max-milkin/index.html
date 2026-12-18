@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maren Lind Digital</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: black; color: whitesmoke; font-family: sans-serif; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Header */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 22px 36px; background: transparent; }
+  header .logo { font-weight: bold; font-size: 20px; letter-spacing: 2px; color: whitesmoke; mix-blend-mode: difference; }
+  header nav a { margin-left: 28px; font-size: 13px; letter-spacing: 2px; color: whitesmoke; mix-blend-mode: difference; }
+  header nav a[data-dead] { cursor: default; }
+
+  /* Page transition overlay (terukur: masuk 1,3 detik / keluar 1,2 detik) */
+  #pageTransition { position: fixed; left: 0; right: 0; bottom: 0; height: 100vh; background: black; z-index: 100; transform: translateY(100%); }
+  #pageTransition.in { transition: transform 1.3s ease-in-out; transform: translateY(0); }
+  #pageTransition.out { transition: transform 1.2s ease-in-out; transform: translateY(-100%); }
+
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; background: darkseagreen; color: white; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .rock { position: absolute; left: 50%; top: 52%; width: 420px; height: 300px; margin-left: -210px; margin-top: -150px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, dimgrey, black 75%); box-shadow: 0 30px 60px black; animation: rockZoom 3s ease-out both; }
+  @keyframes rockZoom { from { transform: scale(0.82); } to { transform: scale(1); } }
+  .hero h1 { position: relative; z-index: 2; font-size: 64px; line-height: 1.05; text-align: center; max-width: 900px; padding: 0 24px; letter-spacing: 1px; animation: heroTextIn 3s ease-out both; }
+  @keyframes heroTextIn { from { transform: translateX(-60px); opacity: 0.4; } to { transform: translateX(0); opacity: 1; } }
+  .edge { position: absolute; font-size: 13px; letter-spacing: 2px; z-index: 2; }
+  .edge.tl { top: 84px; left: 36px; }
+  .edge.tr { top: 84px; right: 36px; }
+  .edge.bl { bottom: 32px; left: 36px; line-height: 1.9; }
+  .edge.br { bottom: 32px; right: 36px; }
+  .small-rocks { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; z-index: 1; }
+  .small-rocks span { position: absolute; bottom: 8px; width: 46px; height: 30px; border-radius: 50%; background: dimgrey; }
+  .small-rocks span:nth-child(1) { left: 12%; }
+  .small-rocks span:nth-child(2) { left: 38%; width: 30px; height: 20px; }
+  .small-rocks span:nth-child(3) { right: 22%; }
+  .small-rocks span:nth-child(4) { right: 8%; width: 34px; height: 22px; }
+
+  /* Reveal stand-in 0,6 detik (§8A r8 tetap "tidak tercatat") */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  section { padding: 110px 36px; position: relative; }
+  .label { font-size: 13px; letter-spacing: 3px; margin-bottom: 26px; }
+
+  /* About section homepage */
+  .about-home { background: black; color: whitesmoke; text-align: center; }
+  .about-home p.big { font-size: 34px; line-height: 1.5; max-width: 1000px; margin: 0 auto; letter-spacing: 1px; }
+
+  /* Works */
+  .works { background: black; color: whitesmoke; overflow: hidden; }
+  .works .works-head { position: relative; text-align: center; margin-bottom: 60px; }
+  .works .works-head h2 { position: relative; z-index: 2; font-size: 56px; letter-spacing: 1px; }
+  .works .works-rock { position: absolute; left: 50%; top: 50%; width: 340px; height: 230px; margin-left: -170px; margin-top: -115px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, dimgrey, black 80%); z-index: 1; }
+  .works ul { list-style: none; text-align: center; font-size: 26px; letter-spacing: 2px; line-height: 2.1; position: relative; z-index: 2; }
+  .works ul li a { color: whitesmoke; }
+
+  /* Expertise */
+  .expertise { background: black; color: whitesmoke; }
+  .expertise ul { list-style: none; font-size: 24px; letter-spacing: 2px; line-height: 2; max-width: 900px; margin: 0 auto; }
+  .tech { margin-top: 70px; text-align: center; font-size: 15px; letter-spacing: 3px; color: darkgrey; }
+  .tech span { margin: 0 14px; }
+
+  /* Contact */
+  .contact { background: darkseagreen; color: black; }
+  .contact h2 { font-size: 44px; letter-spacing: 1px; margin-bottom: 50px; text-align: center; }
+  .contact form { max-width: 640px; margin: 0 auto; }
+  .contact label { display: block; font-size: 13px; letter-spacing: 2px; margin: 22px 0 8px; }
+  .contact input, .contact textarea { width: 100%; padding: 12px; border: 1px solid black; background: transparent; color: black; font-family: sans-serif; font-size: 15px; }
+  .budget { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .budget button { background: transparent; border: 1px solid black; color: black; padding: 10px 18px; font-size: 14px; letter-spacing: 1px; }
+  .confirm { display: block; margin: 40px auto 0; background: black; color: white; border: none; padding: 14px 44px; font-size: 15px; letter-spacing: 3px; }
+
+  /* Footer homepage */
+  footer.home { background: darkseagreen; color: black; padding: 70px 36px 40px; text-align: center; }
+  footer.home nav a { margin: 0 16px; font-size: 14px; letter-spacing: 2px; }
+  footer.home .big-name { font-size: 72px; font-weight: bold; letter-spacing: 2px; margin: 44px 0 26px; }
+  footer.home .socials a { margin: 0 12px; font-size: 15px; }
+  footer.home p { font-size: 13px; letter-spacing: 1px; line-height: 2; margin-top: 20px; }
+
+  /* Halaman About */
+  .about-page { background: black; color: whitesmoke; padding: 120px 36px 0; }
+  .about-page .back { background: none; border: none; color: whitesmoke; font-size: 15px; letter-spacing: 2px; margin-bottom: 60px; }
+  .about-page h2 { font-size: 44px; letter-spacing: 1px; margin: 18px 0 10px; }
+  .about-page .sub { font-size: 16px; letter-spacing: 1px; color: darkgrey; margin-bottom: 50px; }
+  .portrait { width: 280px; height: 360px; background: dimgrey; margin: 0 auto 60px; }
+  .about-page .cols { max-width: 900px; margin: 0 auto; font-size: 18px; line-height: 1.9; letter-spacing: 1px; }
+  .about-page .cols p { margin-bottom: 26px; }
+  .about-page .big-center { font-size: 40px; line-height: 1.4; text-align: center; max-width: 1000px; margin: 70px auto; letter-spacing: 1px; }
+  .about-page .stats { text-align: center; font-size: 30px; letter-spacing: 2px; margin: 50px 0; line-height: 2; }
+  footer.about { background: black; color: whitesmoke; padding: 70px 36px 40px; text-align: center; }
+  footer.about nav a { margin: 0 16px; font-size: 14px; letter-spacing: 2px; }
+  footer.about .big-name { font-size: 72px; font-weight: bold; letter-spacing: 2px; margin: 44px 0 26px; }
+  footer.about .socials a { margin: 0 12px; font-size: 15px; }
+  footer.about p { font-size: 13px; letter-spacing: 1px; line-height: 2; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" id="logoHome">Maren Lind Digital</a>
+  <nav>
+    <a id="navAbout">ABOUT</a>
+    <a data-dead>AWARDS</a>
+    <a id="navWorks">WORKS</a>
+    <a id="navExpertise">EXPERTISE</a>
+    <a id="navContact">CONTACT</a>
+  </nav>
+</header>
+
+<div id="pageTransition"></div>
+
+<!-- HOMEPAGE -->
+<main id="view-home" class="view active">
+  <div class="hero">
+    <div class="rock"></div>
+    <h1>MINIMALISM IS NOT EMPTINESS, IT'S ESSENCE.</h1>
+    <div class="edge tl">[ N.001 ]</div>
+    <div class="edge tr">+</div>
+    <div class="edge bl">dev •<br>06:15</div>
+    <div class="edge br">EDITION_2.0</div>
+    <div class="small-rocks"><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <section class="about-home reveal">
+    <div class="label">[ N.002 ] &nbsp; 06:16 &nbsp; EDITION_2.0</div>
+    <p class="big">IN CODE AND IN LIFE, I STRIVE TO KEEP ONLY WHAT MATTERS AND REMOVE THE REST. WHAT STAYS IS STRONGER, CLEARER, AND MORE MEANINGFUL.</p>
+  </section>
+
+  <section class="works reveal" id="works">
+    <div class="label">( WORKS. )</div>
+    <div class="label">[ N.007 ]</div>
+    <div class="works-head">
+      <div class="works-rock"></div>
+      <h2>…OME OF THE LATEST PROJECTS</h2>
+    </div>
+    <ul>
+      <li><a data-dead>ELSA VANTERN</a></li>
+      <li><a data-dead>HALLOWAY</a></li>
+      <li><a data-dead>BLOOM IN STEM</a></li>
+      <li><a data-dead>NORA VESTRIN</a></li>
+      <li><a data-dead>TWIN HARBOURS STUDIO</a></li>
+      <li><a data-dead>MOSAIC OF CULTURES</a></li>
+      <li><a data-dead>ROWAN ARCHITECTS</a></li>
+    </ul>
+  </section>
+
+  <section class="expertise reveal" id="expertise">
+    <div class="label">( EXPERTISE. )</div>
+    <div class="label">[ N.005 ]</div>
+    <ul>
+      <li>/ UX/UI DESIGN</li>
+      <li>/ WEB DESIGN</li>
+      <li>/ DEVELOPMENT</li>
+      <li>/ 3D GRAPHICS</li>
+      <li>/ LANDING PAGES</li>
+      <li>/ CORPORATE WEBSITES</li>
+      <li>/ PERSONAL BRAND SITES</li>
+      <li>/ E-COMMERCE / ONLINE STORES</li>
+      <li>/ SHOWCASE / AWARD WEBSITES</li>
+      <li>/ NEWS &amp; COMMUNITIES</li>
+    </ul>
+    <div class="tech"><span>GSAP</span><span>THREE.JS</span><span>REACT</span><span>REACT-THREE-FIBER</span><span>BLENDER</span><span>WORDPRESS</span></div>
+  </section>
+
+  <section class="contact reveal" id="contact">
+    <div class="label">[ N.006 ]</div>
+    <div class="label">( CONTACT FORM. )</div>
+    <h2>LETS MAKE YOUR PROJECT SPECIAL</h2>
+    <form onsubmit="return false;">
+      <label>YOUR NAME*</label>
+      <input type="text">
+      <label>YOUR EMAIL*</label>
+      <input type="email">
+      <label>YOUR MESSAGE*</label>
+      <textarea rows="4"></textarea>
+      <label>YOUR BUDGET (USD)</label>
+      <div class="budget">
+        <button type="button">5K - 10K</button>
+        <button type="button">10K - 20K</button>
+        <button type="button">more</button>
+      </div>
+      <button type="button" class="confirm">CONFIRM</button>
+    </form>
+  </section>
+
+  <footer class="home">
+    <nav>
+      <a id="footAbout">ABOUT</a>
+      <a data-dead>AWARDS</a>
+      <a id="footWorks">WORKS</a>
+      <a id="footExpertise">EXPERTISE</a>
+    </nav>
+    <div class="big-name">Maren Lind Digital</div>
+    <div class="socials"><a data-dead>Linkedup</a><a data-dead>Signal</a><a data-dead>Chatline</a></div>
+    <p>EMAIL:hello@marenlinddigital.example<br>CREATIVE FRONTEND DEVELOPER<br>2025 .All right reserved. Maren Lind Digital<br>Any reproduction, distribution, or use of the materials without permission is prohibited.<br>WEBSITE DESIGN - WWW.NORAVESTRIN.EXAMPLE<br>fnsh •</p>
+  </footer>
+</main>
+
+<!-- HALAMAN ABOUT -->
+<main id="view-about" class="view">
+  <div class="about-page">
+    <button class="back" id="backHome">← BACK</button>
+    <div class="label">( ABOUT ME. )</div>
+    <h2>A CREATIVE FRONTEND DEVELOPER.</h2>
+    <div class="sub">Max, future frontend developer</div>
+    <div class="portrait"></div>
+    <div class="cols reveal">
+      <p>I WAS BORN IN VALMARIN, NORTHMERE. 'CITY OF IDEAS' IS AN INFORMAL NICKNAME FOR VALMARIN, EMPHASIZING ITS ROLE AS A CENTER OF SCIENCE, EDUCATION, AND INNOVATION.</p>
+      <p>SINCE CHILDHOOD, I WAS DRAWN TO CREATING — THROUGH SKETCHES, RHYTHM, AND LITTLE EXPERIMENTS. LATER, THAT SPARK FOUND ITS VOICE IN MUSIC.</p>
+      <p>MY STORY BEGAN WITH MUSIC: I PLAYED IN CLUBS, PRODUCED ELECTRONIC TRACKS, AND EVEN HAD SOME OF THEM FEATURED ON REGIONAL RADIO FOR EMERGING MUSICIANS.</p>
+      <p>LATER, MY FATHER INTRODUCED ME TO WEB DEVELOPMENT, AND I REALIZED IT WAS THE PERFECT SPACE WHERE TECHNOLOGY MEETS ART.</p>
+    </div>
+    <div class="big-center reveal">THE WORLD OF RHYTHM AND FLOW SHAPED MY UNDERSTANDING OF CREATIVITY — AS MOVEMENT, TIMING, AND EMOTION.</div>
+    <div class="stats reveal">100 + IMPLEMENTED PROJECTS<br>2019 &nbsp; 2025</div>
+    <div class="cols reveal">
+      <p>FOR ME, A WEBSITE IS NOT JUST CODE ON A SCREEN.</p>
+      <p>SINCE 2020, I'VE BEEN DEDICATED TO BUILDING DIGITAL EXPERIENCES DEFINED BY SMOOTH ANIMATIONS, MINIMALISTIC INTERFACES, AND IMMERSIVE 3D.</p>
+    </div>
+  </div>
+  <footer class="about">
+    <nav>
+      <a id="footAbout2">ABOUT</a>
+      <a data-dead>AWARDS</a>
+      <a id="footWorks2">WORKS</a>
+      <a id="footExpertise2">EXPERTISE</a>
+    </nav>
+    <div class="big-name">Maren Lind Digital</div>
+    <div class="socials"><a data-dead>Linkedup</a><a data-dead>Signal</a><a data-dead>Chatline</a></div>
+    <p>EMAIL:hello@marenlinddigital.example<br>CREATIVE FRONTEND DEVELOPER<br>2025 .All right reserved. Maren Lind Digital<br>Any reproduction, distribution, or use of the materials without permission is prohibited.<br>WEBSITE DESIGN - WWW.NORAVESTRIN.EXAMPLE<br>fnsh •</p>
+  </footer>
+</main>
+
+<script>
+  var overlay = document.getElementById('pageTransition');
+  var home = document.getElementById('view-home');
+  var about = document.getElementById('view-about');
+
+  function showView(view) {
+    home.classList.remove('active');
+    about.classList.remove('active');
+    view.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // Transisi halaman terukur: overlay masuk 1,3 detik, keluar 1,2 detik
+  function goTo(target) {
+    overlay.classList.remove('out');
+    overlay.classList.add('in');
+    setTimeout(function () {
+      showView(target);
+      overlay.classList.remove('in');
+      overlay.classList.add('out');
+      setTimeout(function () { overlay.classList.remove('out'); }, 1300);
+    }, 1400);
+  }
+
+  function goHomeSection(id) {
+    if (!home.classList.contains('active')) {
+      goTo(home);
+      setTimeout(function () {
+        var el = document.getElementById(id);
+        if (el) el.scrollIntoView();
+      }, 2900);
+    } else {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    }
+  }
+
+  document.getElementById('navAbout').addEventListener('click', function () { goTo(about); });
+  document.getElementById('footAbout').addEventListener('click', function () { goTo(about); });
+  document.getElementById('footAbout2').addEventListener('click', function () { goTo(about); });
+  document.getElementById('backHome').addEventListener('click', function () { goTo(home); });
+  document.getElementById('logoHome').addEventListener('click', function () { goTo(home); });
+  document.getElementById('navWorks').addEventListener('click', function () { goHomeSection('works'); });
+  document.getElementById('footWorks').addEventListener('click', function () { goHomeSection('works'); });
+  document.getElementById('footWorks2').addEventListener('click', function () { goHomeSection('works'); });
+  document.getElementById('navExpertise').addEventListener('click', function () { goHomeSection('expertise'); });
+  document.getElementById('footExpertise').addEventListener('click', function () { goHomeSection('expertise'); });
+  document.getElementById('footExpertise2').addEventListener('click', function () { goHomeSection('expertise'); });
+  document.getElementById('navContact').addEventListener('click', function () { goHomeSection('contact'); });
+
+  // Reveal section saat scroll (stand-in 0,6 detik — §8A r8 tetap "tidak tercatat")
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+</script>
+</body>
+</html>

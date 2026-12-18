@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncHarbor Works — Solving food and beverage hardest problems</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Privacy banner */
+  .privacy { position: fixed; right: 20px; bottom: 20px; background: white; border: 1px solid gainsboro; border-radius: 12px; box-shadow: 0 8px 30px lightgrey; padding: 16px 18px; max-width: 320px; font-size: 14px; z-index: 100; display: flex; gap: 12px; align-items: center; }
+  .privacy button { background: black; color: white; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+
+  /* Header */
+  header.site { position: absolute; top: 0; left: 0; right: 0; z-index: 50; color: white; }
+  header.site.dark { position: sticky; background: black; }
+  .header-inner { max-width: 1240px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 28px; font-weight: 800; letter-spacing: -1px; text-transform: lowercase; }
+  nav.main { display: flex; gap: 28px; font-size: 16px; align-items: center; }
+  nav.main .demo { border: 1px solid white; border-radius: 999px; padding: 8px 20px; font-weight: 700; }
+
+  /* Hero */
+  .hero { background: linear-gradient(160deg, midnightblue, darkblue 55%, royalblue); min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: 120px 24px 90px; color: white; }
+  .hero .eyebrow { font-size: 16px; letter-spacing: 1px; opacity: 0; transition: opacity 1.2s ease; }
+  .hero h1 { font-family: serif; font-size: 72px; line-height: 1.05; font-weight: 700; max-width: 900px; margin-top: 18px; color: lightgrey; opacity: 0.4; transition: opacity 1.5s ease, color 1.5s ease; }
+  .hero.loaded .eyebrow { opacity: 0.9; }
+  .hero.loaded h1 { opacity: 1; color: white; }
+
+  /* Sections */
+  section.block { max-width: 1240px; margin: 0 auto; padding: 88px 24px; }
+  h2.sec { font-family: serif; font-size: 44px; font-weight: 700; letter-spacing: -1px; }
+  .sec-sub { font-size: 18px; color: dimgrey; margin-top: 12px; max-width: 760px; }
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* Two cards */
+  .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 44px; }
+  .card { border: 1px solid gainsboro; border-radius: 16px; overflow: hidden; }
+  .card .photo { height: 260px; display: flex; align-items: center; justify-content: center; color: white; font-size: 15px; }
+  .card .photo.p1 { background: linear-gradient(135deg, dimgrey, grey); }
+  .card .photo.p2 { background: linear-gradient(135deg, midnightblue, royalblue); flex-direction: column; gap: 12px; }
+  .card .photo .prompt { background: white; color: black; border-radius: 999px; padding: 10px 20px; font-size: 15px; }
+  .card .body { padding: 28px; }
+  .card h3 { font-size: 24px; margin-bottom: 10px; }
+  .card p { color: dimgrey; font-size: 16px; }
+
+  /* Customer stories carousel */
+  .stories-wrap { overflow: hidden; margin-top: 40px; }
+  .stories-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; transition: transform 0.6s ease; }
+  .stories-track.shifted { transform: translateX(-34%); }
+  .tile { border: 1px solid gainsboro; border-radius: 16px; overflow: hidden; }
+  .tile .photo { height: 200px; display: flex; align-items: flex-end; padding: 16px; color: white; font-weight: 700; }
+  .tile .photo.g1 { background: linear-gradient(135deg, darkslategrey, black); }
+  .tile .photo.g2 { background: linear-gradient(135deg, midnightblue, black); }
+  .tile .photo.g3 { background: linear-gradient(135deg, saddlebrown, darkorange); }
+  .tile .body { padding: 22px; }
+  .tile h3 { font-size: 20px; margin-bottom: 8px; }
+  .tile p { color: dimgrey; font-size: 15px; }
+  .story-nav { display: flex; gap: 14px; margin-top: 24px; }
+  .story-nav button { border: 1px solid black; border-radius: 999px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+  .story-nav button.hidden { display: none; }
+
+  /* CTA */
+  .cta-panel { background: black; color: white; border-radius: 20px; padding: 64px 48px; display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
+  .cta-panel p { font-family: serif; font-size: 32px; line-height: 1.3; max-width: 640px; }
+  .btn-blue { background: royalblue; color: white; border-radius: 999px; padding: 14px 28px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+
+  /* Footer */
+  footer.site { background: darkslategrey; color: white; padding: 64px 24px 32px; }
+  footer.site .inner { max-width: 1240px; margin: 0 auto; }
+  .fgrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+  footer.site .logo { font-size: 32px; }
+  footer.site h4 { font-size: 13px; letter-spacing: 2px; color: lightgrey; margin-bottom: 12px; }
+  footer.site li { list-style: none; margin-bottom: 8px; font-size: 15px; }
+  footer.site .copy { margin-top: 48px; padding-top: 20px; border-top: 1px solid grey; font-size: 14px; color: lightgrey; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  /* Contact */
+  .contact-grid { max-width: 1240px; margin: 0 auto; padding: 72px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .contact-grid h1 { font-family: serif; font-size: 40px; line-height: 1.15; }
+  .contact-grid blockquote { font-family: serif; font-size: 20px; line-height: 1.5; margin-top: 32px; }
+  .contact-grid .who { margin-top: 16px; display: flex; gap: 12px; align-items: center; font-size: 15px; }
+  .contact-grid .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, peachpuff, lavender); }
+  .contact-grid form h2 { font-family: serif; font-size: 28px; margin-bottom: 20px; }
+  .contact-grid label { display: block; font-size: 14px; font-weight: 700; margin: 16px 0 6px; }
+  .contact-grid input { width: 100%; padding: 13px 16px; border: 1px solid silver; border-radius: 8px; font-size: 15px; font-family: sans-serif; }
+  .contact-grid .note { font-size: 13px; color: dimgrey; margin-top: 16px; }
+  .contact-grid .btn-blue { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="privacy" id="privacyBanner">
+  <span>By using this website, you accept our Privacy Policy.</span>
+  <button type="button" id="privacyAccept">Accept</button>
+</div>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <header class="site">
+    <div class="header-inner">
+      <a class="logo" href="#/">SyncHarbor Works</a>
+      <nav class="main">
+        <a href="#" data-dead>Login</a>
+        <a class="demo" href="#/contact">Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <p class="eyebrow">Applied AI for food and beverage</p>
+    <h1>Solving food and beverage hardest problems</h1>
+  </section>
+
+  <section class="block reveal">
+    <h2 class="sec">What we do</h2>
+    <p class="sec-sub">SyncHarbor Works brings together the AI platform, deployment teams and strategic partnership to transform how food and beverage enterprises operate.</p>
+    <div class="cards2">
+      <div class="card">
+        <div class="photo p1" aria-label="Photo placeholder: strategist talking with man at laptop"></div>
+        <div class="body"><h3>Forward Deployed Engineers</h3><p>Our forward deployed team partners with you to identify the most critical problems, build the agents, prove the value and let them run.</p></div>
+      </div>
+      <div class="card">
+        <div class="photo p2" aria-label="Photo placeholder: monitor showing SyncHarbor Works AI OS dashboard"><span class="prompt">What do you want to know?</span></div>
+        <div class="body"><h3>SyncHarbor Works AI OS</h3><p>Agentic operating system for food and beverage enterprise that connects data, identifies opportunities, suggests solutions and executes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block reveal">
+    <h2 class="sec">Customer Stories</h2>
+    <div class="stories-wrap">
+      <div class="stories-track" id="storiesTrack">
+        <article class="tile"><div class="photo g1" aria-label="Photo placeholder: night warehouse"></div><div class="body"><h3>Go Local</h3><p>Go Local delivers fresher, faster, lower-cost assortment with SyncHarbor Works</p></div></article>
+        <article class="tile"><div class="photo g2" aria-label="Photo placeholder: dark photo"></div><div class="body"><h3>Woods Foodservice</h3><p>Woods Foodservice scales with AI: £1.3M annual savings through streamlined operations</p></div></article>
+        <article class="tile"><div class="photo g3" aria-label="Photo placeholder: brown/orange block"></div><div class="body"><h3>The Wholesale Group</h3><p>The Wholesale Group cuts £3.2M waste and unlocks 4,800 hrs with SyncHarbor Works AI</p></div></article>
+      </div>
+    </div>
+    <div class="story-nav">
+      <button type="button" id="prevStory" class="hidden">← Previous story</button>
+      <button type="button" id="nextStory">Next story →</button>
+    </div>
+  </section>
+
+  <section class="block reveal">
+    <div class="cta-panel">
+      <p>From problem to value, in weeks. We embed with your team and own the outcome, end to end.</p>
+      <a class="btn-blue" href="#/contact">See demo →</a>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="inner">
+      <div class="fgrid">
+        <div><p class="logo">SyncHarbor Works</p></div>
+        <div><h4>COMPANY</h4><ul><li><a href="#" data-dead>Careers</a></li><li><a href="#" data-dead>Login</a></li><li><a href="#/contact">Let’s talk</a></li></ul></div>
+        <div><h4>LEGAL</h4><ul><li><a href="#" data-dead>Terms of Use</a></li><li><a href="#" data-dead>AI Policy</a></li><li><a href="#" data-dead>Privacy Policy</a></li></ul></div>
+      </div>
+      <p class="copy"><span>© 2026 SyncHarbor Works / All rights reserved</span><button type="button" data-dead-btn>Back to top</button></p>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ CONTACT ============ -->
+<div class="view" id="view-contact">
+  <header class="site dark">
+    <div class="header-inner">
+      <a class="logo" href="#/">SyncHarbor Works</a>
+      <nav class="main">
+        <a href="#" data-dead>Login</a>
+        <a class="demo" href="#/contact">Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="contact-grid">
+    <div>
+      <h1>See how we turn data into insights and automations instantly.</h1>
+      <blockquote>“We chose to work with SyncHarbor Works because they spent time inside the operation, sitting with each department, understanding where the friction actually was and what good looked like for Woods specifically. The agents were designed alongside the team, not dropped in on top of them.”</blockquote>
+      <p class="who"><span class="avatar"></span> Lana Bahikah, Deputy Director, Woods Foodservice</p>
+    </div>
+    <form id="contactForm" action="#" method="get">
+      <h2>Fill out the form</h2>
+      <label for="f-email">Company email *</label>
+      <input id="f-email" name="email" type="email" required placeholder="Enter the email you use for work *">
+      <label for="f-first">First name</label>
+      <input id="f-first" name="first_name" type="text">
+      <label for="f-last">Last name</label>
+      <input id="f-last" name="last_name" type="text">
+      <button class="btn-blue" type="submit">Submit</button>
+      <p class="note">By submitting this form, I confirm that I have read and understood SyncHarbor Works’s Privacy Statement.</p>
+    </form>
+  </div>
+
+  <footer class="site">
+    <div class="inner">
+      <div class="fgrid">
+        <div><p class="logo">SyncHarbor Works</p></div>
+        <div><h4>COMPANY</h4><ul><li><a href="#" data-dead>Careers</a></li><li><a href="#" data-dead>Login</a></li><li><a href="#/contact">Let’s talk</a></li></ul></div>
+        <div><h4>LEGAL</h4><ul><li><a href="#" data-dead>Terms of Use</a></li><li><a href="#" data-dead>AI Policy</a></li><li><a href="#" data-dead>Privacy Policy</a></li></ul></div>
+      </div>
+      <p class="copy"><span>© 2026 SyncHarbor Works / All rights reserved</span><button type="button" data-dead-btn>Back to top</button></p>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Router */
+  var views = { '#/': 'view-home', '#/contact': 'view-contact' };
+  function route() {
+    var hash = window.location.hash || '#/';
+    var id = views[hash] || 'view-home';
+    Object.keys(views).forEach(function (h) {
+      document.getElementById(views[h]).classList.toggle('active', views[h] === id);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* Dead links / buttons */
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dead-btn]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  /* Privacy banner */
+  document.getElementById('privacyAccept').addEventListener('click', function () {
+    var b = document.getElementById('privacyBanner');
+    if (b) b.remove();
+  });
+
+  /* Hero text fade-in on load */
+  window.addEventListener('load', function () {
+    document.getElementById('hero').classList.add('loaded');
+  });
+  setTimeout(function () {
+    document.getElementById('hero').classList.add('loaded');
+  }, 1800);
+
+  /* Section reveal on scroll */
+  var revObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        revObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(function (el) { revObs.observe(el); });
+
+  /* Customer stories carousel: one recorded shift */
+  var track = document.getElementById('storiesTrack');
+  var nextBtn = document.getElementById('nextStory');
+  var prevBtn = document.getElementById('prevStory');
+  var shifted = false;
+  nextBtn.addEventListener('click', function () {
+    if (shifted) return;
+    shifted = true;
+    track.classList.add('shifted');
+    prevBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+  });
+  prevBtn.addEventListener('click', function () {
+    if (!shifted) return;
+    shifted = false;
+    track.classList.remove('shifted');
+    prevBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+  });
+
+  /* Contact form: not filled / sent during observation — do nothing on submit */
+  document.getElementById('contactForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+  });
+})();
+</script>
+</body>
+</html>

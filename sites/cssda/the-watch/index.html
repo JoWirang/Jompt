@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FS 60P - The timeless automatic watch by Lumen Craft East</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: lightgrey; color: black; font-family: sans-serif; }
+  .loader { position: fixed; inset: 0; z-index: 100; background: lightgrey; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s ease; }
+  .loader.gone { opacity: 0; pointer-events: none; }
+  .loader-ring { width: 340px; height: 340px; border: 2px solid grey; border-radius: 50%; position: relative; }
+  .loader-ring::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; border-top-color: dimgrey; animation: spin 1.6s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .loader p { margin-top: 30px; font-size: 22px; letter-spacing: 3px; }
+  .loader p .now { color: grey; }
+  .loader p .loading { color: black; }
+  section { min-height: 100vh; padding: 90px 40px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .fade { opacity: 0; transform: translateY(40px); transition: opacity 1s ease, transform 1s ease; }
+  .fade.in { opacity: 1; transform: translateY(0); }
+  .hero { background: lightgrey; text-align: center; }
+  .hero .giant { font-size: 200px; font-weight: bold; letter-spacing: 4px; line-height: 1; color: black; position: relative; z-index: 1; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border: 2px solid grey; border-radius: 50%; z-index: 0; }
+  .ring::before { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 60px; background: grey; opacity: 0.5; transform: translateX(-50%); border-radius: 0 0 120px 120px; }
+  .ring::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; border-right-color: black; }
+  .watch { position: relative; z-index: 2; width: 220px; margin: -40px auto 0; }
+  .watch .strap { width: 90px; height: 70px; margin: 0 auto; background: silver; border: 1px solid grey; }
+  .watch .dial { width: 220px; height: 220px; border-radius: 50%; background: black; color: white; border: 6px solid silver; position: relative; margin: 0 auto; }
+  .watch .dial .moon { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; background: dimgrey; border: 1px solid grey; font-size: 10px; line-height: 46px; text-align: center; }
+  .watch .dial .tourb { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; background: gold; color: black; font-size: 10px; line-height: 52px; text-align: center; }
+  .watch .dial .date { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 16px; letter-spacing: 1px; }
+  .watch .dial .brand { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 9px; letter-spacing: 2px; }
+  .watch .dial .hands { position: absolute; left: 50%; top: 50%; width: 2px; height: 70px; background: white; transform-origin: bottom center; transform: translateX(-50%) rotate(-40deg); }
+  .watch .dial .hands::after { content: ""; position: absolute; left: -1px; bottom: 0; width: 4px; height: 46px; background: white; transform: rotate(80deg); transform-origin: bottom center; }
+  .model-line { position: absolute; left: 40px; bottom: 40px; text-align: left; z-index: 3; }
+  .model-line .lbl { color: grey; font-size: 13px; letter-spacing: 3px; }
+  .model-line .val { color: black; font-size: 22px; letter-spacing: 3px; font-weight: bold; }
+  .note { font-size: 12px; color: grey; line-height: 1.7; max-width: 640px; }
+  .dark { background: black; color: white; }
+  .dark h2 { color: white; }
+  h2 { font-size: 64px; line-height: 1.1; letter-spacing: 2px; max-width: 900px; }
+  h2 .thin { font-weight: normal; }
+  .body { max-width: 640px; font-size: 16px; line-height: 1.8; margin-top: 26px; color: dimgrey; }
+  .dark .body { color: lightgrey; }
+  .words { font-size: 90px; font-weight: bold; letter-spacing: 6px; line-height: 1.2; margin-top: 30px; white-space: nowrap; overflow: hidden; }
+  .deco { font-size: 64px; letter-spacing: 14px; text-align: center; color: dimgrey; }
+  .explode { display: flex; gap: 30px; align-items: flex-start; margin-top: 40px; flex-wrap: wrap; }
+  .explode .parts { display: flex; flex-direction: column; gap: 14px; }
+  .explode .part { border: 1px solid grey; padding: 12px 18px; font-size: 14px; letter-spacing: 2px; background: white; }
+  .dark .explode .part { background: black; color: white; }
+  .explode .vertical { writing-mode: vertical-rl; font-size: 110px; font-weight: bold; letter-spacing: 6px; line-height: 1; }
+  .cut { max-width: 640px; font-size: 15px; line-height: 1.8; margin-top: 26px; color: dimgrey; }
+  .dark .cut { color: lightgrey; }
+  .faint { font-size: 13px; letter-spacing: 6px; color: grey; margin-top: 30px; }
+  .editions { display: flex; gap: 30px; margin-top: 40px; flex-wrap: wrap; }
+  .edition { flex: 1 1 300px; border: 1px solid grey; padding: 30px; }
+  .edition h3 { font-size: 24px; letter-spacing: 2px; }
+  .edition p { font-size: 15px; line-height: 1.8; margin-top: 14px; color: dimgrey; }
+  table { border-collapse: collapse; margin-top: 34px; width: 100%; max-width: 640px; }
+  th, td { border: 1px solid grey; padding: 12px 16px; text-align: left; font-size: 15px; }
+  th { letter-spacing: 2px; font-size: 13px; }
+  .finale { background: lightgrey; text-align: center; }
+  .finale .watch { margin-top: 30px; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(white 1px, transparent 1px); background-size: 26px 26px; opacity: 0.25; pointer-events: none; }
+  .light-dots { position: absolute; inset: 0; background-image: radial-gradient(dimgrey 1px, transparent 1px); background-size: 26px 26px; opacity: 0.2; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-ring"></div>
+  <p><span class="now">Now</span> <span class="loading">loading</span></p>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="ring"></div>
+  <div class="giant">FS60P</div>
+  <div class="watch" id="watch-hero">
+    <div class="strap"></div>
+    <div class="dial">
+      <div class="moon">MOON</div>
+      <div class="brand">AUTOMATIC<br>CHRONOGRAPH</div>
+      <div class="date">26</div>
+      <div class="hands"></div>
+      <div class="tourb">TOURBILLON</div>
+    </div>
+    <div class="strap"></div>
+  </div>
+  <div class="model-line">
+    <div class="lbl">MODEL</div>
+    <div class="val">146GR</div>
+    <div class="lbl" style="margin-top:10px">Color</div>
+    <div class="val" style="font-size:16px;font-weight:normal">Silver Steel</div>
+  </div>
+</section>
+
+<!-- FS 60P / THE TIMELESS AUTOMATIC 60MM WATCH -->
+<section class="fade">
+  <h2>FS 60P<br><span class="thin">THE TIMELESS AUTOMATIC 60MM WATCH</span></h2>
+  <div class="words">FS—60P</div>
+  <div class="words">THE TIMELESS</div>
+  <div class="words">AUTOMATIC</div>
+</section>
+
+<!-- Chronograph -->
+<section class="fade">
+  <h2>Chronograph</h2>
+  <p class="body">A contemporary interpretation of the chronograph, combining precision engineering with refined aesthetics. Designed to capture every moment with accuracy and elegance.</p>
+</section>
+
+<!-- Automatic Movement -->
+<section class="fade">
+  <h2>Automatic Movement</h2>
+  <p class="body">Powered by a high-performance automatic calibre, delivering reliable precision and a smooth, continuous motion visible through every detail of the dial.</p>
+</section>
+
+<!-- Decorative letters -->
+<section class="fade">
+  <div class="deco">P 0 6 S F P 0 6 S F</div>
+</section>
+
+<!-- Exploded view -->
+<section class="fade">
+  <h2>Exploded View</h2>
+  <div class="explode">
+    <div class="parts">
+      <div class="part">Click to explore</div>
+      <div class="part">Tourbillon</div>
+      <div class="part">Mainplate</div>
+      <div class="part">Dial</div>
+      <div class="part">Barrel</div>
+      <div class="part">Backplate</div>
+      <div class="part">Weight</div>
+    </div>
+    <div class="vertical">60P</div>
+  </div>
+  <p class="cut">Case &amp; Finishes — Crafted with meticulous attention to detail, the case alternates between polished and satin-brushed...</p>
+  <p class="cut">Dial &amp; Complications — The dial reveals a layered composition with refined textures and carefully balanced subdials. Each e...</p>
+</section>
+
+<!-- THE HIGHLY PRECISE AUTOMATIC MOVEMENT -->
+<section class="dark fade">
+  <div class="dots"></div>
+  <h2 style="position:relative">FS 60P<br><span class="thin">THE HIGHLY PRECISE AUTOMATIC MOVEMENT</span></h2>
+  <div class="watch" style="margin-top:40px;position:relative">
+    <div class="dial">
+      <div class="moon">MOON</div>
+      <div class="brand">AUTOMATIC<br>CHRONOGRAPH</div>
+      <div class="date">26</div>
+      <div class="hands"></div>
+      <div class="tourb">TOURBILLON</div>
+    </div>
+  </div>
+  <p class="faint">MECHANICAL HEART</p>
+</section>
+
+<!-- Self-Winding Movement -->
+<section class="fade">
+  <h2>Self-Winding Movement</h2>
+  <p class="body">The movement regulates the balance wheel for consistent and precise timing.</p>
+</section>
+
+<!-- Reliability -->
+<section class="fade">
+  <h2>Reliability</h2>
+  <p class="body">Built to maintain steady performance in a variety of conditions.</p>
+</section>
+
+<!-- Editions -->
+<section class="fade">
+  <h2>Editions</h2>
+  <div class="editions">
+    <div class="edition">
+      <h3>Classic Edition</h3>
+      <p>A timeless design combining elegance and precision for everyday wear.</p>
+    </div>
+    <div class="edition">
+      <h3>Sport Chronograph</h3>
+      <p>Durable and dynamic, crafted for active lifestyles without compromising style</p>
+    </div>
+  </div>
+</section>
+
+<!-- Parts list (page data only) -->
+<section class="fade">
+  <h2>MODEL 146GR</h2>
+  <table>
+    <tr><th>Part</th><th>No.</th><th>Mechanism</th><th>Weight</th></tr>
+    <tr><td>Dial</td><td>01</td><td>Mechanism</td><td>11 Gr</td></tr>
+    <tr><td>Hands</td><td>02</td><td>Mechanism</td><td>1 Gr</td></tr>
+    <tr><td>Crystal</td><td>03</td><td>Mechanism</td><td>12 Gr</td></tr>
+    <tr><td>Bezel</td><td>04</td><td>Mechanism</td><td>16 Gr</td></tr>
+    <tr><td>Lugs</td><td>05</td><td>Mechanism</td><td>18 Gr</td></tr>
+    <tr><td>Strap</td><td>06</td><td>Mechanism</td><td>34 Gr</td></tr>
+    <tr><td>Buckle</td><td>07</td><td>Mechanism</td><td>8 Gr</td></tr>
+    <tr><td>Crown</td><td>08</td><td>Mechanism</td><td>3 Gr</td></tr>
+    <tr><td>Caseback</td><td>09</td><td>Mechanism</td><td>14 Gr</td></tr>
+    <tr><td>Movement</td><td>10</td><td>Mechanism</td><td>29 Gr</td></tr>
+  </table>
+  <p class="body">Berat parts berjumlah 146 Gr, cocok dengan "MODEL 146GR".</p>
+</section>
+
+<!-- Finale: watch reassembled -->
+<section class="finale fade">
+  <div class="light-dots"></div>
+  <div class="watch" style="position:relative">
+    <div class="strap"></div>
+    <div class="dial">
+      <div class="moon">MOON</div>
+      <div class="brand">AUTOMATIC<br>CHRONOGRAPH</div>
+      <div class="date">26</div>
+      <div class="hands"></div>
+      <div class="tourb">TOURBILLON</div>
+    </div>
+    <div class="strap"></div>
+  </div>
+</section>
+
+<script>
+  setTimeout(function () {
+    document.getElementById('loader').classList.add('gone');
+  }, 1600);
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.fade').forEach(function (el) { io.observe(el); });
+  var heroWatch = document.getElementById('watch-hero');
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY || 0;
+    var r = (y * 0.05) % 360;
+    heroWatch.style.transform = 'rotate(' + (r > 180 ? 360 - r : r) * 0.2 + 'deg)';
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

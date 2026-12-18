@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bramble & Oak Collective</title>
+<style>
+  :root{
+    --ground:#F7F2E9; --ground-2:#FAF6EC; --ink:#1A1A1A; --ink-soft:#3A3A3A;
+    --sky-a:#F6C9A8; --sky-b:#F2A9B8;
+    --olive:#6B6B3A; --mustard:#C9A227; --deepblue:#2E4A6B; --burgundy:#7A2E3A;
+    --grey:#8A8A8A; --taupe:#A89B8C;
+    --serif:serif;
+    --mono:ui-monospace,monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--ground); color:var(--ink); font-family:var(--serif);}
+  a{color:inherit; text-decoration:none;}
+  button{font:inherit; color:inherit; background:none; border:none; cursor:pointer;}
+
+  /* ---------- Header: three zones ---------- */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px; font-family:var(--mono); font-size:13px; letter-spacing:.04em;
+    border-bottom:1px solid rgba(26,26,26,.12);
+  }
+  header .hz{display:flex; align-items:center; gap:26px;}
+  header .wordmark{font-family:var(--serif); font-size:20px; letter-spacing:.14em; font-weight:400;}
+  header .theme{display:flex; align-items:center; gap:8px;}
+  header .theme button{opacity:.55; padding:2px 4px;}
+  header .theme button[aria-pressed="true"]{opacity:1; text-decoration:underline; text-underline-offset:3px;}
+  header .theme .theme-label{opacity:.55;}
+
+  /* ---------- Labels ---------- */
+  .bracket-label{font-family:var(--mono); font-size:12px; letter-spacing:.18em; color:var(--ink-soft);}
+
+  /* ---------- Hero: 3D bookshelf (static/interactive stand-in) ---------- */
+  .hero{position:relative; overflow:hidden;}
+  .marquee{
+    overflow:hidden; white-space:nowrap; padding:14px 0 10px;
+    border-bottom:1px solid rgba(26,26,26,.08);
+  }
+  .marquee-track{display:inline-block; animation:drift 46s linear infinite; transition:margin-left .6s ease;}
+  /* margin-left transition (click-linked strip shift only, live batch 12):
+     the drift animation above is NOT touched — it stays exactly as-is. */
+  .marquee-track span{
+    font-family:var(--serif); font-style:italic; font-size:26px; padding:0 28px; color:var(--ink);
+  }
+  @keyframes drift{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+
+  .scene{
+    position:relative;
+    background:linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 62%, #E8D9C8 100%);
+    padding:56px 28px 0; min-height:560px;
+    /* Background-colour change on book select (live batch 12): no duration
+       recorded live — the .6s background-color transition is an approximation. */
+    transition:opacity 1.2s ease, background-color .6s ease;
+  }
+  /* Once a book is selected the scene background is dark (olive / navy /
+     neutral dark), so scene text goes light; the strip and pills keep dark
+     text on their own light translucent backgrounds. */
+  .scene.has-book-bg{color:#F7F2E9;}
+  .scene.has-book-bg .bracket-label{color:rgba(247,242,233,.8);}
+  .scene.has-book-bg .shelf-count{color:rgba(247,242,233,.75);}
+  .scene.has-book-bg .strip{color:var(--ink);}
+  .scene.has-book-bg .pill{color:var(--ink);}
+  /* Slow first paint, as observed live: pale empty gradient, only the marquee
+     visible; the shelf appears after scrolling. */
+  .scene.pre-scroll{opacity:.25;}
+  .scene.pre-scroll .shelf, .scene.pre-scroll .selected{display:none;}
+
+  /* Shelf slide on spine click (live batch 12): the whole shelf translates
+     left. Duration/easing were NOT recorded live — .6s ease is an approximation. */
+  .shelf-wrap{overflow:hidden; padding:10px 0 0; transition:transform .6s ease;}
+  .shelf-meta{text-align:center; padding:16px 20px 0;}
+  .shelf-count{font-family:var(--mono); font-size:12px; letter-spacing:.18em; color:var(--ink-soft);}
+  .shelf-label{font-family:var(--mono); font-size:13px; letter-spacing:.12em; padding-top:6px;}
+  .shelf{
+    display:flex; align-items:flex-end; gap:6px; height:300px;
+    padding:0 6px; animation:pan 60s ease-in-out infinite alternate;
+    border-bottom:10px solid #6E5B43;
+  }
+  @keyframes pan{from{transform:translateX(0);} to{transform:translateX(-46px);}}
+  .spine{
+    flex:0 0 54px; height:100%; border-radius:2px 2px 0 0; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; position:relative;
+    transition:transform .35s ease; box-shadow:inset -4px 0 0 rgba(0,0,0,.18);
+  }
+  .spine:hover, .spine.selected{transform:translateY(-18px) rotate(-2deg);}
+  .spine .t{
+    writing-mode:vertical-rl; font-family:var(--serif); font-size:12px; line-height:1.2;
+    color:rgba(255,255,255,.92); letter-spacing:.04em; text-align:center;
+    max-height:92%; overflow:hidden;
+  }
+  .spine.tall{height:100%;} .spine.mid{height:88%;} .spine.short{height:78%;}
+
+  .selected{
+    display:flex; gap:40px; align-items:center; justify-content:center;
+    padding:34px 20px 44px;
+  }
+  .cover{
+    width:220px; height:320px; border-radius:3px; flex:0 0 auto;
+    transform:rotate(-8deg);
+    display:flex; align-items:flex-end; padding:18px;
+    box-shadow:0 18px 34px rgba(26,26,26,.35);
+  }
+  .cover .ct{font-family:var(--serif); font-size:24px; line-height:1.15; color:#F7F2E9;}
+  .selected-info{text-align:left; max-width:420px;}
+  .selected-info h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; margin-bottom:22px;}
+  .pill{
+    display:inline-block; font-family:var(--mono); font-size:13px; letter-spacing:.05em;
+    border:1px solid var(--ink); border-radius:999px; padding:10px 20px; margin-right:12px;
+    background:rgba(247,242,233,.65);
+  }
+  .pill:hover{background:var(--ink); color:var(--ground);}
+  .strip{
+    font-family:var(--mono); font-size:13px; letter-spacing:.12em; text-align:center;
+    padding:14px 0 18px; border-top:1px solid rgba(26,26,26,.14);
+    background:rgba(247,242,233,.55);
+  }
+  .strip a{margin:0 10px;}
+
+  /* ---------- Sections ---------- */
+  section{padding:64px 28px;}
+  section h2{font-family:var(--serif); font-weight:400; font-size:44px; margin:14px 0 30px;}
+  .tabs{display:flex; gap:8px; margin-bottom:26px;}
+  .tabs button{
+    font-family:var(--mono); font-size:13px; letter-spacing:.06em;
+    border:1px solid var(--ink); border-radius:999px; padding:9px 18px; opacity:.55;
+  }
+  .tabs button[aria-selected="true"]{opacity:1; background:var(--ink); color:var(--ground);}
+  .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .card{
+    border:1px solid rgba(26,26,26,.2); border-radius:4px; overflow:hidden; background:var(--ground-2);
+  }
+  .card .thumb{height:190px; background:linear-gradient(135deg, var(--sky-a), var(--sky-b));}
+  .card .thumb.digital{background:linear-gradient(135deg, var(--deepblue), var(--taupe));}
+  .card .thumb.podcast{background:linear-gradient(135deg, var(--olive), var(--mustard));}
+  .card .body{padding:18px;}
+  .card .body p{font-family:var(--mono); font-size:13px; color:var(--ink-soft); line-height:1.5;}
+  .card .body .k{font-family:var(--mono); font-size:11px; letter-spacing:.14em; display:block; margin-bottom:8px;}
+
+  .featured{border-top:1px solid rgba(26,26,26,.14);}
+  .featured .wrap{display:flex; gap:44px; align-items:flex-start; flex-wrap:wrap;}
+  .featured .fcover{
+    width:200px; height:290px; flex:0 0 auto; border-radius:3px; transform:rotate(-4deg);
+    background:linear-gradient(150deg, var(--deepblue), #1E3247);
+    display:flex; align-items:flex-end; padding:16px;
+    box-shadow:0 14px 28px rgba(26,26,26,.3);
+  }
+  .featured .fcover span{font-family:var(--serif); font-size:22px; color:#F7F2E9; line-height:1.15;}
+  .featured h3{font-family:var(--serif); font-weight:400; font-size:34px; margin-bottom:14px;}
+  .featured p{font-family:var(--serif); font-size:17px; line-height:1.6; color:var(--ink-soft); max-width:560px;}
+  .not-captured{font-family:var(--mono); font-size:13px; color:var(--ink-soft);}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid rgba(26,26,26,.14); padding:44px 28px 34px; font-family:var(--mono); font-size:13px;}
+  footer .frow{display:flex; gap:48px; flex-wrap:wrap; align-items:flex-start; justify-content:space-between;}
+  footer .updates label{display:block; letter-spacing:.08em; margin-bottom:10px;}
+  footer .updates input{
+    font-family:var(--mono); font-size:13px; padding:10px 12px; width:280px; max-width:80vw;
+    border:1px solid var(--ink); background:transparent; color:var(--ink); border-radius:2px;
+  }
+  footer nav{display:flex; gap:22px; flex-wrap:wrap;}
+  footer .note{margin-top:30px; color:var(--ink-soft);}
+  footer .keys{margin-top:14px; color:var(--ink-soft); letter-spacing:.06em;}
+
+  /* ---------- Library overlay ---------- */
+  .overlay{
+    position:fixed; inset:0; background:var(--ground); z-index:50; overflow:auto;
+    padding:30px 28px 60px; display:none;
+  }
+  .overlay.open{display:block;}
+  .overlay .obar{display:flex; justify-content:space-between; align-items:center; margin-bottom:28px;}
+  .overlay h2{font-family:var(--serif); font-weight:400; font-size:36px;}
+  .overlay .close{font-family:var(--mono); font-size:13px; border:1px solid var(--ink); border-radius:999px; padding:9px 18px;}
+  .overlay h3{font-family:var(--mono); font-size:12px; letter-spacing:.18em; margin:26px 0 12px; color:var(--ink-soft);}
+  .overlay ul{list-style:none;}
+  .overlay li{
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    padding:13px 0; border-bottom:1px solid rgba(26,26,26,.12);
+    font-family:var(--serif); font-size:19px;
+  }
+  .overlay li .play{
+    font-family:var(--mono); font-size:12px; border:1px solid var(--ink);
+    border-radius:999px; padding:7px 16px; flex:0 0 auto;
+  }
+
+  /* ---------- Themes (day-part switcher; Noon/Night are visual estimates) ---------- */
+  body[data-theme="noon"]{--ground:#F2F0EA; --ground-2:#FFFFFF; --sky-a:#FBE8C8; --sky-b:#F6D9C8;}
+  body[data-theme="night"]{--ground:#211D1A; --ground-2:#2A2521; --ink:#EFE9DC; --ink-soft:#C9C0B2;
+    --sky-a:#4A3A4A; --sky-b:#2E2A3A;}
+  body[data-theme="night"] header{border-bottom-color:rgba(239,233,220,.16);}
+  body[data-theme="night"] .card, body[data-theme="night"] footer{border-color:rgba(239,233,220,.16);}
+  body[data-theme="night"] .strip{background:rgba(42,37,33,.6);}
+  body[data-theme="night"] .pill{background:transparent;}
+  body[data-theme="night"] .pill:hover{background:var(--ink); color:var(--ground);}
+  body[data-theme="night"] .overlay li{border-bottom-color:rgba(239,233,220,.14);}
+
+  @media (max-width:760px){
+    header{flex-wrap:wrap; gap:12px;}
+    .grid{grid-template-columns:1fr;}
+    section h2{font-size:32px;}
+    .selected{flex-direction:column;}
+    .selected-info h1{font-size:30px;}
+    .scene{min-height:0;}
+    .shelf{height:220px;}
+  }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-theme="morning">
+
+<header>
+  <div class="hz">
+    <a class="wordmark" href="index.html">Bramble & Oak Collective</a>
+    <a href="cart.html">Cart (0)</a>
+  </div>
+  <div class="hz">
+    <span>United States (ID)</span>
+  </div>
+  <div class="hz">
+    <a href="#" id="library-link">Library</a>
+    <span class="theme">
+      <span class="theme-label">Theme:</span>
+      <button type="button" data-set-theme="morning" aria-pressed="true">Morning</button>
+      <span>/</span>
+      <button type="button" data-set-theme="noon" aria-pressed="false">Noon</button>
+      <span>/</span>
+      <button type="button" data-set-theme="night" aria-pressed="false">Night</button>
+    </span>
+  </div>
+</header>
+
+<main>
+  <!-- Hero: interactive 3D bookshelf (stand-in: shelf layout + title marquee) -->
+  <div class="hero" id="books">
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+    <div class="scene pre-scroll" id="scene">
+      <p class="bracket-label">[ ALL BOOKS ]</p>
+      <div class="shelf-wrap" id="shelf-wrap">
+        <div class="shelf" id="shelf" role="listbox" aria-label="Bookshelf, 21 books"></div>
+      </div>
+      <div class="shelf-meta">
+        <p class="shelf-count" id="shelf-count" aria-live="polite">1 of 21</p>
+        <p class="shelf-label" id="shelf-label">THE CRAFT OF PATIENT INVENTION</p>
+      </div>
+      <div class="selected" id="selected">
+        <div class="cover" id="cover"><span class="ct" id="cover-title"></span></div>
+        <div class="selected-info">
+          <h1 id="selected-title"></h1>
+          <a class="pill" id="details-link" href="#">+ Book details</a>
+          <a class="pill" id="open-link" href="#">+ Open book</a>
+        </div>
+      </div>
+      <p class="strip"><a href="#" id="strip-open">OPEN BOOK [+]</a> <a href="#" id="strip-details">VIEW DETAILS [+]</a></p>
+    </div>
+  </div>
+
+  <!-- Multimedia -->
+  <section id="multimedia">
+    <p class="bracket-label">[ MULTIMEDIA ]</p>
+    <h2>Multimedia</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="films" aria-selected="true">Films</button>
+      <button type="button" role="tab" data-tab="digital" aria-selected="false">Digital</button>
+      <button type="button" role="tab" data-tab="podcasts" aria-selected="false">Podcasts</button>
+    </div>
+    <div class="grid" id="media-grid"></div>
+  </section>
+
+  <!-- Featured detail -->
+  <section class="featured">
+    <p class="bracket-label">[ NEW &amp; FEATURED ]</p>
+    <h2>Unspoken</h2>
+    <div class="wrap">
+      <div class="fcover"><span>Unspoken</span></div>
+      <div>
+        <h3>Unspoken</h3>
+        <p class="not-captured">[description not captured verbatim]</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="frow">
+    <div class="updates">
+      <label for="email">Get Updates</label>
+      <input type="email" id="email" name="email" autocomplete="email">
+    </div>
+    <nav>
+      <a href="#" id="footer-library">Library</a>
+      <a href="#">About</a>
+      <a href="#">Press</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+  <p class="note">Published by Bramble & Oak Collective</p>
+  <p class="keys">B — Bookshelf &nbsp;·&nbsp; M — Multimedia &nbsp;·&nbsp; Esc — Home</p>
+</footer>
+
+<!-- Library overlay -->
+<div class="overlay" id="library-overlay" role="dialog" aria-label="Library">
+  <div class="obar">
+    <h2>Library</h2>
+    <button type="button" class="close" id="library-close">Close</button>
+  </div>
+  <h3>BOOKS</h3>
+  <ul id="lib-books"></ul>
+  <h3>FILMS</h3>
+  <ul id="lib-films"></ul>
+  <h3>PODCASTS</h3>
+  <ul id="lib-podcasts"></ul>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* Titles recorded verbatim in the observation (7 titles). The other 14 of
+     the 21 books were not recorded — their spines carry no invented title. */
+  var BOOKS = [
+    {title:"The Craft of Patient Invention", color:"#6B6B3A", h:"mid",  page:"book-the-craft-of-patient-invention.html"},
+    {title:"The Roots of Good Work",               color:"#C9A227", h:"tall", page:"book-the-origins-of-efficiency.html"},
+    {title:"Upkeep of All Things",               color:"#2E4A6B", h:"short",page:"book-maintenance-of-everything.html"},
+    {title:"The Quiet Ledger Almanac",                 color:"#7A2E3A", h:"tall", page:"book-poor-charlies-almanack.html"},
+    {title:"The Making of Lantern Run, 1985–1993", color:"#8A8A8A", h:"mid", page:"book-the-making-of-prince-of-persia-1985-1993.html"},
+    {title:"Unspoken",                                   color:"#2E4A6B", h:"tall", page:"book-tacit.html"},
+    {title:"Wanderer Letters",                           color:"#7A2E3A", h:"mid",  page:"book-wanderer-letters.html"}
+  ];
+  var SPINE_COLORS = ["#6B6B3A","#C9A227","#2E4A6B","#7A2E3A","#8A8A8A","#A89B8C"];
+  var shelf = document.getElementById("shelf");
+
+  /* Build 21 spines: 7 titled (recorded), 14 untitled (not recorded). */
+  /* "The Quiet Ledger Almanac" is 13th of 21 in the live shelf (batch 12),
+     so it sits at DOM index 12; other titled books keep their relative
+     order — their live positions were not recorded. */
+  var order = [0,7,1,8,2,9,4,10,5,11,6,12,3,13,14,15,16,17,18,19,20];
+  order.forEach(function(slot, i){
+    var s = document.createElement("div");
+    s.className = "spine";
+    s.id = "spine-" + (i + 1);
+    s.setAttribute("role","option");
+    s.setAttribute("aria-posinset", String(i + 1));
+    s.setAttribute("aria-setsize", "21");
+    s.setAttribute("aria-selected", "false");
+    var b = slot < BOOKS.length ? BOOKS[slot] : null;
+    if(b){
+      s.classList.add(b.h);
+      s.style.background = b.color;
+      s.dataset.title = b.title;
+      s.dataset.page = b.page;
+      s.dataset.color = b.color;
+      var t = document.createElement("span");
+      t.className = "t"; t.textContent = b.title;
+      s.appendChild(t);
+    } else {
+      s.classList.add(slot % 3 === 0 ? "tall" : (slot % 3 === 1 ? "mid" : "short"));
+      s.style.background = SPINE_COLORS[slot % SPINE_COLORS.length];
+      s.dataset.title = "";
+      s.dataset.page = "";
+      s.dataset.color = SPINE_COLORS[slot % SPINE_COLORS.length];
+    }
+    s.addEventListener("click", function(){ selectBook(s); });
+    shelf.appendChild(s);
+  });
+
+  /* Marquee: recorded titles only, repeated. */
+  var mq = document.getElementById("marquee-track");
+  var seq = BOOKS.map(function(b){ return b.title; }).join("");
+  var html = "";
+  for(var r = 0; r < 2; r++){
+    BOOKS.forEach(function(b){ html += "<span>" + b.title + "</span>"; });
+  }
+  mq.innerHTML = html;
+
+  /* Bookshelf click (live batch 12, §8A #9): clicking a spine slides the
+     WHOLE shelf left, updates the selected option ("13 of 21" for
+     "The Quiet Ledger Almanac" — its bottom label becomes "THE QUIET LEDGER ALMANAC"),
+     changes the hero background to the selected book's colour, and moves
+     the title strip WITH the shelf (the strip does not move on its own).
+     The strip's continuous auto-drift (46s) is a separate unresolved
+     conflict and is NOT touched here (see §12). */
+  var wrap = document.getElementById("shelf-wrap"),
+      sceneEl = document.getElementById("scene"),
+      countEl = document.getElementById("shelf-count"),
+      labelEl = document.getElementById("shelf-label");
+  /* Hero background per book. Only two colours were recorded live:
+     dark olive/green for "The Craft of Patient Invention" and
+     deep navy/gold for "The Quiet Ledger Almanac" (no hex recorded live —
+     the hexes below are approximations of those descriptions). Every other
+     book uses a neutral dark background: its live colour was NOT recorded,
+     so no specific colour is invented for it. */
+  var PAGE_BG = {
+    "The Craft of Patient Invention": "#4A4A28",
+    "The Quiet Ledger Almanac": "#1E2A44"
+  };
+  var NEUTRAL_BG = "#2A2521"; /* neutral dark fallback — live colour unrecorded */
+
+  /* Selection: cover large and diagonal, with pill buttons. */
+  var cover = document.getElementById("cover"),
+      coverTitle = document.getElementById("cover-title"),
+      selTitle = document.getElementById("selected-title"),
+      detailsLink = document.getElementById("details-link"),
+      openLink = document.getElementById("open-link"),
+      stripOpen = document.getElementById("strip-open"),
+      stripDetails = document.getElementById("strip-details");
+  function selectBook(spine){
+    var idx = Array.prototype.indexOf.call(shelf.children, spine);
+    var pos = idx + 1;
+    /* Slide the whole shelf left by one slot (54px spine + 6px gap) per
+       position, so the selected book lands at the shelf's left edge.
+       Duration/easing NOT recorded live — the .6s ease transition on
+       .shelf-wrap is an approximation. */
+    wrap.style.transform = "translateX(" + (-(idx * 60)) + "px)";
+    /* Title strip moves WITH the shelf on click (live batch 12): same
+       -60px/slot shift. margin-left is used because the drift animation
+       owns the track's transform — the animation itself is untouched.
+       Shift amount/timing NOT recorded live — the .6s ease (matching the
+       shelf) is an approximation. */
+    mq.style.marginLeft = (-(idx * 60)) + "px";
+    countEl.textContent = pos + " of 21";
+    shelf.querySelectorAll(".spine").forEach(function(el){ el.classList.remove("selected"); el.setAttribute("aria-selected", "false"); });
+    spine.classList.add("selected");
+    spine.setAttribute("aria-selected", "true");
+    shelf.setAttribute("aria-activedescendant", spine.id);
+    var title = spine.dataset.title;
+    sceneEl.style.background = (title && PAGE_BG[title]) ? PAGE_BG[title] : NEUTRAL_BG;
+    sceneEl.classList.add("has-book-bg");
+    if(!title){ return; }
+    cover.style.background = "linear-gradient(150deg, " + spine.dataset.color + ", #1E1E1E)";
+    coverTitle.textContent = title;
+    selTitle.textContent = title;
+    labelEl.textContent = title.toUpperCase();
+    detailsLink.href = spine.dataset.page;
+    openLink.href = spine.dataset.page;
+    stripDetails.href = spine.dataset.page;
+    stripOpen.href = spine.dataset.page;
+  }
+  /* Default selected: the front book in the SiteInspire capture. */
+  selectBook(shelf.querySelector('[data-title="The Craft of Patient Invention"]'));
+
+  /* Slow first paint, as observed live: the shelf appears after scrolling. */
+  var scene = document.getElementById("scene");
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ scene.classList.remove("pre-scroll"); io.disconnect(); }
+      });
+    }, {threshold: 0.05});
+    io.observe(scene);
+  } else {
+    scene.classList.remove("pre-scroll");
+  }
+
+  /* Multimedia tabs. Card titles were not recorded verbatim. */
+  var grid = document.getElementById("media-grid");
+  var MEDIA = {
+    films:    [{k:"FILM", c:""}, {k:"FILM", c:""}, {k:"FILM", c:""}],
+    digital:  [{k:"DIGITAL", c:"digital"}, {k:"DIGITAL", c:"digital"}, {k:"DIGITAL", c:"digital"}],
+    podcasts: [{k:"PODCAST", c:"podcast"}, {k:"PODCAST", c:"podcast"}, {k:"PODCAST", c:"podcast"}]
+  };
+  function renderTab(tab){
+    grid.innerHTML = "";
+    MEDIA[tab].forEach(function(item){
+      var card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = '<div class="thumb ' + item.c + '"></div>' +
+        '<div class="body"><span class="k">' + item.k + '</span>' +
+        '<p class="not-captured">[title not captured verbatim]</p></div>';
+      grid.appendChild(card);
+    });
+    document.querySelectorAll(".tabs button").forEach(function(btn){
+      btn.setAttribute("aria-selected", btn.dataset.tab === tab ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".tabs button").forEach(function(btn){
+    btn.addEventListener("click", function(){ renderTab(btn.dataset.tab); });
+  });
+  renderTab("films");
+
+  /* Library overlay. */
+  var overlay = document.getElementById("library-overlay");
+  function fillList(id, titles){
+    var ul = document.getElementById(id);
+    titles.forEach(function(t){
+      var li = document.createElement("li");
+      var name = document.createElement("span"); name.textContent = t;
+      var play = document.createElement("button");
+      play.type = "button"; play.className = "play"; play.textContent = "Play";
+      li.appendChild(name); li.appendChild(play);
+      ul.appendChild(li);
+    });
+  }
+  fillList("lib-books", BOOKS.map(function(b){ return b.title; }));
+  fillList("lib-films", ["[title not captured verbatim]"]);
+  fillList("lib-podcasts", ["[title not captured verbatim]"]);
+  function openLibrary(){ overlay.classList.add("open"); }
+  function closeLibrary(){ overlay.classList.remove("open"); }
+  document.getElementById("library-link").addEventListener("click", function(e){ e.preventDefault(); openLibrary(); });
+  document.getElementById("footer-library").addEventListener("click", function(e){ e.preventDefault(); openLibrary(); });
+  document.getElementById("library-close").addEventListener("click", closeLibrary);
+
+  /* Theme switcher: Morning / Noon / Night (Morning selected). */
+  document.querySelectorAll("[data-set-theme]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.body.dataset.theme = btn.dataset.setTheme;
+      document.querySelectorAll("[data-set-theme]").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  /* Keyboard shortcuts: B for bookshelf, M for multimedia, Esc for home. */
+  document.addEventListener("keydown", function(e){
+    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")){ return; }
+    if(e.key === "b" || e.key === "B"){
+      document.getElementById("books").scrollIntoView({behavior:"smooth"});
+    } else if(e.key === "m" || e.key === "M"){
+      document.getElementById("multimedia").scrollIntoView({behavior:"smooth"});
+    } else if(e.key === "Escape"){
+      if(overlay.classList.contains("open")){ closeLibrary(); }
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+  });
+})();
+</script>
+</body>
+</html>

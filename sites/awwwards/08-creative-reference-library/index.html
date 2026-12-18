@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monograph Studio (MSL®)</title>
+<meta name="description" content="Monograph Studio — fictional reference library demo.">
+<style>
+:root{--sage:#a5ae9f;--ink:#2b2d29}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sage);color:var(--ink);font:12px/1.5 "Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+body.dark{background:#000;color:#fff;overflow:hidden;height:100vh}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.c{font-family:Impact,"Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;padding:14px 18px;mix-blend-mode:difference;color:#ddd}
+header .lg{display:flex;gap:8px;align-items:center;line-height:1.1}header .lg b{font:900 24px Impact,sans-serif;letter-spacing:-.08em}
+header nav{display:flex;gap:22px}header nav a.on{text-decoration:underline}sup{font-size:8px}
+#pre{position:fixed;inset:0;z-index:50;background:var(--sage);display:flex;align-items:center;justify-content:center;gap:24vw;transition:gap 1.4s cubic-bezier(.7,0,.2,1),opacity .4s}
+#pre span{font:900 18vw/1 Impact,sans-serif}
+.imgph{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;background:repeating-linear-gradient(45deg,rgba(128,128,128,.28) 0 10px,rgba(128,128,128,.14) 10px 20px);border:1.5px dashed currentColor;font-size:10px;letter-spacing:.06em}
+.imgph::after{content:"IMAGE PLACEHOLDER\A" attr(data-img);white-space:pre-line}
+.shapew{height:220vh}.shape{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.shape i{width:34vmin;height:34vmin;background:#000;display:block}
+.blk{min-height:70vh;padding:60px 18px;display:flex;gap:24px;align-items:flex-start;opacity:0;transform:translateY(40px);transition:.8s}
+.blk.in{opacity:1;transform:none}
+.blk p{font-size:clamp(20px,2.8vw,42px);line-height:1.2;max-width:26ch}
+.lock{padding:40px 18px;display:flex;align-items:flex-end;gap:2vw;flex-wrap:wrap}.lock .c{font-size:30vw}
+.tally{padding:60px 18px;font-size:clamp(28px,5vw,80px)}.tally div{border-top:1px solid var(--ink);padding:8px 0}
+.jb{padding:40px 18px 20px;font-size:22vw}
+.pill{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:15;background:#fff;color:#000;border-radius:99px;padding:15px 30px;font-size:14px;opacity:0;pointer-events:none;transition:.35s}
+.pill.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+footer{padding:30px 18px;font-size:14vw;display:flex;justify-content:space-between;user-select:none}
+footer span{display:inline-block;transition:transform .3s}footer span:hover{transform:translateY(-18%) rotate(-12deg)}
+#wipe{position:fixed;inset:0;background:#000;z-index:40;transform:translateY(100%);transition:transform .6s;pointer-events:none}#wipe.on{transform:none}
+#lib,#about{display:none}
+.bar{position:fixed;top:60px;left:0;right:0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 18px;z-index:10}
+.bar div{display:flex;gap:16px;flex-wrap:wrap}.bar button[aria-pressed=true]{text-decoration:underline}
+#wheel{position:absolute;left:50%;top:calc(50% + 80vmin);width:0;height:0;transition:filter .4s}
+.cd{position:absolute;width:30vmin;height:38vmin;left:-15vmin;top:-19vmin;color:#fff}
+.cd .imgph{width:100%;height:100%}
+#count{position:fixed;left:18px;bottom:16px;font-size:40px}
+#list{position:absolute;inset:100px 0 0;overflow:auto;padding:0 18px 40px;display:none}
+#list button{display:block;text-align:left;font-size:clamp(28px,5vw,76px);width:60%;color:#666}
+#list button:hover,#list button:focus-visible{color:#fff}
+#peek{position:fixed;right:18px;bottom:18px;width:26vw;display:none;text-align:right}#peek .imgph{height:18vw;margin-top:8px}
+#peek b{font-size:clamp(20px,3vw,46px)}
+#panel{position:fixed;left:0;right:0;top:0;z-index:30;background:#fff;color:#000;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:24px;transform:translateY(-102%);transition:transform .5s;max-height:90vh;overflow:auto}
+#panel.on{transform:none}#panel .imgph{min-height:46vh}#panel h2{font-size:clamp(24px,3.4vw,52px);margin-bottom:16px}
+#panel dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin-bottom:20px}
+.watch{background:#000;color:#fff;border-radius:99px;padding:10px 20px}
+#about{padding:120px 18px;min-height:100vh}
+@media(max-width:700px){#panel{grid-template-columns:1fr}.cd{width:44vmin;height:56vmin;left:-22vmin}#list button{width:100%}#peek{display:none!important}.bar{top:56px;font-size:10px}.bar div{gap:8px}}
+@media(prefers-reduced-motion:reduce){#pre,#wipe{display:none}.blk{opacity:1;transform:none;transition:none}#panel{transition:none}}
+</style>
+</head>
+<body>
+<div id="pre" aria-hidden="true"><span>M</span><span>S</span><span>L</span></div>
+<header><a class="lg" href="#/"><b>MSL</b><span>Monograph<br>Studio®</span></a><nav><a href="#/" id="n0">Index</a><a href="#/library" id="n1">Library<sup>20</sup></a><a href="#/about" id="n2">About</a></nav></header>
+<main id="home">
+  <div class="shapew" id="sw"><div class="shape"><i id="sh"></i></div></div>
+  <section class="blk"><span>(1)</span><p>MSL® is a curated library of creative references, built from work that has proven its value through time.</p></section>
+  <section class="lock"><span class="c">MSL®</span><span>/ V.01<br>(2026)</span></section>
+  <section class="tally c"><div>(2) Books</div><div>(2) Albums</div><div>(9) Videos</div><div>(3) Playlist</div><div>(2) Films &amp; documentaries</div></section>
+  <section class="blk"><span>(2)</span><p>The library spans a range of formats, including interviews, films, books, and music. From long-form…</p></section>
+  <div class="jb c">M/S</div>
+  <footer class="c" aria-label="MSL library"><span>L</span><span>I</span><span>B</span><span>R</span><span>A</span><span>R</span><span>Y</span></footer>
+  <a class="pill" id="enter" href="#/library">Enter Library →</a>
+</main>
+<main id="lib">
+  <div class="bar"><div id="flt"></div><div><button type="button" id="rnd">RANDOMISE</button><button type="button" id="idx">INDEX</button><button type="button" id="srt">SORT BY [RANDOM]</button><button type="button" id="lv" aria-pressed="false">List</button></div></div>
+  <div id="wheel"></div>
+  <div class="c" id="count">1</div>
+  <div id="list"></div>
+  <div id="peek"><b class="c" id="pk"></b><div class="imgph" id="pkimg" data-img=""></div></div>
+</main>
+<main id="about"><p>[About page content not recorded in observation]</p></main>
+<div id="wipe"></div>
+<aside id="panel" aria-label="Reference detail"><div class="imgph" id="pim" data-img=""></div><div id="pbody"></div></aside>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=function(i){return document.getElementById(i)};
+var pre=$('pre');setTimeout(function(){pre.style.gap='0px'},150);setTimeout(function(){pre.style.opacity=0},1900);setTimeout(function(){pre.style.display='none'},2400);
+var N=['Orson Vale','Kit Marlow','Bright Star Series','Quiet Engine','Aldo Renn','Mirobe','Edmund Lask','Perry Lowell','Hazy Cinema','Rho Carter','Doodlewise','The Snowdrifts','OFA','Martin Hale','Simmer Soul','Teddy Rowe','Outline','Le Matelot Sol','Maker Minds','[Entry not recorded]'];
+var F=['VIDEOS','VIDEOS','VIDEOS','ALBUMS','VIDEOS','ALBUMS','FILMS & DOCS','BOOKS','PLAYLIST','VIDEOS','VIDEOS','PLAYLIST','BOOKS','VIDEOS','PLAYLIST','VIDEOS','FILMS & DOCS','VIDEOS'];
+F=F.concat(['VIDEOS','VIDEOS']);var k=0;F=F.map(function(f){if(f==='VIDEOS'){k++;if(k>9)return 'OTHER'}return f});
+var order=N.map(function(_,i){return i}),filter='ALL',spin=0,listMode=false;
+function num(i){return ('0'+(i+1)).slice(-2)}
+function shown(){return order.filter(function(i){return filter==='ALL'||F[i]===filter})}
+function render(){
+ var w=$('wheel'),l=$('list'),s=shown();w.innerHTML='';l.innerHTML='';
+ s.forEach(function(i,p){
+  var c=document.createElement('button');c.type='button';c.className='cd';c.dataset.p=p;c.setAttribute('aria-label',N[i]);c.innerHTML='<div class="imgph" data-img="'+num(i)+' — '+N[i]+' cover"></div>';c.onclick=function(){open(i)};w.appendChild(c);
+  var b=document.createElement('button');b.type='button';b.className='c';b.textContent=N[i];b.onclick=function(){open(i)};
+  b.onmouseenter=b.onfocus=function(){$('pk').textContent=(i+1)+' '+N[i];$('pkimg').dataset.img=i===3?'Collected Room Tones 85-92 / 1992':N[i]+' cover'};l.appendChild(b)});
+ place()}
+function place(){var cards=$('wheel').children,n=cards.length;[].forEach.call(cards,function(c,p){var a=p*24-spin;var vis=((a%(n*24))+n*24)%(n*24);if(vis>n*12)vis-=n*24;
+ c.style.display=Math.abs(vis)<=96?'block':'none';c.style.transform='rotate('+vis+'deg) translateY(-80vmin)'});
+ var s=shown();if(s.length){var at=((Math.round(spin/24)%s.length)+s.length)%s.length;$('count').textContent=s[at]+1}}
+function open(i){var one=i===0;$('pim').dataset.img=N[i]+(one?' — talk still':' cover');
+ $('pbody').innerHTML='<p>'+num(i)+' · MSL®</p><h2 class="c">'+(one?"Orson Vale: 'Everything I Do References Something Greater than Myself'":N[i])+'</h2>'+(one?'<dl><dt>IN COLLECTION:</dt><dd>01</dd><dt>COLOUR:</dt><dd>Black</dd><dt>FORMAT:</dt><dd>Video</dd><dt>YEAR:</dt><dd>2017</dd><dt>DURATION:</dt><dd>1hr 10m</dd></dl><button type="button" class="watch">Watch →</button> ':'<p>[Reference not recorded in observation]</p>')+'<button type="button" id="cl">CLOSE</button>';
+ $('panel').classList.add('on');$('wheel').style.filter='blur(6px)';$('cl').onclick=close}
+function close(){$('panel').classList.remove('on');$('wheel').style.filter=''}
+['ALL','BOOKS','ALBUMS','VIDEOS','PLAYLIST','FILMS & DOCS'].forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',n==='ALL');
+ b.onclick=function(){filter=n;spin=0;[].forEach.call($('flt').children,function(x){x.setAttribute('aria-pressed',x===b)});render()};$('flt').appendChild(b)});
+$('rnd').onclick=function(){order.sort(function(){return Math.random()-.5});render()};
+$('idx').onclick=$('srt').onclick=function(){order.sort(function(a,b){return a-b});spin=0;render()};
+$('lv').onclick=function(){listMode=!listMode;this.setAttribute('aria-pressed',listMode);$('list').style.display=listMode?'block':'none';$('peek').style.display=listMode?'block':'none';$('wheel').style.display=listMode?'none':'';$('count').style.display=listMode?'none':''};
+addEventListener('wheel',function(e){if(location.hash==='#/library'&&!listMode){spin+=e.deltaY*.08;place()}},{passive:true});
+var ty=null;addEventListener('touchmove',function(e){if(location.hash!=='#/library'||listMode)return;var y=e.touches[0].clientY;if(ty!==null){spin+=(ty-y)*.3;place()}ty=y},{passive:true});addEventListener('touchend',function(){ty=null});
+addEventListener('keydown',function(e){if(e.key==='Escape')close();if(location.hash==='#/library'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){spin+=e.key==='ArrowDown'?24:-24;place()}});
+function scroll(){var r=$('sw').getBoundingClientRect(),p=Math.max(0,Math.min(1,-r.top/(r.height-innerHeight))),s=$('sh').style;
+ s.transform='scale('+(1+p*1.6)+') rotate('+(p*90)+'deg)';s.borderRadius=(p*50)+'%';
+ var home=!document.body.classList.contains('dark')&&$('home').style.display!=='none';$('enter').classList.toggle('on',home&&scrollY>innerHeight*.5&&scrollY<document.body.scrollHeight-innerHeight*2)}
+addEventListener('scroll',scroll,{passive:true});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.2});
+[].forEach.call(document.querySelectorAll('.blk'),function(b){io.observe(b)});
+function show(h){var v=h==='#/library'?1:h==='#/about'?2:0;close();$('home').style.display=v===0?'':'none';$('lib').style.display=v===1?'block':'none';$('about').style.display=v===2?'block':'none';document.body.classList.toggle('dark',v===1);[0,1,2].forEach(function(i){$('n'+i).classList.toggle('on',i===v)});scrollTo(0,0);if(v===1)render();scroll()}
+$('enter').onclick=function(e){if(calm)return;e.preventDefault();$('wipe').classList.add('on');setTimeout(function(){location.hash='#/library';setTimeout(function(){$('wipe').classList.remove('on')},200)},650)};
+addEventListener('hashchange',function(){show(location.hash)});show(location.hash);
+})();
+</script>
+</body>
+</html>

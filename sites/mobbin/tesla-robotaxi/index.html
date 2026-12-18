@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelDrift Craft — iOS Checkout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: lightgrey; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; }
+  .phone { width: min(390px, 94vw); aspect-ratio: 390 / 844; background: white; border: 3px solid dimgrey; border-radius: 44px; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 6px; font-size: 14px; font-weight: 600; color: black; background: whitesmoke; }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .sig-bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .sig-bars span { width: 3px; background: black; border-radius: 1px; }
+  .sig-bars span:nth-child(1) { height: 4px; }
+  .sig-bars span:nth-child(2) { height: 6px; }
+  .sig-bars span:nth-child(3) { height: 8px; }
+  .sig-bars span:nth-child(4) { height: 11px; }
+  .battery { width: 22px; height: 11px; border: 1.5px solid black; border-radius: 2px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 5px; background: black; border-radius: 1px; }
+  .battery-fill { width: 65%; height: 100%; background: black; }
+  .topbar { display: flex; align-items: center; padding: 10px 20px; position: relative; background: whitesmoke; }
+  .back { background: none; border: none; font-size: 22px; color: black; cursor: pointer; line-height: 1; }
+  .topbar h1 { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 700; color: black; pointer-events: none; }
+  .map { position: relative; height: 300px; background: gainsboro; overflow: hidden; }
+  .road { position: absolute; background: white; border-radius: 3px; }
+  .road.h1 { left: -10px; right: -10px; top: 70px; height: 14px; transform: rotate(-4deg); }
+  .road.h2 { left: -10px; right: -10px; top: 170px; height: 12px; transform: rotate(3deg); }
+  .road.v1 { top: -10px; bottom: -10px; left: 90px; width: 12px; transform: rotate(5deg); }
+  .road.v2 { top: -10px; bottom: -10px; right: 70px; width: 14px; transform: rotate(-6deg); }
+  .map-label { position: absolute; font-size: 11px; color: grey; }
+  .blur-circle { position: absolute; left: 50%; top: 52%; width: 120px; height: 120px; margin-left: -60px; margin-top: -60px; border-radius: 50%; background: darkgrey; filter: blur(18px); opacity: 0.7; }
+  .pickup-pill { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; background: white; border-radius: 20px; padding: 9px 16px; font-size: 15px; font-weight: 600; color: black; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); cursor: pointer; border: none; z-index: 2; }
+  .pickup-pill .pencil { font-size: 13px; color: dimgrey; }
+  .sheet { background: white; border-radius: 22px 22px 0 0; margin-top: -18px; position: relative; z-index: 2; padding: 18px 20px 0; flex: 1; display: flex; flex-direction: column; }
+  .sheet .eta { font-size: 17px; font-weight: 700; color: black; }
+  .sheet .meet { margin-top: 5px; font-size: 14px; color: grey; }
+  .card { margin-top: 16px; background: white; border: 1.5px solid lightgrey; border-radius: 14px; padding: 6px 16px; }
+  .card-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; position: relative; }
+  .card-row + .card-row::before { content: ""; position: absolute; left: 8px; top: -14px; height: 28px; border-left: 2px dotted lightgrey; }
+  .card-row .pin { font-size: 16px; color: black; width: 18px; text-align: center; }
+  .card-row .pin.outline { color: dimgrey; }
+  .card-row .txt { flex: 1; font-size: 15px; color: black; }
+  .card-row .txt .sub { display: block; font-size: 13px; color: grey; margin-top: 2px; }
+  .card-row .time { font-size: 14px; color: black; }
+  .spacer { flex: 1; }
+  .book { margin: 0 20px 22px; display: block; width: calc(100% - 40px); padding: 17px 0; border: none; border-radius: 28px; background: linear-gradient(135deg, tan, wheat); color: black; font-size: 17px; font-weight: 700; text-align: center; cursor: pointer; }
+  .home-ind { width: 120px; height: 5px; border-radius: 3px; background: black; margin: 0 auto 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="status-icons">
+        <span class="sig-bars"><span></span><span></span><span></span><span></span></span>
+        <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4 A10 10 0 0 1 15 4" stroke="black" fill="none" stroke-width="1.5"/><path d="M3.5 7 A6 6 0 0 1 12.5 7" stroke="black" fill="none" stroke-width="1.5"/><circle cx="8" cy="10" r="1.2" fill="black"/></svg>
+        <span class="battery"><span class="battery-fill"></span></span>
+      </span>
+    </div>
+    <div class="topbar">
+      <button class="back" type="button" data-dead aria-label="Back">&lt;</button>
+      <h1>Dropoff</h1>
+    </div>
+    <div class="map" aria-label="Map placeholder">
+      <span class="road h1"></span>
+      <span class="road h2"></span>
+      <span class="road v1"></span>
+      <span class="road v2"></span>
+      <span class="map-label" style="left: 22px; top: 34px;">17th St</span>
+      <span class="map-label" style="left: 130px; top: 96px;">Marigold St</span>
+      <span class="map-label" style="right: 24px; top: 52px;">18th St</span>
+      <span class="map-label" style="left: 40px; top: 196px;">19th St</span>
+      <span class="map-label" style="left: 120px; top: 210px;">PORTERA HILL</span>
+      <span class="map-label" style="right: 30px; top: 230px;">DOCKSIDE</span>
+      <span class="map-label" style="left: 150px; top: 262px;">PIER 17</span>
+      <span class="blur-circle" aria-hidden="true"></span>
+      <button class="pickup-pill" type="button" data-dead><span class="pencil" aria-hidden="true">&#9998;</span> Pickup</button>
+    </div>
+    <div class="sheet">
+      <p class="eta">A ride can arrive in 11 min</p>
+      <p class="meet">Prepare to meet at the pickup spot</p>
+      <div class="card">
+        <div class="card-row">
+          <span class="pin outline" aria-hidden="true">&#9719;</span>
+          <span class="txt">Pickup</span>
+          <span class="time">8:18 pm</span>
+        </div>
+        <div class="card-row">
+          <span class="pin" aria-hidden="true">&#9679;</span>
+          <span class="txt"><strong>1225 Harbor St</strong><span class="sub">Bayport</span></span>
+          <span class="time">8:25 pm</span>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <button class="book" type="button" data-dead>Book Ride &middot; $6.21</button>
+      <div class="home-ind" aria-hidden="true"></div>
+    </div>
+  </div>
+<script>
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

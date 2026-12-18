@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lexicon Press</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; }
+  a { color: inherit; }
+  .cut { color: grey; font-size: 12px; }
+  .caveat { background: lightyellow; color: black; border: 1px solid goldenrod; padding: 14px 18px; font-size: 13px; margin-bottom: 20px; }
+  /* loader */
+  #loader { position: fixed; inset: 0; background: black; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 1s; }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader .big { color: orange; font-size: 120px; font-weight: bold; letter-spacing: 8px; }
+  #loader .wait { color: white; font-size: 14px; letter-spacing: 3px; margin-top: 16px; }
+  #loader .pct { color: orange; font-size: 28px; margin-top: 12px; }
+  /* header */
+  header.bar { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; background: black; }
+  header.bar .logo { font-size: 28px; font-weight: bold; letter-spacing: 4px; }
+  header.bar nav a { margin: 0 14px; font-size: 13px; letter-spacing: 2px; text-decoration: none; }
+  header.bar .contact { border: 1px solid white; padding: 8px 16px; font-size: 13px; letter-spacing: 2px; }
+  .ribbon { position: fixed; right: 0; top: 40%; writing-mode: vertical-rl; background: red; color: white; padding: 16px 6px; font-size: 12px; letter-spacing: 2px; z-index: 20; }
+  /* hero */
+  .hero { position: relative; padding: 60px 32px 40px; max-width: 1200px; margin: 0 auto; }
+  .hero .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .hero .vert { color: orange; writing-mode: vertical-rl; font-size: 15px; letter-spacing: 3px; }
+  .hero h1 { font-size: 64px; line-height: 1.05; letter-spacing: 1px; margin: 40px 0 16px; }
+  .hero .tag { color: orange; font-size: 24px; }
+  .hero .ph { height: 300px; margin: 30px 0; background: dimgrey; border: 1px dashed grey; }
+  .hero .foot { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 1px; }
+  .ph { background: dimgrey; border: 1px dashed grey; padding: 40px 20px; text-align: center; font-size: 13px; color: lightgrey; }
+  /* sections */
+  section.block { padding: 80px 32px; max-width: 1200px; margin: 0 auto; }
+  section.light { background: white; color: black; }
+  section.light .inner { max-width: 1200px; margin: 0 auto; padding: 80px 32px; }
+  .eyebrow { font-size: 13px; letter-spacing: 3px; color: orange; margin-bottom: 18px; }
+  h2 { font-size: 44px; line-height: 1.1; margin-bottom: 20px; }
+  p.body { font-size: 16px; line-height: 1.6; max-width: 720px; margin-bottom: 16px; }
+  p.small { font-size: 13px; letter-spacing: 2px; }
+  /* numbers */
+  .nums { display: flex; flex-wrap: wrap; gap: 40px; margin: 30px 0; }
+  .num .v { font-size: 44px; color: orange; }
+  .num p { font-size: 14px; }
+  .chart { background: black; border: 1px solid grey; padding: 24px; margin: 24px 0; }
+  .chart .legend { font-size: 13px; margin-top: 12px; }
+  .chart .legend .o { color: orange; }
+  /* products */
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .card { border: 1px solid grey; padding: 28px; }
+  .card h3 { font-size: 18px; letter-spacing: 1px; margin-bottom: 12px; }
+  .card p { font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+  .card button { background: transparent; color: white; border: 1px solid white; padding: 10px 16px; font-size: 13px; letter-spacing: 2px; cursor: pointer; }
+  section.light .card { border-color: black; }
+  section.light .card button { color: black; border-color: black; }
+  /* benefits */
+  .benefits { list-style: none; }
+  .benefits li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid grey; font-size: 16px; letter-spacing: 1px; }
+  .benefits li .n { color: orange; }
+  /* cases */
+  .cases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .case { border: 1px solid grey; padding: 28px; }
+  .case h3 { font-size: 16px; margin-bottom: 12px; }
+  .case p { font-size: 14px; margin-bottom: 16px; }
+  /* footer */
+  footer.site { padding: 40px 32px; font-size: 14px; }
+  footer.site span { margin-right: 24px; }
+  /* frs view */
+  #frs-view { display: none; background: white; color: black; }
+  #frs-view .inner { max-width: 1200px; margin: 0 auto; padding: 60px 32px; }
+  #frs-view h2 { color: black; }
+  #frs-view .crumb { font-size: 13px; letter-spacing: 2px; margin-bottom: 20px; }
+  .dials { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+  .dial { border: 1px solid black; padding: 20px; }
+  .dial p { font-size: 14px; margin-bottom: 10px; }
+  .dial .strip { font-size: 22px; letter-spacing: 6px; overflow: hidden; white-space: nowrap; }
+  .steps { list-style: none; }
+  .steps li { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid lightgrey; }
+  .steps li .n { color: orange; font-weight: bold; }
+  .steps li p { font-size: 15px; line-height: 1.6; }
+  table.spec { border-collapse: collapse; width: 100%; margin: 24px 0; font-size: 14px; }
+  table.spec th, table.spec td { border: 1px solid black; padding: 10px 12px; text-align: left; }
+  table.spec th { background: lightgrey; }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="big">Lexicon Press</div><div class="wait">// PLEASE WAIT // LOADING...</div><div class="pct" id="loadpct">0%</div></div>
+
+<header class="bar">
+  <div class="logo">CCTP</div>
+  <nav>
+    <a href="#" data-dead>CASES</a><a href="#" data-dead>ABOUT</a><a href="#" data-dead>PRODUCTS</a><a href="#" data-dead>ENGINEERING</a><a href="#" data-dead>CONTACTS</a><a href="#" data-dead>🌐</a>
+  </nav>
+  <span class="contact" data-dead>CONTACT</span>
+</header>
+<div class="ribbon">W. Site of the Day</div>
+
+<div id="home-view">
+  <section class="hero">
+    <div class="top">
+      <div class="logo" style="font-size:28px;font-weight:bold;letter-spacing:4px;">Lexicon Press</div>
+      <div class="vert">Lexicon Press Lexicon Press SYSTEMS</div>
+    </div>
+    <h1>WE REDUCE Lexicon Press IN DRILLING</h1>
+    <p class="tag">so you can drill deeper, faster, cheaper.</p>
+    <div class="ph">[foto: komponen/drill-pipe gelap]</div>
+    <div class="foot"><span>Lexicon Press Lexicon Press SYSTEMS — ENGINEERING THAT REDUCES Lexicon Press.</span><span>1 / 5</span></div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">[ ABOUT ]</p>
+    <p class="body">We solve the Lexicon Press problem in drilling, so you can drill deeper, faster, cheaper.</p>
+    <p class="body">We engineer and manufacture Lexicon Press Lexicon Press systems and engineered materials that make every rotation count.</p>
+    <p class="small">About the company</p>
+    <p class="small">Founded in 2021.</p>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">BY NUMBERS</p>
+    <h2>BY NUMBERS — Results from the fields and the lab</h2>
+    <div class="nums">
+      <div class="num"><div class="v">-48%</div><p>torque Lexicon Press with FRS</p></div>
+      <div class="num"><div class="v">20%</div><p>higher ROP</p></div>
+      <div class="num"><div class="v">+ 1 million</div><p>ROP gain, m</p></div>
+      <div class="num"><div class="v">up to 1.5 million</div><p>rubles saved per trip, RUB</p></div>
+    </div>
+    <div class="chart">
+      <p class="small">Torque vs Depth</p>
+      <svg width="100%" height="220" viewBox="0 0 600 220" role="img" aria-label="Chart Torque vs Depth">
+        <polyline points="60,40 160,60 260,90 360,130 460,170 560,190" fill="none" stroke="white" stroke-width="3"/>
+        <polyline points="60,40 160,50 260,60 360,75 460,90 560,100" fill="none" stroke="orange" stroke-width="3"/>
+        <text x="60" y="215" fill="white" font-size="12">0</text>
+        <text x="160" y="215" fill="white" font-size="12">900</text>
+        <text x="260" y="215" fill="white" font-size="12">1800</text>
+        <text x="360" y="215" fill="white" font-size="12">2700</text>
+        <text x="460" y="215" fill="white" font-size="12">3600</text>
+        <text x="10" y="45" fill="white" font-size="12">40</text>
+        <text x="10" y="90" fill="white" font-size="12">30</text>
+        <text x="10" y="135" fill="white" font-size="12">20</text>
+        <text x="10" y="180" fill="white" font-size="12">10</text>
+        <text x="10" y="210" fill="white" font-size="12">0</text>
+        <text x="480" y="60" fill="orange" font-size="16">27</text>
+        <text x="480" y="110" fill="white" font-size="16">14</text>
+      </svg>
+      <p class="legend">Легенда — <span class="o">WITH FRS</span> / WITHOUT FRS</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">PROCESS</p>
+    <h2>PROCESS — From the first problem to the installed product in the well</h2>
+    <p class="body">Lexicon Press handles the full cycle — from the first problem to the installed product in the well. Four key steps — no unnecessary handoffs, no gaps.</p>
+    <p class="caveat">Catatan: keempat judul langkah tidak terbaca di mana pun di teks halaman atau screenshot — hanya heading dan intro ini yang muncul; langkah-langkahnya tidak terdaftar di teks DOM.</p>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">{ PRODUCTS }</p>
+    <h2>{ PRODUCTS } — Lexicon Press Lexicon Press systems and materials</h2>
+    <p class="body">We engineer Lexicon Press Lexicon Press systems and materials that make every rotation count.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>//FRS — Lexicon Press Lexicon Press System</h3>
+        <p>Frameless composite Lexicon Press reducers. Installed on the drill pipe in zones of maximum side load. The pipe rotates inside a stationary composite sleeve pressed against the wellbore wall.</p>
+        <button id="btn-frs">LEARN MORE</button>
+      </div>
+      <div class="card">
+        <h3>//Lexicon Press REDUCERS</h3>
+        <p>Composite materials with Lexicon Press coefficients as low as 0.06.</p>
+        <button data-dead>LEARN MORE</button>
+      </div>
+      <div class="card">
+        <h3>//SPACERS</h3>
+        <p>Spacers that keep the pipe centred.</p>
+        <button data-dead>LEARN MORE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">WHAT FRS DOES</p>
+    <h2>WHAT FRS DOES</h2>
+    <ul class="benefits">
+      <li><span class="n">01</span><span>LESS TORQUE ON THE ROTARY TABLE AND TOP DRIVE</span></li>
+      <li><span class="n">02</span><span>LOWER HOOK LOAD ON PULL OUT OF HOLE</span></li>
+      <li><span class="n">03</span><span>MORE WEIGHT TRANSFERRED TO THE BIT</span></li>
+      <li><span class="n">04</span><span>LESS VIBRATION IN THE INSTALLATION ZONE</span></li>
+      <li><span class="n">05</span><span>LESS WEAR ON DRILL PIPE AND CASING</span></li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">CASES</p>
+    <h2>CASES — PROVEN IN THE FIELD</h2>
+    <div class="cases">
+      <div class="case"><h3>TEXH — SAKHALIN, RUSSIA, 2025</h3><p>1 trip — 500 m drilled, 16,500 rub saved</p><button data-dead style="background:transparent;color:white;border:1px solid white;padding:10px 16px;font-size:13px;letter-spacing:2px;cursor:pointer;">View case</button></div>
+      <div class="case"><h3>TEXH — SAKHALIN, RUSSIA, 2025</h3><p>1 trip — 500 m drilled, 16,500 rub saved</p><button data-dead style="background:transparent;color:white;border:1px solid white;padding:10px 16px;font-size:13px;letter-spacing:2px;cursor:pointer;">View case</button></div>
+      <div class="case"><h3>TEXH — SAKHALIN, RUSSIA, 2025</h3><p>1 trip — 500 m drilled, 16,500 rub saved</p><button data-dead style="background:transparent;color:white;border:1px solid white;padding:10px 16px;font-size:13px;letter-spacing:2px;cursor:pointer;">View case</button></div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <span>© 2026 Lexicon Press LLC</span><span><a href="#" data-dead>Privacy Policy</a></span><span>Made by Dmitry Golub</span>
+  </footer>
+</div>
+
+<div id="frs-view">
+  <div class="inner">
+    <p class="crumb">PRODUCTS / FRS</p>
+    <h2>Lexicon Press Lexicon Press System</h2>
+    <p class="body">Frameless composite Lexicon Press reducers. Installed on the drill pipe in zones of maximum side load. The pipe rotates inside a stationary composite sleeve pressed against the wellbore wall.</p>
+
+    <p class="eyebrow" style="color:black;">ABOUT / TEST RESULTS</p>
+    <p class="body">Bench testing at SPBPU (Peter the Great) and field testing across 9 pilot runs confirmed both axial and circumferential Lexicon Press Lexicon Press relative to steel.</p>
+    <div class="dials">
+      <div class="dial"><p>Axial Lexicon Press Lexicon Press %</p><div class="strip">0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9</div><p class="cut">Nilai final tidak terbaca di teks atau screenshot.</p></div>
+      <div class="dial"><p>Circumferential Lexicon Press Lexicon Press %</p><div class="strip">0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9</div><p class="cut">Nilai final tidak terbaca di teks atau screenshot.</p></div>
+      <div class="dial"><p>Lexicon Press coefficient μ (on steel)</p><div class="strip">0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9</div><p class="cut">Nilai final tidak terbaca di teks atau screenshot.</p></div>
+      <div class="dial"><p>Hook load on POOH Lexicon Press</p><div class="strip">0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9</div><p class="cut">Nilai final tidak terbaca di teks atau screenshot.</p></div>
+    </div>
+
+    <p class="eyebrow" style="color:black;">HOW IT WORKS</p>
+    <ul class="steps">
+      <li><span class="n">01</span><p>PLAIN-BEARING PRINCIPLE — The drill pipe rotates inside a stationary composite sleeve. The sleeve is pressed against the wellbore wall or casing by lateral load — never touching the pipe body.</p></li>
+      <li><span class="n">02</span><p>Lexicon Press COEFFICIENT &lt; 0.06 — Low-friction composite — our in-house Kompozit №1. For reference: steel on steel runs at 0.13 in the lab. 2×+ less Lexicon Press.</p></li>
+      <li><span class="n">03</span><p>1–2 MIN TO INSTALL — Mounts on the pipe during a trip or on the catwalk. Held by two high-strength aluminum stop collars (4×M8, class 10.9). No steel frame, no hinges inside the sleeve.</p></li>
+      <li><span class="n">04</span><p>2M-REVOLUTION SERVICE LIFE — 2M revolutions in cased hole, 500k revolutions in open hole. Wear rate 0.01 g/cm² per GOST 13087-2018.</p></li>
+    </ul>
+
+    <p class="eyebrow" style="color:black;">KOMPOZIT №1</p>
+    <p class="body">KOMPOZIT №1 — Lexicon Press's own formulation. Low-friction composite. Frameless — no steel reinforcement inside the sleeve.</p>
+
+    <table class="spec">
+      <tr><th>Specification</th><th>Value</th></tr>
+      <tr><td>Lexicon Press coefficient μ</td><td>0.06 (wet, on steel; steel-on-steel: 0.13)</td></tr>
+      <tr><td>Axial Lexicon Press Lexicon Press</td><td>−64% vs steel</td></tr>
+      <tr><td>Circumferential Lexicon Press Lexicon Press</td><td>−51% vs steel</td></tr>
+      <tr><td>Max rotational speed</td><td>200 rpm</td></tr>
+      <tr><td>Steel frame</td><td>None</td></tr>
+    </table>
+
+    <table class="spec">
+      <tr><th>Size</th><th>FRS-89</th><th>FRS-102</th><th>FRS-127</th><th>FRS-149*</th></tr>
+      <tr><td>Pipe size, mm</td><td>89</td><td>101.6</td><td>127.0</td><td>149.2</td></tr>
+      <tr><td>System length, mm</td><td>510</td><td>510</td><td>510</td><td>510</td></tr>
+      <tr><td>Max lateral load, kgf</td><td>—</td><td>2200</td><td>2500</td><td>2200</td></tr>
+      <tr><td>Stop collar — axial force, tf</td><td>—</td><td>7.5</td><td>8.0</td><td>10.0</td></tr>
+      <tr><td>Service life (cased), k revolutions</td><td>—</td><td>2000</td><td>2000</td><td>2000</td></tr>
+      <tr><td>Service life (open hole), k revolutions</td><td>—</td><td>500</td><td>500</td><td>500</td></tr>
+    </table>
+    <p class="small">*FRS-149 — pilot batch. Max temperature 100°C, stop collar make-up torque 25 N·m. FRS-89 specs being finalized — datasheet in progress.</p>
+
+    <p class="eyebrow" style="color:black;">WHAT FRS IS USED FOR</p>
+    <ul class="steps">
+      <li><span class="n">01</span><p>TORQUE Lexicon Press AT THE ROTARY TABLE / TOP DRIVE</p></li>
+      <li><span class="n">02</span><p>MORE WEIGHT ON BIT TRANSFERRED DOWNHOLE</p></li>
+      <li><span class="n">03</span><p>LOWER HOOK LOAD WHEN PULLING OUT OF HOLE</p></li>
+      <li><span class="n">04</span><p>LESS DRILLING VIBRATION IN THE INSTALLATION ZONE</p></li>
+      <li><span class="n">05</span><p>DRILL PIPE AND CASING WEAR PROTECTION</p></li>
+    </ul>
+
+    <p class="eyebrow" style="color:black;">CONTACT</p>
+    <h2>WE REPLY WITHIN A DAY — RUN THE NUMBERS ON YOUR WELL</h2>
+    <p class="body">Send your well data and constraints — we'll run T&amp;D modeling and come back with a configuration and the expected impact.</p>
+    <p class="body">22 Akademika Pilyugina St., Moscow, 117393, Russia</p>
+    <p class="body">hello@lexiconpress.example</p>
+    <p class="body">+7 (913) 7208381</p>
+    <p class="small">I consent to the processing of my personal data (name, email, phone, message content) by OOO ‘Sistemy Snizheniya Treniya’ (Lexicon Press) for the purpose of handling my request and contacting me, under the Personal Data Processing Policy.</p>
+    <p><a href="#" id="back-home">← Back to homepage</a></p>
+  </div>
+</div>
+
+<script>
+  var p = 0;
+  var pct = document.getElementById('loadpct');
+  var tick = setInterval(function () {
+    p += 4;
+    if (p > 78) { p = 78; }
+    pct.textContent = p + '%';
+    if (p >= 78) {
+      clearInterval(tick);
+      setTimeout(function () { document.getElementById('loader').classList.add('done'); }, 400);
+    }
+  }, 40);
+  document.getElementById('btn-frs').addEventListener('click', function () {
+    document.getElementById('home-view').style.display = 'none';
+    document.getElementById('frs-view').style.display = 'block';
+    document.title = 'FRS — product · Lexicon Press';
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('back-home').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('frs-view').style.display = 'none';
+    document.getElementById('home-view').style.display = 'block';
+    document.title = 'Lexicon Press';
+    window.scrollTo(0, 0);
+  });
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  window.addEventListener('scroll', function () {
+    var hero = document.querySelector('.hero .ph');
+    if (hero) { hero.style.transform = 'scale(' + (1 + window.scrollY / 5000) + ')'; }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loom Works East</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: black; color: white; font-family: sans-serif; }
+  body { line-height: 1.5; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; background: none; border: none; color: inherit; cursor: pointer; font-size: inherit; }
+  .wrap { padding: 0 48px; max-width: 1280px; margin: 0 auto; }
+  /* ---------- Custom cursor dot ---------- */
+  #cursor-dot { position: fixed; width: 12px; height: 12px; border-radius: 50%; background: black; pointer-events: none; z-index: 999; left: -20px; top: -20px; }
+  /* ---------- Header ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 24px 48px; position: absolute; top: 0; left: 0; right: 0; z-index: 10; }
+  .logo { font-size: 26px; font-weight: bold; }
+  nav { display: flex; gap: 28px; font-size: 15px; align-items: center; flex-wrap: wrap; }
+  nav a:hover { text-decoration: underline; }
+  .pill { border: 1px solid white; border-radius: 100px; padding: 10px 22px; }
+  .pill:hover { background: paleturquoise; color: black; border-color: paleturquoise; }
+  /* ---------- Hero video ---------- */
+  .hero { position: relative; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 120px 48px 48px 48px; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.on { display: block; }
+  .scene.dawn { background: peachpuff; }
+  .scene.sunset { background: darkorange; }
+  .scene.clouds { background: lightgrey; }
+  .hero-inner { position: relative; z-index: 2; }
+  .hero h1 { font-size: 96px; line-height: 0.95; font-weight: bold; letter-spacing: -2px; }
+  .hero h1 .l1 { color: white; display: block; }
+  .hero h1 .l2 { color: paleturquoise; display: block; }
+  .hero h1 .ch { display: inline-block; opacity: 0; }
+  .hero h1 .ch.in { opacity: 1; }
+  .hero .sub { margin-top: 28px; font-size: 18px; max-width: 560px; }
+  .hero .scroll { margin-top: 40px; font-size: 13px; letter-spacing: 3px; }
+  /* ---------- Marquee ---------- */
+  .marquee { background: black; color: white; padding: 20px 0; overflow: hidden; white-space: nowrap; font-size: 28px; border-top: 1px solid dimgrey; border-bottom: 1px solid dimgrey; }
+  /* ---------- Mission ---------- */
+  .mission { padding: 96px 48px; display: flex; gap: 48px; flex-wrap: wrap; }
+  .mission .text { flex: 1 1 480px; font-size: 30px; line-height: 1.3; }
+  .mission .text p + p { margin-top: 28px; }
+  .mission .photos { flex: 1 1 320px; display: flex; gap: 16px; }
+  .photo { flex: 1; min-height: 320px; background: dimgrey; color: white; display: flex; align-items: flex-end; padding: 16px; font-size: 13px; }
+  .photo.neon { background: deeppink; }
+  /* ---------- Companies ---------- */
+  .companies { padding: 64px 48px 96px 48px; }
+  .companies h2 { font-size: 72px; line-height: 1; }
+  .companies .intro { margin: 28px 0; font-size: 17px; max-width: 760px; }
+  .companies .intro p + p { margin-top: 16px; }
+  .carousel { display: flex; gap: 20px; overflow-x: auto; padding: 12px 0 24px 0; }
+  .card { flex: 0 0 280px; min-height: 200px; background: dimgrey; color: white; padding: 24px; display: flex; align-items: flex-end; font-size: 22px; font-weight: bold; }
+  .car-nav { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  .car-nav button { width: 48px; height: 48px; border: 1px solid white; border-radius: 50%; font-size: 20px; }
+  .car-nav .line { flex: 1; height: 1px; background: dimgrey; }
+  .viewall { margin-top: 32px; }
+  .viewall button { border: 1px solid white; border-radius: 100px; padding: 14px 28px; font-size: 15px; }
+  .viewall button:hover { background: paleturquoise; color: black; border-color: paleturquoise; }
+  /* ---------- Testimonial ---------- */
+  .testi { padding: 96px 48px; text-align: center; }
+  .testi blockquote { font-size: 28px; line-height: 1.35; max-width: 860px; margin: 0 auto 24px auto; }
+  .testi .who { font-size: 15px; }
+  /* ---------- Newsletter ---------- */
+  .news { background: black; color: white; padding: 96px 48px; border-top: 1px solid dimgrey; }
+  .news h2 { font-size: 72px; line-height: 1; }
+  .news p { margin: 24px 0; font-size: 16px; max-width: 720px; }
+  .news form { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .news label { font-size: 14px; display: block; margin-bottom: 8px; }
+  .news input { background: none; border: none; border-bottom: 1px solid white; color: white; font-size: 16px; padding: 8px 0; width: 280px; font-family: sans-serif; }
+  .news .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .news .btns button { border: 1px solid white; border-radius: 100px; padding: 12px 24px; }
+  /* ---------- Contact ---------- */
+  .contact { background: paleturquoise; color: black; padding: 96px 48px; }
+  .contact h2 { font-size: 96px; line-height: 0.95; }
+  .contact p { margin: 24px 0; font-size: 17px; max-width: 640px; }
+  .contact form { max-width: 640px; }
+  .contact label { font-size: 14px; display: block; margin: 20px 0 8px 0; }
+  .contact input, .contact textarea { width: 100%; background: none; border: none; border-bottom: 1px solid black; color: black; font-size: 16px; padding: 8px 0; font-family: sans-serif; }
+  .contact button { margin-top: 28px; border: 1px solid black; border-radius: 100px; padding: 14px 32px; color: black; }
+  /* ---------- Footer ---------- */
+  footer { background: black; color: white; padding: 48px; font-size: 14px; }
+  /* ---------- Views ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+  /* ---------- Companies view ---------- */
+  .comp-page { background: black; color: white; min-height: 100vh; }
+  .comp-page .transition { background: paleturquoise; min-height: 100vh; }
+  .comp-page .content { padding: 96px 48px; }
+  .comp-page h1 { font-size: 72px; line-height: 1; margin-bottom: 40px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .gcard { background: dimgrey; color: white; min-height: 220px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .gcard h3 { font-size: 24px; }
+  .gcard p { font-size: 14px; }
+  .gcard .meta { font-size: 13px; line-height: 1.8; }
+  .gcard .meta span { display: inline-block; border: 1px solid white; border-radius: 100px; padding: 2px 10px; margin: 2px 4px 2px 0; }
+  .back { display: inline-block; margin-top: 40px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="cursor-dot"></div>
+
+<!-- ================= HOME ================= -->
+<div class="view active" id="view-home">
+  <header>
+    <div class="logo">Loom Works East</div>
+    <nav>
+      <a href="#" data-dead>Mission</a>
+      <a href="#" data-dead>Our Companies</a>
+      <a href="#" data-dead>Testimonials</a>
+      <a href="#" data-dead>Newsletter</a>
+      <a href="#" data-dead class="pill">CONTACT US</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="scene dawn on" id="scene-0"></div>
+      <div class="scene sunset" id="scene-1"></div>
+      <div class="scene clouds" id="scene-2"></div>
+      <div class="hero-inner">
+        <h1><span class="l1" id="headline-l1">A FUND OF</span><span class="l2" id="headline-l2">FRIENDS</span></h1>
+        <p class="sub">Loom Works East is a group of friends committed to investing differently in early-stage companies.</p>
+        <p class="scroll">SCROLL &amp; DISCOVER</p>
+      </div>
+    </section>
+    <div class="marquee">• ANGEL. SEED. SERIES A. AND FORWARD. • ANGEL. SEED. SERIES A. AND FORWARD. • ANGEL. SEED. SERIES A. AND FORWARD.</div>
+    <section class="mission">
+      <div class="text">
+        <p>Loom Works East VENTURES IS A “FUND OF FRIENDS” FOCUSED ON INVESTING IN AND CONTRIBUTING VALUE TO EARLY-STAGE COMPANIES.</p>
+        <p>AS FOUNDERS AND EXECUTIVES, WE DEVOTE OUR EXPERIENCE AND EXPERTISE TO EVERY COMPANY IN WHICH WE INVEST. WE PARTNER WITH DARING, MISSION-DRIVEN PEOPLE IN BUILDING COMPANIES THAT MAKE US ALL PROUD.</p>
+      </div>
+      <div class="photos">
+        <div class="photo">[GAMBAR] foto orang memakai sayap malaikat</div>
+        <div class="photo neon">[GAMBAR] foto tanda sayap neon merah muda yang menyala</div>
+      </div>
+    </section>
+    <section class="companies">
+      <h2>OUR<br>COMPANIES</h2>
+      <div class="intro">
+        <p>We don’t focus on a specific sector. We focus on what drives us as entrepreneurs: insanely great people, disruptive concepts, important problems that need solving, and long-term impact.</p>
+        <p>Currently, a tiny slice of seed and venture capital goes to startups founded by under-represented people. This needs to change and we actively seek under-represented founders and teams.</p>
+      </div>
+      <div class="carousel" id="carousel">
+        <div class="card">ALEMBIC</div>
+        <div class="card">AUNT FLOW</div>
+        <div class="card">BOOP</div>
+        <div class="card">CANDOR</div>
+      </div>
+      <div class="car-nav">
+        <button type="button" id="car-prev" aria-label="Previous">←</button>
+        <span class="line"></span>
+        <button type="button" id="car-next" aria-label="Next">→</button>
+      </div>
+      <div class="viewall"><button type="button" id="btn-companies">VIEW ALL COMPANIES</button></div>
+    </section>
+    <section class="testi">
+      <blockquote>BAV IS BY FAR ONE OF THE MOST HELPFUL CHECKS ON THE CAP TABLE. CAPABLE OF LOOKING AT HALF-BAKED WORK, STRATEGIZING IDEAS THAT ARE ON THE FRINGE, AND BRINGING MORE STRATEGIC CAPITAL TO THE TABLE... ESSENTIALLY EVERYTHING YOU NEED IN AN EARLY STAGE INVESTOR.</blockquote>
+      <p class="who">CLAIRE CODER / FOUNDER &amp; CEO, AUNT FLOW</p>
+    </section>
+    <section class="news">
+      <h2>INBOX ZERO.<br>ALMOST.</h2>
+      <p>We hate spam as much as you do. We respect your privacy and will never share your information. Sign up to receive infrequent and (hopefully) interesting updates on our portfolio companies and our thoughts on the state of business. You can also apply to join our syndication network.</p>
+      <form id="form-news">
+        <div><label for="news-email">Email Address</label><input id="news-email" type="email" name="email"></div>
+        <div class="btns">
+          <button type="button" data-dead>Join Mailing List</button>
+          <button type="button" data-dead>Join Syndicate</button>
+          <button type="submit">SIGN UP</button>
+        </div>
+      </form>
+    </section>
+    <section class="contact">
+      <h2>LET'S<br>TALK</h2>
+      <p>If you'd like to invest with us, or have a great investment proposition to discuss, please shoot us a note.</p>
+      <form id="form-contact">
+        <label for="c-name">Name</label>
+        <input id="c-name" type="text" name="name">
+        <label for="c-email">Email address</label>
+        <input id="c-email" type="email" name="email">
+        <label for="c-help">How can we help?</label>
+        <textarea id="c-help" name="help" rows="3"></textarea>
+        <button type="submit">SEND</button>
+      </form>
+    </section>
+  </main>
+  <footer>© 2026 Loom Works East Ventures. All rights reserved.</footer>
+</div>
+
+<!-- ================= COMPANIES ================= -->
+<div class="view" id="view-companies">
+  <div class="comp-page">
+    <div class="transition" id="comp-transition"></div>
+    <div class="content" id="comp-content" style="display:none">
+      <h1>OUR COMPANIES</h1>
+      <div class="grid">
+        <div class="gcard"><h3>ALEMBIC</h3><p></p></div>
+        <div class="gcard"><h3>AUNT FLOW</h3><p></p></div>
+        <div class="gcard"><h3>BOOP</h3><p></p></div>
+        <div class="gcard"><h3>CANDOR</h3><p></p></div>
+        <div class="gcard"><h3>DSCOUT</h3><p></p></div>
+        <div class="gcard"><h3>DUKKANTEK</h3><p></p></div>
+        <div class="gcard"><h3>ETTITUDE</h3><p></p></div>
+        <div class="gcard"><h3>FUNCTION</h3><p></p></div>
+        <div class="gcard">
+          <h3>DATUM</h3>
+          <p>Supply chain as a service for advanced machining in space, robotics, and more. Datum's software and marketplace connects leading companies in highly specialized industries to manufacturers globally.</p>
+          <div class="meta"><span>VISIT WEBSITE</span><span>ACQUIRED BY HADRIAN 2024</span><span>SUPPLY CHAIN TECH</span><span>SEED</span><span>2022</span><span>ACQUIRED</span></div>
+        </div>
+      </div>
+      <a class="back" href="#" id="back-home">← Back to homepage</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Custom cursor: small black dot follows the mouse (no §8A row).
+  var dot = document.getElementById('cursor-dot');
+  document.addEventListener('mousemove', function (e) {
+    dot.style.left = (e.clientX - 6) + 'px';
+    dot.style.top = (e.clientY - 6) + 'px';
+  });
+  // Dead links and forms: prevent navigation / submission.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  document.getElementById('form-news').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('form-contact').addEventListener('submit', function (e) { e.preventDefault(); });
+  // Hero video scenes: 3 scenes in one 21.5-second loop.
+  var scenes = [document.getElementById('scene-0'), document.getElementById('scene-1'), document.getElementById('scene-2')];
+  var sceneIdx = 0;
+  setInterval(function () {
+    scenes[sceneIdx].classList.remove('on');
+    sceneIdx = (sceneIdx + 1) % scenes.length;
+    scenes[sceneIdx].classList.add('on');
+  }, 7150);
+  // Headline swap: two states, each shown 4 seconds; per-letter 0.2s, stagger 0.06s.
+  var states = [
+    { l1: 'A FUND OF', l2: 'FRIENDS' },
+    { l1: 'BEING Loom Works East', l2: '' }
+  ];
+  var stateIdx = 0;
+  function renderHeadline(state) {
+    [['headline-l1', state.l1], ['headline-l2', state.l2]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      el.innerHTML = '';
+      pair[1].split('').forEach(function (ch, i) {
+        var s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = ch === ' ' ? '\u00a0' : ch;
+        s.style.transition = 'opacity 0.2s ease';
+        s.style.transitionDelay = (i * 0.06) + 's';
+        el.appendChild(s);
+      });
+      requestAnimationFrame(function () {
+        Array.prototype.forEach.call(el.children, function (c) { c.classList.add('in'); });
+      });
+    });
+  }
+  renderHeadline(states[0]);
+  setInterval(function () {
+    stateIdx = (stateIdx + 1) % states.length;
+    renderHeadline(states[stateIdx]);
+  }, 4000);
+  // Companies carousel arrows scroll the card row.
+  var car = document.getElementById('carousel');
+  document.getElementById('car-prev').addEventListener('click', function () { car.scrollBy({ left: -300, behavior: 'smooth' }); });
+  document.getElementById('car-next').addEventListener('click', function () { car.scrollBy({ left: 300, behavior: 'smooth' }); });
+  // Companies view: plain turquoise transition screen first, then the grid.
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('btn-companies').addEventListener('click', function () {
+    document.getElementById('comp-transition').style.display = 'block';
+    document.getElementById('comp-content').style.display = 'none';
+    showView('view-companies');
+    setTimeout(function () {
+      document.getElementById('comp-transition').style.display = 'none';
+      document.getElementById('comp-content').style.display = 'block';
+    }, 800);
+  });
+  document.getElementById('back-home').addEventListener('click', function (e) {
+    e.preventDefault();
+    showView('view-home');
+  });
+</script>
+</body>
+</html>

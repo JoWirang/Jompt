@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedar & Linen East — COLLECTION 01 / 01</title>
+<meta name="description" content="BORN ON THE ROAD, MADE FOR THE CITY. TECHNICAL, PROTECTIVE AND UNAPOLOGETICALLY FEMININE…">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #F5F5F3; /* perkiraan visual: abu sangat muda / off-white */
+    color: #111111;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---- Floating pill header bars ---- */
+  .pill {
+    background: #FFFFFF;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  }
+  .pill-left {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 10;
+    padding: 10px 22px;
+    gap: 26px;
+  }
+  .logo {
+    font-style: italic;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    transform: scaleX(1.35);
+    transform-origin: left center;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .pill-nav {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .top-right {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pill-collection {
+    padding: 10px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .btn-heroines {
+    background: #FFFFFF;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #111111;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    white-space: nowrap;
+  }
+  .btn-menu {
+    width: 38px;
+    height: 38px;
+    background: transparent;
+    border: 1.5px solid #111111;
+    border-radius: 2px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* ---- Small look thumbnail, top right (changes on model hover, §8A #5) ---- */
+  .look-thumb {
+    position: fixed;
+    top: 76px;
+    right: 20px;
+    z-index: 10;
+    width: 54px;
+    height: 76px;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .look-thumb svg { height: 64px; width: auto; display: block; }
+  .look-thumb[hidden] { display: none; }
+
+  /* ---- Hero ---- */
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 90px 20px 90px;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .hero-title {
+    font-weight: 900;
+    font-size: clamp(64px, 17.5vw, 300px);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    font-stretch: expanded;
+    transform: scaleX(1.12);
+    color: #000000;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .hero-count {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-top: 20px;
+  }
+
+  /* ---- Model strip: 7 placeholder silhouettes (live: 7 model, bukan 11 — §8A #10)
+     Aslinya elemen Three.js/WebGL; di sini siluet statis sebagai placeholder. */
+  .models {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(6px, 2.2vw, 34px);
+    margin-top: 34px;
+    width: 100%;
+  }
+  .models figure {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    /* §8A #1: fade-in bertahap saat load. APPROXIMATION: durasi transisi /
+       stagger tidak terukur live (DevTools tidak terbuka); stagger disetel
+       lewat JS agar ketujuh model opaque dalam ~5 detik. */
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  /* §8A #1: dua model paling kiri semi-transparan dulu saat load. */
+  .models figure:nth-child(-n+2) { opacity: 0.35; }
+  .models.loaded figure { opacity: 1; }
+  /* §8A #5: hover — yang di-hover opaque, lainnya meredup ke ~30%. */
+  .models.is-hovering figure { opacity: 0.3; }
+  .models.is-hovering figure:hover { opacity: 1; }
+  .models svg {
+    display: block;
+    height: clamp(90px, 24vh, 210px);
+    width: auto;
+  }
+
+  /* ---- Manifesto (fade-in saat scroll, §8A #4) ----
+     Opacity diikat scroll lewat JS (tanpa transisi, agar mengikuti scroll). */
+  .manifesto {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 170px;
+    opacity: 0;
+  }
+  .manifesto p {
+    max-width: 900px;
+    font-size: clamp(20px, 3vw, 38px);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Look view (halaman look, dibuka lewat klik model, §8A #6) ---- */
+  .look-view {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 110px 20px 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .look-view[hidden] { display: none; }
+  .look-back {
+    background: none;
+    border: 0;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-bottom: 24px;
+  }
+  .look-label, .look-drop {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .look-title {
+    font-weight: 900;
+    font-size: clamp(48px, 9vw, 140px);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    transform: scaleX(1.12);
+    text-transform: uppercase;
+    margin: 16px 0 12px;
+  }
+  .looks-nav {
+    display: flex;
+    gap: 18px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 14px;
+  }
+  .looks-nav span[aria-current="true"] { text-decoration: underline; }
+  /* ---- 360° viewer (§8A #2, #7) ---- */
+  .viewer {
+    margin-top: 28px;
+    width: min(420px, 86vw);
+    height: min(520px, 62vh);
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .viewer:active { cursor: grabbing; }
+  .viewer svg {
+    height: 88%;
+    width: auto;
+    display: block;
+    /* APPROXIMATION: durasi blur/crossfade saat drag tidak terukur live. */
+    transition: opacity 0.2s ease, filter 0.2s ease;
+  }
+  /* §8A #7: model blur/crossfade selama drag. */
+  .viewer.dragging svg { opacity: 0.55; filter: blur(3px); }
+  .deg-readout {
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Filmstrip degree indicator: penanda posisi derajat di strip 0–360°. */
+  .filmstrip {
+    margin-top: 12px;
+    width: min(420px, 86vw);
+    height: 8px;
+    background: #DDDDDA;
+    position: relative;
+  }
+  .filmstrip-indicator {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 3px;
+    background: #111111;
+    left: 0;
+  }
+  .product-card {
+    margin-top: 28px;
+    background: #FFFFFF;
+    padding: 18px 26px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.9;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ---- Floating pill bottom-left ---- */
+  .pill-discover {
+    position: fixed;
+    left: 20px;
+    bottom: 64px;
+    z-index: 10;
+    padding: 12px 22px;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pill-discover .sep { font-weight: 400; opacity: 0.5; }
+
+  /* ---- Footer bar ---- */
+  .footer-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: #F5F5F3;
+  }
+  .footer-bar nav { display: flex; gap: 26px; }
+  .footer-bar nav a { white-space: nowrap; }
+
+  @media (max-width: 700px) {
+    .pill-left { gap: 14px; padding: 8px 14px; }
+    .pill-nav { gap: 12px; }
+    .logo { font-size: 17px; }
+    .top-right { gap: 8px; }
+    .btn-heroines { display: none; } /* fallback responsif — TIDAK TERVERIFIKASI, lihat laporan beda */
+    .footer-bar { flex-direction: column; gap: 6px; padding: 10px; }
+    .pill-discover { bottom: 84px; }
+    .look-thumb { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header mengambang: pill kiri-atas -->
+  <header class="pill pill-left">
+    <a class="logo" href="#">Cedar & Linen East</a>
+    <nav class="pill-nav" aria-label="Collection">
+      <a href="#">ALL 27</a>
+      <a href="#">STORIES 04</a>
+      <a href="#">CART 00</a>
+    </nav>
+  </header>
+
+  <!-- Header mengambang: kanan-atas -->
+  <div class="top-right">
+    <span class="pill pill-collection">COLLECTION 01/01</span>
+    <button class="btn-heroines" type="button">HEROINES DROP</button>
+    <button class="btn-menu" type="button" aria-label="Menu"></button>
+  </div>
+
+  <!-- Thumbnail kecil kanan atas; berubah saat hover model (§8A #5) -->
+  <div class="look-thumb" id="lookThumb" aria-label="Look thumbnail"></div>
+
+  <!-- ============ HOMEPAGE: hero + manifesto + footer links ============ -->
+  <div id="homeView">
+    <main class="hero">
+      <p class="hero-label">COLLECTION 01 / 01</p>
+      <h1 class="hero-title">COLLECTION</h1>
+      <p class="hero-count">PRODUCTS 14</p>
+
+      <!-- 7 siluet model (placeholder untuk strip Three.js/WebGL) -->
+      <div class="models" id="models" aria-label="Model line-up (placeholder)">
+        <figure data-look="the-siren"><svg viewBox="0 0 40 120" role="img" aria-label="Model 1"><circle cx="20" cy="10" r="7" fill="#C9C9C7"/><path d="M20 18 L20 58 M20 24 L8 44 M20 24 L32 44 M20 58 L12 118 M20 58 L28 118" stroke="#C9C9C7" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+        <figure><svg viewBox="0 0 40 120" role="img" aria-label="Model 2"><circle cx="20" cy="10" r="7" fill="#CFCFCB"/><path d="M20 18 L20 58 M20 24 L9 40 M20 24 L31 46 M20 58 L13 118 M20 58 L27 118" stroke="#CFCFCB" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+        <figure><svg viewBox="0 0 40 120" role="img" aria-label="Model 3"><circle cx="20" cy="10" r="7" fill="#C9C9C7"/><path d="M20 18 L20 58 M20 24 L8 46 M20 24 L32 40 M20 58 L12 118 M20 58 L28 118" stroke="#C9C9C7" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+        <figure><svg viewBox="0 0 40 120" role="img" aria-label="Model 4"><circle cx="20" cy="10" r="7" fill="#CFCFCB"/><path d="M20 18 L20 58 M20 24 L9 44 M20 24 L31 42 M20 58 L13 118 M20 58 L27 118" stroke="#CFCFCB" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+        <figure><svg viewBox="0 0 40 120" role="img" aria-label="Model 5"><circle cx="20" cy="10" r="7" fill="#C9C9C7"/><path d="M20 18 L20 58 M20 24 L8 42 M20 24 L32 44 M20 58 L12 118 M20 58 L28 118" stroke="#C9C9C7" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+        <figure><svg viewBox="0 0 40 120" role="img" aria-label="Model 6"><circle cx="20" cy="10" r="7" fill="#CFCFCB"/><path d="M20 18 L20 58 M20 24 L9 46 M20 24 L31 40 M20 58 L13 118 M20 58 L27 118" stroke="#CFCFCB" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+        <figure><svg viewBox="0 0 40 120" role="img" aria-label="Model 7"><circle cx="20" cy="10" r="7" fill="#C9C9C7"/><path d="M20 18 L20 58 M20 24 L8 40 M20 24 L32 46 M20 58 L12 118 M20 58 L28 118" stroke="#C9C9C7" stroke-width="5" stroke-linecap="round" fill="none"/></svg></figure>
+      </div>
+    </main>
+
+    <!-- Manifesto — fade-in saat scroll (§8A #4) -->
+    <section class="manifesto" id="manifesto">
+      <p>BORN ON THE ROAD, MADE FOR THE CITY. TECHNICAL, PROTECTIVE AND UNAPOLOGETICALLY FEMININE…</p>
+    </section>
+  </div>
+
+  <!-- ============ LOOK PAGE: THE SIREN (§8A #6) ============ -->
+  <section class="look-view" id="lookView" hidden aria-label="Look page">
+    <button class="look-back" id="lookBack" type="button">&#8592; COLLECTION</button>
+    <p class="look-label">LOOK 01/11</p>
+    <h2 class="look-title">THE SIREN</h2>
+    <p class="look-label">COLLECTION 01/01</p>
+    <p class="look-drop">HEROINES DROP</p>
+    <nav class="looks-nav" aria-label="Looks">
+      <span aria-current="true">THE SIREN</span>
+      <span>THE KIDDO</span>
+      <span>THE REBEL</span>
+    </nav>
+
+    <!-- 360° viewer: auto-rotate + drag scrub (§8A #2, #7) -->
+    <div class="viewer" id="viewer" aria-label="360 degree viewer (placeholder)">
+      <svg viewBox="0 0 40 120" role="img" aria-label="THE SIREN — 360 view placeholder"><circle cx="20" cy="10" r="7" fill="#C9C9C7"/><path d="M20 18 L20 58 M20 24 L8 44 M20 24 L32 44 M20 58 L12 118 M20 58 L28 118" stroke="#C9C9C7" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+    </div>
+    <p class="deg-readout" id="degReadout">358&deg; / 360&deg;</p>
+    <div class="filmstrip" aria-hidden="true"><div class="filmstrip-indicator" id="filmstripIndicator"></div></div>
+
+    <div class="product-card">
+      <p>NIKITA BODY BLACK</p>
+      <p>230 EUR</p>
+      <p>SIZE 178CM / TOP S</p>
+    </div>
+  </section>
+
+  <!-- Pill mengambang kiri-bawah -->
+  <a class="pill pill-discover" href="#">14 PRODUCTS <span class="sep">/</span> DISCOVER</a>
+
+  <!-- Bar footer bawah -->
+  <footer class="footer-bar">
+    <nav aria-label="Legal">
+      <a href="#">TERMS OF SERVICE</a>
+      <a href="#">SHIPPING POLICY</a>
+      <a href="#">SIZE GUIDE</a>
+    </nav>
+    <nav aria-label="Contact">
+      <a href="mailto:hello@cedarlineneast.example">hello@cedarlineneast.example</a>
+      <a href="#">INSTAGRAM</a>
+    </nav>
+  </footer>
+
+<script>
+(function () {
+  var models = document.getElementById('models');
+  var figures = Array.prototype.slice.call(models.querySelectorAll('figure'));
+  var manifesto = document.getElementById('manifesto');
+  var thumb = document.getElementById('lookThumb');
+  var homeView = document.getElementById('homeView');
+  var lookView = document.getElementById('lookView');
+  var viewer = document.getElementById('viewer');
+  var degReadout = document.getElementById('degReadout');
+  var filmstripIndicator = document.getElementById('filmstripIndicator');
+
+  /* §8A #1: staggered fade-in — APPROXIMATION: stagger 0.7 detik/model agar
+     ketujuh model opaque dalam ~5 detik; durasi/easing tidak terukur live. */
+  figures.forEach(function (fig, i) {
+    fig.style.transitionDelay = (i * 0.7) + 's';
+  });
+  requestAnimationFrame(function () { models.classList.add('loaded'); });
+
+  /* §8A #3 + #4: scroll — model memudar (opacity terikat scroll, latar abu
+     tetap), manifesto fade-in. Tidak ada gerakan kontinu di homepage saat diam
+     (§8A #9): tidak ada interval/animasi berjalan di homepage. */
+  function onScroll() {
+    var vh = window.innerHeight;
+    var range = Math.max(manifesto.offsetTop - vh * 0.5, 1);
+    var p = Math.min(Math.max((window.scrollY - 40) / range, 0), 1);
+    models.style.opacity = (1 - p).toFixed(3);
+    manifesto.style.opacity = p.toFixed(3);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* §8A #5: hover — yang di-hover opaque, lainnya ~30%; thumbnail kanan atas
+     berubah mengikuti model yang di-hover. */
+  thumb.innerHTML = figures[0].querySelector('svg').outerHTML;
+  figures.forEach(function (fig) {
+    fig.addEventListener('mouseenter', function () {
+      models.classList.add('is-hovering');
+      thumb.innerHTML = fig.querySelector('svg').outerHTML;
+    });
+    fig.addEventListener('mouseleave', function () {
+      models.classList.remove('is-hovering');
+    });
+  });
+
+  /* ---- 360° viewer (§8A #2, #7) ----
+     ESTIMATE: ~14°/detik (≈25 detik per putaran) hanya dari dua pembacaan
+     derajat live ("358° / 360°" → "070° / 360°" dalam 5 detik); bukan durasi
+     terukur. Auto-rotate hanya berjalan saat look view terbuka. */
+  var deg = 358;
+  var rotateTimer = null;
+  function fmt(d) {
+    var v = Math.round(((d % 360) + 360) % 360);
+    return ('00' + v).slice(-3) + '\u00B0 / 360\u00B0';
+  }
+  function renderDeg() {
+    degReadout.textContent = fmt(deg);
+    filmstripIndicator.style.left = ((((deg % 360) + 360) % 360) / 360 * 100).toFixed(2) + '%';
+  }
+  function startRotate() {
+    stopRotate();
+    rotateTimer = setInterval(function () { deg = (deg + 1.4) % 360; renderDeg(); }, 100);
+  }
+  function stopRotate() {
+    if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
+  }
+  renderDeg();
+
+  /* Drag scrub: geser rotasi; model blur/crossfade selama drag (§8A #7).
+     APPROXIMATION: 0.5°/px tidak terukur live. Auto-rotate dijeda saat drag,
+     dilanjutkan lagi setelah drag selesai (perilaku lanjutan tidak teramati). */
+  var dragging = false;
+  var lastX = 0;
+  viewer.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    lastX = e.clientX;
+    viewer.classList.add('dragging');
+    stopRotate();
+    try { viewer.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  viewer.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    deg = (deg + (e.clientX - lastX) * 0.5) % 360;
+    lastX = e.clientX;
+    renderDeg();
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    viewer.classList.remove('dragging');
+    if (!lookView.hidden) startRotate();
+  }
+  viewer.addEventListener('pointerup', endDrag);
+  viewer.addEventListener('pointercancel', endDrag);
+
+  /* §8A #6: klik model → halaman look /looks/heroines-drop/the-siren.
+     Hanya look pertama (THE SIREN) yang teramati live; model lain membuka
+     tampilan look yang sama tanpa mengarang nama/URL look lain. */
+  function openLook() {
+    homeView.hidden = true;
+    lookView.hidden = false;
+    thumb.hidden = true;
+    window.scrollTo(0, 0);
+    try { history.pushState(null, '', '/looks/heroines-drop/the-siren'); } catch (err) {}
+    deg = 358;
+    renderDeg();
+    startRotate();
+  }
+  function closeLook() {
+    stopRotate();
+    lookView.hidden = true;
+    homeView.hidden = false;
+    thumb.hidden = false;
+    try { history.pushState(null, '', '/'); } catch (err) {}
+    window.scrollTo(0, 0);
+    onScroll();
+  }
+  figures.forEach(function (fig) {
+    fig.addEventListener('click', openLook);
+  });
+  document.getElementById('lookBack').addEventListener('click', closeLook);
+})();
+</script>
+
+</body>
+</html>

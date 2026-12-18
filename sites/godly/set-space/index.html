@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VantageGrid Press</title>
+<style>
+  :root { --bg: #000; --ink: #fff; --soft: #cfcec4; --grey: #929292; --line: #222; --orange: #ff5900;
+    --serif: serif; --mono: ui-monospace, monospace; --sans: system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+  .mono { font-family: var(--mono); font-size: 13px; letter-spacing: .02em; }
+
+  header { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+  .left, .right { display: flex; align-items: center; gap: 22px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo i { width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: .25rem; position: relative; }
+  .logo i::after { content: ""; position: absolute; inset: 4px; background: var(--ink); border-radius: 50%; }
+  .clock { color: var(--grey); }
+  .btn { display: inline-block; border: 1px solid var(--ink); border-radius: .25rem; padding: 9px 18px; background: transparent; color: var(--ink); font-family: var(--mono); font-size: 13px; }
+  .btn.or { background: var(--orange); border-color: var(--orange); color: #000; }
+  .btn.wh { background: var(--ink); color: #000; }
+
+  .view { display: none; } .view.active { display: block; }
+
+  .hero { padding: 90px 0 40px; }
+  h1, h2.big { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; line-height: 1; }
+  .hero h1 { font-size: clamp(56px, 9vw, 150px); margin-bottom: 40px; }
+  .w { display: inline-block; opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .go .w { opacity: 1; transform: none; }
+  .hero .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 40px; }
+  .hero h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; }
+  .hero p { color: var(--soft); max-width: 520px; margin-bottom: 20px; }
+  .ctas { display: flex; gap: 12px; }
+
+  .photo { position: relative; border-radius: .25rem; overflow: hidden; background: #1a1a1a; }
+  .photo::after { content: attr(data-label); position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.7); }
+  .p1 { background: linear-gradient(170deg, #f0b46b 0%, #c4763a 30%, #6b3a22 60%, #1d120d 100%); }
+  .p2 { background: linear-gradient(200deg, #8aa1b5 0%, #5b6670 45%, #2b2622 100%); }
+  .p3 { background: linear-gradient(150deg, #e2c9a0 0%, #8a653c 50%, #2a1d12 100%); }
+  .p4 { background: linear-gradient(190deg, #cfcec4 0%, #7d7a6f 50%, #1a1a1a 100%); }
+  .p5 { background: radial-gradient(ellipse at 30% 30%, #f5d59c, #b0743f 40%, #3a2416 80%); }
+  .heroimg { height: 70vh; min-height: 420px; }
+
+  .ticker { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; white-space: nowrap; }
+  .ticker .t { display: inline-block; animation: tick 40s linear infinite; }
+  .ticker span { font-family: var(--serif); font-size: 26px; margin-right: 18px; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  section.num { padding: 110px 0; border-bottom: 1px solid var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .label { color: var(--grey); margin-bottom: 26px; display: block; }
+  h2.big { font-size: clamp(40px, 5vw, 76px); margin-bottom: 24px; }
+  .body { color: var(--soft); font-size: 18px; max-width: 540px; margin-bottom: 36px; }
+  .subs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid var(--line); padding-top: 22px; }
+  .subs.four { grid-template-columns: repeat(2, 1fr); }
+  .subs b { display: block; font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: .08em; margin-bottom: 8px; }
+  .subs p { color: var(--soft); font-size: 14px; }
+  .tall { aspect-ratio: 4/5; }
+  .map { aspect-ratio: 16/10; background: linear-gradient(135deg, #1a1a1a 0%, #24282c 100%); }
+  .map::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 39px, #2f3438 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, #2f3438 39px 40px); opacity: .6; }
+  .pin { position: absolute; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--orange); }
+  .badge { display: inline-block; border: 1px solid var(--ink); border-radius: 999px; padding: 2px 12px; font-family: var(--mono); font-size: 12px; margin-bottom: 20px; }
+  .bul li { list-style: none; border-top: 1px solid var(--line); padding: 16px 0; color: var(--soft); }
+  .bul b { font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: .08em; color: var(--ink); margin-right: 8px; }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .pricing { padding: 110px 0; text-align: center; }
+  .pricing .body { margin: 0 auto 30px; }
+  .free { color: var(--orange); margin-bottom: 26px; display: block; }
+  .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; gap: 20px; text-align: left; }
+  .plan { border: 1px solid #333; border-radius: .25rem; padding: 30px; position: relative; }
+  .plan h3 { font-family: var(--serif); font-weight: 400; font-size: 34px; }
+  .plan .pr { font-family: var(--serif); font-size: 44px; margin: 10px 0; }
+  .plan .pr small { font-family: var(--mono); font-size: 14px; color: var(--grey); }
+  .plan ul { list-style: none; margin: 18px 0 26px; color: var(--soft); font-size: 15px; }
+  .plan li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .tag { position: absolute; top: 18px; right: 18px; background: var(--ink); color: #000; font-family: var(--mono); font-size: 11px; padding: 3px 8px; }
+  .aud { color: var(--grey); margin-top: 22px; display: block; }
+
+  .band { background: var(--orange); color: #000; padding: 90px 0; text-align: center; }
+  .band h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 72px); margin-bottom: 26px; }
+  .band .btn { border-color: #000; color: #000; } .band .btn.dk { background: #000; color: var(--orange); }
+
+  footer { padding: 70px 0 40px; font-size: 13px; }
+  .wordmark { display: grid; grid-template-columns: 1fr 1fr; font-family: var(--serif); font-size: clamp(60px, 12vw, 200px); line-height: .9; margin-bottom: 50px; }
+  .fgrid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; color: var(--soft); }
+  .fgrid a { display: block; font-family: var(--mono); margin-bottom: 4px; }
+  .copy { margin-top: 50px; color: var(--grey); }
+
+  /* about */
+  .ahero { position: relative; height: 90vh; min-height: 560px; display: flex; align-items: flex-end; }
+  .ahero .photo { position: absolute; inset: 0; border-radius: 0; background: #000; transition: background .8s ease; }
+  .ahero .photo.loaded { background: radial-gradient(ellipse at 60% 40%, #f3d6a2, #a76e3e 35%, #3d2617 70%, #120b07); }
+  .sticker { position: absolute; left: 54%; top: 28%; background: #fff; color: #000; font-family: var(--mono); font-size: 13px; padding: 10px 14px; transform: rotate(-6deg); border-radius: 4px; opacity: 0; transition: opacity .6s ease .4s; }
+  .can { position: absolute; left: 30%; top: 32%; width: 70px; height: 110px; border-radius: 10px; background: linear-gradient(90deg, #4a73ab, #9db7d9, #4a73ab); display: grid; place-items: center; font-family: var(--mono); font-size: 10px; color: #fff; opacity: 0; transition: opacity .6s ease .4s; }
+  .loaded ~ .sticker, .loaded ~ .can { opacity: 1; }
+  .ahero .txt { position: relative; z-index: 2; padding-bottom: 60px; }
+  .ahero h1 { font-size: clamp(40px, 5.5vw, 88px); max-width: 1100px; margin-bottom: 24px; }
+  .ahero p { color: var(--soft); max-width: 620px; }
+  .credit { display: block; color: var(--grey); margin-top: 16px; }
+  .team { padding: 110px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; border-bottom: 1px solid var(--line); }
+  .team .por { aspect-ratio: 1; margin-bottom: 22px; }
+  .team p { color: var(--soft); font-size: 17px; }
+  .collab { padding: 90px 0; border-bottom: 1px solid var(--line); }
+  .collab h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 56px); max-width: 1000px; margin-bottom: 20px; }
+  .collab a { text-decoration: underline; text-underline-offset: 4px; }
+  .road { padding: 90px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .road b { display: block; color: var(--orange); margin-bottom: 14px; }
+  .road li { list-style: none; border-top: 1px solid var(--line); padding: 10px 0; color: var(--soft); }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 20px; }
+    .hide-sm { display: none; }
+    .grid2, .hero .meta, .plans, .team, .road, .fgrid { grid-template-columns: 1fr; }
+    .subs { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w, .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .ticker .t { animation: none; }
+    .ahero .photo, .sticker, .can { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="left mono">
+      <a href="#/" class="logo"><i></i>vantagegridpress.example</a>
+      <a href="#/about" id="navAbout">about</a>
+      <a href="#/" data-dead class="hide-sm">faqs</a>
+    </div>
+    <div class="right mono">
+      <span class="clock" id="clock">10:49pm</span>
+      <a href="#/" data-dead class="hide-sm">sign in</a>
+      <button class="btn or" data-dead>create account</button>
+    </div>
+  </div>
+</header>
+
+<!-- HOME -->
+<main class="view" id="v-home">
+  <section class="hero wrap">
+    <h1 class="words" aria-label="All your locations, together at last."><span class="w">All</span> <span class="w">your</span> <span class="w">locations,</span><br><span class="w">together</span> <span class="w">at</span> <span class="w">last.</span></h1>
+    <div class="meta">
+      <h3>Find, manage, and share locations.</h3>
+      <div>
+        <p>Locations are the foundation of every production. VantageGrid Press brings yours together in one calm place.</p>
+        <div class="ctas"><button class="btn wh" data-dead>Explore locations</button><button class="btn" data-dead>Watch demo</button></div>
+      </div>
+    </div>
+    <div class="photo p1 heroimg" data-label="[photograph: location at golden hour]" role="img" aria-label="Location photograph"></div>
+  </section>
+
+  <div class="ticker" aria-label="Locations for film, TV, advertising, photography &amp; content —">
+    <div class="t" aria-hidden="true">
+      <span>Locations for film, TV, advertising, photography &amp; content —</span><span>Locations for film, TV, advertising, photography &amp; content —</span><span>Locations for film, TV, advertising, photography &amp; content —</span>
+      <span>Locations for film, TV, advertising, photography &amp; content —</span><span>Locations for film, TV, advertising, photography &amp; content —</span><span>Locations for film, TV, advertising, photography &amp; content —</span>
+    </div>
+  </div>
+
+  <section class="num"><div class="wrap grid2">
+    <div class="photo p2 tall reveal" data-label="[photograph: location interior]" role="img" aria-label="Location photograph"></div>
+    <div>
+      <span class="label mono">01 — LOCATIONS</span>
+      <h2 class="big reveal">Every location, all in one place.</h2>
+      <p class="body">Build a library of locations. Track details, contacts, and history, all tied to the place itself.</p>
+      <div class="subs">
+        <div><b>ADD NOTES</b><p>Create notes about a location and assign them to your team.</p></div>
+        <div><b>ADD AREAS</b><p>Create notes about a location and assign them to your team.</p></div>
+        <div><b>ADD TAGS</b><p>Create notes about a location and assign them to your team.</p></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="num"><div class="wrap grid2">
+    <div>
+      <span class="label mono">02 — MAP &amp; EXPLORE</span>
+      <h2 class="big reveal">See your world at a glance.</h2>
+      <p class="body">Explore the map and your locations in one place. Filter by type, region, or saved collections.</p>
+    </div>
+    <div class="photo map reveal" data-label="[map image with pins]" role="img" aria-label="Map with location pins">
+      <span class="pin" style="left:22%;top:38%"></span><span class="pin" style="left:48%;top:55%"></span><span class="pin" style="left:66%;top:30%"></span><span class="pin" style="left:78%;top:68%"></span>
+    </div>
+  </div></section>
+
+  <section class="num"><div class="wrap grid2">
+    <div class="photo p3 tall reveal" data-label="[photograph: collection of locations]" role="img" aria-label="Location photograph"></div>
+    <div>
+      <span class="label mono">03 — COLLECTIONS</span>
+      <h2 class="big reveal">Share collections with your team or clients.</h2>
+      <p class="body">Create collections of locations and share them with anyone. Collaborators can view, comment, and download.</p>
+      <div class="subs">
+        <div><b>CREATE COLLECTIONS</b><p>Share your locations with collaborators and clients.</p></div>
+        <div><b>SHARE EXTERNALLY</b><p>Share your locations with collaborators and clients.</p></div>
+        <div><b>DOWNLOAD</b><p>Share your locations with collaborators and clients.</p></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="num"><div class="wrap grid2">
+    <div>
+      <span class="label mono">04 — COLLABORATE</span>
+      <h2 class="big reveal">Work together, beautifully.</h2>
+      <p class="body">VantageGrid Press is built for teams. Assign tasks, leave comments, and keep everyone on the same page.</p>
+      <div class="subs four">
+        <div><b>COMMENTS</b><p>Create notes about a location and assign them to your team.</p></div>
+        <div><b>WORK TOGETHER</b><p>Create notes about a location and assign them to your team.</p></div>
+        <div><b>PITCH-READY</b><p>Create notes about a location and assign them to your team.</p></div>
+        <div><b>DOWNLOAD</b><p>Keep your collection in full resolution. Download a single image, or your whole collection as a zip.</p></div>
+      </div>
+    </div>
+    <div class="photo p4 tall reveal" data-label="[photograph: crew on location]" role="img" aria-label="Location photograph"></div>
+  </div></section>
+
+  <section class="num"><div class="wrap grid2">
+    <div>
+      <span class="badge">AI</span>
+      <span class="label mono">05 — SEARCH &amp; AI</span>
+      <h2 class="big reveal">Search that understands you.</h2>
+      <p class="body">Find the perfect location with natural language search.</p>
+    </div>
+    <ul class="bul">
+      <li><b>AI SEARCH</b>Describe the location in your own words. VantageGrid Press will find it.</li>
+      <li><b>FILTERS</b>Narrow down by permits, sun direction, region, or style.</li>
+      <li><b>SMART TAGS</b>Tags are added automatically as you upload images.</li>
+    </ul>
+  </div></section>
+
+  <section class="num"><div class="wrap grid2">
+    <div>
+      <span class="label mono">06 — EVERYTHING ELSE</span>
+      <h2 class="big reveal">And so much more.</h2>
+    </div>
+    <ul class="bul">
+      <li><b>FULL-RES IMAGES</b>Keep your collection in full resolution. Download a single image, or your whole collection as a zip.</li>
+      <li><b>MAP &amp; SATELLITE VIEW</b>Explore your locations on a detailed map with satellite view.</li>
+      <li><b>LOCATION HISTORY</b>Track location usage, contacts, and permits for every place.</li>
+    </ul>
+  </div></section>
+
+  <section class="pricing"><div class="wrap">
+    <h2 class="big reveal">Pricing that just makes sense.</h2>
+    <p class="body">Simple plans for productions of every size. No hidden fees.</p>
+    <span class="free mono">The first plan is free for 30 days</span>
+    <div class="plans">
+      <div class="plan">
+        <h3>Scout</h3>
+        <p class="pr">$12 <small>/mo</small></p>
+        <p style="color:var(--soft)">For location managers scouting the next great spot.</p>
+        <ul><li>1 user</li><li>25 active locations</li><li>50 GB storage</li><li>Standard support</li></ul>
+        <button class="btn" data-dead>Get started</button>
+      </div>
+      <div class="plan">
+        <span class="tag">MOST POPULAR</span>
+        <h3>Studio</h3>
+        <p class="pr">$29 <small>/mo</small></p>
+        <p style="color:var(--soft)">For production teams managing multiple locations.</p>
+        <ul><li>Up to 5 users</li><li>Unlimited locations</li><li>500 GB storage</li><li>Priority support</li></ul>
+        <button class="btn or" data-dead>Choose Studio</button>
+      </div>
+    </div>
+    <span class="aud mono">Prices in AUD, plus GST.</span>
+  </div></section>
+
+  <section class="band">
+    <h2>Ready to find your next location?</h2>
+    <div class="ctas" style="justify-content:center"><button class="btn dk" data-dead>Start free trial</button><button class="btn" data-dead>Watch demo</button></div>
+  </section>
+</main>
+
+<!-- ABOUT -->
+<main class="view" id="v-about">
+  <section class="ahero">
+    <div class="photo" id="aboutPhoto" role="img" aria-label="Hands holding a sticker on location, with a can, bread and candles"></div>
+    <span class="sticker" aria-hidden="true">I'D RATHER BE ON LOCATION</span>
+    <span class="can" aria-hidden="true">RIPTIDES</span>
+    <div class="wrap txt">
+      <h1 class="words" id="aboutH"><span class="w">We</span> <span class="w">believe</span> <span class="w">that</span> <span class="w">thoughtfully</span> <span class="w">designed</span> <span class="w">software</span> <span class="w">has</span> <span class="w">the</span> <span class="w">power</span> <span class="w">to</span> <span class="w">transform</span> <span class="w">how</span> <span class="w">we</span> <span class="w">work.</span></h1>
+      <p>VantageGrid Press is crafted in Harbourvale, Australia, by a team with backgrounds in film, design and technology. We have a shared passion for building things digital, while celebrating the physical world.</p>
+      <span class="credit mono">PHOTOGRAPH BY THEO BRANDT</span>
+    </div>
+  </section>
+  <section class="wrap team">
+    <div><div class="photo p5 por" data-label="[portrait]" role="img" aria-label="Portrait"></div><p>Callum Ashby is a designer, programmer and educator whose practice focuses on creating websites and digital tools that are both visually considered and functionally robust — exploring how code and design thinking can work together to support contemporary visual communication.</p></div>
+    <div><div class="photo p2 por" data-label="[portrait]" role="img" aria-label="Portrait"></div><p>Nina Lowe works between documentary, locations and casting, with several years of experience in location management across both screen agency and production. She previously spent two years in Screenfund's Location and Production Support department managing the state locations database.</p></div>
+  </section>
+  <section class="wrap collab">
+    <h2>Collaborating with location managers and screen industry experts to transform how we work.</h2>
+    <a href="#/" data-dead class="mono">request a feature</a>
+  </section>
+  <section class="wrap road mono">
+    <div><b>UPCOMING</b><ul><li>Bulk edit location info</li><li>Native Image Editing</li><li>Location Status</li><li>Reverse Image Search</li><li>Download CSV data</li><li>Video Uploads</li></ul></div>
+    <div><b>IN PROGRESS</b><ul><li>Star favourites in collections and projects</li><li>Favourite Locations</li><li>Location Sunrise / Sunset Tracking</li></ul></div>
+    <div><b>COMPLETED</b><ul><li>Bulk Location Uploads</li><li>Full Screen Gallery</li><li>Location Files</li><li>Switch Dark mode / Light mode</li><li>Download Collection Images</li><li>AI Search</li><li>Automatic Image Tagging</li><li>Map Satellite View</li></ul></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div class="wordmark"><span>Vantage</span><span>Grid</span></div>
+  <div class="fgrid">
+    <p>VantageGrid Press acknowledges the Traditional Custodians of the land on which we work and live. We recognise their continuing connection to land, water and community and celebrate their enduring presence and knowledge.</p>
+    <div><a href="#/" data-dead>ROADMAP</a><a href="#/" data-dead>TERMS</a><a href="#/" data-dead>PRIVACY</a><a href="#/" data-dead>MEDIA</a><a href="#/" data-dead>WALKTHROUGH</a></div>
+    <div><a href="#/" data-dead>hello@vantagegridpress.example</a><a href="#/" data-dead>INSTAFRAME</a><a href="#/" data-dead>LINKEDUP</a><p class="mono" style="margin-top:18px">FERN HOUSE<br>15 LANTERN ST<br>HARBOURVALE 3999</p></div>
+  </div>
+  <p class="copy mono">© 2026 VantageGrid Press, ALL RIGHTS RESERVED</p>
+</div></footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-dead]').forEach(function (el) { el.addEventListener('click', function (e) { e.preventDefault(); }); });
+
+  function playWords(h) {
+    h.classList.remove('go');
+    h.querySelectorAll('.w').forEach(function (w, i) { w.style.transitionDelay = (i * 0.12) + 's'; });
+    void h.offsetWidth;
+    requestAnimationFrame(function () { h.classList.add('go'); });
+  }
+  function route() {
+    var about = location.hash === '#/about';
+    document.getElementById('v-home').classList.toggle('active', !about);
+    document.getElementById('v-about').classList.toggle('active', about);
+    document.getElementById('clock').textContent = about ? '10:50pm' : '10:49pm';
+    document.title = about ? 'About — VantageGrid Press' : 'VantageGrid Press';
+    window.scrollTo(0, 0);
+    var view = document.getElementById(about ? 'v-about' : 'v-home');
+    playWords(view.querySelector('.words'));
+    var ph = document.getElementById('aboutPhoto');
+    ph.classList.remove('loaded');
+    if (about) setTimeout(function () { ph.classList.add('loaded'); }, reduce ? 0 : 600);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.15 });
+    items.forEach(function (el) { io.observe(el); });
+  } else { items.forEach(function (el) { el.classList.add('in'); }); }
+})();
+</script>
+</body>
+</html>

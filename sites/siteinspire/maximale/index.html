@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commonplace Works</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: black; color: grey; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Header (dark) */
+  header.site { position: sticky; top: 0; z-index: 50; background: black; transition: background 0.6s ease, color 0.6s ease; }
+  header.site.light { background: white; color: black; }
+  .header-inner { max-width: 1400px; margin: 0 auto; padding: 20px 32px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .wordmark { font-family: serif; font-weight: 700; font-size: 30px; letter-spacing: 0.02em; color: lightgrey; }
+  header.site.light .wordmark { color: black; }
+  nav.main { display: flex; gap: 8px; font-size: 22px; }
+  nav.main a { color: lightgrey; }
+  header.site.light nav.main a { color: black; }
+  .subhead { max-width: 1400px; margin: 0 auto; padding: 8px 32px 24px; font-size: 14px; color: grey; display: flex; gap: 24px; flex-wrap: wrap; }
+
+  /* Intro */
+  .intro { max-width: 1100px; margin: 0 auto; padding: 80px 32px 100px; font-size: clamp(24px, 3vw, 36px); line-height: 1.45; color: grey; opacity: 0; transition: opacity 0.6s ease; }
+  .intro.in { opacity: 1; }
+  .intro a { text-decoration: underline; color: lightgrey; }
+
+  /* Project grid */
+  .grid { max-width: 1400px; margin: 0 auto; padding: 0 32px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 32px; }
+  .project { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .project.in { opacity: 1; transform: none; }
+  .project:nth-child(odd) { transform: translateY(24px); }
+  .project:nth-child(odd).in { transform: translateY(0); }
+  .project:nth-child(even) { margin-top: 64px; }
+  .project .photo { aspect-ratio: 4 / 3; background: linear-gradient(135deg, wheat, tan, burlywood); display: flex; align-items: center; justify-content: center; color: saddlebrown; font-size: 14px; text-align: center; padding: 16px; }
+  .project .photo.pending { background: white; border: 1px solid lightgrey; color: silver; }
+  .project figcaption { margin-top: 10px; font-size: 14px; color: grey; }
+  .project figcaption .t { color: lightgrey; }
+  .count { max-width: 1400px; margin: 0 auto; padding: 0 32px 80px; font-size: 15px; color: grey; }
+
+  /* Footer */
+  .footer-photo { position: relative; min-height: 70vh; background: linear-gradient(180deg, lavender, lightsteelblue, lightgrey); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .footer-photo .giant { font-family: serif; font-weight: 700; font-size: clamp(90px, 18vw, 260px); color: lightsteelblue; opacity: 0.85; }
+  footer.site { max-width: 1400px; margin: 0 auto; padding: 48px 32px; font-size: 14px; color: grey; display: flex; gap: 24px; flex-wrap: wrap; }
+
+  /* Studio view */
+  .studio { background: white; color: black; }
+  .studio header.site { background: white; color: black; position: static; }
+  .studio header.site .wordmark { color: black; }
+  .studio nav.main a { color: dimgrey; }
+  .studio nav.main a.active { color: black; }
+  .studio .subnav { max-width: 1100px; margin: 0 auto; padding: 8px 32px 40px; font-size: 16px; color: dimgrey; display: flex; gap: 8px; }
+  .studio .subnav a.active { color: black; }
+  .studio h1 { max-width: 1100px; margin: 0 auto; padding: 40px 32px 60px; font-size: clamp(24px, 3vw, 36px); line-height: 1.45; font-weight: 400; color: black; opacity: 0; transition: opacity 0.6s ease; }
+  .studio h1.in { opacity: 1; }
+  .studio .body { max-width: 900px; margin: 0 auto; padding: 0 32px 60px; font-size: 18px; line-height: 1.75; color: black; }
+  .studio .body p { margin-bottom: 24px; }
+  .studio .photo-block { max-width: 1100px; margin: 0 auto; padding: 0 32px 16px; }
+  .studio .photo-block .photo { aspect-ratio: 16 / 9; background: lightgrey; display: flex; align-items: center; justify-content: center; color: dimgrey; }
+  .studio .photo-block figcaption { font-size: 14px; color: dimgrey; margin-top: 10px; }
+  .method { max-width: 1100px; margin: 0 auto; padding: 60px 32px 80px; }
+  .method h2 { font-size: clamp(22px, 2.6vw, 32px); font-weight: 400; line-height: 1.4; margin-bottom: 48px; max-width: 800px; }
+  .method .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .method h3 { font-size: 20px; margin-bottom: 10px; }
+  .method p { color: dimgrey; line-height: 1.7; }
+  .studio footer.site { color: dimgrey; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE ============ -->
+<div class="view active" id="view-home">
+  <header class="site" id="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#" data-dead>Commonplace Works</a>
+      <nav class="main">
+        <a href="#" data-view="studio">Studio,</a>
+        <a href="#" data-dead>Projects,</a>
+        <a href="#" data-dead>News,</a>
+        <a href="#" data-dead>Contact</a>
+      </nav>
+    </div>
+    <div class="subhead">
+      <span>Architecture and interior design studio</span>
+      <span>C/ Vallehermoso 94, 28003 Madrid</span>
+      <span>+34 911 530 314</span>
+      <span><a href="#" data-dead>EN</a> <a href="#" data-dead>ES</a></span>
+      <span><a href="#" data-dead>Instagram</a> <a href="#" data-dead>Linkedin</a> <a href="#" data-dead>Privacy Policy</a> <a href="#" data-dead>Legal Advice</a></span>
+      <span>© 2026 Commonplace Works</span>
+    </div>
+  </header>
+
+  <section class="intro" id="intro">
+    Commonplace Works is an architecture and design practice operating globally across various disciplines, typologies, and scales. Our approach is deeply rooted in constructional honesty, material integrity, and the human scale, crafting spaces that profoundly elevate the everyday experience. Explore our <a href="#" data-view="studio">Studio</a>, <a href="#" data-dead>Projects</a>, <a href="#" data-dead>News</a> and <a href="#" data-dead>Contact</a> pages.
+  </section>
+
+  <section class="grid" id="project-grid">
+    <figure class="project"><div class="photo">White-walled interior, warm wood (photo placeholder)</div><figcaption><span class="t">Casa GW</span> — Milan — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Interior with stone (photo placeholder)</div><figcaption><span class="t">Casa ST</span> — Madrid — Residential</figcaption></figure>
+    <figure class="project"><div class="photo pending">Image pending — white gap (placeholder)</div><figcaption><span class="t">Casa JML</span> — Madrid — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Courtyard (photo placeholder)</div><figcaption><span class="t">Casa JF</span> — Madrid — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Commercial interior (photo placeholder)</div><figcaption><span class="t">Bund</span> — México DF — Commercial</figcaption></figure>
+    <figure class="project"><div class="photo pending">Image pending — white gap (placeholder)</div><figcaption><span class="t">Casa CG</span> — Garós — Residental</figcaption></figure>
+    <figure class="project"><div class="photo">Product photograph (photo placeholder)</div><figcaption><span class="t">Caravista</span> — Producto</figcaption></figure>
+    <figure class="project"><div class="photo">Office interior (photo placeholder)</div><figcaption><span class="t">Commonplace Works</span> — Madrid — Office</figcaption></figure>
+    <figure class="project"><div class="photo">Interior with warm wood (photo placeholder)</div><figcaption><span class="t">Casa AR</span> — Madrid — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Commercial interior (photo placeholder)</div><figcaption><span class="t">Bund</span> — Madrid — Commercial</figcaption></figure>
+    <figure class="project"><div class="photo">Red-tiled roof (photo placeholder)</div><figcaption><span class="t">Casa SJ</span> — Barcelona — Residential</figcaption></figure>
+    <figure class="project"><div class="photo pending">Image pending — white gap (placeholder)</div><figcaption><span class="t">Casa ML</span> — Madrid — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Swimming pool (photo placeholder)</div><figcaption><span class="t">Casa CVR</span> — Madrid — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Tiled room with a metal chair (photo placeholder)</div><figcaption><span class="t">Casa PC</span> — Soto Grande — Residential</figcaption></figure>
+    <figure class="project"><div class="photo">Interior with stone (photo placeholder)</div><figcaption><span class="t">Casa BQ</span> — Madrid — Residential</figcaption></figure>
+  </section>
+  <div class="count">15</div>
+
+  <section class="footer-photo" id="footer-photo">
+    <div class="giant">Commonplace Works</div>
+  </section>
+  <footer class="site">
+    <span>Architecture and interior design studio</span>
+    <span>C/ Vallehermoso 94</span>
+    <span>28003 Madrid</span>
+    <span>+34 911 530 314</span>
+    <span><a href="#" data-dead>Instagram</a></span>
+    <span><a href="#" data-dead>Linkedin</a></span>
+    <span><a href="#" data-dead>Privacy Policy</a></span>
+    <span><a href="#" data-dead>Legal Advice</a></span>
+    <span><a href="#" data-dead>EN</a></span>
+    <span><a href="#" data-dead>ES</a></span>
+    <span>© 2026 Commonplace Works</span>
+  </footer>
+</div>
+
+<!-- ============ STUDIO ============ -->
+<div class="view studio" id="view-studio">
+  <header class="site">
+    <div class="header-inner">
+      <a class="wordmark" href="#" data-view="home">Commonplace Works</a>
+      <nav class="main">
+        <a href="#" data-view="studio" class="active">Studio,</a>
+        <a href="#" data-dead>Projects,</a>
+        <a href="#" data-dead>News,</a>
+        <a href="#" data-dead>Contact</a>
+      </nav>
+    </div>
+    <div class="subnav">
+      <a href="#" data-dead class="active">About,</a>
+      <a href="#" data-dead>Press,</a>
+      <a href="#" data-dead>Jobs</a>
+    </div>
+  </header>
+
+  <h1 id="studio-heading">Commonplace Works is an architecture and design practice operating globally across various disciplines, typologies, and scales. Our approach is deeply rooted in constructional honesty, material integrity, and the human scale, crafting spaces that profoundly elevate the everyday experience.</h1>
+
+  <section class="body">
+    <p>Founded by Pablo Delgado and Cristina Garau, our methodological rigor is shaped by an international trajectory. Following formative years across Amsterdam, Paris, and Venice, their respective careers consolidated in London. There, Pablo developed global retail environments for iconic heritage brands such as Burberry and Tiffany &amp; Co., while Cristina practiced within the internationally acclaimed offices of BIG and Adjaye Associates.</p>
+    <p>Today, Commonplace Works synthesizes this diverse, cross-scale expertise into a singular practice in Madrid, bringing global vision to highly detailed, context-driven architecture where every component is subordinated to a unifying concept.</p>
+    <p>Every project begins with an unshaped intention—a blurred vision guided by a rigorous conceptual process to uncover its essential nature. It is only by placing intention, precision, and sensitivity at the core of our work that we can pursue a thoughtful response to a specific context.</p>
+    <p>The result of this process is an architecture that feels inherently coherent across all scales. It is</p>
+  </section>
+
+  <figure class="photo-block">
+    <div class="photo">Co-founders photograph — still pending (placeholder)</div>
+    <figcaption>Commonplace Works's co-founders Cristina Garau and Pablo Delgado. Captured by David Zarzoso</figcaption>
+    <figcaption>Commonplace Works's Office</figcaption>
+  </figure>
+
+  <section class="method">
+    <h2>At the core of our practice is a methodology that privileges discovery over preconceived solutions.</h2>
+    <div class="m-grid">
+      <div><h3>Process-Driven</h3><p>We treat every commission as an open question. Rather than imposing immediate visual solutions, our...</p></div>
+      <div><h3>Intentional</h3><p>Rooted in comprehensive contextual analysis, every project initiates from a unique premise. Within o...</p></div>
+      <div><h3>Precise</h3><p>Our work is defined by an uncompromising standard of technical and conceptual rigor. This precision...</p></div>
+      <div><h3>Sensitive</h3><p>Beyond technical precision, a space must deeply resonate with the people inside it. We design with a...</p></div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <span>C/ Vallehermoso 94</span>
+    <span>28003 Madrid</span>
+    <span>+34 911 530 314</span>
+    <span><a href="#" data-dead>Instagram</a></span>
+    <span><a href="#" data-dead>Linkedin</a></span>
+    <span><a href="#" data-dead>Privacy Policy</a></span>
+    <span><a href="#" data-dead>Legal Advice</a></span>
+    <span><a href="#" data-dead>EN</a></span>
+    <span><a href="#" data-dead>ES</a></span>
+    <span>© 2026 Commonplace Works</span>
+  </footer>
+</div>
+
+<script>
+  // Intro fade in on load
+  window.addEventListener('load', function () {
+    setTimeout(function () { document.getElementById('intro').classList.add('in'); }, 120);
+  });
+  // View switching (homepage <-> Studio)
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      var target = el.getAttribute('data-view');
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      document.getElementById('view-' + target).classList.add('active');
+      window.scrollTo(0, 0);
+      if (target === 'studio') {
+        setTimeout(function () { document.getElementById('studio-heading').classList.add('in'); }, 60);
+      }
+    });
+  });
+  // Dead links / controls: no navigation (destination not observed)
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+  // Scroll reveal: project images fade/slide in
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.project').forEach(function (p) { io.observe(p); });
+  // Header flips dark -> light at the footer
+  var header = document.getElementById('site-header');
+  var io2 = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      header.classList.toggle('light', entry.isIntersecting);
+    });
+  }, { threshold: 0.05 });
+  io2.observe(document.getElementById('footer-photo'));
+</script>
+</body>
+</html>

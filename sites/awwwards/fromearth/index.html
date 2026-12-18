@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumen Craft Co — Climate Projection Experience</title>
+  <style>
+    :root {
+      --bg-black: #000000;
+      --ink-white: #FFFFFF;
+      --accent-blue: #2E7CF6;
+      --land-tan: #8A6B45;
+      --ocean-navy: #0E2036;
+      --letter-ink: #dce2d8;
+      --letter-muted: #daddd7;
+      --glass-20: #ffffff20;
+      --glass-09: #ffffff09;
+      --glass-12: #ffffff12;
+      --glass-16: #ffffff16;
+      --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-black);
+      color: var(--ink-white);
+      font-size: 13px;
+      user-select: none;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    /* Ambient starfield & globe canvas */
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #091321 0%, #000000 70%);
+    }
+
+    /* Header */
+    .hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px clamp(18px, 3.5vw, 40px);
+    }
+    .wordmark {
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.35s cubic-bezier(.16,1,.3,1);
+    }
+    .wordmark.playful { transform: scale(1.06) rotate(-2deg); }
+    .wordmark-slash { color: var(--accent-blue); font-weight: 700; margin: 0 3px; }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .city-find-link {
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.65);
+      padding-bottom: 2px;
+      margin-right: 4px;
+    }
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-20);
+      background: var(--glass-09);
+      display: grid;
+      place-items: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .icon-circle:hover {
+      border-color: var(--accent-blue);
+      background: var(--glass-16);
+    }
+
+    /* Globe */
+    .globe-stage {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 64px 20px;
+    }
+    .globe-wrap {
+      position: relative;
+      width: min(64vh, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #18365A 0%, var(--ocean-navy) 62%, #050C17 100%);
+      box-shadow:
+        0 0 60px rgba(46, 124, 246, 0.35),
+        inset -28px -28px 60px rgba(0, 0, 0, 0.7),
+        inset 12px 12px 28px rgba(46, 124, 246, 0.22);
+      overflow: hidden;
+      cursor: grab;
+    }
+    .globe-wrap.rotating svg {
+      animation: earthWave 28s linear infinite;
+    }
+    @keyframes earthWave {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-18px); }
+      100% { transform: translateX(0); }
+    }
+    .globe-svg {
+      width: 112%;
+      height: 100%;
+      margin-left: -6%;
+      display: block;
+    }
+    .country-shape {
+      fill: var(--land-tan);
+      stroke: rgba(255,255,255,0.14);
+      stroke-width: 1;
+      transition: fill 0.2s ease;
+    }
+    .country-shape:hover { fill: #A48056; }
+
+    .city-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-white);
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+    .city-pin::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink-white);
+      box-shadow: 0 0 0 3px rgba(46,124,246,0.35);
+    }
+    .city-pin.hidden { display: none; }
+
+    .hover-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      padding: 5px 10px;
+      background: rgba(0,0,0,0.88);
+      border: 1px solid var(--glass-20);
+      border-radius: 6px;
+      font-size: 11px;
+      opacity: 0;
+    }
+    .hover-tooltip.visible { opacity: 1; }
+
+    /* Bottom HUD */
+    .hud-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 20px clamp(18px, 3.5vw, 40px);
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .pill-indicator {
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: var(--glass-12);
+      border: 1px solid var(--glass-20);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-indicator:hover { border-color: var(--accent-blue); }
+    .dot-blue {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+    }
+
+    .year-box { text-align: right; min-width: 210px; }
+    .year-num {
+      font-size: clamp(2.8rem, 7vw, 4.8rem);
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+    .year-slider {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+    .year-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--letter-muted);
+      margin-top: 2px;
+    }
+
+    /* Gates (Language + Letter) */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg-black);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: opacity 0.45s ease;
+    }
+    .gate-overlay.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+    .gate-box {
+      max-width: 580px;
+      width: 100%;
+      border: 1px solid var(--glass-20);
+      background: var(--glass-09);
+      border-radius: 24px;
+      padding: clamp(24px, 4vw, 40px);
+      animation: langArrive 0.9s cubic-bezier(.19,1,.22,1) both;
+    }
+    @keyframes langArrive {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 20px 0 24px;
+    }
+    .lang-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-16);
+      background: var(--glass-09);
+      font-size: 12px;
+      text-align: left;
+    }
+    .lang-btn.active {
+      border-color: var(--accent-blue);
+      background: rgba(46, 124, 246, 0.22);
+    }
+    .primary-blue {
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      color: var(--ink-white);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .letter-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(2rem, 4vw, 2.5rem);
+      line-height: 1.15;
+      color: var(--letter-ink);
+      margin-bottom: 10px;
+    }
+    .letter-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      margin: 20px 0 24px;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      line-height: 1.5;
+      color: var(--letter-ink);
+    }
+    .word-token {
+      padding: 1px 4px;
+      border-radius: 4px;
+      filter: blur(4px);
+      opacity: 0.55;
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+    .word-token.revealed { filter: blur(0); opacity: 1; }
+
+    /* Bottom Slide Drawers (Filters, Settings, City) */
+    .drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translate(-50%, 120%);
+      z-index: 120;
+      width: min(560px, calc(100vw - 32px));
+      background: rgba(8, 12, 18, 0.94);
+      border: 1px solid var(--glass-20);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+      transition: transform 0.4s cubic-bezier(0.165,0.84,0.44,1);
+    }
+    .drawer.open { transform: translate(-50%, 0); }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .indicator-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .indicator-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-16);
+      background: var(--glass-09);
+      text-align: left;
+      font-size: 12px;
+    }
+    .indicator-item.active {
+      border-color: var(--accent-blue);
+      background: rgba(46, 124, 246, 0.2);
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--glass-12);
+    }
+    .city-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .city-choice {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-16);
+      font-size: 11px;
+      text-align: left;
+    }
+    .city-choice:hover { border-color: var(--accent-blue); }
+
+    @media (max-width: 720px) {
+      .lang-grid, .indicator-list, .city-list { grid-template-columns: 1fr 1fr; }
+      .globe-wrap { width: 84vw; }
+    }
+    @media (max-width: 380px) {
+      .lang-grid, .indicator-list { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <header class="hud-top">
+      <button type="button" class="wordmark" id="logoBtn" aria-label="Play with the logo">
+        <span>Lumen</span><span class="wordmark-slash">/</span><strong>Craft Co</strong>
+      </button>
+      <div class="hud-actions">
+        <button type="button" class="city-find-link" id="openCityBtn">Find your city</button>
+        <button type="button" class="icon-circle" id="shareBtn" aria-label="Share view" title="Share view">↗</button>
+        <button type="button" class="icon-circle" id="openSettingsBtn" aria-label="Settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <div class="globe-stage">
+      <div class="globe-wrap rotating" id="globeWrap">
+        <svg class="globe-svg" viewBox="0 0 600 600" aria-label="Interactive climate globe">
+          <!-- Europe -->
+          <path class="country-shape" data-country="Europe" d="M225,110 C255,90 315,96 340,124 C328,158 292,182 250,180 C222,170 212,138 225,110 Z"/>
+          <!-- North Africa & Sahel (Niger focus) -->
+          <path class="country-shape" data-country="Niger" d="M206,205 C262,190 330,198 368,236 C378,274 345,305 292,312 C232,308 190,262 206,205 Z"/>
+          <!-- Southern Africa -->
+          <path class="country-shape" data-country="Southern Region" d="M270,315 C322,312 365,335 362,386 C355,442 315,478 290,468 C264,442 255,365 270,315 Z"/>
+          <!-- West Asia / Eurasia -->
+          <path class="country-shape" data-country="Eurasia" d="M362,126 C428,118 486,158 492,226 C462,258 415,256 376,228 C355,194 345,154 362,126 Z"/>
+        </svg>
+        <button type="button" class="city-pin" style="left:41%;top:22%;">LONDON</button>
+        <button type="button" class="city-pin" style="left:58%;top:28%;">ISTANBUL</button>
+        <button type="button" class="city-pin" style="left:64%;top:18%;opacity:0.7;">MOSCOW</button>
+        <button type="button" class="city-pin" style="left:59%;top:41%;">CAIRO</button>
+        <button type="button" class="city-pin" style="left:42%;top:51%;">LAGOS</button>
+        <button type="button" class="city-pin" style="left:51%;top:59%;">KINSHASA</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div>
+        <button type="button" class="pill-indicator" id="openFiltersBtn">
+          <span class="dot-blue"></span>
+          <span id="activeIndicatorLabel">Choose an indicator</span>
+        </button>
+      </div>
+      <div class="year-box">
+        <div class="year-num" id="yearNum">2026</div>
+        <input type="range" class="year-slider" id="yearSlider" min="2026" max="2080" step="2" value="2026" aria-label="Projection year">
+        <div class="year-ticks"><span>2026</span><span>2040</span><span>2060</span><span>2080</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hover-tooltip" id="countryTooltip"></div>
+
+  <!-- Language Gate -->
+  <div class="gate-overlay" id="langGate">
+    <div class="gate-box">
+      <h1 class="letter-title">Select your language</h1>
+      <p style="color:var(--letter-muted);">Choose a language, then continue.</p>
+      <div class="lang-grid" id="langGrid">
+        <button type="button" class="lang-btn active">English</button>
+        <button type="button" class="lang-btn">Русский</button>
+        <button type="button" class="lang-btn">Português</button>
+        <button type="button" class="lang-btn">日本語</button>
+        <button type="button" class="lang-btn">中文</button>
+        <button type="button" class="lang-btn">Español</button>
+        <button type="button" class="lang-btn">العربية</button>
+        <button type="button" class="lang-btn">Français</button>
+        <button type="button" class="lang-btn">עברית</button>
+        <button type="button" class="lang-btn">Deutsch</button>
+        <button type="button" class="lang-btn">हिन्दी</button>
+      </div>
+      <button type="button" class="primary-blue" id="continueLangBtn">Continue</button>
+    </div>
+  </div>
+
+  <!-- Letter Gate -->
+  <div class="gate-overlay hidden" id="letterGate">
+    <div class="gate-box">
+      <h2 class="letter-title">A letter from Earth</h2>
+      <p style="color:var(--letter-muted);font-size:12px;">Read the letter — reveal each word as you go (hover or click words).</p>
+      <div class="letter-words" id="letterWords"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="primary-blue" id="seeFutureBtn" style="display:none;">See your future</button>
+        <button type="button" class="city-find-link" id="revealAllBtn">Reveal all words</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Drawer -->
+  <aside class="drawer" id="filtersDrawer" aria-label="Choose an indicator">
+    <div class="drawer-head">
+      <strong>Choose an indicator</strong>
+      <button type="button" id="closeFiltersBtn">✕</button>
+    </div>
+    <p style="color:var(--letter-muted);font-size:12px;">Choose a climate indicator to explore how your world could change.</p>
+    <div class="indicator-list" id="indicatorList">
+      <button type="button" class="indicator-item">Summer heat</button>
+      <button type="button" class="indicator-item">Fire weather</button>
+      <button type="button" class="indicator-item">Dryness</button>
+      <button type="button" class="indicator-item">Coastal flooding</button>
+      <button type="button" class="indicator-item">River flooding</button>
+      <button type="button" class="indicator-item">Warming</button>
+      <button type="button" class="indicator-item">Population</button>
+    </div>
+    <p style="font-size:11px;color:var(--letter-muted);line-height:1.45;">
+      Disclaimer: Data represents estimates from open climate research rather than exact point forecasts, intended for education and awareness. · Report a problem
+    </p>
+  </aside>
+
+  <!-- Settings Drawer -->
+  <aside class="drawer" id="settingsDrawer" aria-label="Settings">
+    <div class="drawer-head">
+      <strong>Settings</strong>
+      <button type="button" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="toggle-row">
+      <span>Rotate the globe</span>
+      <button type="button" class="primary-blue" id="toggleRotateBtn">ON</button>
+    </div>
+    <div class="toggle-row">
+      <span>City labels</span>
+      <button type="button" class="primary-blue" id="toggleCitiesBtn">ON</button>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:var(--letter-muted);display:flex;gap:14px;flex-wrap:wrap;">
+      <span>View award showcase</span>
+      <span>See open-source project</span>
+      <span>Project feedback</span>
+    </div>
+  </aside>
+
+  <!-- City Drawer -->
+  <aside class="drawer" id="cityDrawer" aria-label="Find your city">
+    <div class="drawer-head">
+      <strong>Find your city</strong>
+      <button type="button" id="closeCityBtn">✕</button>
+    </div>
+    <div class="city-list" id="cityChoices">
+      <button type="button" class="city-choice">LONDON</button>
+      <button type="button" class="city-choice">ISTANBUL</button>
+      <button type="button" class="city-choice">CAIRO</button>
+      <button type="button" class="city-choice">LAGOS</button>
+      <button type="button" class="city-choice">KINSHASA</button>
+      <button type="button" class="city-choice">MOSCOW</button>
+      <button type="button" class="city-choice">JOHANNESBURG</button>
+      <button type="button" class="city-choice">LAHORE</button>
+      <button type="button" class="city-choice">MUMBAI</button>
+      <button type="button" class="city-choice">NEW YORK</button>
+      <button type="button" class="city-choice">SÃO PAULO</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      var langGate = document.getElementById("langGate");
+      var letterGate = document.getElementById("letterGate");
+
+      document.getElementById("langGrid").addEventListener("click", function (e) {
+        var b = e.target.closest(".lang-btn");
+        if (!b) return;
+        document.querySelectorAll(".lang-btn").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+      });
+
+      document.getElementById("continueLangBtn").addEventListener("click", function () {
+        langGate.classList.add("hidden");
+        letterGate.classList.remove("hidden");
+      });
+
+      var letterText = "Humanity leaves lasting marks upon my surface. Governments alone cannot repair every shoreline or forest; each of you shapes what happens next. I will still endure for millions of years — what remains uncertain is the chapter you choose to inhabit.";
+      var wordsWrap = document.getElementById("letterWords");
+      var seeFutureBtn = document.getElementById("seeFutureBtn");
+      var words = letterText.split(" ");
+      var revealedCount = 0;
+
+      wordsWrap.innerHTML = words.map(function (w, idx) {
+        return '<button type="button" class="word-token" data-idx="' + idx + '">' + w + '</button>';
+      }).join("");
+
+      function revealWord(el) {
+        if (!el || el.classList.contains("revealed")) return;
+        el.classList.add("revealed");
+        revealedCount++;
+        if (revealedCount >= Math.min(words.length, 6)) {
+          seeFutureBtn.style.display = "inline-block";
+        }
+      }
+      wordsWrap.addEventListener("mouseover", function (e) {
+        revealWord(e.target.closest(".word-token"));
+      });
+      wordsWrap.addEventListener("click", function (e) {
+        revealWord(e.target.closest(".word-token"));
+      });
+      document.getElementById("revealAllBtn").addEventListener("click", function () {
+        document.querySelectorAll(".word-token").forEach(revealWord);
+        seeFutureBtn.style.display = "inline-block";
+      });
+      seeFutureBtn.addEventListener("click", function () {
+        letterGate.classList.add("hidden");
+      });
+
+      var drawers = {
+        filters: document.getElementById("filtersDrawer"),
+        settings: document.getElementById("settingsDrawer"),
+        city: document.getElementById("cityDrawer")
+      };
+      function toggleDrawer(name, forceClose) {
+        Object.keys(drawers).forEach(function (k) {
+          if (k === name && !forceClose) drawers[k].classList.toggle("open");
+          else drawers[k].classList.remove("open");
+        });
+      }
+      document.getElementById("openFiltersBtn").addEventListener("click", function () { toggleDrawer("filters"); });
+      document.getElementById("closeFiltersBtn").addEventListener("click", function () { toggleDrawer("filters", true); });
+      document.getElementById("openSettingsBtn").addEventListener("click", function () { toggleDrawer("settings"); });
+      document.getElementById("closeSettingsBtn").addEventListener("click", function () { toggleDrawer("settings", true); });
+      document.getElementById("openCityBtn").addEventListener("click", function () { toggleDrawer("city"); });
+      document.getElementById("closeCityBtn").addEventListener("click", function () { toggleDrawer("city", true); });
+
+      document.getElementById("indicatorList").addEventListener("click", function (e) {
+        var item = e.target.closest(".indicator-item");
+        if (!item) return;
+        document.querySelectorAll(".indicator-item").forEach(function (i) { i.classList.remove("active"); });
+        item.classList.add("active");
+        document.getElementById("activeIndicatorLabel").textContent = item.textContent;
+      });
+
+      var globeWrap = document.getElementById("globeWrap");
+      document.getElementById("toggleRotateBtn").addEventListener("click", function () {
+        var on = globeWrap.classList.toggle("rotating");
+        this.textContent = on ? "ON" : "OFF";
+      });
+      document.getElementById("toggleCitiesBtn").addEventListener("click", function () {
+        var off = this.textContent === "ON";
+        this.textContent = off ? "OFF" : "ON";
+        document.querySelectorAll(".city-pin").forEach(function (p) { p.classList.toggle("hidden", off); });
+      });
+
+      document.getElementById("yearSlider").addEventListener("input", function () {
+        document.getElementById("yearNum").textContent = this.value;
+      });
+
+      document.getElementById("logoBtn").addEventListener("click", function () {
+        this.classList.toggle("playful");
+      });
+
+      document.getElementById("cityChoices").addEventListener("click", function (e) {
+        var c = e.target.closest(".city-choice");
+        if (!c) return;
+        document.getElementById("activeIndicatorLabel").textContent = "Focus: " + c.textContent;
+        toggleDrawer("city", true);
+      });
+
+      var tip = document.getElementById("countryTooltip");
+      document.querySelectorAll(".country-shape").forEach(function (path) {
+        path.addEventListener("mousemove", function (e) {
+          tip.textContent = path.getAttribute("data-country");
+          tip.style.left = (e.clientX + 12) + "px";
+          tip.style.top = (e.clientY + 12) + "px";
+          tip.classList.add("visible");
+        });
+        path.addEventListener("mouseleave", function () {
+          tip.classList.remove("visible");
+        });
+      });
+
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        document.getElementById("activeIndicatorLabel").textContent = "Snapshot ready (" + document.getElementById("yearNum").textContent + ")";
+      });
+    })();
+  </script>
+<!--jompt-motion-->
+<style>
+@media (prefers-reduced-motion:no-preference){
+:where(a,button,[role=button],input,select,textarea){transition:color .25s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease,box-shadow .25s ease}
+:where(article,li>a,[class*=card]){transition:translate .3s ease,box-shadow .3s ease}
+:where(article:hover,[class*=card]:hover){translate:0 -4px}
+}
+</style>
+<script>
+(function(){
+var d=document;
+if(!window.IntersectionObserver||!d.documentElement.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function fixed(e){var p=getComputedStyle(e).position;return p==="fixed"||p==="sticky"}
+function open(e){var s=getComputedStyle(e);return s.visibility!=="hidden"&&+s.opacity>0.05}
+/* Each reveal is a one-off animation up to the page's own values. Nothing stays on the element afterwards,
+   so pages that show, hide or animate their own blocks keep doing so. */
+function enter(e,y,ms,wait){return e.animate([{opacity:0,translate:"0 "+y+"px",offset:0}],{duration:ms,delay:wait*1000,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})}
+var leaf=[].slice.call(d.querySelectorAll("section,footer")).filter(function(e){return!e.querySelector("section")});
+var wrap=[].slice.call(d.querySelectorAll("body>div,main>div")).filter(function(e){return!e.querySelector("section,h1,nav")&&e.offsetHeight>120});
+var heroEl=d.querySelector("h1"),hero=heroEl&&heroEl.parentElement;
+var seen=new Set(),targets=[],delays=new Map();
+leaf.concat(wrap).forEach(function(e){
+  if(seen.has(e)||fixed(e)||e.contains(heroEl))return;seen.add(e);targets.push(e);
+  var kids=[].slice.call(e.querySelectorAll("li,article,figure,[class*=card],[class*=item]")).filter(function(k){return k.parentElement&&k.parentElement.children.length>=3&&!k.querySelector("li,article,figure")&&!k.closest("[class*=track],[class*=ticker],[class*=marquee],[class*=carousel],[class*=slider]")}).slice(0,12);
+  var byParent=new Map();kids.forEach(function(k){var a=byParent.get(k.parentElement)||[];a.push(k);byParent.set(k.parentElement,a)});
+  byParent.forEach(function(a){a.forEach(function(k,i){if(!seen.has(k)){seen.add(k);delays.set(k,Math.min(i,6)*0.09);targets.push(k)}})});
+});
+var waiting=new Map();
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=en.isIntersecting&&waiting.get(en.target);if(a){a.play();waiting.delete(en.target);io.unobserve(en.target)}})});
+targets.filter(function(e){var r=e.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2&&open(e)}).forEach(function(e){
+  var a=enter(e,24,800,delays.get(e)||0);a.pause();waiting.set(e,a);io.observe(e);
+});
+if(hero&&hero!==d.body&&hero!==d.querySelector("main")){var n=0;[].slice.call(hero.children).forEach(function(c){if(!fixed(c)&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&open(c))enter(c,28,900,n++*0.12)})}
+})();
+</script>
+</body>
+</html>

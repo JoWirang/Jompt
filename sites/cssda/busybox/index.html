@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncHarbor Studio — Sales Automations for busy law firms</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: black; color: white; cursor: none; }
+  a { color: inherit; text-decoration: none; cursor: none; }
+  button { font-family: inherit; cursor: none; }
+  #preloader { position: fixed; inset: 0; z-index: 500; background: black; color: white; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px; }
+  #preloader .cube { width: 72px; height: 72px; border: 1px solid white; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; background: dimgray; }
+  #preloader .pct { position: absolute; left: 24px; bottom: 24px; font-size: 16px; letter-spacing: .1em; }
+  #preloader .cross { font-size: 12px; letter-spacing: .2em; color: white; }
+  #cursor { position: fixed; left: 0; top: 0; width: 48px; height: 48px; border-radius: 50%; background: white; opacity: .7; pointer-events: none; z-index: 400; transform: translate(-50%, -50%); transition: transform .35s cubic-bezier(.22,1,.36,1); mix-blend-mode: difference; }
+  #cursor.is-link { transform: translate(-50%, -50%) scale(1.6); }
+  header { display: flex; gap: 24px; align-items: center; padding: 18px 24px; background: black; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; }
+  header.shrunk nav.full { display: none; }
+  header.shrunk .hamburger { display: block; }
+  .logo { font-size: 24px; font-weight: bold; }
+  header nav.full { display: flex; gap: 20px; margin-left: auto; font-size: 14px; }
+  header nav.full a { color: lightgray; }
+  header nav.full a.active { color: white; font-weight: bold; }
+  .book-call { color: white; text-decoration: underline; font-size: 14px; margin-left: 8px; }
+  .hamburger { display: none; background: none; border: none; color: white; font-size: 22px; margin: 0 auto; }
+  .hero { min-height: 100vh; background: black; padding: 48px 24px; position: relative; overflow: hidden; }
+  .hero .strands { position: absolute; inset: 0; background: orangered; opacity: .18; pointer-events: none; }
+  .hero .label { color: lightpink; font-size: 13px; letter-spacing: .12em; }
+  .hero .rule { width: 120px; height: 1px; background: white; margin: 12px 0 32px; }
+  h1 { font-size: 72px; line-height: 1.05; font-weight: 300; position: relative; }
+  h1 .l2 { display: block; }
+  .hero-bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 120px; flex-wrap: wrap; position: relative; }
+  .hero-bottom p { font-size: 14px; line-height: 1.7; max-width: 420px; }
+  .hero-axis { position: absolute; right: 24px; top: 50%; bottom: 50%; width: 1px; background: white; transition: top 1.4s cubic-bezier(.65,0,.35,1), bottom 1.4s cubic-bezier(.65,0,.35,1); }
+  .hero-axis.full { top: 74px; bottom: 0; }
+  .scroll-ind { position: absolute; right: 12px; bottom: 24px; font-size: 11px; color: lightgray; }
+  section { padding: 72px 24px; max-width: 1100px; margin: 0 auto; }
+  .tag { display: inline-block; border: 1px solid dimgray; padding: 4px 10px; font-size: 12px; letter-spacing: .12em; margin-bottom: 16px; }
+  section h2 { font-size: 48px; line-height: 1.1; font-weight: 300; margin-bottom: 32px; }
+  section h2 .pink { color: lightpink; }
+  .pcard { opacity: 0; transition: opacity .7s cubic-bezier(.22,1,.36,1); }
+  .pcard.visible { opacity: 1; }
+  .pcard.dim { opacity: .35; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid3 .pcard, .srow, .build-item { border: 1px solid dimgray; padding: 20px; }
+  .grid3 .pcard h3, .srow h3 { font-size: 18px; margin: 8px 0; font-weight: bold; }
+  .grid3 .pcard p, .srow p { font-size: 14px; line-height: 1.7; color: lightgray; }
+  .num { font-size: 13px; letter-spacing: .12em; color: white; }
+  .cube-ph { border: 1px dashed dimgray; padding: 32px 12px; text-align: center; font-size: 12px; color: lightgray; margin-top: 16px; }
+  .srow { opacity: .5; transition: opacity .6s cubic-bezier(.22,1,.36,1); margin-bottom: 12px; position: relative; }
+  .srow.is-active { opacity: 1; background: dimgray; }
+  .srow.is-active p { color: white; }
+  .diagram { border: 1px dashed dimgray; padding: 24px; text-align: center; font-size: 13px; color: lightgray; margin-bottom: 24px; line-height: 2; }
+  .getback { background: orangered; color: white; max-width: none; }
+  .getback .inner { max-width: 1100px; margin: 0 auto; }
+  .getback h2 .pink { color: lightpink; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 24px; }
+  .grid4 div { border: 1px solid white; padding: 20px; }
+  .grid4 h3 { font-size: 18px; margin-bottom: 8px; }
+  .grid4 p { font-size: 14px; line-height: 1.7; }
+  .process-wrap { position: relative; }
+  .process-sticky { position: sticky; top: 80px; }
+  .step { border: 1px solid dimgray; padding: 24px; margin-bottom: 12px; opacity: .35; }
+  .step.is-active { opacity: 1; background: dimgray; }
+  .step h3 { font-size: 20px; margin: 8px 0; }
+  .step p { font-size: 14px; line-height: 1.7; color: lightgray; }
+  .step.is-active p { color: white; }
+  .build-item { border: 1px solid dimgray; padding: 20px; margin-bottom: 12px; }
+  .build-item h3 { font-size: 18px; margin-bottom: 8px; }
+  .build-item p { font-size: 14px; line-height: 1.7; color: lightgray; }
+  .cta-final { text-align: center; padding: 96px 24px; }
+  .cta-final h2 { font-size: 48px; font-weight: 300; line-height: 1.15; }
+  .cta-final a { display: inline-block; margin-top: 24px; font-size: 18px; text-decoration: underline; }
+  footer { background: saddlebrown; color: white; padding: 48px 24px; }
+  footer .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; font-size: 14px; line-height: 2; }
+  footer .bottom { max-width: 1100px; margin: 32px auto 0; display: flex; justify-content: space-between; gap: 16px; font-size: 13px; flex-wrap: wrap; border-top: 1px solid white; padding-top: 16px; }
+  @media (max-width: 720px) { h1 { font-size: 40px; } section h2 { font-size: 32px; } .grid3, .grid4, footer .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div id="preloader">
+  <div class="cube">B</div>
+  <p class="cross">+ — crosshair — +</p>
+  <p>[Garis crosshair tipis pucat dengan panah kecil]</p>
+  <span class="pct">051%</span>
+</div>
+<div id="cursor" aria-hidden="true"></div>
+
+<header id="siteHeader">
+  <span class="logo">SyncHarbor Studio®</span>
+  <button class="hamburger" type="button" aria-label="Menu">═</button>
+  <nav class="full">
+    <a href="#home" class="active" id="navHome">Home*,</a>
+    <a href="#solutions" id="navSolutions">Solutions,</a>
+    <a href="#process" id="navProcess">Process,</a>
+    <a href="#build" id="navWork">Work,</a>
+  </nav>
+  <a class="book-call" id="navBook" href="#">Book a call ↗</a>
+</header>
+
+<section class="hero" id="home">
+  <div class="strands" aria-hidden="true"></div>
+  <div class="hero-axis" id="heroAxis" aria-hidden="true"></div>
+  <p class="label">Less Admin, More Closing</p>
+  <div class="rule" aria-hidden="true"></div>
+  <h1>Sales Automations<span class="l2">for busy law firms</span></h1>
+  <div class="hero-bottom">
+    <p>Law firms are converting more clients and / reducing administrative workload with / automations and systems integrations.</p>
+    <p>hello@syncharborstudio.example</p>
+  </div>
+  <span class="scroll-ind">[Indikator scroll]</span>
+</section>
+
+<section id="problem">
+  <span class="tag">The Problem</span>
+  <h2>The gap between an enquiry<br><span class="pink">and a signed client</span></h2>
+  <div class="grid3">
+    <article class="pcard"><p class="num">01</p><h3>Same input, three systems</h3><p>Every enquiry is typed into a CRM, a practice management system and AML checks.</p><div class="cube-ph">[Diagram tiga kubus 3D abu-abu] CRM · PMS · AML — ● No sync<br>[Form kecil] First&amp;last Name · Email · Phone</div></article>
+    <article class="pcard"><p class="num">02</p><h3>Follow-up depends on memory</h3><p>If a fee earner is busy, in court or on holiday, the enquiry waits. No chase, no reminder, no conversion.</p><div class="cube-ph">[Diagram kubus abu-abu bertumpuk]</div></article>
+    <article class="pcard"><p class="num">03</p><h3>Too much admin, not enough law</h3><p>Fee earners spend their days chasing documents, updating spreadsheets and answering the same questions.</p><div class="cube-ph">[Diagram kubus abu-abu besar dan dua kubus kecil]</div></article>
+  </div>
+</section>
+
+<section id="solutions">
+  <span class="tag">Solutions</span>
+  <h2>One system. Doing<br><span class="pink">the selling for you.</span></h2>
+  <div class="diagram">[Diagram besar] Busur merah · kubus abu-abu kecil · node: CRM · Practice management · Document management · Email &amp; calendar</div>
+  <article class="srow is-active"><p class="num">01</p><h3>Enquiry capture</h3><p>Every call, form and email becomes a structured enquiry. No retyping, no lost leads.</p></article>
+  <article class="srow"><p class="num">02</p><h3>Qualification</h3><p>Enquiries are scored and sorted before anyone touches them. The best ones come first.</p></article>
+  <article class="srow"><p class="num">03</p><h3>Instant follow-up</h3><p>Replies, reminders and document requests go out the moment an enquiry lands.</p></article>
+  <article class="srow"><p class="num">04</p><h3>Client onboarding</h3><p>AML, documents and engagement letters handled before the first meeting.</p></article>
+  <article class="srow"><p class="num">05</p><h3>Matter handover</h3><p>A clean, complete file lands in your practice system. No loose ends.</p></article>
+</section>
+
+<section class="getback" id="getback">
+  <div class="inner">
+    <h2>What you<br><span class="pink">actually get back</span></h2>
+    <div class="grid4">
+      <div><h3>More time</h3><p>Hours each week go back to fee earners. Less admin, more billable work.</p></div>
+      <div><h3>More matters</h3><p>Enquiries that would have gone cold become signed clients.</p></div>
+      <div><h3>More control</h3><p>Every enquiry, follow-up and document tracked in one place.</p></div>
+      <div><h3>More certainty</h3><p>A repeatable system that works whether someone is in the office or not.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="process" class="process-wrap">
+  <span class="tag">Process</span>
+  <h2>From call to<br><span class="pink">running system</span></h2>
+  <div class="process-sticky">
+    <article class="step is-active"><p class="num">01</p><h3>Discovery Call</h3><p>We map how your firm actually works.</p></article>
+    <article class="step"><p class="num">02</p><h3>Design</h3><p>You see exactly what will be built before we build it.</p></article>
+    <article class="step"><p class="num">03</p><h3>Build</h3><p>Your system is built, tested and connected to your tools.</p></article>
+    <article class="step"><p class="num">04</p><h3>The Handover</h3><p>Your team is trained, and the system goes live.</p></article>
+    <article class="step"><p class="num">05</p><h3>Ongoing Support</h3><p>We keep it running, improving and adapting.</p></article>
+  </div>
+  <p style="height:40vh;font-size:13px;color:lightgray">[Ruang scroll — garis vertikal pucat naik selama urutan Process]</p>
+</section>
+
+<section id="build">
+  <h2>What we<br><span class="pink">actually build</span></h2>
+  <div class="cube-ph" style="margin-bottom:24px">[Kubus abu-abu bercahaya di dalam lingkaran merah]</div>
+  <article class="build-item"><h3>Built around you</h3><p>No generic templates. We map how your firm actually works, then build automations around it not around a template that almost fits.</p></article>
+  <article class="build-item"><h3>Your CRM, actually working</h3></article>
+  <article class="build-item"><h3>Sales that converts</h3></article>
+  <article class="build-item"><h3>Yours, forever</h3></article>
+</section>
+
+<section class="cta-final">
+  <h2>Stop giving enquiries<br>away to competing law firms</h2>
+  <a href="#">Book a call* ↗</a>
+</section>
+
+<footer>
+  <p class="logo" style="max-width:1100px;margin:0 auto 24px">SyncHarbor Studio®</p>
+  <p style="max-width:1100px;margin:0 auto 24px;font-size:14px;line-height:1.7">Sales Automations<br>for busy law firms</p>
+  <div class="cols">
+    <div><p>Navigation</p><p>Home*</p><p>Solutions*</p><p>Process*</p><p>Work*</p></div>
+    <div><p>Social</p><p>Linkedin*</p><p>Clutch*</p><p>X*</p></div>
+    <div><p>Legal</p><p>Privacy Policy*</p><p>Terms &amp; Conditions*</p><p>Cookie Policy*</p></div>
+  </div>
+  <div class="bottom"><span>© 2026 SyncHarbor Studio. All Rights Reserved.</span><a href="#home">Back to top</a></div>
+</footer>
+
+<script>
+(function () {
+  window.addEventListener('load', function () {
+    document.getElementById('preloader').style.display = 'none';
+    document.getElementById('heroAxis').classList.add('full');
+  });
+  var cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', function (e) {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { cursor.classList.add('is-link'); });
+    el.addEventListener('mouseleave', function () { cursor.classList.remove('is-link'); });
+  });
+  var header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 120) { header.classList.add('shrunk'); } else { header.classList.remove('shrunk'); }
+  }, { passive: true });
+  var navHome = document.getElementById('navHome');
+  var navSolutions = document.getElementById('navSolutions');
+  var navBook = document.getElementById('navBook');
+  navSolutions.addEventListener('mouseenter', function () {
+    navHome.textContent = 'Home,';
+    navSolutions.textContent = 'Solutions,*';
+  });
+  navSolutions.addEventListener('mouseleave', function () {
+    navHome.textContent = 'Home*,';
+    navSolutions.textContent = 'Solutions,';
+  });
+  navBook.addEventListener('mouseenter', function () {
+    navHome.textContent = 'Home*,';
+    navSolutions.textContent = 'Solutions,';
+  });
+  var srows = document.querySelectorAll('.srow');
+  var sObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        srows.forEach(function (r) { r.classList.remove('is-active'); });
+        entry.target.classList.add('is-active');
+      }
+    });
+  }, { threshold: 0.5 });
+  srows.forEach(function (r) { sObserver.observe(r); });
+  var steps = document.querySelectorAll('.step');
+  var stepObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        steps.forEach(function (s) { s.classList.remove('is-active'); });
+        entry.target.classList.add('is-active');
+      }
+    });
+  }, { threshold: 0.6 });
+  steps.forEach(function (s) { stepObserver.observe(s); });
+  var pObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { if (entry.isIntersecting) { entry.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.pcard').forEach(function (el) { pObserver.observe(el); });
+})();
+</script>
+</body>
+</html>

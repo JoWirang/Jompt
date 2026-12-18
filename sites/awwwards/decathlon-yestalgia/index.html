@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bramble Labs</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: lightgrey; color: black; font-family: sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font-family: sans-serif; cursor: pointer; }
+  .pill { background: yellow; color: black; border: none; border-radius: 999px; padding: 10px 22px; font-size: 14px; font-weight: 700; box-shadow: 4px 4px 0 black; }
+
+  /* Header */
+  header { display: flex; align-items: center; gap: 16px; padding: 20px 32px; position: relative; z-index: 20; flex-wrap: wrap; }
+  header .brand { font-size: 20px; font-weight: 900; margin-left: 8px; }
+  .lang-wrap { position: relative; }
+  #langList { display: none; position: absolute; top: 44px; left: 0; background: white; border: 1px solid gainsboro; padding: 8px 0; min-width: 90px; z-index: 30; }
+  #langList.open { display: block; }
+  #langList a { display: block; padding: 6px 16px; font-size: 14px; font-weight: 700; }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Hero */
+  .hero { position: relative; padding: 30px 32px 10px; text-align: center; }
+  .hero-frame { width: 640px; max-width: 86%; margin: 0 auto; background: white; border: 3px solid black; padding: 60px 20px; transform-origin: center top; }
+  .hero-frame .nostalgia { font-size: 84px; font-weight: 900; color: transparent; -webkit-text-stroke: 3px hotpink; letter-spacing: 2px; }
+  .hero-frame .frame-note { margin-top: 18px; font-size: 13px; color: dimgrey; }
+  .shape { position: absolute; z-index: 1; }
+  .moon-pink { width: 110px; height: 110px; border-radius: 50%; background: hotpink; left: 6%; top: 40px; }
+  .moon-pink::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: lightgrey; left: 28px; top: -8px; }
+  .dots { width: 90px; height: 90px; border-radius: 50%; border: 5px dotted orange; right: 8%; top: 60px; }
+  .bolt { width: 60px; height: 110px; background: yellow; clip-path: polygon(55% 0, 20% 55%, 45% 55%, 35% 100%, 85% 40%, 55% 40%); left: 12%; bottom: 10px; }
+  .moon-blue { width: 80px; height: 80px; border-radius: 50%; background: blue; right: 16%; bottom: 30px; }
+  .moon-blue::after { content: ""; position: absolute; width: 66px; height: 66px; border-radius: 50%; background: lightgrey; left: 20px; top: -6px; }
+  .tri { width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid teal; left: 45%; bottom: -10px; }
+
+  .headings { padding: 50px 32px 10px; }
+  .headings h1 { font-size: 64px; font-weight: 900; line-height: 1.05; }
+  .headings h2 { font-size: 44px; font-weight: 900; line-height: 1.15; margin-top: 8px; }
+
+  /* Products */
+  .products { padding: 40px 32px; }
+  .products h2 { font-size: 28px; font-weight: 900; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .tile { background: white; border: 1px solid gainsboro; padding: 18px; min-height: 150px; }
+  .tile .variants { font-size: 13px; color: dimgrey; line-height: 1.6; }
+  .tile .name { font-size: 17px; font-weight: 900; margin-top: 10px; }
+  .tile .price { font-size: 16px; font-weight: 700; margin-top: 4px; }
+
+  /* Numbered list */
+  .numlist { padding: 20px 32px 40px; }
+  .numlist h2 { font-size: 28px; font-weight: 900; margin-bottom: 16px; }
+  .numlist ol { list-style: none; font-size: 16px; line-height: 2; }
+  .numlist .n { font-weight: 900; margin-right: 10px; }
+
+  /* Artist */
+  .artist { padding: 40px 32px; background: white; }
+  .artist h2 { font-size: 56px; font-weight: 900; line-height: 1.05; }
+  .artist p { margin-top: 20px; font-size: 16px; max-width: 640px; line-height: 1.6; }
+
+  /* Family carousel */
+  .family { padding: 50px 32px; background: pink; }
+  .family h2 { font-size: 40px; font-weight: 900; }
+  .family .controls { margin: 16px 0; }
+  .family .controls button { background: yellow; border: none; border-radius: 999px; padding: 10px 22px; font-size: 14px; font-weight: 700; box-shadow: 4px 4px 0 black; margin-right: 10px; }
+  .family .members { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 24px; font-size: 14px; font-weight: 700; }
+  .family .members span { padding: 6px 12px; border: 1px solid black; background: white; }
+  .family .members span.on { background: yellow; }
+  .portrait { width: 300px; height: 380px; background: white; border: 3px solid black; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; text-align: center; padding: 20px; transition: transform 0.4s ease; }
+
+  .more-text { padding: 40px 32px; font-size: 20px; font-weight: 700; line-height: 1.6; }
+  .more-text p { margin-bottom: 18px; }
+
+  footer { padding: 30px 32px 50px; font-size: 14px; font-weight: 700; }
+  footer a { margin-right: 24px; }
+
+  /* Menu overlay */
+  #menuOverlay { position: fixed; inset: 0; background: mediumaquamarine; z-index: 90; display: none; padding: 80px 32px; }
+  #menuOverlay.open { display: block; }
+  #menuOverlay h2 { font-size: 40px; font-weight: 900; }
+  .cassettes { margin: 40px 0; }
+  .cassette { width: 300px; height: 70px; background: black; color: white; margin-bottom: 14px; padding: 14px 18px; font-weight: 700; }
+  .cassette:nth-child(2) { margin-left: 40px; background: dimgrey; }
+  .cassette:nth-child(3) { margin-left: 80px; }
+  #menuOverlay a.coll { display: inline-block; background: yellow; border-radius: 999px; padding: 12px 26px; font-weight: 700; box-shadow: 4px 4px 0 black; margin-top: 10px; }
+
+  /* Documentation view */
+  .doc { padding: 40px 32px 60px; background: white; }
+  .doc .doc-label { font-size: 14px; font-weight: 700; color: dimgrey; }
+  .doc h1 { font-size: 34px; font-weight: 900; margin: 12px 0 24px; }
+  .doc .banner { background: lightgrey; padding: 16px; font-size: 15px; line-height: 1.7; margin-bottom: 24px; }
+  .doc dl { font-size: 15px; line-height: 1.9; }
+  .doc dt { font-weight: 900; }
+  .doc .back { display: inline-block; margin-bottom: 20px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="pill" id="menuBtn" type="button">MENU</button>
+  <span class="brand">Bramble Labs</span>
+  <span class="lang-wrap">
+    <button class="pill" id="langBtn" type="button">FR</button>
+    <span id="langList">
+      <a href="#" data-dead>FR</a>
+      <a href="#" data-dead>EN</a>
+      <a href="#" data-dead>IT</a>
+      <a href="#" data-dead>ES</a>
+      <a href="#" data-dead>DE</a>
+      <a href="#" data-dead>BE-NL</a>
+      <a href="#" data-dead>BE-FR</a>
+    </span>
+  </span>
+  <button class="pill" type="button" data-dead>BOUTIQUE</button>
+  <button class="pill" type="button" data-dead>BOUTIQUE</button>
+</header>
+
+<div id="menuOverlay">
+  <h2>Menu</h2>
+  <div class="cassettes">
+    <div class="cassette">Cassette 1</div>
+    <div class="cassette">Cassette 2</div>
+    <div class="cassette">Cassette 3</div>
+  </div>
+  <a class="coll" href="#" id="laCollection">LA COLLECTION</a>
+</div>
+
+<!-- ============ HOMEPAGE ============ -->
+<div id="view-home" class="view active">
+  <section class="hero">
+    <div class="shape moon-pink" data-factor="0.12"></div>
+    <div class="shape dots" data-factor="0.08"></div>
+    <div class="shape bolt" data-factor="0.15"></div>
+    <div class="shape moon-blue" data-factor="0.10"></div>
+    <div class="shape tri" data-factor="0.06"></div>
+    <div class="hero-frame" id="heroFrame">
+      <div class="nostalgia">NOSTALGIA</div>
+      <div class="frame-note">Hero video — frame as observed: boombox with 3D NOSTALGIA letters. Video playback not replicated.</div>
+    </div>
+  </section>
+
+  <section class="headings">
+    <h1>Bramble Labs</h1>
+    <h2>À VOS CÔTÉS<br>DEPUIS 1976<br>PLONGEZ AU COEUR DE<br>LA DÉCENNIE LA PLUS<br>VIBRANTE QUI SOIT</h2>
+  </section>
+
+  <section class="products" id="products">
+    <h2>LA COLLECTION</h2>
+    <div class="grid">
+      <div class="tile"><div class="variants">T-shirt graphique - Rose<br>T-shirt graphique - Blanc</div><div class="name"><a href="#" id="openDoc">T-SHIRT GRAPHIQUE - ROSE</a></div><div class="price">20 €</div></div>
+      <div class="tile"><div class="variants">OG2K - Violet<br>OG2K - Vert</div><div class="name"><a href="#" data-dead>OG2K - VIOLET</a></div><div class="price">45 €</div></div>
+      <div class="tile"><div class="variants">Veste de survetement - Violet<br>Veste de survetement - Gris</div><div class="name"><a href="#" data-dead>VESTE DE SURVETEMENT - VIOLET</a></div><div class="price">35 €</div></div>
+      <div class="tile"><div class="variants">Sweat graphique - Gris</div><div class="name"><a href="#" data-dead>SWEAT GRAPHIQUE - GRIS</a></div><div class="price">30 €</div></div>
+      <div class="tile"><div class="variants">Pantalon de survetement - Violet<br>Pantalon de survetement - Gris</div><div class="name"><a href="#" data-dead>PANTALON DE SURVETEMENT - VIOLET</a></div><div class="price">30 €</div></div>
+      <div class="tile"><div class="variants">T-shirt crop - Violet<br>T-shirt crop - Blanc</div><div class="name"><a href="#" data-dead>T-SHIRT CROP - VIOLET</a></div><div class="price">15 €</div></div>
+      <div class="tile"><div class="variants">Legging évasé - Rose</div><div class="name"><a href="#" data-dead>LEGGING ÉVASÉ - ROSE</a></div><div class="price">25 €</div></div>
+      <div class="tile"><div class="variants">Sac - Vert &amp; Rose</div><div class="name"><a href="#" data-dead>SAC - VERT &amp; ROSE</a></div><div class="price">30 €</div></div>
+      <div class="tile"><div class="variants">Short - Vert</div><div class="name"><a href="#" data-dead>SHORT - VERT</a></div><div class="price">18 €</div></div>
+      <div class="tile"><div class="variants">Lunettes de soleil - Blanc &amp; Orange</div><div class="name"><a href="#" data-dead>LUNETTES DE SOLEIL - BLANC &amp; ORANGE</a></div><div class="price">20 €</div></div>
+      <div class="tile"><div class="variants">Casquette - Blanc cassé &amp; Vert</div><div class="name"><a href="#" data-dead>CASQUETTE - BLANC CASSÉ &amp; VERT</a></div><div class="price">12 €</div></div>
+      <div class="tile"><div class="variants">Roller - Violet</div><div class="name"><a href="#" data-dead>ROLLER - VIOLET</a></div><div class="price">90 €</div></div>
+      <div class="tile"><div class="variants">Chaussettes - Blanc &amp; Vert</div><div class="name"><a href="#" data-dead>CHAUSSETTES - BLANC &amp; VERT</a></div><div class="price">15 €</div></div>
+    </div>
+  </section>
+
+  <section class="numlist">
+    <h2>LA COLLECTION — LISTE</h2>
+    <ol>
+      <li><span class="n">[01]</span>T-shirt graphique</li>
+      <li><span class="n">[02]</span>OG2K</li>
+      <li><span class="n">[03]</span>Veste de survetement</li>
+      <li><span class="n">[04]</span>Sweat graphique</li>
+      <li><span class="n">[05]</span>Pantalon de survetement</li>
+      <li><span class="n">[06]</span>T-shirt crop</li>
+      <li><span class="n">[07]</span>Legging</li>
+      <li><span class="n">[08]</span>Sac</li>
+      <li><span class="n">[09]</span>Short</li>
+      <li><span class="n">[10]</span>Lunettes de soleil</li>
+      <li><span class="n">[11]</span>Casquette</li>
+      <li><span class="n">[12]</span>Roller</li>
+      <li><span class="n">[13]</span>Chaussettes</li>
+    </ol>
+  </section>
+
+  <section class="artist">
+    <h2>SALUT,<br>JE SUIS<br>DALKHAFINE<br>ARTISTE<br>BASÉE<br>À<br>MONTREAL<br>ET<br>PARIS.</h2>
+    <p>DALKHAFINE EST UNE ARTISTE FRANCO-CANADIENNE, TRAVAILLANT PRINCIPALEMENT SUR DES COLLABORATIONS AVEC</p>
+  </section>
+
+  <section class="family">
+    <h2>LA FAMILLE Bramble Labs</h2>
+    <div class="controls">
+      <button type="button" id="prevBtn">Previous</button>
+      <button type="button" id="nextBtn">Next</button>
+    </div>
+    <div class="members" id="members">
+      <span>LES GRANDS-PARENTS</span><span>LA FILLE</span><span>LE FILS</span><span>LA MÈRE</span><span>LE PÈRE</span><span>LES GRANDS-PARENTS</span><span>LA FILLE</span><span>LE FILS</span><span>LA MÈRE</span><span>LE PÈRE</span>
+    </div>
+    <div class="portrait" id="portrait">LA FILLE</div>
+  </section>
+
+  <section class="more-text">
+    <p>TOUT COMMENCE DANS L'EFFERVESCENCE DES COURS DE RÉCRÉATION DES ANNÉES 80, AVANT QUE NOTRE VISION NE</p>
+    <p>AUX CÔTÉS DE L'EMBLÉMATIQUE RR2K, ELLE S'IMPOSE AUJOURD'HUI COMME L'ATOUT MAÎTRE DES FANS DE LA TEND</p>
+  </section>
+
+  <footer>
+    <a href="#" data-dead>MENTIONS LÉGALES</a>
+    <a href="#" data-dead>CRÉDITS</a>
+  </footer>
+</div>
+
+<!-- ============ HALAMAN KEDUA — DOKUMENTASI ============ -->
+<div id="view-doc" class="view">
+  <section class="doc">
+    <a class="back" href="#" id="backHome">&larr; Bramble Labs</a>
+    <div class="doc-label">Halaman kedua — dokumentasi, bukan replika toko Bramble Labs</div>
+    <h1>Tee-shirt graphique mixte, Bramble Labs, rose | Bramble Labs</h1>
+    <div class="banner">
+      Exclu web le 26/11 et 27/11 : -5% supp. avec le code BF5 sur<br>
+      ce compteur vélo<br>
+      Encore {{jours}} {{heures}} et {{compte}} minutes.<br>
+      Countdown live seperti terlihat di screenshot: 00j 18h 08m 23s
+    </div>
+    <dl>
+      <dt>Dernières quantités</dt>
+      <dd>Tee-shirt graphique mixte, Bramble Labs, rose</dd>
+      <dt>13 avis</dt>
+      <dd>Issu de notre collection limitée Bramble Labs, ce tee shirt coupe loose et ses graphismes vibrants, sig</dd>
+      <dt>ID8993674</dt>
+      <dd>Couleur — rose bonbon</dd>
+      <dt>Choisir une taille</dt>
+      <dd>Guide des tailles — Taille grand. Choisissez une taille inférieure.</dd>
+      <dt>Prix actuel</dt>
+      <dd>19,99€</dd>
+      <dd>Des frais de livraison peuvent être ajoutés</dd>
+      <dt>Ajouter au panier</dt>
+      <dd>Vendu et expédié par Bramble Labs</dd>
+      <dd>Retours et échanges jusqu'à 365 jours</dd>
+      <dd>2 ans de garantie dont 2 ans de garantie légale</dd>
+      <dt>Disponibilité et livraison</dt>
+      <dt>Points forts</dt>
+      <dd>Agréable à porter</dd>
+      <dd>Ce produit est 100% coton. Cette fibre naturelle végétale est reconnue pour sa douceur et son respec</dd>
+      <dt>La touche Dalkhafine</dt>
+      <dd>Créé par l'artiste Dalkhafine, ce design exclusif marque la collection Bramble Labs.</dd>
+      <dt>Avantages</dt>
+      <dd>Douceur — Le produit procure un toucher doux.</dd>
+      <dt>Description — Caractéristiques — Utilisation et entretien — L'histoire de la collection — Découvrir</dt>
+      <dt>Mon panier 1 produit</dt>
+      <dd>Catatan: link keranjang ini sudah ditampilkan saat halaman dibuka; tidak ada yang ditambahkan ke keranjang selama observasi.</dd>
+    </dl>
+  </section>
+</div>
+
+<script>
+  // Dead links (destination not observed): do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // View switching: homepage <-> documentation view.
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('openDoc').addEventListener('click', function (e) {
+    e.preventDefault();
+    showView('doc');
+  });
+  document.getElementById('backHome').addEventListener('click', function (e) {
+    e.preventDefault();
+    showView('home');
+  });
+
+  // Scroll: hero frame enlarges toward full screen; decorative shapes move.
+  var frame = document.getElementById('heroFrame');
+  var shapes = document.querySelectorAll('.shape');
+  function onScroll() {
+    var y = window.scrollY || 0;
+    var s = 1 + Math.min(y / 1500, 0.55);
+    frame.style.transform = 'scale(' + s + ')';
+    shapes.forEach(function (sh) {
+      var f = parseFloat(sh.getAttribute('data-factor'));
+      sh.style.transform = 'translateY(' + (-y * f) + 'px) scale(' + (1 + y * f * 0.0004) + ')';
+    });
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // Menu overlay: full-screen mint menu with stacked cassettes.
+  var overlay = document.getElementById('menuOverlay');
+  document.getElementById('menuBtn').addEventListener('click', function () {
+    overlay.classList.toggle('open');
+  });
+  document.getElementById('laCollection').addEventListener('click', function (e) {
+    e.preventDefault();
+    overlay.classList.remove('open');
+    document.getElementById('products').scrollIntoView();
+  });
+
+  // Language picker: options listed, switching not observed (data-dead).
+  document.getElementById('langBtn').addEventListener('click', function () {
+    document.getElementById('langList').classList.toggle('open');
+  });
+
+  // Family carousel: Next changes member; centre portrait shifts/tilts.
+  var memberNames = ['LES GRANDS-PARENTS', 'LA FILLE', 'LE FILS', 'LA MÈRE', 'LE PÈRE', 'LES GRANDS-PARENTS', 'LA FILLE', 'LE FILS', 'LA MÈRE', 'LE PÈRE'];
+  var memberSpans = document.querySelectorAll('#members span');
+  var portrait = document.getElementById('portrait');
+  var idx = 1; // starts at LA FILLE, as observed before the Next click
+  var tilts = [-4, 3, -2, 5, -3, 4, -5, 2, -4, 3];
+  function renderMember() {
+    memberSpans.forEach(function (sp, i) { sp.classList.toggle('on', i === idx); });
+    portrait.textContent = memberNames[idx];
+    portrait.style.transform = 'rotate(' + tilts[idx] + 'deg)';
+  }
+  document.getElementById('nextBtn').addEventListener('click', function () {
+    idx = (idx + 1) % memberNames.length;
+    renderMember();
+  });
+  document.getElementById('prevBtn').addEventListener('click', function () {
+    idx = (idx - 1 + memberNames.length) % memberNames.length;
+    renderMember();
+  });
+  renderMember();
+</script>
+</body>
+</html>

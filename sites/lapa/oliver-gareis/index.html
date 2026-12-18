@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomasz Novak East</title>
+<style>
+  /* Replica of https://tomasznovakeast.example/ — Moy v2 format.
+     All hex values are VISUAL ESTIMATES (no hex published by the site or gallery).
+     All video/image media are honest placeholders: the 23 homepage videos showed
+     "Unable to play media" during Fase 0 observation, so their content is unverified
+     and is NOT invented here. See replika-oliver-gareis-spesifikasi.md §12. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: #e8e8e6; /* visual estimate — light grey theme per Fase 0 */
+    color: #1a1a1a;      /* visual estimate — near-black text */
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.55;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  /* Header */
+  header.site { padding: 28px 0 8px; }
+  header.site nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; justify-content: space-between; }
+  header.site .wordmark { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  header.site ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  header.site ul a { font-size: 14px; }
+  /* Hero */
+  .hero { padding: 56px 0 40px; border-bottom: 1px solid #d4d4d2; }
+  /* Scroll-linked giant name (batch 12, 23 Nov 2026): the hero name sits in a
+     sticky 100vh frame inside a 300vh scroll runway; JS translates the name
+     block with scroll progress. Runway length and travel distance are
+     APPROXIMATIONS — exact axis/distance were not recorded. */
+  .hero-pin { height: 300vh; }
+  .hero-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .giant-wrap {
+    position: absolute; left: 0; top: calc(100% - 0.55em);
+    font-size: clamp(96px, 22vw, 300px);
+    will-change: transform;
+  }
+  .giant-line {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 800; line-height: 0.9; letter-spacing: -0.03em;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  /* Ornate monogram next to Tomasz Novak East: exact monogram form was not recorded;
+     "OG" in italic serif is a stand-in, not a verified reproduction. */
+  .giant-line .monogram {
+    font-style: italic; font-weight: 400; font-size: 0.32em;
+    letter-spacing: 0.02em; vertical-align: middle; margin-left: 0.15em;
+    border: 0.02em solid currentColor; border-radius: 50%;
+    padding: 0.28em 0.22em; display: inline-block;
+  }
+  .hero blockquote {
+    margin-top: 48px; font-size: clamp(30px, 4.4vw, 56px);
+    font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; max-width: 20ch;
+  }
+  .hero .intro { margin-top: 28px; font-size: 18px; max-width: 62ch; color: #333; }
+  .hero .status { margin-top: 16px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b6b6b; }
+  /* Services */
+  .services { padding: 28px 0; border-bottom: 1px solid #d4d4d2; font-size: 15px; }
+  .services .label { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6b6b; }
+  /* Case studies */
+  .work { padding: 16px 0 40px; }
+  article.project { padding: 56px 0; border-bottom: 1px solid #d4d4d2; }
+  article.project h2 { font-size: clamp(34px, 5vw, 64px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+  article.project .meta { display: flex; flex-wrap: wrap; gap: 8px 48px; margin-top: 24px; }
+  article.project .meta .k { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6b6b; display: block; margin-bottom: 4px; }
+  article.project .meta .v { font-size: 15px; }
+  article.project .about { margin-top: 24px; max-width: 68ch; font-size: 16px; }
+  article.project .about p + p { margin-top: 14px; }
+  .strip { margin-top: 28px; }
+  .strip .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .strip .tile {
+    aspect-ratio: 16 / 10; background: linear-gradient(135deg, #cfcfcb, #b9b9b4);
+    display: flex; align-items: center; justify-content: center;
+    color: #55554f; font-size: 12px; text-align: center; padding: 8px;
+  }
+  .strip .counter { margin-top: 10px; font-size: 13px; color: #6b6b6b; }
+  .strip .note { margin-top: 4px; font-size: 12px; color: #6b6b6b; }
+  /* Footer */
+  footer.site { padding: 56px 0 48px; }
+  footer.site .foot-intro { font-size: clamp(22px, 3vw, 34px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; max-width: 26ch; }
+  footer.site .foot-avail { margin-top: 16px; font-size: 16px; }
+  footer.site .foot-links { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
+  footer.site .coords { margin-top: 32px; font-size: 13px; letter-spacing: 0.06em; color: #6b6b6b; }
+  /* MENU pill + dialog (batch 12, 23 Nov 2026): black pill fixed bottom
+     centre; click toggles a black vertical dialog. Instant toggle — no
+     transition/animation duration is invented. */
+  .menu-pill {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #000; color: #fff; border: none; border-radius: 999px;
+    padding: 12px 28px; font-size: 13px; letter-spacing: 0.14em;
+    text-transform: uppercase; cursor: pointer; z-index: 50;
+  }
+  .menu-dialog {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+    background: #000; color: #fff; z-index: 50; display: none;
+    min-width: 240px; text-align: center;
+  }
+  .menu-dialog.open { display: block; }
+  .menu-dialog ul { list-style: none; }
+  .menu-dialog ul a {
+    display: block; padding: 16px 28px; color: #fff;
+    font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  @media (max-width: 700px) {
+    .wrap { padding: 0 20px; }
+    .strip .tiles { grid-template-columns: repeat(2, 1fr); }
+    article.project .meta { gap: 16px 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site">
+    <nav>
+      <!-- Header wordmark form not recorded (text "Tomasz Novak East" vs wordmark "Tomasz Novak East") — see spec §12. -->
+      <a class="wordmark" href="index.html">Tomasz Novak East</a>
+      <ul>
+        <li><a href="#work">Portfolio</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="typomonday.html">TypoMonday Club</a></li>
+        <!-- URLs for Online Course / Hire Me / Course Login not recorded — not built on this pass. -->
+        <li><a href="#">Online Course</a></li>
+        <li><a href="#">Hire Me</a></li>
+        <li><a href="#">Course Login</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-pin" id="heroPin">
+        <div class="hero-sticky" id="heroSticky">
+          <div class="giant-wrap" id="giantWrap">
+            <div class="giant-line">Tomasz Novak East</div>
+            <div class="giant-line">Tomasz Novak East <span class="monogram" aria-hidden="true">OG</span></div>
+          </div>
+        </div>
+      </div>
+      <blockquote>Great design turns information into experience</blockquote>
+      <p class="intro">Award winning Germany-Based Multidisciplinary Designer, specializing in web design &amp; interaction design.</p>
+      <p class="status">AVAILABLE FOR FREELANCE</p>
+    </section>
+
+    <section class="services">
+      <p><span class="label">Services,</span> Web Design, Interaction Design, E-Commerce, Visual Design, Product</p>
+    </section>
+
+    <div class="work" id="work">
+
+      <article class="project">
+        <h2>Michael Bay Studios</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2025</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Web Design, Interaction Design, Motion Design, User Experience</span></div>
+        </div>
+        <div class="about">
+          <p>If I could design a website for anyone, it would be Michael Bay. His films shaped the way I think about rhythm, contrast, and visual energy. This is my take - cinematic, bold, unapologetic. So Michael, if you see this and would like to have this as your official site, hit me up.</p>
+          <p>Here’s our concept for the webflow × contraHQ challenge. Heavy typography. Glitch. Pure energy. Development by jonasarleth</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Vast Space</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2025</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Interaction Design, Motion Design</span></div>
+        </div>
+        <div class="about">
+          <p>I designed an interactive roadmap experience for Vast Space that transforms complex information about space stations, missions, research, and hardware development into an intuitive and engaging journey. Designed for large touch displays and tablets, the experience combines immersive 3D visuals, motion-driven interactions, and clear information architecture to help users explore Vast’s vision for the future of commercial space habitation while making highly technical aerospace concepts accessible to a broader audience.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>NASCAR</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2025</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Visual Design, Web Design, Interaction Design, Motion Design, 3D Rendering</span></div>
+        </div>
+        <div class="about">
+          <p>As a lifelong NASCAR fan, I set out to reimagine the sport’s visual identity through a complete concept redesign spanning branding, web design, broadcast graphics, motion design, and a fully 3D-rendered launch trailer. The project challenged me to explore new creative disciplines, from designing immersive Apple Vision Pro experiences to developing a dynamic broadcast package for live events. At its core, the concept combines bold visuals, motion-driven storytelling, and immersive digital experiences to capture the speed, energy, and excitement that define NASCAR.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Profihost</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2024</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Web Design, Interaction Design, 3D Rendering</span></div>
+        </div>
+        <div class="about">
+          <p>I partnered with Profihost to reimagine how hosting services are presented in the German market. Rather than relying on the aggressive sales tactics common throughout the industry, the goal was to create a premium brand experience built around trust, performance, and exceptional service. Through a refined black-and-white visual language, thoughtful UX, and high-end 3D renderings inspired by modern technology brands, the project positions Profihost as a sophisticated and trustworthy provider that stands apart from traditional hosting competitors.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Bernie Leung</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2024</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Web Design, Interaction Design, Motion Design</span></div>
+        </div>
+        <div class="about">
+          <p>Commissioned by Stitzlein Studio, I designed and developed the website for Bernie Leung, one of the Bay Area’s leading luxury real estate agents. The goal was to translate the studio’s elevated brand vision into a digital experience that reflects the same level of sophistication, attention to detail, and personalized service that defines Bernie’s work. Through refined typography, immersive imagery, subtle motion, and a carefully structured user experience, the website creates a premium online presence that feels timeless, elegant, and tailored to the luxury real estate market.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Lusis</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2024</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Web Design, Interaction Design, User Experience</span></div>
+        </div>
+        <div class="about">
+          <p>Created in collaboration with Stitzlein Studio, Lusis is a bold healthcare technology brand designed to stand apart in a rapidly evolving diagnostic testing industry. As part of the design team, I contributed to the website experience, helping translate the brand’s vibrant visual identity into a modern and engaging digital platform. Through thoughtful layouts, strong visual storytelling, motion, and a carefully crafted user experience, the website positions Lusis as an innovative leader while making complex healthcare solutions approachable and easy to understand.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Bleecker Street Media</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2023</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Web Design, Interaction Design, User Experience, Motion Design</span></div>
+        </div>
+        <div class="about">
+          <p>As a longtime admirer of Bleecker Street Media and its films, this project was an opportunity to create a digital experience that reflects the studio’s unique approach to storytelling. Rather than following the conventions of traditional movie studio websites, I focused on an editorial design language that combines elegant typography, generous whitespace, and cinematic interactions. Enhanced by motion design and film-inspired transitions, the experience aims to capture the sophistication, emotion, and craftsmanship that define the Bleecker Street brand.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Luxury Presence</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2023</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Interaction Design, Motion Design</span></div>
+        </div>
+        <div class="about">
+          <p>Following a successful collaboration on the Jade Mills project, Luxury Presence invited me back to create a series of motion design pieces showcasing new platform features and tools. Working closely with the team, I developed storyboards and animations that transform complex product functionality into clear, engaging visual stories. The project included a fully animated feature walkthrough, looping product animations, and social media content designed to highlight the platform’s capabilities while making the user experience easy to understand and visually compelling.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <!-- Counter recorded as "01" (not "01 / 04") for this project — see spec §7.12. -->
+          <p class="counter">01</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+      <article class="project">
+        <h2>Ocean Ramsey</h2>
+        <div class="meta">
+          <div><span class="k">Year</span><span class="v">2023</span></div>
+          <div><span class="k">Creative Fields</span><span class="v">Web Design, User Experience, Interaction Design, Motion Design</span></div>
+        </div>
+        <div class="about">
+          <p>Inspired by conservationist and free diver Ocean Ramsey, this self-initiated concept project was an opportunity to explore editorial web design, visual storytelling, and motion design in a new context. I designed a series of immersive pages covering marine conservation, training programs, courses, and e-commerce, combining elegant typography, rich imagery, and thoughtful layouts. To further enhance the experience, I incorporated subtle animations and transitions that reflect the fluidity and movement of the ocean, creating a calm yet engaging digital experience.</p>
+        </div>
+        <div class="strip">
+          <div class="tiles">
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+            <div class="tile">Video placeholder</div>
+          </div>
+          <p class="counter">01 / 04</p>
+          <p class="note">Video — content not verified (media could not be played during observation).</p>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="site">
+    <!-- Footer has no column headings on the live site. Link URLs not recorded. -->
+    <p class="foot-intro">A multidisciplinary designer trusted by clients. Specialised in web design, interaction, and visual [design]</p>
+    <p class="foot-avail">Available for freelance projects.</p>
+    <div class="foot-links">
+      <a href="#">Reach Out</a>
+      <a href="#">Linkedin</a>
+      <a href="#">X</a>
+      <a href="#">Instagram</a>
+    </div>
+    <p class="coords">N 12.59019° / W 52.14375°</p>
+  </footer>
+
+</div>
+
+<button class="menu-pill" id="menuPill" type="button" aria-expanded="false" aria-controls="menuDialog">MENU</button>
+<nav class="menu-dialog" id="menuDialog" aria-label="Menu">
+  <ul>
+    <li><a href="#work">PORTFOLIO</a></li>
+    <li><a href="about.html">ABOUT</a></li>
+    <li><a href="typomonday.html">TYPOMONDAY CLUB</a></li>
+    <!-- URLs for Online Course / Hire Me not recorded — not built on this pass. -->
+    <li><a href="#">ONLINE COURSE</a></li>
+    <li><a href="#">HIRE ME</a></li>
+  </ul>
+</nav>
+
+<script>
+(function () {
+  /* APPROXIMATION (batch 12, 23 Nov 2026): the exact scroll-linked axis and
+     travel distance of the giant "Tomasz Novak East / Tomasz Novak East" name were not recorded.
+     This maps scroll progress through the hero runway to a vertical
+     translation (plus a late leftward shift so only "REIS" remains visible
+     at the top right), using measured element sizes. No duration or easing
+     is invented: the transform follows scroll position directly. */
+  var pin = document.getElementById('heroPin');
+  var sticky = document.getElementById('heroSticky');
+  var wrap = document.getElementById('giantWrap');
+  var lines = wrap.querySelectorAll('.giant-line');
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var rect = pin.getBoundingClientRect();
+    var total = pin.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+    var lineH = lines[0].offsetHeight || 0;
+    var travelY = sticky.clientHeight + lineH * 0.9;
+    var late = Math.max(0, (p - 0.6) / 0.4);
+    var shiftX = -late * (lines[1].offsetWidth * 0.34);
+    wrap.style.transform = 'translate(' + shiftX + 'px,' + (-p * travelY) + 'px)';
+  }
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+
+  /* MENU pill: instant toggle, no invented animation duration. */
+  var pill = document.getElementById('menuPill');
+  var dialog = document.getElementById('menuDialog');
+  pill.addEventListener('click', function () {
+    var open = dialog.classList.toggle('open');
+    pill.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
+</body>
+</html>

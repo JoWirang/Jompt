@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeaconStack Lab – World's First AI Design Agent | BeaconStack Lab</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: sans-serif; background: white; color: black; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: sans-serif; cursor: pointer; background: none; border: none; color: inherit; }
+  input { font-family: sans-serif; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Promo banner */
+  .promo { background: crimson; color: white; text-align: center; padding: 12px 20px; font-size: 15px; font-weight: 600; }
+  .promo .count { font-weight: 800; letter-spacing: 1px; }
+
+  /* App layout */
+  .app { display: flex; min-height: calc(100vh - 44px); }
+  aside.side { width: 240px; flex: 0 0 240px; background: darkslategrey; color: white; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; }
+  aside.side .brand { font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+  aside.side button, aside.side a { display: block; text-align: left; color: white; padding: 10px 12px; border-radius: 8px; font-size: 15px; width: 100%; }
+  aside.side button:hover, aside.side a:hover { background: dimgrey; }
+  aside.side .spacer { flex: 1; }
+  aside.side .upgrade { background: crimson; color: white; border-radius: 999px; text-align: center; font-weight: 700; margin-bottom: 10px; }
+  aside.side .auth { display: flex; gap: 8px; }
+  aside.side .auth a { border: 1px solid dimgrey; border-radius: 999px; text-align: center; font-size: 14px; }
+  main.main { flex: 1; padding: 40px 48px 80px; max-width: 1100px; margin: 0 auto; }
+
+  /* Skeleton */
+  #skeleton { padding: 40px 48px; }
+  #skeleton .sk { background: lightgrey; border-radius: 12px; margin-bottom: 16px; animation: shimmer 1.2s ease infinite alternate; }
+  @keyframes shimmer { from { opacity: 0.5; } to { opacity: 1; } }
+
+  /* Welcome + prompt */
+  .welcome { text-align: center; }
+  .welcome h1 { font-size: 34px; font-weight: 800; }
+  .welcome p { font-size: 19px; color: dimgrey; margin-top: 10px; }
+  .prompt-box { margin: 32px auto 0; max-width: 680px; border: 1px solid gainsboro; border-radius: 16px; padding: 18px 20px; }
+  .prompt-box input { width: 100%; border: none; outline: none; font-size: 16px; }
+  .prompt-tools { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 14px; color: dimgrey; }
+  .prompt-tools span { border: 1px solid gainsboro; border-radius: 999px; padding: 6px 12px; }
+  .prompt-tools .create { margin-left: auto; background: black; color: white; border-radius: 999px; padding: 8px 18px; font-weight: 700; display: none; }
+  .prompt-tools .create.show { display: inline-block; }
+  .chips-label { text-align: center; margin-top: 28px; font-size: 15px; color: dimgrey; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  .chips span { border: 1px solid gainsboro; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; background: white; }
+
+  /* Sections */
+  section.block { margin-top: 64px; }
+  h2.sec { font-size: 26px; font-weight: 800; }
+  .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+  .card { border: 1px solid gainsboro; border-radius: 14px; padding: 22px; transition: transform 0.3s ease; }
+  .card:hover { transform: translateY(-4px); }
+  .card h3 { font-size: 17px; }
+  .card p { color: dimgrey; font-size: 14px; margin-top: 8px; }
+  .card .thumb { height: 90px; border-radius: 10px; background: lavender; margin-bottom: 14px; }
+
+  /* Explore tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .tabs button { border: 1px solid silver; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+  .tabs button.on { background: black; color: white; border-color: black; }
+  .explore-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 20px; }
+  .explore-grid .cell { border: 1px solid gainsboro; border-radius: 12px; padding: 16px; font-size: 14px; font-weight: 600; }
+  .explore-grid .cell .thumb { height: 70px; border-radius: 8px; background: lightpink; margin-bottom: 10px; }
+
+  /* Masonry */
+  .masonry { columns: 3; column-gap: 16px; margin-top: 24px; }
+  .masonry .m { break-inside: avoid; border: 1px solid gainsboro; border-radius: 12px; padding: 16px; margin-bottom: 16px; font-size: 14px; font-weight: 600; }
+  .masonry .m .thumb { height: 90px; border-radius: 8px; background: lightsteelblue; margin-bottom: 10px; }
+
+  /* Pricing */
+  .price-hero { text-align: center; padding: 72px 24px 40px; }
+  .price-hero h1 { font-size: 48px; font-weight: 800; letter-spacing: -1px; }
+  .toggle { display: flex; gap: 8px; justify-content: center; margin-top: 28px; }
+  .toggle button { border: 1px solid silver; border-radius: 999px; padding: 9px 20px; font-size: 15px; font-weight: 600; }
+  .toggle button.on { background: black; color: white; border-color: black; }
+  .price-grid { max-width: 1100px; margin: 32px auto 0; padding: 0 24px 80px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .price-card { border: 1px solid gainsboro; border-radius: 16px; padding: 28px; }
+  .price-card.hot { border: 2px solid black; }
+  .price-card h3 { font-size: 19px; }
+  .price-card .badge { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; background: black; color: white; border-radius: 999px; padding: 4px 10px; }
+  .price-card .amount { font-size: 34px; font-weight: 800; margin-top: 14px; }
+  .price-card .was { color: dimgrey; text-decoration: line-through; font-size: 15px; }
+  .price-card .save { color: crimson; font-weight: 700; font-size: 14px; margin-top: 4px; }
+  .price-card .credits { font-size: 15px; margin-top: 12px; font-weight: 600; }
+  .price-card .renew { font-size: 13px; color: dimgrey; margin-top: 6px; }
+  .included { max-width: 900px; margin: 0 auto; padding: 0 24px 60px; }
+  .included ul { list-style: none; margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 15px; }
+  .price-faq { max-width: 900px; margin: 0 auto; padding: 0 24px 60px; }
+  .price-faq details { border-top: 1px solid gainsboro; padding: 16px 0; }
+  .price-faq summary { font-size: 16px; font-weight: 700; cursor: pointer; }
+  .price-faq p { color: dimgrey; margin-top: 8px; }
+  .price-foot { max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; display: flex; gap: 40px; flex-wrap: wrap; font-size: 14px; color: dimgrey; }
+  .price-foot h4 { color: black; font-size: 15px; margin-bottom: 10px; }
+  .price-foot ul { list-style: none; }
+  .price-foot li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ============ APP VIEW ============ -->
+<main id="view-app" class="view active">
+  <div class="promo">Black Friday Early Access is live! Get up to 61% off membership plans. <button style="color:white; font-weight:800; text-decoration:underline" data-nav="pricing">Upgrade now</button> · <span class="count" id="countHome">03:22:04:34</span></div>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">BeaconStack Lab</div>
+      <button data-dead="Create new">Create new</button>
+      <button data-dead="Discover">Discover</button>
+      <button data-dead="Design skills">Design skills</button>
+      <button data-dead="Your library">Your library</button>
+      <button data-dead="Design studio">Design studio</button>
+      <button data-dead="Image editor">Image editor</button>
+      <button data-dead="Team">Team</button>
+      <div class="spacer"></div>
+      <button class="upgrade" data-nav="pricing">Upgrade now</button>
+      <div class="auth"><a href="#" data-dead="Log in">Log in</a><a href="#" data-dead="Create an account">Create an account</a></div>
+    </aside>
+
+    <div style="flex:1">
+      <div id="skeleton">
+        <div class="sk" style="height:40px; width:60%"></div>
+        <div class="sk" style="height:24px; width:80%"></div>
+        <div class="sk" style="height:120px"></div>
+        <div class="sk" style="height:180px"></div>
+        <div class="sk" style="height:180px"></div>
+      </div>
+      <main class="main" id="appContent" style="display:none">
+
+        <div class="welcome">
+          <h1>Welcome to BeaconStack Lab 2.0</h1>
+          <p>Design is no longer a craft. It&#8217;s an intelligent decision.</p>
+        </div>
+
+        <div class="prompt-box">
+          <input id="promptInput" type="text" placeholder="Ask BeaconStack Lab to design a beautiful wedding poster / make a high-converting ecomm product image">
+          <div class="prompt-tools">
+            <span>Upload</span><span>Add skill</span><span>Enhance</span>
+            <button class="create" id="createBtn">Create</button>
+          </div>
+        </div>
+        <p class="chips-label">Explore our AI design skills</p>
+        <div class="chips"><span>Image generation</span><span>Logo &amp; brand</span><span>Packaging</span><span>Image editing</span><span>PPT &amp; PDF design</span><span>Interior design</span><span>Product design</span><span>Advertising</span><span>Web design</span><span>Print design</span><span>Video generation</span><span>Graphic design</span></div>
+
+        <section class="block">
+          <h2 class="sec">Tools</h2>
+          <div class="card-grid">
+            <div class="card"><div class="thumb"></div><h3>Image editor</h3><p>One-click image editing, from removing backgrounds to creating product photos</p></div>
+            <div class="card"><div class="thumb"></div><h3>Design studio</h3><p>One platform for all design needs</p></div>
+            <div class="card"><div class="thumb"></div><h3>Design skills</h3><p>Browse and activate BeaconStack Lab&#8217;s built-in design skills</p></div>
+            <div class="card"><div class="thumb"></div><h3>AI models</h3><p>Browse and choose from the latest AI models</p></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="sec">Explore</h2>
+          <div class="tabs" id="exploreTabs">
+            <button class="on" data-tab="all">All</button>
+            <button data-tab="branding">Branding</button>
+            <button data-tab="graphic">Graphic design</button>
+            <button data-tab="marketing">Marketing</button>
+            <button data-tab="ecommerce">E-commerce</button>
+            <button data-tab="social">Social media</button>
+            <button data-tab="video">Video</button>
+            <button data-tab="product">Product</button>
+            <button data-tab="aiart">AI art</button>
+            <button data-tab="uiux">UI &amp; UX</button>
+          </div>
+          <div class="explore-grid" id="exploreGrid"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="sec">Featured by BeaconStack Lab</h2>
+          <div class="card-grid" id="featuredGrid"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="sec">Catch inspiration anywhere.</h2>
+          <p style="color:dimgrey; margin-top:8px">Add a connector — Discover your favourite connectors</p>
+          <div class="chips" style="justify-content:flex-start"><span>Website</span><span>Instagram</span><span>Pinterest</span><span>TikTok</span><span>Behance</span><span>X</span><span>Google Drive</span><span>Shopify</span><span>Slack</span><span>YouTube</span><span>Notion</span><span>WordPress</span></div>
+        </section>
+
+        <section class="block">
+          <h2 class="sec">Black Friday skill examples</h2>
+          <div class="masonry" id="masonryGrid"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</main>
+
+<!-- ============ PRICING VIEW ============ -->
+<main id="view-pricing" class="view">
+  <div class="promo">Black Friday Early Access is live! Get up to 61% off membership plans. Upgrade now · <span class="count" id="countPricing">03:20:56:21</span></div>
+  <section class="price-hero">
+    <h1>Scale your ideas. Choose your plan.</h1>
+    <div class="toggle">
+      <button class="on" data-bill="annual">Annual</button>
+      <button data-bill="monthly">Monthly</button>
+    </div>
+    <p id="billNote" style="margin-top:16px; color:dimgrey">Annual billing prices shown. Monthly prices were not observed.</p>
+  </section>
+  <div class="price-grid" id="priceGrid">
+    <div class="price-card">
+      <h3>Starter</h3>
+      <div class="amount">$16/mo</div>
+      <div class="was">was $19</div>
+      <div class="save">16% off · Save $36</div>
+      <div class="credits">2,000 credits/mo</div>
+      <p style="font-size:14px; color:dimgrey; margin-top:8px">Billed annually</p>
+    </div>
+    <div class="price-card">
+      <h3>Basic</h3>
+      <div class="amount">$27/mo</div>
+      <div class="was">was $32</div>
+      <div class="save">16% off · Save $60</div>
+      <div class="credits">3,500 credits/mo</div>
+    </div>
+    <div class="price-card hot">
+      <h3>Pro</h3>
+      <span class="badge">Most popular</span>
+      <div class="amount">$39/mo</div>
+      <div class="was">was $90</div>
+      <div class="save">57% off · Save $594</div>
+      <div class="credits">11,000 credits/mo</div>
+      <div class="renew">Renews at $74/mo next year</div>
+    </div>
+    <div class="price-card">
+      <h3>Ultimate</h3>
+      <span class="badge">Best value</span>
+      <div class="amount">$79/mo</div>
+      <div class="was">was $199</div>
+      <div class="save">60% off · Save $1,400</div>
+      <div class="credits">27,000 credits/mo</div>
+      <div class="renew">Renews at $166/mo next year</div>
+    </div>
+  </div>
+  <div class="included">
+    <h2 class="sec">All plans include</h2>
+    <ul><li>100,000+ design skills</li><li>Unlimited relax generation</li><li>All core AI models</li><li>Commercial use</li><li>Priority generation speed</li><li>Private mode</li></ul>
+  </div>
+  <div class="price-faq">
+    <h2 class="sec">FAQ</h2>
+    <details><summary>How are credits consumed?</summary><p>Answer not recorded in the observation report.</p></details>
+    <details><summary>What does unlimited relax generation mean?</summary><p>Answer not recorded in the observation report.</p></details>
+  </div>
+  <div class="price-foot">
+    <div><h4>Product</h4><ul><li>Design agent</li><li>Design skills</li><li>Image editor</li><li>Design studio</li><li>Pricing</li></ul></div>
+    <div><h4>Resources</h4><ul><li>Blog</li><li>Help Center</li><li>API</li><li>Tutorials</li></ul></div>
+    <div><h4>Company</h4><ul><li>About</li><li>Careers</li><li>Contact</li></ul></div>
+    <div><h4>Theme</h4><ul><li>Auto</li><li>Dark</li><li>Light</li></ul></div>
+    <div><h4>Language</h4><ul><li>English</li></ul></div>
+  </div>
+</main>
+
+<script>
+  // Skeleton (~10 seconds, as observed) then app content.
+  setTimeout(function () {
+    document.getElementById('skeleton').style.display = 'none';
+    document.getElementById('appContent').style.display = 'block';
+  }, 10000);
+
+  // Countdowns tick every second from the observed snapshot values.
+  function startCountdown(elId, d, h, m, s) {
+    var total = ((d * 24 + h) * 60 + m) * 60 + s;
+    var el = document.getElementById(elId);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function render() {
+      var t = total;
+      var dd = Math.floor(t / 86400); t -= dd * 86400;
+      var hh = Math.floor(t / 3600); t -= hh * 3600;
+      var mm = Math.floor(t / 60); var ss = t - mm * 60;
+      el.textContent = pad(dd) + ':' + pad(hh) + ':' + pad(mm) + ':' + pad(ss);
+    }
+    render();
+    setInterval(function () { if (total > 0) { total -= 1; render(); } }, 1000);
+  }
+  startCountdown('countHome', 3, 22, 4, 34);
+  startCountdown('countPricing', 3, 20, 56, 21);
+
+  // Dead links (destination not observed): do nothing.
+  document.querySelectorAll('[data-dead]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // View switching: app <-> pricing.
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); showView(el.getAttribute('data-nav')); });
+  });
+
+  // Explore tabs: E-commerce switches the grid; other tabs are not observed.
+  var ecommerce = ['Amazon Product Main Image', 'A+ Content', 'Amazon Storefront', 'Advertising Banner', 'T-shirt Design', 'Product Packaging', 'Listing Page', 'Lifestyle Shot', 'Logo Design', 'Advertising Poster'];
+  var exploreGrid = document.getElementById('exploreGrid');
+  function renderExplore(items, note) {
+    exploreGrid.innerHTML = '';
+    items.forEach(function (name) {
+      var c = document.createElement('div');
+      c.className = 'cell';
+      c.innerHTML = '<div class="thumb"></div>' + name;
+      exploreGrid.appendChild(c);
+    });
+    if (note) {
+      var n = document.createElement('p');
+      n.style.cssText = 'grid-column: 1 / -1; color: dimgrey; font-size: 14px;';
+      n.textContent = note;
+      exploreGrid.appendChild(n);
+    }
+  }
+  renderExplore(ecommerce, 'Grid shown for the E-commerce tab (observed). Other tabs were not observed.');
+  document.querySelectorAll('#exploreTabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#exploreTabs button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      if (btn.getAttribute('data-tab') === 'ecommerce') {
+        renderExplore(ecommerce, 'Grid shown for the E-commerce tab (observed). Other tabs were not observed.');
+      } else {
+        renderExplore([], 'Content of this tab was not observed.');
+      }
+    });
+  });
+
+  // Featured skill cards.
+  var featured = ['Brand Identity Generator', 'PPT Designer', 'Amazon Product A+ Content', 'T-shirt Design', 'Logo Design', 'Logo Redesign', 'Poster', 'Packaging', 'Business Card', 'Ad Generator', 'Flyer Design', 'Brochure Design', 'Product Photo', 'Video Ad Generator', 'Invitation Design', 'Sticker Design', 'Icon Set Design', 'Business Name Generator'];
+  var fg = document.getElementById('featuredGrid');
+  featured.forEach(function (name) {
+    var c = document.createElement('div');
+    c.className = 'card';
+    c.innerHTML = '<div class="thumb"></div><h3>' + name + '</h3>';
+    fg.appendChild(c);
+  });
+
+  // Masonry Black Friday examples.
+  var masonry = ['Black Friday Sale Banner', 'Black Friday Email Campaign', 'Holiday Ad', 'Poster 11.27', 'E-Commerce Promotion', 'Black Friday Countdown', 'Sale Poster', 'Christmas Sale Promo', 'Product Image Studio', 'E-commerce Banner', 'Black Friday Flash Sale', 'Christmas Event Poster'];
+  var mg = document.getElementById('masonryGrid');
+  masonry.forEach(function (name) {
+    var c = document.createElement('div');
+    c.className = 'm';
+    c.innerHTML = '<div class="thumb"></div>' + name;
+    mg.appendChild(c);
+  });
+
+  // Prompt box: Create button appears after typing (behaviour not observed — applied per spec).
+  var promptInput = document.getElementById('promptInput');
+  var createBtn = document.getElementById('createBtn');
+  promptInput.addEventListener('input', function () {
+    if (promptInput.value.trim().length > 0) { createBtn.classList.add('show'); }
+    else { createBtn.classList.remove('show'); }
+  });
+
+  // Pricing toggle: Monthly prices were not observed.
+  document.querySelectorAll('.toggle button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.toggle button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      var note = document.getElementById('billNote');
+      if (btn.getAttribute('data-bill') === 'monthly') {
+        note.textContent = 'Monthly prices were not observed (only annual Black Friday prices were recorded).';
+      } else {
+        note.textContent = 'Annual billing prices shown. Monthly prices were not observed.';
+      }
+    });
+  });
+</script>
+</body>
+</html>
