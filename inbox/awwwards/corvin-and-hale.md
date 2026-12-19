@@ -1,0 +1,149 @@
+---
+title: Corvin & Hale
+sourceUrl: https://bruunhjejle.dk/
+siteType: Business & Services
+author: tole
+tags: law-firm, editorial-hero, case-list, people-search, serif-display
+---
+
+# Corvin & Hale
+
+## Role
+
+You are a front-end developer building the single-page homepage of Corvin & Hale, a fictional law firm whose practice centres on complex transactions and disputes. The page is one long scrolling document, not a set of separate pages. A narrow vertical rail runs down the left edge carrying a date and time. The opening screen is a full-bleed photographic hero of a brick building with arched windows under a blue sky, with a small eyebrow line, a very large elegant serif headline in white, a short read-more link, and one gold circular button whose label was never verified. Below the hero the page turns quiet and editorial: dark text on an off-white ground, a list of the latest cases with small images, a people-search section with a text field and two filter controls, a careers block, an events block that currently shows no results, a latest-news list with dates, a follow-us block, and a footer with the firm's fictional address and an award line. There is no second page, no case destination, no news article, no employee profile, no login, and no working search. Everything that looks like a link is presentational unless this prompt says otherwise.
+
+An honesty note governs the whole build, and it must shape how confidently you render each part. Only the left rail and the hero were seen on screen in the original observation. The sections below the hero are known from the page's text content — their headings, item wording in translation, order, and control labels — but their exact on-screen appearance, spacing, image treatment, and column arrangement were not fully verified, because an overlay blocked the page while it was being scrolled. A later rendered capture at desktop and mobile sizes confirmed the page loads, fades its main content in, and presents a mobile header with a menu button and a logo position, but the same overlay locked the page height to the viewport, so scrolling, hovering over the real content, and clicking through could not be exercised. Build the below-hero sections in a calm, plausible editorial arrangement that fits the verified hero and palette, and do not present that arrangement, in code comments or visible copy, as recovered fact. Where this prompt gives a layout decision for an unverified area, follow it consistently and add nothing extra.
+
+## Goal
+
+The page should feel like a printed annual report that happens to be on a screen: restrained, spacious, and confident, with authority carried by typography rather than decoration. The hero does the emotional work — warm brick, blue sky, and a large white serif sentence laid over the photograph — while everything beneath it is deliberately plain: off-white ground, near-black text, hairline separations, small images beside list items, and a single gold accent used sparingly, most visibly in the circular hero button. Motion is almost entirely fading and small colour changes. The main content fades in slowly on arrival; links and headings shift colour or opacity quickly on hover; teaser images transform gently. Nothing bounces, slides in from off-screen, parallaxes, or loops for decoration. Every photograph is a labelled placeholder box; no real photography, logo, crest, or artwork is loaded, and no real firm, client, person, place, or award is named anywhere on the page.
+
+## Rules
+
+- Use only the fictional firm name, case headlines, news headlines, dates, award line, address, and copy written in this prompt. Invent no further clients, partners, practice areas, rankings, prices, phone numbers, or contact details.
+- Keep the palette to the seven measured colours in the palette section. Do not add further hex values anywhere, including shadows, gradients, borders, placeholder fills, and focus rings; the warm brick and blue sky inside the hero placeholder are described in words and mixed from those colours at partial opacity, or shown as a labelled placeholder face.
+- Motion must follow the motion table. Rendered timings take priority, then measured stylesheet values. Where a duration is marked not recorded, keep that element settled in its final readable state with no invented timing.
+- This is a single page. The hero read-more link, the more-cases and more-news links, the careers links, the all-events link, the follow links, and every case and news item are static, inert text or inert controls, because no destination was verified. None of them opens a page, a panel, or an overlay.
+- The people search is presentational: the text field accepts typing and the filter controls render, but searching filters nothing, submits nothing, and shows no results state, because no search was ever performed or observed.
+- The date and time in the left rail are static text exactly as written in this prompt. Do not build a live clock, do not read the visitor's system time, and do not update the rail after load.
+- The gold circular button in the hero is unlabelled. Its purpose was not verified, so give it no text, no icon, no tooltip, and no action; it is a gold disc and nothing more.
+- Placeholder boxes carry a short label naming what belongs there, for example "Placeholder: hero photograph — brick building with arched windows".
+- Respect reduced-motion preferences: under reduced motion every fade is skipped, all content appears settled and fully opaque, and hover colour changes apply instantly or not at all.
+- No banner, popup, consent prompt, chat widget, award badge overlay, or newsletter modal appears anywhere on the page.
+
+# Replica Specification
+
+## §1 Palette and type
+
+Measured colours, and only these seven hex values:
+
+- Off-white #F6F6F2: the page background below the hero and the ground of every editorial section; a warm paper white, never a cold blue-white.
+- White #FFFFFF: the hero headline, eyebrow, and link over the photograph, and the lightest placeholder faces.
+- Near-black #1F2122: the main text colour on the off-white ground — headings, list items, footer text, and the left-rail date line.
+- Warm grey #464747: secondary text, dates, small labels, hairline rules at partial opacity, and quiet placeholder faces.
+- Gold ochre #AE8420: the primary accent; it matches the observed gold circular button in the hero and is the colour for small accents, active states, and the occasional rule or marker. Use it sparingly — a disc, a short rule, a label — never as a large field.
+- Deep gold #98741C: the darker companion to the accent, for the pressed or hovered state of gold elements and for small gold text that must stay legible on off-white.
+- Brick red #E3463D: a second measured primary value whose live role was not verified. Do not use it as a field, a button, or a headline colour. At most it may tint the brick area of the hero placeholder at low opacity, where warm brick is described in words; if in doubt, leave it out of the visible page entirely rather than guessing a role for it.
+
+Colour beyond these values — the warm brown brick and the blue sky of the hero photograph, and whatever colours the small case and news images contain — is described in words only and mixed at partial opacity from the palette above. No further hex value is introduced for them. The overall impression is a paper-white page with near-black type and one gold accent, opened by a single warm photographic field.
+
+Typography by character only, never by name. Two voices carry the page. The first is a large, elegant, high-contrast serif with refined, slightly delicate strokes: it sets the hero headline at display size and may set the large section headings below the hero, giving the firm its editorial, almost literary register. The second is a plain, clean, humanist sans-serif in regular and semibold weights: it sets the eyebrow, the left-rail date line, body text, list items, dates, form labels, buttons, and the footer. Small labels are set in the sans at small sizes, sometimes letterspaced, never in the serif. Nothing is set in a monospace face, and italic is not used as a display treatment. Line lengths for body text stay moderate; the hero headline is allowed to run wide across the photograph and break naturally over several lines. Headings below the hero are large but not enormous — this is a law firm, not a poster — and list-item headlines sit at a comfortable reading size in the sans or the serif, consistently one or the other within each list.
+
+## Left rail — date and time
+
+Down the left edge of the page runs a narrow vertical rail, present from the first screen. It carries one line of small sans-serif text: the date and time, written statically as "Wednesday 9 December 2026 — 10:39". The text is set vertically, reading bottom-to-top or top-to-bottom as a single rotated line, in near-black on the off-white ground where it passes below the hero and remaining legible where it crosses the hero photograph — a build decision, since the exact treatment over the photograph was not recorded, is to keep the rail on its own off-white strip so the line never sits directly on the image. The rail is furniture, not navigation: it contains no links, no menu button, no logo, and no social icons, and it does not change as the page scrolls beyond staying in place or scrolling away with the document; either behaviour is acceptable because neither was verified, but it must never update its time. Keep the rail narrow — a margin with a sentence in it, not a sidebar with content — and let the main column begin clear of it with generous white space.
+
+## Hero — brick building and serif headline
+
+The hero fills the first viewport, edge to edge, with a full-bleed photograph: a warm brown brick building with tall arched windows, seen from slightly below, under a clear blue sky. Build it as a labelled placeholder box reading "Placeholder: hero photograph — brick building with arched windows under a blue sky", its face washed in warm brick and sky tones described in words and mixed from the palette at partial opacity, so the white type over it stays legible. Over the photograph, set in white, three elements in this order: a small sans-serif eyebrow, "About Corvin & Hale"; beneath it the headline in the large elegant serif, "We are a leading law firm focused on complex transactions and disputes."; and beneath that a short link, "Read more". The text block sits in the lower or middle portion of the frame with wide margins, the headline allowed to break over several lines at display size, the eyebrow letterspaced and quiet above it. The "Read more" link is inert: it underlines or shifts opacity on hover with the measured link timing, but choosing it opens nothing. Somewhere in the hero — a build decision places it low in the frame, clear of the text block — sits one gold circular button, a plain disc in the gold ochre, with no label, icon, or action. There is no strapline paragraph, no statistic row, no client logo strip, no scroll cue, and no second button in the hero. The hero content arrives with the page fade described in the motion table and then rests settled; no slide, scale, or parallax entrance was recorded, so build none.
+
+## Latest cases
+
+Below the hero, on the off-white ground, the first editorial section is headed "Latest cases" in large type. Beneath the heading, four case items stand as a list, each with a small image beside its headline. Build each image as a labelled placeholder box, for example "Placeholder: case image", in quiet warm-grey and off-white tones. The four fictional headlines, in order:
+
+1. "Northgate Logistics and P. Alden form a joint venture and agree to acquire Harborline Freight"
+2. "Calder Group acquires Damaris Solutions"
+3. "Meridian Partners buys 206 homes in the Northhaven harbour district"
+4. "Halloran Group acquires a majority stake in the Lakeside Pavilion"
+
+The arrangement of the list — one column of rows with thumbnails, or a two-by-two grid — was not verified on screen; choose one calm arrangement and keep it consistent: rows separated by hairline rules, thumbnail at one side, headline at reading size, is the safer editorial reading. On hover, a case item's image transforms gently and its headline shifts colour, both with the measured teaser timings in the motion table; build the image transform as a very slight scale inside its frame so the placeholder face moves without breaking the layout, and note that the exact transform was measured as a property, not seen, so keep it subtle. Choosing a case opens nothing. Beneath the list, a single link, "More cases", inert, closes the section. There are no dates, tags, practice-area labels, or summaries on the case items, because none were recorded; do not invent them.
+
+## Who are you looking for? — people search
+
+The next section is headed "Who are you looking for?" and contains the firm's people search. Its controls, in order, are: a text field labelled for full-text search, a "Search" button, a filter control labelled "Specialism ›", a filter control labelled "Job title ›", and a link or button labelled "All employees". Build them as a plain, well-spaced form row or stacked group on the off-white ground: a simple bordered input with its label, a solid or outlined search button in near-black or gold, and the two filter controls rendered as quiet bordered buttons with their chevron, closed. The whole form is presentational. Typing in the field is allowed; pressing "Search" does nothing; the filter controls open no menu; "All employees" leads nowhere. No employee cards, portraits, names, or result counts appear in this section, because none were observed — the section is the search furniture alone, with white space around it. The expanding-summary behaviour measured in the stylesheet for search controls is recorded in the motion table, but since no expansion was ever seen, the controls stay in their closed, settled state; if a filter control is given a hover state, it uses the measured link timing and nothing more.
+
+## Careers
+
+The careers section pairs a small heading, "Careers", with a larger line, "Take the next step with us", set in the serif at section-heading size. Two inert links accompany it: "Read more" and "See open positions". That is the whole recorded content of the section: no photograph, no list of vacancies, no testimonial from an employee, no statistics about the firm, and no application form. Build it as a spacious text block on the off-white ground, possibly with a short gold rule above the small heading as the one accent, and let the white space carry it. Whether the original section carries imagery was not verified; adding a labelled placeholder image beside the text is acceptable as a build decision, but adding invented copy about working at the firm is not. Both links shift on hover with the measured link timing and open nothing.
+
+## Events
+
+The events section is headed "Events" and currently contains one line of text, "No results found", followed by an inert link, "All events". Build exactly that: heading, the empty-state line in quiet warm-grey sans, and the link. Do not invent upcoming events, dates, venues, speakers, or a calendar grid to fill the space; the emptiness is the content, and it should look deliberate rather than broken — generous spacing, the line set at reading size, the link beneath it. No filter, search field, or category tab belongs in this section, because none was recorded.
+
+## Latest — news list
+
+The news section is headed "Latest" and lists four items, each with a small image, a headline, and a date. Build each image as a labelled placeholder box, for example "Placeholder: news image". The four fictional items, in order, with their dates:
+
+1. "Corvin & Hale moves into Band 1 in the Meridian FinTech rankings" — 3 December 2026
+2. "Corvin & Hale becomes the exclusive member of the Alliance of Independent Firms" — 12 November 2026
+3. "Nadia Marlow selected for Young in Property 2026" — 12 November 2026
+4. "The Corvin & Hale intellectual property team recognised in the Copyright Review…" — 22 October 2026
+
+Keep the trailing ellipsis on the fourth headline exactly as written; do not complete it. Dates sit in small warm-grey sans beside or beneath each headline, consistently placed. As with the cases, the exact arrangement was not verified on screen; use the same calm list treatment as the cases section so the two lists read as siblings, with the same hover behaviour — image transforming gently, headline shifting colour, both on the measured teaser timings — and the same inertness: choosing an item opens nothing. Beneath the list, one inert link, "More news", closes the section. There are no category tags, author names, or summaries on the items.
+
+## Follow Corvin & Hale
+
+The follow section pairs the heading "Follow Corvin & Hale" with the line "Stay up to date", and one sentence of body text: "Follow the latest news from Corvin & Hale on our professional network." Two inert links follow: "Follow on the professional network" and "Follow on the photo network". Build it as a quiet text block on the off-white ground, heading in the serif or semibold sans at section size, sentence at reading size, links beneath in a row or stacked. No embedded feed, follower counts, platform logos, or social icons were recorded, so none are built; the links are text, they shift on hover with the measured link timing, and they open nothing. Do not name any real platform anywhere in this section.
+
+## Footer
+
+The page ends with a footer on the off-white ground, separated from the section above by a hairline rule. It carries, in small plain sans: the firm's fictional legal line, "Corvin & Hale LLP, 14 Meridian Row, Northhaven"; the fictional contact address hello@corvinandhale.example; and an award line, "Meridian Legal Awards 2026 / Law Firm of the Year". Arrange them as quiet columns or a single stacked block with generous spacing — the exact footer arrangement was not verified on screen, so choose one calm arrangement and keep every item inert text. There is no phone number, no registration number, no map, no newsletter field, no legal link row, and no back-to-top button, because none of those were recorded in a form this prompt may reproduce; the address and award line above are the footer's whole recorded furniture. Footer links, if any item is styled as one, shift colour on hover with the measured link timing and open nothing. The footer takes part in the page fade on arrival, as recorded in the motion table.
+
+## §8A Motion Table
+
+Rendered capture was taken at a desktop viewport of 1440 by 900 and a mobile viewport of 390 by 844. On both, the page loaded and exactly one animation system fired: the main content blocks and the footer faded in over 1200 ms, nine started events on desktop and eight on mobile, with sampled opacity rising from 0 to 1 and no transform at any point. That confirms the slow page fade-in that the earlier stylesheet-only table had recorded but never seen. Everything else in that earlier table remains stylesheet-measured only, for an honest reason: an overlay present on the page locked the document height to the viewport on both sizes, so the capture could not scroll through the sections, could not hover the real links, cases, or news items, and clicked nothing. No hover transition, header hide/show, menu animation, or teaser transform was therefore exercised in rendered capture, and none is claimed as seen. The headline against the earlier table is thus narrow but real: the 1200 ms fade-in is now rendered fact on two viewports, with an ease curve at keyframe level, while the dominant 250 ms link-and-button system and the 500 ms teaser-image transform stay measured from the stylesheet, plausible and precisely timed, but unverified on screen. Build the fade-in exactly as rendered; build the hover systems at their measured timings because they are the page's recorded interaction language; and where the table says not recorded, build nothing and leave the element settled.
+
+| Animation | Trigger | Element | Effect | Duration | Delay | Easing | Keyframes | Status |
+|---|---|---|---|---|---|---|---|---|
+| Page fade-in | Load | Main content blocks and footer | Opacity rises from 0 to 1 with no movement; nine started events on desktop, eight on mobile | 1200 ms | 0 ms | ease at keyframe level | fadeIn, opacity 0 to 1, one iteration | Measured in rendered capture on both viewports and in the stylesheet; built |
+| Link and button colour and opacity | Hover, focus, or active | Text links, call-to-action and download-link pseudo-elements, form-action and pager pseudo-elements, menu links, footer links, social-link pseudo-elements | Colour, opacity, background-colour, border-colour, or padding-left change; formatted-text links fade to opacity 0.6 | 250 ms | not recorded | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; hover not exercised in rendered capture; built at measured timing |
+| Teaser image transform | Hover | Case, news, employee, event, and portrait teaser image containers | Transform, built as a very slight scale inside the frame | 500 ms | not recorded | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; exact transform not seen; built subtly |
+| Teaser heading colour | Hover | Case and news item headings | Colour change | 250 ms | not recorded | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; built |
+| Header background and hide/show | Scroll | Site header main container | Background-colour and transform change as the header hides and returns | 250 ms | 250 ms on the background-colour when hiding only | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; scroll behaviour not verified; build only if a header is present, otherwise omit |
+| Menu lines | Menu open or close | Header menu-open lines and menu-overlay close lines | Width and background-colour change | 250 ms | not recorded | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; no menu was opened; the mobile menu button itself was present in capture, its animation was not |
+| Menu-overlay gridlines | Menu overlay open | Fading gridline items in the menu overlay | Opacity fade, staggered by line | 100 ms, 400 ms, and 250 ms by line and state | 600 ms and 500 ms by line | linear | not recorded | Measured from stylesheet; not verified on screen; no menu overlay is built |
+| Fading gridlines | Menu overlay | Gridline items hiding | Opacity fade | 600 ms | not recorded | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; not verified; not built |
+| Grid-mode show | Grid mode | Grid-mode overlay element | Opacity fade | 200 ms | not recorded | ease | not recorded | Measured from stylesheet; not verified; not built |
+| Search summary | Click or expand | People-search summary and its pseudo-element | Padding and transform change | 250 ms | not recorded | cubic-bezier(0.25, 0.46, 0.45, 0.94) | not recorded | Measured from stylesheet; no expansion was seen; controls stay closed and settled |
+| Loading throbber letters | Loading | Loading indicator letterforms | Letter animation, looping | 500 ms, infinite | not recorded | linear | letterAnimation | Measured from stylesheet; not verified; not built |
+| Stripes keyframe | not recorded | Striped background element | Background-position animation | not recorded | not recorded | not recorded | animate-stripes | Keyframe present in stylesheet with no verified duration; no duration assigned; not built |
+| Scroll effects | Scroll | Page sections | Any scroll-triggered change | not recorded | not recorded | not recorded | not recorded | Not recorded — scrolling was blocked in observation and capture; sections rest settled, no reveal animation invented |
+| Second page | Click | Any destination page | Navigation | not recorded | not recorded | not recorded | not recorded | Not recorded — no second page was observed; none is built |
+| Reload behaviour | Reload | Whole page | Any change beyond the load fade | not recorded | not recorded | not recorded | not recorded | Not recorded — build the same settled page with the same fade-in |
+
+## Responsive
+
+Responsive behaviour was not verified beyond two facts: the page loads at a mobile viewport of 390 by 844 as well as at desktop 1440 by 900, the same 1200 ms fade-in runs at both sizes, and the mobile capture shows a header row with a menu button at the top left and a logo position at the top right. How the hero, rail, lists, and search rearrange at phone width was not seen, because the overlay locked the page height in capture and the original observation used one desktop viewport. The following is therefore a build decision, not recovered fact, and it should be implemented plainly and consistently. At narrow widths, the left rail becomes a slim top strip carrying the same static date line horizontally, or is dropped to a single quiet line above the hero; the hero headline scales down to fit the frame while staying in the serif and in white over the placeholder; the case and news lists become a single column with the thumbnail above or beside each headline; the people-search controls stack full-width; and the footer stacks its lines. At desktop widths, keep the rail, the wide hero text block, and the editorial lists with generous margins. Nothing may overflow horizontally at either size, the gold disc must remain visible in the hero at both, and no content may be hidden behind the rail or the mobile header. Do not claim any breakpoint as measured; choose sensible ones and keep the page's character identical across them.
+
+## What does not exist
+
+- No second page of any kind: no case page, news article, employee profile, careers listing, events archive, or about page.
+- No working search: the people-search field and filters never filter, submit, or show results.
+- No live clock: the rail date and time are static text and never update.
+- No label, icon, tooltip, or action on the gold circular hero button.
+- No real firm, client, person, place, platform, award body, or ranking is named; every name on the page is the fictional one written in this prompt.
+- No real photography, logo, crest, or artwork: every image is a labelled placeholder box.
+- No phone number, registration number, map, or street address beyond the fictional footer line.
+- No banner, popup, consent prompt, chat widget, newsletter modal, or award badge overlay.
+- No menu overlay, gridline animation, loading throbber, or grid-mode layer is built, even though their timings were measured in the stylesheet; the mobile menu button, if rendered, is inert.
+- No scroll-triggered reveal, parallax, carousel, slider, accordion, tab set, or video anywhere on the page.
+- No invented practice areas, partner names, statistics, testimonials, or vacancy listings in the careers section or anywhere else.
+- No event listings: the events section shows its empty state exactly as written.
+
+## Build
+
+Build one self-contained page with semantic HTML and CSS, plus the smallest amount of scripting needed for the load fade if CSS alone cannot express it; no external assets, fonts, images, or libraries are loaded. Use generic serif and sans-serif font families chosen to match the character described in the palette section, and only the seven measured hex values for colour. Structure the document in the order given: rail, hero, latest cases, people search, careers, events, latest news, follow, footer. Every image is a placeholder box with a visible short label. Every link and control that this prompt calls inert must be genuinely inert — no navigation, no overlay, no submission — while still showing its measured hover treatment where one is specified. The page fade-in runs once on load over 1200 ms with an ease curve, bringing the main content and footer from transparent to fully opaque with no movement; under reduced motion, and if scripting is unavailable, the page simply appears settled and fully opaque. Hover transitions use the measured 250 ms and 500 ms timings with the recorded easing curve. Keep the layout editorial and spacious at desktop width and stacked and legible at phone width, with no horizontal overflow at either.
+
+## Verify
+
+Check the finished page against this prompt before calling it done. Confirm the header information is not rendered on the page and the fictional firm name is the only firm name anywhere. Confirm the hero shows the eyebrow, the serif headline, the inert read-more link, and one unlabelled gold disc over a labelled placeholder, with the static date line in the rail. Count the case items (four), the news items (four, the fourth keeping its trailing ellipsis), and the search controls (field, search button, two filters, all-employees control). Confirm the events section shows only its heading, empty-state line, and link. Confirm the footer carries only the fictional legal line, the example contact address, and the fictional award line. Search the build for any hex value outside the seven measured colours, any real-world firm, client, person, place, or platform name, any phone number, and any banner or popup element; there must be none. Load the page and confirm the content fades in once over about 1200 ms with no movement, then rests settled; hover a link, a case item, and a news item and confirm the quick colour or opacity shift and the gentle image transform; click every link and control and confirm nothing navigates, opens, or submits. Finally, view the page at a phone width and a desktop width and confirm nothing overflows, the rail or its top-strip replacement stays legible, and the page reads as the same quiet editorial document at both sizes.
