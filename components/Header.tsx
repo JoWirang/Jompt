@@ -10,6 +10,7 @@ const link =
   "transition-colors duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:text-black";
 // No display class here: the bar button adds "hidden sm:inline-flex" and the phone menu adds "inline-flex",
 // because two display utilities in one class list fight and the later one in the stylesheet wins.
+const GITHUB = "https://github.com/JoWirang/Jompt";
 const solid =
   "min-h-10 items-center rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-85";
 
@@ -95,6 +96,9 @@ export default function Header({ accounts, soon = false }: { accounts: boolean; 
             <Link className={link} href="/pricing">
               {t("foot.pricing")}
             </Link>
+            <a className={link} href={GITHUB} target="_blank" rel="noopener noreferrer">
+              {t("nav.github")}
+            </a>
           </nav>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
@@ -141,6 +145,9 @@ export default function Header({ accounts, soon = false }: { accounts: boolean; 
           <Link href="/pricing" className={row} onClick={() => setOpen(false)}>
             {t("foot.pricing")}
           </Link>
+          <a href={GITHUB} target="_blank" rel="noopener noreferrer" className={row} onClick={() => setOpen(false)}>
+            {t("nav.github")}
+          </a>
           {accounts && !(soon && !signedIn) ? (
             signedIn ? (
               <Link href="/account" className={`${row} font-medium sm:hidden`} onClick={() => setOpen(false)}>

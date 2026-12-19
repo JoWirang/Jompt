@@ -13,6 +13,7 @@ const D = {
   "lang.label": ["Language", "Bahasa"],
   "nav.home": ["Jompt home", "Beranda Jompt"],
   "nav.templates": ["Templates", "Template"],
+  "nav.github": ["GitHub", "GitHub"],
   "nav.faq": ["FAQ", "FAQ"],
   "nav.signIn": ["Sign in", "Masuk"],
   "nav.signUp": ["Sign up", "Daftar"],
