@@ -38,6 +38,10 @@ export async function generateStaticParams() {
   return all.items.map((r) => ({ slug: r.slug }));
 }
 
+async function hasOriginalShot(slug: string) {
+  return Boolean((originalStatus as Record<string, { shot: boolean }>)[slug]?.shot);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const r = await store.getBySlug(slug);
@@ -45,12 +49,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = `${r.title} — website prompt | Jompt`;
   const description = `Free prompt to recreate the ${r.title} website 1:1${r.siteType ? ` (${r.siteType})` : ""}, with a live preview. ${r.category}, ${r.style} style.`;
   const url = `/templates/${r.slug}`;
+  // Screenshot of the template when we have one, else the site-wide card.
+  const images = [{ url: (await hasOriginalShot(r.slug)) ? `/originals/${encodeURIComponent(r.slug)}.webp` : "/opengraph-image.png" }];
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: "Jompt", type: "article" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description, url, siteName: "Jompt", type: "article", images },
+    twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
   };
 }
 
@@ -72,6 +78,28 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
       : null;
   // The preview does not use the prompt text; keep it out of its props.
   const previewRecord = { ...record, prompt: "" };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        name: `${record.title} — website prompt`,
+        url: `https://jompt.my.id/templates/${record.slug}`,
+        description: `Free prompt to recreate the ${record.title} website 1:1.`,
+        genre: record.siteType ?? record.category,
+        isAccessibleForFree: true,
+        isPartOf: { "@id": "https://jompt.my.id/#website" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Jompt", item: "https://jompt.my.id/" },
+          { "@type": "ListItem", position: 2, name: "Templates", item: "https://jompt.my.id/templates" },
+          { "@type": "ListItem", position: 3, name: record.title },
+        ],
+      },
+    ],
+  };
   // Templates without a generated (rebuilt) preview show the real site, labelled "Original site".
   const isGenerated = record.slug === "adcker" || record.rebuiltRank != null;
   const realUrl = realSiteUrl(record.sourceUrl);
@@ -91,6 +119,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
 
   return (
     <div className="mx-auto max-w-[1264px] 2xl:max-w-[1480px] px-4 py-10 md:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="text-xs leading-5 text-neutral-500 [&_a]:inline-block [&_a]:py-1">
         <ListLink ns="home" href="/" className="hover:text-[#171717]">
           <Tx k="d.home" />
