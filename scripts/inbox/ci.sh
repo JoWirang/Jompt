@@ -60,9 +60,11 @@ publish_main() {
     local msg
     msg=$(node -e "
       const r=require('$RESULT');const g={};for(const a of r.accepted)g[a.gallery]=(g[a.gallery]||0)+1;
-      const per=Object.entries(g).map(([k,v])=>k+' '+v).join(', ');
-      console.log('Import '+r.accepted.length+' prompts from the inbox\n\n'+per+'. Catalog: '+r.catalogBefore+' -> '+r.catalogAfter+'.');")
-    git add data/prompts data/site-types.json
+      const per=Object.entries(g).map(([k,v])=>k+' '+v).join(', ');const rp=r.replaced.length?' '+r.replaced.length+' replaced old templates.':'';
+      console.log('Import '+r.accepted.length+' prompts from the inbox\n\n'+per+'. Catalog: '+r.catalogBefore+' -> '+r.catalogAfter+'.'+rp);")
+    git add -A data/prompts data/site-types.json
+    # a remake with a new real-site address also drops its old screenshot so it gets retaken
+    for p in data/original-status.json data/original-failures.json public/originals; do [ -e "$p" ] && git add -A "$p"; done
     git commit --quiet -m "$msg"
     if git push --quiet "$REMOTE" "HEAD:$MAIN"; then echo "Pushed to $MAIN."; return; fi
     if [ "$attempt" -ge 4 ]; then echo "Could not push to $MAIN after $attempt tries." >&2; exit 1; fi

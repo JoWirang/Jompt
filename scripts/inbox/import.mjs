@@ -74,8 +74,9 @@ async function finish() {
 async function loadCatalog() {
   const manifest = await readJson(path.join(DATA, "index.json"));
   const records = [];
+  const shardOf = new Map();
   for (const shard of manifest.shards) {
-    for (const r of (await readJson(path.join(DATA, shard))).items) records.push(r);
+    for (const r of (await readJson(path.join(DATA, shard))).items) { records.push(r); shardOf.set(r.slug, shard); }
   }
   const bySlug = new Map(records.map((r) => [r.slug, r]));
   const byKey = new Map();
@@ -100,7 +101,7 @@ async function loadCatalog() {
     categoryByType[t] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
   }
   const model = JSON.parse(await fs.readFile(path.join(HERE, "site-type-model.json"), "utf-8").catch(() => "{}"));
-  return { manifest, records, bySlug, byKey, siteTypes, categoryByType, model };
+  return { manifest, records, bySlug, byKey, shardOf, siteTypes, categoryByType, model };
 }
 
 function documentFrequency(records) {
@@ -142,8 +143,9 @@ async function run() {
   const batch = found.slice(0, maxFiles);
   const deferred = found.slice(maxFiles).map((f) => f.path);
 
-  const result = { date: today, accepted: [], duplicates: [], rejected: [], deferred, ignored: ignored.map((i) => ({ path: i.path, reason: i.reason })), warnings: [], lowConfidence: [], renamed: [] };
+  const result = { date: today, accepted: [], duplicates: [], rejected: [], deferred, ignored: ignored.map((i) => ({ path: i.path, reason: i.reason })), warnings: [], lowConfidence: [], renamed: [], replaced: [], kept: [] };
   const pending = []; // records to add
+  const updates = []; // { old, rec } remakes that replace an existing record in place
   const batchKeys = new Map();
   const batchSlugs = new Set();
   let df = null;
@@ -174,8 +176,19 @@ async function run() {
     if (reasons.length) { reject(f, reasons); continue; }
 
     // Same site already in the catalog or earlier in this batch: skipped, not an error.
-    const dupOf = cat.byKey.get(src.key) ?? batchKeys.get(src.key);
-    if (dupOf) { result.duplicates.push({ path: f.path, of: dupOf }); continue; }
+    // A second file for a site that is already in the catalog is a REMAKE: it replaces the old
+    // record in place (id, slug, price and preview stay, so URLs and screenshots stay valid).
+    // Not replaced: a site twice in this batch, a manifest-only alias, a bespoke rebuilt template
+    // (its preview was built from the old prompt) and a file whose prompt did not change.
+    const inBatch = batchKeys.get(src.key);
+    if (inBatch) { result.duplicates.push({ path: f.path, of: inBatch }); continue; }
+    let existingSlug = cat.byKey.get(src.key);
+    // Same file name and same real-site host but another page of it (the agent moved the address): still a remake.
+    if (!existingSlug && cat.bySlug.has(f.name) && urlKey(cat.bySlug.get(f.name).sourceUrl)?.host === src.host) existingSlug = f.name;
+    const old = existingSlug ? cat.bySlug.get(existingSlug) : null;
+    if (existingSlug && !old) { result.duplicates.push({ path: f.path, of: existingSlug }); continue; }
+    if (old?.previewSite) { result.duplicates.push({ path: f.path, of: old.slug, note: "rebuilt-kept" }); result.kept.push({ path: f.path, slug: old.slug, why: "bespoke rebuilt template, its preview is built from the old prompt" }); continue; }
+    if (old && old.prompt.trim() === body.trim()) { result.duplicates.push({ path: f.path, of: old.slug, note: "same-prompt" }); continue; }
 
     df ??= documentFrequency(cat.records);
     const checks = checkPrompt({ title, body, srcHost: src.host, df, total: cat.records.length, foreignCopyOk: /^(true|yes|1)$/i.test(meta.foreignCopy ?? "") });
@@ -186,9 +199,9 @@ async function run() {
     if (f.gallery !== "mobbin" && isGalleryHost(src.host)) warnings.push({ code: "gallery-url", msg: "sourceUrl is a gallery page, not the real site, so no screenshot of the original can be taken." });
 
     // Slug: unique across the whole catalog (the template URL has no gallery in it).
-    let slug = f.name;
+    let slug = old ? old.slug : f.name;
     const taken = (s) => cat.bySlug.has(s) || batchSlugs.has(s) || existsSync(path.join(ROOT, "public", "originals", `${s}.webp`));
-    if (taken(slug)) {
+    if (!old && taken(slug)) {
       const base = slug;
       for (const cand of [`${base}-${f.gallery}`, ...Array.from({ length: 20 }, (_, i) => `${base}-${i + 2}`)]) {
         if (!taken(cand) && validSlug(cand)) { slug = cand; break; }
@@ -219,6 +232,21 @@ async function run() {
 
     batchSlugs.add(slug);
     batchKeys.set(src.key, slug);
+    if (old) {
+      // Remake: take the new text and labels, keep what identifies and prices the old record.
+      const catSlugOld = category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const keepTags = [...new Set([old.gallery, catSlugOld, ...extraTags])].slice(0, 8);
+      const rec = {
+        ...old, title, author, category, siteType, tags: keepTags, style, sourceUrl: meta.sourceUrl.trim(),
+        promptExcerpt: makeExcerpt(body), prompt: body, sanitised: true, updatedAt: today,
+      };
+      const urlChanged = urlKey(old.sourceUrl)?.key !== src.key;
+      updates.push({ old, rec, urlChanged });
+      result.accepted.push({ path: f.path, slug, id: old.id, gallery: old.gallery, siteType, replaced: true });
+      result.replaced.push({ path: f.path, slug, oldTitle: old.title, title, urlChanged });
+      for (const w of warnings) result.warnings.push({ slug, ...w });
+      continue;
+    }
     pending.push({
       id: idForSlug(slug), slug, title, author, gallery: f.gallery, category, siteType, tags, style,
       priceIDR: null, sourceUrl: meta.sourceUrl.trim(), sourceGallery: GALLERIES[f.gallery],
@@ -232,6 +260,7 @@ async function run() {
   if (cat.records.length + pending.length > MAX_CATALOG) {
     throw new Error(`Importing ${pending.length} would take the catalog to ${cat.records.length + pending.length} records; the Cloudflare free plan asset budget allows ${MAX_CATALOG}.`);
   }
+  if (flag("--apply") && updates.length) await writeUpdates(cat, updates);
   if (flag("--apply") && pending.length) await writeData(cat, pending);
 
   result.catalogBefore = cat.records.length;
@@ -239,11 +268,40 @@ async function run() {
   await fs.writeFile(resultFile, JSON.stringify(result, null, 2));
   await fs.writeFile(reportFile, renderReport(result, flag("--apply")));
   const s = result;
-  console.log(`inbox: ${found.length} files -> ${s.accepted.length} ${flag("--apply") ? "imported" : "would import"}, ${s.duplicates.length} duplicates, ${s.rejected.length} rejected, ${s.deferred.length} deferred, ${s.ignored.length} ignored`);
+  console.log(`inbox: ${found.length} files -> ${s.accepted.length} (${s.replaced.length} replacing old templates) ${flag("--apply") ? "imported" : "would import"}, ${s.duplicates.length} duplicates, ${s.rejected.length} rejected, ${s.deferred.length} deferred, ${s.ignored.length} ignored`);
 }
 
 // ---------------------------------------------------------------------------
 // Writing data/
+
+async function writeUpdates(cat, updates) {
+  const byShard = new Map();
+  for (const u of updates) {
+    const sh = cat.shardOf.get(u.old.slug);
+    byShard.set(sh, [...(byShard.get(sh) ?? []), u]);
+  }
+  for (const [sh, list] of byShard) {
+    const shard = await readJson(path.join(DATA, sh));
+    for (const u of list) shard.items[shard.items.findIndex((r) => r.slug === u.old.slug)] = u.rec;
+    await fs.writeFile(path.join(DATA, sh), JSON.stringify({ ...shard, count: shard.items.length }));
+  }
+  const typesFile = path.join(ROOT, "data", "site-types.json");
+  if (existsSync(typesFile)) {
+    const types = await readJson(typesFile);
+    for (const u of updates) types[u.rec.id] = u.rec.siteType;
+    await fs.writeFile(typesFile, "{\n" + Object.entries(types).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") + "\n}");
+  }
+  // A new real-site address needs a new screenshot: forget the old one so capture-originals takes it again.
+  for (const u of updates.filter((x) => x.urlChanged)) {
+    await fs.rm(path.join(ROOT, "public", "originals", `${u.rec.slug}.webp`), { force: true });
+    for (const f of ["original-status.json", "original-failures.json"]) {
+      const p = path.join(ROOT, "data", f);
+      if (!existsSync(p)) continue;
+      const j = await readJson(p);
+      if (u.rec.slug in j) { delete j[u.rec.slug]; await fs.writeFile(p, JSON.stringify(j)); }
+    }
+  }
+}
 
 async function writeData(cat, pending) {
   const { manifest } = cat;
@@ -293,6 +351,7 @@ function renderReport(r, applied) {
   const L = [];
   L.push(`# Inbox import report (${r.date})`, "");
   L.push(`- ${applied ? "Imported" : "Would import"}: **${r.accepted.length}**`);
+  L.push(`- Replaced (remakes that overwrote the old template of the same site): **${r.replaced.length}**`);
   L.push(`- Duplicates (already in the catalog or twice in the inbox, removed): **${r.duplicates.length}**`);
   L.push(`- Rejected (fix and push again, see below): **${r.rejected.length}**`);
   if (r.deferred.length) L.push(`- Left for the next run (run size limit): **${r.deferred.length}**`);
@@ -308,6 +367,16 @@ function renderReport(r, applied) {
       L.push(`- ${code(f.path)}`);
       for (const x of f.reasons) L.push(`  - \`${x.code}\`: ${x.msg.replace(/[`@]/g, "'")}`);
     }
+    L.push("");
+  }
+  if (r.replaced.length) {
+    L.push("## Replaced (remake of a site already in the catalog)", "", "Same slug, id and address; text, title, tags and labels were replaced.", "");
+    for (const d of r.replaced.slice(0, 200)) L.push(`- ${code(d.slug)}: ${code(d.oldTitle)} -> ${code(d.title)}${d.urlChanged ? " (new real-site address, screenshot will be retaken)" : ""}`);
+    L.push("");
+  }
+  if (r.kept.length) {
+    L.push("## Not replaced", "");
+    for (const d of r.kept) L.push(`- ${code(d.path)} would replace ${code(d.slug)}, but it is a ${d.why}. Tell Jo if it should still be replaced.`);
     L.push("");
   }
   if (r.duplicates.length) {

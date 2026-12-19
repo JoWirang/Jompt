@@ -51,11 +51,14 @@ function makeRoot() {
     siteType: "Tech & SaaS", tags: ["awwwards"], style: "Modern", priceIDR: null, sourceUrl: url, sourceGallery: "Awwwards",
     preview: null, promptExcerpt: "x", prompt: goodPrompt("Existing Brand"), previewSite: null, sanitised: true, updatedAt: "2026-12-01", ...extra,
   });
-  const items = [existing("already-here", "https://www.alreadyhere.com/"), existing("taken-slug", "https://taken.example.org/")];
+  const items = [existing("already-here", "https://www.alreadyhere.com/", { price: 0, priceIDR: 25000 }), existing("taken-slug", "https://taken.example.org/"),
+    existing("built-one", "https://builtsite.example.com/", { previewSite: "sites/built-one" }),
+    existing("moved-one", "https://movedsite.example.com/old-page"),
+    existing("same-prompt", "https://sameprompt.example.com/", { prompt: goodPrompt("Same Brand") })];
   writeFileSync(path.join(root, "data", "prompts", "shards", "awwwards.json"), JSON.stringify({ gallery: "awwwards", count: items.length, items }));
   writeFileSync(path.join(root, "data", "prompts", "index.json"), JSON.stringify({
     total: items.length, galleries: ["Awwwards"], categories: ["Landing Pages", "SaaS", "Food"],
-    countsByGallery: { awwwards: items.length }, shards: ["shards/awwwards.json"], perShardMax: 2,
+    countsByGallery: { awwwards: items.length }, shards: ["shards/awwwards.json"], perShardMax: 5,
   }));
   writeFileSync(path.join(root, "data", "site-types.json"), '{\n"dps-already-here": "Tech & SaaS"\n}');
   writeFileSync(path.join(root, "sites", "manifest.json"), JSON.stringify({ sites: [{ slug: "old-one", url: "oldsite.io", display_url: "https://oldsite.io/", aliases: ["oldsite.io", "oldsite.io/en"] }] }));
@@ -92,6 +95,10 @@ put(root, "godly/real-mail.md", file(fine({ title: "Mail Co", sourceUrl: "https:
 put(root, "godly/has-secret.md", file(fine({ title: "Secret Co", sourceUrl: "https://secretco-site.com/" }), goodPrompt("Secret Co", "token " + ["ghp", "_", "A1b2".repeat(10)].join(""))));
 put(root, "godly/fake-mail-ok.md", file(fine({ title: "Fake Mail Co", sourceUrl: "https://fakemail-site.com/" }), goodPrompt("Fake Mail Co", "Contact hello@fakemailco.example or hero@2x.png.")));
 put(root, "lapa/dup-existing.md", file(fine({ title: "Dup One", sourceUrl: "https://alreadyhere.com/en" }), goodPrompt("Dup One")));
+put(root, "lapa/remake-built.md", file(fine({ title: "Built Remake", sourceUrl: "https://builtsite.example.com/" }), goodPrompt("Built Remake")));
+put(root, "lapa/remake-same.md", file(fine({ title: "Same Remake", sourceUrl: "https://sameprompt.example.com/" }), goodPrompt("Same Brand")));
+put(root, "lapa/remake-moved.md", file(fine({ title: "Taken Remade", sourceUrl: "https://taken.example.org/" }), goodPrompt("Taken Remade")));
+put(root, "awwwards/moved-one.md", file(fine({ title: "Moved Page", sourceUrl: "https://movedsite.example.com/new-home" }), goodPrompt("Moved Page")));
 put(root, "lapa/dup-alias.md", file(fine({ title: "Dup Alias", sourceUrl: "https://www.oldsite.io" }), goodPrompt("Dup Alias")));
 put(root, "lapa/twin-a.md", file(fine({ title: "Twin A", sourceUrl: "https://twin-site.com/" }), goodPrompt("Twin A")));
 put(root, "lapa/twin-b.md", file(fine({ title: "Twin B", sourceUrl: "https://www.twin-site.com" }), goodPrompt("Twin B")));
@@ -103,7 +110,7 @@ put(root, "README.md", "ignored readme");
 
 const dry = run(root, ["--inbox", "inbox"]);
 ok("dry run writes nothing to data/", () => {
-  assert.equal(JSON.parse(readFileSync(path.join(root, "data/prompts/index.json"), "utf-8")).total, 2);
+  assert.equal(JSON.parse(readFileSync(path.join(root, "data/prompts/index.json"), "utf-8")).total, 5);
   assert.match(dry, /would import/);
 });
 run(root, ["--inbox", "inbox", "--apply", "--today", "2026-12-10"]);
@@ -113,7 +120,7 @@ const allItems = manifest.shards.flatMap((s) => JSON.parse(readFileSync(path.joi
 const bySlug = Object.fromEntries(allItems.map((r) => [r.slug, r]));
 
 ok("good files are accepted", () => {
-  assert.deepEqual(res.accepted.map((a) => a.slug).sort(), ["alba-botanicals", "fake-mail-ok", "screen-one", "taken-slug-cssda", "twin-a"]);
+  assert.deepEqual(res.accepted.map((a) => a.slug).sort(), ["alba-botanicals", "already-here", "fake-mail-ok", "moved-one", "screen-one", "taken-slug", "taken-slug-cssda", "twin-a"]);
 });
 ok("record fields", () => {
   const r = bySlug["alba-botanicals"];
@@ -143,7 +150,34 @@ ok("original brand name in the prompt is rejected", () => assert.ok(reasonCodes(
 ok("real email is rejected", () => assert.ok(reasonCodes(res, "godly/real-mail.md").includes("real-email")));
 ok("token is rejected", () => assert.ok(reasonCodes(res, "godly/has-secret.md").includes("secret")));
 ok("bad slug is rejected", () => assert.ok(reasonCodes(res, "other/Bad_Name.md").includes("bad-slug")));
-ok("same site as the catalog (www, locale path) is a duplicate", () => assert.ok(res.duplicates.some((d) => d.path === "lapa/dup-existing.md" && d.of === "already-here")));
+ok("remake of a site in the catalog (www, locale path) replaces the old record in place", () => {
+  assert.ok(res.replaced.some((d) => d.path === "lapa/dup-existing.md" && d.slug === "already-here"));
+  const r = bySlug["already-here"];
+  assert.equal(r.id, "dps-already-here");
+  assert.equal(r.title, "Dup One");
+  assert.equal(r.priceIDR, 25000);
+  assert.equal(r.gallery, "awwwards");
+  assert.equal(r.updatedAt, "2026-12-10");
+  assert.ok(r.prompt.startsWith("# Dup One"));
+  assert.equal(allItems.filter((x) => x.slug === "already-here").length, 1);
+  assert.ok(!bySlug["already-here-lapa"] && !bySlug["dup-existing"]);
+});
+ok("a remake replaces by site, whatever its file name is", () => {
+  assert.equal(bySlug["taken-slug"].title, "Taken Remade");
+  assert.ok(res.replaced.some((d) => d.slug === "taken-slug" && d.urlChanged === false));
+});
+ok("a bespoke rebuilt template is not overwritten", () => {
+  assert.notEqual(bySlug["built-one"].title, "Built Remake");
+  assert.ok(res.kept.some((d) => d.slug === "built-one"));
+  assert.ok(res.duplicates.some((d) => d.path === "lapa/remake-built.md" && d.note === "rebuilt-kept"));
+});
+ok("a remake with the same prompt changes nothing", () => {
+  assert.notEqual(bySlug["same-prompt"].title, "Same Remake");
+  // the same file name on another page of the same host is a real remake, and its screenshot is retaken
+  assert.equal(bySlug["moved-one"].title, "Moved Page");
+  assert.ok(res.replaced.some((d) => d.slug === "moved-one" && d.urlChanged === true));
+  assert.ok(res.duplicates.some((d) => d.path === "lapa/remake-same.md" && d.note === "same-prompt"));
+});
 ok("same site as a manifest alias is a duplicate", () => assert.ok(res.duplicates.some((d) => d.path === "lapa/dup-alias.md" && d.of === "old-one")));
 ok("same site twice in one batch keeps the first", () => {
   assert.ok(bySlug["twin-a"] && !bySlug["twin-b"]);
@@ -155,11 +189,11 @@ ok("slug taken by another site gets a gallery suffix", () => {
 ok("unknown gallery folders are ignored, the root README is skipped silently", () => {
   assert.deepEqual(res.ignored.map((i) => i.path), ["nogallery/x.md"]);
 });
-ok("catalog totals and shard layout (perShardMax 2)", () => {
-  assert.equal(manifest.total, 2 + 5);
-  assert.equal(manifest.countsByGallery.awwwards, 3);
+ok("catalog totals and shard layout (perShardMax 5)", () => {
+  assert.equal(manifest.total, 5 + 5);
+  assert.equal(manifest.countsByGallery.awwwards, 6);
   assert.equal(manifest.countsByGallery.mobbin, 1);
-  for (const s of manifest.shards) assert.ok(JSON.parse(readFileSync(path.join(root, "data/prompts", s), "utf-8")).items.length <= 2, s);
+  for (const s of manifest.shards) assert.ok(JSON.parse(readFileSync(path.join(root, "data/prompts", s), "utf-8")).items.length <= 5, s);
   assert.ok(manifest.shards.includes("shards/awwwards-2.json"));
   assert.equal(new Set(allItems.map((r) => r.slug)).size, allItems.length);
   assert.equal(new Set(allItems.map((r) => r.id)).size, allItems.length);
@@ -167,7 +201,7 @@ ok("catalog totals and shard layout (perShardMax 2)", () => {
 ok("data/site-types.json gets the new ids", () => {
   const t = JSON.parse(readFileSync(path.join(root, "data/site-types.json"), "utf-8"));
   assert.equal(t[bySlug["screen-one"].id], "Mobile App");
-  assert.equal(t["dps-already-here"], "Tech & SaaS");
+  assert.equal(t["dps-already-here"], bySlug["already-here"].siteType); // a remake refreshes its label too
 });
 
 run(root, ["--finish", "import-result.json", "--inbox", "inbox"]);
@@ -249,7 +283,7 @@ console.log("git flow");
     const check = path.join(base, "check");
     sh(`git clone -q "${remote}" check`, base);
     const m = JSON.parse(readFileSync(path.join(check, "data/prompts/index.json"), "utf-8"));
-    assert.equal(m.total, 3);
+    assert.equal(m.total, 6);
     assert.ok(existsSync(path.join(check, "note.txt")));
     assert.match(sh("git log -1 --format=%an%n%s", check), /github-actions\[bot\]\nImport 1 prompts from the inbox/);
   });
