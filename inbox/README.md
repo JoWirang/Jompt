@@ -158,7 +158,23 @@ of `sourceUrl`) in the title or text, and duplicates (same real site, any galler
   slot in your batch).
 - A batch is imported with at most 1,000 files per run; the rest follows automatically.
 
-## 6. After publishing
+## Remakes replace the old template
+
+A remake of a site that is already published overwrites the old template in place. The old template keeps its
+address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and labels are replaced by yours.
+
+- Put the remake at `inbox/<gallery>/<slug>.md` with the SAME `<slug>` as the old template, and the SAME `sourceUrl`
+  (same real site). Matching is by the real site address (`www` and a trailing slash do not matter), so a remake is
+  also found when the file name differs, but keep the slug the same anyway.
+- Give the remake a new fictional `title` if you like; it replaces the old title.
+- If the prompt text is identical to the old one, nothing changes (reported as a duplicate).
+- A template with a bespoke live rebuild (the "Live preview" tag) is NOT overwritten; it is listed under
+  "Not replaced" in `inbox/REPORT.md`. Tell Jo if you really want it replaced.
+- `inbox/REPORT.md` lists every replaced template under "Replaced".
+- A different site that happens to have the same slug still gets a renamed slug (`-awwwards`, `-2`); a different
+  site never overwrites another one.
+
+ After publishing
 
 Imports run at 01:15 and 13:15 UTC; screenshots of the real sites follow at 02:00 and 14:00 UTC, in one run for
 all new templates. Imported prompts appear on https://jompt.my.id/templates shortly after the import (once the
@@ -191,7 +207,8 @@ GitHub account, and the old one was flagged most likely because of many frequent
 - **Up to seven pushes per day** per agent (Jo instruction, 19 Dec 2026): each push is ONE batch commit,
   at jittered hours in waking time, never overnight, batch sizes varied. Agot and Tole never push at the
   same moment. Ramp up gradually and stop at the first sign of a flag.
-- A redesigned prompt overwrites the same slug (same file path); do not invent a new slug.
+- A redesigned prompt (remake) of a site that is already in the catalog REPLACES the old template: see the
+  next section. Do not invent a new slug.
 - No dispatch calls, no polling loops, no retry storms. If a push fails, wait at least 10 minutes before trying
   once more.
 - If GitHub answers **403 or 429**, or shows any flag, abuse or "unusual activity" message: STOP, do not retry,
