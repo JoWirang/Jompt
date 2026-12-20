@@ -1,0 +1,161 @@
+---
+title: Miren Studio
+sourceUrl: https://weareclap.com/
+siteType: Agency & Studio
+author: tole
+tags: interiors, product-design, installations, portfolio, studio
+---
+
+# Miren Studio
+
+## Role
+
+You are a front-end developer building the website of Miren Studio, a fictional multidisciplinary design studio working across interiors, products, and artistic installations. The build is one self-contained page with two views switched in place, without a page reload: a home view and a studio view. The home view is a long, pale-grey column made of a sticky top bar, a full-screen hero carrying one very large white sentence and a small down-arrow, a three-column grid of seven square project panels with name-only captions, an about block with a short label, a statement, a belief paragraph, and a row of eight client names, a news block with one wide panel and a "Show more" control, and a white three-column footer. The studio view repeats the same hero sentence, then shows one large wide panel, the same belief paragraph, and six service headings, above the same footer. A small bright-orange dot follows the pointer everywhere on a fine-pointer device, and over project panels it opens into a large orange ring. Every photograph is a labelled placeholder panel in a flat grey tone described in words; no real photography, video, audio, logo file, or icon font is loaded anywhere.
+
+## Goal
+
+The site should feel spare, confident, and gallery-quiet: a pale light-grey ground, white display type in the hero, black text everywhere below it, a white footer band, mid-grey placeholder panels where photographs belong, and exactly one saturated accent, the bright orange of the pointer dot and its hover ring. Type is one plain, bold-capable sans-serif throughout — enormous, bold, sentence-case, and tightly leaded for the hero sentence, and small and regular for navigation, captions, client names, and footer text, with the about statement and the service headings stepping up to a comfortable medium size. Motion is narrow and mechanical rather than theatrical. Rendered observation recorded link colour and outline-width transitions of 200 ms with linear easing, menu-link outline transitions of 400 ms with ease easing on desktop, a header whose background colour and transform transition over 400 ms with ease easing on desktop and over 300 ms with ease-in-out easing at phone width, and a custom pointer whose transform transitions over 200 ms and 70 ms with ease easing while its width, height, and background colour transition over 300 ms, 300 ms, and 200 ms respectively as it expands into the hover ring. Nothing else moves on a recorded timing: the project panels, the hero arrow, the view switch, and every section reveal are present in their final state, because no duration for them was recorded.
+
+## Rules
+
+- Use only the fictional studio, project names, client names, news item, and copy in this prompt. Invent no further projects, clients, awards, dates, prices, addresses, biographies, or contact details.
+- Use no hex colour value anywhere in the build, including shadows, gradients, borders, and placeholder fills. No site colour was measured as a hex value, so every colour is named or described in words — pale light grey, white, black, mid grey, darker grey, and bright orange — or mixed from black and white at partial opacity.
+- Motion must follow the motion table exactly. Where a duration is not recorded, keep the element settled in its final state, and never invent a timing to make a section feel livelier.
+- Project captions show the project name only. Do not assign a category, year, place, client, or descriptor to any project, because no per-project descriptor is part of this specification.
+- Project panels open nothing when activated; no project page exists in this build. The news item and its "Show more" control are likewise inert.
+- The studio view is reached from the top bar and returns through the top bar; the two views live in one file, switch without a reload, and use no separate addresses.
+- Every photograph area is a labelled placeholder panel. Load no real image, logo file, icon font, video, or media file.
+- The only contact address allowed is the placeholder address given in the footer section, on an `.example` domain.
+- No cookie, consent, privacy, or age prompt of any kind appears, at any width, and no horizontal scrollbar is produced.
+- The orange pointer dot and ring are decoration for fine pointers only. They must never hide the system pointer's usability, block a click, or appear as the sole indication that something is interactive; keyboard focus must remain clearly visible without them.
+
+# Replica Specification
+
+## §1 Palette and type
+
+No measured hex values are specified for this site, and none may be added. The palette is described in words only:
+
+- Pale light grey — the page ground from the top bar through the hero, the work grid, the about block, and the news block. It is light enough that black body text reads crisply on it, yet clearly grey rather than white, so the white hero sentence sits on it as a soft, low-contrast statement rather than a shout.
+- White — the hero sentence and the down-arrow, and the full-bleed footer band, where the shift from pale grey to white is the only strong horizontal division on the page.
+- Black — all body text, captions, navigation labels, client names, service headings, and footer text.
+- Mid grey — the flat fill of every project placeholder panel, the news panel, and the large studio-view panel, standing in for photography. A slightly darker grey, mixed from black at partial opacity, may be used for the centred caption text inside those panels and for hairline rules if any are needed.
+- Bright orange — the single accent, reserved for the small pointer dot and the large ring it becomes over project panels. It never fills a section, a button, a heading, or a panel.
+
+Build no gradient anywhere. Any intermediate tone is mixed from black or white at partial opacity over the ground it sits on, and no shadow is needed beyond, at most, a very soft neutral one under the sticky top bar if separation from scrolling content is required.
+
+Type has one character with three registers: a plain, even, geometric-humanist sans-serif throughout, of the kind that stays neutral at small sizes and holds together when set very large and bold. The hero sentence uses it enormous, bold, in sentence case with tight line spacing, occupying most of the hero's width across several lines. The about statement, the belief paragraph in the studio view, and the six service headings use it at a medium size with comfortable line-height, still in sentence case. Navigation, the wordmark, project captions, client names, news text, and footer text use it small and regular, with the wordmark set slightly larger and bolder than the navigation beside it. No proprietary font name is specified; choose a freely available face with that plain, even character and use its regular and bold weights only. Nothing is set in a serif, a monospace, a script, or an all-caps display style anywhere on the page.
+
+## Top bar
+
+A slim sticky top bar sits on the pale-grey ground and stays pinned to the top of the viewport while either view scrolls beneath it. At the left is the wordmark "Miren Studio" in the plain sans-serif, small but bold. At the right are three small navigation labels in this order: "Work", "Studio", and "Contact". "Work" returns to the home view and scrolls to the work grid. "Studio" switches to the studio view and returns the scroll position to the top. "Contact" returns to the home view if needed and scrolls to the footer, where the greeting and placeholder address live. Activating the wordmark returns to the home view at the top. The bar carries no logo image, no search field, no language switcher, and no button beyond the three labels.
+
+On hover and on keyboard focus, navigation labels and the wordmark transition their colour and their outline width over 200 ms with linear easing and no delay, exactly as recorded for links; the menu labels additionally showed a 400 ms ease outline-width transition at desktop width, so the top-bar labels use that slower 400 ms ease outline timing while ordinary in-page links keep the 200 ms linear timing. No underline slide, background pill, or size change accompanies the hover. As the page scrolls, the header band itself transitions its background colour and its transform over 400 ms with ease easing at desktop width — for example settling from transparent-over-grey to a solid pale-grey band with a hairline separation — and over 300 ms with ease-in-out easing at phone width. The exact scrolled end-state was not recorded, so keep the change subtle: the bar stays readable, stays pinned, and never shrinks the labels or hides them.
+
+## Hero
+
+The home view opens with a full-screen hero on the pale-grey ground. Its only content is one very large, bold, white, sentence-case statement, left-aligned with generous margins, reading: "A multidisciplinary studio shaping rooms and objects that turn everyday routines into small ceremonies". The sentence wraps across several lines at a tight line-height and fills the visual field; there is no eyebrow label above it, no supporting paragraph beneath it, no button, no photograph, and no badge. Near the bottom centre of the hero sits a small white down-arrow, drawn as a simple text glyph or a plain inline shape. The arrow is still: it does not bounce, pulse, fade, or drift, because no motion was seen on it and no duration for it was recorded. It is decorative; scrolling is left to the visitor, and the arrow opens nothing.
+
+The hero statement is present in its final visible state on load. No fade, rise, word-by-word reveal, or staggered entrance is built, because no entrance duration was recorded in rendered observation. The same hero, with the same sentence, the same arrow, and the same stillness, opens the studio view, so the two views share an identical first screen and differ only below it.
+
+## Work
+
+Below the hero, the home view continues with the work section. A small regular-weight heading reads "Work". Beneath it, seven projects stand in a three-column grid of large, square placeholder panels with even gutters; the seventh panel begins a third row, leaving the rest of that row empty rather than stretching or centring the panel. Each panel is a flat mid-grey square with a centred caption naming the photograph it stands for, and directly beneath each panel, in small black type, sits the project name only. The seven projects appear in this order, with these panel captions:
+
+1. "Moss Room" — caption "Photograph: a green-tiled reading room with a low stone bench".
+2. "Terrace of Caro" — caption "Photograph: a shaded rooftop terrace above a pale courtyard".
+3. "Field Series" — caption "Photograph: a row of bent-plywood chairs against a white wall".
+4. "Amber Pantry" — caption "Photograph: warm timber shelving and glass jars in afternoon light".
+5. "Quiet Room" — caption "Photograph: a bare plaster interior with one arched doorway".
+6. "The Long Table" — caption "Photograph: a communal table set for a harvest dinner".
+7. "Stone Garden" — caption "Photograph: carved stone stools among gravel and grasses".
+
+No category, year, location, client, or descriptor accompanies any name, and no panel is a link to a project page, because none exists in this build. Hovering a panel with a fine pointer brings the orange ring to the pointer, as described in the cursor section; the panel itself does not zoom, darken, lift, or reveal an overlay, and its caption does not change. The panels are present in their final visible state as the grid is reached. An earlier visual impression suggested photographs might fade or slide in on scroll over roughly a second, but rendered observation recorded no opacity or entrance transition for them and no exact duration was ever measured, so no scroll reveal is built and the timing stays honestly not recorded rather than guessed.
+
+## About and clients
+
+After the work grid comes the about block, laid out in two columns on a wide screen. The left column carries the short label "We are Miren Studio" in small type. The right column carries, first, a medium-size statement reading "Creating experiences through interiors, products and artistic installations." and, beneath it, a regular paragraph reading "We believe in the importance of design and its ability to transform spaces and brands, making everyday life more enjoyable and beautiful." Nothing else belongs to the text columns: no founding year, no team list, no portrait, no statistics, and no button.
+
+Below the two columns, eight client names stand in a calm multi-column arrangement in small black type, evenly spaced, with no logos, no rules between them, and no links: "Aveline Skin", "North Thread", "Casa Mira", "Fieldstep", "Kova Living", "Loma Goods", "Pietra Works", and "Vitrine Co." The names are plain text; hovering them changes nothing beyond the ordinary link treatment if they are marked up as text, and they open nothing. The whole block is present in its final state when reached; no scroll fade, count-up, or marquee is built, because no duration for any of those was recorded.
+
+## News
+
+The news block follows the about block. A small regular-weight heading reads "News". Beneath it stands one wide placeholder panel, broader than it is tall, in the same flat mid grey, captioned "Photograph: a long communal table photographed for a design fair". Under the panel, two lines of small black text read "The Long Table" and "Design Week — Southern Edition". Beneath those sits a single small control reading "Show more". The control is inert: where it would lead was never verified, so activating it loads nothing, expands nothing, and navigates nowhere, and the news block never grows a second item. The panel, the two lines, and the control are present in their final state; no reveal, carousel, or auto-advance exists here. The control still receives the recorded 200 ms linear colour and outline-width transition on hover and focus, like other links, and nothing else about it changes.
+
+## Studio view
+
+Choosing "Studio" in the top bar replaces the home view with the studio view in the same file, without a reload, and returns the scroll position to the top; choosing the wordmark, "Work", or "Contact" returns to the home view. The switch itself has no recorded timing, so it is instant, with no cross-fade, slide, or curtain. The studio view opens with the identical hero: the same pale-grey ground, the same enormous white sentence, "A multidisciplinary studio shaping rooms and objects that turn everyday routines into small ceremonies", and the same still down-arrow at the bottom centre.
+
+Below the hero stands one large, wide placeholder panel in flat mid grey, captioned "Photograph: the studio workshop with models, samples, and drawings on a long bench". Beneath the panel, set at a medium size with a comfortable measure, is the belief paragraph, word for word as in the about block: "We believe in the importance of design and its ability to transform spaces and brands, making everyday life more enjoyable and beautiful." Beneath the paragraph, six service headings stand as a simple stacked list in medium type with generous line spacing, in this order: "Interior design", "Product design", "Art Direction", "Branding", "Consulting", and "Artistic installations". No description, price, icon, number, or link accompanies any heading, and hovering a heading changes nothing. The studio view ends there, above the shared footer; no team grid, process diagram, client wall, or contact form is added, because the fuller contents of such a page are not part of this specification. The panel, paragraph, and headings are present in their final state; no entrance or scroll motion is built for them.
+
+## Cursor
+
+On a fine-pointer device, a small bright-orange dot follows the pointer across both views. The dot is a plain filled circle, small enough to read as an accent rather than a badge, and it never intercepts clicks. Its movement is smoothed by the recorded transitions: its transform transitions over 200 ms with ease easing during ordinary following, with a shorter 70 ms ease transform transition also recorded, so the dot trails the pointer with a slight, soft lag rather than snapping to it. When the pointer moves over a project panel, the dot opens into a large bright-orange ring — a hollow circle many times the dot's diameter, centred on the pointer — while the panel beneath it stays unchanged. That expansion is carried by the recorded size and colour transitions: width and height transition over 300 ms with ease easing, and the pointer's background colour transitions over 200 ms with ease easing as the filled dot gives way to the ring. Leaving the panel reverses the same transitions and the ring settles back into the dot. Over ordinary links the dot remains a dot; only project panels summon the ring. On touch devices, and wherever no fine pointer exists, neither dot nor ring is rendered, and nothing in the layout depends on them. Under a reduced-motion preference the dot either follows instantly without trailing or is omitted entirely, and the ring appears and disappears without the size transition.
+
+## Footer
+
+The footer is a white band, full-bleed, closing both views identically. Its upper part stands in three columns on a wide screen. The left column carries the tagline "Spaces and objects that transform the everyday into experiences." in medium black type. The centre column carries the greeting "Say hello" above the placeholder address "hello@miren.example", set as plain text or as a mail link to that same placeholder address and to no other. The right column carries three small social labels in a row or short stack, in this order: "Instagram", "LinkedIn", and "TikTok". The social labels are inert, because where they lead was never verified; they open no profile and no new tab.
+
+Below the three columns, a bottom row in smaller type carries the copyright line "© 2026 Miren Studio" at the left and, spread across the remaining width, four inert labels in this order: "Terms of use", "Privacy Policy", "Legal Notice", and "Website by Field Studio". None of the four opens a page, a dialog, or an external site. Footer links and labels receive the recorded 200 ms linear colour and outline-width transition on hover and focus, and nothing else in the footer moves. No map, phone number, street address, newsletter field, or back-to-top button appears anywhere in the footer.
+
+## §8A Motion Table
+
+| Animation | Trigger | Element | Effect | Duration | Delay | Easing | Keyframes |
+|---|---|---|---|---|---|---|---|
+| Link colour and outline shift | Hover / focus | Ordinary links, footer labels, "Show more", social labels | Colour and outline width transition while shape, size, and position stay still | 200 ms | 0 ms | linear | color, outline-width |
+| Menu label outline shift | Hover / focus | Top-bar labels "Work", "Studio", "Contact" at desktop width | Outline width transitions; no pill, underline slide, or size change | 400 ms | 0 ms | ease | outline-width |
+| Icon link outline shift | Hover / focus | Small icon-style link at phone width | Outline width transitions | 300 ms | 0 ms | ease | outline-width |
+| Header settling, desktop | Scroll | Sticky top bar | Background colour and transform transition as the bar settles over scrolling content | 400 ms | 0 ms | ease | background-color, transform |
+| Header settling, phone | Scroll | Sticky top bar at phone width | Background colour and transform transition as the bar settles over scrolling content | 300 ms | 0 ms | ease-in-out | background-color, transform |
+| Pointer dot following | Pointer move, fine pointer | Small bright-orange dot | Transform transitions so the dot trails the pointer with a soft lag | 200 ms | 0 ms | ease | transform |
+| Pointer dot short follow | Pointer move, fine pointer | Small bright-orange dot | Shorter transform transition also recorded during following | 70 ms | 0 ms | ease | transform |
+| Pointer ring expansion | Hover over a project panel | Orange dot becoming a large hollow ring | Width and height transition as the dot opens into the ring; the panel itself is unchanged | 300 ms | 0 ms | ease | width, height |
+| Pointer colour change | Hover over a project panel | Orange dot / ring | Background colour transitions as the filled dot gives way to the ring, and back on leave | 200 ms | 0 ms | ease | background-color |
+| Interactive block transform | Hover | Hoverable blocks and menu items | A transform transition is recorded; no visible displacement is specified, so no shift, scale, or lift is built | 200 ms | 0 ms | ease | transform |
+| Hero statement entrance | Load | Hero sentence and down-arrow | Present in final visible state; no entrance is built | not recorded | not recorded | not recorded | not recorded |
+| Hero down-arrow drift | None | Down-arrow at bottom centre of hero | The arrow is still at all times | not recorded | not recorded | not recorded | not recorded |
+| Project panel scroll reveal | Scroll into view | Seven project placeholder panels | Present in final visible state; no fade or slide is built | not recorded | not recorded | not recorded | not recorded |
+| Project panel hover zoom | Hover | Project placeholder panels | No zoom, darkening, lift, or overlay occurs; only the pointer ring appears | not recorded | not recorded | not recorded | not recorded |
+| About and client reveal | Scroll into view | About statement, belief paragraph, eight client names | Present in final visible state; no scroll fade is built | not recorded | not recorded | not recorded | not recorded |
+| News reveal and expansion | Scroll / click "Show more" | News panel, lines, and control | Present in final state; "Show more" expands and loads nothing | not recorded | not recorded | not recorded | not recorded |
+| View switch | Click "Studio", wordmark, "Work", or "Contact" | Home view and studio view | Views swap instantly in place, scroll returns or moves as specified; no fade or slide | not recorded | not recorded | not recorded | not recorded |
+| Studio view reveal | Load of studio view / scroll | Large panel, belief paragraph, six service headings | Present in final visible state | not recorded | not recorded | not recorded | not recorded |
+
+Notes on the table: the built timings come from rendered observation at a desktop width of 1,440 by 900 and a phone width of 390 by 844, during which 797 animation events started on desktop and 323 started at phone width, every one of them a transition and none a keyframed animation. The dominant desktop events were link outline-width and colour transitions at 200 ms linear, pointer transform transitions at 200 ms and 70 ms ease, pointer width and height transitions at 300 ms ease, and pointer background-colour transitions at 200 ms ease; menu labels showed 400 ms ease outline transitions and the desktop header showed 400 ms ease background-colour and transform transitions. At phone width the same 200 ms linear link transitions dominated, the header instead transitioned over 300 ms with ease-in-out easing, and no pointer events appeared, as expected without a fine pointer. A scattering of much shorter fractional durations was also recorded; those are the same transitions interrupted mid-flight when hover moved on, not separate timings to build. No opacity, entrance, or scroll-reveal transition was recorded for the hero, the project panels, or any section, so those stay unbuilt and their durations stay honestly not recorded rather than guessed, even though a slow photographic fade-in was once impressionistically suspected.
+
+## Responsive
+
+Two widths were exercised in rendered observation, a desktop width of 1,440 by 900 and a phone width of 390 by 844, and the page rendered as a long scrolling column at both, considerably taller at phone width as the grid and columns stack. No exact breakpoint values are claimed, so choose breakpoints that achieve the following layouts and keep every recorded timing the same across widths, apart from the header settling, which is 400 ms ease on desktop and 300 ms ease-in-out at phone width exactly as recorded. On a wide screen, the top bar shows the wordmark at the left and the three labels at the right in one row; the hero sentence spans most of the width in a few very large lines; the work grid stands three columns across; the about block stands in two columns with the client names spread beneath; the news panel is wide and short; the studio panel is wide; and the footer stands in three columns above its bottom row. On a narrow, phone-width screen, the top bar keeps the wordmark and the three labels in one compact row, shrinking type and spacing rather than hiding labels behind a menu control, because no menu control is part of this specification; the hero sentence scales down whole and wraps into more lines while staying left-aligned and white on pale grey, with the still arrow at its bottom centre; the work grid stacks to one column of square panels, each with its name beneath; the about label, statement, and paragraph stack in one column and the client names wrap into two columns; the news panel and studio panel run full width; the service headings stack as before; and the footer columns stack in order — tagline, greeting and address, social labels — above a wrapping bottom row. The orange dot and ring never render without a fine pointer. Nothing gains further animation on the narrow screen, no banner or overlay appears at any width, and the page never scrolls sideways.
+
+## What does not exist
+
+- No cookie, consent, privacy, or age banner or prompt, at any width.
+- No project page, project detail overlay, or destination behind any project panel.
+- No per-project category, year, location, client, or descriptor; captions are name-only.
+- No hero entrance, scroll fade or slide, pinned showcase, parallax, carousel, ticker, marquee, count-up, or looping ambient motion.
+- No bouncing or drifting hero arrow; the arrow is still and decorative.
+- No zoom, darkening, lift, or overlay on project panels on hover; only the pointer ring appears.
+- No working destination behind "Show more", the social labels, or the four footer legal and credit labels; all are inert.
+- No separate addresses for the home and studio views; they switch in place in one file.
+- No team grid, process section, statistics, awards list, pricing, or contact form.
+- No newsletter field, search, account area, shop, map, phone number, or street address.
+- No real photography, logo files, or icon fonts; every image area is a labelled placeholder panel.
+- No contact details beyond the single `.example` placeholder address.
+- No hex colour value anywhere, and no gradient; colours are named in words or mixed from black and white at partial opacity.
+- No horizontal scrollbar at any width, and no video, audio, or autoplay media anywhere.
+
+## Build
+
+Build one self-contained page with plain scripting and no page reload, holding two views: the home view (sticky top bar, full-screen hero, work grid of seven square placeholder panels with name-only captions, about block with eight client names, news block, white footer) and the studio view (the same top bar and hero, one large wide placeholder panel, the belief paragraph, six service headings, and the same footer). Switching views swaps which view is shown, returns or moves the scroll position as specified, and happens instantly with no fade or slide. Placeholder panels are flat mid-grey fills with centred captions naming the photograph each stands for, and they never load real media. Implement the recorded motion exactly: link colour and outline-width transitions over 200 ms with linear easing and no delay; top-bar label outline transitions over 400 ms with ease easing at desktop width; header background-colour and transform transitions over 400 ms ease on desktop and 300 ms ease-in-out at phone width; and, for fine pointers only, the bright-orange dot trailing the pointer with 200 ms and 70 ms ease transform transitions, opening into the large ring over project panels through 300 ms ease width and height transitions and a 200 ms ease background-colour transition, reversing on leave, never intercepting clicks. Everything else is present in its final state from the start, with scripting disabled as well as enabled — if scripting is unavailable, show the home view complete and the studio content below it rather than hiding anything. Under a reduced-motion preference, the recorded transitions become instant, the dot follows without trailing or is omitted, and all content is present at once. Every inert control is a real, focusable element with a visible focus state that simply does nothing when activated, the view-switching labels report the current view to assistive technology, and the decorative dot, ring, and arrow are hidden from assistive technology. Use semantic landmarks, one top-level heading per view, alt-style captions for placeholders, named colours only, and no hex value anywhere in the stylesheet.
+
+## Verify
+
+- The page opens on the pale-grey ground with the sticky top bar — "Miren Studio" at the left, "Work", "Studio", and "Contact" at the right — above the full-screen hero carrying the enormous white sentence "A multidisciplinary studio shaping rooms and objects that turn everyday routines into small ceremonies" and the still down-arrow at its bottom centre, all already settled with no entrance motion.
+- Hovering or focusing a link, a footer label, or "Show more" transitions only its colour and outline width over 200 ms with linear easing; hovering a top-bar label at desktop width transitions its outline width over 400 ms with ease easing; scrolling settles the header over 400 ms ease on desktop and 300 ms ease-in-out at phone width.
+- The work section shows the heading "Work" and seven square grey placeholder panels in three columns, captioned and named in order "Moss Room", "Terrace of Caro", "Field Series", "Amber Pantry", "Quiet Room", "The Long Table", and "Stone Garden", each with the name only beneath it and no descriptor, and none of them opens anything.
+- Moving a fine pointer trails the small bright-orange dot behind it; moving over a project panel opens the dot into the large orange ring over 300 ms while the panel stays unchanged, and leaving the panel settles it back into the dot; on a touch device neither appears.
+- The about block shows "We are Miren Studio", the statement "Creating experiences through interiors, products and artistic installations.", the belief paragraph, and the eight client names "Aveline Skin", "North Thread", "Casa Mira", "Fieldstep", "Kova Living", "Loma Goods", "Pietra Works", and "Vitrine Co." as plain text.
+- The news block shows "News", one wide captioned panel, "The Long Table", "Design Week — Southern Edition", and the inert "Show more" control, which loads and expands nothing.
+- Choosing "Studio" swaps instantly to the studio view with the identical hero, one large captioned panel, the belief paragraph, and the six headings "Interior design", "Product design", "Art Direction", "Branding", "Consulting", and "Artistic installations"; choosing the wordmark, "Work", or "Contact" returns to the home view, with "Work" landing on the grid and "Contact" on the footer.
+- The white footer shows the tagline, "Say hello" and "hello@miren.example", the inert labels "Instagram", "LinkedIn", and "TikTok", and the bottom row "© 2026 Miren Studio", "Terms of use", "Privacy Policy", "Legal Notice", and "Website by Field Studio".
+- At a phone width of 390 by 844 the top bar stays one compact row, the hero sentence wraps smaller, the work grid and footer stack in one column, the client names wrap into two columns, and no dot or ring renders; at 1,440 by 900 the wide layouts hold, with the recorded timings unchanged apart from the header settling.
+- No banner, form, video, ticker, parallax, horizontal scrollbar, real media, gradient, hex colour, or invented copy appears anywhere, and the only address on the page is the `.example` placeholder.
