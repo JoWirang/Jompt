@@ -197,14 +197,14 @@ For each site:
 Most common reasons for rejection: the original name is still in the text (also inside file names and CSS asset names),
 the text is still partly Indonesian, a real email address is left in, the file has no header, or it is too short.
 
-## 8. Rhythm: up to seven pushes per day
+## 8. Rhythm: up to ten pushes per day
 
 The pipeline is proven (earlier test batches were imported with 0 rejected). The repository now sits on a new
 GitHub account, and the old one was flagged most likely because of many frequent pushes, so keep it light:
 
 - **One worker only** (one agent process at a time pushes; if Agot and Tole both push, they do it at different
   hours, never at the same moment).
-- **Up to seven pushes per day** per agent (Jo instruction, 19 Dec 2026): each push is ONE batch commit,
+- **Up to ten pushes per day** per agent (Jo instruction, 20 Dec 2026): each push is ONE batch commit,
   at jittered hours in waking time, never overnight, batch sizes varied. Agot and Tole never push at the
   same moment. Ramp up gradually and stop at the first sign of a flag.
 - A redesigned prompt (remake) of a site that is already in the catalog REPLACES the old template: see the
