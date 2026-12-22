@@ -21,6 +21,7 @@ export function deferralOf(i: Interaction): Deferral | null {
   if (i.type === 2) {
     if (name === "token" || name === "rank") return mine;
     if (name === "tanya" || name === "rilis") return joseDeferral.command(name, i);
+    if (name === "sambung") return mine; // the door to the JoSe server and the role are Discord and network calls
     // Admin commands: anyone else gets the refusal at once. An event is the only public answer.
     if ((name === "stats" || name === "reel") && isStaff(i, null)) return mine;
     if (name === "event" && isStaff(i, null)) return { type: 5, ephemeral: false };

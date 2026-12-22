@@ -7,6 +7,7 @@ interface DiscordUser {
 export interface Interaction {
   type?: number; // 1 ping, 2 slash command, 3 button, 5 form submit
   application_id?: string;
+  guild_id?: string;
   token?: string; // to finish a deferred answer
   locale?: string;
   guild_locale?: string;

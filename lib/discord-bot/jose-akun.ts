@@ -1,0 +1,47 @@
+// The door to the JoSe account server (the Worker "jose-akun"), which decides who may have the role Pembeli.
+// It is a Cloudflare service binding (JOSE_AKUN in wrangler.jsonc): an inner door that the internet cannot
+// reach, so there is no address and no key to keep. The bot never sees an email address, a purchase code or a
+// name of the buyer: only a short code that the buyer typed, their Discord user id, and who should have the role.
+import "server-only";
+import { discord, type BotConfig } from "./api";
+import { slug } from "./names";
+
+export interface RoleChange {
+  user: string;
+  role: boolean; // true: give the role, false: take it
+}
+
+export interface BotDiscord {
+  /** Someone typed a code. `user` is the Discord user id from the interaction, as a string. */
+  connectMember(typed: { code: string; user: string }): Promise<
+    | { result: "connected"; active: boolean; paidUntil: number | null } // milliseconds; null = no end date
+    | { result: "wrong_code" } // unknown, used or too old
+    | { result: "slow_down"; waitMs: number } // too many wrong codes from this member
+  >;
+  /** Whose role is not as it should be: at most 20. The same answer comes again until it is reported done. */
+  roleChanges(): Promise<{ changes: RoleChange[] }>;
+  /** What was given (true) or taken (false). */
+  rolesDone(done: RoleChange[]): Promise<{ ok: true }>;
+}
+
+const CF_CONTEXT = Symbol.for("__cloudflare-context__");
+
+// scripts/check-discord-bot.ts puts a stand-in here; in the Worker it stays empty and the binding is used.
+export const akunHooks: { door?: BotDiscord | null } = {};
+
+export function joseDoor(): BotDiscord | null {
+  if (akunHooks.door !== undefined) return akunHooks.door;
+  const ctx = (globalThis as Record<symbol, { env?: Record<string, unknown> } | undefined>)[CF_CONTEXT];
+  const door = ctx?.env?.JOSE_AKUN as Partial<BotDiscord> | undefined;
+  return door && typeof door.connectMember === "function" && typeof door.roleChanges === "function" && typeof door.rolesDone === "function" ? (door as BotDiscord) : null;
+}
+
+// The role itself: JOSE_BUYER_ROLE_ID when set, otherwise the role called "Pembeli" (an emoji in front is fine).
+export async function buyerRoleId(cfg: BotConfig): Promise<string | null> {
+  const fixed = (process.env.JOSE_BUYER_ROLE_ID ?? "").trim();
+  if (/^\d{15,21}$/.test(fixed)) return fixed;
+  const roles = await discord<{ id: string; name: string }[]>("GET", `/guilds/${cfg.guildId}/roles`, cfg.token);
+  return roles.find((r) => slug(r.name) === "pembeli")?.id ?? null;
+}
+
+export const isUserId = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);

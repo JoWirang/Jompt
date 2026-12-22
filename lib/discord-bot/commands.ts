@@ -9,6 +9,7 @@ import { botConfig, botToken, sendDm, type MessageBody } from "./api";
 import { eventCommand, hubComponent, isStaff, modalSubmit, rankReply, tokensReply } from "./community";
 import { announceReel, statsText } from "./staff";
 import { joseCommand, joseComponent, joseModal } from "./jose";
+import { connectCommand } from "./jose-connect";
 import { canonicalCommand, COMMAND_ALIASES } from "./names";
 import { WEEKLY_BONUS_TOKENS } from "./jobs";
 import { card } from "./look";
@@ -21,6 +22,28 @@ export { STYLES, promptReply };
 export type { Interaction };
 
 // ---- registration payload for PUT /applications/:id/guilds/:id/commands ----
+
+// /sambung (and its English name /connect): the buyer types the short code that JoSe shows and gets the role Pembeli.
+function connectDefinition(name: string, option: string, optionNames: Record<string, string>) {
+  return {
+    name,
+    type: 1,
+    description: "Connect your JoSe account and get the buyer role",
+    description_localizations: { id: "Sambungkan akun JoSe dan dapatkan role Pembeli" },
+    contexts: [0],
+    options: [
+      {
+        type: 3,
+        name: option,
+        name_localizations: optionNames,
+        description: "The code JoSe shows (Settings, Buyer role, Connect)",
+        description_localizations: { id: "Kode dari JoSe (Pengaturan, Role Pembeli, Sambungkan)" },
+        required: true,
+        max_length: 40,
+      },
+    ],
+  };
+}
 
 export function commandDefinitions() {
   const typeChoices = TYPE_WORDS.map(([name]) => ({ name, value: name }));
@@ -129,11 +152,13 @@ export function commandDefinitions() {
         },
       ],
     },
+    connectDefinition("sambung", "kode", { "en-US": "code", "en-GB": "code" }),
+    connectDefinition("connect", "code", { id: "kode" }),
   ];
-  // /ask and /release are English copies of /tanya and /rilis (see COMMAND_ALIASES).
+  // /ask and /release are English copies of /tanya and /rilis (see COMMAND_ALIASES); /connect is written out above.
   const aliases = Object.entries(COMMAND_ALIASES).flatMap(([alias, original]) => {
     const def = defs.find((d) => d.name === original);
-    return def ? [{ ...def, name: alias }] : [];
+    return def && !defs.some((d) => d.name === alias) ? [{ ...def, name: alias }] : [];
   });
   return [...defs, ...aliases];
 }
@@ -269,6 +294,7 @@ export async function handleInteraction(i: Interaction): Promise<unknown> {
       if (name === "event") return await eventCommand(i, lang);
       if (name === "stats" || name === "reel") return await staffCommand(i, lang);
       if (name === "rilis" || name === "tanya") return (await joseCommand(i, lang)) ?? reply({ content: s.unknown }, true);
+      if (name === "sambung") return await connectCommand(i, lang);
       return reply({ content: s.unknown }, true);
     }
     if (i.type === 3) return (await joseComponent(i, lang)) ?? (await hubComponent(i, lang)) ?? (await componentReply(i, lang));

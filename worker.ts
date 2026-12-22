@@ -38,6 +38,8 @@ const CRONS: Record<string, Job[]> = {
   // Weekly challenge and monthly badge.
   "20 3,15 * * *": [{ path: "tick", body: () => ({ part: "weekly" }) }],
   "*/10 * * * *": [
+    // The role Pembeli, given and taken as the JoSe account server says (one quiet call when nothing changed).
+    { path: "roles", body: () => ({}), quiet: ['"changes":0', '"errorCount":0'] },
     // Welcome DM for whoever joined since the last run.
     { path: "welcome", body: (at) => ({ at }), quiet: ['"joined":0'] },
     // The JoSe buyer channels: delete passwords and purchase codes, answer FAQ questions.

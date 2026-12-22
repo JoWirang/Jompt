@@ -17,7 +17,7 @@ Nobody has to type a command. The setup posts one panel with buttons in each cha
 | `#welcome` | Free tokens, find prompts, short rules, send to my DMs, A friend invited me |
 
 Slash commands are shortcuts: `/prompt` (query, type, style, private), `/jompt`, `/token`, `/rank`, and for admins
-`/event`, `/stats`, `/reel`, `/rilis`, `/tanya` (and `/release`, `/ask`, the English names of the last two). They work in any server channel the member can write in, not in DMs. Searches and token balances are answered privately. Replies follow the member's Discord
+`/event`, `/stats`, `/reel`, `/rilis`, `/tanya` (and `/release`, `/ask`, the English names of the last two), and for buyers `/sambung` (`/connect`). They work in any server channel the member can write in, not in DMs. Searches and token balances are answered privately. Replies follow the member's Discord
 language (English or Indonesian); the public panels and posts are in English.
 
 ## Features
@@ -41,7 +41,7 @@ language (English or Indonesian); the public panels and posts are in English.
 | Bug reports | Posted in `#bug-report`. With `GITHUB_ISSUES_TOKEN` set the report also becomes a GitHub issue (the form says it is public). Limits: account 7+ days old, at least 20 characters and 4 words, the same text only once in 30 days, 2 a day per member, 10 a day in total, and none while 20 `[Discord]` issues are still open. A report over a limit still reaches the channel. Without it, a prefilled link button. |
 | New-template notice | After the twice-daily import, one message in `#announcements`: "N new templates", up to 8 previews. |
 | AutoMod | Discord's own AutoMod, configured by the bot: spam, mass mentions, suspicious links, slurs and adult content. |
-| JoSe buyer area | See the section below: `/rilis`, `/tanya`, FAQ answers, deleting passwords and purchase codes. |
+| JoSe buyer area | See the section below: `/rilis`, `/tanya`, `/sambung`, the role Pembeli by itself, FAQ answers, deleting passwords and purchase codes. |
 
 The site's **+3 tokens** for *Connect Discord* (`lib/discord.ts`) needs server membership, a Discord account at
 least 7 days old and the Kitten role. There is no `/claim` command: extra tokens come from events.
@@ -53,8 +53,8 @@ guide wording in `text.ts`, and the other messages next to their code.
 
 The channels for buyers of JoSe (the Windows app) live in the same server, in two categories whose channels are all
 called `jose-…` (an emoji in front is fine): `jose-mulai-di-sini`, `jose-aturan`, `jose-pengumuman`, `jose-faq`,
-`jose-tanya-jawab`, `jose-saran`, `jose-ngobrol`. They are visible to the role **Pembeli** only, which the owner
-gives by hand. The bot finds them by name.
+`jose-tanya-jawab`, `jose-saran`, `jose-ngobrol`. They are visible to the role **Pembeli** only, which buyers get with `/sambung` (or the owner gives by hand).
+The bot finds them by name.
 
 | What | How |
 | --- | --- |
@@ -62,9 +62,13 @@ gives by hand. The bot finds them by name.
 | `/tanya question` (alias `/ask`) | Answers from the FAQ text with a keyword match (`jose-faq.ts`, no AI). The answer is the FAQ text word for word, in the language of the question. Unsure, or a question about two things: it says so and does not guess. Public in a `jose-…` channel (and then calls the owner, nobody else), private anywhere else. |
 | FAQ in `jose-tanya-jawab` | Every 10 minutes the bot reads the last 10 minutes of that channel. A question (a question mark or a question word) that is not a reply, not from the owner and not from a bot gets an answer as a reply, or "I do not know" plus a call to the owner. At most 5 answers and 3 owner calls per run, one reply per person per run. |
 | Passwords and purchase codes | Two layers. **Discord AutoMod** rule `Jompt: JoSe secrets` blocks the message before anyone sees it (regex for "password: …", "kode pembelian: …", API keys, `mail:password`; the sender sees a bilingual note; no alert, since an alert would copy the secret into `#mod-log`). It applies to the `jose-…` channels only: every other channel is exempt, so a question about passwords in `#help` is left alone. **The scan** (the same 10-minute read of `jose-tanya-jawab`, `jose-saran`, `jose-ngobrol`) deletes what slipped through (needs **Manage Messages** in those channels), sends the writer a bilingual reminder by DM and notes it in `#mod-log` *without the content* (`discord_log` kind `jose-secret`). The owner is never policed, and AutoMod skips members with Manage Server anyway. A screenshot of a private chat cannot be detected; the rules say not to send one. |
+| `/sambung code` (alias `/connect`) | The buyer opens JoSe (Settings, "Role Pembeli", Sambungkan), gets a code such as `D92Z-BSWJ` (one use, 15 minutes) and types it here. Everyone in the server may use it; the answer is always private. The code goes to the JoSe account server through an inner door (below), together with the user id of the signed interaction (never one from an option). Active subscription: the role Pembeli is given at once. Subscription over: no role, and it comes by itself after renewing. Wrong or old code, too many tries, and "server cannot be reached" each have their own answer in Indonesian and English. If giving the role fails the buyer hears it follows within 10 minutes. The typed code is never repeated or logged. |
+| The role by itself | Every 10 minutes (`/api/discord/roles`, first job of the `*/10` run) the bot asks the account server whose role is not as it should be (at most 20), gives or takes the role, and reports what worked. A run with nothing to do is one call through the door and nothing else (no Discord call, no database). Member left the server (Discord 10007): reported done. 403 (role order or permission): the run stops and reports nothing, the error is logged. 429 or 5xx: not reported, the next run tries again. People who got Pembeli by hand are never touched: the account server only speaks about members who connected. |
 | Welcome DM | Has a line for JoSe buyers: start in `#jose-mulai-di-sini` once the Pembeli role is given. |
 
-The purchase-code format is not known yet. Until `JOSE_PURCHASE_CODE_PATTERN` is set, the scan guesses the shape
+**The door to the account server.** The JoSe account server is the Worker `jose-akun` in the same Cloudflare account. The site reaches it through the service binding `JOSE_AKUN` (`wrangler.jsonc`, entrypoint `BotDiscord`), an inner door the internet cannot reach: no address, no key, no HTTP route to add. Its three methods (`connectMember`, `roleChanges`, `rolesDone`) are typed in `lib/discord-bot/jose-akun.ts`. The bot never receives an email address, a purchase code or a buyer's name, and never asks a member for one. The server remembers who is connected and who has the role, so the bot has no table for this. Needed in Discord: the bot's role has *Manage Roles* and sits **above** `Pembeli`.
+
+The seller's own purchase codes (`JOSE-7K2M-QX9P-4HTB`: four groups of four, no I, L, O, 0 or 1, any case) are built in: both layers delete them. For other codes (Mayar's, format not seen yet) the scan guesses the shape
 (`ABCD-1234-EFGH`, uppercase groups with a letter and a digit) and both layers catch "kode pembelian: …" with a digit
 in it. Set the variable to a JavaScript regular expression (e.g. `JOSE-\d{6}`) and both layers use it; look-around,
 back-references and nested repeats are refused.
@@ -114,10 +118,13 @@ keeps working without the bot). Never Administrator.
 | `lib/discord-bot/jose-faq.ts` | The FAQ text and the keyword matcher. |
 | `lib/discord-bot/jose-secrets.ts` | What looks like a password or a purchase code (scan and AutoMod patterns). |
 | `lib/discord-bot/jose-scan.ts` + `app/api/discord/jose/route.ts` | The 10-minute read of the JoSe channels, command and AutoMod sync. |
+| `lib/discord-bot/jose-akun.ts` | The door to the JoSe account server (types, the `JOSE_AKUN` binding, the role id). |
+| `lib/discord-bot/jose-connect.ts` | `/sambung` and `/connect`. |
+| `lib/discord-bot/jose-roles.ts` + `app/api/discord/roles/route.ts` | The 10-minute run that gives and takes the role Pembeli. |
 | `lib/discord-bot/names.ts` | Channel names without emoji (`slug`), the JoSe channel names. |
 | `lib/discord-bot/setup.ts` + `app/api/discord/setup/route.ts` | Setup actions (admin secret). |
 | `app/api/discord/tick/route.ts` | Runs the notice and the jobs (admin secret). Called by the cron triggers. |
-| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), `*/10` (welcome DM, then the JoSe channels). |
+| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), `*/10` (the role Pembeli, welcome DM, then the JoSe channels). |
 | `scripts/check-discord-bot.ts` | `npm run discord-bot:check`: offline checks with a fake Discord. |
 
 ## Settings (Cloudflare > Workers > jompt > Settings > Variables and Secrets)
@@ -137,6 +144,7 @@ Already there from the *Connect Discord* bonus: `DISCORD_CLIENT_ID` (the applica
 | `DISCORD_DAILY_TOKEN_CAP` | Optional: tokens the bot may give per day (default 100). |
 | `JOSE_PURCHASE_CODE_PATTERN` | Optional: the real format of a JoSe purchase code, as a JavaScript regular expression. |
 | `JOSE_OWNER_ID` | Optional: who may use `/rilis` (default: the owner of the server). |
+| `JOSE_BUYER_ROLE_ID` | Optional: the id of the role Pembeli (default: the role whose name is Pembeli, emoji in front is fine). |
 | `JOSE_AUTOMOD` | Optional: `off` stops the bot from making or updating the JoSe AutoMod rule. |
 
 ## Setup, in order

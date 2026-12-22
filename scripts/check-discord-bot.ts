@@ -18,6 +18,8 @@ import { answerFor, guessLang, JOSE_FAQ, looksLikeQuestion, matchJoseFaq } from 
 import { commandsInSync, joseTick, snowflakeAt } from "../lib/discord-bot/jose-scan";
 import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } from "../lib/discord-bot/jose-secrets";
 import { isJoseName } from "../lib/discord-bot/names";
+import { akunHooks, type BotDiscord, type RoleChange } from "../lib/discord-bot/jose-akun";
+import { roleSync } from "../lib/discord-bot/jose-roles";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
 import { hexToBytes, sameSecret, verifyDiscordRequest } from "../lib/discord-bot/verify";
@@ -47,6 +49,9 @@ let channelMessages: Record<string, unknown[]> = {};
 let knownCommands: unknown[] = [];
 let guildCalls = 0;
 let denyDelete = false;
+let guildRoles: { id: string; name: string }[] = [];
+// What the fake server answers to a role call (default: 204). Set per test.
+let roleAnswer: (method: string, user: string) => Response = () => new Response(null, { status: 204 });
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
 globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
   const url = new URL(String(input));
@@ -70,6 +75,8 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
     knownCommands = body as unknown[];
     return json((body as { name: string }[]).map((c, i) => ({ id: String(i), name: c.name })));
   }
+  if (/^\/guilds\/\d+\/roles$/.test(path) && (init.method ?? "GET") === "GET") return json(guildRoles);
+  if (/^\/guilds\/\d+\/members\/\d+\/roles\/\d+$/.test(path)) return roleAnswer(init.method ?? "PUT", path.split("/")[4]);
   if (path === "/users/@me/channels") return json({ id: "999000999000999000" });
   if (/^\/guilds\/\d+\/channels$/.test(path)) return json(guildChannels);
   if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE") return denyDelete ? json({ message: "Missing Permissions", code: 50013 }, 403) : new Response(null, { status: 204 });
@@ -110,7 +117,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 11;
+  let defsOk = defs.length === 13;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -309,7 +316,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the eleven commands for the server (the JoSe pair also under its English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the thirteen commands for the server (the JoSe commands also under their English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","sambung","connect","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);
@@ -348,8 +355,8 @@ async function main() {
   check("announcement: dashes, stars and bullets all become bullets, blank lines go", bullets("- a\n* b\n\n• c\nd") === "• a\n• b\n• c\n• d");
 
   // ---- passwords and purchase codes ----
-  const secrets = ["password: Abc12345", "pw = hunter2!", "kata sandi saya: Kucing123", "my password is Abc12345", "password saya adalah Abc123!", "pw: kucingku", "kode pembelian saya: AB12CD34", "purchase code is JOSE12345", "JOSE-AB12-CD34-EF56", "sk-abcdefghijklmnopqrstuvwxyz123", "user@mail.com:Secret123", "kode pembelian: 123456", "PASSWORD:Xyz9"];
-  const fine = ["saya lupa password", "I forgot my password", "password: bagaimana cara reset?", "kata sandi saya hilang", "kode pembelian saya hilang 2 hari", "lupa kata sandi, gimana?", "the password is wrong?", "Meeting at 2026-12-22", "call 0812-3456-7890", "WIN-10-X64", "versi 1.2.3 sudah keluar", "pw: lupa", "kode pembelian dikirim lewat email", "Berapa harganya?"];
+  const secrets = ["password: Abc12345", "pw = hunter2!", "kata sandi saya: Kucing123", "my password is Abc12345", "password saya adalah Abc123!", "pw: kucingku", "kode pembelian saya: AB12CD34", "purchase code is JOSE12345", "JOSE-AB12-CD34-EF56", "sk-abcdefghijklmnopqrstuvwxyz123", "user@mail.com:Secret123", "kode pembelian: 123456", "PASSWORD:Xyz9", "JOSE-7K2M-QX9P-4HTB", "kode gw jose-7k2m-qx9p-4htb nih", "JOSE-ABCD-EFGH-JKMN"];
+  const fine = ["saya lupa password", "I forgot my password", "password: bagaimana cara reset?", "kata sandi saya hilang", "kode pembelian saya hilang 2 hari", "lupa kata sandi, gimana?", "the password is wrong?", "Meeting at 2026-12-22", "call 0812-3456-7890", "WIN-10-X64", "versi 1.2.3 sudah keluar", "pw: lupa", "kode pembelian dikirim lewat email", "Berapa harganya?", "D92Z-BSWJ", "/sambung kode:D92Z-BSWJ", "JOSE-ABCD-EFGH-IJKL"];
   check("secrets: passwords, purchase codes, keys and logins are found", secrets.every((t) => detectSecret(t, null) !== null), secrets.filter((t) => detectSecret(t, null) === null));
   check("secrets: talk about passwords is left alone", fine.every((t) => detectSecret(t, null) === null), fine.filter((t) => detectSecret(t, null) !== null));
   check("secrets: the kinds", detectSecret("password: Abc12345", null) === "password" && detectSecret("kode pembelian: 123456", null) === "purchase-code" && detectSecret("sk-abcdefghijklmnopqrstuvwxyz123", null) === "token" && detectSecret("user@mail.com:Secret123", null) === "login");
@@ -359,7 +366,7 @@ async function main() {
   const ruleRe = AUTOMOD_PATTERNS.map(rust);
   const blocked = (t: string) => ruleRe.some((r) => r.test(t));
   check("AutoMod patterns: within Discord's limits (10 patterns, 260 characters, no look-around or back-references)", automodPatterns(ownCode).length === 10 && AUTOMOD_PATTERNS.length === 9 && automodPatterns(ownCode).every((p) => p.length <= 260 && !/\(\?[=!<]|\\[1-9]/.test(p)));
-  check("AutoMod patterns: block assignments like 'password: Abc123', and leave questions and chat alone", ["password: Abc12345", "pw = hunter2!", "my password is Abc12345", "kode pembelian: AB12CD34", "user@mail.com:Secret123", "sk-abcdefghijklmnopqrstuvwxyz123"].every(blocked) && !["lupa password", "password: bagaimana", "kode pembelian saya hilang 2 hari", "halo semua", "Berapa harganya?"].some(blocked));
+  check("AutoMod patterns: block assignments like 'password: Abc123', and leave questions and chat alone", ["password: Abc12345", "pw = hunter2!", "my password is Abc12345", "kode pembelian: AB12CD34", "user@mail.com:Secret123", "sk-abcdefghijklmnopqrstuvwxyz123", "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "JOSE-7K2M-QX9P-4HTB", "jose-7k2m-qx9p-4htb"].every(blocked) && !["lupa password", "password: bagaimana", "kode pembelian saya hilang 2 hari", "halo semua", "Berapa harganya?", "D92Z-BSWJ", "JOSE-ABCD-EFGH-IJKL"].some(blocked));
 
   // ---- AutoMod rule for the JoSe channels ----
   const CH = { cat: "400000000000000001", start: "400000000000000006", news: "400000000000000005", qa: "400000000000000002", ideas: "400000000000000003", chat: "400000000000000004", general: "400000000000000007", modlog: "400000000000000008", voice: "400000000000000009" };
@@ -498,6 +505,155 @@ async function main() {
   const sameButName = (a: string, b: string) => JSON.stringify({ ...wantedDefs.find((d) => d.name === a), name: "" }) === JSON.stringify({ ...wantedDefs.find((d) => d.name === b), name: "" });
   check("the two English names are exact copies of the Indonesian ones (options and Indonesian texts included)", sameButName("ask", "tanya") && sameButName("release", "rilis"));
 
+  // ---- /sambung and the role Pembeli ----
+  const ROLE = "400000000000000009";
+  const GUILD = "111222333444555777";
+  guildRoles = [{ id: "400000000000000001", name: "Kitten" }, { id: ROLE, name: "💳・Pembeli" }];
+  type Connected = Awaited<ReturnType<BotDiscord["connectMember"]>>;
+  const doorLog: { fn: string; arg: unknown }[] = [];
+  let connectAnswer: Connected | Error = { result: "connected", active: true, paidUntil: null };
+  let changesAnswer: RoleChange[] | Error = [];
+  let doneFails = false;
+  const stand: BotDiscord = {
+    async connectMember(typed) {
+      doorLog.push({ fn: "connectMember", arg: typed });
+      if (connectAnswer instanceof Error) throw connectAnswer;
+      return connectAnswer;
+    },
+    async roleChanges() {
+      doorLog.push({ fn: "roleChanges", arg: null });
+      if (changesAnswer instanceof Error) throw changesAnswer;
+      return { changes: changesAnswer };
+    },
+    async rolesDone(done) {
+      doorLog.push({ fn: "rolesDone", arg: done });
+      if (doneFails) throw new Error("door closed");
+      return { ok: true };
+    },
+  };
+  akunHooks.door = stand;
+  const CODE_TYPED = "D92Z-BSWJ";
+  const connectAs = (name: string, optionName: string, extra: Partial<Interaction> = {}, locale = "id", value: unknown = CODE_TYPED) =>
+    handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, data: { name, options: [{ name: optionName, value }, { name: "user", value: "999999999999999999" }] }, ...extra }) as Promise<Any>;
+  const roleCalls = () => calls.filter((c) => /\/members\/\d+\/roles\/\d+$/.test(c.path));
+  const sambungDef = (commandDefinitions() as Array<{ name: string; options?: { name: string; name_localizations?: Record<string, string>; max_length?: number; required?: boolean }[]; contexts?: number[]; default_member_permissions?: string }>).filter((d) => d.name === "sambung" || d.name === "connect");
+  check("/sambung and /connect: for everyone in the server (not in DMs), one required text option each, called kode or code and shown the other way for the other language", sambungDef.length === 2 && sambungDef.every((d) => d.contexts?.join() === "0" && d.default_member_permissions === undefined && d.options?.length === 1 && d.options[0].required === true && d.options[0].max_length === 40) && sambungDef[0].options![0].name === "kode" && sambungDef[0].options![0].name_localizations?.["en-US"] === "code" && sambungDef[1].options![0].name === "code" && sambungDef[1].options![0].name_localizations?.id === "kode");
+
+  calls.length = 0;
+  doorLog.length = 0;
+  const c1 = await connectAs("sambung", "kode");
+  check("/sambung: the code goes to the account server with the user id of the signed interaction, never one from an option", doorLog.length === 2 && JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), doorLog);
+  check("/sambung: an active subscription gets the role at once, it is reported as given, and the answer is private", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${ROLE}` && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && c1.data?.flags === 64 && /Berhasil/.test(c1.data?.content ?? ""), c1);
+  const c1en = await connectAs("connect", "code", {}, "en-US");
+  check("/connect: the same in English, with its own option name", /You now have the buyer role/.test(c1en.data?.content ?? "") && JSON.stringify(doorLog[2]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), c1en);
+  const spaced = await connectAs("sambung", "kode", {}, "id", "  d92z bswj  ");
+  check("/sambung: the code is passed on as typed (small letters, a space), only trimmed", (doorLog.filter((d) => d.fn === "connectMember").at(-1)?.arg as { code: string }).code === "d92z bswj" && spaced.data?.flags === 64);
+
+  calls.length = 0;
+  doorLog.length = 0;
+  connectAnswer = { result: "connected", active: false, paidUntil: 1 };
+  const c2 = await connectAs("sambung", "kode");
+  const c2en = await connectAs("sambung", "kode", {}, "en-US");
+  check("/sambung: connected but not active gives no role and says the subscription is over (both languages)", roleCalls().length === 0 && /sudah habis/.test(c2.data?.content ?? "") && /subscription is over/.test(c2en.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone"));
+  connectAnswer = { result: "wrong_code" };
+  const c3 = await connectAs("sambung", "kode");
+  const c3en = await connectAs("sambung", "kode", {}, "en-US");
+  check("/sambung: a wrong or old code says so and where to get a new one (both languages)", /salah atau sudah kedaluwarsa/.test(c3.data?.content ?? "") && /wrong or too old/.test(c3en.data?.content ?? "") && roleCalls().length === 0);
+  connectAnswer = { result: "slow_down", waitMs: 150000 };
+  const c4 = await connectAs("sambung", "kode");
+  const c4en = await connectAs("sambung", "kode", {}, "en-US");
+  connectAnswer = { result: "slow_down", waitMs: 500 };
+  const c4min = await connectAs("sambung", "kode");
+  check("/sambung: too many tries says how many minutes to wait (rounded up, at least one)", /3 menit/.test(c4.data?.content ?? "") && /3 minutes/.test(c4en.data?.content ?? "") && /1 menit/.test(c4min.data?.content ?? ""));
+  const keepErr = console.error;
+  const errors: unknown[][] = [];
+  console.error = (...a: unknown[]) => void errors.push(a);
+  connectAnswer = new Error(`boom ${CODE_TYPED}`);
+  const c5 = await connectAs("sambung", "kode");
+  akunHooks.door = null;
+  const c5b = await connectAs("sambung", "kode", {}, "en-US");
+  akunHooks.door = stand;
+  check("/sambung: when the account server cannot be reached the buyer is told to try again, and the log never holds the code", /tidak bisa dihubungi/.test(c5.data?.content ?? "") && /cannot be reached/.test(c5b.data?.content ?? "") && c5.data?.flags === 64 && !JSON.stringify(errors).includes("D92Z"), errors);
+  connectAnswer = { result: "connected", active: true, paidUntil: null };
+  roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
+  calls.length = 0;
+  doorLog.length = 0;
+  const c6 = await connectAs("sambung", "kode");
+  roleAnswer = () => new Response(null, { status: 204 });
+  console.error = keepErr;
+  check("/sambung: when the role cannot be given the buyer hears it follows, and it is not reported as done", /menyusul paling lama 10 menit/.test(c6.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone") && roleCalls().length === 1);
+  const roleless = guildRoles;
+  guildRoles = [];
+  console.error = () => undefined;
+  const c7 = await connectAs("sambung", "kode");
+  console.error = keepErr;
+  guildRoles = roleless;
+  check("/sambung: when the role Pembeli does not exist the answer is the same 'follows' note", /menyusul/.test(c7.data?.content ?? ""));
+  doneFails = true;
+  const c8 = await connectAs("sambung", "kode");
+  doneFails = false;
+  check("/sambung: the role was given but the report failed: the buyer still hears it worked (the next run reports it)", /Berhasil/.test(c8.data?.content ?? ""));
+  const sambungInDm = (await handleInteraction({ type: 2, locale: "en-US", user: { id: BUYER }, data: { name: "sambung", options: [{ name: "kode", value: CODE_TYPED }] } })) as Reply;
+  const elsewhere = (await connectAs("sambung", "kode", { guild_id: "123123123123123123" }, "en-US")) as Reply;
+  check("/sambung: refused outside the Jompt server (a DM, another server), without calling the account server", /only works in the Jompt server/.test(sambungInDm.data?.content ?? "") && /only works in the Jompt server/.test(elsewhere.data?.content ?? "") && !doorLog.slice(-1).some((d) => d.fn === "connectMember" && JSON.stringify(d.arg).includes("123123123123123123")));
+  check("/sambung: answered after 'thinking' (the door and the role are network calls), privately; /connect too", deferralOf({ ...live, member, type: 2, data: { name: "sambung" } })?.ephemeral === true && deferralOf({ ...live, member, type: 2, data: { name: "connect" } })?.ephemeral === true);
+  const sameBut = (a: string, b: string) => JSON.stringify({ ...wantedDefs.find((d) => d.name === a), name: "", options: undefined }) === JSON.stringify({ ...wantedDefs.find((d) => d.name === b), name: "", options: undefined });
+  check("/connect is /sambung with the option called code (everything else the same)", sameBut("sambung", "connect"));
+
+  // The scheduled run
+  const U1 = "500000000000000001";
+  const U2 = "500000000000000002";
+  const U3 = "500000000000000003";
+  const cfgRoles = { token: "t.o.k", applicationId: "111222333444555666", guildId: GUILD };
+  const reported = () => doorLog.filter((d) => d.fn === "rolesDone").map((d) => d.arg);
+  const resetRun = (changes: RoleChange[] | Error) => {
+    calls.length = 0;
+    doorLog.length = 0;
+    changesAnswer = changes;
+    roleAnswer = () => new Response(null, { status: 204 });
+  };
+  resetRun([]);
+  const quietRun = await roleSync(cfgRoles);
+  check("roles: a quiet run is one call through the door, no Discord call, no report", doorLog.length === 1 && doorLog[0].fn === "roleChanges" && calls.length === 0 && quietRun.changes === 0 && quietRun.errorCount === 0);
+  check("roles: a quiet answer holds the two texts the cron job stays silent on", JSON.stringify(quietRun).includes('"changes":0') && JSON.stringify(quietRun).includes('"errorCount":0'));
+  resetRun([{ user: U1, role: true }, { user: U2, role: false }]);
+  const run1 = await roleSync(cfgRoles);
+  check("roles: gives and takes as told, and reports the ones that worked in one call", roleCalls().map((c) => `${c.method} ${c.path.split("/")[4]}`).join() === `PUT ${U1},DELETE ${U2}` && roleCalls().every((c) => c.path.endsWith(`/roles/${ROLE}`) && c.auth === "Bot t.o.k") && JSON.stringify(reported()) === JSON.stringify([[{ user: U1, role: true }, { user: U2, role: false }]]) && run1.given === 1 && run1.taken === 1 && run1.errorCount === 0, run1);
+  resetRun([{ user: U1, role: true }, { user: U2, role: true }]);
+  roleAnswer = (_m, user) => (user === U1 ? json({ message: "Unknown Member", code: 10007 }, 404) : new Response(null, { status: 204 }));
+  const run2 = await roleSync(cfgRoles);
+  check("roles: a member who left the server (10007) is reported done with the same value, so it does not come again", JSON.stringify(reported()) === JSON.stringify([[{ user: U1, role: true }, { user: U2, role: true }]]) && run2.gone === 1 && run2.errorCount === 0, run2);
+  resetRun([{ user: U1, role: true }, { user: U2, role: true }]);
+  roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
+  const run3 = await roleSync(cfgRoles);
+  check("roles: a 403 stops the run at once, reports nothing and says so", roleCalls().length === 1 && reported().length === 0 && run3.stopped && run3.errorCount === 1 && /role order or permission/.test(run3.errors[0]), run3);
+  resetRun([{ user: U1, role: true }, { user: U2, role: true }, { user: U3, role: false }]);
+  roleAnswer = (_m, user) => (user === U2 ? json({ message: "rate limited", retry_after: 0.01 }, 429) : new Response(null, { status: 204 }));
+  const run4 = await roleSync(cfgRoles);
+  check("roles: a 429 is not reported (the next run tries again) and the rest waits", JSON.stringify(reported()) === JSON.stringify([[{ user: U1, role: true }]]) && run4.retry === 1 && run4.stopped && !roleCalls().some((c) => c.path.includes(U3)), run4);
+  resetRun([{ user: U1, role: true }, { user: U2, role: false }]);
+  roleAnswer = (_m, user) => (user === U1 ? json({ message: "oops" }, 500) : new Response(null, { status: 204 }));
+  const run5 = await roleSync(cfgRoles);
+  check("roles: a 5xx is not reported but the others go on", JSON.stringify(reported()) === JSON.stringify([[{ user: U2, role: false }]]) && run5.retry === 1 && !run5.stopped, run5);
+  resetRun([{ user: U1, role: true }]);
+  guildRoles = [{ id: "400000000000000001", name: "Kitten" }];
+  const run6 = await roleSync(cfgRoles);
+  guildRoles = roleless;
+  check("roles: when the role Pembeli does not exist nothing is attempted or reported", roleCalls().length === 0 && reported().length === 0 && run6.errorCount === 1 && /Pembeli was not found/.test(run6.errors[0]), run6);
+  resetRun(new Error("door down"));
+  const run7 = await roleSync(cfgRoles);
+  const run8 = await roleSync(cfgRoles, null);
+  check("roles: a door that is down or missing is an error in the answer (so it is logged), never a crash", run7.errorCount === 1 && /roleChanges/.test(run7.errors[0]) && run8.errorCount === 1 && calls.length === 0);
+  resetRun(Array.from({ length: 20 }, (_, n) => ({ user: String(500000000000000100 + n), role: n % 2 === 0 })));
+  const run9 = await roleSync(cfgRoles);
+  check("roles: twenty waiting changes stay within the 50 calls a request may make", calls.length + doorLog.length <= 50 && run9.given + run9.taken === 20 && reported().length === 1, { calls: calls.length, door: doorLog.length });
+  resetRun([{ user: "not-an-id", role: true }, { user: U1, role: true }]);
+  const run10 = await roleSync(cfgRoles);
+  check("roles: an entry that is not a Discord id is skipped, not sent to Discord", roleCalls().length === 1 && run10.given === 1);
+  akunHooks.door = undefined;
+  calls.length = 0;
+  doorLog.length = 0;
+
   // ---- the channel check (cron every 10 minutes) ----
   const defsForSync = commandDefinitions() as Parameters<typeof commandsInSync>[1];
   const at = Date.UTC(2026, 11, 22, 12, 0, 0);
@@ -536,7 +692,7 @@ async function main() {
   check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(replies[0].content) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
   check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
   check("scan: leaves replies, the owner's own messages, plain chat and other channels' questions alone", !replies.some((r) => [sf(4), sf(5), sf(6), sf(7), sf(8), sf(9), sf(12)].includes(r.message_reference.message_id)) && !paths("DELETE").some((c) => c.path.endsWith(sf(12))));
-  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 11 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
+  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 13 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
   check("scan: stays far below the Worker's 50 calls per request", calls.length <= 40, calls.length);
   check("scan: the owner is looked up once", guildCalls - guildBefore === 1);
   check("scan: the answer to the cron is short and says when something happened", tick.acted === 3 + 1 + 1 + 2 && tick.errorCount === 0);

@@ -32,6 +32,10 @@ const LOGIN_PAIR = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+[:|]\S{6,}/;
 // purchase code until the real format is known: set JOSE_PURCHASE_CODE_PATTERN to replace it.
 const CODE_SHAPE = /\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{4,8}(?:-[A-Z0-9]{3,8}){2,5}\b/;
 
+// The seller's own purchase codes: JOSE-7K2M-QX9P-4HTB (four groups of four, no I, L, O, 0 or 1), in any case. The
+// short code of /sambung (XXXX-XXXX) is not one: it works once and for 15 minutes, so it needs no deleting.
+const JOSE_CODE = /\bJOSE(?:-[A-HJKMNP-Z2-9]{4}){3}\b/i;
+
 const clean = (v: string) => v.replace(/^["'`(\[<]+|["'`)\]>.,;!?]+$/g, "");
 const hasDigitOrSymbol = (v: string) => /[0-9]|[^\p{L}\p{N}]/u.test(v);
 
@@ -71,7 +75,7 @@ export function detectSecret(text: string, code: RegExp | null = purchaseCodePat
     const m = re.exec(t);
     if (m && /\d/.test(m[1]) && clean(m[1]).length >= 6) return "purchase-code";
   }
-  if (code && code.test(t)) return "purchase-code";
+  if (JOSE_CODE.test(t) || (code && code.test(t))) return "purchase-code";
   if (CODE_SHAPE.test(t)) return "purchase-code";
   return null;
 }
@@ -84,11 +88,11 @@ export const AUTOMOD_PATTERNS: string[] = [
   `(?i)\\b${PASS}\\s+(\\w+\\s+)?${IS}\\s+${VALUE}`,
   `(?i)\\b${CODE}\\b[^\\n:=]{0,24}[:=]\\s*\\S*[0-9]\\S*`,
   `(?i)\\b${CODE}\\s+(\\w+\\s+)?${IS}\\s+\\S*[0-9]\\S*`,
-  "\\bsk-[A-Za-z0-9_-]{20,}",
-  "\\bgh[pousr]_[A-Za-z0-9]{30,}",
+  "\\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,})",
   "\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}",
   "\\b[MN][A-Za-z0-9_-]{23,25}\\.[A-Za-z0-9_-]{6}\\.[A-Za-z0-9_-]{27,}",
   "[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+[:|]\\S{6,}",
+  "(?i)\\bJOSE(-[A-HJKMNP-Z2-9]{4}){3}\\b",
 ];
 
 // The patterns plus the owner's own purchase-code pattern, when there is one (at most 10 in all).
