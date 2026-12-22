@@ -60,8 +60,8 @@ const manifest = JSON.parse(await fs.readFile(path.join(DATA, "index.json"), "ut
 const rows = [];
 for (const shard of manifest.shards) {
   for (const r of JSON.parse(await fs.readFile(path.join(DATA, shard), "utf-8")).items) {
-    // Mobbin screens are always "Mobile App" and the 24 early seeds are not real sites.
-    if (!r.siteType || r.gallery === "mobbin" || r.id.startsWith("fp-")) continue;
+    // The early seeds (fp-*) are not real sites.
+    if (!r.siteType || r.id.startsWith("fp-")) continue;
     rows.push({ type: r.siteType, feats: features(r) });
   }
 }

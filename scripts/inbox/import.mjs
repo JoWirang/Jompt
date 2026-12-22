@@ -12,7 +12,7 @@
 import { existsSync, lstatSync, promises as fs } from "node:fs";
 import path from "node:path";
 import {
-  GALLERIES, STYLES, AUTHORS, LIMITS, MOBBIN_SCREEN,
+  GALLERIES, STYLES, AUTHORS, LIMITS, REMOVED_GALLERIES, MOBBIN_REMOVED_MSG, isRemovedHost,
   parseInboxFile, parseList, urlKey, aliasKey, isGalleryHost, validSlug, idForSlug,
   checkPrompt, tokenSet, makeExcerpt, guessStyle, classifySiteType, mapSiteTypeText, shardName,
 } from "./lib.mjs";
@@ -126,7 +126,7 @@ async function scanInbox() {
     for (const f of (await fs.readdir(path.join(inboxDir, g.name), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
       const rel = `${g.name}/${f.name}`;
       if (f.name.startsWith(".")) continue;
-      if (!(g.name in GALLERIES)) ignored.push({ path: rel, reason: `Unknown gallery folder "${g.name}". Use one of: ${Object.keys(GALLERIES).join(", ")}.` });
+      if (!(g.name in GALLERIES) && !REMOVED_GALLERIES.includes(g.name)) ignored.push({ path: rel, reason: `Unknown gallery folder "${g.name}". Use one of: ${Object.keys(GALLERIES).join(", ")}.` });
       else if (!f.isFile() || lstatSync(path.join(inboxDir, rel)).isSymbolicLink() || !f.name.endsWith(".md")) ignored.push({ path: rel, reason: "Only regular .md files are read." });
       else found.push({ path: rel, gallery: g.name, name: f.name.slice(0, -3) });
     }
@@ -155,6 +155,7 @@ async function run() {
   for (const f of batch) {
     const reasons = [];
     const warnings = [];
+    if (REMOVED_GALLERIES.includes(f.gallery)) { reject(f, [{ code: "mobbin-removed", msg: MOBBIN_REMOVED_MSG }]); continue; }
     const full = path.join(inboxDir, f.path);
     const stat = lstatSync(full);
     if (stat.size > LIMITS.maxFileBytes) {
@@ -173,6 +174,7 @@ async function run() {
     if (title.length < 2 || title.length > LIMITS.maxTitle) reasons.push({ code: "bad-title", msg: `Title must be 2-${LIMITS.maxTitle} characters.` });
     const src = urlKey(meta.sourceUrl);
     if (!src) reasons.push({ code: "bad-source-url", msg: `sourceUrl "${meta.sourceUrl.slice(0, 100)}" is not a valid http(s) address.` });
+    if (src && isRemovedHost(src.host)) reasons.push({ code: "mobbin-removed", msg: MOBBIN_REMOVED_MSG });
     if (reasons.length) { reject(f, reasons); continue; }
 
     // Same site already in the catalog or earlier in this batch: skipped, not an error.
@@ -195,8 +197,7 @@ async function run() {
     if (checks.errors.length) { reject(f, checks.errors); continue; }
     warnings.push(...checks.warnings);
 
-    if (f.gallery === "mobbin" && !MOBBIN_SCREEN.test(meta.sourceUrl)) warnings.push({ code: "mobbin-url", msg: "Mobbin templates need a screen address (mobbin.com/screens/<id>) to get a screenshot." });
-    if (f.gallery !== "mobbin" && isGalleryHost(src.host)) warnings.push({ code: "gallery-url", msg: "sourceUrl is a gallery page, not the real site, so no screenshot of the original can be taken." });
+    if (isGalleryHost(src.host)) warnings.push({ code: "gallery-url", msg: "sourceUrl is a gallery page, not the real site, so no screenshot of the original can be taken." });
 
     // Slug: unique across the whole catalog (the template URL has no gallery in it).
     let slug = old ? old.slug : f.name;
@@ -217,7 +218,6 @@ async function run() {
       if (mapped) siteType = mapped;
       warnings.push({ code: "unknown-site-type", msg: `siteType "${meta.siteType}" is not one of: ${cat.siteTypes.join(", ")}. ${mapped ? `It was mapped to "${mapped}".` : "It was guessed instead."}` });
     }
-    if (f.gallery === "mobbin") siteType = "Mobile App";
     if (!siteType) {
       const guess = classifySiteType({ ...cat.model, types: cat.model.types ?? cat.siteTypes }, { title, host: src.host, body, gallery: f.gallery });
       siteType = guess.type;

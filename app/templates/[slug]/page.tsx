@@ -23,7 +23,7 @@ function realSiteUrl(url: string): string | null {
   }
 }
 
-// True for a link to one page on a gallery (mobbin.com/screens/<id>, awwwards.com/sites/<name>), false for its home page.
+// True for a link to one page on a gallery (awwwards.com/sites/<name>), false for its home page.
 function galleryPageUrl(url: string): boolean {
   try {
     const u = new URL(url);
@@ -105,7 +105,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
   const realUrl = realSiteUrl(record.sourceUrl);
   const originalUrl = isGenerated ? null : realUrl;
   const originalInfo = (originalStatus as Record<string, { shot: boolean; embed: boolean }>)[record.slug];
-  // Source is a gallery page (a Mobbin screen), not a real site: show its screenshot once there is one.
+  // Source is a gallery page (e.g. awwwards.com/sites/<name>), not a real site: show its screenshot once there is one.
   // A page on the gallery itself (not just its home page) can still be opened, with or without a screenshot.
   const galleryPage = !isGenerated && !realUrl && galleryPageUrl(record.sourceUrl);
   // Rebuilt templates open on the real site (or the gallery screen) when it can be shown; the rebuild is on the switch.

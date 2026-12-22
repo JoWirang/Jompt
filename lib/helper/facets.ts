@@ -38,7 +38,7 @@ const TYPE_EXTRA: Record<string, string[]> = {
   ],
   "Mobile App": [
     "mobile app", "ios app", "android app", "aplikasi mobile", "app screens", "app screen", "onboarding", "screens", "layar", "super app",
-    "app landing", "download app", "unduh aplikasi", "play store", "app store", "mobbin", "flutter", "react native", "ui kit",
+    "app landing", "download app", "unduh aplikasi", "play store", "app store", "flutter", "react native", "ui kit",
   ],
   "Tech & SaaS": [
     "api", "developer", "developers", "dev tool", "devtools", "cloud", "artificial intelligence", "machine learning", "chatbot",
@@ -141,7 +141,6 @@ const GALLERY_ROWS: Row[] = [
   ["lapa", ["lapa", "lapa ninja", "lapaninja"]],
   ["siteinspire", ["siteinspire", "site inspire"]],
   ["onepagelove", ["onepagelove", "one page love", "opl"]],
-  ["mobbin", ["mobbin"]],
 ];
 
 // "Show me the ones with a live preview": a boost, not a filter.
@@ -203,6 +202,8 @@ interface Hit {
 // ("mobil" is Indonesian for car, not a typo of "mobile").
 const KNOWN = new Set<string>();
 for (const table of Object.values(COMPILED)) for (const row of table) for (const p of row.phrases) for (const t of p.toks) KNOWN.add(t);
+// Real words that sit one letter from a keyword ("stack" and "stock") are never treated as typos.
+KNOWN.add("stack");
 
 // Which row owns each word of the sentence when a longer phrase covers it: in "company profile" the
 // two words belong to the business row, so the single word "profile" no longer pulls in a portfolio.

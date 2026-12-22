@@ -12,7 +12,6 @@ export const GALLERIES = {
   siteinspire: "SiteInspire",
   onepagelove: "OnePageLove",
   cssda: "CSSDA",
-  mobbin: "Mobbin",
   other: "Other",
 };
 export const STYLES = ["Modern", "Bold", "Minimal", "Dark", "Light", "Retro"];
@@ -21,8 +20,14 @@ export const GALLERY_HOSTS = [
   "awwwards.com", "godly.website", "land-book.com", "lapa.ninja",
   "siteinspire.com", "onepagelove.com", "cssdesignawards.com", "mobbin.com",
 ];
-// The same rule scripts/capture-originals.mjs uses to find a Mobbin screen.
-export const MOBBIN_SCREEN = /^https?:\/\/(?:www\.)?mobbin\.com\/(?:explore\/)?screens\/[0-9a-f-]{36}/i;
+// Mobbin templates were removed from Jompt (22 Dec 2026). Files in a `mobbin/` inbox folder and
+// files whose sourceUrl is on mobbin.com are rejected with a clear reason, never imported.
+export const REMOVED_GALLERIES = ["mobbin"];
+export const REMOVED_HOSTS = ["mobbin.com"];
+export const MOBBIN_REMOVED_MSG = "Mobbin templates are no longer part of Jompt, so this file was not imported. Do not submit Mobbin screens or mobbin.com pages.";
+export function isRemovedHost(host) {
+  return REMOVED_HOSTS.some((h) => host === h || host.endsWith("." + h));
+}
 
 export const LIMITS = {
   minChars: 2500,
@@ -305,7 +310,6 @@ const tokenize = (s) => (s.toLowerCase().match(/[a-z][a-z0-9]{2,}/g) ?? []);
 
 // model: scripts/inbox/site-type-model.json (see train-site-types.mjs).
 export function classifySiteType(model, { title, host, body, gallery }) {
-  if (gallery === "mobbin" && model.types.includes("Mobile App")) return { type: "Mobile App", confidence: 1 };
   if (!model?.weights) return { type: "Business & Services", confidence: 0 };
   const seen = new Set([...tokenize(title), ...tokenize(host ?? ""), ...tokenize(body.slice(0, 4000))]);
   const score = Object.fromEntries(model.types.map((t) => [t, model.prior[t] ?? 0]));

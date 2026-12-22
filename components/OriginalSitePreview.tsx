@@ -17,8 +17,8 @@ import { useT } from "@/components/Lang";
  * load timeout). When the site blocks framing, "Live site" opens it in a new
  * tab instead. With neither a screenshot nor a frame, a card links to the site.
  *
- * source="gallery": the template's source is a page on a gallery (a Mobbin
- * screen), not the real site. Only the screenshot is shown, plus a link to it.
+ * source="gallery": the template's source is a page on a gallery (for
+ * example an Awwwards entry), not the real site. Only the screenshot is shown, plus a link to it.
  */
 export default function OriginalSitePreview({
   slug,

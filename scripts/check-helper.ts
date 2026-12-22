@@ -150,7 +150,8 @@ async function main() {
   // The same short forms must find real templates of the right kind, not a handful of odd ones.
   for (const [q, type] of [["porto", "Portfolio"], ["portf", "Portfolio"], ["resto", "Food & Drink"], ["ecom", "Shopping & Retail"], ["olshop", "Shopping & Retail"], ["hp", "Mobile App"], ["compro", "Business & Services"], ["dev", "Tech & SaaS"]] as const) {
     const r = await search(q);
-    if (r.total < 20) fail(`"${q}" found only ${r.total} templates`);
+    // "Mobile App" became a small type when the Mobbin screens were removed.
+    if (r.total < (type === "Mobile App" ? 1 : 20)) fail(`"${q}" found only ${r.total} templates`);
     if (!r.items.slice(0, 5).every((c) => c.siteType === type)) fail(`"${q}" should lead with ${type}, got ${r.items.map((c) => c.siteType).join(", ")}`);
     if (!r.understood.fixed.length) fail(`"${q}" should say how it was read`);
   }

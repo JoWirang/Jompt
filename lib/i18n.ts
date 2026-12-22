@@ -48,8 +48,8 @@ const D = {
   "home.f2d": ["See the preview before you copy.", "Lihat pratinjau sebelum menyalin."],
   "home.f3t": ["Gallery filters", "Filter galeri"],
   "home.f3d": [
-    "Filter by Awwwards, Landbook, Godly, and Mobbin.",
-    "Saring berdasarkan Awwwards, Landbook, Godly, dan Mobbin.",
+    "Filter by Awwwards, Landbook, Godly, and more.",
+    "Saring berdasarkan Awwwards, Landbook, Godly, dan lainnya.",
   ],
   "home.f4t": ["Copy in one click", "Salin dalam satu klik"],
   "home.f4d": [

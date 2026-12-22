@@ -104,6 +104,7 @@ put(root, "lapa/twin-a.md", file(fine({ title: "Twin A", sourceUrl: "https://twi
 put(root, "lapa/twin-b.md", file(fine({ title: "Twin B", sourceUrl: "https://www.twin-site.com" }), goodPrompt("Twin B")));
 put(root, "cssda/taken-slug.md", file(fine({ title: "Slug Clash", sourceUrl: "https://slugclash-site.com/" }), goodPrompt("Slug Clash")));
 put(root, "mobbin/screen-one.md", file(fine({ title: "Pixel Pay", sourceUrl: "https://mobbin.com/explore/screens/450fda65-6456-4d82-ac49-932badb575a7", siteType: "Finance" }), goodPrompt("Pixel Pay")));
+put(root, "lapa/mobbin-site.md", file(fine({ title: "Pixel Site", sourceUrl: "https://mobbin.com/" }), goodPrompt("Pixel Site")));
 put(root, "nogallery/x.md", "hello");
 put(root, "other/Bad_Name.md", file(fine({ title: "Bad Name", sourceUrl: "https://badname-site.com/" }), goodPrompt("Bad Name")));
 put(root, "README.md", "ignored readme");
@@ -120,7 +121,7 @@ const allItems = manifest.shards.flatMap((s) => JSON.parse(readFileSync(path.joi
 const bySlug = Object.fromEntries(allItems.map((r) => [r.slug, r]));
 
 ok("good files are accepted", () => {
-  assert.deepEqual(res.accepted.map((a) => a.slug).sort(), ["alba-botanicals", "already-here", "fake-mail-ok", "moved-one", "screen-one", "taken-slug", "taken-slug-cssda", "twin-a"]);
+  assert.deepEqual(res.accepted.map((a) => a.slug).sort(), ["alba-botanicals", "already-here", "fake-mail-ok", "moved-one", "taken-slug", "taken-slug-cssda", "twin-a"]);
 });
 ok("record fields", () => {
   const r = bySlug["alba-botanicals"];
@@ -141,7 +142,12 @@ ok("record fields", () => {
 ok("a header siteType that is not in the catalog is guessed, not trusted", () => {
   assert.ok(res.warnings.some((w) => w.slug === "alba-botanicals" && w.code === "unknown-site-type"));
 });
-ok("Mobbin is always Mobile App", () => assert.equal(bySlug["screen-one"].siteType, "Mobile App"));
+ok("Mobbin files are rejected, from a mobbin folder or from a mobbin.com address", () => {
+  assert.equal(bySlug["screen-one"], undefined);
+  assert.equal(bySlug["mobbin-site"], undefined);
+  assert.deepEqual(reasonCodes(res, "mobbin/screen-one.md"), ["mobbin-removed"]);
+  assert.deepEqual(reasonCodes(res, "lapa/mobbin-site.md"), ["mobbin-removed"]);
+});
 ok("email on a .example address and image@2x are fine", () => assert.ok(bySlug["fake-mail-ok"]));
 ok("missing header is rejected", () => assert.deepEqual(reasonCodes(res, "godly/no-header.md"), ["format", "missing-title", "missing-source-url"]));
 ok("too short is rejected", () => assert.ok(reasonCodes(res, "godly/short-one.md").includes("too-short")));
@@ -190,9 +196,9 @@ ok("unknown gallery folders are ignored, the root README is skipped silently", (
   assert.deepEqual(res.ignored.map((i) => i.path), ["nogallery/x.md"]);
 });
 ok("catalog totals and shard layout (perShardMax 5)", () => {
-  assert.equal(manifest.total, 5 + 5);
+  assert.equal(manifest.total, 5 + 4);
   assert.equal(manifest.countsByGallery.awwwards, 6);
-  assert.equal(manifest.countsByGallery.mobbin, 1);
+  assert.equal(manifest.countsByGallery.mobbin, undefined);
   for (const s of manifest.shards) assert.ok(JSON.parse(readFileSync(path.join(root, "data/prompts", s), "utf-8")).items.length <= 5, s);
   assert.ok(manifest.shards.includes("shards/awwwards-2.json"));
   assert.equal(new Set(allItems.map((r) => r.slug)).size, allItems.length);
@@ -200,7 +206,6 @@ ok("catalog totals and shard layout (perShardMax 5)", () => {
 });
 ok("data/site-types.json gets the new ids", () => {
   const t = JSON.parse(readFileSync(path.join(root, "data/site-types.json"), "utf-8"));
-  assert.equal(t[bySlug["screen-one"].id], "Mobile App");
   assert.equal(t["dps-already-here"], bySlug["already-here"].siteType); // a remake refreshes its label too
 });
 

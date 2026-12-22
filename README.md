@@ -58,14 +58,14 @@ going to get before you copy anything.
 
 ## The catalog
 
-Prompts come from eight award and inspiration galleries.
+Prompts come from seven award and inspiration galleries.
 
 | Gallery | Prompts | Gallery | Prompts |
 | --- | --- | --- | --- |
 | Godly | 380+ | CSSDA | 360+ |
 | OnePageLove | 370+ | Landbook | 360+ |
 | Awwwards | 370+ | Lapa | 350+ |
-| SiteInspire | 330+ | Mobbin | 300+ |
+| SiteInspire | 330+ | | |
 
 Site types range from Tech & SaaS, Agency & Studio and Portfolio to Fashion, Finance, Food & Drink,
 Education, Games and more. Styles are Modern, Bold, Dark, Retro and Minimal.

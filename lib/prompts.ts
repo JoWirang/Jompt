@@ -125,8 +125,7 @@ export const GALLERIES: { key: string; name: string }[] = [
   { key: "awwwards", name: "Awwwards" }, { key: "landbook", name: "Landbook" },
   { key: "godly", name: "Godly" }, { key: "lapa", name: "Lapa" },
   { key: "siteinspire", name: "SiteInspire" }, { key: "onepagelove", name: "OnePageLove" },
-  { key: "cssda", name: "CSSDA" }, { key: "mobbin", name: "Mobbin" },
-  { key: "other", name: "Other" },
+  { key: "cssda", name: "CSSDA" }, { key: "other", name: "Other" },
 ];
 
 export function formatIDR(n: number): string {

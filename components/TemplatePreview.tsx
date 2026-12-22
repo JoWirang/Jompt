@@ -55,7 +55,7 @@ export default function TemplatePreview({
   record: PromptRecord;
   siteSrc: string | null;
   liveUrl: string | null;
-  // source "gallery": the original is a screen on a gallery (a Mobbin screen), not a real site.
+  // source "gallery": the original is a screen on a gallery (an Awwwards entry), not a real site.
   original: { url: string; shot: boolean; embed: boolean | null; source?: "site" | "gallery"; sourceName?: string } | null;
 }) {
   const t = useT();
