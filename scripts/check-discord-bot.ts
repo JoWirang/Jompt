@@ -110,7 +110,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 9;
+  let defsOk = defs.length === 11;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -309,7 +309,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the nine commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the eleven commands for the server (the JoSe pair also under its English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);
@@ -482,6 +482,22 @@ async function main() {
   const dt = (name: string) => deferralOf({ ...live, member, type: 2, channel: { name }, data: { name: "tanya" } });
   check("/tanya: deferred, private outside the JoSe channels and public inside", dt("general")?.type === 5 && dt("general")?.ephemeral === true && dt("📣・jose-pengumuman")?.ephemeral === false);
 
+  // English names: /ask is /tanya and /release is /rilis
+  const askAs = (name: string, question: string, channel: string, locale = "en-US") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name, options: [{ name: "question", value: question }] } }) as Promise<Any>;
+  const a1 = await askAs("ask", "how much is it", "general");
+  check("/ask: answers exactly like /tanya (private outside the JoSe channels, English in, English out)", a1.data?.flags === 64 && /Rp 20,000/.test(a1.data?.content ?? "") && /Automatic answer/.test(a1.data?.content ?? ""));
+  const a2 = await askAs("ask", "Berapa harganya?", "💬・jose-ngobrol", "id");
+  check("/ask: public in a JoSe channel, like /tanya", a2.data?.flags === undefined && /Rp 20\.000/.test(a2.data?.content ?? ""));
+  check("/ask: deferred like /tanya", deferralOf({ ...live, member, type: 2, channel: { name: "general" }, data: { name: "ask" } })?.ephemeral === true && deferralOf({ ...live, member, type: 2, channel: { name: "jose-faq" }, data: { name: "ask" } })?.ephemeral === false);
+  const releaseCmd = (who: string) => handleInteraction(asUser(who, { type: 2, data: { name: "release" } })) as Promise<Any>;
+  const rel1 = await releaseCmd(OWNER);
+  check("/release: the owner gets the same form as /rilis", rel1.type === 9 && rel1.data?.custom_id === "jose:m:rilis", rel1);
+  const rel2 = await releaseCmd(BUYER);
+  check("/release: a buyer is refused like with /rilis", rel2.type === 4 && rel2.data?.flags === 64);
+  const wantedDefs = commandDefinitions() as Array<{ name: string }>;
+  const sameButName = (a: string, b: string) => JSON.stringify({ ...wantedDefs.find((d) => d.name === a), name: "" }) === JSON.stringify({ ...wantedDefs.find((d) => d.name === b), name: "" });
+  check("the two English names are exact copies of the Indonesian ones (options and Indonesian texts included)", sameButName("ask", "tanya") && sameButName("release", "rilis"));
+
   // ---- the channel check (cron every 10 minutes) ----
   const defsForSync = commandDefinitions() as Parameters<typeof commandsInSync>[1];
   const at = Date.UTC(2026, 11, 22, 12, 0, 0);
@@ -520,7 +536,7 @@ async function main() {
   check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(replies[0].content) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
   check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
   check("scan: leaves replies, the owner's own messages, plain chat and other channels' questions alone", !replies.some((r) => [sf(4), sf(5), sf(6), sf(7), sf(8), sf(9), sf(12)].includes(r.message_reference.message_id)) && !paths("DELETE").some((c) => c.path.endsWith(sf(12))));
-  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 9 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
+  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 11 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
   check("scan: stays far below the Worker's 50 calls per request", calls.length <= 40, calls.length);
   check("scan: the owner is looked up once", guildCalls - guildBefore === 1);
   check("scan: the answer to the cron is short and says when something happened", tick.acted === 3 + 1 + 1 + 2 && tick.errorCount === 0);

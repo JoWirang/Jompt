@@ -9,7 +9,7 @@ import { botConfig, discord, postMessage, type BotConfig, type Embed, type Messa
 import { record } from "./audit";
 import { field, modal, safeLink } from "./community";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
-import { isJoseName, JOSE, slug } from "./names";
+import { canonicalCommand, isJoseName, JOSE, slug } from "./names";
 import { optionValue, userIdOf } from "./search";
 import { plain, type Lang } from "./text";
 import type { Interaction } from "./types";
@@ -200,7 +200,7 @@ async function tanyaCommand(i: Interaction, lang: Lang) {
 // ---- routing from commands.ts ----
 
 export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown | null> {
-  const name = i.data?.name;
+  const name = canonicalCommand(i.data?.name);
   if (name === "rilis") return rilisCommand(i, lang);
   if (name === "tanya") return tanyaCommand(i, lang);
   return null;
