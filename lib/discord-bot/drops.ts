@@ -122,10 +122,12 @@ async function release(d: DropsDeps, slugs: string[]): Promise<void> {
 
 export async function announceDrops(d: DropsDeps = REAL): Promise<DropsResult> {
   const token = botToken();
-  const channel = (process.env.DISCORD_DROPS_CHANNEL_ID ?? "").trim();
   if (!token) return { status: "skipped", reason: "DISCORD_BOT_TOKEN is not set" };
-  if (!/^\d{15,21}$/.test(channel)) return { status: "skipped", reason: "DISCORD_DROPS_CHANNEL_ID is not set" };
-  const lang = langOf(process.env.DISCORD_DROPS_LANG ?? "id");
+  // The channel: an explicit setting, else #announcements as found by the server setup.
+  let channel = (process.env.DISCORD_DROPS_CHANNEL_ID ?? "").trim();
+  if (!channel) channel = (await d.q<{ value: string }>(`select value from discord_config where key = 'channel:announcements'`))[0]?.value ?? "";
+  if (!/^\d{15,21}$/.test(channel)) return { status: "skipped", reason: "no announcements channel yet (run the server setup)" };
+  const lang = langOf(process.env.DISCORD_DROPS_LANG ?? "en");
 
   const all = await d.catalog();
   if (all.length === 0) return { status: "skipped", reason: "the catalog is empty (refusing to treat that as news)" };

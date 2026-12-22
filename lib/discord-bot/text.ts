@@ -27,6 +27,7 @@ export function accountUrl(): string {
 const TEXT = {
   id: {
     moreResults: (total: number) => `Buka semua hasil (${total})`,
+    more: "Hasil lainnya",
     found: (total: number, q: string, shown: number) => `Ketemu **${total}** template untuk “${q}”. ${shown} teratas:`,
     foundNoQuery: (total: number, shown: number) => `Ketemu **${total}** template. ${shown} teratas:`,
     random: (shown: number) => `${shown} template acak dari katalog Jompt:`,
@@ -79,6 +80,7 @@ const TEXT = {
   },
   en: {
     moreResults: (total: number) => `Open all results (${total})`,
+    more: "More results",
     found: (total: number, q: string, shown: number) => `Found **${total}** templates for “${q}”. Top ${shown}:`,
     foundNoQuery: (total: number, shown: number) => `Found **${total}** templates. Top ${shown}:`,
     random: (shown: number) => `${shown} random templates from the Jompt catalog:`,

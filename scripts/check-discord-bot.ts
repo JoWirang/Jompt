@@ -4,7 +4,11 @@
 //   npm run discord-bot:check
 import { generateKeyPairSync, sign } from "node:crypto";
 import { announceDrops, dropMessage, pickShown, type Candidate, type DropsDeps } from "../lib/discord-bot/drops";
-import { commandDefinitions, handleInteraction, panelMessage, type Interaction } from "../lib/discord-bot/commands";
+import { commandDefinitions, handleInteraction, PANELS, panelMessage, type Interaction } from "../lib/discord-bot/commands";
+import { accountAgeDays, isoWeek, isStaff, safeLink } from "../lib/discord-bot/community";
+import { deferralOf, deferredAnswer } from "../lib/discord-bot/defer";
+import { awardsFrom } from "../lib/discord-bot/jobs";
+import { missingPermissions, slug as slugOf } from "../lib/discord-bot/provision";
 import { ensureAutomod, ruleBody, ruleSpecs } from "../lib/discord-bot/automod";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
@@ -75,7 +79,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 2;
+  let defsOk = defs.length === 5;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -136,12 +140,49 @@ async function main() {
   const ids = (panel.components?.[0] as { components: { custom_id: string }[] }).components.map((c) => c.custom_id);
   check("the Start-here panel has four buttons the bot understands", ids.length === 4 && ids.every((i) => /^jompt:(guide:(token|prompt|rules)|dm)$/.test(i)), ids);
 
+  // ---- buttons and forms: nobody has to type a command ----
+  const rows = (m: ReturnType<typeof PANELS.hub>) => (m.components as { components: { custom_id: string }[] }[]).flatMap((r) => r.components.map((c) => c.custom_id));
+  const panelIds = [...rows(PANELS.hub()), ...rows(PANELS.request()), ...rows(PANELS.showcase()), ...rows(PANELS.bug())];
+  check("every panel button has a known id", panelIds.length === 9 && panelIds.every((i) => /^jompt:(search|random|tokens|rank|request|bug|submit|guide:token)$/.test(i)), panelIds);
+  for (const [button, modalId] of [["jompt:search", "jompt:m:search"], ["jompt:request", "jompt:m:request"], ["jompt:bug", "jompt:m:bug"], ["jompt:submit", "jompt:m:showcase"]]) {
+    const m = (await handleInteraction({ type: 3, locale: "en", member, data: { custom_id: button } })) as { type: number; data: { custom_id: string; title: string; components: { components: { label: string }[] }[] } };
+    check(`button ${button} opens a form within Discord's limits`, m.type === 9 && m.data.custom_id === modalId && m.data.title.length <= 45 && m.data.components.length <= 5 && m.data.components.every((r) => r.components[0].label.length <= 45), m);
+  }
+  const byForm = (await handleInteraction({ type: 5, locale: "en", member, data: { custom_id: "jompt:m:search", components: [{ components: [{ custom_id: "q", value: "dark restaurant" }] }] } })) as Reply;
+  check("the search form answers privately with templates", byForm.data?.flags === 64 && (byForm.data?.embeds?.length ?? 0) > 0, byForm.data?.content);
+  const surprise = (await handleInteraction({ type: 3, locale: "en", member, data: { custom_id: "jompt:random" } })) as Reply;
+  check("Surprise me answers privately", surprise.data?.flags === 64 && surprise.data?.embeds?.length === 5);
+
+  // ---- slow answers are deferred (Discord's 3 seconds) ----
+  const live = { application_id: ID, token: "tok" };
+  const d = (x: Interaction) => deferralOf({ ...live, member, ...x });
+  check("database and Discord work is deferred", [d({ type: 2, data: { name: "token" } }), d({ type: 2, data: { name: "rank" } }), d({ type: 3, data: { custom_id: "jompt:tokens" } }), d({ type: 3, data: { custom_id: "jompt:claim:1" } }), d({ type: 5, data: { custom_id: "jompt:m:showcase" } })].every((x) => x?.type === 5 && x.ephemeral));
+  check("a status button defers as an update of its message", d({ type: 3, data: { custom_id: "jompt:req:4:done" } })?.type === 6);
+  check("forms and searches answer at once", [d({ type: 3, data: { custom_id: "jompt:search" } }), d({ type: 3, data: { custom_id: "jompt:random" } }), d({ type: 2, data: { name: "prompt" } }), d({ type: 5, data: { custom_id: "jompt:m:search" } }), d({ type: 1 })].every((x) => x === null));
+  check("an event is public for an admin only", d({ type: 2, data: { name: "event" } }) === null && d({ type: 2, data: { name: "event" }, member: { user: { id: ID }, permissions: "32" } })?.ephemeral === false);
+  check("the deferred answer is private when it should be", JSON.stringify(deferredAnswer({ type: 5, ephemeral: true })) === '{"type":5,"data":{"flags":64}}' && JSON.stringify(deferredAnswer({ type: 6, ephemeral: false })) === '{"type":6}');
+
+  // ---- community rules ----
+  check("staff: Manage Server, Moderate Members or the mod role", isStaff({ member: { permissions: "32" } }, null) && isStaff({ member: { permissions: String(BigInt(1) << BigInt(40)) } }, null) && isStaff({ member: { roles: ["5"], permissions: "0" } }, "5") && !isStaff({ member: { roles: ["6"], permissions: "1024" } }, "5"));
+  check("account age comes from the Discord id", accountAgeDays("175928847299117063", Date.UTC(2016, 4, 7)) > 6 && accountAgeDays("175928847299117063", Date.UTC(2016, 4, 7)) < 8);
+  check("ISO weeks", isoWeek(new Date(Date.UTC(2026, 11, 22))) === "2026-W52" && isoWeek(new Date(Date.UTC(2027, 0, 1))) === "2026-W53" && isoWeek(new Date(Date.UTC(2027, 0, 4))) === "2027-W01");
+  check("showcase links must be https", safeLink("https://a.example.com/x") !== null && [safeLink("http://a.com"), safeLink("javascript:alert(1)"), safeLink("https://u:p@a.com"), safeLink("nope"), safeLink("https://localhost")].every((x) => x === null));
+  const t0 = Date.UTC(2026, 11, 22, 12);
+  const msg = (id: number, who: string, extra: object = {}) => ({ id: String(id), timestamp: new Date(t0 - 3600_000).toISOString(), author: { id: who }, ...extra });
+  const awards = awardsFrom([...Array.from({ length: 9 }, (_, n) => msg(100 + n, "a")), msg(200, "bot", { author: { id: "bot", bot: true }, reactions: [{ count: 40, me: true }] }), msg(300, "old", { timestamp: new Date(t0 - 30 * 86_400_000).toISOString() })], new Map([["200", { id: "b", name: "B" }]]), t0);
+  const sum = (who: string) => awards.filter((x) => x.discord_id === who).reduce((n, x) => n + x.points, 0);
+  check("points: 5 messages a day, at most 10 reactions, none for old messages or bots", sum("a") === 5 && sum("b") === 20 && sum("old") === 0 && sum("bot") === 0 && new Set(awards.map((x) => x.ref)).size === awards.length, awards);
+  check("channel names are matched without emoji", slugOf("👋・welcome") === "welcome" && slugOf("Lasagna Cat") === "lasagna-cat" && slugOf("🛋️Couch Guard") === "couch-guard");
+  const role = (id: string, permissions: string) => ({ id, name: id, position: 0, permissions });
+  check("setup says which permissions are missing", missingPermissions(["r"], [role("g", "1024"), role("r", "16")], "g").includes("Manage Roles") && !missingPermissions(["r"], [role("g", "1024"), role("r", "16")], "g").includes("Manage Channels") && missingPermissions(["r"], [role("g", "0"), role("r", "8")], "g").length === 0);
+
   // ---- the new drop notice, with an in-memory table ----
   const table = new Set<string>();
   const sql = async (text: string, params: unknown[] = []) => {
     const arr = () => JSON.parse(String(params[0])) as string[];
     if (/^select count/.test(text)) return [{ n: table.size }];
     if (/^select slug/.test(text)) return [...table].map((slug) => ({ slug }));
+    if (/from discord_config/.test(text)) return [];
     if (/^insert into discord_drops/.test(text)) {
       const added: { slug: string }[] = [];
       for (const s of arr()) if (!table.has(s)) (table.add(s), added.push({ slug: s }));
@@ -170,6 +211,7 @@ async function main() {
   delete env.DISCORD_DROPS_CHANNEL_ID;
   check("drops: nothing happens without the bot token", (await announceDrops(deps)).status === "skipped" && table.size === 0);
   env.DISCORD_BOT_TOKEN = "t.o.k";
+  env.DISCORD_DROPS_LANG = "id";
   check("drops: nothing happens without the channel (not even the baseline)", (await announceDrops(deps)).status === "skipped" && table.size === 0);
   env.DISCORD_DROPS_CHANNEL_ID = "555666777888999000";
   check("drops: the first run only records what exists", (await announceDrops(deps)).status === "seeded" && table.size === 100 && posts.length === 0);
@@ -225,7 +267,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the two commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the five commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);

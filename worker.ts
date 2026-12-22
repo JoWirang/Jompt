@@ -1,6 +1,6 @@
 // The Worker's entry point. It is the OpenNext worker (the whole website) plus one extra handler: the cron
-// trigger declared in wrangler.jsonc. Twice a day it asks the site itself to announce new templates on
-// Discord (POST /api/discord/drops, see lib/discord-bot/drops.ts). The site does the work in a normal request,
+// trigger declared in wrangler.jsonc. Twice a day it asks the site itself to do the Discord housekeeping
+// (POST /api/discord/tick: new-template notice, activity points, weekly challenge). The site does the work in a request,
 // so it has its own time budget and can read the catalog like any other page.
 //
 // wrangler.jsonc "main" points here instead of at .open-next/worker.js. Everything OpenNext exports is
@@ -26,23 +26,23 @@ interface WaitContext {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-async function announceDrops(env: Env): Promise<void> {
+async function tick(env: Env): Promise<void> {
   const secret = (env.DISCORD_ADMIN_SECRET ?? "").trim();
   if (!secret || !env.WORKER_SELF_REFERENCE) {
-    console.log("Discord drops: skipped (DISCORD_ADMIN_SECRET is not set)");
+    console.log("Discord tick: skipped (DISCORD_ADMIN_SECRET is not set)");
     return;
   }
-  const res = await env.WORKER_SELF_REFERENCE.fetch("https://jompt.my.id/api/discord/drops", {
+  const res = await env.WORKER_SELF_REFERENCE.fetch("https://jompt.my.id/api/discord/tick", {
     method: "POST",
     headers: { authorization: `Bearer ${secret}` },
   });
-  console.log(`Discord drops: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+  console.log(`Discord tick: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
 }
 
 const worker = {
   fetch: handler.fetch as (request: Request, env: unknown, ctx: unknown) => Promise<Response>,
   async scheduled(_event: ScheduledController, env: Env, ctx: WaitContext): Promise<void> {
-    ctx.waitUntil(announceDrops(env).catch((err) => console.error("Discord drops cron failed:", err instanceof Error ? err.message : err)));
+    ctx.waitUntil(tick(env).catch((err) => console.error("Discord tick cron failed:", err instanceof Error ? err.message : err)));
   },
 };
 

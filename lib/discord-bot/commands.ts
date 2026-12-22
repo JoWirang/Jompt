@@ -1,36 +1,18 @@
-// The slash commands (/prompt, /jompt) and the buttons of the "Start here" panel, as plain functions from an
+// The slash commands, the panels and the routing of everything members press: plain functions from an
 // interaction (what Discord sends) to a response (what we send back in the same HTTP request). Discord wants
-// the answer within 3 seconds; both commands are one catalog lookup, which takes a few milliseconds once warm.
+// the answer within 3 seconds.
 import "server-only";
-import { findTemplates } from "@/lib/helper/find";
 import { TYPE_WORDS } from "@/lib/spec-guess";
-import { store } from "@/lib/store";
 import { SITE } from "@/lib/site";
 import { overLimit } from "@/lib/rate-limit";
-import { botToken, MESSAGE_FLAGS, sendDm, type Embed, type MessageBody } from "./api";
-import { GUIDE_TOPICS, langOf, plain, strings, type GuideTopic, type Lang } from "./text";
+import { botToken, sendDm, type MessageBody } from "./api";
+import { eventCommand, hubComponent, modalSubmit, rankReply, tokensReply } from "./community";
+import { COLOR, linkRow, promptReply, reply, STYLES, userIdOf } from "./search";
+import { GUIDE_TOPICS, langOf, strings, type GuideTopic, type Lang } from "./text";
+import type { Interaction } from "./types";
 
-export const STYLES = ["Modern", "Bold", "Light", "Minimal", "Retro", "Dark"] as const;
-const COLOR = 0xffffff;
-const SHOWN = 5;
-
-// ---- what Discord sends (only the parts we read) ----
-
-interface DiscordUser {
-  id?: string;
-}
-export interface Interaction {
-  type?: number;
-  locale?: string;
-  guild_locale?: string;
-  member?: { user?: DiscordUser };
-  user?: DiscordUser;
-  data?: {
-    name?: string;
-    custom_id?: string;
-    options?: { name?: string; value?: unknown }[];
-  };
-}
+export { STYLES, promptReply };
+export type { Interaction };
 
 // ---- registration payload for PUT /applications/:id/guilds/:id/commands ----
 
@@ -87,99 +69,23 @@ export function commandDefinitions() {
       description: "What Jompt is and how to get free Spec tokens",
       description_localizations: { id: "Apa itu Jompt dan cara dapat token Spec gratis" },
     },
-  ];
-}
-
-// ---- helpers ----
-
-interface View {
-  slug: string;
-  title: string;
-  siteType: string | null;
-  style: string;
-  built: boolean;
-  img: string | null;
-  host: string | null;
-}
-
-function absolute(url: string | null | undefined): string | null {
-  if (!url) return null;
-  if (/^https:\/\//i.test(url)) return url;
-  if (url.startsWith("/")) return `${SITE.url}${url}`;
-  return null;
-}
-
-function embedFor(c: View, lang: Lang, big: boolean): Embed {
-  const s = strings(lang);
-  const bits = [c.siteType, c.style, c.built ? s.live : null, c.host].filter(Boolean) as string[];
-  const img = absolute(c.img);
-  return {
-    title: c.title.length > 250 ? c.title.slice(0, 249) + "…" : c.title,
-    url: `${SITE.url}/templates/${encodeURIComponent(c.slug)}`,
-    description: bits.join(" · "),
-    color: COLOR,
-    ...(img ? (big ? { image: { url: img } } : { thumbnail: { url: img } }) : {}),
-  };
-}
-
-function linkRow(label: string, url: string) {
-  return [{ type: 1, components: [{ type: 2, style: 5, label: label.slice(0, 80), url }] }];
-}
-
-function reply(body: MessageBody, ephemeral: boolean) {
-  return { type: 4, data: { ...body, allowed_mentions: { parse: [] }, ...(ephemeral ? { flags: MESSAGE_FLAGS.EPHEMERAL } : {}) } };
-}
-
-function optionValue(i: Interaction, name: string): unknown {
-  return i.data?.options?.find((o) => o.name === name)?.value;
-}
-
-function userIdOf(i: Interaction): string | null {
-  return i.member?.user?.id ?? i.user?.id ?? null;
-}
-
-// ---- /prompt ----
-
-export async function promptReply(i: Interaction, lang: Lang) {
-  const s = strings(lang);
-  const q = typeof optionValue(i, "query") === "string" ? (optionValue(i, "query") as string).slice(0, 100).trim() : "";
-  const type = TYPE_WORDS.find(([name]) => name === optionValue(i, "type"))?.[0] ?? "";
-  const style = STYLES.find((name) => name === optionValue(i, "style")) ?? "";
-  const priv = optionValue(i, "private") === true;
-
-  // Nothing typed at all: a few live templates picked at random.
-  if (!q && !type && !style) {
-    const seed = 1 + Math.floor(Math.random() * 20);
-    const r = await store.list({ live: true, sort: "random", seed, page: 1, perPage: SHOWN });
-    const items: View[] = r.items.map((c) => ({ slug: c.slug, title: c.title, siteType: c.siteType ?? null, style: c.style, built: c.built ?? false, img: c.orig ?? c.shot ?? null, host: c.host ?? null }));
-    return reply(
-      {
-        content: s.random(items.length),
-        embeds: items.map((c, n) => embedFor(c, lang, n === 0)),
-        components: linkRow(s.openCatalog, `${SITE.url}/templates`),
-      },
-      priv,
-    );
-  }
-
-  const text = [style, type, q].filter(Boolean).join(" ");
-  const found = await findTemplates(text, { limit: SHOWN, offset: 0 });
-  const shownQuery = plain(q || [style, type].filter(Boolean).join(" "));
-  if (found.items.length === 0) {
-    return reply({ content: s.nothing(shownQuery), components: linkRow(s.openCatalog, `${SITE.url}/templates`) }, priv);
-  }
-
-  const fixed = found.understood.fixed.slice(0, 3).map((f) => `“${plain(f.from, 30)}” → “${plain(f.to, 30)}”`).join(", ");
-  const head = q || type || style ? s.found(found.total, shownQuery, found.items.length) : s.foundNoQuery(found.total, found.items.length);
-  const open = found.href ? `${SITE.url}${found.href}` : `${SITE.url}/templates?q=${encodeURIComponent(plain(q, 100))}`;
-  return reply(
+    { name: "token", type: 1, description: "Check your Spec tokens", description_localizations: { id: "Cek sisa token Spec kamu" } },
+    { name: "rank", type: 1, description: "Community leaderboard", description_localizations: { id: "Papan peringkat komunitas" } },
     {
-      content: fixed ? `${head}\n${s.fixed(fixed)}` : head,
-      embeds: found.items.map((c, n) => embedFor(c, lang, n === 0)),
-      components: linkRow(s.moreResults(found.hrefTotal ?? found.total), open),
+      name: "event",
+      type: 1,
+      description: "Admin: start a free token event",
+      description_localizations: { id: "Admin: mulai event token gratis" },
+      default_member_permissions: "32", // Manage Server
+      contexts: [0],
+      options: [
+        { type: 4, name: "tokens", description: "Tokens per claim (1-20)", required: true, min_value: 1, max_value: 20 },
+        { type: 4, name: "slots", description: "How many members can claim (1-500)", required: true, min_value: 1, max_value: 500 },
+        { type: 4, name: "hours", description: "How long it stays open (1-168)", required: false, min_value: 1, max_value: 168 },
+        { type: 3, name: "title", description: "Name of the event", required: false, max_length: 80 },
+      ],
     },
-    priv,
-  );
+  ];
 }
 
 // ---- /jompt and the guide buttons ----
@@ -192,6 +98,22 @@ export function infoReply(lang: Lang) {
   const s = strings(lang);
   return reply({ embeds: [{ title: s.infoTitle, description: s.infoBody, url: SITE.url, color: COLOR }], components: linkRow(s.infoSite, SITE.url) }, true);
 }
+
+// Panels posted once by the setup in the matching channels (public, English like the rest of the server).
+const button = (label: string, custom_id: string, style = 2) => ({ type: 2, style, label, custom_id });
+function panel(title: string, description: string, rows: unknown[][]): MessageBody {
+  return { embeds: [{ title, description, color: COLOR }], components: rows.map((components) => ({ type: 1, components })) };
+}
+export const PANELS = {
+  hub: () =>
+    panel("Jompt — find a website template", "Press a button. No commands to remember: search, get a random pick, check your tokens. Answers are only visible to you.", [
+      [button("🔎 Find a template", "jompt:search", 1), button("🎲 Surprise me", "jompt:random")],
+      [button("🎟 My tokens", "jompt:tokens"), button("🎁 Get free tokens", "jompt:guide:token"), button("🏅 Leaderboard", "jompt:rank")],
+    ]),
+  request: () => panel("Missing a template?", "Ask for it. Your request gets a number and a status you can follow here.", [[button("📝 Request a template", "jompt:request", 1)]]),
+  showcase: () => panel("Show what you built", "Share your build with a link. Posts get 🔥 votes, the weekly winner gets the Arlene role and bonus tokens.", [[button("🎨 Submit my build", "jompt:submit", 1), button("🏅 Leaderboard", "jompt:rank")]]),
+  bug: () => panel("Found a bug?", "Tell us what happened and where. A mod can turn it into a GitHub issue.", [[button("🐞 Report a bug", "jompt:bug", 1)]]),
+};
 
 // The message the setup action posts in the welcome channel: three buttons, each answered privately.
 export function panelMessage(lang: Lang): MessageBody {
@@ -249,9 +171,13 @@ export async function handleInteraction(i: Interaction): Promise<unknown> {
       const name = i.data?.name;
       if (name === "prompt") return await promptReply(i, lang);
       if (name === "jompt") return infoReply(lang);
+      if (name === "token") return await tokensReply(i, lang);
+      if (name === "rank") return await rankReply(i, lang);
+      if (name === "event") return await eventCommand(i, lang);
       return reply({ content: s.unknown }, true);
     }
-    if (i.type === 3) return await componentReply(i, lang);
+    if (i.type === 3) return (await hubComponent(i, lang)) ?? (await componentReply(i, lang));
+    if (i.type === 5) return (await modalSubmit(i, lang)) ?? reply({ content: s.unknown }, true);
     return reply({ content: s.unknown }, true);
   } catch (err) {
     console.error("Discord interaction failed", err instanceof Error ? err.message : err);

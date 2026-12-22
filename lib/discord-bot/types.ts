@@ -1,0 +1,23 @@
+// The parts of a Discord interaction that the bot reads.
+interface DiscordUser {
+  id?: string;
+  username?: string;
+  global_name?: string | null;
+}
+export interface Interaction {
+  type?: number; // 1 ping, 2 slash command, 3 button, 5 form submit
+  application_id?: string;
+  token?: string; // to finish a deferred answer
+  locale?: string;
+  guild_locale?: string;
+  channel_id?: string;
+  member?: { user?: DiscordUser; roles?: string[]; permissions?: string; nick?: string | null };
+  user?: DiscordUser;
+  message?: { embeds?: { title?: string; description?: string; color?: number; fields?: { name: string; value: string; inline?: boolean }[] }[]; components?: unknown[] };
+  data?: {
+    name?: string;
+    custom_id?: string;
+    options?: { name?: string; value?: unknown }[];
+    components?: { components?: { custom_id?: string; value?: string }[] }[];
+  };
+}

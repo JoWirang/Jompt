@@ -4,17 +4,20 @@ import { discordInvite } from "@/lib/prd/config";
 import { botConfig, discord, postMessage, putGuildCommands, type BotConfig } from "./api";
 import { ensureAutomod, ruleBody, ruleSpecs } from "./automod";
 import { commandDefinitions, panelMessage } from "./commands";
+import { postPanels, provision } from "./provision";
+import { getConfig } from "./store";
 import { langOf } from "./text";
 
-export type SetupAction = "check" | "commands" | "automod" | "panel";
+export type SetupAction = "check" | "commands" | "automod" | "provision" | "panels" | "panel";
 export interface SetupRequest {
   actions?: unknown;
   channelId?: unknown;
   lang?: unknown;
   dryRun?: unknown;
+  force?: unknown;
 }
 
-const ACTIONS: SetupAction[] = ["check", "commands", "automod", "panel"];
+const ACTIONS: SetupAction[] = ["check", "commands", "provision", "automod", "panels", "panel"];
 const isId = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);
 const msg = (e: unknown) => (e instanceof Error ? e.message : "failed");
 
@@ -69,8 +72,13 @@ export async function runSetup(req: SetupRequest): Promise<Record<string, unknow
       } else if (action === "commands") {
         const defs = commandDefinitions();
         out.commands = dryRun ? { wouldRegister: defs.map((d) => d.name) } : (await putGuildCommands(cfg, defs)).map((c) => c.name);
+      } else if (action === "provision") {
+        out.provision = await provision(cfg, { dryRun });
+      } else if (action === "panels") {
+        out.panels = await postPanels({ dryRun, force: req.force === true });
       } else if (action === "automod") {
-        const modLog = isId((process.env.DISCORD_MODLOG_CHANNEL_ID ?? "").trim()) ? (process.env.DISCORD_MODLOG_CHANNEL_ID ?? "").trim() : null;
+        const envLog = (process.env.DISCORD_MODLOG_CHANNEL_ID ?? "").trim();
+        const modLog = isId(envLog) ? envLog : await getConfig("channel:mod-log").catch(() => null);
         out.automod = dryRun
           ? { wouldApply: ruleSpecs(discordInvite()).map((r) => ({ name: r.name, body: ruleBody(r, modLog, true) })) }
           : await ensureAutomod(cfg, discordInvite(), modLog);

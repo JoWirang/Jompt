@@ -39,7 +39,8 @@ export async function discord<T = unknown>(method: string, path: string, token: 
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
-      Authorization: `Bot ${token}`,
+      // Interaction follow-ups authenticate with the token in their path, so they pass no bot token.
+      ...(token ? { Authorization: `Bot ${token}` } : {}),
       "User-Agent": UA,
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     },
@@ -63,7 +64,7 @@ export async function discord<T = unknown>(method: string, path: string, token: 
   if (!res.ok) {
     const j = json as { message?: unknown; code?: unknown } | null;
     const code = typeof j?.code === "number" ? j.code : null;
-    throw new DiscordApiError(`Discord ${method} ${path.replace(/\d{15,21}/g, ":id")} failed (${res.status}${code ? `, code ${code}` : ""}${typeof j?.message === "string" ? `: ${j.message}` : ""})`, res.status, code);
+    throw new DiscordApiError(`Discord ${method} ${path.replace(/\/webhooks\/[^/]+\/[^/?]+/, "/webhooks/:app/:token").replace(/\d{15,21}/g, ":id")} failed (${res.status}${code ? `, code ${code}` : ""}${typeof j?.message === "string" ? `: ${j.message}` : ""})`, res.status, code);
   }
   return json as T;
 }

@@ -71,6 +71,28 @@ const SCHEMA = [
     slug text primary key,
     announced_at timestamptz not null default now()
   )`,
+  // Discord community features (lib/discord-bot/): where the channels are, template requests, showcase posts,
+  // activity points, token events and the weekly challenge. Discord ids only, no personal data beyond display names.
+  `create table if not exists discord_config (key text primary key, value text not null)`,
+  `create table if not exists discord_requests (
+    id serial primary key, discord_id text not null, name text, idea text not null, details text,
+    status text not null default 'open', created_at timestamptz not null default now()
+  )`,
+  `create table if not exists discord_showcase (
+    id serial primary key, discord_id text not null, name text, title text not null, link text not null,
+    channel_id text, message_id text, week text not null, created_at timestamptz not null default now()
+  )`,
+  `create table if not exists discord_scores (discord_id text primary key, name text, points integer not null default 0)`,
+  `create table if not exists discord_score_log (ref text primary key, discord_id text not null, points integer not null, created_at timestamptz not null default now())`,
+  `create table if not exists discord_events (
+    id serial primary key, title text not null, tokens integer not null check (tokens > 0), slots integer not null check (slots > 0),
+    claimed integer not null default 0, ends_at timestamptz not null, created_by text not null, created_at timestamptz not null default now()
+  )`,
+  `create table if not exists discord_claims (
+    event_id integer not null references discord_events (id) on delete cascade, discord_id text not null, user_id text not null,
+    created_at timestamptz not null default now(), primary key (event_id, discord_id)
+  )`,
+  `create table if not exists discord_weeks (week text primary key, theme text not null, winner text, created_at timestamptz not null default now())`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,

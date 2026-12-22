@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { handleInteraction, type Interaction } from "@/lib/discord-bot/commands";
+import { deferralOf, deferredAnswer, finishInteraction } from "@/lib/discord-bot/defer";
 import { verifyDiscordRequest } from "@/lib/discord-bot/verify";
 import { NO_STORE } from "@/lib/security";
 
@@ -30,6 +31,11 @@ export async function POST(req: Request) {
     interaction = JSON.parse(body) as Interaction;
   } catch {
     return NextResponse.json({ error: "Bad request" }, { status: 400, headers: NO_STORE });
+  }
+  const defer = deferralOf(interaction);
+  if (defer) {
+    after(() => finishInteraction(interaction, defer));
+    return NextResponse.json(deferredAnswer(defer), { headers: NO_STORE });
   }
   return NextResponse.json(await handleInteraction(interaction), { headers: NO_STORE });
 }
