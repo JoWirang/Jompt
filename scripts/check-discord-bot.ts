@@ -205,7 +205,8 @@ async function main() {
   const hit = (t: string) => re.some((r) => r.test(t));
   check("automod: scam and shortener patterns catch the usual bait", ["Free Nitro here", "nitro  giveaway!", "claim steam gift", "https://bit.ly/3abc", "go to dlscord.gift now", "t.ly/xyz"].every(hit));
   check("automod: and leave normal talk and the real Discord alone", !["i love this template", "https://discord.com/channels/1/2", "https://jompt.my.id/templates/x", "orbit.ly is not a link", "free trial of figma"].some(hit));
-  check("automod: mass mention rule times the sender out for 5 minutes", JSON.stringify(ruleBody(specs[1], null, true).actions).includes('"duration_seconds":300'));
+  check("automod: no rule needs the Moderate Members permission (no timeout action)", specs.every((sp) => !JSON.stringify(ruleBody(sp, null, true).actions).includes("duration_seconds")));
+  check("automod: a timeout can still be switched on per rule", JSON.stringify(ruleBody({ ...specs[1], timeoutSeconds: 300 }, null, true).actions).includes('"duration_seconds":300'));
   const withLog = ruleBody(specs[0], "777888999000111222", true);
   check("automod: alerts go to the mod-log channel only when one is set", withLog.actions.length === 2 && ruleBody(specs[0], null, true).actions.length === 1);
   check("automod: block message fits 150 characters", ((ruleBody(specs[0], null, true).actions[0] as { metadata: { custom_message: string } }).metadata.custom_message.length) <= 150);

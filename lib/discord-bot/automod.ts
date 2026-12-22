@@ -5,7 +5,8 @@
 //
 // Rules (all block the message; the ones that are certainly abuse also alert the mod-log channel):
 //   Jompt: spam             Discord's spam detector (SPAM trigger)
-//   Jompt: mass mentions    6 or more distinct people/roles in one message; 5 minute timeout
+//   Jompt: mass mentions    6 or more distinct people/roles in one message (block only: a timeout would need the
+//                           Moderate Members permission, add it and set timeoutSeconds below if you want one)
 //   Jompt: suspicious links free-nitro style scams, look-alike discord domains, link shorteners, invites to
 //                           OTHER servers (this server's own invite is allowed)
 //   Jompt: slurs and adult  Discord's keyword presets for slurs and sexual content (not profanity: casual swearing is not abuse)
@@ -43,7 +44,6 @@ export function ruleSpecs(ownInvite: string): RuleSpec[] {
       name: `${RULE_PREFIX}mass mentions`,
       trigger_type: TRIGGER.MENTION_SPAM,
       trigger_metadata: { mention_total_limit: 6, mention_raid_protection_enabled: true },
-      timeoutSeconds: 300,
     },
     {
       name: `${RULE_PREFIX}suspicious links`,

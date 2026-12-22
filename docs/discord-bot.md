@@ -83,7 +83,8 @@ Secrets apply at once; no redeploy. The cron trigger and the new code need one d
   (constant-time compare) and are rate limited per IP.
 - The bot token is only ever sent to `discord.com` in an `Authorization` header and is never logged or returned (`setup check` reports yes/no per setting).
 - Anything a member types is shown back without markdown or mentions, and every reply has `allowed_mentions: none`.
-- AutoMod never kicks or bans; it blocks the message, alerts the mod-log channel and, for mass mentions, times the sender out for 5 minutes.
+- AutoMod never kicks or bans; it blocks the message and alerts the mod-log channel (if one is set). A timeout for mass mentions is possible
+  (give the bot Moderate Members and set `timeoutSeconds` on that rule in `automod.ts`) but is off, so the bot needs no moderation power over people.
   Members with Manage Server or Administrator are never filtered by AutoMod. Bans, kicks and roles stay with people.
 - Bot commands count against the same per-user limit as the site (`RL_IP`, 30 per minute per Discord user).
 
