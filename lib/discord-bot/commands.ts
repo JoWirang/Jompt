@@ -127,7 +127,7 @@ export const PANELS = {
       "🔎 Hunt for a website template",
       "I sniff through the whole Jompt catalog for you. No commands to remember.\n\n" +
         "🔎 **Find a template**: tell me what you want\n" +
-        "🎲 **Surprise me**: five random picks\n" +
+        "🎲 **Surprise me**: three random picks\n" +
         "🎟️ **My tokens**: how many you have left\n" +
         "🎁 **Get free tokens**: how to earn more\n" +
         "🏅 **Leaderboard**: the top cats here\n\n" +

@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
 import { botToken, discord, MESSAGE_FLAGS, postMessage, sendDm, type Embed, type MessageBody } from "./api";
 import { note, record } from "./audit";
 import { card, DANGER } from "./look";
-import { embedFor, promptReply } from "./search";
+import { embedFor, promptReply, SHOWN } from "./search";
 import { accountUrl, plain, type Lang } from "./text";
 import type { Interaction } from "./types";
 import * as db from "./store";
@@ -418,12 +418,12 @@ export async function hubComponent(i: Interaction, lang: Lang): Promise<unknown 
   const more = /^jompt:more:(\d{1,3}):(.{1,60})$/.exec(id);
   if (more) {
     const offset = Number(more[1]);
-    const found = await findTemplates(more[2], { limit: 5, offset });
+    const found = await findTemplates(more[2], { limit: SHOWN, offset });
     if (!found.items.length) return reply({ content: T(lang, "😿 Sudah habis.", "😿 No more results.") });
     return reply({
       content: T(lang, `### 🐾 Hasil ${offset + 1}–${offset + found.items.length} dari ${found.total}`, `### 🐾 Results ${offset + 1}–${offset + found.items.length} of ${found.total}`),
-      embeds: found.items.map((c, n) => embedFor(c, lang, n === 0)),
-      components: found.total > offset + 5 ? [{ type: 1, components: [{ type: 2, style: 2, label: T(lang, "Lagi dong", "More, please"), custom_id: `jompt:more:${offset + 5}:${more[2]}` }] }] : [],
+      embeds: found.items.map((c) => embedFor(c, lang)),
+      components: found.total > offset + SHOWN ? [{ type: 1, components: [{ type: 2, style: 2, label: T(lang, "Lagi dong", "More, please"), custom_id: `jompt:more:${offset + SHOWN}:${more[2]}` }] }] : [],
     });
   }
   const req = /^jompt:req:(\d{1,9}):(progress|done|declined)$/.exec(id);

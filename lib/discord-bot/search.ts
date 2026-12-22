@@ -10,7 +10,8 @@ import { plain, strings, type Lang } from "./text";
 import type { Interaction } from "./types";
 
 export const STYLES = ["Modern", "Bold", "Light", "Minimal", "Retro", "Dark"] as const;
-const SHOWN = 5;
+// How many templates one answer shows, each with a big preview.
+export const SHOWN = 3;
 
 interface View {
   slug: string;
@@ -29,7 +30,7 @@ function absolute(url: string | null | undefined): string | null {
   return null;
 }
 
-export function embedFor(c: View, lang: Lang, big: boolean): Embed {
+export function embedFor(c: View, lang: Lang): Embed {
   const s = strings(lang);
   const bits = [c.siteType, c.style, c.built ? s.live : null].filter(Boolean) as string[];
   const img = absolute(c.img);
@@ -38,7 +39,7 @@ export function embedFor(c: View, lang: Lang, big: boolean): Embed {
     url: `${SITE.url}/templates/${encodeURIComponent(c.slug)}`,
     description: bits.join(" · ") + (c.host ? `\n🌐 ${c.host}` : ""),
     color: COLOR,
-    ...(img ? (big ? { image: { url: img } } : { thumbnail: { url: img } }) : {}),
+    ...(img ? { image: { url: img } } : {}),
   };
 }
 
@@ -46,7 +47,7 @@ export function linkRow(label: string, url: string) {
   return [{ type: 1, components: [{ type: 2, style: 5, label: label.slice(0, 80), url }] }];
 }
 
-// Link to the full list, plus a button for the next five.
+// Link to the full list, plus a button for the next few.
 function moreRow(s: ReturnType<typeof strings>, total: number, open: string, query: string) {
   const buttons: unknown[] = [{ type: 2, style: 5, label: s.moreResults, url: open }];
   const q = plain(query, 60);
@@ -83,7 +84,7 @@ export async function promptReply(i: Interaction, lang: Lang) {
     return reply(
       {
         content: s.random(items.length),
-        embeds: items.map((c, n) => embedFor(c, lang, n === 0)),
+        embeds: items.map((c) => embedFor(c, lang)),
         components: linkRow(s.openCatalog, `${SITE.url}/templates`),
       },
       priv,
@@ -103,7 +104,7 @@ export async function promptReply(i: Interaction, lang: Lang) {
   return reply(
     {
       content: fixed ? `${head}\n${s.fixed(fixed)}` : head,
-      embeds: found.items.map((c, n) => embedFor(c, lang, n === 0)),
+      embeds: found.items.map((c) => embedFor(c, lang)),
       components: moreRow(s, found.total, open, text),
     },
     priv,

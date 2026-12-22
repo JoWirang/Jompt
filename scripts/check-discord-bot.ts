@@ -99,8 +99,8 @@ async function main() {
   check("PING answers PONG", pong.type === 1);
   const r1 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "dark restaurant" }], "en-US"))) as Reply;
   check("/prompt finds templates, in English for an English client", r1.type === 4 && /Found \*\*\d+\*\* templates for “dark restaurant”/.test(r1.data?.content ?? ""), r1.data?.content);
-  check("/prompt gives 1-5 embeds with a link to the template page", (r1.data?.embeds?.length ?? 0) >= 1 && (r1.data?.embeds?.length ?? 0) <= 5 && r1.data!.embeds!.every((e) => /^https:\/\/jompt\.my\.id\/templates\/[\w%-]+$/.test(e.url ?? "")));
-  check("/prompt shows a big preview first and thumbnails after", Boolean(r1.data?.embeds?.[0]?.image) && r1.data!.embeds!.slice(1).every((e) => !e.image));
+  check("/prompt gives 1-3 embeds with a link to the template page", (r1.data?.embeds?.length ?? 0) >= 1 && (r1.data?.embeds?.length ?? 0) <= 3 && r1.data!.embeds!.every((e) => /^https:\/\/jompt\.my\.id\/templates\/[\w%-]+$/.test(e.url ?? "")));
+  check("/prompt shows every preview big", r1.data!.embeds!.every((e) => Boolean(e.image) && !e.thumbnail));
   check("/prompt has a link button to the full results", /^https:\/\/jompt\.my\.id\/templates\?/.test(r1.data?.components?.[0]?.components?.[0]?.url ?? ""));
   check("answers never ping anyone", r1.data?.allowed_mentions?.parse?.length === 0);
   const r2 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "toko kopi minimalis" }]))) as Reply;
@@ -108,7 +108,7 @@ async function main() {
   const r3 = (await handleInteraction(cmd("prompt", [{ name: "type", value: "Portfolio" }, { name: "style", value: "Minimal" }, { name: "private", value: true }]))) as Reply;
   check("type + style options work and private = ephemeral", r3.data?.flags === 64 && (r3.data?.embeds?.length ?? 0) > 0 && r3.data!.embeds!.every((e) => (e.description ?? "").includes("Portfolio")), r3.data?.content);
   const r4 = (await handleInteraction(cmd("prompt"))) as Reply;
-  check("/prompt with nothing typed gives random live templates", (r4.data?.embeds?.length ?? 0) === 5 && r4.data?.flags === undefined, r4.data?.content);
+  check("/prompt with nothing typed gives random live templates", (r4.data?.embeds?.length ?? 0) === 3 && r4.data?.flags === undefined, r4.data?.content);
   const r5 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "zzzqqq xxyyzz" }]))) as Reply;
   check("no match: one helpful card, no templates", r5.data?.embeds?.length === 1 && !r5.data.embeds[0].url && /belum ada template yang cocok/.test(r5.data.embeds[0].description ?? ""), r5.data);
   const r6 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "@everyone **bold** `x` <#123> [a](http://x)" }]))) as Reply;
@@ -155,7 +155,7 @@ async function main() {
   const byForm = (await handleInteraction({ type: 5, locale: "en", member, data: { custom_id: "jompt:m:search", components: [{ components: [{ custom_id: "q", value: "dark restaurant" }] }] } })) as Reply;
   check("the search form answers privately with templates", byForm.data?.flags === 64 && (byForm.data?.embeds?.length ?? 0) > 0, byForm.data?.content);
   const surprise = (await handleInteraction({ type: 3, locale: "en", member, data: { custom_id: "jompt:random" } })) as Reply;
-  check("Surprise me answers privately", surprise.data?.flags === 64 && surprise.data?.embeds?.length === 5);
+  check("Surprise me answers privately", surprise.data?.flags === 64 && surprise.data?.embeds?.length === 3);
 
   // ---- slow answers are deferred (Discord's 3 seconds) ----
   const live = { application_id: ID, token: "tok" };
