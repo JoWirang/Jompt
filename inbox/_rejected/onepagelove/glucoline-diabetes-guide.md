@@ -1,16 +1,16 @@
 ---
-title: Glucoline Diabetes Guide
-sourceUrl: https://www.lifer-diabetes.com
+title: Glucoline Glucose Guide
+sourceUrl: https://www.lifer-glucose.com
 siteType: Health & Wellness
 author: tole
-tags: diabetes-support, glucose-monitoring, health-coaching, wellness-app, one-page
+tags: glucose-support, glucose-monitoring, health-coaching, wellness-app, one-page
 ---
 
-# Glucoline Diabetes Guide
+# Glucoline Glucose Guide
 
 ## Role
 
-You are a front-end developer building the website of Glucoline, a fictional diabetes-support service that pairs a wearable glucose sensor, a phone app and human coaching. The build is one self-contained page, read top to bottom in this order: a soft gradient preloader that fades away on load; a top bar with a wordmark, four section links and one booking button; a centred hero with a large headline, a short supporting statement, a programme call to action, a small testimonial snippet and phone-shaped app panels floating over pale gradient blurs; a trusted-by strip with a member-count line and a repeated row of fictional partner wordmarks; a centred statement section about facing rising diabetes rates together; a feature section with four cards covering sensor delivery, live chat coaching, monthly video visits and readable reports, set beside a phone-style glucose panel; a management section inviting visitors to take a short assessment; a results section with glucose-chart panels and everyday situation cards; a coaching section with four cards arranged around a central statement; a horizontal review carousel band with named fictional testimonials; an answer section with a second assessment call to action; and a footer with link columns and policy links.
+You are a front-end developer building the website of Glucoline, a fictional glucose-support service that pairs a wearable glucose sensor, a phone app and human coaching. The build is one self-contained page, read top to bottom in this order: a soft gradient preloader that fades away on load; a top bar with a wordmark, four section links and one booking button; a centred hero with a large headline, a short supporting statement, a programme call to action, a small testimonial snippet and phone-shaped app panels floating over pale gradient blurs; a trusted-by strip with a member-count line and a repeated row of fictional partner wordmarks; a centred statement section about facing rising glucose rates together; a feature section with four cards covering sensor delivery, live chat coaching, monthly video visits and readable reports, set beside a phone-style glucose panel; a management section inviting visitors to take a short assessment; a results section with glucose-chart panels and everyday situation cards; a coaching section with four cards arranged around a central statement; a horizontal review carousel band with named fictional testimonials; an answer section with a second assessment call to action; and a footer with link columns and policy links.
 
 Add nothing beyond this specification: no shop, no checkout, no account area, no working booking flow, no pricing table, no frequently-asked-questions list, no search, no chat widget and no second page. Every link and button is an inert placeholder unless this prompt says otherwise. Nothing on the page collects, sends or stores personal or health information, and no form can be submitted.
 
@@ -18,7 +18,7 @@ Add nothing beyond this specification: no shop, no checkout, no account area, no
 
 One self-contained page that feels calm, warm and encouraging rather than clinical: white and very pale warm grounds, deep green text and buttons, and soft peach, orange, violet and pink gradient accents used as gentle blurs, card tints and button layers. Headlines are friendly rounded sans-serif lettering; body copy is a clean sans-serif; small labels are plain, quiet text. The story is steady everyday support: a sensor that arrives by post, readings that are easy to read, a coach who answers in chat, and a monthly video visit that turns numbers into next steps. Motion is soft and unhurried: a fading preloader, a hero that settles in, sections that fade and rise on scroll, coaching cards that glide into place, and button labels that roll on hover. Where a duration was not recorded, do not invent one: keep that element settled or moving plainly with no invented timing. All photography, app screens, portraits and chart imagery are labelled placeholder panels, never embedded media. Load nothing external and play no audio.
 
-All health-related wording in this build is fictional sample copy for a design exercise. It makes no medical claim, promises no outcome, and must carry the plain disclaimer given in the footer section: the page is illustrative, is not medical advice, and anyone managing diabetes should follow the guidance of their own clinician.
+All health-related wording in this build is fictional sample copy for a design exercise. It makes no medical claim, promises no outcome, and must carry the plain disclaimer given in the footer section: the page is illustrative, is not medical advice, and anyone managing glucose should follow the guidance of their own clinician.
 
 ## Rules
 
@@ -74,7 +74,7 @@ Directly under the hero, a full-width strip on very pale warm cream. A centred s
 
 ## Statement section
 
-A centred statement section on white. A small deep green eyebrow reads "WHY WE EXIST". Beneath it, a large rounded deep green statement paragraph, centred and limited to a comfortable measure: "Diabetes is rising in almost every neighbourhood, and nobody should have to decode it alone. We built Glucoline so steady readings, kind coaching and clear next steps arrive together, in language that respects your life." A short supporting line in muted green-grey follows, noting that the programme is designed to sit alongside, never instead of, a member's own care team. No statistics count up and no figures animate.
+A centred statement section on white. A small deep green eyebrow reads "WHY WE EXIST". Beneath it, a large rounded deep green statement paragraph, centred and limited to a comfortable measure: "glucose is rising in almost every neighbourhood, and nobody should have to decode it alone. We built Glucoline so steady readings, kind coaching and clear next steps arrive together, in language that respects your life." A short supporting line in muted green-grey follows, noting that the programme is designed to sit alongside, never instead of, a member's own care team. No statistics count up and no figures animate.
 
 ## Feature section
 
@@ -131,7 +131,7 @@ A centred closing section on white over soft peach and violet gradient blurs. A 
 
 ## Footer
 
-A footer on very pale warm cream with a hairline top border. The wordmark "Glucoline" in bold deep green sits at the left with a short line beneath: "Steady support for everyday glucose management." Link columns spread across the width: "Programme" (Overview, Features, Stories), "Company" (Journal, Careers, Contact) and "Support" (Help centre, Privacy, Terms). Every link is an inert anchor or points to an .example address; the contact line repeats hello@glucoline.example and care@glucoline.example. A plain disclaimer paragraph in small muted text reads: "Glucoline is a fictional service created for a design exercise. This page is illustrative only, is not medical advice, and does not diagnose, treat or promise any health outcome. If you live with diabetes, please follow the guidance of your own clinician." The bottom bar carries the copyright line "© 2026 Glucoline. All rights reserved." on the left and quiet "Privacy" and "Terms" links on the right.
+A footer on very pale warm cream with a hairline top border. The wordmark "Glucoline" in bold deep green sits at the left with a short line beneath: "Steady support for everyday glucose management." Link columns spread across the width: "Programme" (Overview, Features, Stories), "Company" (Journal, Careers, Contact) and "Support" (Help centre, Privacy, Terms). Every link is an inert anchor or points to an .example address; the contact line repeats hello@glucoline.example and care@glucoline.example. A plain disclaimer paragraph in small muted text reads: "Glucoline is a fictional service created for a design exercise. This page is illustrative only, is not medical advice, and does not diagnose, treat or promise any health outcome. If you live with glucose, please follow the guidance of your own clinician." The bottom bar carries the copyright line "© 2026 Glucoline. All rights reserved." on the left and quiet "Privacy" and "Terms" links on the right.
 
 ## §8A Motion Table
 

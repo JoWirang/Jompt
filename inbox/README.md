@@ -13,7 +13,8 @@ You only deliver two things per site: the **prompt text** and the **real link** 
 - Do NOT take or send screenshots or images. GitHub takes the screenshot of the real site by itself after the import.
 - Do NOT add a preview or live-demo link of your own. The real link in `sourceUrl` is used for the "Original site" view
   on the template page, so it must be the address of the real site itself (for example `https://www.brand.com/`),
-  not the gallery page that listed it. Only Mobbin uses a gallery address: the screen address `https://mobbin.com/screens/<id>`.
+  not the gallery page that listed it.
+- Do NOT write prompts for Mobbin screens or mobbin.com pages. Mobbin templates were removed from Jompt and such files are rejected.
 - Do NOT edit anything except your own files in `inbox/`.
 
 Ringkasan (Bahasa Indonesia): tugas kalian hanya dua hal per situs: teks prompt dan link asli situsnya. Jangan
@@ -83,7 +84,7 @@ Pushing the same site twice is safe: a site already in the catalog is skipped as
 
 `inbox/<gallery>/<slug>.md`
 
-- `<gallery>` is one of: `awwwards`, `landbook`, `godly`, `lapa`, `siteinspire`, `onepagelove`, `cssda`, `mobbin`, `other`.
+- `<gallery>` is one of: `awwwards`, `landbook`, `godly`, `lapa`, `siteinspire`, `onepagelove`, `cssda`, `other`. There is no `mobbin` folder any more.
 - `<slug>` is 3 to 60 characters: lowercase letters, digits and single hyphens (`alba-botanicals`).
   It becomes the page address `/templates/<slug>` and must be unique over all galleries; a clash is
   fixed automatically by adding `-<gallery>` or a number.
@@ -107,7 +108,7 @@ tags: skincare, botanical
 | Key | Required | Meaning |
 |---|---|---|
 | `title` | yes | The FICTIONAL brand name the prompt uses (2 to 80 characters). Shown as the template's name. |
-| `sourceUrl` | yes | The real site this prompt recreates (full https address). For `mobbin`, the screen address `https://mobbin.com/screens/<id>`. This is the only place the real address may appear. |
+| `sourceUrl` | yes | The real site this prompt recreates (full https address). This is the only place the real address may appear. |
 | `siteType` | recommended | One of the types below. If it is missing it is guessed from the text and is wrong about half of the time. |
 | `author` | recommended | `agot`, `tole` or `moy`. Default `agot`. |
 | `tags` | optional | Up to 5 short words, comma separated. They help search. |
@@ -115,7 +116,7 @@ tags: skincare, botanical
 | `style` | optional | `Modern`, `Bold`, `Minimal`, `Dark`, `Light` or `Retro`. Guessed from the text if missing. |
 | `foreignCopy` | optional | `true` only when the prompt must quote text in another language on purpose. |
 
-Site types: Tech & SaaS, Agency & Studio, Portfolio, Mobile App (only for `mobbin`), Fashion & Beauty,
+Site types: Tech & SaaS, Agency & Studio, Portfolio, Mobile App, Fashion & Beauty,
 Shopping & Retail, Finance, Art, Culture & Media, Business & Services, Food & Drink,
 Real Estate & Architecture, Health & Wellness, Music, Film & Entertainment, Games & Sports,
 Education, Travel & Hotels, Automotive.
