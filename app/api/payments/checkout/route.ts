@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prdEnabled, specLive } from "@/lib/prd/config";
+import { buyOpen, prdEnabled, specLive } from "@/lib/prd/config";
 import { availableCurrencies, startCheckout, tooManyPendingCheckouts, type Currency } from "@/lib/payments";
 import { currentUser } from "@/lib/session";
 import { isCrossSite, NO_STORE } from "@/lib/security";
@@ -9,6 +9,8 @@ export async function POST(req: Request) {
   if (!prdEnabled()) return NextResponse.json({ error: "Not found" }, { status: 404 });
   // Coming soon: no new payments are started. The payment webhook is not touched (it must keep working).
   if (!specLive()) return NextResponse.json({ error: "Buying tokens is not open yet." }, { status: 403, headers: NO_STORE });
+  // Spec is free for now: token packs are not on sale until NEXT_PUBLIC_SPEC_BUY=1 (lib/prd/config.ts buyOpen).
+  if (!buyOpen()) return NextResponse.json({ error: "Spec is free for now, so tokens are not for sale." }, { status: 403, headers: NO_STORE });
   if (isCrossSite(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: NO_STORE });
   const ip = clientIp(req);
   if (ip && (await overLimit("RL_IP", `checkout:${ip}`))) return tooManyRequests();

@@ -18,12 +18,13 @@ export default function Privacy() {
           <h3>Data yang kami simpan</h3>
           <ul>
             <li>Akun: nama dan email dari akun Google Anda, hanya jika Anda masuk.</li>
+            <li>Discord: hanya jika Anda menekan Hubungkan Discord, kami menyimpan ID dan nama tampilan Discord Anda serta jumlah token bonus yang diberikan. Kami memeriksa apakah Anda anggota server kami, tidak menyimpan token akses Discord, dan tidak membaca pesan Anda.</li>
             <li>Isian formulir Spec dan dokumen Spec yang dihasilkan, agar Anda bisa membukanya lagi.</li>
             <li>Catatan pembelian: jumlah, waktu, dan status pembayaran. Data kartu dan dompet digital diproses langsung oleh Midtrans; kami tidak menyimpannya.</li>
           </ul>
           <h3>Pihak lain yang menerima data</h3>
           <ul>
-            <li>Google, untuk proses masuk.</li>
+            <li>Google, untuk proses masuk. Discord, jika Anda memilih menghubungkannya.</li>
             <li>Midtrans, untuk pembayaran.</li>
             <li>Penyedia model AI, yang menerima isian formulir dan template yang Anda pilih untuk menulis Spec berbayar. Jangan memasukkan rahasia atau data pribadi orang lain.</li>
             <li>Neon dan Cloudflare, tempat basis data dan situs kami berjalan.</li>
@@ -42,12 +43,13 @@ export default function Privacy() {
           <h3>What we store</h3>
           <ul>
             <li>Account: the name and email from your Google account, only if you sign in.</li>
+            <li>Discord: only if you press Connect Discord, we store your Discord ID and display name and the bonus tokens given. We check whether you are a member of our server, we do not keep Discord&apos;s access token and we do not read your messages.</li>
             <li>What you enter in the Spec form and the Specs we generate, so you can open them again.</li>
             <li>Purchase records: amount, time and payment status. Card and e-wallet details go straight to Midtrans; we do not store them.</li>
           </ul>
           <h3>Who else receives data</h3>
           <ul>
-            <li>Google, for sign-in.</li>
+            <li>Google, for sign-in. Discord, if you choose to connect it.</li>
             <li>Midtrans, for payments.</li>
             <li>The AI model provider, which receives your form answers and the template you chose to write paid Specs. Do not enter secrets or other people&apos;s personal data.</li>
             <li>Neon and Cloudflare, where our database and site run.</li>

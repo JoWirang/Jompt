@@ -31,6 +31,36 @@ export async function ensureUser(u: SessionUser): Promise<void> {
   );
 }
 
+// What the account page needs to know about the Discord bonus.
+export async function discordLink(userId: string): Promise<{ name: string | null; tokens: number } | null> {
+  const [r] = await q<{ discord_name: string | null; tokens: number }>(
+    `select discord_name, tokens from prd_discord where user_id = $1`,
+    [userId],
+  );
+  return r ? { name: r.discord_name, tokens: r.tokens } : null;
+}
+
+export type BonusResult = "granted" | "account-used" | "discord-used";
+
+// Pay the Discord bonus once. One statement: the claim row and the tokens go in together, and
+// "on conflict do nothing" covers both rules at once (one bonus per Jompt account, one per Discord
+// account), so two parallel callbacks can never pay it twice. The bonus tokens are free tokens.
+export async function claimDiscordBonus(u: SessionUser, discordId: string, discordName: string | null, tokens: number): Promise<BonusResult> {
+  await ensureUser(u);
+  const rows = await q<{ id: string }>(
+    `with claim as (
+       insert into prd_discord (user_id, discord_id, discord_name, tokens) values ($1, $2, $3, $4)
+       on conflict do nothing returning user_id
+     )
+     update prd_users set free_tokens = free_tokens + $4::int from claim where prd_users.id = claim.user_id returning prd_users.id`,
+    [u.id, discordId, discordName?.slice(0, 80) ?? null, tokens],
+  );
+  if (rows.length) return "granted";
+  // Which rule stopped it? Look the Discord account up: if it belongs to somebody else, say so.
+  const [other] = await q<{ user_id: string }>(`select user_id from prd_discord where discord_id = $1`, [discordId]);
+  return other && other.user_id !== u.id ? "discord-used" : "account-used";
+}
+
 export async function getBalance(u: SessionUser): Promise<Balance> {
   await ensureUser(u);
   await refundStaleCharges(u.id).catch((e) => console.error("Stale refund failed", e));

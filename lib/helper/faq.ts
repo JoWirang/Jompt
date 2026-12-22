@@ -97,6 +97,7 @@ export const FAQ: FaqEntry[] = [
       "buy tokens", "buy token", "beli token", "top up", "topup", "isi token", "how much", "berapa harga", "token price", "harga token", "token pack", "paket token",
       "pricing", "price", "harga", "subscription", "langganan", "expire", "kedaluwarsa", "payment method", "metode pembayaran", "pembayaran", "payment", "bayar",
       "pay", "qris", "gopay", "shopeepay", "visa", "mastercard", "credit card", "kartu kredit", "midtrans", "xendit", "token", "tokens", "pack", "paket",
+      "discord", "bonus", "free tokens", "token gratis",
     ],
   },
   {

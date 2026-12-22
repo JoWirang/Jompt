@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { prdEnabled, specLive } from "@/lib/prd/config";
+import { buyOpen, prdEnabled, specLive } from "@/lib/prd/config";
 import { getBalance } from "@/lib/prd/accounts";
 import { currentUser } from "@/lib/session";
 import PrdForm from "@/components/prd/PrdForm";
@@ -74,7 +74,7 @@ export default async function NewPrdPage({ searchParams }: { searchParams: Promi
               <Tx k="n.noTokens" />
             </p>
             <Link href="/account#buy" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#171717] px-4 py-2.5 text-sm font-medium text-white">
-              <Tx k="n.getMore" />
+              <Tx k={buyOpen() ? "n.getMore" : "n.getFree"} />
             </Link>
           </div>
         ) : (

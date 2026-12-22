@@ -7,7 +7,7 @@ import CatHelper from "@/components/CatHelper";
 import { LangProvider } from "@/components/Lang";
 import StaleDeployGuard from "@/components/StaleDeployGuard";
 import { STALE_BOOT_SCRIPT } from "@/lib/stale-deploy";
-import { prdEnabled, specLive, specSoon } from "@/lib/prd/config";
+import { buyOpen, discordPromo, prdEnabled, PRD_FREE_TOKENS, specLive, specSoon } from "@/lib/prd/config";
 import { money } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header accounts={prdEnabled()} soon={specSoon()} />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <Footer />
-          <CatHelper specEnabled={specLive()} specSoon={specSoon()} pack={{ tokens: money.tokens, price: money.idr }} />
+          <CatHelper specEnabled={specLive()} specSoon={specSoon()} pack={{ tokens: money.tokens, price: money.idr, free: PRD_FREE_TOKENS, bonus: discordPromo(), buy: buyOpen() }} />
         </LangProvider>
       </body>
     </html>

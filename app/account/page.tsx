@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { paidEngine, prdEnabled, specLive, PRD_PACK } from "@/lib/prd/config";
-import { getBalance, listDocuments } from "@/lib/prd/accounts";
+import { buyOpen, discordInvite, paidEngine, prdEnabled, specLive, DISCORD_BONUS, PRD_FREE_TOKENS, PRD_PACK } from "@/lib/prd/config";
+import { discordLink, getBalance, listDocuments } from "@/lib/prd/accounts";
+import { discordReady } from "@/lib/discord";
 import { availableCurrencies } from "@/lib/payments";
 import { currentUser } from "@/lib/session";
 import { formatIDR } from "@/lib/prompts";
@@ -13,15 +14,34 @@ import SignOutButton from "@/components/prd/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ paid?: string }> }) {
+// What the Discord callback reports in ?discord=… (app/api/discord/callback/route.ts), and the text for each.
+const DISCORD_NOTE = {
+  ok: "a.dcOk",
+  notmember: "a.dcNotmember",
+  "account-used": "a.dcAccountUsed",
+  "discord-used": "a.dcDiscordUsed",
+  denied: "a.dcDenied",
+  busy: "a.dcBusy",
+  error: "a.dcError",
+} as const;
+
+const btn = "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors";
+
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ paid?: string; discord?: string }> }) {
   if (!prdEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login?next=/account");
-  const { paid } = await searchParams;
+  const { paid, discord } = await searchParams;
   const [balance, docs] = await Promise.all([getBalance(user), listDocuments(user.id)]);
   // "Coming soon": no packs are offered, whatever the payment keys say. Balances and saved Specs stay as they are.
   const live = specLive();
-  const currencies = live ? availableCurrencies() : [];
+  // Packs are only sold when NEXT_PUBLIC_SPEC_BUY=1; until then Spec is free and Discord can add a bonus.
+  const buy = buyOpen();
+  const dc = live && !buy && discordReady();
+  const linked = dc ? await discordLink(user.id) : null;
+  const invite = discordInvite();
+  const dcNote = dc && discord && Object.hasOwn(DISCORD_NOTE, discord) ? DISCORD_NOTE[discord as keyof typeof DISCORD_NOTE] : null;
+  const currencies = live && buy ? availableCurrencies() : [];
   const options = currencies.map((c) => ({
     currency: c,
     price: c === "IDR" ? formatIDR(PRD_PACK.priceIDR) : `$${PRD_PACK.priceUSD}`,
@@ -51,6 +71,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </p>
       )}
 
+      {dcNote && (
+        <p
+          role="status"
+          className={`mt-6 rounded-lg border p-3 text-sm ${discord === "ok" ? "border-green-200 bg-green-50 text-green-800" : "border-[#EBEBEB] bg-white text-neutral-600"}`}
+        >
+          <Tx k={dcNote} vars={{ n: DISCORD_BONUS }} />
+        </p>
+      )}
+
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-[#EBEBEB] bg-white p-5">
           <p className="text-xs text-neutral-500">
@@ -63,13 +92,45 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         <div id="buy" className="rounded-xl border border-[#EBEBEB] bg-white p-5 md:col-span-2">
           <p className="text-sm font-semibold text-[#171717]">
-            <Tx k={live ? "a.get" : "a.soonTitle"} vars={{ n: PRD_PACK.tokens }} />
+            <Tx k={!live ? "a.soonTitle" : buy ? "a.get" : "a.freeTitle"} vars={{ n: PRD_PACK.tokens }} />
           </p>
           <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-            <Tx k={live ? (ai ? "a.ai" : "a.tpl") : "a.soonP"} />
+            <Tx k={!live ? "a.soonP" : buy ? (ai ? "a.ai" : "a.tpl") : "a.freeP"} vars={{ n: PRD_FREE_TOKENS }} />
           </p>
           <div className="mt-4">
-            {!live ? (
+            {live && !buy ? (
+              dc ? (
+                linked ? (
+                  <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+                    <Tx k="a.dcDone" vars={{ n: linked.tokens }} />
+                  </p>
+                ) : (
+                  <div className="rounded-lg border border-[#EBEBEB] bg-[#FAFAFA] p-4">
+                    <p className="text-sm font-semibold text-[#171717]">
+                      <Tx k="a.dcTitle" vars={{ n: DISCORD_BONUS }} />
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+                      <Tx k="a.dcP" vars={{ n: DISCORD_BONUS }} />
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {invite && (
+                        <a href={invite} target="_blank" rel="noopener noreferrer" className={`${btn} border border-[#EBEBEB] bg-white text-[#171717] hover:border-[hsl(0,0%,79%)]`}>
+                          <Tx k="a.dcJoin" />
+                        </a>
+                      )}
+                      {/* A plain link, not next/link: this answers with a redirect to Discord. */}
+                      <a href="/api/discord/connect" className={`${btn} bg-[#171717] text-white hover:opacity-85`}>
+                        <Tx k="a.dcConnect" />
+                      </a>
+                    </div>
+                  </div>
+                )
+              ) : (
+                <Link href="/templates" className={`${btn} border border-[#EBEBEB] bg-white text-[#171717] hover:border-[hsl(0,0%,79%)]`}>
+                  <Tx k="n.browse" />
+                </Link>
+              )
+            ) : !live ? (
               <Link href="/prd/new" className="inline-flex min-h-11 items-center rounded-lg border border-[#EBEBEB] bg-white px-4 py-2.5 text-sm font-medium text-[#171717] transition-colors hover:border-[hsl(0,0%,79%)]">
                 <Tx k="s.seeSample" />
               </Link>

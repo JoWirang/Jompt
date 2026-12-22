@@ -19,6 +19,9 @@ import { GALLERIES } from "@/lib/prompts";
 // re-words the whole conversation.
 
 type Vars = Record<string, string | number>;
+// What the cat says about tokens: the pack on sale (only when buy is true), the free tokens every account gets,
+// and the Discord bonus (0 = not promoted, no invite link).
+export type Pack = { tokens: number; price: string; free: number; bonus: number; buy: boolean };
 type Label = { k: K; v?: Vars } | { opt: OptGroup; value: string } | { raw: string };
 type Body = { k: K; v?: Vars } | { found: { n: number; live: number; what: Label[] } };
 
@@ -123,7 +126,7 @@ export default function CatPanel({
   onClose: () => void;
   specEnabled: boolean;
   specSoon?: boolean; // "coming soon": Spec questions get one honest answer and a link to the sample Spec
-  pack: { tokens: number; price: string };
+  pack: Pack;
   notice: Notice | null;
   onNoticeHandled: () => void;
   onWriting: (writing: boolean) => void;
@@ -371,9 +374,11 @@ export default function CatPanel({
                 { label: { k: "bot.q.find" }, action: { do: "find" } },
               ]
             : mainChips("faq");
+      // Spec is free for now: the token answer says so (and mentions the Discord bonus when there is one).
+      const free = id === "tokens" && !pack.buy;
       await say({
-        lines: [{ k: f.answer, v: id === "tokens" ? { tokens: pack.tokens, price: pack.price } : undefined }],
-        links: f.link ? [{ href: f.link.href, label: { k: f.link.label } }] : undefined,
+        lines: [{ k: free ? (pack.bonus > 0 ? "bot.f.tokensFreeDc" : "bot.f.tokensFree") : f.answer, v: { tokens: pack.tokens, price: pack.price, free: pack.free, bonus: pack.bonus } }],
+        links: free ? [{ href: "/account#buy", label: { k: "bot.l.free" } }] : f.link ? [{ href: f.link.href, label: { k: f.link.label } }] : undefined,
         chips,
       });
     },
@@ -404,7 +409,7 @@ export default function CatPanel({
           { label: { k: "bot.q.find" }, action: { do: "find" } },
         ];
         const low = st.tokens !== null && st.tokens <= 0;
-        const links: Msg["links"] = low ? [{ href: "/account#buy", label: { k: "bot.l.buy" } }] : tokensOnly ? [{ href: "/account", label: { k: "bot.l.account" } }] : undefined;
+        const links: Msg["links"] = low ? [{ href: "/account#buy", label: { k: pack.buy ? "bot.l.buy" : "bot.l.free" } }] : tokensOnly ? [{ href: "/account", label: { k: "bot.l.account" } }] : undefined;
         setPending(false);
         if (tokensOnly) {
           push({ from: "bot", tokensLine: true, lines: [], links, chips });
@@ -419,7 +424,7 @@ export default function CatPanel({
         push({ from: "bot", lines: [{ k: "bot.spec.err" }], chips: [{ label: { k: "bot.q.refresh" }, action: { do: "status" } }] });
       }
     },
-    [specEnabled, specSoon, say, mainChips, loadStatus, push, retireSpecLists],
+    [specEnabled, specSoon, say, mainChips, loadStatus, push, retireSpecLists, pack.buy],
   );
 
   const showCards = useCallback(

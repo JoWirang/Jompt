@@ -24,10 +24,43 @@ it into the prebuilt pages (header, template pages, home) and the API routes in 
 disagree. Nothing else needs to change, apart from the payment keys that were already needed
 (`MIDTRANS_SERVER_KEY`, `MIDTRANS_PRODUCTION=1` once the live key exists).
 
+## Free for now, or token packs (second switch)
+While the generator is open (`NEXT_PUBLIC_SPEC_LIVE=1`), a second **build variable** decides whether tokens are sold:
+
+| | Free for now (default) | `NEXT_PUBLIC_SPEC_BUY=1` |
+|---|---|---|
+| `/account` | "Spec is free for now" panel, plus the Discord bonus card when Discord is set up | buy buttons (as before) |
+| `POST /api/payments/checkout` | 403 "Spec is free for now" | works (needs the payment keys) |
+| `/pricing`, cat helper, "get more tokens" links | free wording, Discord bonus mentioned when the invite link is set | pack price and payment methods |
+| Payment webhooks, saved tokens | untouched: an order paid earlier is still credited | same |
+
+All the payment code stays; flipping the variable and redeploying brings buying back. Every account gets
+`PRD_FREE_TOKENS` (3) and the free and bonus tokens use the same writer as paid ones.
+
+## Discord bonus (join our server, get extra free tokens)
+`/account` has a "Connect Discord" button (free mode only). It signs the visitor in with Discord (OAuth2, scopes
+`identify` and `guilds`, no bot needed), checks that our server is in their server list, and adds `PRD_DISCORD_BONUS`
+(3) free tokens **once per Jompt account and once per Discord account** (`prd_discord`: primary key on the account,
+unique Discord id, written in the same SQL statement as the tokens, so parallel clicks cannot pay twice). Only the
+Discord id and display name are kept; the access token is used for three requests, then revoked. Code:
+`lib/discord.ts`, `app/api/discord/connect` and `callback`, `claimDiscordBonus` in `lib/prd/accounts.ts`.
+`npm run discord:check` tests the Discord side with a fake Discord.
+
+Setup (once):
+1. Discord Developer Portal > New Application > OAuth2: copy the **Client ID** and **Client Secret**, and add the
+   Redirect `https://jompt.my.id/api/discord/callback` (exactly; no trailing slash).
+2. Discord (server owner): Settings > Advanced > Developer Mode on, right-click the server icon > Copy Server ID.
+3. Worker secrets (Cloudflare > Workers > jompt > Settings > Variables and Secrets): `DISCORD_CLIENT_ID`,
+   `DISCORD_CLIENT_SECRET`, `DISCORD_GUILD_ID`. Secrets take effect at once, no redeploy.
+4. Build variable `NEXT_PUBLIC_DISCORD_INVITE=https://discord.gg/<code>` (public link, a permanent one that never expires)
+   so the pricing page, the cat and the Join button can show it; redeploy.
+Without the three secrets the Connect button simply does not appear; without the invite link only static pages and
+the cat leave the Discord bonus out. Outcomes come back as `/account?discord=ok|notmember|account-used|discord-used|denied|busy|error`.
+
 ## Tokens
-- Every account starts with `PRD_FREE_TOKENS` (1). That token always uses the instant writer.
-- A pack (default 5 tokens, Rp 10.000 or $1) adds paid tokens. Paid tokens are spent first.
-- `PRD_GENERATOR=ai` makes paid tokens use the AI writer; `template` turns AI off.
+- Every account starts with `PRD_FREE_TOKENS` (3).
+- A pack (default 5 tokens, Rp 10.000 or $1) adds paid tokens (only when `NEXT_PUBLIC_SPEC_BUY=1`). Paid tokens are spent first.
+- `PRD_GENERATOR=ai` makes every token (free, bonus and paid) use the AI writer; `template` turns AI off.
   The AI writer needs `PRD_AI_API_KEY` and `PRD_AI_MODEL`; without them it falls back to the instant writer.
 - `PRD_AI_PROVIDER=openai` works with any OpenAI-compatible API (set `PRD_AI_BASE_URL`);
   `anthropic` uses the Claude API.

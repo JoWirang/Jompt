@@ -274,8 +274,8 @@ const D = {
     "Masuk untuk melihat Spec dan saldo token Anda.",
   ],
   "auth.signUpP": [
-    "Sign up free and get 1 Spec token to turn any template into a plan for your own website.",
-    "Daftar gratis dan dapatkan 1 token Spec untuk mengubah template apa pun menjadi rencana untuk website Anda sendiri.",
+    "Sign up free and get free Spec tokens to turn any template into a plan for your own website.",
+    "Daftar gratis dan dapatkan token Spec gratis untuk mengubah template apa pun menjadi rencana untuk website Anda sendiri.",
   ],
   "auth.opening": ["Opening Google…", "Membuka Google…"],
   "auth.agree": [
@@ -314,6 +314,51 @@ const D = {
     "Belum ada. Pembuat Spec segera hadir.",
   ],
   "a.buy": ["Buy {n} tokens · {price}", "Beli {n} token · {price}"],
+  // Spec is free for now (no packs on sale), plus the Discord bonus
+  "a.freeTitle": ["Spec is free for now", "Spec gratis untuk sementara"],
+  "a.freeP": [
+    "Every account starts with {n} free tokens, and 1 token makes 1 Spec. Tokens don't expire.",
+    "Setiap akun mulai dengan {n} token gratis, dan 1 token menghasilkan 1 Spec. Token tidak kedaluwarsa.",
+  ],
+  "a.dcTitle": ["Join our Discord, get {n} more tokens", "Gabung Discord kami, dapat {n} token lagi"],
+  "a.dcP": [
+    "Join the Jompt Discord server, then press Connect Discord. We check that you are a member and add {n} free tokens. This works once per account and once per Discord account.",
+    "Gabung ke server Discord Jompt, lalu tekan Hubungkan Discord. Kami memeriksa bahwa Anda sudah menjadi anggota dan menambahkan {n} token gratis. Berlaku sekali per akun dan sekali per akun Discord.",
+  ],
+  "a.dcJoin": ["Join our Discord", "Gabung Discord kami"],
+  "a.dcConnect": ["Connect Discord", "Hubungkan Discord"],
+  "a.dcDone": [
+    "Discord is connected and your {n} bonus tokens were added. Thank you for joining!",
+    "Discord sudah terhubung dan {n} token bonus Anda sudah ditambahkan. Terima kasih sudah bergabung!",
+  ],
+  "a.dcOk": [
+    "Done! {n} bonus tokens were added to your account.",
+    "Selesai! {n} token bonus sudah ditambahkan ke akun Anda.",
+  ],
+  "a.dcNotmember": [
+    "We could not find you in our Discord server. Join it with the button, then press Connect Discord again.",
+    "Kami tidak menemukan Anda di server Discord kami. Gabung dulu lewat tombol, lalu tekan Hubungkan Discord lagi.",
+  ],
+  "a.dcAccountUsed": [
+    "This account has already received the Discord bonus.",
+    "Akun ini sudah menerima bonus Discord.",
+  ],
+  "a.dcDiscordUsed": [
+    "That Discord account has already given its bonus to another Jompt account.",
+    "Akun Discord itu sudah memberikan bonusnya ke akun Jompt lain.",
+  ],
+  "a.dcDenied": [
+    "Discord was not connected. You can try again any time.",
+    "Discord tidak terhubung. Anda bisa mencoba lagi kapan saja.",
+  ],
+  "a.dcBusy": [
+    "Too many tries. Please wait a minute and try again.",
+    "Terlalu banyak percobaan. Tunggu semenit lalu coba lagi.",
+  ],
+  "a.dcError": [
+    "Something went wrong while connecting Discord. Please try again.",
+    "Terjadi kesalahan saat menghubungkan Discord. Silakan coba lagi.",
+  ],
   "a.docs": ["Your documents", "Dokumen Anda"],
   "a.none": [
     "None yet. {link} and press \"Make a Spec for my site\".",
@@ -337,11 +382,12 @@ const D = {
     "Ceritakan tentang bisnis Anda. Anda akan mendapat dokumen kebutuhan produk lengkap untuk situs Anda sendiri, bergaya {title}, plus prompt build siap tempel.",
   ],
   "n.signInP": [
-    "Sign in to continue. New accounts get a free Spec token.",
-    "Masuk untuk melanjutkan. Akun baru mendapat 1 token Spec gratis.",
+    "Sign in to continue. New accounts get free Spec tokens.",
+    "Masuk untuk melanjutkan. Akun baru mendapat token Spec gratis.",
   ],
   "n.noTokens": ["You have no Spec tokens left.", "Token Spec Anda sudah habis."],
   "n.getMore": ["Get more tokens", "Dapatkan token lagi"],
+  "n.getFree": ["Get free tokens", "Dapatkan token gratis"],
   // ---- Spec generator preview ("coming soon") ----
   "s.soon": ["Coming soon", "Segera hadir"],
   "s.h1": ["Spec generator", "Pembuat Spec"],
@@ -616,8 +662,8 @@ const D = {
     "Buka template mana pun, lihat pratinjaunya, tekan Salin Prompt Lengkap, lalu tempel ke generator website atau alat AI coding Anda. Setelah itu ganti brand dan teks placeholder dengan milik Anda.",
   ],
   "bot.f.free": [
-    "Yes. Every template and prompt is free and open source, with no account needed. Only custom Specs for your own site use tokens, and every new account gets 1 free token.",
-    "Ya. Semua template dan prompt gratis dan open source, tanpa perlu akun. Hanya Spec kustom untuk situs Anda yang memakai token, dan setiap akun baru mendapat 1 token gratis.",
+    "Yes. Every template and prompt is free and open source, with no account needed. Only custom Specs for your own site use tokens, and every new account gets {free} free tokens.",
+    "Ya. Semua template dan prompt gratis dan open source, tanpa perlu akun. Hanya Spec kustom untuk situs Anda yang memakai token, dan setiap akun baru mendapat {free} token gratis.",
   ],
   "bot.f.swap": [
     "Only the design language (layout, colours, type, motion) is reused. Original brands, copy and photos are replaced with generic placeholders.",
@@ -632,8 +678,16 @@ const D = {
     "1. Pilih template yang Anda suka.\n2. Pilih Buat Spec dan isi formulir singkat tentang bisnis Anda.\n3. Masuk dengan Google dan gunakan token.\nSpec Anda siap dalam sekitar satu menit.",
   ],
   "bot.f.tokens": [
-    "A pack of {tokens} Spec tokens costs {price}. It is a one-time payment, not a subscription, and tokens don't expire. Every new account starts with 1 free token. You can pay with QRIS, GoPay, ShopeePay or a card.",
-    "Satu paket {tokens} token Spec harganya {price}. Pembayaran sekali, bukan langganan, dan token tidak kedaluwarsa. Setiap akun baru mulai dengan 1 token gratis. Bayar dengan QRIS, GoPay, ShopeePay, atau kartu.",
+    "A pack of {tokens} Spec tokens costs {price}. It is a one-time payment, not a subscription, and tokens don't expire. Every new account starts with {free} free tokens. You can pay with QRIS, GoPay, ShopeePay or a card.",
+    "Satu paket {tokens} token Spec harganya {price}. Pembayaran sekali, bukan langganan, dan token tidak kedaluwarsa. Setiap akun baru mulai dengan {free} token gratis. Bayar dengan QRIS, GoPay, ShopeePay, atau kartu.",
+  ],
+  "bot.f.tokensFree": [
+    "Spec is free for now, so there is nothing to buy. Every new account starts with {free} free tokens, 1 token makes 1 Spec, and tokens don't expire.",
+    "Spec gratis untuk sementara, jadi tidak ada yang perlu dibeli. Setiap akun baru mulai dengan {free} token gratis, 1 token menghasilkan 1 Spec, dan token tidak kedaluwarsa.",
+  ],
+  "bot.f.tokensFreeDc": [
+    "Spec is free for now, so there is nothing to buy. Every new account starts with {free} free tokens, and you get {bonus} more when you join our Discord and press Connect Discord in My account. 1 token makes 1 Spec, and tokens don't expire.",
+    "Spec gratis untuk sementara, jadi tidak ada yang perlu dibeli. Setiap akun baru mulai dengan {free} token gratis, dan Anda dapat {bonus} lagi saat bergabung ke Discord kami lalu menekan Hubungkan Discord di Akun saya. 1 token menghasilkan 1 Spec, dan token tidak kedaluwarsa.",
   ],
   "bot.f.time": [
     "A Spec usually takes about a minute, sometimes a little longer. If it can't be finished, your token is returned automatically. Ask me for your Spec status to see how it is going.",
@@ -678,6 +732,7 @@ const D = {
   "bot.l.pricing": ["Open Pricing", "Buka Harga"],
   "bot.l.sample": ["See a sample Spec", "Lihat contoh Spec"],
   "bot.l.buy": ["Buy tokens", "Beli token"],
+  "bot.l.free": ["Get free tokens", "Dapatkan token gratis"],
   "bot.l.refund": ["Refund policy", "Kebijakan pengembalian dana"],
   "bot.l.privacy": ["Privacy page", "Halaman privasi"],
   "bot.l.contact": ["Contact page", "Halaman kontak"],

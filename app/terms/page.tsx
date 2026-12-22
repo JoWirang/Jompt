@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { money } from "@/lib/site";
+import { DISCORD_BONUS, PRD_FREE_TOKENS } from "@/lib/prd/config";
 
 export const metadata: Metadata = {
   title: "Terms of Service — Jompt",
@@ -24,7 +25,11 @@ export default function Terms() {
           </p>
           <h3>Akun dan token</h3>
           <ul>
-            <li>Masuk memakai akun Google. Setiap akun baru mendapat 1 token gratis.</li>
+            <li>Masuk memakai akun Google. Setiap akun baru mendapat {PRD_FREE_TOKENS} token gratis.</li>
+            <li>
+              Bergabung ke server Discord kami dan menghubungkannya ke akun Anda menambah {DISCORD_BONUS} token gratis, sekali per akun dan sekali per
+              akun Discord. Token dan penawaran gratis dapat berubah atau berakhir kapan saja.
+            </li>
             <li>Paket token: {money.tokens} token seharga {money.idr}, dibayar sekali, tanpa langganan. Token tidak kedaluwarsa.</li>
             <li>Token tidak dapat dipindahkan, dijual, atau diuangkan.</li>
             <li>Jika pembuatan Spec gagal, token dikembalikan otomatis.</li>
@@ -59,7 +64,11 @@ export default function Terms() {
           </p>
           <h3>Accounts and tokens</h3>
           <ul>
-            <li>You sign in with a Google account. Every new account gets 1 free token.</li>
+            <li>You sign in with a Google account. Every new account gets {PRD_FREE_TOKENS} free tokens.</li>
+            <li>
+              Joining our Discord server and connecting it to your account adds {DISCORD_BONUS} more free tokens, once per account and once per
+              Discord account. Free tokens and offers can change or end at any time.
+            </li>
             <li>Token pack: {money.tokens} tokens for {money.idr}, paid once, no subscription. Tokens do not expire.</li>
             <li>Tokens cannot be transferred, resold or cashed out.</li>
             <li>If generating a Spec fails, the token is returned automatically.</li>

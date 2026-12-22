@@ -21,10 +21,16 @@
 //   PRD_AI_PART_MAX_TOKENS=8000  answer limit of one part
 //   PRD_AI_STREAM=0          ask for the whole answer at once instead of streaming it
 //   PRD_AI_REASONING=low     send reasoning_effort to models that think first (off by default)
+//   NEXT_PUBLIC_SPEC_BUY=1   sell token packs (needs NEXT_PUBLIC_SPEC_LIVE=1 and the payment keys). Without it
+//                            Spec is free: every account gets PRD_FREE_TOKENS, plus a Discord bonus, and nothing
+//                            can be bought. Build variable, like NEXT_PUBLIC_SPEC_LIVE.
 //   PRD_PACK_TOKENS=5        tokens in one pack
 //   PRD_PACK_PRICE_IDR=10000 pack price in rupiah
 //   PRD_PACK_PRICE_USD=1     pack price in dollars
-//   PRD_FREE_TOKENS=1        tokens every new account starts with
+//   PRD_FREE_TOKENS=3        tokens every new account starts with
+//   PRD_DISCORD_BONUS=3      extra tokens, once per account and once per Discord account, for joining the Discord
+//                            server (lib/discord.ts). Needs DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and
+//                            DISCORD_GUILD_ID as Worker secrets; NEXT_PUBLIC_DISCORD_INVITE is the public invite link.
 
 export type PrdEngine = "ai" | "template";
 
@@ -46,6 +52,15 @@ export function prdEnabled(): boolean {
 export function specLive(): boolean {
   const v = process.env.NEXT_PUBLIC_SPEC_LIVE;
   return v === "1" || v === "true";
+}
+
+// Are token packs on sale? Only when the generator is open AND NEXT_PUBLIC_SPEC_BUY=1. While it is not,
+// Spec is free (see PRD_FREE_TOKENS and the Discord bonus) and every way to pay is closed: the buy panel,
+// the checkout API and the "buy" links. The payment code and the webhooks stay in place; the webhooks keep
+// working so an order paid earlier is still credited. NEXT_PUBLIC_ for the same reason as specLive().
+export function buyOpen(): boolean {
+  const v = process.env.NEXT_PUBLIC_SPEC_BUY;
+  return specLive() && (v === "1" || v === "true");
 }
 
 // The feature exists but is shown as a preview only.
@@ -107,4 +122,19 @@ export const PRD_PACK = {
   priceUSD: num(process.env.PRD_PACK_PRICE_USD, 1),
 };
 
-export const PRD_FREE_TOKENS = num(process.env.PRD_FREE_TOKENS, 1);
+export const PRD_FREE_TOKENS = num(process.env.PRD_FREE_TOKENS, 3);
+
+// Extra free tokens for joining the Discord server. 0 turns the bonus off.
+export const DISCORD_BONUS = Math.floor(num(process.env.PRD_DISCORD_BONUS, 3));
+
+// The public invite link. A build variable (NEXT_PUBLIC_) so static pages can show it; empty = no Discord
+// mention on static pages. Only https://discord.gg/... and https://discord.com/invite/... links are accepted.
+export function discordInvite(): string {
+  const v = (process.env.NEXT_PUBLIC_DISCORD_INVITE ?? "").trim();
+  return /^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]+\/?$/i.test(v) ? v : "";
+}
+
+// Show "join our Discord for N more tokens" on static pages and in the cat: needs a bonus and an invite link.
+export function discordPromo(): number {
+  return discordInvite() ? DISCORD_BONUS : 0;
+}

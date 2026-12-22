@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLang, useOpt, useT } from "@/components/Lang";
 import type { OptGroup } from "@/lib/i18n";
+import { buyOpen } from "@/lib/prd/config";
 import { PRD_FEATURES, PRD_PAGE_OPTIONS } from "@/lib/prd/types";
 import {
   COLOR_CHOICES,
@@ -666,7 +667,7 @@ export default function PrdForm({
           {error.text}{" "}
           {error.needTokens && (
             <Link href="/account#buy" className="font-medium underline">
-              {t("n.getMore")}
+              {t(buyOpen() ? "n.getMore" : "n.getFree")}
             </Link>
           )}
         </p>

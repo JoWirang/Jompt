@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AnimatedCat, { type CatMood } from "@/components/AnimatedCat";
 import { useT } from "@/components/Lang";
-import type { Notice } from "@/components/CatPanel";
+import type { Notice, Pack } from "@/components/CatPanel";
 import { SPEC_EVENT, type SpecEventDetail } from "@/lib/spec-events";
 
 // The chat panel (and the keyword brain it uses) loads the first time the cat is opened, so
@@ -26,7 +26,7 @@ export default function CatHelper({
 }: {
   specEnabled: boolean;
   specSoon?: boolean; // the Spec generator is "coming soon": the cat explains it and links to the sample
-  pack: { tokens: number; price: string };
+  pack: Pack;
 }) {
   const t = useT();
   const pathname = usePathname();

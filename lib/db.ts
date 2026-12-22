@@ -54,6 +54,17 @@ const SCHEMA = [
     value bigint not null default 0 check (value >= 0),
     updated_at timestamptz not null default now()
   )`,
+  // The Discord bonus: at most one row per Jompt account (primary key) and per Discord account
+  // (unique), so a bonus is paid once whichever way somebody tries. The row is written in the same
+  // statement that adds the tokens (see claimDiscordBonus in lib/prd/accounts.ts). Only the Discord
+  // id and the display name are kept; the OAuth token is never stored.
+  `create table if not exists prd_discord (
+    user_id text primary key references prd_users (id) on delete cascade,
+    discord_id text not null unique,
+    discord_name text,
+    tokens integer not null,
+    created_at timestamptz not null default now()
+  )`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,
