@@ -19,8 +19,10 @@ const MODERATE_MEMBERS = BigInt(1) << BigInt(40);
 export { MIN_ACCOUNT_DAYS };
 export const MAX_REQUESTS_PER_DAY = 3;
 export const MAX_SHOWCASE_PER_DAY = 3;
-export const MAX_ISSUES_PER_MEMBER = 3;
-export const MAX_ISSUES_PER_DAY = 15;
+// Automatic GitHub issues. Every report still reaches #bug-report; these only decide what goes on to GitHub.
+export const MAX_ISSUES_PER_MEMBER = 2; // per day
+export const MAX_ISSUES_PER_DAY = 10; // all members together
+export const MAX_OPEN_ISSUES = 20; // no new ones while this many from Discord are still open
 export const REFERRAL_WINDOW_DAYS = 14;
 
 const T = (lang: Lang, id: string, en: string) => (lang === "id" ? id : en);
@@ -239,27 +241,67 @@ export function issueDraft(what: string, where: string, by: string): { title: st
   };
 }
 
-async function createIssue(draft: { title: string; body: string }): Promise<string | null> {
+// Too little to act on: under 20 characters or under 4 different words.
+export const worthAnIssue = (what: string) => issueText(what).length >= 20 && new Set(issueText(what).split(" ")).size >= 4;
+// The same report in other capitals or punctuation is the same report.
+export const issueText = (what: string) => what.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+const github = (path: string, init: RequestInit = {}) =>
+  fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${githubToken()}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "jompt-discord-bot",
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+
+// Open issues the bot made, or null when GitHub did not say (then nothing new is made).
+async function openDiscordIssues(): Promise<number | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${githubToken()}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "jompt-discord-bot",
-      },
-      body: JSON.stringify({ ...draft, labels: ["discord"] }),
-      signal: AbortSignal.timeout(8000),
-    });
+    const res = await github("/issues?state=open&per_page=100");
     if (!res.ok) {
-      console.error(`GitHub issue failed (${res.status})`);
+      console.error(`GitHub issue list failed (${res.status})`);
       return null;
     }
-    return ((await res.json()) as { html_url?: string }).html_url ?? null;
+    return ((await res.json()) as { title?: string; pull_request?: unknown }[]).filter((x) => !x.pull_request && x.title?.startsWith("[Discord]")).length;
   } catch (e) {
-    console.error("GitHub issue failed", e instanceof Error ? e.message : e);
+    console.error("GitHub issue list failed", e instanceof Error ? e.message : e);
     return null;
+  }
+}
+
+// The URL of the issue for this report: a new one, the one already there for the same text, or null.
+async function fileIssue(id: string, what: string, where: string, by: string): Promise<{ url: string | null; same?: boolean }> {
+  const none = { url: null };
+  if (!githubToken() || accountAgeDays(id) < MIN_ACCOUNT_DAYS || !worthAnIssue(what)) return none;
+  const place = await db.reserveIssue(id, issueText(what), MAX_ISSUES_PER_MEMBER, MAX_ISSUES_PER_DAY);
+  if (!place) return none;
+  if ("same" in place) return { url: place.same, same: true };
+  const open = await openDiscordIssues();
+  if (open === null || open >= MAX_OPEN_ISSUES) {
+    await db.releaseIssue(place.id);
+    return none;
+  }
+  try {
+    const res = await github("/issues", { method: "POST", body: JSON.stringify({ ...issueDraft(what, where, by), labels: ["discord"] }) });
+    if (!res.ok) {
+      console.error(`GitHub issue failed (${res.status})`);
+      await db.releaseIssue(place.id); // GitHub said no, so nothing was made
+      return none;
+    }
+    const url = ((await res.json()) as { html_url?: string }).html_url ?? null;
+    if (url) {
+      await db.setIssueUrl(place.id, url);
+      await db.writeLog("bug-issue", id, url);
+    }
+    return { url };
+  } catch (e) {
+    // No answer: it may have been made, so the place stays taken.
+    console.error("GitHub issue failed", e instanceof Error ? e.message : e);
+    return none;
   }
 }
 
@@ -281,17 +323,15 @@ async function bugSubmit(i: Interaction, lang: Lang) {
   const channel = (await db.getConfig("channel:bug-report")) ?? i.channel_id;
   const token = botToken();
   if (!channel || !token) return reply({ content: T(lang, "🙀 Bot belum disetel.", "🙀 The bot is not set up yet.") });
-  let issue: string | null = null;
-  if (githubToken() && (await db.countLog("bug-issue", id)) < MAX_ISSUES_PER_MEMBER && (await db.countLog("bug-issue", null)) < MAX_ISSUES_PER_DAY) {
-    issue = await createIssue(issueDraft(what, where, displayName(i)));
-    if (issue) await db.writeLog("bug-issue", id, issue);
-  }
+  const { url: issue, same } = await fileIssue(id, what, where, displayName(i));
   await postMessage(token, channel, {
     embeds: [bugCard(id, what, where)],
     components: linkTo(issue ? "View GitHub issue" : "Open as GitHub issue", issue ?? githubIssueUrl(plain(what, 200), plain(where, 100))),
   });
   return reply({
-    content: issue
+    content: issue && same
+      ? T(lang, `😺 Makasih! Laporanmu ada di <#${channel}>. Bug yang sama sudah tercatat di <${issue}>`, `😺 Thanks! Your report is in <#${channel}>. The same bug is already filed at <${issue}>`)
+      : issue
       ? T(lang, `😺 Makasih! Laporanmu ada di <#${channel}> dan sudah jadi issue GitHub: <${issue}>`, `😺 Thanks! Your report is in <#${channel}> and is now a GitHub issue: <${issue}>`)
       : T(lang, `😺 Makasih! Laporanmu sudah masuk ke <#${channel}>.`, `😺 Thanks! Your report is in <#${channel}>.`),
   });

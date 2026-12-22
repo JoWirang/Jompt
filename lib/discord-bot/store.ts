@@ -32,12 +32,30 @@ export async function setMany(entries: [string, string][], q: Q = real): Promise
 export async function writeLog(kind: string, discordId: string, detail: string, tokens = 0, q: Q = real): Promise<void> {
   await q(`insert into discord_log (kind, discord_id, tokens, detail) values ($1, $2, $3::int, $4)`, [kind, discordId, tokens, detail.slice(0, 300)]);
 }
-export async function countLog(kind: string, discordId: string | null, q: Q = real): Promise<number> {
-  const [r] = await q<{ n: number }>(
-    `select count(*)::int as n from discord_log where kind = $1 and ($2::text is null or discord_id = $2) and created_at > now() - interval '1 day'`,
-    [kind, discordId],
+
+// ---- bug reports that become GitHub issues ----
+// One statement takes a place under every limit. Reports that arrive at once aim at the same (day, seq), so
+// only one of them gets it.
+export async function reserveIssue(discordId: string, text: string, perMember: number, perDay: number, q: Q = real): Promise<{ id: number } | { same: string | null } | null> {
+  const [row] = await q<{ id: number }>(
+    `insert into discord_issues (discord_id, seq, fp)
+     select $1, t.top + 1, md5($2)
+       from (select coalesce(max(seq), 0)::int as top, count(*)::int as n, count(*) filter (where discord_id = $1)::int as mine
+               from discord_issues where day = current_date) t
+      where t.mine < $3::int and t.n < $4::int
+        and not exists (select 1 from discord_issues where fp = md5($2) and created_at > now() - interval '30 days')
+     on conflict (day, seq) do nothing returning id`,
+    [discordId, text, perMember, perDay],
   );
-  return r.n;
+  if (row) return { id: row.id };
+  const [same] = await q<{ url: string | null }>(`select url from discord_issues where fp = md5($1) and created_at > now() - interval '30 days' order by id desc limit 1`, [text]);
+  return same ? { same: same.url } : null;
+}
+export async function setIssueUrl(id: number, url: string, q: Q = real): Promise<void> {
+  await q(`update discord_issues set url = $2 where id = $1::int`, [id, url]);
+}
+export async function releaseIssue(id: number, q: Q = real): Promise<void> {
+  await q(`delete from discord_issues where id = $1::int`, [id]);
 }
 
 // Free tokens the bot may hand out per day, over all members and reasons.

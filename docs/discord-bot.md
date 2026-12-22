@@ -38,7 +38,7 @@ language (English or Indonesian); the public panels and posts are in English.
 | Instagram | `/reel url caption` posts a reel or post in `#announcements`. |
 | Numbers | `/stats` (private) and a weekly summary in `#mod-log`: members, Kitten share, connected accounts, Spec use, searches, showcases, requests, tokens, AutoMod alerts. |
 | Safety | At most 100 tokens a day are handed out by the bot (`DISCORD_DAILY_TOKEN_CAP`). Claims, grants, promotions, status changes and admin actions are written to table `discord_log` and `#mod-log`. |
-| Bug reports | Posted in `#bug-report`. With `GITHUB_ISSUES_TOKEN` set the report also becomes a GitHub issue (the form says it is public; 3 a day per member, 15 in total). Without it, a prefilled link button. |
+| Bug reports | Posted in `#bug-report`. With `GITHUB_ISSUES_TOKEN` set the report also becomes a GitHub issue (the form says it is public). Limits: account 7+ days old, at least 20 characters and 4 words, the same text only once in 30 days, 2 a day per member, 10 a day in total, and none while 20 `[Discord]` issues are still open. A report over a limit still reaches the channel. Without it, a prefilled link button. |
 | New-template notice | After the twice-daily import, one message in `#announcements`: "N new templates", up to 8 previews. |
 | AutoMod | Discord's own AutoMod, configured by the bot: spam, mass mentions, suspicious links, slurs and adult content. |
 

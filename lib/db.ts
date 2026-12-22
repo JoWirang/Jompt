@@ -104,6 +104,10 @@ const SCHEMA = [
   )`,
   `create table if not exists discord_months (month text primary key, winner text, created_at timestamptz not null default now())`,
   `create table if not exists discord_usage (day date not null default current_date, key text not null, n integer not null default 0, primary key (day, key))`,
+  `create table if not exists discord_issues (
+    id bigserial primary key, discord_id text not null, day date not null default current_date, seq integer not null,
+    fp text not null, url text, created_at timestamptz not null default now(), unique (day, seq)
+  )`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,

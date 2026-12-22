@@ -5,7 +5,7 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { announceDrops, dropMessage, pickShown, type Candidate, type DropsDeps } from "../lib/discord-bot/drops";
 import { commandDefinitions, handleInteraction, PANELS, panelMessage, type Interaction } from "../lib/discord-bot/commands";
-import { accountAgeDays, isoWeek, issueDraft, isStaff, safeLink } from "../lib/discord-bot/community";
+import { accountAgeDays, isoWeek, issueDraft, issueText, isStaff, safeLink, worthAnIssue } from "../lib/discord-bot/community";
 import { deferralOf, deferredAnswer, isSearch } from "../lib/discord-bot/defer";
 import { instagramLink } from "../lib/discord-bot/staff";
 import { welcomeText } from "../lib/discord-bot/welcome";
@@ -184,6 +184,8 @@ async function main() {
   check("/reel takes Instagram links only", instagramLink("https://www.instagram.com/reel/C8abcDEF12/?igsh=x") === "https://www.instagram.com/reel/C8abcDEF12/" && instagramLink("https://instagram.com/p/C8abcDEF12") !== null && [instagramLink("https://evil.com/reel/C8abcDEF12"), instagramLink("http://instagram.com/reel/C8abcDEF12"), instagramLink("https://instagram.com.evil.com/p/C8abcDEF12"), instagramLink("https://instagram.com/someone")].every((x) => x === null));
   const draft = issueDraft("@octocat broke #7 ~~~~ here", "~~~", "x");
   check("a bug report cannot mention people or break out of its block on GitHub", !draft.title.includes("@octocat") && !draft.title.includes("#7") && draft.body.split("~~~~").length === 3 && draft.title.length <= 100, draft);
+  check("short or filler reports never become issues", ["test", "bug bug bug bug bug bug bug", "!!!!!!!!!!!!!!!!!!!!!!!!!", "😿😿😿😿😿😿😿😿😿😿😿😿"].every((x) => !worthAnIssue(x)) && worthAnIssue("Tombol copy tidak jalan di halaman template"));
+  check("other capitals and punctuation are still the same report", issueText("Copy button BROKEN!!  on /templates") === issueText("copy button broken on templates"));
   check("welcome DM names the channels and the account page", /<#123>/.test(welcomeText(new Map([["channel:rules", "123"]]))) && /jompt\.my\.id\/account/.test(welcomeText(new Map())) && welcomeText(new Map()).length < 2000);
   check("searches are counted, other presses are not", isSearch({ type: 2, data: { name: "prompt" } }) && isSearch({ type: 3, data: { custom_id: "jompt:random" } }) && !isSearch({ type: 3, data: { custom_id: "jompt:tokens" } }));
 
