@@ -5,8 +5,10 @@ import "server-only";
 import { TYPE_WORDS } from "@/lib/spec-guess";
 import { SITE } from "@/lib/site";
 import { overLimit } from "@/lib/rate-limit";
-import { botToken, sendDm, type MessageBody } from "./api";
-import { eventCommand, hubComponent, modalSubmit, rankReply, tokensReply } from "./community";
+import { botConfig, botToken, sendDm, type MessageBody } from "./api";
+import { eventCommand, hubComponent, isStaff, modalSubmit, rankReply, tokensReply } from "./community";
+import { announceReel, statsText } from "./staff";
+import { loadConfig } from "./store";
 import { COLOR, linkRow, promptReply, reply, STYLES, userIdOf } from "./search";
 import { GUIDE_TOPICS, langOf, strings, type GuideTopic, type Lang } from "./text";
 import type { Interaction } from "./types";
@@ -85,6 +87,18 @@ export function commandDefinitions() {
         { type: 3, name: "title", description: "Name of the event", required: false, max_length: 80 },
       ],
     },
+    { name: "stats", type: 1, description: "Admin: the week's numbers", default_member_permissions: "32", contexts: [0] },
+    {
+      name: "reel",
+      type: 1,
+      description: "Admin: announce an Instagram reel or post",
+      default_member_permissions: "32",
+      contexts: [0],
+      options: [
+        { type: 3, name: "url", description: "The Instagram link (https://www.instagram.com/reel/…)", required: true, max_length: 200 },
+        { type: 3, name: "caption", description: "A line to go with it", required: false, max_length: 300 },
+      ],
+    },
   ];
 }
 
@@ -128,6 +142,7 @@ export function panelMessage(lang: Lang): MessageBody {
           { type: 2, style: 2, label: s.btnPrompt, custom_id: "jompt:guide:prompt" },
           { type: 2, style: 2, label: s.btnRules, custom_id: "jompt:guide:rules" },
           { type: 2, style: 2, label: s.btnDm, custom_id: "jompt:dm" },
+          { type: 2, style: 3, label: s.btnInvited, custom_id: "jompt:ref" },
         ],
       },
     ],
@@ -158,6 +173,23 @@ async function componentReply(i: Interaction, lang: Lang) {
   return reply({ content: s.unknown }, true);
 }
 
+// ---- /stats and /reel ----
+
+async function staffCommand(i: Interaction, lang: Lang) {
+  const t = (id: string, en: string) => (lang === "id" ? id : en);
+  if (!isStaff(i, null)) return reply({ content: t("Hanya admin yang bisa memakai ini.", "Only admins can use this.") }, true);
+  const opt = (n: string) => String(i.data?.options?.find((o) => o.name === n)?.value ?? "");
+  if (i.data?.name === "stats") {
+    const cfg = botConfig();
+    if (!cfg) return reply({ content: t("Bot belum disetel.", "The bot is not set up yet.") }, true);
+    return reply({ content: await statsText(cfg.guildId, await loadConfig()) }, true);
+  }
+  const r = await announceReel(userIdOf(i)!, opt("url"), opt("caption"));
+  if (r === "bad-link") return reply({ content: t("Itu bukan link reel/post Instagram.", "That is not an Instagram reel or post link.") }, true);
+  if (r === "not-set-up") return reply({ content: t("Channel announcements belum ditemukan.", "The announcements channel was not found.") }, true);
+  return reply({ content: t("Sudah diposting di announcements.", "Posted in announcements.") }, true);
+}
+
 // ---- entry point ----
 
 export async function handleInteraction(i: Interaction): Promise<unknown> {
@@ -174,6 +206,7 @@ export async function handleInteraction(i: Interaction): Promise<unknown> {
       if (name === "token") return await tokensReply(i, lang);
       if (name === "rank") return await rankReply(i, lang);
       if (name === "event") return await eventCommand(i, lang);
+      if (name === "stats" || name === "reel") return await staffCommand(i, lang);
       return reply({ content: s.unknown }, true);
     }
     if (i.type === 3) return (await hubComponent(i, lang)) ?? (await componentReply(i, lang));

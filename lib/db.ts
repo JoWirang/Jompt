@@ -93,6 +93,17 @@ const SCHEMA = [
     created_at timestamptz not null default now(), primary key (event_id, discord_id)
   )`,
   `create table if not exists discord_weeks (week text primary key, theme text not null, winner text, created_at timestamptz not null default now())`,
+  // What the bot did (claims, grants, promotions, moderation-relevant actions), for auditing and the daily token cap.
+  `create table if not exists discord_log (
+    id serial primary key, kind text not null, discord_id text not null, tokens integer not null default 0,
+    detail text not null default '', created_at timestamptz not null default now()
+  )`,
+  `create table if not exists discord_referrals (
+    invitee text primary key, inviter text not null, status text not null default 'pending',
+    created_at timestamptz not null default now(), paid_at timestamptz
+  )`,
+  `create table if not exists discord_months (month text primary key, winner text, created_at timestamptz not null default now())`,
+  `create table if not exists discord_usage (day date not null default current_date, key text not null, n integer not null default 0, primary key (day, key))`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,
@@ -108,9 +119,11 @@ const SCHEMA = [
 ];
 
 let ready: Promise<void> | null = null;
+// All statements go in one request (one round trip, one transaction): a cold Worker pays for it once, and it
+// stays far below the Worker's limit of calls per request.
 function ensureSchema(): Promise<void> {
   ready ??= (async () => {
-    for (const stmt of SCHEMA) await sql().query(stmt);
+    await sql().transaction(SCHEMA.map((stmt) => sql().query(stmt)));
   })().catch((e) => {
     ready = null;
     throw e;

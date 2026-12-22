@@ -18,17 +18,23 @@ export function deferralOf(i: Interaction): Deferral | null {
   const mine = { type: 5 as const, ephemeral: true };
   if (i.type === 2) {
     if (name === "token" || name === "rank") return mine;
-    // Only an admin's event is public; anyone else gets the refusal at once.
+    // Admin commands: anyone else gets the refusal at once. An event is the only public answer.
+    if ((name === "stats" || name === "reel") && isStaff(i, null)) return mine;
     if (name === "event" && isStaff(i, null)) return { type: 5, ephemeral: false };
     return null;
   }
   if (i.type === 3) {
     if (id === "jompt:tokens" || id === "jompt:rank" || id === "jompt:dm" || /^jompt:claim:\d+$/.test(id)) return mine;
-    if (/^jompt:req:\d+:\w+$/.test(id)) return { type: 6, ephemeral: false };
+    if (/^jompt:req:\d+:\w+$/.test(id) || id === "jompt:ref:pick") return { type: 6, ephemeral: false };
     return null;
   }
   if (i.type === 5 && (id === "jompt:m:request" || id === "jompt:m:bug" || id === "jompt:m:showcase")) return mine;
   return null;
+}
+
+// Template searches are counted for the weekly numbers.
+export function isSearch(i: Interaction): boolean {
+  return (i.type === 2 && i.data?.name === "prompt") || (i.type === 3 && i.data?.custom_id === "jompt:random") || (i.type === 5 && i.data?.custom_id === "jompt:m:search");
 }
 
 export function deferredAnswer(d: Deferral) {

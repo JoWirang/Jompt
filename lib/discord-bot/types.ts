@@ -11,7 +11,7 @@ export interface Interaction {
   locale?: string;
   guild_locale?: string;
   channel_id?: string;
-  member?: { user?: DiscordUser; roles?: string[]; permissions?: string; nick?: string | null };
+  member?: { user?: DiscordUser; roles?: string[]; permissions?: string; nick?: string | null; joined_at?: string };
   user?: DiscordUser;
   message?: { embeds?: { title?: string; description?: string; color?: number; fields?: { name: string; value: string; inline?: boolean }[] }[]; components?: unknown[] };
   data?: {
@@ -19,5 +19,7 @@ export interface Interaction {
     custom_id?: string;
     options?: { name?: string; value?: unknown }[];
     components?: { components?: { custom_id?: string; value?: string }[] }[];
+    values?: string[]; // what was picked in a select menu
+    resolved?: { users?: Record<string, { bot?: boolean }>; members?: Record<string, { joined_at?: string }> };
   };
 }

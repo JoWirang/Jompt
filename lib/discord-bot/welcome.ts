@@ -1,0 +1,49 @@
+// The welcome DM. Without a permanent connection the bot is not told about joins, so a cron trigger asks for
+// the member list every 10 minutes and writes to whoever joined in that window. Needs the Server Members
+// Intent. The database is only touched when somebody new is there, so it is not kept awake for nothing.
+import "server-only";
+import { DISCORD_BONUS } from "@/lib/prd/config";
+import { SITE } from "@/lib/site";
+import { discord, sendDm, type BotConfig } from "./api";
+import { loadConfig, type Q } from "./store";
+
+export const WELCOME_WINDOW_MS = 10 * 60 * 1000;
+const PER_RUN = 10;
+
+export function welcomeText(config: Map<string, string>): string {
+  const ch = (name: string) => (config.get(`channel:${name}`) ? `<#${config.get(`channel:${name}`)}>` : `#${name}`);
+  return [
+    "👋 **Welcome to Jompt!**",
+    `**Free Spec tokens:** sign in at <${SITE.url}/account> and press **Connect Discord** (+${DISCORD_BONUS} tokens). Watch ${ch("announcements")} for token events.`,
+    `**Rules, short:** be kind, no spam or scam links, no adult content. Details in ${ch("rules")}.`,
+    `**Where to go:** get the Kitten role in ${ch("get-role")}, find templates in ${ch("prompt-lab")}, show your build in ${ch("showcase")}, ask in ${ch("help")}.`,
+    `Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
+  ].join("\n");
+}
+
+interface Member {
+  user: { id: string; bot?: boolean };
+  joined_at: string;
+}
+
+export async function welcomeNewMembers(cfg: BotConfig, until: number, q?: Q): Promise<{ joined: number; sent: number }> {
+  const members = await discord<Member[]>("GET", `/guilds/${cfg.guildId}/members?limit=1000`, cfg.token);
+  const fresh = members
+    .filter((m) => {
+      const at = Date.parse(m.joined_at);
+      return !m.user.bot && at >= until - WELCOME_WINDOW_MS && at < until;
+    })
+    .slice(0, PER_RUN);
+  if (!fresh.length) return { joined: 0, sent: 0 };
+  const text = welcomeText(await loadConfig(q));
+  let sent = 0;
+  for (const m of fresh) {
+    try {
+      await sendDm(cfg.token, m.user.id, { content: text });
+      sent++;
+    } catch {
+      /* their DMs are closed: the welcome panel says the same */
+    }
+  }
+  return { joined: fresh.length, sent };
+}

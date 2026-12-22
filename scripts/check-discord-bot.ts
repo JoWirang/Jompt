@@ -5,8 +5,10 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { announceDrops, dropMessage, pickShown, type Candidate, type DropsDeps } from "../lib/discord-bot/drops";
 import { commandDefinitions, handleInteraction, PANELS, panelMessage, type Interaction } from "../lib/discord-bot/commands";
-import { accountAgeDays, isoWeek, isStaff, safeLink } from "../lib/discord-bot/community";
-import { deferralOf, deferredAnswer } from "../lib/discord-bot/defer";
+import { accountAgeDays, isoWeek, issueDraft, isStaff, safeLink } from "../lib/discord-bot/community";
+import { deferralOf, deferredAnswer, isSearch } from "../lib/discord-bot/defer";
+import { instagramLink } from "../lib/discord-bot/staff";
+import { welcomeText } from "../lib/discord-bot/welcome";
 import { awardsFrom } from "../lib/discord-bot/jobs";
 import { missingPermissions, slug as slugOf } from "../lib/discord-bot/provision";
 import { ensureAutomod, ruleBody, ruleSpecs } from "../lib/discord-bot/automod";
@@ -79,7 +81,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 5;
+  let defsOk = defs.length === 7;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -138,7 +140,7 @@ async function main() {
   check("without a bot token the DM button shows the guide in the channel", /DM kamu tertutup/.test(dm2.data?.content ?? ""));
   const panel = panelMessage("id");
   const ids = (panel.components?.[0] as { components: { custom_id: string }[] }).components.map((c) => c.custom_id);
-  check("the Start-here panel has four buttons the bot understands", ids.length === 4 && ids.every((i) => /^jompt:(guide:(token|prompt|rules)|dm)$/.test(i)), ids);
+  check("the Start-here panel has five buttons the bot understands", ids.length === 5 && ids.every((i) => /^jompt:(guide:(token|prompt|rules)|dm|ref)$/.test(i)), ids);
 
   // ---- buttons and forms: nobody has to type a command ----
   const rows = (m: ReturnType<typeof PANELS.hub>) => (m.components as { components: { custom_id: string }[] }[]).flatMap((r) => r.components.map((c) => c.custom_id));
@@ -175,6 +177,13 @@ async function main() {
   check("channel names are matched without emoji", slugOf("👋・welcome") === "welcome" && slugOf("Lasagna Cat") === "lasagna-cat" && slugOf("🛋️Couch Guard") === "couch-guard");
   const role = (id: string, permissions: string) => ({ id, name: id, position: 0, permissions });
   check("setup says which permissions are missing", missingPermissions(["r"], [role("g", "1024"), role("r", "16")], "g").includes("Manage Roles") && !missingPermissions(["r"], [role("g", "1024"), role("r", "16")], "g").includes("Manage Channels") && missingPermissions(["r"], [role("g", "0"), role("r", "8")], "g").length === 0);
+
+  check("short and repeated messages earn nothing when the text is readable", awardsFrom([msg(1, "a", { content: "ok" }), msg(2, "a", { content: "I built a coffee site" }), msg(3, "a", { content: "i built a coffee site" }), msg(4, "a", { content: "", attachments: [{}] })], new Map(), t0).reduce((n, x) => n + x.points, 0) === 2);
+  check("/reel takes Instagram links only", instagramLink("https://www.instagram.com/reel/C8abcDEF12/?igsh=x") === "https://www.instagram.com/reel/C8abcDEF12/" && instagramLink("https://instagram.com/p/C8abcDEF12") !== null && [instagramLink("https://evil.com/reel/C8abcDEF12"), instagramLink("http://instagram.com/reel/C8abcDEF12"), instagramLink("https://instagram.com.evil.com/p/C8abcDEF12"), instagramLink("https://instagram.com/someone")].every((x) => x === null));
+  const draft = issueDraft("@octocat broke #7 ~~~~ here", "~~~", "x");
+  check("a bug report cannot mention people or break out of its block on GitHub", !draft.title.includes("@octocat") && !draft.title.includes("#7") && draft.body.split("~~~~").length === 3 && draft.title.length <= 100, draft);
+  check("welcome DM names the channels and the account page", /<#123>/.test(welcomeText(new Map([["channel:rules", "123"]]))) && /jompt\.my\.id\/account/.test(welcomeText(new Map())) && welcomeText(new Map()).length < 2000);
+  check("searches are counted, other presses are not", isSearch({ type: 2, data: { name: "prompt" } }) && isSearch({ type: 3, data: { custom_id: "jompt:random" } }) && !isSearch({ type: 3, data: { custom_id: "jompt:tokens" } }));
 
   // ---- the new drop notice, with an in-memory table ----
   const table = new Set<string>();
@@ -267,7 +276,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the five commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the seven commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);

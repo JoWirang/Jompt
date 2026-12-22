@@ -1,7 +1,6 @@
 // The Worker's entry point. It is the OpenNext worker (the whole website) plus one extra handler: the cron
-// trigger declared in wrangler.jsonc. Twice a day it asks the site itself to do the Discord housekeeping
-// (POST /api/discord/tick: new-template notice, activity points, weekly challenge). The site does the work in a request,
-// so it has its own time budget and can read the catalog like any other page.
+// triggers declared in wrangler.jsonc. They ask the site itself to do the Discord work (see CRONS below): the
+// site does it in a normal request, with its own time budget, and can read the catalog like any other page.
 //
 // wrangler.jsonc "main" points here instead of at .open-next/worker.js. Everything OpenNext exports is
 // re-exported unchanged (the fetch handler and its Durable Object classes).
@@ -26,23 +25,37 @@ interface WaitContext {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-async function tick(env: Env): Promise<void> {
+// Which cron trigger does what. Keep in step with "triggers" in wrangler.jsonc.
+const CRONS: Record<string, { path: string; body: (at: number) => unknown }> = {
+  // New-template notice, points, ranks, referrals.
+  "0 3,15 * * *": { path: "tick", body: () => ({ part: "activity" }) },
+  // Weekly challenge and monthly badge.
+  "20 3,15 * * *": { path: "tick", body: () => ({ part: "weekly" }) },
+  // Welcome DM for whoever joined since the last run.
+  "*/10 * * * *": { path: "welcome", body: (at) => ({ at }) },
+};
+
+async function run(event: ScheduledController, env: Env): Promise<void> {
+  const job = CRONS[event.cron];
   const secret = (env.DISCORD_ADMIN_SECRET ?? "").trim();
-  if (!secret || !env.WORKER_SELF_REFERENCE) {
-    console.log("Discord tick: skipped (DISCORD_ADMIN_SECRET is not set)");
+  if (!job || !secret || !env.WORKER_SELF_REFERENCE) {
+    console.log(`Discord cron ${event.cron}: skipped`);
     return;
   }
-  const res = await env.WORKER_SELF_REFERENCE.fetch("https://jompt.my.id/api/discord/tick", {
+  const res = await env.WORKER_SELF_REFERENCE.fetch(`https://jompt.my.id/api/discord/${job.path}`, {
     method: "POST",
-    headers: { authorization: `Bearer ${secret}` },
+    headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
+    body: JSON.stringify(job.body(event.scheduledTime)),
   });
-  console.log(`Discord tick: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+  const text = (await res.text()).slice(0, 300);
+  // The welcome check runs all day: only say something when it did something.
+  if (job.path !== "welcome" || !res.ok || !text.includes('"joined":0')) console.log(`Discord cron ${event.cron}: HTTP ${res.status} ${text}`);
 }
 
 const worker = {
   fetch: handler.fetch as (request: Request, env: unknown, ctx: unknown) => Promise<Response>,
-  async scheduled(_event: ScheduledController, env: Env, ctx: WaitContext): Promise<void> {
-    ctx.waitUntil(tick(env).catch((err) => console.error("Discord tick cron failed:", err instanceof Error ? err.message : err)));
+  async scheduled(event: ScheduledController, env: Env, ctx: WaitContext): Promise<void> {
+    ctx.waitUntil(run(event, env).catch((err) => console.error("Discord cron failed:", err instanceof Error ? err.message : err)));
   },
 };
 

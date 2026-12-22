@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { handleInteraction, type Interaction } from "@/lib/discord-bot/commands";
-import { deferralOf, deferredAnswer, finishInteraction } from "@/lib/discord-bot/defer";
+import { deferralOf, deferredAnswer, finishInteraction, isSearch } from "@/lib/discord-bot/defer";
+import { bumpUsage } from "@/lib/discord-bot/store";
 import { verifyDiscordRequest } from "@/lib/discord-bot/verify";
 import { NO_STORE } from "@/lib/security";
 
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Bad request" }, { status: 400, headers: NO_STORE });
   }
+  if (isSearch(interaction)) after(() => bumpUsage("prompt").catch((e) => console.error("Discord usage count failed", e instanceof Error ? e.message : e)));
   const defer = deferralOf(interaction);
   if (defer) {
     after(() => finishInteraction(interaction, defer));

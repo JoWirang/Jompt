@@ -56,6 +56,7 @@ const TEXT = {
     btnPrompt: "Cari prompt",
     btnRules: "Rules singkat",
     btnDm: "Kirim ke DM saya",
+    btnInvited: "Diundang teman",
     guide: {
       token:
         `**Token Spec gratis**\n` +
@@ -109,6 +110,7 @@ const TEXT = {
     btnPrompt: "Find prompts",
     btnRules: "Short rules",
     btnDm: "Send to my DMs",
+    btnInvited: "A friend invited me",
     guide: {
       token:
         `**Free Spec tokens**\n` +
