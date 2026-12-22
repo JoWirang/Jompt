@@ -37,10 +37,19 @@ export async function POST(req: Request) {
   if (!charge) return NextResponse.json({ error: "You have no Spec tokens left.", needTokens: true }, { status: 402, headers: NO_STORE });
 
   // Free and paid tokens both use the AI writer (falls back to the instant writer without a key).
-  const engine: PrdEngine = paidEngine();
+  let engine: PrdEngine = paidEngine();
   const t0 = Date.now();
   try {
-    const result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });
+    let result;
+    try {
+      result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });
+    } catch (aiErr) {
+      // If the AI provider is down, still deliver the instant Spec instead of an error.
+      if (engine !== "ai" || req.signal.aborted) throw aiErr;
+      console.error(`AI writer failed, using the instant writer instead: ${redact(aiErr)}`);
+      engine = "template";
+      result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });
+    }
     const id = await saveDocument(user.id, { ...result, tier: charge.tier, engine, input });
     // The Spec exists; if marking the token as used fails, the stale refund returns it later, which only costs us.
     await settleCharge(charge.id).catch((e) => console.error("Settle failed", e));
