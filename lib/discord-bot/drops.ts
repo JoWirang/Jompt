@@ -19,10 +19,10 @@ import { q } from "@/lib/db";
 import { SITE } from "@/lib/site";
 import { listedCards } from "@/lib/store";
 import { botToken, postMessage, type Embed, type MessageBody } from "./api";
+import { COLOR } from "./look";
 import { langOf, strings, type Lang } from "./text";
 
 const SHOWN = 8;
-const COLOR = 0xffffff;
 
 export type DropsResult =
   | { status: "skipped"; reason: string }
@@ -67,18 +67,18 @@ export function dropMessage(fresh: Candidate[], lang: Lang) {
   const shown = pickShown(fresh);
   const rest = fresh.length - shown.length;
   const embeds: Embed[] = shown.map((c, n) => {
-    const bits = [c.siteType, c.style, c.built ? s.live : null, c.host].filter(Boolean) as string[];
+    const bits = [c.siteType, c.style, c.built ? s.live : null].filter(Boolean) as string[];
     const img = absolute(c.img);
     return {
       title: c.title.length > 250 ? c.title.slice(0, 249) + "…" : c.title,
       url: `${SITE.url}/templates/${encodeURIComponent(c.slug)}`,
-      description: bits.join(" · "),
+      description: bits.join(" · ") + (c.host ? `\n🌐 ${c.host}` : ""),
       color: COLOR,
       ...(img ? (n === 0 ? { image: { url: img } } : { thumbnail: { url: img } }) : {}),
     };
   });
   return {
-    content: `🆕 **${s.dropTitle(fresh.length)}**${rest > 0 ? `\n${s.dropMore(rest)}` : ""}`,
+    content: `### 🆕 ${s.dropTitle(fresh.length)}\n${s.dropSub}${rest > 0 ? `\n-# ${s.dropMore(rest)}` : ""}`,
     embeds,
     components: [{ type: 1, components: [{ type: 2, style: 5, label: s.dropAll, url: `${SITE.url}/templates` }] }],
   };

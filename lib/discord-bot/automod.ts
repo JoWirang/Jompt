@@ -17,7 +17,7 @@
 import { discord, type BotConfig } from "./api";
 
 export const RULE_PREFIX = "Jompt: ";
-const BLOCK_NOTE = "Pesan diblokir oleh AutoMod / Message blocked by AutoMod. Salah blokir? Hubungi mod / Wrong? Ask a mod.";
+const BLOCK_NOTE = "🐾 Mrrp! Pesan diblokir AutoMod / Blocked by AutoMod. Salah blokir? Panggil mod / Wrong? Ask a mod.";
 
 const TRIGGER = { KEYWORD: 1, SPAM: 3, KEYWORD_PRESET: 4, MENTION_SPAM: 5 } as const;
 const ACTION = { BLOCK: 1, ALERT: 2, TIMEOUT: 3 } as const;

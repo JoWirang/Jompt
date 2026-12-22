@@ -3,19 +3,20 @@
 // small forms; the slash commands are shortcuts for people who like them.
 import "server-only";
 import { findTemplates } from "@/lib/helper/find";
-import { DISCORD_BONUS } from "@/lib/prd/config";
+import { accountAgeDays } from "@/lib/discord";
+import { DISCORD_BONUS, MIN_ACCOUNT_DAYS } from "@/lib/prd/config";
 import { SITE } from "@/lib/site";
 import { botToken, discord, MESSAGE_FLAGS, postMessage, sendDm, type Embed, type MessageBody } from "./api";
 import { note, record } from "./audit";
+import { card, DANGER } from "./look";
 import { embedFor, promptReply } from "./search";
 import { accountUrl, plain, type Lang } from "./text";
 import type { Interaction } from "./types";
 import * as db from "./store";
 
-const COLOR = 0xffffff;
 const MANAGE_GUILD = BigInt(0x20);
 const MODERATE_MEMBERS = BigInt(1) << BigInt(40);
-export const MIN_ACCOUNT_DAYS = 7;
+export { MIN_ACCOUNT_DAYS };
 export const MAX_REQUESTS_PER_DAY = 3;
 export const MAX_SHOWCASE_PER_DAY = 3;
 export const MAX_ISSUES_PER_MEMBER = 3;
@@ -31,6 +32,7 @@ function reply(body: MessageBody, ephemeral = true) {
 export function uid(i: Interaction): string | null {
   return i.member?.user?.id ?? i.user?.id ?? null;
 }
+const linkTo = (label: string, url: string) => [{ type: 1, components: [{ type: 2, style: 5, label, url }] }];
 function displayName(i: Interaction): string {
   const u = i.member?.user ?? i.user;
   return plain(i.member?.nick || u?.global_name || u?.username || "member", 40);
@@ -42,10 +44,7 @@ export function isStaff(i: Interaction, staffRole: string | null): boolean {
   return Boolean(staffRole && i.member?.roles?.includes(staffRole));
 }
 
-export function accountAgeDays(discordId: string, now = Date.now()): number {
-  const created = Number((BigInt(discordId) >> BigInt(22)) + BigInt("1420070400000"));
-  return (now - created) / 86_400_000;
-}
+export { accountAgeDays };
 
 // ISO week, e.g. 2026-W52. Used for the weekly challenge.
 export function isoWeek(date = new Date()): string {
@@ -119,70 +118,82 @@ export async function tokensReply(i: Interaction, lang: Lang) {
   const bal = id ? await db.tokenBalance(id) : null;
   if (!bal) {
     return reply({
-      content: T(
-        lang,
-        `Akun Jompt kamu belum terhubung ke Discord. Buka ${accountUrl()}, masuk, lalu tekan **Connect Discord** (+${DISCORD_BONUS} token). Setelah itu cek di sini lagi.`,
-        `Your Jompt account is not connected to Discord yet. Open ${accountUrl()}, sign in and press **Connect Discord** (+${DISCORD_BONUS} tokens). Then check here again.`,
-      ),
+      embeds: [
+        card(
+          T(lang, "🎟️ Akunmu belum terhubung", "🎟️ Your account is not connected"),
+          T(
+            lang,
+            `1. Buka [akun Jompt](${accountUrl()}) dan masuk\n2. Tekan **Connect Discord** (+${DISCORD_BONUS} token)\n3. Balik ke sini buat cek lagi 🐾`,
+            `1. Open your [Jompt account](${accountUrl()}) and sign in\n2. Press **Connect Discord** (+${DISCORD_BONUS} tokens)\n3. Come back here to check again 🐾`,
+          ),
+        ),
+      ],
+      components: linkTo(T(lang, "Hubungkan akun", "Connect my account"), accountUrl()),
     });
   }
-  return reply({ content: T(lang, `Kamu punya **${bal.free + bal.paid}** token Spec.`, `You have **${bal.free + bal.paid}** Spec tokens.`), components: [{ type: 1, components: [{ type: 2, style: 5, label: T(lang, "Buka Jompt", "Open Jompt"), url: `${SITE.url}/templates` }] }] });
+  const total = bal.free + bal.paid;
+  return reply({
+    embeds: [card(T(lang, "🎟️ Kantong token kamu", "🎟️ Your token pouch"), T(lang, `Kamu punya **${total}** token Spec.\nPakai di halaman template mana pun. 🐾`, `You have **${total}** Spec tokens.\nUse them on any template page. 🐾`))],
+    components: linkTo(T(lang, "Buka Jompt", "Open Jompt"), `${SITE.url}/templates`),
+  });
 }
 
 export async function rankReply(i: Interaction, lang: Lang) {
   const id = uid(i);
   const [top, mine] = await Promise.all([db.topScores(10), id ? db.scoreOf(id) : null]);
   const list = top.length
-    ? top.map((s, n) => `${n + 1}. ${plain(s.name ?? "member", 30)} — ${s.points}`).join("\n")
-    : T(lang, "Belum ada poin. Kirim karya dan ngobrol di channel untuk mulai.", "No points yet. Show a build or chat in the channels to start.");
-  const me = mine ? T(lang, `\nKamu: peringkat ${mine.rank}, ${mine.points} poin.`, `\nYou: rank ${mine.rank}, ${mine.points} points.`) : "";
-  return reply({ embeds: [{ title: T(lang, "Papan peringkat", "Leaderboard"), description: `${list}${me}`, color: COLOR }] });
+    ? top.map((s, n) => `${["🥇", "🥈", "🥉"][n] ?? `**${n + 1}.**`} ${plain(s.name ?? "member", 30)} · **${s.points}** ${T(lang, "poin", "pts")}`).join("\n")
+    : T(lang, "Mangkuk peringkatnya masih kosong. Pamerkan karya atau ngobrol di channel, siapa cepat dia jadi top cat. 🐾", "The bowl is still empty. Show a build or chat in the channels and be the first top cat. 🐾");
+  const me = mine ? T(lang, `\n\n🐱 Kamu: peringkat **${mine.rank}** dengan **${mine.points}** poin`, `\n\n🐱 You: rank **${mine.rank}** with **${mine.points}** points`) : "";
+  const goal = T(lang, "50 poin = Lasagna Cat · 150 poin = Nermal", "50 pts = Lasagna Cat · 150 pts = Nermal");
+  return reply({ embeds: [card(T(lang, "🏅 Papan peringkat kucing", "🏅 Top cats"), `${list}${me}`, { footer: { text: `🐾 ${goal}` } })] });
+}
+
+export function requestCard(rid: number, by: string, idea: string, details: string): Embed {
+  return card(`📝 Request #${rid} · ${idea}`, details ? `> ${plain(details, 400)}` : "", {
+    fields: [{ name: "Status", value: "🕐 Open", inline: true }, { name: "By", value: `<@${by}>`, inline: true }],
+  });
 }
 
 async function requestSubmit(i: Interaction, lang: Lang) {
   const id = uid(i)!;
   const idea = plain(field(i, "idea"), 100);
   const details = field(i, "details").slice(0, 500);
-  if (!idea) return reply({ content: T(lang, "Tulis dulu template yang dicari.", "Write what you are looking for first.") });
-  if ((await db.openRequests(id)) >= MAX_REQUESTS_PER_DAY) return reply({ content: T(lang, "Sudah 3 request hari ini. Coba lagi besok.", "That is 3 requests today. Try again tomorrow.") });
+  if (!idea) return reply({ content: T(lang, "😿 Tulis dulu template yang dicari.", "😿 Write what you are looking for first.") });
+  if ((await db.openRequests(id)) >= MAX_REQUESTS_PER_DAY) return reply({ content: T(lang, "😴 Sudah 3 request hari ini. Kucingnya istirahat, coba lagi besok.", "😴 That is 3 requests today. The cat needs a nap, try again tomorrow.") });
   const similar = await findTemplates(idea, { limit: 3, offset: 0 });
   const channel = (await db.getConfig("channel:prompt-requests")) ?? i.channel_id;
   const token = botToken();
-  if (!channel || !token) return reply({ content: T(lang, "Bot belum disetel. Coba lagi nanti.", "The bot is not set up yet. Try again later.") });
+  if (!channel || !token) return reply({ content: T(lang, "🙀 Bot belum disetel. Coba lagi nanti.", "🙀 The bot is not set up yet. Try again later.") });
   const rid = await db.addRequest(id, displayName(i), idea, details);
-  const embed: Embed = {
-    title: `Request #${rid}: ${idea}`,
-    description: details ? plain(details, 400) : undefined,
-    color: COLOR,
-    fields: [{ name: "Status", value: "🕐 Open", inline: true }, { name: "By", value: `<@${id}>`, inline: true }],
-  };
+  const embed = requestCard(rid, id, idea, details);
   await postMessage(token, channel, {
     embeds: [embed],
     components: [
       {
         type: 1,
         components: [
-          { type: 2, style: 2, label: "In progress", custom_id: `jompt:req:${rid}:progress` },
-          { type: 2, style: 3, label: "Done", custom_id: `jompt:req:${rid}:done` },
-          { type: 2, style: 4, label: "Decline", custom_id: `jompt:req:${rid}:declined` },
+          { type: 2, style: 2, label: "🛠️ In progress", custom_id: `jompt:req:${rid}:progress` },
+          { type: 2, style: 3, label: "✅ Done", custom_id: `jompt:req:${rid}:done` },
+          { type: 2, style: 4, label: "✖️ Decline", custom_id: `jompt:req:${rid}:declined` },
         ],
       },
     ],
   });
   const hint = similar.items.length
-    ? "\n" + T(lang, "Mungkin sudah ada yang cocok:", "There may already be something close:") + "\n" + similar.items.slice(0, 3).map((c) => `• [${plain(c.title, 60)}](<${SITE.url}/templates/${encodeURIComponent(c.slug)}>)`).join("\n")
+    ? "\n\n" + T(lang, "👀 Mungkin sudah ada yang mirip:", "👀 There may already be something close:") + "\n" + similar.items.slice(0, 3).map((c) => `- [${plain(c.title, 60)}](<${SITE.url}/templates/${encodeURIComponent(c.slug)}>)`).join("\n")
     : "";
-  return reply({ content: T(lang, `Request #${rid} terkirim ke <#${channel}>. Status akan diupdate di sana.`, `Request #${rid} sent to <#${channel}>. Its status is updated there.`) + hint });
+  return reply({ content: T(lang, `😺 Request **#${rid}** sudah aku antar ke <#${channel}>. Statusnya diupdate di sana.`, `😺 I carried request **#${rid}** to <#${channel}>. Watch its status there.`) + hint });
 }
 
 async function requestStatus(i: Interaction, lang: Lang, rid: number, status: "progress" | "done" | "declined") {
-  if (!isStaff(i, await db.getConfig("role:mod"))) return reply({ content: T(lang, "Hanya mod yang bisa mengubah status.", "Only mods can change the status.") });
+  if (!isStaff(i, await db.getConfig("role:mod"))) return reply({ content: T(lang, "😼 Cuma mod yang bisa ubah status.", "😼 Only mods can change the status.") });
   const r = await db.setRequestStatus(rid, status);
-  if (!r) return reply({ content: T(lang, "Request tidak ditemukan atau statusnya sudah itu.", "Request not found, or it already has that status.") });
+  if (!r) return reply({ content: T(lang, "😿 Request tidak ditemukan atau statusnya sudah itu.", "😿 Request not found, or it already has that status.") });
   if (status === "done") await announceFulfilled(rid, r);
   const by = uid(i)!;
   await record("request-status", by, `#${rid} ${status}`, `📝 Request #${rid} → ${status} by <@${by}>.`);
-  const label = status === "progress" ? "🛠 In progress" : status === "done" ? "✅ Done" : "✖ Declined";
+  const label = status === "progress" ? "🛠️ In progress" : status === "done" ? "✅ Done" : "✖️ Declined";
   const embed = i.message?.embeds?.[0];
   if (!embed) return reply({ content: label });
   const fields = (embed.fields ?? []).map((f) => (f.name === "Status" ? { ...f, value: label } : f));
@@ -194,6 +205,10 @@ async function requestStatus(i: Interaction, lang: Lang, rid: number, status: "p
   };
 }
 
+export function fulfilledMessage(idea: string, by: string): MessageBody {
+  return { embeds: [card("✅ Request delivered", `**${idea}**\nasked by <@${by}>\n\nIt's in the catalog. Go pounce. 🐾`)], components: linkTo("Open the catalog", `${SITE.url}/templates`) };
+}
+
 // A fulfilled request is announced, and the member who asked gets a DM. Neither may undo the status change.
 async function announceFulfilled(rid: number, r: { discord_id: string; idea: string }) {
   const token = botToken();
@@ -201,11 +216,11 @@ async function announceFulfilled(rid: number, r: { discord_id: string; idea: str
   const idea = plain(r.idea, 100);
   try {
     const channel = await db.getConfig("channel:announcements");
-    if (channel) await postMessage(token, channel, { content: `✅ Requested and delivered: **${idea}**, asked by <@${r.discord_id}>. Find it at <${SITE.url}/templates>` });
+    if (channel) await postMessage(token, channel, fulfilledMessage(idea, r.discord_id));
   } catch (e) {
     console.error("Discord announcement failed", e instanceof Error ? e.message : e);
   }
-  await sendDm(token, r.discord_id, { content: `Your request #${rid} (“${idea}”) is done. Find it at ${SITE.url}/templates` }).catch(() => undefined);
+  await sendDm(token, r.discord_id, { content: `😺 **Meow!** Your request #${rid} (“${idea}”) is done.\nGo find it: ${SITE.url}/templates` }).catch(() => undefined);
 }
 
 function githubIssueUrl(what: string, where: string): string {
@@ -248,37 +263,37 @@ async function createIssue(draft: { title: string; body: string }): Promise<stri
   }
 }
 
+export function bugCard(by: string, what: string, where: string): Embed {
+  return card("🐞 Bug report", `> ${plain(what, 700)}`, {
+    color: DANGER,
+    fields: [
+      { name: "📍 Page", value: where ? plain(where, 200) : "-" },
+      { name: "👤 By", value: `<@${by}>` },
+    ],
+  });
+}
+
 async function bugSubmit(i: Interaction, lang: Lang) {
   const id = uid(i)!;
   const what = field(i, "what").slice(0, 700);
   const where = field(i, "where").slice(0, 200);
-  if (!what) return reply({ content: T(lang, "Ceritakan dulu bugnya.", "Describe the bug first.") });
+  if (!what) return reply({ content: T(lang, "😿 Ceritakan dulu bugnya.", "😿 Describe the bug first.") });
   const channel = (await db.getConfig("channel:bug-report")) ?? i.channel_id;
   const token = botToken();
-  if (!channel || !token) return reply({ content: T(lang, "Bot belum disetel.", "The bot is not set up yet.") });
+  if (!channel || !token) return reply({ content: T(lang, "🙀 Bot belum disetel.", "🙀 The bot is not set up yet.") });
   let issue: string | null = null;
   if (githubToken() && (await db.countLog("bug-issue", id)) < MAX_ISSUES_PER_MEMBER && (await db.countLog("bug-issue", null)) < MAX_ISSUES_PER_DAY) {
     issue = await createIssue(issueDraft(what, where, displayName(i)));
     if (issue) await db.writeLog("bug-issue", id, issue);
   }
   await postMessage(token, channel, {
-    embeds: [
-      {
-        title: "Bug report",
-        description: plain(what, 700),
-        color: 0xff6b6b,
-        fields: [
-          { name: "Page", value: where ? plain(where, 200) : "-" },
-          { name: "By", value: `<@${id}>` },
-        ],
-      },
-    ],
-    components: [{ type: 1, components: [{ type: 2, style: 5, label: issue ? "View GitHub issue" : "Open as GitHub issue", url: issue ?? githubIssueUrl(plain(what, 200), plain(where, 100)) }] }],
+    embeds: [bugCard(id, what, where)],
+    components: linkTo(issue ? "View GitHub issue" : "Open as GitHub issue", issue ?? githubIssueUrl(plain(what, 200), plain(where, 100))),
   });
   return reply({
     content: issue
-      ? T(lang, `Terima kasih. Laporan masuk ke <#${channel}> dan jadi issue GitHub: <${issue}>`, `Thanks. Your report is in <#${channel}> and is now a GitHub issue: <${issue}>`)
-      : T(lang, `Terima kasih, laporan masuk ke <#${channel}>.`, `Thanks, your report is in <#${channel}>.`),
+      ? T(lang, `😺 Makasih! Laporanmu ada di <#${channel}> dan sudah jadi issue GitHub: <${issue}>`, `😺 Thanks! Your report is in <#${channel}> and is now a GitHub issue: <${issue}>`)
+      : T(lang, `😺 Makasih! Laporanmu sudah masuk ke <#${channel}>.`, `😺 Thanks! Your report is in <#${channel}>.`),
   });
 }
 
@@ -286,7 +301,7 @@ async function bugSubmit(i: Interaction, lang: Lang) {
 
 export function referralMenu(lang: Lang) {
   return reply({
-    content: T(lang, "Siapa yang mengundangmu?", "Who invited you?"),
+    content: T(lang, "🤝 Siapa yang ngajak kamu ke sini?", "🤝 Who invited you here?"),
     components: [{ type: 1, components: [{ type: 5, custom_id: "jompt:ref:pick", placeholder: T(lang, "Pilih temanmu", "Pick your friend"), min_values: 1, max_values: 1 }] }],
   });
 }
@@ -296,19 +311,19 @@ async function referralPick(i: Interaction, lang: Lang) {
   const inviter = i.data?.values?.[0] ?? "";
   // Type 7 replaces the menu with the answer.
   const done = (content: string) => ({ type: 7, data: { content, components: [], allowed_mentions: { parse: [] } } });
-  if (!/^\d{15,21}$/.test(inviter) || inviter === me || i.data?.resolved?.users?.[inviter]?.bot) return done(T(lang, "Pilih orang lain, bukan dirimu sendiri atau bot.", "Pick another person, not yourself or a bot."));
+  if (!/^\d{15,21}$/.test(inviter) || inviter === me || i.data?.resolved?.users?.[inviter]?.bot) return done(T(lang, "😼 Pilih orang lain, bukan dirimu sendiri atau bot.", "😼 Pick another person, not yourself or a bot."));
   const joined = Date.parse(i.member?.joined_at ?? "");
-  if (!joined || Date.now() - joined > REFERRAL_WINDOW_DAYS * 86_400_000) return done(T(lang, `Hanya untuk anggota yang baru bergabung dalam ${REFERRAL_WINDOW_DAYS} hari.`, `Only for members who joined in the last ${REFERRAL_WINDOW_DAYS} days.`));
-  if (accountAgeDays(me) < MIN_ACCOUNT_DAYS) return done(T(lang, `Akun Discord harus berumur minimal ${MIN_ACCOUNT_DAYS} hari.`, `Your Discord account must be at least ${MIN_ACCOUNT_DAYS} days old.`));
+  if (!joined || Date.now() - joined > REFERRAL_WINDOW_DAYS * 86_400_000) return done(T(lang, `😿 Cuma untuk anggota yang baru gabung dalam ${REFERRAL_WINDOW_DAYS} hari.`, `😿 Only for members who joined in the last ${REFERRAL_WINDOW_DAYS} days.`));
+  if (accountAgeDays(me) < MIN_ACCOUNT_DAYS) return done(T(lang, `🐣 Akun Discord harus berumur minimal ${MIN_ACCOUNT_DAYS} hari.`, `🐣 Your Discord account must be at least ${MIN_ACCOUNT_DAYS} days old.`));
   const before = Date.parse(i.data?.resolved?.members?.[inviter]?.joined_at ?? "");
-  if (!before || before >= joined) return done(T(lang, "Pilih anggota yang sudah ada sebelum kamu bergabung.", "Pick a member who was here before you joined."));
-  if (!(await db.addReferral(me, inviter))) return done(T(lang, "Undanganmu sudah tercatat.", "Your invite is already recorded."));
+  if (!before || before >= joined) return done(T(lang, "😼 Pilih anggota yang sudah ada sebelum kamu gabung.", "😼 Pick a member who was here before you joined."));
+  if (!(await db.addReferral(me, inviter))) return done(T(lang, "😺 Undanganmu sudah tercatat.", "😺 Your invite is already recorded."));
   const paid = await db.payReferral(me);
   await record("referral", me, `invited by ${inviter}`, `🤝 <@${me}> says <@${inviter}> invited them.${paid ? ` +${db.REFERRAL_TOKENS} token to <@${inviter}>.` : ""}`);
   return done(
     paid
-      ? T(lang, `Tercatat. Temanmu dapat +${db.REFERRAL_TOKENS} token.`, `Recorded. Your friend got +${db.REFERRAL_TOKENS} token.`)
-      : T(lang, `Tercatat. Temanmu dapat +${db.REFERRAL_TOKENS} token setelah kalian berdua menekan Connect Discord di ${accountUrl()} (maks ${db.REFERRALS_PER_MONTH} undangan per bulan).`, `Recorded. Your friend gets +${db.REFERRAL_TOKENS} token once you both press Connect Discord at ${accountUrl()} (at most ${db.REFERRALS_PER_MONTH} invites a month).`),
+      ? T(lang, `😸 Tercatat! Temanmu dapat **+${db.REFERRAL_TOKENS} token**.`, `😸 Done! Your friend got **+${db.REFERRAL_TOKENS} token**.`)
+      : T(lang, `😺 Tercatat! Temanmu dapat **+${db.REFERRAL_TOKENS} token** setelah kalian berdua Connect Discord di [akun Jompt](<${accountUrl()}>).\n-# Maksimal ${db.REFERRALS_PER_MONTH} undangan per bulan.`, `😺 Recorded! Your friend gets **+${db.REFERRAL_TOKENS} token** once you both Connect Discord on your [Jompt account](<${accountUrl()}>).\n-# At most ${db.REFERRALS_PER_MONTH} invites a month.`),
   );
 }
 
@@ -322,23 +337,26 @@ export function safeLink(raw: string): string | null {
   }
 }
 
+// Plain text, not a card, so Discord still shows a preview of the linked site.
+export function showcasePost(title: string, by: string, link: string): MessageBody {
+  return { content: `### 🎨 ${title}\nby <@${by}>\n${link}\n-# 🔥 to vote for this week's challenge` };
+}
+
 async function showcaseSubmit(i: Interaction, lang: Lang) {
   const id = uid(i)!;
   const title = plain(field(i, "title"), 80);
   const link = safeLink(field(i, "link"));
-  if (!title || !link) return reply({ content: T(lang, "Butuh judul dan link https yang valid.", "A title and a valid https link are needed.") });
-  if ((await db.showcaseCountToday(id)) >= MAX_SHOWCASE_PER_DAY) return reply({ content: T(lang, "Sudah 3 karya hari ini. Lanjut besok.", "That is 3 builds today. Continue tomorrow.") });
+  if (!title || !link) return reply({ content: T(lang, "😿 Butuh judul dan link https yang valid.", "😿 A title and a valid https link are needed.") });
+  if ((await db.showcaseCountToday(id)) >= MAX_SHOWCASE_PER_DAY) return reply({ content: T(lang, "😴 Sudah 3 karya hari ini. Lanjut besok ya.", "😴 That is 3 builds today. Continue tomorrow.") });
   const channel = (await db.getConfig("channel:showcase")) ?? i.channel_id;
   const token = botToken();
-  if (!channel || !token) return reply({ content: T(lang, "Bot belum disetel.", "The bot is not set up yet.") });
+  if (!channel || !token) return reply({ content: T(lang, "🙀 Bot belum disetel.", "🙀 The bot is not set up yet.") });
   const sid = await db.addShowcase({ discordId: id, name: displayName(i), title, link, week: isoWeek() });
-  const msg = await postMessage(token, channel, {
-    content: `🎨 **${title}** by <@${id}> · ${link}\nReact 🔥 to vote for this week's challenge.`,
-  });
+  const msg = await postMessage(token, channel, showcasePost(title, id, link));
   await db.setShowcaseMessage(sid, channel, msg.id);
   await discord("PUT", `/channels/${channel}/messages/${msg.id}/reactions/${encodeURIComponent("🔥")}/@me`, token).catch(() => undefined);
   await db.addPoints(`showcase:${sid}`, id, displayName(i), 10);
-  return reply({ content: T(lang, `Terkirim ke <#${channel}>. +10 poin.`, `Posted in <#${channel}>. +10 points.`) });
+  return reply({ content: T(lang, `😻 Keren! Karyamu sudah tayang di <#${channel}>. **+10 poin**.`, `😻 Lovely! Your build is up in <#${channel}>. **+10 points**.`) });
 }
 
 // ---- token events ----
@@ -347,18 +365,19 @@ export function eventMessage(e: { id: number; title: string; tokens: number; slo
   const until = Math.floor(new Date(e.endsAt).getTime() / 1000);
   return {
     embeds: [
-      {
-        title: `🎁 ${e.title}`,
-        description: `Claim **+${e.tokens} Spec tokens**. ${e.slots} spots, ends <t:${until}:R>.\nYou need: your Jompt account connected to Discord (${accountUrl()}), the Kitten role and a Discord account older than ${MIN_ACCOUNT_DAYS} days.`,
-        color: COLOR,
-      },
+      card(
+        `🎁 ${e.title}`,
+        `Grab **+${e.tokens} Spec tokens** before the bowl is empty. 🐟\n\n` +
+          `**Spots:** ${e.slots}\n**Ends:** <t:${until}:R>\n\n` +
+          `**You need**\n- your [Jompt account](${accountUrl()}) connected to Discord\n- the Kitten role\n- a Discord account older than ${MIN_ACCOUNT_DAYS} days`,
+      ),
     ],
-    components: [{ type: 1, components: [{ type: 2, style: 3, label: "Claim tokens", custom_id: `jompt:claim:${e.id}` }] }],
+    components: [{ type: 1, components: [{ type: 2, style: 3, label: "🎁 Claim tokens", custom_id: `jompt:claim:${e.id}` }] }],
   };
 }
 
 export async function eventCommand(i: Interaction, lang: Lang) {
-  if (!isStaff(i, null)) return reply({ content: T(lang, "Hanya admin yang bisa membuat event.", "Only admins can create events.") });
+  if (!isStaff(i, null)) return reply({ content: T(lang, "😼 Cuma admin yang bisa bikin event.", "😼 Only admins can create events.") });
   const opt = (n: string) => i.data?.options?.find((o) => o.name === n)?.value;
   const tokens = Math.min(Math.max(Math.floor(Number(opt("tokens")) || 1), 1), 20);
   const slots = Math.min(Math.max(Math.floor(Number(opt("slots")) || 20), 1), 500);
@@ -372,15 +391,15 @@ export async function eventCommand(i: Interaction, lang: Lang) {
 async function claimReply(i: Interaction, lang: Lang, eventId: number) {
   const id = uid(i)!;
   const kitten = await db.getConfig("role:kitten");
-  if (kitten && !i.member?.roles?.includes(kitten)) return reply({ content: T(lang, "Ambil role Kitten dulu (lihat #get-role).", "Get the Kitten role first (see #get-role).") });
-  if (accountAgeDays(id) < MIN_ACCOUNT_DAYS) return reply({ content: T(lang, `Akun Discord harus berumur minimal ${MIN_ACCOUNT_DAYS} hari.`, `Your Discord account must be at least ${MIN_ACCOUNT_DAYS} days old.`) });
+  if (kitten && !i.member?.roles?.includes(kitten)) return reply({ content: T(lang, "🐱 Ambil role Kitten dulu (lihat channel get-role).", "🐱 Get the Kitten role first (see the get-role channel).") });
+  if (accountAgeDays(id) < MIN_ACCOUNT_DAYS) return reply({ content: T(lang, `🐣 Akun Discord harus berumur minimal ${MIN_ACCOUNT_DAYS} hari.`, `🐣 Your Discord account must be at least ${MIN_ACCOUNT_DAYS} days old.`) });
   const r = await db.claimEvent(eventId, id);
-  if (r.status === "claimed") await note(`🎟 <@${id}> claimed +${r.tokens} tokens (event #${eventId}).`);
-  if (r.status === "claimed") return reply({ content: T(lang, `+${r.tokens} token masuk ke akun Jompt kamu. 🎉`, `+${r.tokens} tokens added to your Jompt account. 🎉`) });
+  if (r.status === "claimed") await note(`🎟️ <@${id}> claimed **+${r.tokens}** tokens · event #${eventId}`);
+  if (r.status === "claimed") return reply({ content: T(lang, `😸 **+${r.tokens} token** masuk ke akun Jompt kamu. Nyam!`, `😸 **+${r.tokens} tokens** landed in your Jompt account. Yum!`) });
   if (r.status === "no-account")
-    return reply({ content: T(lang, `Hubungkan dulu akunmu di ${accountUrl()} (tombol **Connect Discord**), lalu klaim lagi.`, `Connect your account at ${accountUrl()} (**Connect Discord** button) first, then claim again.`) });
-  if (r.status === "already") return reply({ content: T(lang, "Kamu sudah klaim event ini.", "You already claimed this event.") });
-  return reply({ content: T(lang, "Event sudah habis atau berakhir.", "This event is full or over.") });
+    return reply({ content: T(lang, `😿 Hubungkan dulu [akun Jompt](<${accountUrl()}>) kamu (tombol **Connect Discord**), lalu klaim lagi.`, `😿 Connect your [Jompt account](<${accountUrl()}>) first (**Connect Discord** button), then claim again.`) });
+  if (r.status === "already") return reply({ content: T(lang, "😼 Kamu sudah klaim event ini.", "😼 You already claimed this event.") });
+  return reply({ content: T(lang, "😿 Mangkuknya sudah kosong. Event habis atau berakhir.", "😿 The bowl is empty. This event is full or over.") });
 }
 
 // ---- routing ----
@@ -400,11 +419,11 @@ export async function hubComponent(i: Interaction, lang: Lang): Promise<unknown 
   if (more) {
     const offset = Number(more[1]);
     const found = await findTemplates(more[2], { limit: 5, offset });
-    if (!found.items.length) return reply({ content: T(lang, "Sudah habis.", "No more results.") });
+    if (!found.items.length) return reply({ content: T(lang, "😿 Sudah habis.", "😿 No more results.") });
     return reply({
-      content: T(lang, `Hasil ${offset + 1}–${offset + found.items.length} dari ${found.total}:`, `Results ${offset + 1}–${offset + found.items.length} of ${found.total}:`),
+      content: T(lang, `### 🐾 Hasil ${offset + 1}–${offset + found.items.length} dari ${found.total}`, `### 🐾 Results ${offset + 1}–${offset + found.items.length} of ${found.total}`),
       embeds: found.items.map((c, n) => embedFor(c, lang, n === 0)),
-      components: found.total > offset + 5 ? [{ type: 1, components: [{ type: 2, style: 2, label: T(lang, "Lagi", "More"), custom_id: `jompt:more:${offset + 5}:${more[2]}` }] }] : [],
+      components: found.total > offset + 5 ? [{ type: 1, components: [{ type: 2, style: 2, label: T(lang, "Lagi dong", "More, please"), custom_id: `jompt:more:${offset + 5}:${more[2]}` }] }] : [],
     });
   }
   const req = /^jompt:req:(\d{1,9}):(progress|done|declined)$/.exec(id);

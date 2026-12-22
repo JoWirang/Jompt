@@ -126,6 +126,8 @@ export const PRD_FREE_TOKENS = num(process.env.PRD_FREE_TOKENS, 3);
 
 // Extra free tokens for joining the Discord server. 0 turns the bonus off.
 export const DISCORD_BONUS = Math.floor(num(process.env.PRD_DISCORD_BONUS, 3));
+// How old a Discord account must be before it earns anything (the join bonus and everything the bot gives).
+export const MIN_ACCOUNT_DAYS = 7;
 
 // The public invite link. A build variable (NEXT_PUBLIC_) so static pages can show it; empty = no Discord
 // mention on static pages. Only https://discord.gg/... and https://discord.com/invite/... links are accepted.

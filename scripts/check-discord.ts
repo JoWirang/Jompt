@@ -1,6 +1,6 @@
 // Offline check of lib/discord.ts and the free/buy switches in lib/prd/config.ts, with a fake Discord.
 // npm run discord:check
-import { authorizeUrl, DiscordError, discordReady, exchangeCode, fetchUser, inGuild, isSnowflake, newState, redirectUri, sameState } from "../lib/discord";
+import { accountAgeDays, authorizeUrl, DiscordError, discordReady, exchangeCode, fetchUser, hasRole, inGuild, isSnowflake, newState, redirectUri, sameState } from "../lib/discord";
 import { buyOpen, discordInvite, discordPromo, DISCORD_BONUS, PRD_FREE_TOKENS, specLive } from "../lib/prd/config";
 
 let failed = 0;
@@ -116,6 +116,15 @@ async function main() {
   check("Discord errors throw instead of saying 'not a member'", await inGuild("T0K", GUILD).then(() => false, (e) => e instanceof DiscordError));
   handler = () => json({ not: "a list" });
   check("a reply that is not a list throws", await inGuild("T0K", GUILD).then(() => false, (e) => e instanceof DiscordError));
+
+  // --- account age and the Kitten role
+  check("account age comes from the Discord id", accountAgeDays("175928847299117063", Date.UTC(2016, 4, 7)) > 6 && accountAgeDays("175928847299117063", Date.UTC(2016, 4, 7)) < 8);
+  handler = () => json({ roles: ["1", "2"] });
+  calls.length = 0;
+  check("member with the role", (await hasRole("B0T", GUILD, "555100000000000001", "2")) === true && calls[0].url.endsWith(`/guilds/${GUILD}/members/555100000000000001`) && (calls[0].init.headers as Record<string, string>).Authorization === "Bot B0T");
+  check("member without the role", (await hasRole("B0T", GUILD, "555100000000000001", "3")) === false);
+  handler = () => json({ message: "403" }, 403);
+  check("a failed member lookup throws instead of paying", await hasRole("B0T", GUILD, "555100000000000001", "2").then(() => false, (e) => e instanceof DiscordError && !/B0T/.test(e.message)));
 
   console.log(failed ? `\n${failed} check(s) failed` : "\ndiscord:check ok");
   process.exit(failed ? 1 : 0);

@@ -42,8 +42,11 @@ language (English or Indonesian); the public panels and posts are in English.
 | New-template notice | After the twice-daily import, one message in `#announcements`: "N new templates", up to 8 previews. |
 | AutoMod | Discord's own AutoMod, configured by the bot: spam, mass mentions, suspicious links, slurs and adult content. |
 
-The site's **+3 tokens** for *Connect Discord* (`lib/discord.ts`) stays as it is. There is no `/claim` command:
-extra tokens come from events.
+The site's **+3 tokens** for *Connect Discord* (`lib/discord.ts`) needs server membership, a Discord account at
+least 7 days old and the Kitten role. There is no `/claim` command: extra tokens come from events.
+
+The bot talks like the house cat. Card colour and signature are in `lib/discord-bot/look.ts`, the search and
+guide wording in `text.ts`, and the other messages next to their code.
 
 ## Limits of running without a server
 

@@ -18,6 +18,8 @@ export const dynamic = "force-dynamic";
 const DISCORD_NOTE = {
   ok: "a.dcOk",
   notmember: "a.dcNotmember",
+  "too-new": "a.dcTooNew",
+  "no-kitten": "a.dcNoKitten",
   "account-used": "a.dcAccountUsed",
   "discord-used": "a.dcDiscordUsed",
   denied: "a.dcDenied",

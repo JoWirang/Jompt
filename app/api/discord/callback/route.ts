@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
-import { DISCORD_BONUS, prdEnabled, specLive } from "@/lib/prd/config";
+import { DISCORD_BONUS, MIN_ACCOUNT_DAYS, prdEnabled, specLive } from "@/lib/prd/config";
 import { claimDiscordBonus } from "@/lib/prd/accounts";
-import { discordReady, exchangeCode, fetchUser, guildId, inGuild, redirectUri, revokeToken, sameState, STATE_COOKIE } from "@/lib/discord";
+import { accountAgeDays, discordReady, exchangeCode, fetchUser, guildId, hasRole, inGuild, redirectUri, revokeToken, sameState, STATE_COOKIE } from "@/lib/discord";
+import { botToken } from "@/lib/discord-bot/api";
+import { getConfig } from "@/lib/discord-bot/store";
 import { currentUser } from "@/lib/session";
 import { NO_STORE } from "@/lib/security";
 import { clientIp, overLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-export type DiscordOutcome = "ok" | "notmember" | "account-used" | "discord-used" | "denied" | "busy" | "error";
+export type DiscordOutcome = "ok" | "notmember" | "too-new" | "no-kitten" | "account-used" | "discord-used" | "denied" | "busy" | "error";
 
 // GET /api/discord/callback — where Discord sends the visitor back (?code=…&state=…).
 // Always answers with a redirect to /account?discord=<outcome>, which the account page explains.
@@ -42,6 +44,11 @@ export async function GET(req: Request) {
     token = await exchangeCode(code, redirectUri(url.origin));
     const [who, member] = await Promise.all([fetchUser(token), inGuild(token, guildId())]);
     if (!member) return back("notmember");
+    if (accountAgeDays(who.id) < MIN_ACCOUNT_DAYS) return back("too-new");
+    // The role id is saved by the bot's server setup; without the bot there is no role to check.
+    const bot = botToken();
+    const kitten = bot ? await getConfig("role:kitten") : null;
+    if (kitten && !(await hasRole(bot, guildId(), who.id, kitten))) return back("no-kitten");
     const result = await claimDiscordBonus(user, who.id, who.name, DISCORD_BONUS);
     return back(result === "granted" ? "ok" : result);
   } catch (err) {

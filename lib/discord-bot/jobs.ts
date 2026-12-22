@@ -8,9 +8,10 @@
 // most 5 a day per member), 2 per reaction received (at most 10 per message), 10 per showcase submission.
 // Lasagna Cat at 50 points, Nermal at 150.
 import "server-only";
-import { botConfig, discord, postMessage, type BotConfig } from "./api";
+import { botConfig, discord, postMessage, type BotConfig, type MessageBody } from "./api";
 import { note } from "./audit";
 import { isoWeek } from "./community";
+import { card } from "./look";
 import { statsText } from "./staff";
 import * as db from "./store";
 import type { Q } from "./store";
@@ -147,7 +148,7 @@ export async function promote(cfg: BotConfig, config: Config, q: Q = dbq): Promi
         await q(`insert into discord_score_log (ref, discord_id, points) values ($1, $2, 0) on conflict do nothing`, [`rank:${rank.key}:${id}`, id]);
         await db.writeLog("promotion", id, rank.name, 0, q);
         done.push(`${id}:${rank.name}`);
-        await note(`⬆️ <@${id}> reached **${rank.name}** (${rank.points}+ points).`, config.get("channel:mod-log") ?? "", q);
+        await note(`⬆️ <@${id}> climbed to **${rank.name}** · ${rank.points}+ points`, config.get("channel:mod-log") ?? "", q);
       } catch (e) {
         console.error("Discord promotion failed", e instanceof Error ? e.message : e);
       }
@@ -162,7 +163,7 @@ export async function payReferrals(config: Config, q?: Q): Promise<number> {
   for (const r of await db.pendingReferrals(3, q)) {
     if (!(await db.payReferral(r.invitee, q))) continue;
     paid++;
-    await note(`🤝 +${db.REFERRAL_TOKENS} token to <@${r.inviter}> for inviting <@${r.invitee}>.`, config.get("channel:mod-log") ?? "", q);
+    await note(`🤝 **+${db.REFERRAL_TOKENS}** token to <@${r.inviter}> for inviting <@${r.invitee}>`, config.get("channel:mod-log") ?? "", q);
   }
   return paid;
 }
@@ -192,6 +193,36 @@ function mostVoted<T extends { message_id: string }>(posts: T[], votes: Map<stri
 const addRole = (cfg: BotConfig, member: string, role: string) =>
   discord("PUT", `/guilds/${cfg.guildId}/members/${member}/roles/${role}`, cfg.token).catch((e) => console.error("Discord role failed", e instanceof Error ? e.message : e));
 
+// The public posts of the challenge. Plain text where there is a member's link, so Discord previews the site.
+interface Winner {
+  discord_id: string;
+  title: string;
+  votes: number;
+  link: string;
+}
+export function winnerPost(best: Winner, paid: boolean): MessageBody {
+  const prize = paid ? `🐟 **+${WEEKLY_BONUS_TOKENS} Spec tokens** added.` : `🐟 Connect your Discord at <https://jompt.my.id/account> and ask a mod for your **${WEEKLY_BONUS_TOKENS} bonus tokens**.`;
+  return { content: `### 👑 Top cat of last week\n<@${best.discord_id}> with **${best.title}** · 🔥 ${best.votes}\n${best.link}\n${prize}` };
+}
+export function monthlyPost(month: string, best: Winner): MessageBody {
+  return { content: `### 🌟 Best showcase of ${month}\n<@${best.discord_id}> with **${best.title}** · 🔥 ${best.votes}\n${best.link}\n😻 The **Best Showcase** badge is yours for a month.` };
+}
+export function challengePost(theme: string, showcase?: string): MessageBody {
+  return {
+    embeds: [
+      card(
+        "🏆 This week's challenge",
+        `**${theme}**\n\n` +
+          "1. Build it with any Jompt template\n" +
+          `2. Press **Submit my build**${showcase ? ` in <#${showcase}>` : ""}\n` +
+          "3. Collect 🔥\n\n" +
+          `**Prize:** the Arlene role and ${WEEKLY_BONUS_TOKENS} Spec tokens 🐟`,
+        { footer: { text: "🐾 Jompt Cat · new theme every Monday" } },
+      ),
+    ],
+  };
+}
+
 async function closeWeek(cfg: BotConfig, config: Config, week: string, channel: string, q?: Q): Promise<string | null> {
   const showcase = config.get("channel:showcase");
   const posts = await db.showcasesOfWeek(week, q);
@@ -202,9 +233,7 @@ async function closeWeek(cfg: BotConfig, config: Config, week: string, channel: 
   const arlene = config.get("role:arlene");
   if (arlene) await addRole(cfg, best.discord_id, arlene);
   const paid = await db.grantTokens(best.discord_id, WEEKLY_BONUS_TOKENS, `weekly winner ${week}`, q);
-  await postMessage(cfg.token, channel, {
-    content: `🏆 Winner of last week: <@${best.discord_id}> with **${best.title}** (${best.votes} 🔥) · ${best.link}\n${paid === "paid" ? `+${WEEKLY_BONUS_TOKENS} Spec tokens added.` : `Connect your Discord at https://jompt.my.id/account and ask a mod for your ${WEEKLY_BONUS_TOKENS} bonus tokens.`}`,
-  });
+  await postMessage(cfg.token, channel, winnerPost(best, paid === "paid"));
   await db.writeLog("weekly-winner", best.discord_id, week, 0, q);
   return best.discord_id;
 }
@@ -219,15 +248,7 @@ export async function weeklyChallenge(cfg: BotConfig, config: Config, q?: Q, now
   const prev = await db.previousWeek(week, q);
   const winner = prev ? await closeWeek(cfg, config, prev, channel, q) : null;
   const showcase = config.get("channel:showcase");
-  await postMessage(cfg.token, channel, {
-    embeds: [
-      {
-        title: `This week's challenge: ${theme}`,
-        description: `Build it with any Jompt template, then submit it${showcase ? ` in <#${showcase}>` : ""} with the **Submit my build** button. Most 🔥 wins the Arlene role and ${WEEKLY_BONUS_TOKENS} Spec tokens.`,
-        color: 0xffffff,
-      },
-    ],
-  });
+  await postMessage(cfg.token, channel, challengePost(theme, showcase));
   return { week, posted: true, winner };
 }
 
@@ -246,7 +267,7 @@ export async function monthlyBest(cfg: BotConfig, config: Config, q?: Q, now = n
   await db.setMonthWinner(month, best.discord_id, q);
   if (last && last !== best.discord_id) await discord("DELETE", `/guilds/${cfg.guildId}/members/${last}/roles/${role}`, cfg.token).catch(() => undefined);
   await addRole(cfg, best.discord_id, role);
-  await postMessage(cfg.token, showcase, { content: `🌟 Best showcase of ${month}: <@${best.discord_id}> with **${best.title}** (${best.votes} 🔥) · ${best.link}\nThe **Best Showcase** badge is yours for a month.` });
+  await postMessage(cfg.token, showcase, monthlyPost(month, best));
   await db.writeLog("monthly-winner", best.discord_id, month, 0, q);
   return { month, winner: best.discord_id };
 }

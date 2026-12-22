@@ -37,13 +37,13 @@ export async function statsText(guildId: string, config: Map<string, string>, q?
     }
   }
   return [
-    "📊 **Jompt server, last 7 days**",
-    `Members: ${members}`,
-    `Connected to a Jompt account (all time): ${n.linked}, used Spec: ${n.used_spec}`,
-    `Template searches: ${n.prompt_today} today, ${n.prompt_week} this week`,
-    `Showcase posts: ${n.showcase_week} · Requests: ${n.requests_week}`,
-    `Event claims: ${n.claims_week} · Tokens given by the bot: ${n.tokens_week}`,
-    `AutoMod alerts: ${blocked}`,
+    "### 📊 Jompt server, last 7 days",
+    `- 👥 Members: ${members}`,
+    `- 🔗 Connected to Jompt (all time): **${n.linked}** · used Spec: **${n.used_spec}**`,
+    `- 🔎 Searches: **${n.prompt_today}** today · **${n.prompt_week}** this week`,
+    `- 🎨 Showcase posts: **${n.showcase_week}** · 📝 Requests: **${n.requests_week}**`,
+    `- 🎟️ Event claims: **${n.claims_week}** · Tokens given: **${n.tokens_week}**`,
+    `- 🛡️ AutoMod alerts: **${blocked}**`,
   ].join("\n");
 }
 
@@ -58,6 +58,10 @@ export function instagramLink(raw: string): string | null {
   }
 }
 
+export function reelPost(caption: string, link: string) {
+  return { content: `### 🎬 New on Instagram${caption ? `\n${caption}` : ""}\n${link}\n-# 🐾 Drop a paw on it` };
+}
+
 export async function announceReel(by: string, url: string, caption: string): Promise<"posted" | "bad-link" | "not-set-up"> {
   const link = instagramLink(url);
   if (!link) return "bad-link";
@@ -65,7 +69,7 @@ export async function announceReel(by: string, url: string, caption: string): Pr
   const channel = await db.getConfig("channel:announcements");
   if (!token || !channel) return "not-set-up";
   const text = plain(caption, 300);
-  await postMessage(token, channel, { content: `🎬 **New on Instagram**${text ? `\n${text}` : ""}\n${link}` });
+  await postMessage(token, channel, reelPost(text, link));
   await record("reel", by, link, `🎬 <@${by}> announced ${link}`);
   return "posted";
 }

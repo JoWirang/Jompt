@@ -8,8 +8,10 @@ import { overLimit } from "@/lib/rate-limit";
 import { botConfig, botToken, sendDm, type MessageBody } from "./api";
 import { eventCommand, hubComponent, isStaff, modalSubmit, rankReply, tokensReply } from "./community";
 import { announceReel, statsText } from "./staff";
+import { WEEKLY_BONUS_TOKENS } from "./jobs";
+import { card } from "./look";
 import { loadConfig } from "./store";
-import { COLOR, linkRow, promptReply, reply, STYLES, userIdOf } from "./search";
+import { linkRow, promptReply, reply, STYLES, userIdOf } from "./search";
 import { GUIDE_TOPICS, langOf, strings, type GuideTopic, type Lang } from "./text";
 import type { Interaction } from "./types";
 
@@ -104,49 +106,74 @@ export function commandDefinitions() {
 
 // ---- /jompt and the guide buttons ----
 
-function guideText(topic: GuideTopic, lang: Lang): string {
-  return strings(lang).guide[topic];
+function guideCard(topic: GuideTopic, lang: Lang) {
+  const g = strings(lang).guide[topic];
+  return card(g.title, g.body);
 }
 
 export function infoReply(lang: Lang) {
   const s = strings(lang);
-  return reply({ embeds: [{ title: s.infoTitle, description: s.infoBody, url: SITE.url, color: COLOR }], components: linkRow(s.infoSite, SITE.url) }, true);
+  return reply({ embeds: [card(s.infoTitle, s.infoBody, { url: SITE.url })], components: linkRow(s.infoSite, SITE.url) }, true);
 }
 
 // Panels posted once by the setup in the matching channels (public, English like the rest of the server).
 const button = (label: string, custom_id: string, style = 2) => ({ type: 2, style, label, custom_id });
 function panel(title: string, description: string, rows: unknown[][]): MessageBody {
-  return { embeds: [{ title, description, color: COLOR }], components: rows.map((components) => ({ type: 1, components })) };
+  return { embeds: [card(title, description)], components: rows.map((components) => ({ type: 1, components })) };
 }
 export const PANELS = {
   hub: () =>
-    panel("Jompt — find a website template", "Press a button. No commands to remember: search, get a random pick, check your tokens. Answers are only visible to you.", [
-      [button("🔎 Find a template", "jompt:search", 1), button("🎲 Surprise me", "jompt:random")],
-      [button("🎟 My tokens", "jompt:tokens"), button("🎁 Get free tokens", "jompt:guide:token"), button("🏅 Leaderboard", "jompt:rank")],
-    ]),
-  request: () => panel("Missing a template?", "Ask for it. Your request gets a number and a status you can follow here.", [[button("📝 Request a template", "jompt:request", 1)]]),
-  showcase: () => panel("Show what you built", "Share your build with a link. Posts get 🔥 votes, the weekly winner gets the Arlene role and bonus tokens.", [[button("🎨 Submit my build", "jompt:submit", 1), button("🏅 Leaderboard", "jompt:rank")]]),
-  bug: () => panel("Found a bug?", "Tell us what happened and where. A mod can turn it into a GitHub issue.", [[button("🐞 Report a bug", "jompt:bug", 1)]]),
+    panel(
+      "🔎 Hunt for a website template",
+      "I sniff through the whole Jompt catalog for you. No commands to remember.\n\n" +
+        "🔎 **Find a template**: tell me what you want\n" +
+        "🎲 **Surprise me**: five random picks\n" +
+        "🎟️ **My tokens**: how many you have left\n" +
+        "🎁 **Get free tokens**: how to earn more\n" +
+        "🏅 **Leaderboard**: the top cats here\n\n" +
+        "Answers are only visible to you.",
+      [
+        [button("🔎 Find a template", "jompt:search", 1), button("🎲 Surprise me", "jompt:random")],
+        [button("🎟️ My tokens", "jompt:tokens"), button("🎁 Get free tokens", "jompt:guide:token"), button("🏅 Leaderboard", "jompt:rank")],
+      ],
+    ),
+  request: () =>
+    panel(
+      "📝 Missing a template?",
+      "Tell me what you're looking for and I'll carry it to the team. 🐾\n\n" +
+        "1. Press **Request a template**\n" +
+        "2. Write your idea\n" +
+        "3. Watch your card: 🕐 Open → 🛠️ In progress → ✅ Done",
+      [[button("📝 Request a template", "jompt:request", 1)]],
+    ),
+  showcase: () =>
+    panel(
+      "🎨 Show what you built",
+      "Cats love showing off. Your turn.\n\n" +
+        "- Press **Submit my build** and add a title and a link\n" +
+        "- Members vote with 🔥\n" +
+        `- The weekly top build wins the **Arlene** role and **${WEEKLY_BONUS_TOKENS} Spec tokens**\n` +
+        "- Every post earns **10 points** on the leaderboard",
+      [[button("🎨 Submit my build", "jompt:submit", 1), button("🏅 Leaderboard", "jompt:rank")]],
+    ),
+  bug: () =>
+    panel(
+      "🐞 Found a bug?",
+      "Catching bugs is kind of my thing. 🐾\n\n" +
+        "Press **Report a bug** and tell me:\n" +
+        "- what happened\n" +
+        "- which page or link\n\n" +
+        "A moderator can turn it into a GitHub issue.",
+      [[button("🐞 Report a bug", "jompt:bug", 1)]],
+    ),
 };
 
-// The message the setup action posts in the welcome channel: three buttons, each answered privately.
+// The message the setup action posts in the welcome channel: its buttons are each answered privately.
 export function panelMessage(lang: Lang): MessageBody {
   const s = strings(lang);
-  return {
-    embeds: [{ title: s.panelTitle, description: s.panelBody, color: COLOR }],
-    components: [
-      {
-        type: 1,
-        components: [
-          { type: 2, style: 1, label: s.btnToken, custom_id: "jompt:guide:token" },
-          { type: 2, style: 2, label: s.btnPrompt, custom_id: "jompt:guide:prompt" },
-          { type: 2, style: 2, label: s.btnRules, custom_id: "jompt:guide:rules" },
-          { type: 2, style: 2, label: s.btnDm, custom_id: "jompt:dm" },
-          { type: 2, style: 3, label: s.btnInvited, custom_id: "jompt:ref" },
-        ],
-      },
-    ],
-  };
+  return panel(s.panelTitle, s.panelBody, [
+    [button(s.btnToken, "jompt:guide:token", 1), button(s.btnPrompt, "jompt:guide:prompt"), button(s.btnRules, "jompt:guide:rules"), button(s.btnDm, "jompt:dm"), button(s.btnInvited, "jompt:ref", 3)],
+  ]);
 }
 
 async function componentReply(i: Interaction, lang: Lang) {
@@ -154,21 +181,21 @@ async function componentReply(i: Interaction, lang: Lang) {
   const id = i.data?.custom_id ?? "";
   const m = /^jompt:guide:(\w+)$/.exec(id);
   if (m && (GUIDE_TOPICS as readonly string[]).includes(m[1])) {
-    return reply({ content: guideText(m[1] as GuideTopic, lang) }, true);
+    return reply({ embeds: [guideCard(m[1] as GuideTopic, lang)] }, true);
   }
   if (id === "jompt:dm") {
-    const all = GUIDE_TOPICS.map((t) => guideText(t, lang)).join("\n\n");
+    const embeds = GUIDE_TOPICS.map((t) => guideCard(t, lang));
     const uid = userIdOf(i);
     const token = botToken();
     if (uid && token) {
       try {
-        await sendDm(token, uid, { content: all });
+        await sendDm(token, uid, { embeds });
         return reply({ content: s.dmSent }, true);
       } catch {
         /* DMs closed, or Discord refused: show it here instead */
       }
     }
-    return reply({ content: `${s.dmClosed}\n\n${all}` }, true);
+    return reply({ content: s.dmClosed, embeds }, true);
   }
   return reply({ content: s.unknown }, true);
 }
@@ -177,17 +204,17 @@ async function componentReply(i: Interaction, lang: Lang) {
 
 async function staffCommand(i: Interaction, lang: Lang) {
   const t = (id: string, en: string) => (lang === "id" ? id : en);
-  if (!isStaff(i, null)) return reply({ content: t("Hanya admin yang bisa memakai ini.", "Only admins can use this.") }, true);
+  if (!isStaff(i, null)) return reply({ content: t("😼 Cuma admin yang bisa pakai ini.", "😼 Only admins can use this.") }, true);
   const opt = (n: string) => String(i.data?.options?.find((o) => o.name === n)?.value ?? "");
   if (i.data?.name === "stats") {
     const cfg = botConfig();
-    if (!cfg) return reply({ content: t("Bot belum disetel.", "The bot is not set up yet.") }, true);
+    if (!cfg) return reply({ content: t("🙀 Bot belum disetel.", "🙀 The bot is not set up yet.") }, true);
     return reply({ content: await statsText(cfg.guildId, await loadConfig()) }, true);
   }
   const r = await announceReel(userIdOf(i)!, opt("url"), opt("caption"));
-  if (r === "bad-link") return reply({ content: t("Itu bukan link reel/post Instagram.", "That is not an Instagram reel or post link.") }, true);
-  if (r === "not-set-up") return reply({ content: t("Channel announcements belum ditemukan.", "The announcements channel was not found.") }, true);
-  return reply({ content: t("Sudah diposting di announcements.", "Posted in announcements.") }, true);
+  if (r === "bad-link") return reply({ content: t("😿 Itu bukan link reel/post Instagram.", "😿 That is not an Instagram reel or post link.") }, true);
+  if (r === "not-set-up") return reply({ content: t("🙀 Channel announcements belum ditemukan.", "🙀 The announcements channel was not found.") }, true);
+  return reply({ content: t("😺 Sudah diposting di announcements.", "😺 Posted in announcements.") }, true);
 }
 
 // ---- entry point ----

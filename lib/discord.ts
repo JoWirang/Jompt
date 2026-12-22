@@ -3,8 +3,9 @@ import { DISCORD_BONUS, prdEnabled } from "@/lib/prd/config";
 
 // "Connect Discord": a visitor signs in with Discord (OAuth2, scopes identify + guilds), we read who they
 // are and which servers they are in, and if our server is one of them we pay the bonus tokens once.
-// Nothing is stored except the Discord id and display name (prd_discord); the access token is used
-// for three requests and revoked. No bot is needed, because the `guilds` scope lists a user's servers.
+// The Discord account must be old enough and, when the bot is set up, the member must have the Kitten role
+// (read with the bot token). Nothing is stored except the Discord id and display name (prd_discord); the
+// access token is used for three requests and revoked.
 //
 // Worker secrets: DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_GUILD_ID.
 // Optional: DISCORD_REDIRECT_URI (otherwise <this site>/api/discord/callback; it must match the
@@ -125,6 +126,21 @@ export async function inGuild(token: string, guildId: string): Promise<boolean> 
     after = last;
   }
   return false;
+}
+
+// A Discord id carries the moment the account was made.
+export function accountAgeDays(discordId: string, now = Date.now()): number {
+  const created = Number((BigInt(discordId) >> BigInt(22)) + BigInt("1420070400000"));
+  return (now - created) / 86_400_000;
+}
+
+// Does this member have the role? Asked with the bot token. Errors throw, so an unchecked member is not paid.
+export async function hasRole(botToken: string, guild: string, userId: string, roleId: string): Promise<boolean> {
+  const res = await call(`${API}/guilds/${guild}/members/${userId}`, { headers: { Authorization: `Bot ${botToken}` } });
+  if (!res.ok) throw new DiscordError(`member lookup failed (${res.status})`);
+  const j = (await res.json().catch(() => null)) as { roles?: unknown } | null;
+  if (!j || !Array.isArray(j.roles)) throw new DiscordError("member lookup returned no roles");
+  return j.roles.includes(roleId);
 }
 
 // Best effort: the token has done its job, so ask Discord to forget it.

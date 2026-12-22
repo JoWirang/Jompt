@@ -104,27 +104,29 @@ async function main() {
   check("/prompt has a link button to the full results", /^https:\/\/jompt\.my\.id\/templates\?/.test(r1.data?.components?.[0]?.components?.[0]?.url ?? ""));
   check("answers never ping anyone", r1.data?.allowed_mentions?.parse?.length === 0);
   const r2 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "toko kopi minimalis" }]))) as Reply;
-  check("/prompt understands Indonesian and answers in Indonesian", /^Ketemu \*\*\d+\*\*/.test(r2.data?.content ?? ""), r2.data?.content);
+  check("/prompt understands Indonesian and answers in Indonesian", /Ketemu \*\*\d+\*\*/.test(r2.data?.content ?? ""), r2.data?.content);
   const r3 = (await handleInteraction(cmd("prompt", [{ name: "type", value: "Portfolio" }, { name: "style", value: "Minimal" }, { name: "private", value: true }]))) as Reply;
   check("type + style options work and private = ephemeral", r3.data?.flags === 64 && (r3.data?.embeds?.length ?? 0) > 0 && r3.data!.embeds!.every((e) => (e.description ?? "").includes("Portfolio")), r3.data?.content);
   const r4 = (await handleInteraction(cmd("prompt"))) as Reply;
   check("/prompt with nothing typed gives random live templates", (r4.data?.embeds?.length ?? 0) === 5 && r4.data?.flags === undefined, r4.data?.content);
   const r5 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "zzzqqq xxyyzz" }]))) as Reply;
-  check("no match: a helpful message, no embeds", (r5.data?.embeds?.length ?? 0) === 0 && /Belum ada template yang cocok/.test(r5.data?.content ?? ""), r5.data?.content);
+  check("no match: one helpful card, no templates", r5.data?.embeds?.length === 1 && !r5.data.embeds[0].url && /belum ada template yang cocok/.test(r5.data.embeds[0].description ?? ""), r5.data);
   const r6 = (await handleInteraction(cmd("prompt", [{ name: "query", value: "@everyone **bold** `x` <#123> [a](http://x)" }]))) as Reply;
-  check("what the visitor typed is shown without markdown or mentions", !/[@*`<>\[\]]/.test((r6.data?.content ?? "").replace(/\*\*\d+\*\*/g, "").replace(/\*\*/g, "")), r6.data?.content);
+  const echoed = /“([^”]*)”/.exec(`${r6.data?.content ?? ""} ${r6.data?.embeds?.[0]?.description ?? ""}`)?.[1];
+  check("what the visitor typed is shown without markdown or mentions", echoed !== undefined && !/[@*`<>\[\]]/.test(echoed), echoed);
   check("plain() strips and shortens", plain("*a* _b_ @c `d`") === "a b c d" && plain("x".repeat(100)).length === 60);
   const r7 = (await handleInteraction(cmd("jompt"))) as Reply;
   check("/jompt is a private info card with the site link and the token bonus", r7.data?.flags === 64 && (r7.data?.embeds?.[0]?.description ?? "").includes("+3 token") && r7.data?.components?.[0]?.components?.[0]?.url === "https://jompt.my.id");
   for (const topic of ["token", "prompt", "rules"]) {
     const g = (await handleInteraction({ type: 3, locale: "id", member, data: { custom_id: `jompt:guide:${topic}` } })) as Reply;
-    check(`guide button "${topic}" answers privately`, g.data?.flags === 64 && (g.data?.content?.length ?? 0) > 50);
+    check(`guide button "${topic}" answers privately`, g.data?.flags === 64 && (g.data?.embeds?.[0]?.description?.length ?? 0) > 50);
   }
   const g2 = (await handleInteraction({ type: 3, locale: "en", member, data: { custom_id: "jompt:guide:token" } })) as Reply;
-  check("guide text follows the client language", /Free Spec tokens/.test(g2.data?.content ?? ""));
-  check("the token guide says +3 and does not promise a /claim command", /\+3/.test(g2.data?.content ?? "") && !/\/claim/.test(g2.data?.content ?? ""));
+  check("guide text follows the client language", /Free Spec tokens/.test(g2.data?.embeds?.[0]?.title ?? ""));
+  const guide = g2.data?.embeds?.[0]?.description ?? "";
+  check("the token guide says +3 and does not promise a /claim command", /\+3/.test(guide) && !/\/claim/.test(guide));
   const bad = (await handleInteraction({ type: 3, locale: "id", member, data: { custom_id: "jompt:guide:../../x" } })) as Reply;
-  check("unknown button ids are refused politely", bad.data?.flags === 64 && /belum dikenal/.test(bad.data?.content ?? ""));
+  check("unknown button ids are refused politely", bad.data?.flags === 64 && /belum kenal/.test(bad.data?.content ?? ""));
   const unk = (await handleInteraction(cmd("nope"))) as Reply;
   check("unknown command is refused politely", unk.data?.flags === 64);
   check("langOf", langOf("en-US") === "en" && langOf("en-GB") === "en" && langOf("id") === "id" && langOf("ja") === "id" && langOf(undefined) === "id");

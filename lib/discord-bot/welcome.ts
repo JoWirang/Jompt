@@ -13,11 +13,23 @@ const PER_RUN = 10;
 export function welcomeText(config: Map<string, string>): string {
   const ch = (name: string) => (config.get(`channel:${name}`) ? `<#${config.get(`channel:${name}`)}>` : `#${name}`);
   return [
-    "👋 **Welcome to Jompt!**",
-    `**Free Spec tokens:** sign in at <${SITE.url}/account> and press **Connect Discord** (+${DISCORD_BONUS} tokens). Watch ${ch("announcements")} for token events.`,
-    `**Rules, short:** be kind, no spam or scam links, no adult content. Details in ${ch("rules")}.`,
-    `**Where to go:** get the Kitten role in ${ch("get-role")}, find templates in ${ch("prompt-lab")}, show your build in ${ch("showcase")}, ask in ${ch("help")}.`,
-    `Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
+    "### 🐱 Meow, welcome to Jompt!",
+    "I'm the house cat. Here is what you need.",
+    "",
+    "🎟️ **Free Spec tokens**",
+    `Sign in at <${SITE.url}/account> and press **Connect Discord** (+${DISCORD_BONUS}). Watch ${ch("announcements")} for token events.`,
+    "",
+    "📜 **Rules, short**",
+    `Be kind. No spam, scam links or adult content. Details in ${ch("rules")}.`,
+    "",
+    "🧭 **Where to go**",
+    `- ${ch("get-role")}: become a Kitten`,
+    `- ${ch("prompt-lab")}: find templates`,
+    `- ${ch("showcase")}: show your build`,
+    `- ${ch("help")}: ask anything`,
+    "",
+    `🤝 Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
+    "-# *purr* See you around. 🐾",
   ].join("\n");
 }
 

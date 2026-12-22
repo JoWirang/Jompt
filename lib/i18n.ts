@@ -322,8 +322,8 @@ const D = {
   ],
   "a.dcTitle": ["Join our Discord, get {n} more tokens", "Gabung Discord kami, dapat {n} token lagi"],
   "a.dcP": [
-    "Join the Jompt Discord server, then press Connect Discord. We check that you are a member and add {n} free tokens. This works once per account and once per Discord account.",
-    "Gabung ke server Discord Jompt, lalu tekan Hubungkan Discord. Kami memeriksa bahwa Anda sudah menjadi anggota dan menambahkan {n} token gratis. Berlaku sekali per akun dan sekali per akun Discord.",
+    "Join the Jompt Discord server, get the Kitten role, then press Connect Discord. We add {n} free tokens. Your Discord account must be at least 7 days old. This works once per account and once per Discord account.",
+    "Gabung ke server Discord Jompt, ambil role Kitten, lalu tekan Hubungkan Discord. Kami menambahkan {n} token gratis. Akun Discord Anda minimal berumur 7 hari. Berlaku sekali per akun dan sekali per akun Discord.",
   ],
   "a.dcJoin": ["Join our Discord", "Gabung Discord kami"],
   "a.dcConnect": ["Connect Discord", "Hubungkan Discord"],
@@ -338,6 +338,14 @@ const D = {
   "a.dcNotmember": [
     "We could not find you in our Discord server. Join it with the button, then press Connect Discord again.",
     "Kami tidak menemukan Anda di server Discord kami. Gabung dulu lewat tombol, lalu tekan Hubungkan Discord lagi.",
+  ],
+  "a.dcTooNew": [
+    "Your Discord account is too new for the bonus. It needs to be at least 7 days old, so try again later.",
+    "Akun Discord Anda masih terlalu baru untuk bonus. Umurnya minimal 7 hari, jadi coba lagi nanti.",
+  ],
+  "a.dcNoKitten": [
+    "Almost there. Get the Kitten role in our Discord (channel get-role), then press Connect Discord again.",
+    "Sedikit lagi. Ambil role Kitten di Discord kami (channel get-role), lalu tekan Hubungkan Discord lagi.",
   ],
   "a.dcAccountUsed": [
     "This account has already received the Discord bonus.",

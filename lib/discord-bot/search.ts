@@ -5,11 +5,11 @@ import { TYPE_WORDS } from "@/lib/spec-guess";
 import { store } from "@/lib/store";
 import { SITE } from "@/lib/site";
 import { MESSAGE_FLAGS, type Embed, type MessageBody } from "./api";
+import { card, COLOR } from "./look";
 import { plain, strings, type Lang } from "./text";
 import type { Interaction } from "./types";
 
 export const STYLES = ["Modern", "Bold", "Light", "Minimal", "Retro", "Dark"] as const;
-export const COLOR = 0xffffff;
 const SHOWN = 5;
 
 interface View {
@@ -31,12 +31,12 @@ function absolute(url: string | null | undefined): string | null {
 
 export function embedFor(c: View, lang: Lang, big: boolean): Embed {
   const s = strings(lang);
-  const bits = [c.siteType, c.style, c.built ? s.live : null, c.host].filter(Boolean) as string[];
+  const bits = [c.siteType, c.style, c.built ? s.live : null].filter(Boolean) as string[];
   const img = absolute(c.img);
   return {
     title: c.title.length > 250 ? c.title.slice(0, 249) + "…" : c.title,
     url: `${SITE.url}/templates/${encodeURIComponent(c.slug)}`,
-    description: bits.join(" · "),
+    description: bits.join(" · ") + (c.host ? `\n🌐 ${c.host}` : ""),
     color: COLOR,
     ...(img ? (big ? { image: { url: img } } : { thumbnail: { url: img } }) : {}),
   };
@@ -47,8 +47,8 @@ export function linkRow(label: string, url: string) {
 }
 
 // Link to the full list, plus a button for the next five.
-function moreRow(s: ReturnType<typeof strings>, total: number, open: string, query: string, linkTotal: number) {
-  const buttons: unknown[] = [{ type: 2, style: 5, label: s.moreResults(linkTotal).slice(0, 80), url: open }];
+function moreRow(s: ReturnType<typeof strings>, total: number, open: string, query: string) {
+  const buttons: unknown[] = [{ type: 2, style: 5, label: s.moreResults, url: open }];
   const q = plain(query, 60);
   if (total > SHOWN && q) buttons.push({ type: 2, style: 2, label: s.more, custom_id: `jompt:more:${SHOWN}:${q}` });
   return [{ type: 1, components: buttons }];
@@ -94,7 +94,7 @@ export async function promptReply(i: Interaction, lang: Lang) {
   const found = await findTemplates(text, { limit: SHOWN, offset: 0 });
   const shownQuery = plain(q || [style, type].filter(Boolean).join(" "));
   if (found.items.length === 0) {
-    return reply({ content: s.nothing(shownQuery), components: linkRow(s.openCatalog, `${SITE.url}/templates`) }, priv);
+    return reply({ embeds: [card(s.nothingTitle, s.nothing(shownQuery))], components: linkRow(s.openCatalog, `${SITE.url}/templates`) }, priv);
   }
 
   const fixed = found.understood.fixed.slice(0, 3).map((f) => `“${plain(f.from, 30)}” → “${plain(f.to, 30)}”`).join(", ");
@@ -104,7 +104,7 @@ export async function promptReply(i: Interaction, lang: Lang) {
     {
       content: fixed ? `${head}\n${s.fixed(fixed)}` : head,
       embeds: found.items.map((c, n) => embedFor(c, lang, n === 0)),
-      components: moreRow(s, found.total, open, text, found.hrefTotal ?? found.total),
+      components: moreRow(s, found.total, open, text),
     },
     priv,
   );
