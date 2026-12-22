@@ -285,6 +285,11 @@ export async function helperEntries(): Promise<HelperEntry[]> {
   return helperCache;
 }
 
+// For the Discord drop notice (lib/discord-bot/drops.ts): every listed template, card fields only.
+export async function listedCards(): Promise<{ card: PromptCardRecord; updatedAt: string; rank: number }[]> {
+  return (await loadIndex()).filter(isListed).map((e) => ({ card: toCardOnly(e), updatedAt: e.updatedAt, rank: e.rebuiltRank }));
+}
+
 // Whether sites/<gallery>/<slug>/index.html exists (the generated live
 // preview served by /api/site-preview). Production reads it from the card
 // index, because the detail page's server bundle does not ship sites/.

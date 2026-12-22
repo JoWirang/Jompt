@@ -24,6 +24,10 @@ only host.
 `/_files/`. Workers have no file system, so `lib/files.ts` reads those files
 through the `ASSETS` binding on Cloudflare and from disk everywhere else.
 
+The Worker's entry point is `worker.ts` (`main` in `wrangler.jsonc`): it re-exports the OpenNext worker from
+`.open-next/worker.js` and adds a `scheduled` handler for the cron trigger (`0 3,15 * * *`), which announces new
+templates on Discord. See `docs/discord-bot.md`.
+
 ## Limits and rules
 
 - Search on Cloudflare matches title, slug, gallery, category, site type,

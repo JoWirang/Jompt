@@ -65,6 +65,12 @@ const SCHEMA = [
     tokens integer not null,
     created_at timestamptz not null default now()
   )`,
+  // Templates the Discord bot has already announced as "new" (lib/discord-bot/drops.ts), so each one is
+  // announced once. A row is written before the message is posted and removed again if posting fails.
+  `create table if not exists discord_drops (
+    slug text primary key,
+    announced_at timestamptz not null default now()
+  )`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,

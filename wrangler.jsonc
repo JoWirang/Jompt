@@ -3,7 +3,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jompt",
-  "main": ".open-next/worker.js",
+  // worker.ts = the OpenNext worker + the cron handler (see the file). It imports .open-next/worker.js.
+  "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -26,5 +27,9 @@
     // Per signed-in user: starting a payment.
     { "name": "RL_PAY", "namespace_id": "7303", "simple": { "limit": 5, "period": 60 } }
   ],
+  // Twice a day, after the import (01:15, 13:15 UTC) and screenshot (02:00, 14:00 UTC) runs and their deploys:
+  // announce new templates on Discord, see worker.ts and docs/discord-bot.md. Does nothing until the Discord
+  // secrets are set.
+  "triggers": { "crons": ["0 3,15 * * *"] },
   "observability": { "enabled": true }
 }
