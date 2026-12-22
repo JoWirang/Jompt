@@ -36,8 +36,8 @@ export async function POST(req: Request) {
   const charge = await startCharge(user, input.templateSlug);
   if (!charge) return NextResponse.json({ error: "You have no Spec tokens left.", needTokens: true }, { status: 402, headers: NO_STORE });
 
-  // The starter token always uses the instant writer.
-  const engine: PrdEngine = charge.tier === "paid" ? paidEngine() : "template";
+  // Free and paid tokens both use the AI writer (falls back to the instant writer without a key).
+  const engine: PrdEngine = paidEngine();
   const t0 = Date.now();
   try {
     const result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });

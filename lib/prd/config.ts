@@ -53,7 +53,7 @@ export function specSoon(): boolean {
   return prdEnabled() && !specLive();
 }
 
-// Engine used for a paid token. The free starter token always uses "template".
+// Engine used for every token (free and paid).
 export function paidEngine(): PrdEngine {
   if (process.env.PRD_GENERATOR === "template") return "template";
   // Without a key the AI writer cannot run; fall back instead of failing.
