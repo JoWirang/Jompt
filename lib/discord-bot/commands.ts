@@ -8,6 +8,7 @@ import { overLimit } from "@/lib/rate-limit";
 import { botConfig, botToken, sendDm, type MessageBody } from "./api";
 import { eventCommand, hubComponent, isStaff, modalSubmit, rankReply, tokensReply } from "./community";
 import { announceReel, statsText } from "./staff";
+import { joseCommand, joseComponent, joseModal } from "./jose";
 import { WEEKLY_BONUS_TOKENS } from "./jobs";
 import { card } from "./look";
 import { loadConfig } from "./store";
@@ -99,6 +100,32 @@ export function commandDefinitions() {
       options: [
         { type: 3, name: "url", description: "The Instagram link (https://www.instagram.com/reel/…)", required: true, max_length: 200 },
         { type: 3, name: "caption", description: "A line to go with it", required: false, max_length: 300 },
+      ],
+    },
+    {
+      name: "rilis",
+      type: 1,
+      description: "Owner: announce a new JoSe version",
+      description_localizations: { id: "Owner: umumkan versi baru JoSe" },
+      default_member_permissions: "32", // Manage Server; the bot also checks that the sender is the owner
+      contexts: [0],
+    },
+    {
+      name: "tanya",
+      type: 1,
+      description: "Ask a question about JoSe",
+      description_localizations: { id: "Tanya soal JoSe" },
+      contexts: [0],
+      options: [
+        {
+          type: 3,
+          name: "question",
+          name_localizations: { id: "pertanyaan" },
+          description: "Your question, e.g. how many laptops can I use?",
+          description_localizations: { id: "Pertanyaanmu, mis. bisa dipakai di berapa laptop?" },
+          required: true,
+          max_length: 300,
+        },
       ],
     },
   ];
@@ -234,10 +261,11 @@ export async function handleInteraction(i: Interaction): Promise<unknown> {
       if (name === "rank") return await rankReply(i, lang);
       if (name === "event") return await eventCommand(i, lang);
       if (name === "stats" || name === "reel") return await staffCommand(i, lang);
+      if (name === "rilis" || name === "tanya") return (await joseCommand(i, lang)) ?? reply({ content: s.unknown }, true);
       return reply({ content: s.unknown }, true);
     }
-    if (i.type === 3) return (await hubComponent(i, lang)) ?? (await componentReply(i, lang));
-    if (i.type === 5) return (await modalSubmit(i, lang)) ?? reply({ content: s.unknown }, true);
+    if (i.type === 3) return (await joseComponent(i, lang)) ?? (await hubComponent(i, lang)) ?? (await componentReply(i, lang));
+    if (i.type === 5) return (await joseModal(i, lang)) ?? (await modalSubmit(i, lang)) ?? reply({ content: s.unknown }, true);
     return reply({ content: s.unknown }, true);
   } catch (err) {
     console.error("Discord interaction failed", err instanceof Error ? err.message : err);

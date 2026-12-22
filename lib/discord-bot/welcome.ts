@@ -29,6 +29,9 @@ export function welcomeText(config: Map<string, string>): string {
     `- ${ch("help")}: ask anything`,
     "",
     `🤝 Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
+    "",
+    "💻 **Bought JoSe? / Pembeli JoSe?**",
+    "Once you have the **Pembeli** role, start in **#jose-mulai-di-sini**. · Setelah peranmu **Pembeli** aktif, mulai dari **#jose-mulai-di-sini**.",
     "-# *purr* See you around. 🐾",
   ].join("\n");
 }

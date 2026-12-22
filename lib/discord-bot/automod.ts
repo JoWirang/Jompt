@@ -15,6 +15,8 @@
 // Needs the bot to have the Manage Server permission while this runs (it can be taken away afterwards;
 // the rules keep working without the bot). Optional: DISCORD_MODLOG_CHANNEL_ID for the alert messages.
 import { discord, type BotConfig } from "./api";
+import { automodPatterns } from "./jose-secrets";
+import { isJoseName } from "./names";
 
 export const RULE_PREFIX = "Jompt: ";
 const BLOCK_NOTE = "🐾 Mrrp! Pesan diblokir AutoMod / Blocked by AutoMod. Salah blokir? Panggil mod / Wrong? Ask a mod.";
@@ -109,4 +111,60 @@ export async function ensureAutomod(cfg: BotConfig, ownInvite: string, modLog: s
     }
   }
   return out;
+}
+
+// ---- the JoSe rule ----
+// A fifth rule, kept apart from the four above because it only applies to the JoSe buyer channels: every other
+// channel is "exempt", so a member asking "password: how do I reset it" in #help is left alone. It blocks messages
+// that look like a password, a purchase code or a login, and shows the sender a short bilingual note. It does NOT
+// send an alert to the mod-log, because the alert would copy the secret there. It is made and kept in step by the
+// scan job (jose-scan.ts), because new channels change the exempt list.
+export const JOSE_RULE = `${RULE_PREFIX}JoSe secrets`;
+export const JOSE_BLOCK_NOTE = "🔒 Jangan kirim kata sandi / kode pembelian. Admin tak pernah minta. Never send passwords or purchase codes. Admins never ask.";
+const MAX_EXEMPT = 50;
+
+interface GuildChannelLite {
+  id: string;
+  name: string;
+  type: number;
+}
+
+// Every channel that is not a JoSe channel (text channels first, categories never), at most 50 as Discord allows.
+export function joseExempt(channels: GuildChannelLite[]): string[] {
+  const rank = (t: number) => (t === 0 || t === 5 ? 0 : 1);
+  return channels
+    .filter((c) => c.type !== 4 && !isJoseName(c.name))
+    .sort((a, b) => rank(a.type) - rank(b.type) || a.id.localeCompare(b.id))
+    .slice(0, MAX_EXEMPT)
+    .map((c) => c.id)
+    .sort();
+}
+
+const sameList = (a: unknown, b: string[]) => Array.isArray(a) && a.length === b.length && [...(a as string[])].sort().every((x, i) => x === [...b].sort()[i]);
+
+export function joseRuleBody(exempt: string[], patterns: string[], withType: boolean) {
+  return {
+    name: JOSE_RULE,
+    event_type: 1,
+    ...(withType ? { trigger_type: TRIGGER.KEYWORD } : {}),
+    trigger_metadata: { regex_patterns: patterns },
+    actions: [{ type: ACTION.BLOCK, metadata: { custom_message: JOSE_BLOCK_NOTE } }],
+    enabled: true,
+    exempt_channels: exempt,
+  };
+}
+
+// Makes the rule when it is missing and keeps its patterns and exempt channels current. A rule that a moderator
+// switched off stays off. Returns what it did.
+export async function ensureJoseRule(cfg: BotConfig, exempt: string[], patterns: string[] = automodPatterns()): Promise<"created" | "updated" | "same"> {
+  const rules = await discord<{ id: string; name: string; trigger_metadata?: { regex_patterns?: string[] }; exempt_channels?: string[] }[]>("GET", `/guilds/${cfg.guildId}/auto-moderation/rules`, cfg.token);
+  const rule = rules.find((r) => r.name === JOSE_RULE);
+  if (!rule) {
+    await discord("POST", `/guilds/${cfg.guildId}/auto-moderation/rules`, cfg.token, joseRuleBody(exempt, patterns, true));
+    return "created";
+  }
+  if (sameList(rule.exempt_channels ?? [], exempt) && sameList(rule.trigger_metadata?.regex_patterns ?? [], patterns)) return "same";
+  const { trigger_metadata, exempt_channels } = joseRuleBody(exempt, patterns, false);
+  await discord("PATCH", `/guilds/${cfg.guildId}/auto-moderation/rules/${rule.id}`, cfg.token, { trigger_metadata, exempt_channels });
+  return "updated";
 }

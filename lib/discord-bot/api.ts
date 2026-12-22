@@ -87,7 +87,7 @@ export interface MessageBody {
   embeds?: Embed[];
   components?: unknown[];
   flags?: number;
-  allowed_mentions?: { parse: string[] };
+  allowed_mentions?: { parse: string[]; users?: string[]; replied_user?: boolean };
 }
 
 export function postMessage(token: string, channelId: string, body: MessageBody): Promise<{ id: string }> {
@@ -102,4 +102,17 @@ export async function sendDm(token: string, userId: string, body: MessageBody): 
 
 export function putGuildCommands(cfg: BotConfig, commands: unknown[]): Promise<{ id: string; name: string }[]> {
   return discord("PUT", `/applications/${cfg.applicationId}/guilds/${cfg.guildId}/commands`, cfg.token, commands);
+}
+
+// A reply under somebody's message. Nobody is pinged except the users named in `ping` (the member who is answered is not).
+export function postReply(token: string, channelId: string, messageId: string, body: MessageBody, ping: string[] = []): Promise<{ id: string }> {
+  return discord("POST", `/channels/${channelId}/messages`, token, {
+    ...body,
+    message_reference: { message_id: messageId, fail_if_not_exists: false },
+    allowed_mentions: { parse: [], ...(ping.length ? { users: ping } : {}), replied_user: false },
+  });
+}
+
+export function deleteMessage(token: string, channelId: string, messageId: string): Promise<void> {
+  return discord("DELETE", `/channels/${channelId}/messages/${messageId}`, token);
 }

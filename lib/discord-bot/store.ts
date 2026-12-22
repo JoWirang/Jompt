@@ -277,3 +277,25 @@ export async function numbers(q: Q = real): Promise<Numbers> {
   );
   return r;
 }
+
+// ---- JoSe announcements: a draft is saved when the owner submits the form and sent when they press Send ----
+export async function addJoseDraft(ownerId: string, version: string, body: unknown, q: Q = real): Promise<number> {
+  const [r] = await q<{ id: number }>(`insert into discord_jose_drafts (owner_id, version, body) values ($1, $2, $3::jsonb) returning id`, [ownerId, version, JSON.stringify(body)]);
+  return r.id;
+}
+// One statement: only the first press on Send gets the draft (status draft -> sending), so a double press posts once.
+// A draft older than a day is not sent.
+export async function claimJoseDraft(id: number, ownerId: string, q: Q = real): Promise<{ version: string; body: { embeds?: unknown[] } } | null> {
+  const [r] = await q<{ version: string; body: { embeds?: unknown[] } }>(
+    `update discord_jose_drafts set status = 'sending'
+     where id = $1::int and owner_id = $2 and status = 'draft' and created_at > now() - interval '24 hours' returning version, body`,
+    [id, ownerId],
+  );
+  return r ?? null;
+}
+export async function finishJoseDraft(id: number, status: "sent" | "draft", messageId: string | null, q: Q = real): Promise<void> {
+  await q(`update discord_jose_drafts set status = $2, message_id = coalesce($3, message_id) where id = $1::int and status = 'sending'`, [id, status, messageId]);
+}
+export async function cancelJoseDraft(id: number, ownerId: string, q: Q = real): Promise<boolean> {
+  return (await q(`update discord_jose_drafts set status = 'cancelled' where id = $1::int and owner_id = $2 and status = 'draft' returning id`, [id, ownerId])).length > 0;
+}

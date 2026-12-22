@@ -6,6 +6,7 @@
 import "server-only";
 import { botToken, discord, DiscordApiError, postMessage, type BotConfig } from "./api";
 import { panelMessage, PANELS } from "./commands";
+import { slug } from "./names";
 import { loadConfig, setConfig, setMany, type Q } from "./store";
 
 interface Channel {
@@ -40,10 +41,7 @@ export function missingPermissions(roleIds: string[], roles: Role[], guildId: st
   return NEEDED.filter(([, bit]) => !(bits & (BigInt(1) << BigInt(bit)))).map(([name]) => name);
 }
 
-// "👋・welcome" -> "welcome", "Lasagna Cat" -> "lasagna-cat"
-export function slug(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
+export { slug };
 
 const CHANNELS = ["welcome", "rules", "announcements", "get-role", "general", "introductions", "showcase", "prompt-requests", "feedback", "help", "bug-report", "prompt-lab", "weekly-challenge", "mod-log"];
 const ROLES: Record<string, string> = { kitten: "role:kitten", "lasagna-cat": "role:lasagna", nermal: "role:nermal", arlene: "role:arlene", "couch-guard": "role:mod" };

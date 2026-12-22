@@ -108,6 +108,10 @@ const SCHEMA = [
     id bigserial primary key, discord_id text not null, day date not null default current_date, seq integer not null,
     fp text not null, url text, created_at timestamptz not null default now(), unique (day, seq)
   )`,
+  `create table if not exists discord_jose_drafts (
+    id serial primary key, owner_id text not null, version text not null, body jsonb not null,
+    status text not null default 'draft', message_id text, created_at timestamptz not null default now()
+  )`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,

@@ -25,31 +25,50 @@ interface WaitContext {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-// Which cron trigger does what. Keep in step with "triggers" in wrangler.jsonc.
-const CRONS: Record<string, { path: string; body: (at: number) => unknown }> = {
+// Which cron trigger does what: each job is one request to the site itself, so each has its own time and call
+// budget. Keep in step with "triggers" in wrangler.jsonc.
+interface Job {
+  path: string;
+  body: (at: number) => unknown;
+  quiet?: string[]; // when the answer has all of these, nothing happened: not worth a log line
+}
+const CRONS: Record<string, Job[]> = {
   // New-template notice, points, ranks, referrals.
-  "0 3,15 * * *": { path: "tick", body: () => ({ part: "activity" }) },
+  "0 3,15 * * *": [{ path: "tick", body: () => ({ part: "activity" }) }],
   // Weekly challenge and monthly badge.
-  "20 3,15 * * *": { path: "tick", body: () => ({ part: "weekly" }) },
-  // Welcome DM for whoever joined since the last run.
-  "*/10 * * * *": { path: "welcome", body: (at) => ({ at }) },
+  "20 3,15 * * *": [{ path: "tick", body: () => ({ part: "weekly" }) }],
+  "*/10 * * * *": [
+    // Welcome DM for whoever joined since the last run.
+    { path: "welcome", body: (at) => ({ at }), quiet: ['"joined":0'] },
+    // The JoSe buyer channels: delete passwords and purchase codes, answer FAQ questions.
+    { path: "jose", body: (at) => ({ at }), quiet: ['"acted":0', '"errorCount":0'] },
+  ],
 };
 
+async function runJob(job: Job, event: ScheduledController, env: Env, secret: string): Promise<void> {
+  try {
+    const res = await env.WORKER_SELF_REFERENCE!.fetch(`https://jompt.my.id/api/discord/${job.path}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
+      body: JSON.stringify(job.body(event.scheduledTime)),
+    });
+    const text = (await res.text()).slice(0, 300);
+    // These checks run all day: only say something when they did something.
+    if (!res.ok || !job.quiet || !job.quiet.every((q) => text.includes(q))) console.log(`Discord cron ${event.cron} ${job.path}: HTTP ${res.status} ${text}`);
+  } catch (err) {
+    console.error(`Discord cron ${event.cron} ${job.path} failed:`, err instanceof Error ? err.message : err);
+  }
+}
+
 async function run(event: ScheduledController, env: Env): Promise<void> {
-  const job = CRONS[event.cron];
+  const jobs = CRONS[event.cron];
   const secret = (env.DISCORD_ADMIN_SECRET ?? "").trim();
-  if (!job || !secret || !env.WORKER_SELF_REFERENCE) {
+  if (!jobs || !secret || !env.WORKER_SELF_REFERENCE) {
     console.log(`Discord cron ${event.cron}: skipped`);
     return;
   }
-  const res = await env.WORKER_SELF_REFERENCE.fetch(`https://jompt.my.id/api/discord/${job.path}`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
-    body: JSON.stringify(job.body(event.scheduledTime)),
-  });
-  const text = (await res.text()).slice(0, 300);
-  // The welcome check runs all day: only say something when it did something.
-  if (job.path !== "welcome" || !res.ok || !text.includes('"joined":0')) console.log(`Discord cron ${event.cron}: HTTP ${res.status} ${text}`);
+  // One after the other, so a slow job never starves the next one of its connection.
+  for (const job of jobs) await runJob(job, event, env, secret);
 }
 
 const worker = {

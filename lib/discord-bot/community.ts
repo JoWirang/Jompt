@@ -59,7 +59,7 @@ export function isoWeek(date = new Date()): string {
 
 // ---- forms (modals) ----
 
-interface Field {
+export interface Field {
   id: string;
   label: string;
   placeholder?: string;
@@ -67,7 +67,7 @@ interface Field {
   max: number;
   required?: boolean;
 }
-function modal(customId: string, title: string, fields: Field[]) {
+export function modal(customId: string, title: string, fields: Field[]) {
   return {
     type: 9,
     data: {

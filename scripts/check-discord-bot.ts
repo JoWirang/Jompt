@@ -8,10 +8,16 @@ import { commandDefinitions, handleInteraction, PANELS, panelMessage, type Inter
 import { accountAgeDays, isoWeek, issueDraft, issueText, isStaff, safeLink, worthAnIssue } from "../lib/discord-bot/community";
 import { deferralOf, deferredAnswer, isSearch } from "../lib/discord-bot/defer";
 import { instagramLink } from "../lib/discord-bot/staff";
+import type { Q } from "../lib/discord-bot/store";
 import { welcomeText } from "../lib/discord-bot/welcome";
 import { awardsFrom } from "../lib/discord-bot/jobs";
 import { missingPermissions, slug as slugOf } from "../lib/discord-bot/provision";
-import { ensureAutomod, ruleBody, ruleSpecs } from "../lib/discord-bot/automod";
+import { ensureAutomod, ensureJoseRule, joseExempt, joseRuleBody, JOSE_BLOCK_NOTE, JOSE_RULE, ruleBody, ruleSpecs } from "../lib/discord-bot/automod";
+import { announcementBody, bullets, joseHooks } from "../lib/discord-bot/jose";
+import { answerFor, guessLang, JOSE_FAQ, looksLikeQuestion, matchJoseFaq } from "../lib/discord-bot/jose-faq";
+import { commandsInSync, joseTick, snowflakeAt } from "../lib/discord-bot/jose-scan";
+import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } from "../lib/discord-bot/jose-secrets";
+import { isJoseName } from "../lib/discord-bot/names";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
 import { hexToBytes, sameSecret, verifyDiscordRequest } from "../lib/discord-bot/verify";
@@ -27,29 +33,52 @@ const env = process.env as Record<string, string | undefined>;
 interface Call {
   method: string;
   path: string;
+  query: string;
   body: unknown;
   auth: string | null;
 }
 const calls: Call[] = [];
-let automodRules: { id: string; name: string }[] = [];
+type Rule = { id: string; name: string; [k: string]: unknown };
+let automodRules: Rule[] = [];
+const OWNER = "100000000000000001";
+// What the fake server holds: its channels, the messages in each, the commands it knows.
+let guildChannels: { id: string; name: string; type: number }[] = [];
+let channelMessages: Record<string, unknown[]> = {};
+let knownCommands: unknown[] = [];
+let guildCalls = 0;
+let denyDelete = false;
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
 globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
   const url = new URL(String(input));
   const path = url.pathname.replace("/api/v10", "");
   const headers = new Headers(init.headers);
   const body = init.body ? JSON.parse(String(init.body)) : undefined;
-  calls.push({ method: init.method ?? "GET", path, body, auth: headers.get("authorization") });
+  calls.push({ method: init.method ?? "GET", path, query: url.search, body, auth: headers.get("authorization") });
   if (path.endsWith("/auto-moderation/rules") && (init.method ?? "GET") === "GET") return json(automodRules);
   if (path.endsWith("/auto-moderation/rules") && init.method === "POST") {
     const id = String(1000 + automodRules.length);
-    automodRules.push({ id, name: (body as { name: string }).name });
+    automodRules.push({ id, ...(body as { name: string }) });
     return json({ id });
   }
-  if (/\/auto-moderation\/rules\/\d+$/.test(path) && init.method === "PATCH") return json({});
-  if (path.endsWith("/commands") && init.method === "PUT") return json((body as { name: string }[]).map((c, i) => ({ id: String(i), name: c.name })));
+  if (/\/auto-moderation\/rules\/\d+$/.test(path) && init.method === "PATCH") {
+    const rule = automodRules.find((r) => path.endsWith(`/${r.id}`));
+    if (rule) Object.assign(rule, body);
+    return json({});
+  }
+  if (/\/applications\/\d+\/guilds\/\d+\/commands$/.test(path) && (init.method ?? "GET") === "GET") return json(knownCommands);
+  if (path.endsWith("/commands") && init.method === "PUT") {
+    knownCommands = body as unknown[];
+    return json((body as { name: string }[]).map((c, i) => ({ id: String(i), name: c.name })));
+  }
   if (path === "/users/@me/channels") return json({ id: "999000999000999000" });
-  if (/\/channels\/\d+\/messages$/.test(path)) return json({ id: "42" });
-  if (path === "/users/@me" || /^\/guilds\/\d+$/.test(path) || /^\/channels\/\d+$/.test(path)) return json({ id: "1" });
+  if (/^\/guilds\/\d+\/channels$/.test(path)) return json(guildChannels);
+  if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE") return denyDelete ? json({ message: "Missing Permissions", code: 50013 }, 403) : new Response(null, { status: 204 });
+  if (/\/channels\/\d+\/messages$/.test(path)) return (init.method ?? "GET") === "GET" ? json(channelMessages[path.split("/")[2]] ?? []) : json({ id: "42" });
+  if (/^\/guilds\/\d+$/.test(path)) {
+    guildCalls++;
+    return json({ id: "1", owner_id: OWNER });
+  }
+  if (path === "/users/@me" || /^\/channels\/\d+$/.test(path)) return json({ id: "1" });
   return json({ message: "Unknown", code: 10000 }, 404);
 }) as typeof fetch;
 
@@ -81,7 +110,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 7;
+  let defsOk = defs.length === 9;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -280,7 +309,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the seven commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the nine commands for the server", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);
@@ -294,6 +323,231 @@ async function main() {
   delete env.DISCORD_BOT_TOKEN;
   const s6 = (await runSetup({ actions: ["automod"] })) as { automod: string };
   check("setup: without the bot token nothing is attempted", /skipped/.test(s6.automod));
+
+
+  // ================= JoSe buyer area =================
+  env.DISCORD_BOT_TOKEN = "t.o.k";
+  type Any = { type: number; data?: { content?: string; flags?: number; custom_id?: string; title?: string; embeds?: { title?: string; description?: string; footer?: { text?: string } }[]; components?: { components: { custom_id?: string; label?: string; required?: boolean }[] }[]; allowed_mentions?: { parse: string[]; users?: string[]; replied_user?: boolean } } };
+
+  // ---- the FAQ ----
+  const faqCases: [string, string | null][] = [
+    ["Berapa harganya?", "price"], ["apa itu JoSe", "what"], ["gimana kalau lupa kata sandi?", "forgot"], ["langganan saya habis gimana?", "lapse"],
+    ["bisa dipakai di 2 laptop?", "laptop"], ["where can I download the new version?", "updates"], ["how much is it", "price"], ["what happens if I stop paying", "lapse"],
+    ["admin minta password saya, boleh?", "warning"], ["how do I ask for help", "help"], ["telat bayar gimana?", "lapse"], ["pakai akun apa?", "account"],
+    ["I forgot my password", "forgot"], ["di mana link unduh versi baru?", "updates"],
+    ["halo semua", null], ["JoSe crash waktu dibuka, kenapa ya?", null], ["berapa harga dan kalau langganan habis gimana?", null], ["kapan JoSe ada versi Mac?", null], ["", null],
+  ];
+  const faqWrong = faqCases.filter(([q, id]) => (matchJoseFaq(q)?.entry.id ?? null) !== id).map(([q]) => q);
+  check("FAQ: the right entry for each question, and none (so: ask the owner) when unsure or when it is two questions", faqWrong.length === 0, faqWrong);
+  check("FAQ: every answer is the FAQ text, fits a message, and names none of the owner's agents", JOSE_FAQ.every((e) => e.id_text.length < 1000 && e.en_text.length < 1000 && !/\b(Moy|Agot|Tole|Mocca)\b/.test(e.id_text + e.en_text)) && JOSE_FAQ.length === 9);
+  check("FAQ: the price answer says Rp 20.000 in Indonesian and Rp 20,000 in English", /Rp 20\.000/.test(answerFor(JOSE_FAQ[1], "id")) && /Rp 20,000/.test(answerFor(JOSE_FAQ[1], "en")));
+  const upd = JOSE_FAQ.find((e) => e.id === "updates")!;
+  check("FAQ: channel names become mentions when the id is known", answerFor(upd, "id", { pengumuman: "123" }).includes("<#123>") && answerFor(upd, "id").includes("#jose-pengumuman") && !/[{}]/.test(answerFor(upd, "en")));
+  check("FAQ: language guess", guessLang("Berapa harganya?") === "id" && guessLang("how much is it?") === "en" && guessLang("jose", "en") === "en");
+  check("FAQ: what counts as a question", looksLikeQuestion("Berapa harganya") && looksLikeQuestion("is it ok?") && looksLikeQuestion("mau tanya soal laptop") && !looksLikeQuestion("halo semua") && !looksLikeQuestion("ok") && !looksLikeQuestion("x".repeat(600) + "?"));
+  check("announcement: dashes, stars and bullets all become bullets, blank lines go", bullets("- a\n* b\n\n• c\nd") === "• a\n• b\n• c\n• d");
+
+  // ---- passwords and purchase codes ----
+  const secrets = ["password: Abc12345", "pw = hunter2!", "kata sandi saya: Kucing123", "my password is Abc12345", "password saya adalah Abc123!", "pw: kucingku", "kode pembelian saya: AB12CD34", "purchase code is JOSE12345", "JOSE-AB12-CD34-EF56", "sk-abcdefghijklmnopqrstuvwxyz123", "user@mail.com:Secret123", "kode pembelian: 123456", "PASSWORD:Xyz9"];
+  const fine = ["saya lupa password", "I forgot my password", "password: bagaimana cara reset?", "kata sandi saya hilang", "kode pembelian saya hilang 2 hari", "lupa kata sandi, gimana?", "the password is wrong?", "Meeting at 2026-12-22", "call 0812-3456-7890", "WIN-10-X64", "versi 1.2.3 sudah keluar", "pw: lupa", "kode pembelian dikirim lewat email", "Berapa harganya?"];
+  check("secrets: passwords, purchase codes, keys and logins are found", secrets.every((t) => detectSecret(t, null) !== null), secrets.filter((t) => detectSecret(t, null) === null));
+  check("secrets: talk about passwords is left alone", fine.every((t) => detectSecret(t, null) === null), fine.filter((t) => detectSecret(t, null) !== null));
+  check("secrets: the kinds", detectSecret("password: Abc12345", null) === "password" && detectSecret("kode pembelian: 123456", null) === "purchase-code" && detectSecret("sk-abcdefghijklmnopqrstuvwxyz123", null) === "token" && detectSecret("user@mail.com:Secret123", null) === "login");
+  const ownCode = purchaseCodePattern("JOSE-\\d{6}");
+  check("secrets: the owner's own purchase-code pattern is used, and an unsafe or broken one is ignored", detectSecret("kode gw JOSE-123456 nih", ownCode) === "purchase-code" && detectSecret("kode gw JOSE-123456 nih", null) === null && purchaseCodePattern("(?=x)") === null && purchaseCodePattern("(") === null && purchaseCodePattern("(a+)+") === null && purchaseCodePattern("") === null && purchaseCodePattern("x".repeat(300)) === null);
+  const rust = (p: string) => new RegExp(p.replace(/^\(\?i\)/, ""), p.startsWith("(?i)") ? "i" : "");
+  const ruleRe = AUTOMOD_PATTERNS.map(rust);
+  const blocked = (t: string) => ruleRe.some((r) => r.test(t));
+  check("AutoMod patterns: within Discord's limits (10 patterns, 260 characters, no look-around or back-references)", automodPatterns(ownCode).length === 10 && AUTOMOD_PATTERNS.length === 9 && automodPatterns(ownCode).every((p) => p.length <= 260 && !/\(\?[=!<]|\\[1-9]/.test(p)));
+  check("AutoMod patterns: block assignments like 'password: Abc123', and leave questions and chat alone", ["password: Abc12345", "pw = hunter2!", "my password is Abc12345", "kode pembelian: AB12CD34", "user@mail.com:Secret123", "sk-abcdefghijklmnopqrstuvwxyz123"].every(blocked) && !["lupa password", "password: bagaimana", "kode pembelian saya hilang 2 hari", "halo semua", "Berapa harganya?"].some(blocked));
+
+  // ---- AutoMod rule for the JoSe channels ----
+  const CH = { cat: "400000000000000001", start: "400000000000000006", news: "400000000000000005", qa: "400000000000000002", ideas: "400000000000000003", chat: "400000000000000004", general: "400000000000000007", modlog: "400000000000000008", voice: "400000000000000009" };
+  guildChannels = [
+    { id: CH.cat, name: "JOSE - KOMUNITAS", type: 4 },
+    { id: CH.start, name: "📌・jose-mulai-di-sini", type: 0 },
+    { id: CH.news, name: "📣・jose-pengumuman", type: 0 },
+    { id: CH.qa, name: "❓・jose-tanya-jawab", type: 0 },
+    { id: CH.ideas, name: "💡・jose-saran", type: 0 },
+    { id: CH.chat, name: "💬・jose-ngobrol", type: 0 },
+    { id: CH.general, name: "💬・general", type: 0 },
+    { id: CH.modlog, name: "🛡️・mod-log", type: 0 },
+    { id: CH.voice, name: "Lounge", type: 2 },
+  ];
+  const exempt = joseExempt(guildChannels);
+  check("JoSe rule: every channel except the JoSe ones is exempt (no categories)", JSON.stringify(exempt) === JSON.stringify([CH.general, CH.modlog, CH.voice].sort()) && isJoseName("📣・jose-pengumuman") && !isJoseName("general") && !isJoseName("Josephine"), exempt);
+  check("JoSe rule: Discord allows 50 exempt channels at most", joseExempt(Array.from({ length: 80 }, (_, n) => ({ id: String(500000000000000000 + n), name: `c${n}`, type: 0 }))).length === 50);
+  automodRules = [];
+  calls.length = 0;
+  const j1 = await ensureJoseRule(cfg, exempt);
+  const jb = calls.find((c) => c.method === "POST")?.body as ReturnType<typeof joseRuleBody>;
+  check("JoSe rule: created once, as a keyword rule that only blocks (an alert would copy the secret into the mod-log)", j1 === "created" && jb.name === JOSE_RULE && JOSE_RULE.startsWith("Jompt: ") && (jb as { trigger_type?: number }).trigger_type === 1 && jb.actions.length === 1 && jb.exempt_channels.length === 3 && jb.trigger_metadata.regex_patterns.length === 9 && JOSE_BLOCK_NOTE.length <= 150, jb);
+  calls.length = 0;
+  const j2 = await ensureJoseRule(cfg, exempt);
+  check("JoSe rule: when nothing changed nothing is sent", j2 === "same" && calls.every((c) => c.method === "GET"));
+  calls.length = 0;
+  const j3 = await ensureJoseRule(cfg, [...exempt, "400000000000000010"]);
+  const patch = calls.find((c) => c.method === "PATCH");
+  check("JoSe rule: a new channel updates the rule in place", j3 === "updated" && !calls.some((c) => c.method === "POST") && JSON.stringify(patch?.body).includes("400000000000000010") && !JSON.stringify(patch?.body).includes("trigger_type"));
+
+  // ---- /rilis and /tanya ----
+  const DRAFT_TABLE = new Map<number, { owner: string; version: string; body: { embeds: unknown[] }; status: string; message: string | null }>();
+  const joseLogs: { kind: string; id: string; detail: string }[] = [];
+  let draftSeq = 0;
+  joseHooks.q = (async (text: string, params: unknown[] = []) => {
+    if (/^insert into discord_jose_drafts/.test(text)) {
+      DRAFT_TABLE.set(++draftSeq, { owner: String(params[0]), version: String(params[1]), body: JSON.parse(String(params[2])), status: "draft", message: null });
+      return [{ id: draftSeq }];
+    }
+    const d = DRAFT_TABLE.get(Number(params[0]));
+    if (/set status = 'sending'/.test(text)) {
+      if (d && d.owner === params[1] && d.status === "draft") return ((d.status = "sending"), [{ version: d.version, body: d.body }]);
+      return [];
+    }
+    if (/set status = \$2, message_id/.test(text)) {
+      if (d && d.status === "sending") ((d.status = String(params[1])), (d.message = (params[2] as string | null) ?? d.message));
+      return [];
+    }
+    if (/set status = 'cancelled'/.test(text)) {
+      if (d && d.owner === params[1] && d.status === "draft") return ((d.status = "cancelled"), [{ id: 1 }]);
+      return [];
+    }
+    if (/^insert into discord_log/.test(text)) return (joseLogs.push({ kind: String(params[0]), id: String(params[1]), detail: String(params[3]) }), []);
+    if (/from discord_config/.test(text)) return [];
+    throw new Error("unexpected SQL " + text);
+  }) as Q;
+  const BUYER = "200000000000000002";
+  const asUser = (who: string, extra: Partial<Interaction>): Interaction => ({ locale: "id", member: { user: { id: who } }, ...extra });
+  const rilisCmd = (who: string) => handleInteraction(asUser(who, { type: 2, data: { name: "rilis" } })) as Promise<Any>;
+  const rilisForm = (who: string, f: Record<string, string>) => handleInteraction(asUser(who, { type: 5, data: { custom_id: "jose:m:rilis", components: Object.entries(f).map(([k, v]) => ({ components: [{ custom_id: k, value: v }] })) } })) as Promise<Any>;
+  const rilisPress = (who: string, id: string) => handleInteraction(asUser(who, { type: 3, data: { custom_id: id } })) as Promise<Any>;
+  const postsTo = (channel: string) => calls.filter((c) => c.method === "POST" && c.path === `/channels/${channel}/messages`);
+
+  const ng = await rilisCmd(BUYER);
+  check("/rilis: refused for everyone but the server owner, privately", ng.data?.flags === 64 && /owner/.test(ng.data?.content ?? "") && ng.type === 4);
+  const form = await rilisCmd(OWNER);
+  const formRows = form.data?.components ?? [];
+  check("/rilis: the owner gets a form within Discord's limits (4 fields, news in Indonesian required, English and link optional)", form.type === 9 && form.data?.custom_id === "jose:m:rilis" && (form.data?.title ?? "").length <= 45 && formRows.length === 4 && formRows.every((r) => (r.components[0].label ?? "").length <= 45) && formRows[2].components[0].required === false && formRows[3].components[0].required === false && formRows[1].components[0].required !== false, form);
+  check("/rilis: the form is answered at once, the form's answer and the buttons are deferred", deferralOf({ ...live, member, type: 2, data: { name: "rilis" } }) === null && deferralOf({ ...live, member, type: 5, data: { custom_id: "jose:m:rilis" } })?.type === 5 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:rilis:send:7" } })?.type === 6);
+  const nf = await rilisForm(BUYER, { version: "1.2.0", news_id: "Tombol baru" });
+  check("/rilis: somebody else cannot send the form's answer either", nf.data?.flags === 64 && DRAFT_TABLE.size === 0);
+
+  calls.length = 0;
+  const pv = await rilisForm(OWNER, { version: "v1.2.0", news_id: "- Agent bisa rapat\n- Kirim file lebih cepat", news_en: "- Agents can hold meetings\n- Faster file sending", link: "https://example.com/jose-1.2.0.exe" });
+  const pvButtons = pv.data?.components?.[0]?.components.map((c) => c.custom_id);
+  check("/rilis: the form becomes a private preview of the real message with Send and Cancel", pv.type === 4 && pv.data?.flags === 64 && /Pratinjau/.test(pv.data?.content ?? "") && pv.data?.embeds?.length === 2 && JSON.stringify(pvButtons) === '["jose:rilis:send:1","jose:rilis:cancel:1"]' && DRAFT_TABLE.get(1)?.status === "draft", pv);
+  check("/rilis: Indonesian and English, a tidy title, bullets, the link, and the safety line", pv.data?.embeds?.[0].title === "🚀 JoSe 1.2.0 sudah tersedia" && pv.data?.embeds?.[1].title === "🚀 JoSe 1.2.0 is out" && pv.data?.embeds?.[0].description === "• Agent bisa rapat\n• Kirim file lebih cepat\n\n⬇️ **Unduh:** https://example.com/jose-1.2.0.exe" && /Download:\*\* https:\/\/example\.com/.test(pv.data?.embeds?.[1].description ?? "") && /kata sandi/.test(pv.data?.embeds?.[0].footer?.text ?? "") && /passwords/.test(pv.data?.embeds?.[1].footer?.text ?? ""));
+  check("/rilis: nothing is posted before Send", postsTo(CH.news).length === 0);
+
+  const badLink = await rilisForm(OWNER, { version: "1.2.1", news_id: "x", link: "http://example.com/a" });
+  check("/rilis: a link that is not https is refused", badLink.data?.flags === 64 && /https/.test(badLink.data?.content ?? "") && DRAFT_TABLE.size === 1);
+  const noEn = await rilisForm(OWNER, { version: "1.2.2", news_id: "Perbaikan kecil" });
+  check("/rilis: without English only the Indonesian version is previewed, with a warning, and no link is promised", noEn.data?.embeds?.length === 1 && /English kosong/.test(noEn.data?.content ?? "") && !/Unduh/.test(noEn.data?.embeds?.[0].description ?? "") && /Tidak ada link unduh/.test(noEn.data?.content ?? ""));
+  const noVersion = await rilisForm(OWNER, { version: "  ", news_id: "x" });
+  check("/rilis: the version is required", noVersion.data?.flags === 64 && DRAFT_TABLE.size === 2);
+
+  const sendByOther = await rilisPress(BUYER, "jose:rilis:send:1");
+  check("Send: only the owner can press it", sendByOther.type === 4 && sendByOther.data?.flags === 64 && DRAFT_TABLE.get(1)?.status === "draft" && postsTo(CH.news).length === 0);
+  const sent = await rilisPress(OWNER, "jose:rilis:send:1");
+  const posted = postsTo(CH.news);
+  check("Send: posts the announcement once in #jose-pengumuman, without pinging anyone, and replaces the preview", sent.type === 7 && /Terkirim/.test(sent.data?.content ?? "") && sent.data?.components?.length === 0 && posted.length === 1 && (posted[0].body as { embeds: unknown[]; allowed_mentions: { parse: string[] } }).embeds.length === 2 && (posted[0].body as { allowed_mentions: { parse: string[] } }).allowed_mentions.parse.length === 0 && DRAFT_TABLE.get(1)?.status === "sent" && DRAFT_TABLE.get(1)?.message === "42" && joseLogs.some((l) => l.kind === "jose-rilis" && l.id === OWNER), { sent, posted: posted.length });
+  const again = await rilisPress(OWNER, "jose:rilis:send:1");
+  check("Send: pressing it twice posts once", /sudah dikirim/.test(again.data?.content ?? "") && postsTo(CH.news).length === 1);
+  const cancelled = await rilisPress(OWNER, "jose:rilis:cancel:2");
+  const afterCancel = await rilisPress(OWNER, "jose:rilis:send:2");
+  check("Cancel: the draft is dropped and cannot be sent afterwards", /Dibatalkan/.test(cancelled.data?.content ?? "") && DRAFT_TABLE.get(2)?.status === "cancelled" && /sudah dikirim, dibatalkan/.test(afterCancel.data?.content ?? "") && postsTo(CH.news).length === 1);
+  const keep = guildChannels;
+  guildChannels = guildChannels.filter((c) => c.id !== CH.news);
+  const draft3 = await rilisForm(OWNER, { version: "1.3.0", news_id: "Baru" });
+  const keepError = console.error;
+  console.error = () => undefined; // the failure is logged on purpose, the check does not need to show it
+  const failSend = await rilisPress(OWNER, "jose:rilis:send:3");
+  console.error = keepError;
+  check("Send: when the channel cannot be found the draft is kept so that Send can be pressed again", /belum ketemu/.test(draft3.data?.content ?? "") && failSend.type === 4 && failSend.data?.flags === 64 && /Gagal/.test(failSend.data?.content ?? "") && DRAFT_TABLE.get(3)?.status === "draft" && postsTo(CH.news).length === 1);
+  guildChannels = keep;
+  const retry = await rilisPress(OWNER, "jose:rilis:send:3");
+  check("Send: and then it works", /Terkirim/.test(retry.data?.content ?? "") && postsTo(CH.news).length === 2 && DRAFT_TABLE.get(3)?.status === "sent");
+
+  const tanya = (question: string, channel: string, locale = "id") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name: "tanya", options: [{ name: "question", value: question }] } }) as Promise<Any>;
+  const t1 = await tanya("Berapa harganya?", "general");
+  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels", t1.data?.flags === 64 && /Rp 20\.000/.test(t1.data?.content ?? "") && /Jawaban otomatis/.test(t1.data?.content ?? ""));
+  const t2 = await tanya("Berapa harganya?", "💬・jose-ngobrol");
+  check("/tanya: and in a JoSe channel it is public", t2.data?.flags === undefined && /Rp 20\.000/.test(t2.data?.content ?? ""));
+  const t3 = await tanya("how much is it", "general", "en-US");
+  check("/tanya: English in, English out", /Rp 20,000/.test(t3.data?.content ?? "") && /Automatic answer/.test(t3.data?.content ?? ""));
+  const t4 = await tanya("JoSe crash waktu dibuka, kenapa ya?", "general");
+  check("/tanya: an unknown question is not guessed; outside the JoSe channels it says where to ask and pings nobody", t4.data?.flags === 64 && /tidak mau menebak/.test(t4.data?.content ?? "") && /#jose-tanya-jawab/.test(t4.data?.content ?? "") && !/<@/.test(t4.data?.content ?? ""));
+  const t5 = await tanya("JoSe crash waktu dibuka, kenapa ya?", "❓・jose-tanya-jawab");
+  check("/tanya: in a JoSe channel it says so in public and calls the owner, and only the owner", t5.data?.flags === undefined && (t5.data?.content ?? "").includes(`<@${OWNER}>`) && JSON.stringify(t5.data?.allowed_mentions) === JSON.stringify({ parse: [], users: [OWNER] }), t5.data);
+  const dt = (name: string) => deferralOf({ ...live, member, type: 2, channel: { name }, data: { name: "tanya" } });
+  check("/tanya: deferred, private outside the JoSe channels and public inside", dt("general")?.type === 5 && dt("general")?.ephemeral === true && dt("📣・jose-pengumuman")?.ephemeral === false);
+
+  // ---- the channel check (cron every 10 minutes) ----
+  const defsForSync = commandDefinitions() as Parameters<typeof commandsInSync>[1];
+  const at = Date.UTC(2026, 11, 22, 12, 0, 0);
+  const sf = (n: number) => String(BigInt("300000000000000000") + BigInt(n));
+  const msgAt = (n: number, who: string, content: string, extra: Record<string, unknown> = {}) => ({ id: sf(n), content, timestamp: new Date(at - 5 * 60_000).toISOString(), type: 0, author: { id: who }, ...extra });
+  channelMessages = {
+    [CH.qa]: [
+      msgAt(1, "201", "Berapa harganya?"),
+      msgAt(2, "202", "JoSe crash waktu dibuka, kenapa ya?"),
+      msgAt(3, "203", "password: Abc12345"),
+      msgAt(4, "204", "berapa laptop bisa dipakai?", { type: 19, message_reference: { message_id: sf(1) } }),
+      msgAt(5, OWNER, "Berapa harga?"),
+      msgAt(6, "206", "Berapa harga?", { timestamp: new Date(at - 15 * 60_000).toISOString() }),
+      msgAt(7, "207", "halo semua"),
+      msgAt(8, "208", "Berapa harganya?", { author: { id: "208", bot: true } }),
+      msgAt(9, "209", "Joined the server", { type: 7 }),
+    ],
+    [CH.chat]: [msgAt(11, "211", "kode pembelian saya: AB12CD34"), msgAt(12, "212", "lupa kata sandi gimana ya?")],
+    [CH.ideas]: [msgAt(21, "221", "kirim ke kamu: user@mail.com:Secret123")],
+  };
+  knownCommands = [];
+  automodRules = [];
+  joseLogs.length = 0;
+  calls.length = 0;
+  const guildBefore = guildCalls;
+  const tick = await joseTick(cfg, at, { commands: defsForSync, q: joseHooks.q });
+  const paths = (m: string) => calls.filter((c) => c.method === m);
+  const dmText = calls.filter((c) => c.path === "/channels/999000999000999000/messages").map((c) => String((c.body as { content?: string }).content));
+  const notes = postsTo(CH.modlog).map((c) => String((c.body as { content?: string }).content));
+  const replies = postsTo(CH.qa).map((c) => c.body as { content: string; message_reference: { message_id: string }; allowed_mentions: { parse: string[]; users?: string[]; replied_user?: boolean } });
+  check("scan: reads the three channels, only the last 10 minutes, newest 50", ["qa", "chat", "ideas"].every((k) => calls.some((c) => c.method === "GET" && c.path === `/channels/${CH[k as keyof typeof CH]}/messages` && c.query === `?limit=50&after=${snowflakeAt(at - 10 * 60_000)}`)) && !calls.some((c) => c.path.includes(CH.news) || c.path.includes(CH.general)) && /^\d+$/.test(snowflakeAt(at)));
+  check("scan: counts what it looked at (bots, system messages, old messages and empty ones do not count)", tick.scanned === 9, tick);
+  check("scan: deletes the three messages that hold secrets, and only those", paths("DELETE").map((c) => c.path).join() === `/channels/${CH.qa}/messages/${sf(3)},/channels/${CH.chat}/messages/${sf(11)},/channels/${CH.ideas}/messages/${sf(21)}` && tick.deleted === 3, paths("DELETE").map((c) => c.path));
+  check("scan: the writers get a bilingual reminder in a private message that does not repeat the secret", dmText.length === 3 && dmText.every((t) => /dihapus/.test(t) && /I deleted/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t)) && calls.filter((c) => c.path === "/users/@me/channels").length === 3);
+  check("scan: #mod-log hears about each deletion without the content, and the log has the kind only", notes.length === 3 && notes.every((t) => /Deleted a message/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t) && !/allowed_mentions/.test(t)) && joseLogs.length === 3 && joseLogs.every((l) => l.kind === "jose-secret" && !/Abc12345|AB12CD34|Secret123/.test(l.detail)), { notes, joseLogs });
+  check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(replies[0].content) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
+  check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
+  check("scan: leaves replies, the owner's own messages, plain chat and other channels' questions alone", !replies.some((r) => [sf(4), sf(5), sf(6), sf(7), sf(8), sf(9), sf(12)].includes(r.message_reference.message_id)) && !paths("DELETE").some((c) => c.path.endsWith(sf(12))));
+  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 9 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
+  check("scan: stays far below the Worker's 50 calls per request", calls.length <= 40, calls.length);
+  check("scan: the owner is looked up once", guildCalls - guildBefore === 1);
+  check("scan: the answer to the cron is short and says when something happened", tick.acted === 3 + 1 + 1 + 2 && tick.errorCount === 0);
+
+  // a quiet window: no messages, nothing changed
+  channelMessages = {};
+  calls.length = 0;
+  const quiet = await joseTick(cfg, at + 10 * 60_000, { commands: defsForSync, q: (async () => { throw new Error("the database must not be touched"); }) as Q });
+  check("scan: a quiet window only reads (no database, no owner lookup, no writes)", quiet.acted === 0 && quiet.scanned === 0 && quiet.errorCount === 0 && calls.every((c) => c.method === "GET") && !calls.some((c) => /^\/guilds\/\d+$/.test(c.path)), { quiet, calls: calls.map((c) => `${c.method} ${c.path}`) });
+  const hourOnly = calls.filter((c) => c.path.endsWith("/auto-moderation/rules"));
+  check("scan: the AutoMod rule is looked at once an hour, not every 10 minutes", hourOnly.length === 0);
+
+  // the bot may not delete
+  channelMessages = { [CH.chat]: [msgAt(31, "231", "pw: Hunter2024", { timestamp: new Date(at + 15 * 60_000).toISOString() })] };
+  denyDelete = true;
+  calls.length = 0;
+  const denied = await joseTick(cfg, at + 20 * 60_000, { commands: defsForSync, q: joseHooks.q });
+  denyDelete = false;
+  const note403 = postsTo(CH.modlog).map((c) => String((c.body as { content?: string }).content));
+  check("scan: when Discord refuses the deletion nobody is told it worked, and the mod-log says what to fix", denied.deleted === 0 && denied.errorCount === 1 && !calls.some((c) => c.path === "/users/@me/channels") && note403.length === 1 && /Manage Messages/.test(note403[0]) && !/Hunter2024/.test(note403[0]), { denied, note403 });
+
+  const live2 = { type: 2 };
+  void live2;
+  check("commands: in step when names, descriptions, permissions and options match, out of step otherwise", commandsInSync(defsForSync, defsForSync) && !commandsInSync(defsForSync.slice(1), defsForSync) && !commandsInSync([{ ...defsForSync[0], description: "old" }, ...defsForSync.slice(1)], defsForSync) && !commandsInSync([{ ...defsForSync[0], options: [] }, ...defsForSync.slice(1)], defsForSync));
+  check("welcome DM: points JoSe buyers to #jose-mulai-di-sini in both languages", /#jose-mulai-di-sini/.test(welcomeText(new Map())) && /Pembeli/.test(welcomeText(new Map())) && /Bought JoSe/.test(welcomeText(new Map())));
+  joseHooks.q = undefined;
+  delete env.DISCORD_BOT_TOKEN;
 
   console.log(failed ? `\n${failed} check(s) FAILED` : "\ndiscord-bot:check ok");
   if (failed) process.exit(1);

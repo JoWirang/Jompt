@@ -11,6 +11,7 @@ export interface Interaction {
   locale?: string;
   guild_locale?: string;
   channel_id?: string;
+  channel?: { id?: string; name?: string };
   member?: { user?: DiscordUser; roles?: string[]; permissions?: string; nick?: string | null; joined_at?: string };
   user?: DiscordUser;
   message?: { embeds?: { title?: string; description?: string; color?: number; fields?: { name: string; value: string; inline?: boolean }[] }[]; components?: unknown[] };

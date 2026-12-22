@@ -17,7 +17,7 @@ Nobody has to type a command. The setup posts one panel with buttons in each cha
 | `#welcome` | Free tokens, find prompts, short rules, send to my DMs, A friend invited me |
 
 Slash commands are shortcuts: `/prompt` (query, type, style, private), `/jompt`, `/token`, `/rank`, and for admins
-`/event`, `/stats`, `/reel`. They work in any server channel the member can write in, not in DMs. Searches and token balances are answered privately. Replies follow the member's Discord
+`/event`, `/stats`, `/reel`, `/rilis`, `/tanya`. They work in any server channel the member can write in, not in DMs. Searches and token balances are answered privately. Replies follow the member's Discord
 language (English or Indonesian); the public panels and posts are in English.
 
 ## Features
@@ -41,12 +41,46 @@ language (English or Indonesian); the public panels and posts are in English.
 | Bug reports | Posted in `#bug-report`. With `GITHUB_ISSUES_TOKEN` set the report also becomes a GitHub issue (the form says it is public). Limits: account 7+ days old, at least 20 characters and 4 words, the same text only once in 30 days, 2 a day per member, 10 a day in total, and none while 20 `[Discord]` issues are still open. A report over a limit still reaches the channel. Without it, a prefilled link button. |
 | New-template notice | After the twice-daily import, one message in `#announcements`: "N new templates", up to 8 previews. |
 | AutoMod | Discord's own AutoMod, configured by the bot: spam, mass mentions, suspicious links, slurs and adult content. |
+| JoSe buyer area | See the section below: `/rilis`, `/tanya`, FAQ answers, deleting passwords and purchase codes. |
 
 The site's **+3 tokens** for *Connect Discord* (`lib/discord.ts`) needs server membership, a Discord account at
 least 7 days old and the Kitten role. There is no `/claim` command: extra tokens come from events.
 
 The bot talks like the house cat. Card colour and signature are in `lib/discord-bot/look.ts`, the search and
 guide wording in `text.ts`, and the other messages next to their code.
+
+## JoSe buyer area
+
+The channels for buyers of JoSe (the Windows app) live in the same server, in two categories whose channels are all
+called `jose-…` (an emoji in front is fine): `jose-mulai-di-sini`, `jose-aturan`, `jose-pengumuman`, `jose-faq`,
+`jose-tanya-jawab`, `jose-saran`, `jose-ngobrol`. They are visible to the role **Pembeli** only, which the owner
+gives by hand. The bot finds them by name.
+
+| What | How |
+| --- | --- |
+| `/rilis` | Server owner only (checked against the guild's `owner_id`, or `JOSE_OWNER_ID`). A form: version, what is new in Indonesian, what is new in English (optional), download link (optional, https only). It becomes a **private preview** of the real message (two embeds, Indonesian and English, bullets, link, "never send passwords" line) with **Send** and **Cancel**. Send posts it in `jose-pengumuman` once (the draft is claimed in one SQL statement, so a double press posts once; drafts expire after 24 hours). Table `discord_jose_drafts`. Nobody is pinged. |
+| `/tanya question` | Answers from the FAQ text with a keyword match (`jose-faq.ts`, no AI). The answer is the FAQ text word for word, in the language of the question. Unsure, or a question about two things: it says so and does not guess. Public in a `jose-…` channel (and then calls the owner, nobody else), private anywhere else. |
+| FAQ in `jose-tanya-jawab` | Every 10 minutes the bot reads the last 10 minutes of that channel. A question (a question mark or a question word) that is not a reply, not from the owner and not from a bot gets an answer as a reply, or "I do not know" plus a call to the owner. At most 5 answers and 3 owner calls per run, one reply per person per run. |
+| Passwords and purchase codes | Two layers. **Discord AutoMod** rule `Jompt: JoSe secrets` blocks the message before anyone sees it (regex for "password: …", "kode pembelian: …", API keys, `mail:password`; the sender sees a bilingual note; no alert, since an alert would copy the secret into `#mod-log`). It applies to the `jose-…` channels only: every other channel is exempt, so a question about passwords in `#help` is left alone. **The scan** (the same 10-minute read of `jose-tanya-jawab`, `jose-saran`, `jose-ngobrol`) deletes what slipped through (needs **Manage Messages** in those channels), sends the writer a bilingual reminder by DM and notes it in `#mod-log` *without the content* (`discord_log` kind `jose-secret`). The owner is never policed, and AutoMod skips members with Manage Server anyway. A screenshot of a private chat cannot be detected; the rules say not to send one. |
+| Welcome DM | Has a line for JoSe buyers: start in `#jose-mulai-di-sini` once the Pembeli role is given. |
+
+The purchase-code format is not known yet. Until `JOSE_PURCHASE_CODE_PATTERN` is set, the scan guesses the shape
+(`ABCD-1234-EFGH`, uppercase groups with a letter and a digit) and both layers catch "kode pembelian: …" with a digit
+in it. Set the variable to a JavaScript regular expression (e.g. `JOSE-\d{6}`) and both layers use it; look-around,
+back-references and nested repeats are refused.
+
+**Keeping itself in step.** The `*/10` run also compares the server's slash commands with the code (one GET) and
+registers them when they differ, and once an hour makes or updates the AutoMod rule (exempt channels are recomputed
+when channels are added). No admin secret is needed for that. `JOSE_AUTOMOD=off` stops the AutoMod part.
+
+**Database use.** An empty window reads Discord only (no database, so Neon is not kept awake). The database is used
+when the bot deletes something, sends an announcement or saves a draft.
+
+**Permissions** the bot needs there, nothing more: View Channel, Send Messages, Embed Links, Read Message History in
+the JoSe categories (explicit overrides, because the channels are hidden from `@everyone`), and **Manage Messages** in
+the `jose-…` category (not server-wide). **Manage Server** is only needed for the first AutoMod rule and the command
+registration check; **Manage Channels** only for `provision`. After the rule exists they can be taken away (the rule
+keeps working without the bot). Never Administrator.
 
 ## Limits of running without a server
 
@@ -55,6 +89,9 @@ guide wording in `text.ts`, and the other messages next to their code.
   the same things).
 - **Activity points are counted twice a day** from the last 100 messages of each community channel, not live.
   In a very busy channel some messages are missed.
+- **JoSe channels are read every 10 minutes**, the last 10 minutes at a time, newest 50 messages per channel. Free-text
+  questions are answered, and what AutoMod did not block is deleted, up to 10 minutes late. A run that never happens
+  skips its window. `/rilis` and `/tanya` are instant.
 - **Bans, kicks and timeouts stay with people.** The bot never does them.
 
 ## Files
@@ -72,10 +109,15 @@ guide wording in `text.ts`, and the other messages next to their code.
 | `lib/discord-bot/staff.ts`, `audit.ts` | `/stats`, `/reel`, the action log. |
 | `lib/discord-bot/provision.ts` | Finds the channels and roles, creates the missing channels, posts the panels. |
 | `lib/discord-bot/drops.ts` | New-template notice. |
-| `lib/discord-bot/automod.ts` | The four AutoMod rules. |
+| `lib/discord-bot/automod.ts` | The four AutoMod rules, plus the JoSe rule (`ensureJoseRule`). |
+| `lib/discord-bot/jose.ts` | `/rilis` (form, preview, send) and `/tanya`. |
+| `lib/discord-bot/jose-faq.ts` | The FAQ text and the keyword matcher. |
+| `lib/discord-bot/jose-secrets.ts` | What looks like a password or a purchase code (scan and AutoMod patterns). |
+| `lib/discord-bot/jose-scan.ts` + `app/api/discord/jose/route.ts` | The 10-minute read of the JoSe channels, command and AutoMod sync. |
+| `lib/discord-bot/names.ts` | Channel names without emoji (`slug`), the JoSe channel names. |
 | `lib/discord-bot/setup.ts` + `app/api/discord/setup/route.ts` | Setup actions (admin secret). |
 | `app/api/discord/tick/route.ts` | Runs the notice and the jobs (admin secret). Called by the cron triggers. |
-| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), `*/10` (welcome DM). |
+| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), `*/10` (welcome DM, then the JoSe channels). |
 | `scripts/check-discord-bot.ts` | `npm run discord-bot:check`: offline checks with a fake Discord. |
 
 ## Settings (Cloudflare > Workers > jompt > Settings > Variables and Secrets)
@@ -93,6 +135,9 @@ Already there from the *Connect Discord* bonus: `DISCORD_CLIENT_ID` (the applica
 | `DISCORD_DROPS_LANG` | Optional: `id` for Indonesian notices (default English). |
 | `GITHUB_ISSUES_TOKEN` | Optional: GitHub > Settings > Developer settings > Fine-grained tokens. Only repository `JoWirang/Jompt`, only **Issues: Read and write**. Paste into Cloudflare. |
 | `DISCORD_DAILY_TOKEN_CAP` | Optional: tokens the bot may give per day (default 100). |
+| `JOSE_PURCHASE_CODE_PATTERN` | Optional: the real format of a JoSe purchase code, as a JavaScript regular expression. |
+| `JOSE_OWNER_ID` | Optional: who may use `/rilis` (default: the owner of the server). |
+| `JOSE_AUTOMOD` | Optional: `off` stops the bot from making or updating the JoSe AutoMod rule. |
 
 ## Setup, in order
 
