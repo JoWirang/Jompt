@@ -18,3 +18,8 @@ export const JOSE = {
   ideas: "jose-saran",
   chat: "jose-ngobrol",
 } as const;
+
+// English names for the two JoSe commands: /ask does what /tanya does and /release what /rilis does.
+// The registered alias is a copy of the original, and the bot turns the alias back into the original name first.
+export const COMMAND_ALIASES: Record<string, string> = { ask: "tanya", release: "rilis" };
+export const canonicalCommand = (name: string | undefined | null): string => COMMAND_ALIASES[name ?? ""] ?? name ?? "";

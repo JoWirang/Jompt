@@ -9,6 +9,7 @@ import { botConfig, botToken, sendDm, type MessageBody } from "./api";
 import { eventCommand, hubComponent, isStaff, modalSubmit, rankReply, tokensReply } from "./community";
 import { announceReel, statsText } from "./staff";
 import { joseCommand, joseComponent, joseModal } from "./jose";
+import { canonicalCommand, COMMAND_ALIASES } from "./names";
 import { WEEKLY_BONUS_TOKENS } from "./jobs";
 import { card } from "./look";
 import { loadConfig } from "./store";
@@ -24,7 +25,7 @@ export type { Interaction };
 export function commandDefinitions() {
   const typeChoices = TYPE_WORDS.map(([name]) => ({ name, value: name }));
   const styleChoices = STYLES.map((name) => ({ name, value: name }));
-  return [
+  const defs = [
     {
       name: "prompt",
       type: 1,
@@ -129,6 +130,12 @@ export function commandDefinitions() {
       ],
     },
   ];
+  // /ask and /release are English copies of /tanya and /rilis (see COMMAND_ALIASES).
+  const aliases = Object.entries(COMMAND_ALIASES).flatMap(([alias, original]) => {
+    const def = defs.find((d) => d.name === original);
+    return def ? [{ ...def, name: alias }] : [];
+  });
+  return [...defs, ...aliases];
 }
 
 // ---- /jompt and the guide buttons ----
@@ -254,7 +261,7 @@ export async function handleInteraction(i: Interaction): Promise<unknown> {
   try {
     if (uid && (await overLimit("RL_IP", `discord:${uid}`))) return reply({ content: s.busy }, true);
     if (i.type === 2) {
-      const name = i.data?.name;
+      const name = canonicalCommand(i.data?.name);
       if (name === "prompt") return await promptReply(i, lang);
       if (name === "jompt") return infoReply(lang);
       if (name === "token") return await tokensReply(i, lang);

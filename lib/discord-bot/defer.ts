@@ -5,6 +5,7 @@ import { discord, MESSAGE_FLAGS, type MessageBody } from "./api";
 import { handleInteraction } from "./commands";
 import { isStaff } from "./community";
 import { joseDeferral } from "./jose";
+import { canonicalCommand } from "./names";
 import type { Interaction } from "./types";
 
 export interface Deferral {
@@ -14,7 +15,7 @@ export interface Deferral {
 
 export function deferralOf(i: Interaction): Deferral | null {
   if (!i.application_id || !i.token) return null;
-  const name = i.data?.name ?? "";
+  const name = canonicalCommand(i.data?.name);
   const id = i.data?.custom_id ?? "";
   const mine = { type: 5 as const, ephemeral: true };
   if (i.type === 2) {
