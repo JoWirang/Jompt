@@ -75,16 +75,17 @@ Sales are automatic. The account server makes the sale, its amount and the QR pi
 (JoSe Admin on the owner's computer reads the payment notifications). The bot only shows the QR and writes the answer.
 The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message while there is a channel `pesanan-jose`.
 
-1. **Offer** (private): what JoSe is, three screenshots (`public/jose/<name>-<id|en>.webp`), the price, and **Beli 1
-   bulan**. If `customer()` says the account can be renewed: **Perpanjang 1 bulan** (with the end date) and **Beli
-   untuk akun lain**.
+1. **Offer** (private): what JoSe is, three screenshots (`public/jose/<name>-<id|en>.webp`), the price, **Beli 1
+   bulan** and **Perpanjang 1 bulan**. Renewing is offered even when `customer()` says `canRenew: false`. When it says
+   yes: **Perpanjang 1 bulan** first (with the end date) and **Beli untuk akun lain**.
 2. **Beli / Perpanjang**: `openSale({ user, renew })`. The same unpaid sale comes back for 3 days, with 15 fresh
    minutes. The bot makes a **private thread** under `#verifikasi` (buyer, bot, owner; further invites off), tells the
    server (`placeSale`) before anything else, and posts the QR picture with the amount, until when it is good (Discord
-   time, so the countdown runs by itself) and three buttons. Pressing again leads to the same thread with a new QR
+   time, so the countdown runs by itself) and two buttons. Pressing again leads to the same thread with a new QR
    message there; only the newest keeps its buttons. A deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
-   opened"; any other failure is tried once more first. `cannot_renew` offers **Beli 1 bulan** (a new sale: the
-   buyer enters its code in JoSe with the email and password they already have, and the account gets a month).
+   opened"; any other failure is tried once more first. `cannot_renew` (the account is not connected to this
+   Discord yet) shows both ways, with **Beli 1 bulan**: connect with `/sambung` and renew again, or, when JoSe is locked,
+   buy and enter the code with the same email and password.
    **QR baru** calls `openSale` again for the buyer the message names and puts the new QR in place of the pressed
    message. Something already paid is delivered instead, so no second sale is opened. A payment after the 15 minutes
    is still recognised: the bot never cancels anything.
@@ -103,9 +104,9 @@ The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message whil
    month cannot be added to any account, the buyer gets nothing, the card offers **Kirim kode baru**
    (`asNew: true`). `unknown`: the sale is older than 90 days. A card whose sale the minute run delivers loses its
    button by itself.
-6. **QR tidak bisa dibayar?** shows the shop's plain QR, on which the buyer types the exact amount: the newest
-   picture **pinned by the server owner** in `#pesanan-jose`. It is not in the code because the repo is public.
-   Without a pin the answer says to write in the thread.
+
+A buyer who cannot pay writes in their thread, where the owner is. There is no spare QR, and nothing has to be pinned
+in `#pesanan-jose`.
 
 No table in the bot. The Pembeli and Kitten roles arrive through the 10-minute role run once the buyer signs in with
 the code: no second code. Every screen is a card built in `jose-ui.ts` (texts included), with a footer showing the

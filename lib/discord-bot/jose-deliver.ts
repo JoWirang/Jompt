@@ -15,14 +15,13 @@ import type { Lang } from "./text";
 const PER_RUN = 5;
 
 // "I have paid" and "New QR", on the QR message and on the reminder. The order number is the last group of both.
-export const PAY_BUTTON = /^jose:pay:(done|new):(n|r):(id|en):([\w-]{1,64})$/;
+export const PAY_BUTTON = /^jose:pay:(done|new):(n|r):(id|en):(?:(\d{1,9}):)?([\w-]{1,64})$/; // the number: the amount, on "done"
 export const ORDER_BUTTON = /^jose:ord:(ok|new):(id|en):([\w-]{1,64})$/;
 
 export interface Stored {
   id: string;
   content?: string;
   author?: { id?: string; bot?: boolean };
-  attachments?: { url?: string; filename?: string; content_type?: string }[];
   embeds?: { color?: number }[];
   components?: unknown[];
 }

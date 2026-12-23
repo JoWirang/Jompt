@@ -32,8 +32,8 @@ export const SHOP_TEXT = {
   madeBy: { id: "JoSe dibuat oleh Jompt, tidak terkait dengan Meta atau Muse.", en: "JoSe is made by Jompt and is not affiliated with Meta or Muse." },
   cannotOpen: { id: "Tokonya sedang tidak bisa dibuka. Coba lagi sebentar lagi.", en: "The shop cannot be opened right now. Try again in a moment." },
   cannotRenew: {
-    id: "JoSe kamu tidak bisa diperpanjang langsung dari sini. Tekan **Beli 1 bulan**, lalu pakai kodenya di JoSe dengan email dan kata sandi lamamu. Akunmu bertambah 1 bulan.",
-    en: "Your JoSe cannot be renewed from here. Press **Buy 1 month**, then use the code in JoSe with the email and password you already have. Your account gets 1 more month.",
+    id: "JoSe kamu belum tersambung ke Discord ini, jadi pilih yang cocok.\n\n**JoSe masih bisa dibuka?** Buka Pengaturan, tekan **Sambungkan**, ketik kodenya di sini dengan `/sambung`, lalu tekan **Perpanjang 1 bulan** lagi.\n\n**JoSe sudah terkunci?** Tekan **Beli 1 bulan**, lalu pakai kodenya di JoSe dengan email dan kata sandi lamamu. Akunmu bertambah 1 bulan.",
+    en: "Your JoSe is not connected to this Discord account yet, so pick what fits.\n\n**Can you still open JoSe?** Go to Settings, press **Connect**, type the code here with `/sambung`, then press **Renew for 1 month** again.\n\n**Is JoSe locked?** Press **Buy 1 month**, then use the code in JoSe with the email and password you already have. Your account gets 1 more month.",
   },
 };
 
@@ -64,9 +64,11 @@ export function offerMessage(lang: Lang, account: { canRenew: boolean; paidUntil
     ],
     footer: { text: SHOP_TEXT.madeBy[lang] },
   };
+  // Renewing is always offered: an account that is not connected here yet is told what to do when it is pressed.
+  const renew = (style: 2 | 3) => button(style, T(lang, "🔁 Perpanjang 1 bulan", "🔁 Renew for 1 month"), "jose:buy:renew");
   const buttons = account.canRenew
-    ? row(button(3, T(lang, "🔁 Perpanjang 1 bulan", "🔁 Renew for 1 month"), "jose:buy:renew"), button(2, T(lang, "➕ Beli untuk akun lain", "➕ Buy for another account"), "jose:buy:new"))
-    : row(button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), "jose:buy:new"));
+    ? row(renew(3), button(2, T(lang, "➕ Beli untuk akun lain", "➕ Buy for another account"), "jose:buy:new"))
+    : row(button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), "jose:buy:new"), renew(2));
   return { embeds: [card, ...more], components: [buttons] };
 }
 
@@ -95,7 +97,8 @@ export const rupiah = (lang: Lang, amount: number) => `Rp ${String(Math.trunc(am
 // ---- in the buyer's private thread (the buyer is mentioned, so they get a notification) ----
 
 // The pay buttons carry the kind of sale, the buyer's language and the order number (see jose-deliver.ts).
-const payId = (what: "done" | "new", lang: Lang, kind: Kind, order: string) => `jose:pay:${what}:${kind === "renew" ? "r" : "n"}:${lang}:${order}`;
+const payId = (what: "done" | "new", lang: Lang, kind: Kind, order: string, amount?: number) =>
+  `jose:pay:${what}:${kind === "renew" ? "r" : "n"}:${lang}:${amount ? `${Math.trunc(amount)}:` : ""}${order}`;
 const newQrButton = (lang: Lang, kind: Kind, order: string) => button(1, T(lang, "🔄 QR baru", "🔄 New QR"), payId("new", lang, kind, order));
 
 // The QR, its amount already filled in. The picture is attached to the same message as `file`. `until` is written as
@@ -134,7 +137,7 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
         footer: { text: steps(lang, 2) },
       },
     ],
-    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), payId("done", lang, kind, order)), newQrButton(lang, kind, order), button(2, T(lang, "❓ QR tidak bisa dibayar?", "❓ QR not working?"), `jose:pay:qr:${lang}:${Math.trunc(amount)}`))],
+    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), payId("done", lang, kind, order, amount)), newQrButton(lang, kind, order))],
   };
 }
 
@@ -151,13 +154,6 @@ export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, or
     allowed_mentions: ping(buyer),
     ...(kind ? { components: [row(newQrButton(lang, kind, order))] } : {}),
   };
-}
-
-// "QR not working?": the plain QR of the shop, on which the buyer types the amount.
-export function staticQrMessage(lang: Lang, amount: number, picture: string | null): MessageBody {
-  const sum = rupiah(lang, amount);
-  if (!picture) return { embeds: [{ description: T(lang, "QR cadangannya belum dipasang. Tulis di thread ini, admin akan bantu.", "The spare QR is not set up yet. Write in this thread and an admin will help."), color: WAIT }] };
-  return { embeds: [{ description: T(lang, `Pakai QR ini, lalu ketik jumlahnya **persis ${sum}**.`, `Use this QR and type **exactly ${sum}**.`), color: COLOR, image: { url: picture } }] };
 }
 
 // "I have paid" while nothing has been seen. `told`: the owner has a card about it.

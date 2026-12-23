@@ -1,7 +1,7 @@
 // The verification channel: a newcomer sees one channel, #verifikasi, and picks who they are. A message with buttons
 // sits there (made and kept up to date by the 10-minute run, see ensureVerifyPanel):
 //   "Saya pembeli JoSe"       opens a box for the short code from JoSe and then does what /sambung does (jose-connect.ts);
-//   "Saya ingin beli JoSe"    the shop (jose-shop.ts), only while the owner's payment message is pinned in #pesanan-jose;
+//   "Saya ingin beli JoSe"    the shop (jose-shop.ts), only while #pesanan-jose exists and the account server is bound;
 //   "Saya bukan pembeli"      opens the Jompt rooms only.
 // The first and the last end by giving the role that opens the Jompt rooms (Kitten, the role the rest of the bot already needs).
 // Nothing happens until the channel exists: a server without #verifikasi never sees any of this.
