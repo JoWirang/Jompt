@@ -4,7 +4,7 @@
 // name of the buyer: only a short code that the buyer typed, their Discord user id, and who should have the role.
 import "server-only";
 import { discord, type BotConfig } from "./api";
-import { slug } from "./names";
+import { slug, VERIFIED_ROLE } from "./names";
 
 export interface RoleChange {
   user: string;
@@ -42,6 +42,33 @@ export async function buyerRoleId(cfg: BotConfig): Promise<string | null> {
   if (/^\d{15,21}$/.test(fixed)) return fixed;
   const roles = await discord<{ id: string; name: string }[]>("GET", `/guilds/${cfg.guildId}/roles`, cfg.token);
   return roles.find((r) => slug(r.name) === "pembeli")?.id ?? null;
+}
+
+// Both roles with one call: Pembeli (the JoSe rooms) and the role that opens the Jompt rooms (JOSE_MEMBER_ROLE_ID, or
+// the role called Kitten). A role that does not exist is null.
+export async function rolesOf(cfg: BotConfig): Promise<{ buyer: string | null; verified: string | null }> {
+  const id = (name: string) => {
+    const fixed = (process.env[name] ?? "").trim();
+    return /^\d{15,21}$/.test(fixed) ? fixed : null;
+  };
+  let buyer = id("JOSE_BUYER_ROLE_ID");
+  let verified = id("JOSE_MEMBER_ROLE_ID");
+  if (buyer && verified) return { buyer, verified };
+  const roles = await discord<{ id: string; name: string }[]>("GET", `/guilds/${cfg.guildId}/roles`, cfg.token);
+  buyer ??= roles.find((r) => slug(r.name) === "pembeli")?.id ?? null;
+  verified ??= roles.find((r) => slug(r.name) === VERIFIED_ROLE)?.id ?? null;
+  return { buyer, verified };
+}
+
+// Gives a role; false (and a line in the log, without the member) when Discord refuses.
+export async function giveRole(cfg: BotConfig, user: string, role: string): Promise<boolean> {
+  try {
+    await discord("PUT", `/guilds/${cfg.guildId}/members/${user}/roles/${role}`, cfg.token);
+    return true;
+  } catch (err) {
+    console.error("A role could not be given", err instanceof Error ? err.message : err);
+    return false;
+  }
 }
 
 export const isUserId = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);

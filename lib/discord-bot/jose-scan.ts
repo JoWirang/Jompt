@@ -13,6 +13,7 @@ import { botToken, deleteMessage, discord, postReply, putGuildCommands, sendDm, 
 import { note } from "./audit";
 import { ensureJoseRule, joseExempt } from "./automod";
 import { guessLang, looksLikeQuestion } from "./jose-faq";
+import { ensureVerifyPanel } from "./jose-verify";
 import { detectSecret, purchaseCodePattern, type SecretKind } from "./jose-secrets";
 import { faqReply, ownerOf, textChannel, unknownText, type GuildChannel } from "./jose";
 import { JOSE, slug } from "./names";
@@ -108,6 +109,18 @@ export async function joseTick(cfg: BotConfig, at: number, opts: { commands: Com
     } catch (err) {
       fail("automod", err);
     }
+  }
+
+  // The verification message in #verifikasi (nothing at all while that channel does not exist).
+  try {
+    const r = await ensureVerifyPanel(cfg, channels);
+    if (r !== "none") spent++;
+    if (r === "created" || r === "updated") {
+      spent++;
+      out.synced.push(`verify panel ${r}`);
+    }
+  } catch (err) {
+    fail("verify panel", err);
   }
 
   // 2. What was written in the last 10 minutes.

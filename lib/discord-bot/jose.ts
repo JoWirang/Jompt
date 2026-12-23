@@ -8,6 +8,7 @@ import "server-only";
 import { botConfig, discord, postMessage, type BotConfig, type Embed, type MessageBody } from "./api";
 import { record } from "./audit";
 import { field, modal, safeLink } from "./community";
+import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
 import { canonicalCommand, isJoseName, JOSE, slug } from "./names";
 import { optionValue, userIdOf } from "./search";
@@ -208,16 +209,16 @@ export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown |
 
 export async function joseComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const m = /^jose:rilis:(send|cancel):(\d{1,9})$/.exec(i.data?.custom_id ?? "");
-  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : null;
+  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : verifyComponent(i, lang);
 }
 
 export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | null> {
-  return i.data?.custom_id === "jose:m:rilis" ? rilisSubmit(i, lang) : null;
+  return i.data?.custom_id === "jose:m:rilis" ? rilisSubmit(i, lang) : verifyModal(i, lang);
 }
 
 // The deferral that fits each of these (see defer.ts): /rilis answers with a form at once, so it is not deferred.
 export const joseDeferral = {
   command: (name: string, i: Interaction) => (name === "tanya" ? { type: 5 as const, ephemeral: !isJoseName(i.channel?.name) } : null),
-  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : null),
-  modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : null),
+  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : verifyDeferral.component(id)),
+  modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : verifyDeferral.modal(id)),
 };

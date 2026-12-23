@@ -19,6 +19,11 @@ export const JOSE = {
   chat: "jose-ngobrol",
 } as const;
 
+// The one channel a newcomer sees (it holds the verification buttons, see jose-verify.ts) and the role that opens
+// the Jompt rooms. It is the role the Jompt features already look for (the +3 bonus, token events, ranks).
+export const VERIFY_CHANNEL = "verifikasi";
+export const VERIFIED_ROLE = "kitten";
+
 // English names for the JoSe commands: /ask does what /tanya does, /release what /rilis does and /connect what
 // /sambung does. The registered alias is a copy of the original (except /connect, whose option is called "code"),
 // and the bot turns the alias back into the original name first.

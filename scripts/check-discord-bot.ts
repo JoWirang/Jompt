@@ -20,6 +20,7 @@ import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } 
 import { isJoseName } from "../lib/discord-bot/names";
 import { akunHooks, type BotDiscord, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { roleSync } from "../lib/discord-bot/jose-roles";
+import { ensureVerifyPanel, VERIFY_CONTENT, verifyPanel } from "../lib/discord-bot/jose-verify";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
 import { hexToBytes, sameSecret, verifyDiscordRequest } from "../lib/discord-bot/verify";
@@ -77,6 +78,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   }
   if (/^\/guilds\/\d+\/roles$/.test(path) && (init.method ?? "GET") === "GET") return json(guildRoles);
   if (/^\/guilds\/\d+\/members\/\d+\/roles\/\d+$/.test(path)) return roleAnswer(init.method ?? "PUT", path.split("/")[4]);
+  if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "PATCH") return json({ id: path.split("/")[4] });
   if (path === "/users/@me/channels") return json({ id: "999000999000999000" });
   if (/^\/guilds\/\d+\/channels$/.test(path)) return json(guildChannels);
   if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE") return denyDelete ? json({ message: "Missing Permissions", code: 50013 }, 403) : new Response(null, { status: 204 });
@@ -508,7 +510,8 @@ async function main() {
   // ---- /sambung and the role Pembeli ----
   const ROLE = "400000000000000009";
   const GUILD = "111222333444555777";
-  guildRoles = [{ id: "400000000000000001", name: "Kitten" }, { id: ROLE, name: "💳・Pembeli" }];
+  const KITTEN = "400000000000000008";
+  guildRoles = [{ id: KITTEN, name: "🐱 Kitten" }, { id: ROLE, name: "💳・Pembeli" }];
   type Connected = Awaited<ReturnType<BotDiscord["connectMember"]>>;
   const doorLog: { fn: string; arg: unknown }[] = [];
   let connectAnswer: Connected | Error = { result: "connected", active: true, paidUntil: null };
@@ -543,7 +546,7 @@ async function main() {
   doorLog.length = 0;
   const c1 = await connectAs("sambung", "kode");
   check("/sambung: the code goes to the account server with the user id of the signed interaction, never one from an option", doorLog.length === 2 && JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), doorLog);
-  check("/sambung: an active subscription gets the role at once, it is reported as given, and the answer is private", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${ROLE}` && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && c1.data?.flags === 64 && /Berhasil/.test(c1.data?.content ?? ""), c1);
+  check("/sambung: an active subscription gets Kitten (the Jompt rooms) and Pembeli at once, Pembeli is reported as given, and the answer is private and points to #jose-mulai-di-sini", roleCalls().length === 2 && roleCalls().every((c) => c.method === "PUT") && roleCalls().map((c) => c.path).join() === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN},/guilds/${GUILD}/members/${BUYER}/roles/${ROLE}` && (c1.data?.content ?? "").includes(`<#${CH.start}>`) && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && c1.data?.flags === 64 && /Berhasil/.test(c1.data?.content ?? ""), c1);
   const c1en = await connectAs("connect", "code", {}, "en-US");
   check("/connect: the same in English, with its own option name", /You now have the buyer role/.test(c1en.data?.content ?? "") && JSON.stringify(doorLog[2]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), c1en);
   const spaced = await connectAs("sambung", "kode", {}, "id", "  d92z bswj  ");
@@ -554,11 +557,11 @@ async function main() {
   connectAnswer = { result: "connected", active: false, paidUntil: 1 };
   const c2 = await connectAs("sambung", "kode");
   const c2en = await connectAs("sambung", "kode", {}, "en-US");
-  check("/sambung: connected but not active gives no role and says the subscription is over (both languages)", roleCalls().length === 0 && /sudah habis/.test(c2.data?.content ?? "") && /subscription is over/.test(c2en.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone"));
+  check("/sambung: connected but not active gives Kitten only (never Pembeli), says the subscription is over, and nothing is reported (both languages)", roleCalls().length === 2 && roleCalls().every((c) => c.path.endsWith(`/roles/${KITTEN}`)) && /sudah habis/.test(c2.data?.content ?? "") && /subscription is over/.test(c2en.data?.content ?? "") && /Ruang Jompt sudah terbuka/.test(c2.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone"));
   connectAnswer = { result: "wrong_code" };
   const c3 = await connectAs("sambung", "kode");
   const c3en = await connectAs("sambung", "kode", {}, "en-US");
-  check("/sambung: a wrong or old code says so and where to get a new one (both languages)", /salah atau sudah kedaluwarsa/.test(c3.data?.content ?? "") && /wrong or too old/.test(c3en.data?.content ?? "") && roleCalls().length === 0);
+  check("/sambung: a wrong or old code says so and where to get a new one (both languages), and gives no role", /salah atau sudah kedaluwarsa/.test(c3.data?.content ?? "") && /wrong or too old/.test(c3en.data?.content ?? "") && roleCalls().length === 2);
   connectAnswer = { result: "slow_down", waitMs: 150000 };
   const c4 = await connectAs("sambung", "kode");
   const c4en = await connectAs("sambung", "kode", {}, "en-US");
@@ -581,7 +584,7 @@ async function main() {
   const c6 = await connectAs("sambung", "kode");
   roleAnswer = () => new Response(null, { status: 204 });
   console.error = keepErr;
-  check("/sambung: when the role cannot be given the buyer hears it follows, and it is not reported as done", /menyusul paling lama 10 menit/.test(c6.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone") && roleCalls().length === 1);
+  check("/sambung: when no role can be given the buyer hears it follows, and it is not reported as done", /menyusul paling lama 10 menit/.test(c6.data?.content ?? "") && !/terbuka/.test((c6.data?.content ?? "").replace("belum terbuka", "")) && !doorLog.some((d) => d.fn === "rolesDone") && roleCalls().length === 2);
   const roleless = guildRoles;
   guildRoles = [];
   console.error = () => undefined;
@@ -599,6 +602,89 @@ async function main() {
   check("/sambung: answered after 'thinking' (the door and the role are network calls), privately; /connect too", deferralOf({ ...live, member, type: 2, data: { name: "sambung" } })?.ephemeral === true && deferralOf({ ...live, member, type: 2, data: { name: "connect" } })?.ephemeral === true);
   const sameBut = (a: string, b: string) => JSON.stringify({ ...wantedDefs.find((d) => d.name === a), name: "", options: undefined }) === JSON.stringify({ ...wantedDefs.find((d) => d.name === b), name: "", options: undefined });
   check("/connect is /sambung with the option called code (everything else the same)", sameBut("sambung", "connect"));
+
+  // ---- the verification channel ----
+  const VERIFY = "400000000000000020";
+  const withVerify = [...guildChannels, { id: VERIFY, name: "✅・verifikasi", type: 0 }];
+  const cfgV = { token: "t.o.k", applicationId: "111222333444555666", guildId: GUILD };
+  const pressAs = (customId: string, locale = "id", extra: Partial<Interaction> = {}) => handleInteraction({ type: 3, locale, member: { user: { id: BUYER } }, data: { custom_id: customId }, ...extra }) as Promise<Any>;
+  const submitAs = (code: string, locale = "id", extra: Partial<Interaction> = {}) => handleInteraction({ type: 5, locale, member: { user: { id: BUYER } }, data: { custom_id: "jose:v:code", components: [{ components: [{ custom_id: "kode", value: code }] }] }, ...extra }) as Promise<Any>;
+  const keepE = console.error;
+  console.error = () => undefined;
+
+  const pressBuyer = await pressAs("jose:v:buyer");
+  const boxFields = pressBuyer.data?.components ?? [];
+  check("verify: 'I bought JoSe' opens a box with one required field for the code, within Discord's limits, in both languages", pressBuyer.type === 9 && pressBuyer.data?.custom_id === "jose:v:code" && boxFields.length === 1 && boxFields[0].components[0].custom_id === "kode" && (pressBuyer.data?.title ?? "").length <= 45 && (boxFields[0].components[0].label ?? "").length <= 45 && /Kode dari JoSe/.test(boxFields[0].components[0].label ?? "") && (((await pressAs("jose:v:buyer", "en-US")).data?.components ?? [])[0].components[0].label ?? "") === "Code from JoSe", pressBuyer);
+  check("verify: the button opens the box at once, the other button and the box's answer are deferred and private", deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:buyer" } }) === null && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:other" } })?.type === 5 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:other" } })?.ephemeral === true && deferralOf({ ...live, member, type: 5, data: { custom_id: "jose:v:code" } })?.type === 5 && deferralOf({ ...live, member, type: 5, data: { custom_id: "jose:v:code" } })?.ephemeral === true);
+
+  calls.length = 0;
+  doorLog.length = 0;
+  connectAnswer = { result: "connected", active: true, paidUntil: null };
+  const sub1 = await submitAs("  D92Z-BSWJ ");
+  check("verify: a correct code goes through the same path as /sambung (user id from the interaction), gives Kitten and Pembeli, reports Pembeli, and links to #jose-mulai-di-sini", JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }) && roleCalls().length === 2 && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && /Berhasil/.test(sub1.data?.content ?? "") && (sub1.data?.content ?? "").includes(`<#${CH.start}>`) && sub1.data?.flags === 64, sub1);
+  calls.length = 0;
+  doorLog.length = 0;
+  const sub2 = await submitAs("JOSE-7K2M-QX9P-4HTB");
+  const sub2en = await submitAs("jose-7k2m-qx9p-4htb", "en-US");
+  check("verify: a pasted purchase code is never passed on: no call to the account server, no role, and the answer says what to use (both languages)", doorLog.length === 0 && roleCalls().length === 0 && /Itu kode pembelian/.test(sub2.data?.content ?? "") && /That is a purchase code/.test(sub2en.data?.content ?? "") && !JSON.stringify([sub2, sub2en]).includes("7K2M"));
+  const sambungPaste = await connectAs("sambung", "kode", {}, "id", "JOSE-7K2M-QX9P-4HTB");
+  check("verify: /sambung treats a pasted purchase code the same way", doorLog.length === 0 && /Itu kode pembelian/.test(sambungPaste.data?.content ?? ""));
+  connectAnswer = { result: "wrong_code" };
+  const sub3 = await submitAs("ZZZZ-ZZZZ");
+  connectAnswer = { result: "connected", active: false, paidUntil: 1 };
+  calls.length = 0;
+  const sub4 = await submitAs("D92Z-BSWJ", "en-US");
+  check("verify: a wrong code is refused with the same note, and a lapsed subscription gets the Jompt rooms only", /salah atau sudah kedaluwarsa/.test(sub3.data?.content ?? "") && roleCalls().length === 1 && roleCalls()[0].path.endsWith(`/roles/${KITTEN}`) && /subscription is over/.test(sub4.data?.content ?? "") && /Jompt rooms are open/.test(sub4.data?.content ?? ""));
+  connectAnswer = { result: "connected", active: true, paidUntil: null };
+
+  // the role that opens the Jompt rooms cannot be given: say so, do not claim the rooms are open
+  const noKitten = guildRoles;
+  guildRoles = [{ id: ROLE, name: "Pembeli" }];
+  calls.length = 0;
+  const sub5 = await submitAs("D92Z-BSWJ");
+  guildRoles = noKitten;
+  check("verify: when the Jompt role cannot be given the buyer is told so plainly (Pembeli was given, the Jompt rooms are not open)", /belum bisa membuka ruang Jompt/.test(sub5.data?.content ?? "") && !/Berhasil/.test(sub5.data?.content ?? ""), sub5);
+  roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
+  const sub6 = await submitAs("D92Z-BSWJ", "en-US");
+  check("verify: when neither role can be given nobody is told a room is open", !/are open|rooms for buyers are open/.test(sub6.data?.content ?? "") && /follows within 10 minutes/.test(sub6.data?.content ?? ""), sub6);
+  roleAnswer = () => new Response(null, { status: 204 });
+
+  calls.length = 0;
+  doorLog.length = 0;
+  const other = await pressAs("jose:v:other");
+  check("verify: 'I did not buy it' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /Ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && other.data?.flags === 64);
+  roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
+  const other403 = await pressAs("jose:v:other");
+  roleAnswer = () => new Response(null, { status: 204 });
+  check("verify: and when that fails it says the rooms are not open", /ruangnya belum terbuka/.test(other403.data?.content ?? "") && !/sudah terbuka/.test(other403.data?.content ?? ""));
+  const notHereBtn = await pressAs("jose:v:other", "en-US", { guild_id: "123123123123123123" });
+  const dmBtn = (await handleInteraction({ type: 3, locale: "en-US", user: { id: BUYER }, data: { custom_id: "jose:v:buyer" } })) as Reply;
+  check("verify: from another server or a DM the buttons give nothing", /only works in the Jompt server/.test(notHereBtn.data?.content ?? "") && /only works in the Jompt server/.test(dmBtn.data?.content ?? ""));
+
+  // the message in #verifikasi
+  calls.length = 0;
+  channelMessages = { [VERIFY]: [] };
+  const none = await ensureVerifyPanel(cfgV, guildChannels);
+  check("verify panel: no #verifikasi channel, no call at all", none === "none" && calls.length === 0);
+  const made = await ensureVerifyPanel(cfgV, withVerify);
+  const madeBody = postsTo(VERIFY)[0]?.body as { content: string; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[] } };
+  check("verify panel: made once with the text and two buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && madeBody.content === VERIFY_CONTENT && madeBody.content.length < 2000 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:buyer,jose:v:other" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0);
+  check("verify panel: the text names the steps in Indonesian and English and none of the owner's agents", /Pengaturan, Role Pembeli/.test(VERIFY_CONTENT) && /Settings, Buyer role/.test(VERIFY_CONTENT) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(VERIFY_CONTENT));
+  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: VERIFY_CONTENT, components: verifyPanel().components }, { id: "8", author: { bot: false }, content: "halo" }] };
+  calls.length = 0;
+  const same = await ensureVerifyPanel(cfgV, withVerify);
+  check("verify panel: running again changes nothing (one read, no second message)", same === "same" && calls.length === 1 && calls[0].method === "GET");
+  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: "old text", components: verifyPanel().components }] };
+  calls.length = 0;
+  const edited = await ensureVerifyPanel(cfgV, withVerify);
+  check("verify panel: an out-of-date message is edited in place, not posted again", edited === "updated" && calls.some((c) => c.method === "PATCH" && c.path === `/channels/${VERIFY}/messages/7`) && postsTo(VERIFY).length === 0);
+  channelMessages = { [VERIFY]: [{ id: "9", author: { bot: true }, content: "some other bot's message", components: [] }] };
+  calls.length = 0;
+  const other2 = await ensureVerifyPanel(cfgV, withVerify);
+  check("verify panel: another message in the channel is left alone", other2 === "created" && !calls.some((c) => c.method === "PATCH" || c.method === "DELETE"));
+  channelMessages = {};
+  console.error = keepE;
+  check("welcome DM: with #verifikasi it points there first (buyers: the first button and the short code), without it the old text stays", welcomeText(new Map(), "555").includes("<#555>") && /Saya pembeli JoSe/.test(welcomeText(new Map(), "555")) && !/get-role/.test(welcomeText(new Map(), "555")) && /get-role/.test(welcomeText(new Map())) && welcomeText(new Map(), "555").length < 2000);
 
   // The scheduled run
   const U1 = "500000000000000001";

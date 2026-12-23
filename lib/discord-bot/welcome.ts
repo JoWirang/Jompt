@@ -5,12 +5,14 @@ import "server-only";
 import { DISCORD_BONUS } from "@/lib/prd/config";
 import { SITE } from "@/lib/site";
 import { discord, sendDm, type BotConfig } from "./api";
+import { slug, VERIFY_CHANNEL } from "./names";
 import { loadConfig, type Q } from "./store";
 
 export const WELCOME_WINDOW_MS = 10 * 60 * 1000;
 const PER_RUN = 10;
 
-export function welcomeText(config: Map<string, string>): string {
+// verifyChannel: the id of #verifikasi when the server has that channel (then it is the first place to go).
+export function welcomeText(config: Map<string, string>, verifyChannel?: string): string {
   const ch = (name: string) => (config.get(`channel:${name}`) ? `<#${config.get(`channel:${name}`)}>` : `#${name}`);
   return [
     "### 🐱 Meow, welcome to Jompt!",
@@ -23,7 +25,7 @@ export function welcomeText(config: Map<string, string>): string {
     `Be kind. No spam, scam links or adult content. Details in ${ch("rules")}.`,
     "",
     "🧭 **Where to go**",
-    `- ${ch("get-role")}: become a Kitten`,
+    verifyChannel ? `- <#${verifyChannel}>: pick who you are, then the rooms open` : `- ${ch("get-role")}: become a Kitten`,
     `- ${ch("prompt-lab")}: find templates`,
     `- ${ch("showcase")}: show your build`,
     `- ${ch("help")}: ask anything`,
@@ -31,7 +33,9 @@ export function welcomeText(config: Map<string, string>): string {
     `🤝 Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
     "",
     "💻 **Bought JoSe? / Pembeli JoSe?**",
-    "Once you have the **Pembeli** role, start in **#jose-mulai-di-sini**. · Setelah peranmu **Pembeli** aktif, mulai dari **#jose-mulai-di-sini**.",
+    verifyChannel
+      ? `Press **Saya pembeli JoSe** in <#${verifyChannel}> and paste the short code from JoSe (Settings, Buyer role, Connect), then start in **#jose-mulai-di-sini**. · Tekan **Saya pembeli JoSe** di <#${verifyChannel}> dan tempel kode pendek dari JoSe (Pengaturan, Role Pembeli, Sambungkan), lalu mulai dari **#jose-mulai-di-sini**.`
+      : "Once you have the **Pembeli** role, start in **#jose-mulai-di-sini**. · Setelah peranmu **Pembeli** aktif, mulai dari **#jose-mulai-di-sini**.",
     "-# *purr* See you around. 🐾",
   ].join("\n");
 }
@@ -50,7 +54,14 @@ export async function welcomeNewMembers(cfg: BotConfig, until: number, q?: Q): P
     })
     .slice(0, PER_RUN);
   if (!fresh.length) return { joined: 0, sent: 0 };
-  const text = welcomeText(await loadConfig(q));
+  let verifyChannel: string | undefined;
+  try {
+    const channels = await discord<{ id: string; name: string; type: number }[]>("GET", `/guilds/${cfg.guildId}/channels`, cfg.token);
+    verifyChannel = channels.find((c) => (c.type === 0 || c.type === 5) && slug(c.name) === VERIFY_CHANNEL)?.id;
+  } catch {
+    /* the usual text is fine */
+  }
+  const text = welcomeText(await loadConfig(q), verifyChannel);
   let sent = 0;
   for (const m of fresh) {
     try {

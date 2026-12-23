@@ -36,6 +36,9 @@ const CODE_SHAPE = /\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{4,8}(?:-[A-Z0-
 // short code of /sambung (XXXX-XXXX) is not one: it works once and for 15 minutes, so it needs no deleting.
 const JOSE_CODE = /\bJOSE(?:-[A-HJKMNP-Z2-9]{4}){3}\b/i;
 
+// Somebody pasted the purchase code where the short code of /sambung belongs.
+export const looksLikePurchaseCode = (text: string): boolean => JOSE_CODE.test(text.normalize("NFKC"));
+
 const clean = (v: string) => v.replace(/^["'`(\[<]+|["'`)\]>.,;!?]+$/g, "");
 const hasDigitOrSymbol = (v: string) => /[0-9]|[^\p{L}\p{N}]/u.test(v);
 
