@@ -83,7 +83,8 @@ The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message whil
    server (`placeSale`) before anything else, and posts the QR picture with the amount, until when it is good (Discord
    time, so the countdown runs by itself) and three buttons. Pressing again leads to the same thread with a new QR
    message there; only the newest keeps its buttons. A deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
-   opened"; any other failure is tried once more first. `cannot_renew` offers **Beli untuk akun lain**.
+   opened"; any other failure is tried once more first. `cannot_renew` offers **Beli 1 bulan** (a new sale: the
+   buyer enters its code in JoSe with the email and password they already have, and the account gets a month).
    **QR baru** calls `openSale` again for the buyer the message names and puts the new QR in place of the pressed
    message. Something already paid is delivered instead, so no second sale is opened. A payment after the 15 minutes
    is still recognised: the bot never cancels anything.

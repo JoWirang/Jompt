@@ -32,8 +32,8 @@ export const SHOP_TEXT = {
   madeBy: { id: "JoSe dibuat oleh Jompt, tidak terkait dengan Meta atau Muse.", en: "JoSe is made by Jompt and is not affiliated with Meta or Muse." },
   cannotOpen: { id: "Tokonya sedang tidak bisa dibuka. Coba lagi sebentar lagi.", en: "The shop cannot be opened right now. Try again in a moment." },
   cannotRenew: {
-    id: "Akunmu tidak bisa diperpanjang otomatis. Kamu bisa beli untuk akun lain.",
-    en: "Your account cannot be renewed automatically. You can buy for another account instead.",
+    id: "JoSe kamu tidak bisa diperpanjang langsung dari sini. Tekan **Beli 1 bulan**, lalu pakai kodenya di JoSe dengan email dan kata sandi lamamu. Akunmu bertambah 1 bulan.",
+    en: "Your JoSe cannot be renewed from here. Press **Buy 1 month**, then use the code in JoSe with the email and password you already have. Your account gets 1 more month.",
   },
 };
 
@@ -86,7 +86,7 @@ export function threadNote(lang: Lang, state: "placed" | "open", guild: string, 
 }
 
 export function cannotRenewMessage(lang: Lang): MessageBody {
-  return { embeds: [{ description: SHOP_TEXT.cannotRenew[lang], color: WAIT }], components: [row(button(3, T(lang, "➕ Beli untuk akun lain", "➕ Buy for another account"), "jose:buy:new"))] };
+  return { embeds: [{ description: SHOP_TEXT.cannotRenew[lang], color: WAIT }], components: [row(button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), "jose:buy:new"))] };
 }
 
 // Rp 20.037 in Indonesian, Rp 20,037 in English.
@@ -127,7 +127,7 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
     allowed_mentions: ping(buyer),
     embeds: [
       {
-        title: renew ? T(lang, "📲 Bayar perpanjangan 1 bulan", "📲 Pay your 1 month renewal") : T(lang, "📲 Bayar JoSe 1 bulan", "📲 Pay for 1 month of JoSe"),
+        title: renew ? T(lang, "📲 Bayar perpanjangan 1 bulan", "📲 Pay for your 1-month renewal") : T(lang, "📲 Bayar JoSe 1 bulan", "📲 Pay for 1 month of JoSe"),
         description: text.join("\n\n"),
         color: COLOR,
         image: { url: `attachment://${file}` },
@@ -202,7 +202,7 @@ export function renewedMessage(lang: Lang, buyer: string, paidUntil: number): Me
     embeds: [
       {
         title: T(lang, "✅ JoSe kamu diperpanjang", "✅ Your JoSe is renewed"),
-        description: T(lang, `Pembayaran diterima. JoSe kamu aktif sampai ${date}. Kalau JoSe-nya terkunci, tekan **Sudah bayar** di sana.`, `Payment received. Your JoSe is active until ${date}. If JoSe is locked, press **I have paid** there.`),
+        description: T(lang, `Pembayaran diterima. JoSe kamu aktif sampai ${date}. Kalau JoSe-nya terkunci, tekan **Cek lagi** di sana.`, `Payment received. Your JoSe is active until ${date}. If JoSe is locked, press **Check again** there.`),
         color: DONE,
         footer: { text: steps(lang, 5) },
       },
