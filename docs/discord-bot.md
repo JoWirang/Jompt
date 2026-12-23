@@ -63,48 +63,58 @@ The bot finds them by name.
 | FAQ in `jose-tanya-jawab` | Every 10 minutes the bot reads the last 10 minutes of that channel. A question (a question mark or a question word) that is not a reply, not from the owner and not from a bot gets an answer as a reply, or "I do not know" plus a call to the owner. At most 5 answers and 3 owner calls per run, one reply per person per run. |
 | Passwords and purchase codes | Two layers. **Discord AutoMod** rule `Jompt: JoSe secrets` blocks the message before anyone sees it (regex for "password: …", "kode pembelian: …", API keys, `mail:password`; the sender sees a bilingual note; no alert, since an alert would copy the secret into `#mod-log`). It applies to the `jose-…` channels only: every other channel is exempt, so a question about passwords in `#help` is left alone. **The scan** (the same 10-minute read of `jose-tanya-jawab`, `jose-saran`, `jose-ngobrol`) deletes what slipped through (needs **Manage Messages** in those channels), sends the writer a bilingual reminder by DM and notes it in `#mod-log` *without the content* (`discord_log` kind `jose-secret`). The owner is never policed, and AutoMod skips members with Manage Server anyway. A screenshot of a private chat cannot be detected; the rules say not to send one. |
 | `/sambung code` (alias `/connect`) | The buyer opens JoSe (Settings, "Role Pembeli", Sambungkan), gets a code such as `D92Z-BSWJ` (one use, 15 minutes) and types it here. Everyone in the server may use it; the answer is always private. The code goes to the JoSe account server through an inner door (below), together with the user id of the signed interaction (never one from an option). Active subscription: the role Pembeli is given at once. Subscription over: no role, and it comes by itself after renewing. Wrong or old code, too many tries, and "server cannot be reached" each have their own answer in Indonesian and English. If giving the role fails the buyer hears it follows within 10 minutes. The typed code is never repeated or logged. |
-| Verification channel | When a channel called `verifikasi` exists (emoji in front is fine), the `*/10` run makes one message there (a card) with two buttons (three while JoSe is on sale, see **Selling JoSe**) and keeps it up to date (one read per run; edited in place when the text changes, never posted twice). **I bought JoSe** opens a box for the short code and then does exactly what `/sambung` does (`connectWithCode` in `jose-connect.ts`), **I did not buy it** only gives the role that opens the Jompt rooms. That role is **Kitten**, because the +3 bonus, token events, ranks and the bot itself already need it (`VERIFIED_ROLE` in `names.ts`; `JOSE_MEMBER_ROLE_ID` overrides it with an id). Every correct code gives it, an active subscription also gives Pembeli, so a lapsed buyer keeps the Jompt rooms. A pasted purchase code (`JOSE-…`) is never passed to the account server; the answer says which code to use. When Discord refuses a role the answer says so and never claims a room is open. Nothing happens in a server without that channel. The welcome DM points to the channel when it exists. |
-| The role by itself | Every 10 minutes (`/api/discord/roles`, first job of the `*/10` run) the bot asks the account server whose role is not as it should be (at most 20), gives or takes the role (whoever is given Pembeli is given Kitten too, since a buyer from the shop never pressed a verification button; taking Pembeli leaves Kitten), and reports what worked. A run with nothing to do is one call through the door and nothing else (no Discord call, no database). Member left the server (Discord 10007): reported done. 403 (role order or permission): the run stops and reports nothing, the error is logged. 429 or 5xx: not reported, the next run tries again. People who got Pembeli by hand are never touched: the account server only speaks about members who connected. |
+| Verification channel | When a channel called `verifikasi` exists (emoji in front is fine), the 10-minute run makes one message there (a card) with two buttons (three while JoSe is on sale, see **Selling JoSe**) and keeps it up to date (one read per run; edited in place when the text changes, never posted twice). **I bought JoSe** opens a box for the short code and then does exactly what `/sambung` does (`connectWithCode` in `jose-connect.ts`), **I did not buy it** only gives the role that opens the Jompt rooms. That role is **Kitten**, because the +3 bonus, token events, ranks and the bot itself already need it (`VERIFIED_ROLE` in `names.ts`; `JOSE_MEMBER_ROLE_ID` overrides it with an id). Every correct code gives it, an active subscription also gives Pembeli, so a lapsed buyer keeps the Jompt rooms. A pasted purchase code (`JOSE-…`) is never passed to the account server; the answer says which code to use. When Discord refuses a role the answer says so and never claims a room is open. Nothing happens in a server without that channel. The welcome DM points to the channel when it exists. |
+| The role by itself | Every 10 minutes (`/api/discord/roles`) the bot asks the account server whose role is not as it should be (at most 20), gives or takes the role (whoever is given Pembeli is given Kitten too, since a buyer from the shop never pressed a verification button; taking Pembeli leaves Kitten), and reports what worked. A run with nothing to do is one call through the door and nothing else (no Discord call, no database). Member left the server (Discord 10007): reported done. 403 (role order or permission): the run stops and reports nothing, the error is logged. 429 or 5xx: not reported, the next run tries again. People who got Pembeli by hand are never touched: the account server only speaks about members who connected. |
 | Welcome DM | Has a line for JoSe buyers: start in `#jose-mulai-di-sini` once the Pembeli role is given. |
 
-**The door to the account server.** The JoSe account server is the Worker `jose-akun` in the same Cloudflare account. The site reaches it through the service binding `JOSE_AKUN` (`wrangler.jsonc`, entrypoint `BotDiscord`), an inner door the internet cannot reach: no address, no key, no HTTP route to add. Its methods (`connectMember`, `roleChanges`, `rolesDone`, and `customer` and `deliver` for the shop) are typed in `lib/discord-bot/jose-akun.ts`. The bot never receives an email address, and never asks a member for one or for a purchase code; the only purchase code it handles is the one `deliver` returns, which it writes in the buyer's private thread and keeps nowhere else. The server remembers who is connected and who has the role, so the bot has no table for this. Needed in Discord: the bot's role has *Manage Roles* and sits **above** `Pembeli`.
+**The door to the account server.** The JoSe account server is the Worker `jose-akun` in the same Cloudflare account. The site reaches it through the service binding `JOSE_AKUN` (`wrangler.jsonc`, entrypoint `BotDiscord`), an inner door the internet cannot reach: no address, no key, no HTTP route to add. Its methods (`connectMember`, `roleChanges`, `rolesDone`, and `customer`, `openSale`, `placeSale`, `salesToTell`, `salesTold` and `confirmSale` for the shop) are typed in `lib/discord-bot/jose-akun.ts`. The bot never receives an email address, and never asks a member for one or for a purchase code; the only purchase code it handles is the one `salesToTell` returns, which it writes in the buyer's private thread and keeps nowhere else. The server remembers who is connected and who has the role, so the bot has no table for this. Needed in Discord: the bot's role has *Manage Roles* and sits **above** `Pembeli`.
 
-### Selling JoSe (`jose-shop.ts`)
+### Selling JoSe (`jose-shop.ts`, `jose-deliver.ts`)
 
-The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message only while there is a channel
-`pesanan-jose` with a **pinned message written by the server owner that has text and a picture** (how to pay, and the
-QR). That is the whole setting: nothing about payment is in the code or a variable, because the repo is public. Unpin
-it and the button goes within 10 minutes.
+Sales are automatic. The account server makes the sale, its amount and the QR picture, and sees the money coming in
+(JoSe Admin on the owner's computer reads the payment notifications). The bot only shows the QR and writes the answer.
+The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message while there is a channel `pesanan-jose`.
 
 1. **Offer** (private): what JoSe is, three screenshots (`public/jose/<name>-<id|en>.webp`), the price, and **Beli 1
    bulan**. If `customer()` says the account can be renewed: **Perpanjang 1 bulan** (with the end date) and **Beli
    untuk akun lain**.
-2. **How to pay** (private): the pinned text and QR, then **Sudah bayar**.
-3. **Box:** sender name (required) and a picture of the payment (optional, File Upload in the modal).
-4. The bot makes a **private thread** under `#verifikasi` (buyer, bot, owner; further invites off) and writes the
-   order in `#pesanan-jose` with **Uang masuk, kirim** and **Uang belum masuk**.
+2. **Beli / Perpanjang**: `openSale({ user, renew })`. The same unpaid sale comes back for 3 days. The bot makes a
+   **private thread** under `#verifikasi` (buyer, bot, owner; further invites off), tells the server (`placeSale`)
+   before anything else, and posts the QR picture with the amount and two buttons. Pressing again leads to the same
+   thread; a deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
+   opened"; any other failure is tried once more first. `cannot_renew` offers **Beli untuk akun lain**.
+3. **Sending the code** (`deliverSales`, every minute through `/api/discord/sales`, and on each press below):
+   `salesToTell()`, write each answer in its thread (making the thread when there is none), take the buttons off the
+   QR, then `salesTold()` for those that were really written. A failed write comes again in the next run. A code is
+   never written twice in a thread, and never logged. A run handles 5 sales (the Worker's 50-call limit).
+4. **Saya sudah bayar** looks at once. If nothing has been seen the buyer is told the code comes by itself, and one
+   card goes to `#pesanan-jose` (buyer, amount, thread) with **Uang masuk, kirim**, for when the owner's computer is
+   off. However often it is pressed, one card per sale.
 5. **Uang masuk, kirim**: only the server owner's press counts (the id of the signed interaction; anyone else gets a
-   refusal and `deliver` is not called). `order` is the id of the order message and `user` is the buyer, so pressing
-   twice makes one code. The result is written in the thread first; only then do the buttons go and "Terkirim" appears.
-   A failed write keeps the buttons. `cannot_renew` sends the buyer nothing and offers **Kirim kode baru**.
-6. **Uang belum masuk** writes that in the thread; the order stays open.
+   refusal and `confirmSale` is not called). `done`: written as in step 3 and the card says "Terkirim". `held`: the
+   month cannot be added to any account, the buyer gets nothing, the card offers **Kirim kode baru**
+   (`asNew: true`). `unknown`: the sale is older than 90 days. A card whose sale the minute run delivers loses its
+   button by itself.
+6. **QR tidak bisa dibayar?** shows the shop's plain QR, on which the buyer types the exact amount: the newest
+   picture **pinned by the server owner** in `#pesanan-jose`. It is not in the code because the repo is public.
+   Without a pin the answer says to write in the thread.
 
-No table. An open order is an order message that still has buttons (their `custom_id` holds buyer, thread, renewal and
-language); a member can have one at a time. **To cancel an order, delete its message in `#pesanan-jose`.** After
-delivery the Pembeli and Kitten roles arrive through the 10-minute role run once the buyer signs in with the code: no
-second code. Every screen is a card built in `jose-ui.ts` (texts included): the offer shows the three screenshots as one gallery, the purchase code sits in a code block with a download button, and a footer shows the step (Pilih, Bayar, Dicek, Selesai). Nothing is said about refunds (not decided).
+No table in the bot. The Pembeli and Kitten roles arrive through the 10-minute role run once the buyer signs in with
+the code: no second code. Every screen is a card built in `jose-ui.ts` (texts included), with a footer showing the
+step (Pilih, Bayar, Dicek, Selesai) while paying. Nothing is said about refunds (not decided).
 
 Permissions needed: `pesanan-jose` hidden from `@everyone` and every role except the bot (View Channel, Send
 Messages, Embed Links, Attach Files, Read Message History); on `#verifikasi` the bot also needs **Create Private
-Threads** and **Send Messages in Threads**, and `@everyone` may **Send Messages in Threads** but still not in the
-channel. Anyone with *Manage Threads* there can read the order threads, so no other role should have it.
+Threads**, **Send Messages in Threads** and **Attach Files** (the QR), and `@everyone` may **Send Messages in Threads**
+but still not in the channel. Anyone with *Manage Threads* there can read the order threads, so no other role should
+have it.
 
 The seller's own purchase codes (`JOSE-7K2M-QX9P-4HTB`: four groups of four, no I, L, O, 0 or 1, any case) are built in: both layers delete them. For other codes (Mayar's, format not seen yet) the scan guesses the shape
 (`ABCD-1234-EFGH`, uppercase groups with a letter and a digit) and both layers catch "kode pembelian: …" with a digit
 in it. Set the variable to a JavaScript regular expression (e.g. `JOSE-\d{6}`) and both layers use it; look-around,
 back-references and nested repeats are refused.
 
-**Keeping itself in step.** The `*/10` run also compares the server's slash commands with the code (one GET) and
+**Keeping itself in step.** The 10-minute run also compares the server's slash commands with the code (one GET) and
 registers them when they differ, and once an hour makes or updates the AutoMod rule (exempt channels are recomputed
 when channels are added). No admin secret is needed for that. `JOSE_AUTOMOD=off` stops the AutoMod part.
 
@@ -152,14 +162,15 @@ keeps working without the bot). Never Administrator.
 | `lib/discord-bot/jose-akun.ts` | The door to the JoSe account server (types, the `JOSE_AKUN` binding, the role id). |
 | `lib/discord-bot/jose-connect.ts` | `/sambung`, `/connect`, and the code-to-roles answer the verification box shares. |
 | `lib/discord-bot/jose-verify.ts` | The verification message in `#verifikasi`, its buttons and the code box. |
-| `lib/discord-bot/jose-shop.ts` | Selling JoSe: offer, how to pay, the box, the private thread, the owner's order buttons. |
+| `lib/discord-bot/jose-shop.ts` | Selling JoSe: the offer, the private thread with the QR, "I have paid", the owner's button. |
+| `lib/discord-bot/jose-deliver.ts` + `app/api/discord/sales/route.ts` | The every-minute run that writes paid sales in their threads. |
 | `lib/discord-bot/jose-ui.ts` | The shop's cards and texts. |
 | `lib/discord-bot/jose-guild.ts` | The server owner and the channel list, for the JoSe files. |
 | `lib/discord-bot/jose-roles.ts` + `app/api/discord/roles/route.ts` | The 10-minute run that gives and takes the role Pembeli. |
 | `lib/discord-bot/names.ts` | Channel names without emoji (`slug`), the JoSe channel names. |
 | `lib/discord-bot/setup.ts` + `app/api/discord/setup/route.ts` | Setup actions (admin secret). |
 | `app/api/discord/tick/route.ts` | Runs the notice and the jobs (admin secret). Called by the cron triggers. |
-| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), `*/10` (the role Pembeli, welcome DM, then the JoSe channels). |
+| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), every minute (paid JoSe sales; every 10th minute also the role Pembeli, welcome DM, then the JoSe channels). |
 | `scripts/check-discord-bot.ts` | `npm run discord-bot:check`: offline checks with a fake Discord. |
 
 ## Settings (Cloudflare > Workers > jompt > Settings > Variables and Secrets)

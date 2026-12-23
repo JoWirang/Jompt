@@ -1,319 +1,241 @@
-// Selling JoSe through the bot (handoff from the JoSe chat, 23 Dec 2026). What a buyer sees, every answer private:
+// Selling JoSe through the bot (handoffs from the JoSe chat, 23 Dec 2026). Nobody has to press anything for a sale:
 //   "Saya ingin beli JoSe" in #verifikasi -> what JoSe is, three photos, the price, "Beli 1 bulan" (or "Perpanjang")
-//   -> how to pay and "Sudah bayar" -> a box for the sender's name and, if wanted, a picture of the payment
-//   -> a private thread under #verifikasi (buyer, bot, owner) and an order in #pesanan-jose (owner and bot only).
-// The owner checks the money by hand and presses "Uang masuk, kirim": the JoSe account server (jose-akun.ts) makes
-// the code or adds the month, and the bot writes it in the thread. Nothing is ever delivered by any other press.
+//   -> a private thread under #verifikasi (buyer, bot, owner) with a QR whose amount is already filled in
+//   -> once the JoSe account server sees the money, the code (or the new end date) appears there (jose-deliver.ts).
+// The server makes the sale, the amount and the picture, and knows when it is paid: the bot only shows and writes.
 //
-// No table: an open order is a message in #pesanan-jose that still has its buttons (their custom_id holds buyer,
-// thread, renewal and language), and that message's id is the order number the account server remembers. To cancel
-// an order the owner deletes its message.
+// For when the payment is not seen: "Saya sudah bayar" puts one card in #pesanan-jose (owner and bot only), where
+// the owner, who saw the money, presses "Uang masuk, kirim". Nobody else can make the server count a sale as paid.
 //
-// The payment instructions are not in the code (the repo is public): the owner writes them in #pesanan-jose, with the
-// QR picture attached, and pins that message. Without such a pin there is no buy button.
+// No table in the bot: the sales are kept by the account server. "QR tidak bisa dibayar?" shows the shop's plain QR,
+// which is not in the code (the repo is public): the owner attaches it in #pesanan-jose and pins that message.
 import "server-only";
-import { botConfig, discord, DiscordApiError, type BotConfig, type MessageBody } from "./api";
-import { isUserId, joseDoor, type BotDiscord } from "./jose-akun";
+import { botConfig, discord, type BotConfig } from "./api";
+import { joseDoor, type BotDiscord, type OpenSale } from "./jose-akun";
 import { memberOf, notHere } from "./jose-connect";
+import { addMember, customIds, deliverSales, historyOf, isDelivery, newThread, ORDER_BUTTON, orderOn, PAY_BUTTON, type Delivery, type Stored } from "./jose-deliver";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
-import { button, codeMessage, notFoundMessage, offerMessage, orderCard, orderedMessage, payMessage, renewedMark, renewedMessage, row, threadNote, WANT_BUTTON, type Kind } from "./jose-ui";
-import { ORDERS_CHANNEL, VERIFY_CHANNEL } from "./names";
+import { cannotRenewMessage, button, notSeenText, offerMessage, paidCard, qrMessage, row, SHOP_TEXT, staticQrMessage, threadNote, WANT_BUTTON, type Kind } from "./jose-ui";
+import { ORDERS_CHANNEL } from "./names";
 import { reply } from "./search";
-import { plain, type Lang } from "./text";
+import type { Lang } from "./text";
 import type { Interaction } from "./types";
 
 export { WANT_BUTTON };
-const MAX_PROOF = 8_000_000; // bytes; a bigger picture is asked for in the thread instead
-
-type Sale = Awaited<ReturnType<BotDiscord["deliver"]>>;
 
 const T = (lang: Lang, id: string, en: string) => (lang === "id" ? id : en);
 const say = (content: string) => reply({ content }, true);
-const show = (body: MessageBody) => reply(body, true);
+const show = (body: Parameters<typeof reply>[0]) => reply(body, true);
 const unix = (ms: number) => Math.floor(ms / 1000);
 
 const closed = (lang: Lang) => T(lang, "🙀 Penjualan JoSe lagi tutup. Coba lagi nanti.", "🙀 JoSe is not on sale right now. Try again later.");
 const failed = (lang: Lang) => T(lang, "😿 Ada yang gagal di sisi bot. Coba lagi sebentar lagi, atau tanya admin.", "😿 Something failed on the bot's side. Try again in a moment, or ask an admin.");
 
-// ---- is the shop open ----
-
-interface Stored {
-  id: string;
-  content?: string;
-  author?: { id?: string; bot?: boolean };
-  attachments?: { url?: string; filename?: string; content_type?: string }[];
-  embeds?: unknown[];
-  components?: { components?: { custom_id?: string }[] }[];
-}
-
-// The newest pinned message by the owner that has both text and a picture.
-async function paySettings(cfg: BotConfig, ordersChannel: string): Promise<{ text: string; qr: string } | null> {
-  const owner = await ownerOf(cfg);
-  if (!owner) throw new Error("the server owner is not known");
-  const res = await discord<{ items?: { pinned_at?: string; message?: Stored }[] }>("GET", `/channels/${ordersChannel}/messages/pins?limit=50`, cfg.token);
-  const pins = [...(res.items ?? [])].sort((a, b) => String(b.pinned_at).localeCompare(String(a.pinned_at)));
-  for (const { message } of pins) {
-    if (message?.author?.id !== owner) continue;
-    const text = (message.content ?? "").trim();
-    const picture = message.attachments?.find((a) => a.url && (a.content_type?.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(a.filename ?? "")));
-    if (text && picture?.url) return { text, qr: picture.url };
-  }
-  return null;
-}
-
-// For the message in #verifikasi: true with the buy button, false without, null when it cannot be told.
-export async function salesState(cfg: BotConfig, channels: GuildChannel[]): Promise<boolean | null> {
-  const orders = textChannel(channels, ORDERS_CHANNEL);
-  if (!orders) return false;
-  try {
-    return (await paySettings(cfg, orders.id)) !== null;
-  } catch (err) {
-    console.error("JoSe payment settings could not be read", err instanceof Error ? err.message : err);
-    return null;
-  }
-}
-
-// The thread of this member's open order, if there is one.
-async function openOrder(cfg: BotConfig, ordersChannel: string, buyer: string): Promise<string | null> {
-  const messages = await discord<Stored[]>("GET", `/channels/${ordersChannel}/messages?limit=100`, cfg.token);
-  for (const m of messages) {
-    if (!m.author?.bot) continue;
-    for (const c of (m.components ?? []).flatMap((r) => r.components ?? [])) {
-      const [a, b, , member, thread] = (c.custom_id ?? "").split(":");
-      if (a === "jose" && b === "ord" && member === buyer && thread) return thread;
-    }
-  }
-  return null;
-}
-
-// The shop for this member right now, or the answer that says why not.
-async function shopFor(i: Interaction, lang: Lang): Promise<{ answer: unknown } | { cfg: BotConfig; user: string; pay: { text: string; qr: string } }> {
-  const cfg = botConfig();
-  const user = memberOf(i, cfg);
-  if (!cfg || !user) return { answer: say(notHere(lang)) };
-  const orders = textChannel(await guildChannels(cfg), ORDERS_CHANNEL);
-  if (!orders) return { answer: say(closed(lang)) };
-  const thread = await openOrder(cfg, orders.id, user);
-  if (thread) return { answer: show(threadNote(lang, "open", cfg.guildId, thread)) };
-  const pay = await paySettings(cfg, orders.id);
-  return pay ? { cfg, user, pay } : { answer: say(closed(lang)) };
-}
+// For the message in #verifikasi: the buy button needs #pesanan-jose (where the owner is told) and the door to the
+// account server.
+export const salesState = (channels: GuildChannel[]): boolean => Boolean(textChannel(channels, ORDERS_CHANNEL) && joseDoor());
 
 // ---- the buyer ----
 
 // "Saya ingin beli JoSe": the offer. Somebody who already has an account that can be renewed is offered that first.
 async function offer(i: Interaction, lang: Lang) {
-  const shop = await shopFor(i, lang);
-  if ("answer" in shop) return shop.answer;
+  const cfg = botConfig();
+  const user = memberOf(i, cfg);
+  if (!cfg || !user) return say(notHere(lang));
+  if (!salesState(await guildChannels(cfg))) return say(closed(lang));
   let customer: Awaited<ReturnType<BotDiscord["customer"]>> | null = null;
   try {
-    customer = (await joseDoor()?.customer({ user: shop.user })) ?? null;
+    customer = (await joseDoor()?.customer({ user })) ?? null;
   } catch (err) {
     console.error("JoSe account server did not answer", err instanceof Error ? err.name : "error");
   }
   if (!customer) return say(T(lang, "😿 Server JoSe sedang tidak bisa dihubungi. Coba lagi sebentar lagi.", "😿 The JoSe server cannot be reached right now. Try again in a moment."));
-
   return show(offerMessage(lang, customer));
 }
 
-// "Beli 1 bulan" / "Perpanjang": the owner's payment instructions and QR, then the price.
-async function howToPay(i: Interaction, lang: Lang, kind: Kind) {
-  const shop = await shopFor(i, lang);
-  return "answer" in shop ? shop.answer : show(payMessage(lang, kind, shop.pay));
-}
-
-// "Sudah bayar": the box. It has to open at once, so nothing is looked up first.
-function paidBox(lang: Lang, kind: Kind) {
-  return {
-    type: 9,
-    data: {
-      custom_id: `jose:m:paid:${kind}`,
-      title: T(lang, "Sudah bayar", "I have paid"),
-      components: [
-        {
-          type: 18,
-          label: T(lang, "Nama pengirim", "Sender name"),
-          description: T(lang, "Nama yang muncul di pembayaranmu", "The name shown on your payment"),
-          component: { type: 4, custom_id: "nama", style: 1, min_length: 2, max_length: 60, required: true },
-        },
-        {
-          type: 18,
-          label: T(lang, "Bukti bayar (opsional)", "Proof of payment (optional)"),
-          component: { type: 19, custom_id: "bukti", min_values: 0, max_values: 1, required: false, file_types: ["image"] },
-        },
-      ],
-    },
-  };
-}
-
-const answerOf = (i: Interaction, id: string) => (i.data?.components ?? []).map((c) => c.component).find((c) => c?.custom_id === id);
-
-// The picture of the payment, taken from Discord so that it can be shown with the order.
-async function proofOf(i: Interaction): Promise<{ blob: Blob; name: string } | "none" | "failed"> {
-  const id = answerOf(i, "bukti")?.values?.[0];
-  if (!id) return "none";
-  try {
-    const file = i.data?.resolved?.attachments?.[id];
-    const url = new URL(file?.url ?? "");
-    if (url.protocol !== "https:" || !["cdn.discordapp.com", "media.discordapp.net"].includes(url.hostname) || (file?.size ?? 0) > MAX_PROOF) return "failed";
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return "failed";
-    const blob = await res.blob();
-    if (blob.size > MAX_PROOF) return "failed";
-    return { blob, name: `bukti.${/\.(png|jpe?g|webp|gif|heic)$/i.exec(file?.filename ?? "")?.[1]?.toLowerCase() ?? "png"}` };
-  } catch {
-    return "failed";
+// Asking twice gives the same sale, so a failed call is simply made again. Not when the server says why.
+async function openSale(door: BotDiscord, wish: { user: string; renew: boolean }) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      return await door.openSale(wish);
+    } catch (err) {
+      const why = err instanceof Error ? err.message.slice(0, 100) : "error";
+      console.error("JoSe sale could not be opened:", why);
+      if (/no_qris|busy/.test(why)) break;
+    }
   }
+  return null;
 }
 
-// Members whose order is being made right now (in this Worker instance), so that a box sent twice makes one thread.
-const busy = new Set<string>();
+async function sendQr(cfg: BotConfig, thread: string, lang: Lang, kind: Kind, buyer: string, sale: OpenSale): Promise<void> {
+  const file = "qris.png";
+  const form = new FormData();
+  form.set("payload_json", JSON.stringify({ ...qrMessage(lang, kind, buyer, sale.order, sale.amount, file), attachments: [{ id: 0, filename: file }], nonce: `q${sale.order}`.slice(0, 25), enforce_nonce: true }));
+  form.set("files[0]", new Blob([new Uint8Array(sale.picture)], { type: "image/png" }), file);
+  await discord("POST", `/channels/${thread}/messages`, cfg.token, form);
+}
 
-async function placeOrder(i: Interaction, lang: Lang, kind: Kind) {
+// Members whose sale is being opened right now (in this Worker instance), so that a double press makes one thread.
+const opening = new Set<string>();
+
+// "Beli 1 bulan" / "Perpanjang": the thread with the QR, or the way back to it.
+async function buy(i: Interaction, lang: Lang, kind: Kind) {
   const cfg = botConfig();
   const user = memberOf(i, cfg);
   if (!cfg || !user) return say(notHere(lang));
-  const sender = plain(answerOf(i, "nama")?.value ?? "", 60);
-  if (!sender) return say(T(lang, "😼 Nama pengirimnya kosong. Tekan Sudah bayar lagi.", "😼 The sender name is empty. Press I have paid again."));
-  if (busy.has(user)) return say(T(lang, "⏳ Pesananmu sedang dibuat, tunggu sebentar.", "⏳ Your order is being made, one moment."));
-  busy.add(user);
+  if (!salesState(await guildChannels(cfg))) return say(closed(lang));
+  const door = joseDoor()!;
+  if (opening.has(user)) return say(T(lang, "⏳ QR-mu sedang dibuat, tunggu sebentar.", "⏳ Your QR is being made, one moment."));
+  opening.add(user);
   try {
-    const channels = await guildChannels(cfg);
-    const orders = textChannel(channels, ORDERS_CHANNEL);
-    const lobby = textChannel(channels, VERIFY_CHANNEL);
-    // The pin is not asked for here: somebody who has just paid must get their order in.
-    if (!orders || !lobby) return say(closed(lang));
-    const open = await openOrder(cfg, orders.id, user);
-    if (open) return show(threadNote(lang, "open", cfg.guildId, open));
+    const sale = await openSale(door, { user, renew: kind === "renew" });
+    if (!sale) return say(SHOP_TEXT.cannotOpen[lang]);
+    if (sale.result === "cannot_renew") return show(cannotRenewMessage(lang));
 
-    // Discord usernames are letters, digits, "_" and "."; anything else is dropped.
-    const username = (i.member?.user?.username ?? "").replace(/[^\w.]/g, "").slice(0, 32) || "member";
-    const owner = await ownerOf(cfg);
-    // Opened as "invitable" so that the bot can put the two people in, then closed to further invites.
-    const thread = await discord<{ id: string }>("POST", `/channels/${lobby.id}/threads`, cfg.token, { name: `JoSe ${kind === "renew" ? "perpanjang" : "beli"} · ${username}`.slice(0, 100), type: 12, invitable: true, auto_archive_duration: 10080 });
-    await discord("PUT", `/channels/${thread.id}/thread-members/${user}`, cfg.token);
-    // The owner sees every thread anyway; being in it is what brings the notifications.
-    if (owner) await discord("PUT", `/channels/${thread.id}/thread-members/${owner}`, cfg.token).catch(() => undefined);
-    await discord("PATCH", `/channels/${thread.id}`, cfg.token, { invitable: false }).catch(() => undefined);
-    await discord("POST", `/channels/${thread.id}/messages`, cfg.token, orderedMessage(lang, kind, user));
-
-    const proof = await proofOf(i);
-    const tail = `${user}:${thread.id}:${kind === "renew" ? "r" : "n"}:${lang}`;
-    const card = (line: string, picture?: string) => orderCard({ owner, buyer: user, username, kind, sender, thread: thread.id, proof: line, picture, tail });
-    const post = (payload: unknown) => discord("POST", `/channels/${orders.id}/messages`, cfg.token, payload);
-    try {
-      let sent = false;
-      if (typeof proof === "object") {
-        const form = new FormData();
-        form.set("payload_json", JSON.stringify({ ...card("di bawah 👇", proof.name), attachments: [{ id: 0, filename: proof.name }] }));
-        form.set("files[0]", proof.blob, proof.name);
-        sent = await post(form).then(
-          () => true,
-          (err) => (console.error("JoSe proof could not be attached", err instanceof Error ? err.message : err), false),
-        );
-      }
-      if (!sent) await post(card(proof === "none" ? "tidak dikirim" : "gambarnya gagal diambil, minta di thread"));
-    } catch (err) {
-      await discord("POST", `/channels/${thread.id}/messages`, cfg.token, { content: T(lang, "😿 Pesananmu belum sampai ke admin. Tekan **Sudah bayar** sekali lagi.", "😿 Your order did not reach the admin. Press **I have paid** once more."), allowed_mentions: { parse: [] } }).catch(() => undefined);
-      throw err;
-    }
-    return show(threadNote(lang, "placed", cfg.guildId, thread.id));
+    let thread = sale.place;
+    let history = thread ? await historyOf(cfg, thread) : null;
+    const made = !thread || !history;
+    if (!thread || !history) {
+      // Discord usernames are letters, digits, "_" and "."; anything else is dropped.
+      const username = (i.member?.user?.username ?? "").replace(/[^\w.]/g, "").slice(0, 32) || "member";
+      const opened = await newThread(cfg, door, { order: sale.order, buyer: user, kind, name: username });
+      if (!opened.joined) throw new Error("the buyer could not be put in the thread");
+      thread = opened.id;
+      history = [];
+    } else if (!(await addMember(cfg, thread, user))) throw new Error("the buyer could not be put in the thread");
+    // Also when an earlier try made the thread but not the QR.
+    if (!history.some((m) => orderOn(m, PAY_BUTTON) === sale.order || isDelivery(m))) await sendQr(cfg, thread, lang, kind, user, sale);
+    return show(threadNote(lang, made ? "placed" : "open", cfg.guildId, thread));
   } finally {
-    busy.delete(user);
+    opening.delete(user);
   }
+}
+
+// Orders whose card is being posted right now.
+const carding = new Set<string>();
+
+// One card per sale in #pesanan-jose. False when the owner could not be told.
+async function tellOwner(cfg: BotConfig, card: Omit<Parameters<typeof paidCard>[0], "owner">): Promise<boolean> {
+  if (carding.has(card.order)) return true;
+  carding.add(card.order);
+  try {
+    const channel = textChannel(await guildChannels(cfg), ORDERS_CHANNEL);
+    if (!channel) return false;
+    const messages = await discord<Stored[]>("GET", `/channels/${channel.id}/messages?limit=100`, cfg.token);
+    if (messages.some((m) => orderOn(m, ORDER_BUTTON) === card.order)) return true;
+    await discord("POST", `/channels/${channel.id}/messages`, cfg.token, { ...paidCard({ ...card, owner: await ownerOf(cfg) }), nonce: `c${card.order}`.slice(0, 25), enforce_nonce: true });
+    return true;
+  } catch (err) {
+    console.error("JoSe owner could not be told", err instanceof Error ? err.message : err);
+    return false;
+  } finally {
+    carding.delete(card.order);
+  }
+}
+
+// "Saya sudah bayar": look at once; if the money has not been seen, the owner is told.
+async function paid(i: Interaction, lang: Lang, renew: boolean, threadLang: Lang, order: string) {
+  const cfg = botConfig();
+  const presser = memberOf(i, cfg);
+  const thread = i.channel_id;
+  if (!cfg || !presser || !isSnowflake(thread)) return say(notHere(lang));
+  const seen = () => say(renew ? T(lang, "✅ Pembayaranmu sudah masuk. Lihat kabarnya di thread ini.", "✅ We have your payment. See the news in this thread.") : T(lang, "✅ Pembayaranmu sudah masuk. Kodenya ada di thread ini.", "✅ We have your payment. Your code is in this thread."));
+  let delivery: Delivery | null = null;
+  try {
+    delivery = await deliverSales(cfg, { first: order });
+  } catch (err) {
+    console.error("JoSe account server did not answer", err instanceof Error ? err.name : "error");
+  }
+  if (delivery?.sent.includes(order)) return seen();
+  // Paid, but the message did not get through: the next run writes it.
+  if (delivery?.failed.includes(order)) return say(T(lang, "✅ Pembayaranmu sudah masuk. Kabarnya menyusul di thread ini sebentar lagi.", "✅ We have your payment. It follows in this thread in a moment."));
+  if ((await historyOf(cfg, thread))?.some(isDelivery)) return seen();
+  // The buyer is whom the QR message names; the amount is on its other button.
+  const buyer = /<@(\d{15,21})>/.exec(i.message?.content ?? "")?.[1] ?? presser;
+  const amount = customIds(i.message ?? {}).map((id) => /^jose:pay:qr:(?:id|en):(\d{1,9})$/.exec(id)?.[1]).find(Boolean);
+  const told = await tellOwner(cfg, { buyer, renew, amount: amount ? Number(amount) : null, thread, lang: threadLang, order });
+  return say(notSeenText(lang, renew, told));
+}
+
+const isSnowflake = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);
+
+// "QR tidak bisa dibayar?": the newest picture the owner pinned in #pesanan-jose.
+async function staticQr(i: Interaction, lang: Lang, amount: number) {
+  const cfg = botConfig();
+  if (!cfg || !memberOf(i, cfg)) return say(notHere(lang));
+  const channel = textChannel(await guildChannels(cfg), ORDERS_CHANNEL);
+  const owner = await ownerOf(cfg);
+  let picture: string | null = null;
+  if (channel && owner) {
+    const res = await discord<{ items?: { pinned_at?: string; message?: Stored }[] }>("GET", `/channels/${channel.id}/messages/pins?limit=50`, cfg.token);
+    const pins = [...(res.items ?? [])].sort((a, b) => String(b.pinned_at).localeCompare(String(a.pinned_at)));
+    for (const { message } of pins) {
+      if (message?.author?.id !== owner) continue;
+      picture = message.attachments?.find((a) => a.url && (a.content_type?.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(a.filename ?? "")))?.url ?? null;
+      if (picture) break;
+    }
+  }
+  return show(staticQrMessage(lang, amount, picture));
 }
 
 // ---- the owner ----
 
-// The order message, with a line added above the card and its buttons replaced.
+// The order card, with a line added above it and its buttons replaced.
 const update = (i: Interaction, line: string, components: unknown[]) => ({ type: 7, data: { content: `${i.message?.content ?? ""}\n${line}`.slice(-2000), components, allowed_mentions: { parse: [] } } });
 
-// Writes the code (or the new end date) in the thread once: not again when the bot already wrote it there.
-async function writeOnce(cfg: BotConfig, thread: string, order: string, message: MessageBody, mark: string): Promise<void> {
-  const messages = await discord<Stored[]>("GET", `/channels/${thread}/messages?limit=50`, cfg.token);
-  if (messages.some((m) => m.author?.bot && JSON.stringify([m.content, m.embeds]).includes(mark))) return;
-  // The nonce makes Discord drop a second copy when two presses run side by side.
-  await discord("POST", `/channels/${thread}/messages`, cfg.token, { ...message, nonce: `o${order}`, enforce_nonce: true });
-}
-
-async function ownerPress(i: Interaction, action: "ok" | "no" | "new", buyer: string, thread: string, renewal: boolean, buyerLang: Lang) {
+async function ownerPress(i: Interaction, action: "ok" | "new", buyerLang: Lang, order: string) {
   const cfg = botConfig();
   const presser = memberOf(i, cfg);
   const owner = cfg ? await ownerOf(cfg) : null;
   // The private channel is not enough: whoever gets past this line gets JoSe for free.
   if (!cfg || !presser || !owner || presser !== owner) return say("😼 Cuma pemilik server yang bisa menekan tombol ini.");
-  const order = i.message?.id;
-  if (!isUserId(order)) return say("🙀 Pesan pesanannya tidak terbaca. Coba tekan lagi.");
 
-  if (action === "no") {
-    try {
-      await discord("POST", `/channels/${thread}/messages`, cfg.token, notFoundMessage(buyerLang, buyer));
-    } catch (err) {
-      console.error("JoSe thread could not be written", err instanceof Error ? err.message : err);
-      return say("😿 Gagal menulis di thread. Coba tekan lagi.");
-    }
-    return say(`Sudah ditulis di <#${thread}> bahwa uangnya belum ketemu. Pesanannya masih terbuka.`);
-  }
-
-  let sale: Sale | null = null;
+  let result: "done" | "held" | "unknown" | null = null;
   try {
-    sale = (await joseDoor()?.deliver({ order, user: buyer, renew: action === "ok" && renewal })) ?? null;
+    result = (await joseDoor()?.confirmSale({ order, ...(action === "new" ? { asNew: true } : {}) }))?.result ?? null;
   } catch (err) {
     console.error("JoSe account server did not answer", err instanceof Error ? err.name : "error");
   }
-  if (!sale) return say("Server JoSe tidak menjawab. Tekan lagi sebentar lagi.");
-  if (sale.result === "cannot_renew") {
-    return update(i, "⚠️ Tidak bisa diperpanjang otomatis karena akunnya tidak jelas. Belum ada yang ditambahkan dan pembeli belum dikirimi apa pun. Tekan **Kirim kode baru** kalau mau mengirim kode.", [row(button(1, "Kirim kode baru", `jose:ord:new:${buyer}:${thread}:r:${buyerLang}`))]);
+  if (!result) return say("Server JoSe tidak menjawab. Tekan lagi sebentar lagi.");
+  if (result === "unknown") return update(i, "⌛ Pesanan ini sudah lewat 90 hari, tidak bisa dikirim dari sini.", []);
+  if (result === "held") {
+    return update(i, "⚠️ Bulannya tidak bisa ditambahkan ke akun mana pun. Pembeli belum dikirimi apa pun. Tekan **Kirim kode baru** kalau mau mengirim kode.", [row(button(1, "Kirim kode baru", `jose:ord:new:${buyerLang}:${order}`))]);
   }
-
+  let delivery: Delivery | null = null;
   try {
-    if (sale.result === "code") await writeOnce(cfg, thread, order, codeMessage(buyerLang, buyer, sale.code, sale.download), sale.code);
-    else await writeOnce(cfg, thread, order, renewedMessage(buyerLang, buyer, sale.paidUntil), renewedMark(sale.paidUntil));
+    delivery = await deliverSales(cfg, { first: order, keepCard: order });
   } catch (err) {
-    // The code is not in this message or in the log: it is kept by the account server, and the same press gets it again.
-    console.error("JoSe sale could not be written in its thread", err instanceof Error ? err.message : err);
-    if (err instanceof DiscordApiError && err.code === 10003) {
-      return say(`🙀 Thread pesanannya sudah tidak ada. ${sale.result === "code" ? `Kodenya ada di JoSe Admin, di daftar kode terkirim dengan catatan \`Discord ${buyer}\`. Kirim sendiri ke <@${buyer}>.` : `Bulannya sudah masuk ke akunnya. Kabari <@${buyer}> sendiri.`}`);
-    }
-    return say("😿 Gagal menulis di thread. Tekan lagi, hasilnya tetap sama (tidak dobel).");
+    console.error("JoSe account server did not answer", err instanceof Error ? err.name : "error");
   }
-  const note = sale.result === "code" && !sale.download ? "\n⚠️ Server tidak memberi link unduhan. Kirim link-nya di thread." : "";
-  return update(i, `✅ Terkirim <t:${unix(Date.now())}:f>${note}`, []);
+  if (!delivery || delivery.failed.includes(order)) return update(i, "⏳ Uangnya sudah dicatat, tapi pesannya belum bisa ditulis di thread. Dicoba lagi otomatis tiap menit.", []);
+  // Not in the list any more also means written: an earlier run did it.
+  return update(i, `✅ Terkirim <t:${unix(Date.now())}:f>`, []);
 }
 
 // ---- routing from jose.ts ----
 
-const ORDER_BUTTON = /^jose:ord:(ok|no|new):(\d{15,21}):(\d{15,21}):(n|r):(id|en)$/;
+const BUY_BUTTON = /^jose:buy:(new|renew)$/;
+const QR_BUTTON = /^jose:pay:qr:(id|en):(\d{1,9})$/;
 
 export async function shopComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const id = i.data?.custom_id ?? "";
-  const paid = /^jose:paid:(new|renew)$/.exec(id);
-  if (paid) return paidBox(lang, paid[1] as Kind);
-  const buy = /^jose:buy:(new|renew)$/.exec(id);
+  const bought = BUY_BUTTON.exec(id);
+  const done = PAY_BUTTON.exec(id);
+  const qr = QR_BUTTON.exec(id);
   const ord = ORDER_BUTTON.exec(id);
-  if (id !== WANT_BUTTON && !buy && !ord) return null;
+  if (id !== WANT_BUTTON && !bought && !done && !qr && !ord) return null;
   try {
-    if (ord) return await ownerPress(i, ord[1] as "ok" | "no" | "new", ord[2], ord[3], ord[4] === "r", ord[5] as Lang);
-    return buy ? await howToPay(i, lang, buy[1] as Kind) : await offer(i, lang);
+    if (ord) return await ownerPress(i, ord[1] as "ok" | "new", ord[2] as Lang, ord[3]);
+    if (done) return await paid(i, lang, done[1] === "r", done[2] as Lang, done[3]);
+    if (qr) return await staticQr(i, lang, Number(qr[2]));
+    return bought ? await buy(i, lang, bought[1] as Kind) : await offer(i, lang);
   } catch (err) {
     console.error("JoSe shop failed", err instanceof Error ? err.message : err);
     return say(failed(ord ? "id" : lang));
   }
 }
 
-export async function shopModal(i: Interaction, lang: Lang): Promise<unknown | null> {
-  const m = /^jose:m:paid:(new|renew)$/.exec(i.data?.custom_id ?? "");
-  if (!m) return null;
-  try {
-    return await placeOrder(i, lang, m[1] as Kind);
-  } catch (err) {
-    console.error("JoSe order could not be made", err instanceof Error ? err.message : err);
-    return say(failed(lang));
-  }
-}
-
-// The deferral that fits each of these (see defer.ts). "Sudah bayar" opens its box at once, so it is not deferred.
+// The deferral that fits each of these (see defer.ts): all of them call Discord or the JoSe server.
 export const shopDeferral = {
-  component: (id: string) => (id === WANT_BUTTON || /^jose:buy:(new|renew)$/.test(id) ? { type: 5 as const, ephemeral: true } : ORDER_BUTTON.test(id) ? { type: 6 as const, ephemeral: false } : null),
-  modal: (id: string) => (/^jose:m:paid:(new|renew)$/.test(id) ? { type: 5 as const, ephemeral: true } : null),
+  component: (id: string) => (id === WANT_BUTTON || BUY_BUTTON.test(id) || PAY_BUTTON.test(id) || QR_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : ORDER_BUTTON.test(id) ? { type: 6 as const, ephemeral: false } : null),
 };

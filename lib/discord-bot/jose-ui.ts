@@ -30,21 +30,10 @@ export const SHOP_TEXT = {
   price: { id: "**Rp 20.000** per bulan\nSatu akun untuk satu laptop", en: "**Rp 20,000** per month\nOne account for one laptop" },
   needs: { id: "Windows 10 atau 11\nMinimal dua akun Muse\n(akun Muse tidak termasuk)", en: "Windows 10 or 11\nAt least two Muse accounts\n(Muse accounts are not included)" },
   madeBy: { id: "JoSe dibuat oleh Jompt, tidak terkait dengan Meta atau Muse.", en: "JoSe is made by Jompt and is not affiliated with Meta or Muse." },
-  pay: {
-    id: "Bayar **Rp 20.000** dengan cara di atas. Sudah? Tekan **Sudah bayar**.",
-    en: "Pay **Rp 20,000** as shown above. Done? Press **I have paid**.",
-  },
-  ordered: {
-    id: "Pesananmu sudah masuk. Kami cek pembayarannya, lalu kodenya dikirim di sini.",
-    en: "We have your order. We check the payment, then send your code here.",
-  },
-  orderedRenew: {
-    id: "Pesanan perpanjanganmu sudah masuk. Kami cek pembayarannya, lalu kabarnya dikirim di sini.",
-    en: "We have your renewal order. We check the payment, then write to you here.",
-  },
-  notFound: {
-    id: "Kami belum menemukan pembayarannya. Cek lagi nama pengirim dan jumlahnya, lalu tulis di sini.",
-    en: "We cannot find the payment yet. Please check the sender name and the amount, then write here.",
+  cannotOpen: { id: "Tokonya sedang tidak bisa dibuka. Coba lagi sebentar lagi.", en: "The shop cannot be opened right now. Try again in a moment." },
+  cannotRenew: {
+    id: "Akunmu tidak bisa diperpanjang otomatis. Kamu bisa beli untuk akun lain.",
+    en: "Your account cannot be renewed automatically. You can buy for another account instead.",
   },
 };
 
@@ -54,7 +43,7 @@ export function steps(lang: Lang, at: number): string {
   return names.map((n, i) => `${i + 1 < at ? "✓" : i + 1 === at ? "●" : "○"} ${n}`).join("  ›  ");
 }
 
-// ---- the offer and how to pay (private) ----
+// ---- the offer (private) ----
 
 export function offerMessage(lang: Lang, account: { canRenew: boolean; paidUntil: number | null }, now = Date.now()): MessageBody {
   let until = "";
@@ -81,24 +70,14 @@ export function offerMessage(lang: Lang, account: { canRenew: boolean; paidUntil
   return { embeds: [card, ...more], components: [buttons] };
 }
 
-export function payMessage(lang: Lang, kind: Kind, pay: { text: string; qr: string }): MessageBody {
-  return {
-    embeds: [
-      { title: T(lang, "💳 Cara bayar", "💳 How to pay"), description: pay.text.slice(0, 4000), color: COLOR, image: { url: pay.qr } },
-      { description: SHOP_TEXT.pay[lang], color: COLOR, footer: { text: steps(lang, 2) } },
-    ],
-    components: [row(button(3, T(lang, "✅ Sudah bayar", "✅ I have paid"), `jose:paid:${kind}`))],
-  };
-}
-
-// "Your order is in" and "you still have an open order", each with a button that jumps to the thread.
+// "Your QR is ready" and "you still have an open order", each with a button that jumps to the thread.
 export function threadNote(lang: Lang, state: "placed" | "open", guild: string, thread: string): MessageBody {
   const placed = state === "placed";
   return {
     embeds: [
       {
-        title: placed ? T(lang, "✅ Pesananmu sudah masuk", "✅ We have your order") : T(lang, "📦 Masih ada pesanan terbuka", "📦 You still have an open order"),
-        description: placed ? T(lang, `Lanjut di thread ini: <#${thread}>`, `Carry on in this thread: <#${thread}>`) : T(lang, `Kamu masih punya pesanan yang belum selesai: <#${thread}>. Lanjutkan di sana.`, `You still have an open order: <#${thread}>. Carry on there.`),
+        title: placed ? T(lang, "📲 QR-mu sudah siap", "📲 Your QR is ready") : T(lang, "📦 Masih ada pesanan terbuka", "📦 You still have an open order"),
+        description: placed ? T(lang, `Buka thread ini untuk scan QR-nya: <#${thread}>`, `Open this thread to scan it: <#${thread}>`) : T(lang, `Kamu masih punya pesanan yang belum dibayar: <#${thread}>. QR-nya ada di sana.`, `You still have an unpaid order: <#${thread}>. The QR is there.`),
         color: placed ? DONE : WAIT,
       },
     ],
@@ -106,25 +85,63 @@ export function threadNote(lang: Lang, state: "placed" | "open", guild: string, 
   };
 }
 
+export function cannotRenewMessage(lang: Lang): MessageBody {
+  return { embeds: [{ description: SHOP_TEXT.cannotRenew[lang], color: WAIT }], components: [row(button(3, T(lang, "➕ Beli untuk akun lain", "➕ Buy for another account"), "jose:buy:new"))] };
+}
+
+// Rp 20.037 in Indonesian, Rp 20,037 in English.
+export const rupiah = (lang: Lang, amount: number) => `Rp ${String(Math.trunc(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === "id" ? "." : ",")}`;
+
 // ---- in the buyer's private thread (the buyer is mentioned, so they get a notification) ----
 
-export function orderedMessage(lang: Lang, kind: Kind, buyer: string): MessageBody {
+// The QR, its amount already filled in. The picture is attached to the same message as `file`.
+export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, amount: number, file: string): MessageBody {
+  const sum = rupiah(lang, amount);
+  const renew = kind === "renew";
+  const text =
+    lang === "id"
+      ? [
+          `Scan QR ini. Jumlahnya sudah terisi: **${sum}**.`,
+          "Buka Discord di HP? Simpan gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet kamu.",
+          "Nama yang muncul harus **Jompt**. Jangan ubah jumlahnya, karena dari situ kami mengenali pembayaranmu.",
+          renew ? "Kabar perpanjangannya dikirim di sini, otomatis." : "Kodenya dikirim di sini, otomatis.",
+        ]
+      : [
+          `Scan this QR. The amount is already filled in: **${sum}**.`,
+          "Reading this on your phone? Save the picture and pick it from the gallery in your bank or e-wallet app.",
+          "The name shown must be **Jompt**. Please do not change the amount: it is how we recognise your payment.",
+          renew ? "Your renewal is confirmed here by itself." : "Your code arrives here by itself.",
+          "QRIS works with Indonesian banks and e-wallets.",
+        ];
   return {
     content: `<@${buyer}>`,
     allowed_mentions: ping(buyer),
     embeds: [
       {
-        title: T(lang, "📦 Pesanan diterima", "📦 Order received"),
-        description: (kind === "renew" ? SHOP_TEXT.orderedRenew : SHOP_TEXT.ordered)[lang],
+        title: renew ? T(lang, "📲 Bayar perpanjangan 1 bulan", "📲 Pay your 1 month renewal") : T(lang, "📲 Bayar JoSe 1 bulan", "📲 Pay for 1 month of JoSe"),
+        description: text.join("\n\n"),
         color: COLOR,
-        fields: [
-          { name: T(lang, "Pesanan", "Order"), value: kind === "renew" ? T(lang, "Perpanjang 1 bulan", "Renew 1 month") : T(lang, "Beli 1 bulan", "Buy 1 month"), inline: true },
-          { name: T(lang, "Harga", "Price"), value: PRICE[lang], inline: true },
-        ],
-        footer: { text: steps(lang, 3) },
+        image: { url: `attachment://${file}` },
+        footer: { text: steps(lang, 2) },
       },
     ],
+    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), `jose:pay:done:${renew ? "r" : "n"}:${lang}:${order}`), button(2, T(lang, "❓ QR tidak bisa dibayar?", "❓ QR not working?"), `jose:pay:qr:${lang}:${Math.trunc(amount)}`))],
   };
+}
+
+// "QR not working?": the plain QR of the shop, on which the buyer types the amount.
+export function staticQrMessage(lang: Lang, amount: number, picture: string | null): MessageBody {
+  const sum = rupiah(lang, amount);
+  if (!picture) return { embeds: [{ description: T(lang, "QR cadangannya belum dipasang. Tulis di thread ini, admin akan bantu.", "The spare QR is not set up yet. Write in this thread and an admin will help."), color: WAIT }] };
+  return { embeds: [{ description: T(lang, `Pakai QR ini, lalu ketik jumlahnya **persis ${sum}**.`, `Use this QR and type **exactly ${sum}**.`), color: COLOR, image: { url: picture } }] };
+}
+
+// "I have paid" while nothing has been seen. `told`: the owner has a card about it.
+export function notSeenText(lang: Lang, renew: boolean, told: boolean): string {
+  const first = T(lang, "Pembayaranmu belum terlihat.", "We cannot see your payment yet.");
+  const then = renew ? T(lang, "Kabarnya dikirim di sini otomatis begitu masuk.", "Your renewal is confirmed here by itself once we do.") : T(lang, "Kodenya dikirim di sini otomatis begitu masuk.", "Your code arrives here by itself once we do.");
+  const last = told ? T(lang, " Kami juga sudah diberi tahu.", " We have been told too.") : "";
+  return `${first} ${then}${last}`;
 }
 
 export function codeMessage(lang: Lang, buyer: string, code: string, download: string | null): MessageBody {
@@ -169,36 +186,26 @@ export function renewedMessage(lang: Lang, buyer: string, paidUntil: number): Me
   };
 }
 
-export function notFoundMessage(lang: Lang, buyer: string): MessageBody {
-  return {
-    content: `<@${buyer}>`,
-    allowed_mentions: ping(buyer),
-    embeds: [{ title: T(lang, "🔎 Pembayaran belum ketemu", "🔎 Payment not found yet"), description: SHOP_TEXT.notFound[lang], color: WAIT, footer: { text: steps(lang, 3) } }],
-  };
-}
+// ---- for the owner (Indonesian) ----
 
-// ---- the order, for the owner (Indonesian) ----
-
-export function orderCard(o: { owner: string | null; buyer: string; username: string; kind: Kind; sender: string; thread: string; proof: string; picture?: string; tail: string }): MessageBody {
+// Posted in #pesanan-jose when a buyer says they paid and the money has not been seen.
+export function paidCard(o: { owner: string | null; buyer: string; renew: boolean; amount: number | null; thread: string; lang: Lang; order: string }): MessageBody {
   return {
     content: o.owner ? `<@${o.owner}>` : "",
     allowed_mentions: { parse: [], ...(o.owner ? { users: [o.owner] } : {}) },
     embeds: [
       {
-        title: "🧾 Pesanan JoSe baru",
-        color: COLOR,
+        title: "⏳ Pembeli bilang sudah bayar, uangnya belum terbaca",
+        color: WAIT,
         fields: [
-          { name: "Pembeli", value: `<@${o.buyer}>\n\`${o.username}\``, inline: true },
-          { name: "Jenis", value: o.kind === "renew" ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
-          { name: "Harga", value: PRICE.id, inline: true },
-          { name: "Nama pengirim", value: o.sender, inline: true },
+          { name: "Pembeli", value: `<@${o.buyer}>`, inline: true },
+          { name: "Jumlah", value: o.amount ? rupiah("id", o.amount) : "lihat di thread", inline: true },
+          { name: "Jenis", value: o.renew ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
           { name: "Thread", value: `<#${o.thread}>`, inline: true },
-          { name: "Bukti bayar", value: o.proof, inline: true },
         ],
-        ...(o.picture ? { image: { url: `attachment://${o.picture}` } } : {}),
-        footer: { text: "Cek uangnya dulu. Tekan Uang masuk, kirim hanya kalau uangnya benar-benar sudah masuk. Membatalkan pesanan: hapus pesan ini." },
+        footer: { text: "Kalau JoSe Admin membaca pembayarannya, kodenya terkirim sendiri. Tekan Uang masuk, kirim hanya kalau kamu sendiri sudah melihat uang sejumlah itu masuk." },
       },
     ],
-    components: [row(button(3, "💰 Uang masuk, kirim", `jose:ord:ok:${o.tail}`), button(2, "⌛ Uang belum masuk", `jose:ord:no:${o.tail}`))],
+    components: [row(button(3, "💰 Uang masuk, kirim", `jose:ord:ok:${o.lang}:${o.order}`))],
   };
 }
