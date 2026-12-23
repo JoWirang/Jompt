@@ -114,7 +114,7 @@ export async function joseTick(cfg: BotConfig, at: number, opts: { commands: Com
   // The verification message in #verifikasi (nothing at all while that channel does not exist).
   try {
     const r = await ensureVerifyPanel(cfg, channels);
-    if (r !== "none") spent++;
+    if (r !== "none") spent += 3;
     if (r === "created" || r === "updated") {
       spent++;
       out.synced.push(`verify panel ${r}`);

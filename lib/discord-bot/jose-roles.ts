@@ -5,11 +5,13 @@
 //   - a member who left the server (Discord 10007) is reported done too, or the change would sit in the list for
 //     ever and take the place of others;
 //   - a 403 (role order or permission) is the same for everybody: the run stops and reports nothing;
-//   - a 429 or a 5xx is not reported, so the next run tries again.
+//   - a 429 or a 5xx is not reported, so the next run tries again;
+//   - whoever is given Pembeli is given the role that opens the Jompt rooms (Kitten) too, because a buyer who came
+//     through the shop never pressed a verification button. If that one fails the change is not reported.
 // People who got Pembeli by hand are not touched: the account server only speaks about members who connected.
 import "server-only";
 import { DiscordApiError, discord, type BotConfig } from "./api";
-import { buyerRoleId, isUserId, joseDoor, type BotDiscord, type RoleChange } from "./jose-akun";
+import { isUserId, joseDoor, rolesOf, type BotDiscord, type RoleChange } from "./jose-akun";
 
 const CALL_BUDGET = 40; // the Worker may make 50 calls per request: Discord calls and calls through the door
 export const UNKNOWN_MEMBER = 10007;
@@ -48,8 +50,9 @@ export async function roleSync(cfg: BotConfig, door: BotDiscord | null = joseDoo
   let spent = 1;
 
   let role: string | null;
+  let verified: string | null;
   try {
-    role = await buyerRoleId(cfg);
+    ({ buyer: role, verified } = await rolesOf(cfg));
     spent++;
   } catch (err) {
     fail("role lookup", err);
@@ -60,14 +63,21 @@ export async function roleSync(cfg: BotConfig, door: BotDiscord | null = joseDoo
     return out;
   }
 
+  if (!verified) fail("role", new Error("the role that opens the Jompt rooms was not found"));
+
   const done: RoleChange[] = [];
   for (const change of list) {
-    if (spent >= CALL_BUDGET - 1) break; // keep one call for the report
     if (!isUserId(change.user) || typeof change.role !== "boolean") continue;
+    const calls = change.role && verified ? 2 : 1;
+    if (spent + calls > CALL_BUDGET - 1) break; // keep one call for the report
     const path = `/guilds/${cfg.guildId}/members/${change.user}/roles/${role}`;
     try {
       await discord(change.role ? "PUT" : "DELETE", path, cfg.token);
       spent++;
+      if (change.role && verified) {
+        await discord("PUT", `/guilds/${cfg.guildId}/members/${change.user}/roles/${verified}`, cfg.token);
+        spent++;
+      }
       done.push({ user: change.user, role: change.role });
       if (change.role) out.given++;
       else out.taken++;

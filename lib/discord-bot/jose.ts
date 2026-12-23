@@ -8,6 +8,8 @@ import "server-only";
 import { botConfig, discord, postMessage, type BotConfig, type Embed, type MessageBody } from "./api";
 import { record } from "./audit";
 import { field, modal, safeLink } from "./community";
+import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
+import { shopComponent, shopDeferral, shopModal } from "./jose-shop";
 import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
 import { canonicalCommand, isJoseName, JOSE, slug } from "./names";
@@ -26,28 +28,12 @@ function say(data: MessageBody, ephemeral: boolean, users: string[] = []) {
   return { type: 4, data: { ...data, allowed_mentions: { parse: [] as string[], ...(users.length ? { users } : {}) }, ...(ephemeral ? { flags: 64 } : {}) } };
 }
 
-// ---- who is the owner, which channel is which ----
+// ---- who is the owner, which channel is which (jose-guild.ts) ----
 
-export async function ownerOf(cfg: BotConfig | null): Promise<string | null> {
-  const fixed = (process.env.JOSE_OWNER_ID ?? "").trim();
-  if (/^\d{15,21}$/.test(fixed)) return fixed;
-  if (!cfg) return null;
-  try {
-    return (await discord<{ owner_id?: string }>("GET", `/guilds/${cfg.guildId}`, cfg.token)).owner_id ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export interface GuildChannel {
-  id: string;
-  name: string;
-  type: number;
-}
-export const textChannel = (channels: GuildChannel[], name: string): GuildChannel | undefined => channels.find((c) => (c.type === 0 || c.type === 5) && slug(c.name) === name);
+export { ownerOf, textChannel, type GuildChannel };
 
 async function findChannel(cfg: BotConfig, name: string): Promise<GuildChannel | undefined> {
-  return textChannel(await discord<GuildChannel[]>("GET", `/guilds/${cfg.guildId}/channels`, cfg.token), name);
+  return textChannel(await guildChannels(cfg), name);
 }
 
 // ---- the announcement ----
@@ -209,16 +195,16 @@ export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown |
 
 export async function joseComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const m = /^jose:rilis:(send|cancel):(\d{1,9})$/.exec(i.data?.custom_id ?? "");
-  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : verifyComponent(i, lang);
+  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await shopComponent(i, lang)) ?? verifyComponent(i, lang));
 }
 
 export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | null> {
-  return i.data?.custom_id === "jose:m:rilis" ? rilisSubmit(i, lang) : verifyModal(i, lang);
+  return i.data?.custom_id === "jose:m:rilis" ? rilisSubmit(i, lang) : ((await shopModal(i, lang)) ?? verifyModal(i, lang));
 }
 
 // The deferral that fits each of these (see defer.ts): /rilis answers with a form at once, so it is not deferred.
 export const joseDeferral = {
   command: (name: string, i: Interaction) => (name === "tanya" ? { type: 5 as const, ephemeral: !isJoseName(i.channel?.name) } : null),
-  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : verifyDeferral.component(id)),
-  modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : verifyDeferral.modal(id)),
+  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : (shopDeferral.component(id) ?? verifyDeferral.component(id))),
+  modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : (shopDeferral.modal(id) ?? verifyDeferral.modal(id))),
 };

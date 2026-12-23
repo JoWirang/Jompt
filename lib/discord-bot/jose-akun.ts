@@ -22,6 +22,15 @@ export interface BotDiscord {
   roleChanges(): Promise<{ changes: RoleChange[] }>;
   /** What was given (true) or taken (false). */
   rolesDone(done: RoleChange[]): Promise<{ ok: true }>;
+  /** Whether this member can be offered a renewal, and until when their account is paid (milliseconds). */
+  customer(member: { user: string }): Promise<{ canRenew: boolean; paidUntil: number | null }>;
+  /** ONLY after the owner pressed that the money is in. `order` is the same for the same sale, so a button pressed
+   *  twice makes neither two codes nor two months (the server remembers it for 90 days). `user` is the BUYER. */
+  deliver(sale: { order: string; user: string; renew: boolean }): Promise<
+    | { result: "code"; code: string; months: number; download: string | null } // renew: false
+    | { result: "renewed"; paidUntil: number } // renew: true, the month is already on their account
+    | { result: "cannot_renew" } // renew: true, but the account is not clear; nothing was added
+  >;
 }
 
 const CF_CONTEXT = Symbol.for("__cloudflare-context__");
@@ -36,16 +45,9 @@ export function joseDoor(): BotDiscord | null {
   return door && typeof door.connectMember === "function" && typeof door.roleChanges === "function" && typeof door.rolesDone === "function" ? (door as BotDiscord) : null;
 }
 
-// The role itself: JOSE_BUYER_ROLE_ID when set, otherwise the role called "Pembeli" (an emoji in front is fine).
-export async function buyerRoleId(cfg: BotConfig): Promise<string | null> {
-  const fixed = (process.env.JOSE_BUYER_ROLE_ID ?? "").trim();
-  if (/^\d{15,21}$/.test(fixed)) return fixed;
-  const roles = await discord<{ id: string; name: string }[]>("GET", `/guilds/${cfg.guildId}/roles`, cfg.token);
-  return roles.find((r) => slug(r.name) === "pembeli")?.id ?? null;
-}
-
-// Both roles with one call: Pembeli (the JoSe rooms) and the role that opens the Jompt rooms (JOSE_MEMBER_ROLE_ID, or
-// the role called Kitten). A role that does not exist is null.
+// Both roles with one call: Pembeli (the JoSe rooms; JOSE_BUYER_ROLE_ID, or the role called "Pembeli", an emoji in
+// front is fine) and the role that opens the Jompt rooms (JOSE_MEMBER_ROLE_ID, or the role called Kitten). A role
+// that does not exist is null.
 export async function rolesOf(cfg: BotConfig): Promise<{ buyer: string | null; verified: string | null }> {
   const id = (name: string) => {
     const fixed = (process.env[name] ?? "").trim();

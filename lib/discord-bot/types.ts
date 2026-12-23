@@ -15,13 +15,14 @@ export interface Interaction {
   channel?: { id?: string; name?: string };
   member?: { user?: DiscordUser; roles?: string[]; permissions?: string; nick?: string | null; joined_at?: string };
   user?: DiscordUser;
-  message?: { embeds?: { title?: string; description?: string; color?: number; fields?: { name: string; value: string; inline?: boolean }[] }[]; components?: unknown[] };
+  message?: { id?: string; content?: string; embeds?: { title?: string; description?: string; color?: number; fields?: { name: string; value: string; inline?: boolean }[] }[]; components?: unknown[] };
   data?: {
     name?: string;
     custom_id?: string;
     options?: { name?: string; value?: unknown }[];
-    components?: { components?: { custom_id?: string; value?: string }[] }[];
+    // A form's answers: the old shape (rows of inputs) and the new one (a label around one input).
+    components?: { components?: { custom_id?: string; value?: string }[]; component?: { custom_id?: string; value?: string; values?: string[] } }[];
     values?: string[]; // what was picked in a select menu
-    resolved?: { users?: Record<string, { bot?: boolean }>; members?: Record<string, { joined_at?: string }> };
+    resolved?: { users?: Record<string, { bot?: boolean }>; members?: Record<string, { joined_at?: string }>; attachments?: Record<string, { url?: string; filename?: string; content_type?: string; size?: number }> };
   };
 }

@@ -36,15 +36,17 @@ export function botConfig(): BotConfig | null {
 // One request. A 429 is retried once after the wait Discord asks for (at most 3 s), anything else that is not
 // 2xx throws a DiscordApiError. The text of the error never contains the token.
 export async function discord<T = unknown>(method: string, path: string, token: string, body?: unknown, retried = false): Promise<T> {
+  // A FormData body (a message with a file) is sent as it is; fetch writes the multipart header itself.
+  const form = body instanceof FormData;
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
       // Interaction follow-ups authenticate with the token in their path, so they pass no bot token.
       ...(token ? { Authorization: `Bot ${token}` } : {}),
       "User-Agent": UA,
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}),
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: form ? body : body !== undefined ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (res.status === 429 && !retried) {

@@ -22,6 +22,9 @@ export const JOSE = {
 // The one channel a newcomer sees (it holds the verification buttons, see jose-verify.ts) and the role that opens
 // the Jompt rooms. It is the role the Jompt features already look for (the +3 bonus, token events, ranks).
 export const VERIFY_CHANNEL = "verifikasi";
+// Where the owner gets the orders for JoSe, and pins the payment instructions (jose-shop.ts). Not a "jose-" channel on
+// purpose: the JoSe secret filter and the channel scan leave it alone.
+export const ORDERS_CHANNEL = "pesanan-jose";
 export const VERIFIED_ROLE = "kitten";
 
 // English names for the JoSe commands: /ask does what /tanya does, /release what /rilis does and /connect what
