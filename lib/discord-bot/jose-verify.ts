@@ -113,14 +113,15 @@ const shape = (m: { content?: string; embeds?: Embed[]; components?: unknown }) 
   ]);
 
 // Makes the message when #verifikasi exists and has none, edits it when its text or buttons are out of date, and
-// otherwise does nothing (reads only). "none" when the channel is not there. At most 2 Discord calls. The buy button
-// is there while #pesanan-jose exists.
+// otherwise does nothing (reads only). "none" when the channel is not there. At most 4 Discord calls: two more when
+// #pesanan-jose exists, to see whether the shop is open. If that cannot be told, the button stays as it is.
 export async function ensureVerifyPanel(cfg: BotConfig, channels: Ch[]): Promise<"none" | "same" | "created" | "updated"> {
   const channel = channels.find((c) => (c.type === 0 || c.type === 5) && slug(c.name) === VERIFY_CHANNEL);
   if (!channel) return "none";
   const msgs = await discord<Posted[]>("GET", `/channels/${channel.id}/messages?limit=20`, cfg.token);
   const mine = msgs.find((m) => m.author?.bot && /jose:v:/.test(JSON.stringify(m.components ?? [])));
-  const want = verifyPanel(salesState(channels));
+  const sales = (await salesState(cfg, channels)) ?? JSON.stringify(mine?.components ?? []).includes(WANT_BUTTON);
+  const want = verifyPanel(sales);
   if (!mine) {
     await discord("POST", `/channels/${channel.id}/messages`, cfg.token, want);
     return "created";
