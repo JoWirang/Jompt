@@ -1,11 +1,12 @@
-// Writing paid sales in their threads. Run every minute by the cron trigger (/api/discord/sales), and when a buyer
-// presses "Saya sudah bayar" or the owner "Uang masuk, kirim". The JoSe account server says what is paid and what to
-// send; the bot writes it and reports back. A sale that could not be written comes again in the next run.
+// What the bot writes in the buyers' threads on its own: the paid sales, and the reminder that a QR is about to run
+// out. Both run every minute (cron trigger, /api/discord/sales); the delivery also when a buyer or the owner presses a
+// button. The JoSe account server says what is paid, what to send and whom to remind; the bot writes it and reports
+// back. What could not be written comes again in the next run.
 import "server-only";
 import { discord, DiscordApiError, type BotConfig } from "./api";
 import { joseDoor, type BotDiscord, type PaidSale } from "./jose-akun";
 import { guildChannels, ownerOf, textChannel } from "./jose-guild";
-import { codeMessage, DONE, renewedMark, renewedMessage, type Kind } from "./jose-ui";
+import { codeMessage, DONE, reminderMessage, renewedMark, renewedMessage, type Kind } from "./jose-ui";
 import { ORDERS_CHANNEL, VERIFY_CHANNEL } from "./names";
 import type { Lang } from "./text";
 
@@ -13,7 +14,8 @@ import type { Lang } from "./text";
 // comes a minute later.
 const PER_RUN = 5;
 
-export const PAY_BUTTON = /^jose:pay:done:(n|r):(id|en):([\w-]{1,64})$/;
+// "I have paid" and "New QR", on the QR message and on the reminder. The order number is the last group of both.
+export const PAY_BUTTON = /^jose:pay:(done|new):(n|r):(id|en):([\w-]{1,64})$/;
 export const ORDER_BUTTON = /^jose:ord:(ok|new):(id|en):([\w-]{1,64})$/;
 
 export interface Stored {
@@ -27,15 +29,31 @@ export interface Stored {
 
 export const customIds = (m: { components?: unknown[] }): string[] => ((m.components ?? []) as { components?: { custom_id?: string }[] }[]).flatMap((r) => r.components ?? []).map((c) => c.custom_id ?? "");
 
-// The order number on a message of the bot: its QR in a thread, or the owner's card in #pesanan-jose.
+// The order number on a message of the bot: its QR or reminder in a thread, or the owner's card in #pesanan-jose.
 export const orderOn = (m: Stored, button: RegExp): string | null => {
   if (!m.author?.bot) return null;
   for (const id of customIds(m)) {
     const found = button.exec(id);
-    if (found) return found[3];
+    if (found) return found[found.length - 1];
   }
   return null;
 };
+
+// What the pay buttons on a message say about the sale: what is bought and in which language.
+export function payInfo(m: Stored): { kind: Kind; lang: Lang } | null {
+  for (const id of customIds(m)) {
+    const found = PAY_BUTTON.exec(id);
+    if (found) return { kind: found[2] === "r" ? "renew" : "new", lang: found[3] as Lang };
+  }
+  return null;
+}
+
+// Takes the buttons off the QR messages and reminders of a thread (but not `keep`), so that one set stays.
+export async function stripPayButtons(cfg: BotConfig, thread: string, history: Stored[], keep?: string): Promise<void> {
+  for (const m of history) {
+    if (m.id !== keep && orderOn(m, PAY_BUTTON)) await discord("PATCH", `/channels/${thread}/messages/${m.id}`, cfg.token, { components: [] }).catch(() => undefined);
+  }
+}
 
 // The code or the new end date is already there.
 export const isDelivery = (m: Stored) => Boolean(m.author?.bot && m.embeds?.some((e) => e.color === DONE));
@@ -89,8 +107,7 @@ async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale): Promise<v
     history = [];
   }
   // The buyer's language is on the buttons under the QR.
-  const qr = history.find((m) => orderOn(m, PAY_BUTTON) === sale.order);
-  const lang = ((qr && customIds(qr).map((id) => PAY_BUTTON.exec(id)?.[2]).find(Boolean)) || "id") as Lang;
+  const lang = history.map(payInfo).find(Boolean)?.lang ?? "id";
   const message = answer.result === "code" ? codeMessage(lang, sale.user, answer.code, answer.download) : renewedMessage(lang, sale.user, answer.paidUntil);
   const mark = answer.result === "code" ? answer.code : renewedMark(answer.paidUntil);
   if (!history.some((m) => m.author?.bot && JSON.stringify([m.content, m.embeds]).includes(mark))) {
@@ -98,7 +115,7 @@ async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale): Promise<v
     await discord("POST", `/channels/${thread}/messages`, cfg.token, { ...message, nonce: `o${sale.order}`.slice(0, 25), enforce_nonce: true });
   }
   // The QR has served: its buttons go.
-  if (qr) await discord("PATCH", `/channels/${thread}/messages/${qr.id}`, cfg.token, { components: [] }).catch(() => undefined);
+  await stripPayButtons(cfg, thread, history);
 }
 
 // The owner's cards of sales that have now been delivered lose their button.
@@ -146,5 +163,31 @@ export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepC
     await door.salesTold(sent).catch((err) => console.error("JoSe sales could not be reported as written", err instanceof Error ? err.name : "error"));
     await closeCards(cfg, sent.filter((order) => order !== opts.keepCard)).catch((err) => console.error("JoSe order cards could not be updated", err instanceof Error ? err.message : err));
   }
+  return { pending: sales.length, sent, failed };
+}
+
+// The reminder, once per QR: the server keeps who is due and who has had it. A thread that was deleted is not made
+// again for this; the sale counts as reminded. One takes 2 calls, so all 20 fit in one run.
+export async function remindSales(cfg: BotConfig): Promise<Delivery> {
+  const door = joseDoor();
+  if (!door) return { pending: 0, sent: [], failed: [] };
+  const { sales } = await door.salesEnding();
+  const sent: string[] = [];
+  const failed: string[] = [];
+  for (const sale of sales) {
+    try {
+      const history = await historyOf(cfg, sale.place);
+      if (history) {
+        const info = history.filter((m) => orderOn(m, PAY_BUTTON) === sale.order).map(payInfo).find(Boolean);
+        const message = reminderMessage(info?.lang ?? "id", info?.kind ?? null, sale.user, sale.order, sale.until);
+        await discord("POST", `/channels/${sale.place}/messages`, cfg.token, { ...message, nonce: `r${sale.order}${Math.floor(sale.until / 1000)}`.slice(0, 25), enforce_nonce: true });
+      }
+      sent.push(sale.order);
+    } catch (err) {
+      failed.push(sale.order);
+      console.error("JoSe reminder could not be written", err instanceof Error ? err.message : err);
+    }
+  }
+  if (sent.length > 0) await door.salesReminded(sent).catch((err) => console.error("JoSe reminders could not be reported", err instanceof Error ? err.name : "error"));
   return { pending: sales.length, sent, failed };
 }
