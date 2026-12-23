@@ -59,6 +59,10 @@ the cat leave the Discord bonus out. Outcomes come back as `/account?discord=ok|
 
 ## Tokens
 - Every account starts with `PRD_FREE_TOKENS` (3).
+- Free tokens (starter and bonus) get at most `PRD_AI_FREE_DAILY_CAP` (30) AI Specs per day, all accounts together, counted
+  in `site_counters` per Jakarta date. After that they get the instant writer, so nobody is turned away. Paid tokens are
+  not limited. To change the number, add `PRD_AI_FREE_DAILY_CAP` as a **Secret** on the Worker (Settings > Variables and
+  Secrets); a plain-text variable set in the dashboard is removed by the next deploy.
 - A pack (default 5 tokens, Rp 10.000 or $1) adds paid tokens (only when `NEXT_PUBLIC_SPEC_BUY=1`). Paid tokens are spent first.
 - `PRD_GENERATOR=ai` makes every token (free, bonus and paid) use the AI writer; `template` turns AI off.
   The AI writer needs `PRD_AI_API_KEY` and `PRD_AI_MODEL`; without them it falls back to the instant writer.

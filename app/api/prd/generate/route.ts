@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
-import { paidEngine, prdEnabled, specLive, type PrdEngine } from "@/lib/prd/config";
+import { freeAiDailyCap, paidEngine, prdEnabled, specLive, type PrdEngine } from "@/lib/prd/config";
 import { cleanPrdInput, templateInfo } from "@/lib/prd/types";
 import { generatePrd } from "@/lib/prd/generate";
 import { AiTimeoutError } from "@/lib/prd/ai-writer";
 import { redact } from "@/lib/prd/redact";
-import { refundCharge, saveDocument, settleCharge, startCharge } from "@/lib/prd/accounts";
+import { refundCharge, releaseAiSlot, saveDocument, settleCharge, startCharge, takeFreeAiSlot } from "@/lib/prd/accounts";
 import { currentUser } from "@/lib/session";
 import { isCrossSite, NO_STORE } from "@/lib/security";
 import { clientIp, overLimit, tooManyRequests } from "@/lib/rate-limit";
@@ -38,6 +38,19 @@ export async function POST(req: Request) {
 
   // Free and paid tokens both use the AI writer (falls back to the instant writer without a key).
   let engine: PrdEngine = paidEngine();
+  // Past the day's number of free AI Specs, free tokens get the instant writer. Paid tokens are never limited.
+  // If the counter cannot be read, the instant writer is used too: the cap is there to protect the AI bill.
+  let aiSlot: string | null = null;
+  if (engine === "ai" && charge.tier === "free") {
+    aiSlot = await takeFreeAiSlot(freeAiDailyCap()).catch((e) => {
+      console.error(`AI daily counter failed: ${redact(e)}`);
+      return null;
+    });
+    if (!aiSlot) {
+      console.log("Free AI Spec limit for today reached, using the instant writer");
+      engine = "template";
+    }
+  }
   const t0 = Date.now();
   try {
     let result;
@@ -47,6 +60,7 @@ export async function POST(req: Request) {
       // If the AI provider is down, still deliver the instant Spec instead of an error.
       if (engine !== "ai" || req.signal.aborted) throw aiErr;
       console.error(`AI writer failed, using the instant writer instead: ${redact(aiErr)}`);
+      if (aiSlot) await releaseAiSlot(aiSlot).catch((e) => console.error(`AI daily counter failed: ${redact(e)}`));
       engine = "template";
       result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });
     }

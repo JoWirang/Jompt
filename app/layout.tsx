@@ -9,6 +9,7 @@ import StaleDeployGuard from "@/components/StaleDeployGuard";
 import { STALE_BOOT_SCRIPT } from "@/lib/stale-deploy";
 import { buyOpen, discordPromo, prdEnabled, PRD_FREE_TOKENS, specLive, specSoon } from "@/lib/prd/config";
 import { money } from "@/lib/site";
+import { jsonLdText } from "@/lib/json-ld";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <script dangerouslySetInnerHTML={{ __html: STALE_BOOT_SCRIPT }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(SITE_JSON_LD) }} />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-dvh flex-col bg-[#fafafa] font-sans text-[#171717] antialiased`}>
         <StaleDeployGuard />

@@ -28,6 +28,8 @@
 //   PRD_PACK_PRICE_IDR=10000 pack price in rupiah
 //   PRD_PACK_PRICE_USD=1     pack price in dollars
 //   PRD_FREE_TOKENS=3        tokens every new account starts with
+//   PRD_AI_FREE_DAILY_CAP=30 most AI Specs that free tokens get per day (Jakarta time), all accounts together. After
+//                            that free tokens get the instant writer. Paid tokens are not limited. 0 = no free AI.
 //   PRD_DISCORD_BONUS=3      extra tokens, once per account and once per Discord account, for joining the Discord
 //                            server (lib/discord.ts). Needs DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and
 //                            DISCORD_GUILD_ID as Worker secrets; NEXT_PUBLIC_DISCORD_INVITE is the public invite link.
@@ -123,6 +125,11 @@ export const PRD_PACK = {
 };
 
 export const PRD_FREE_TOKENS = num(process.env.PRD_FREE_TOKENS, 3);
+
+// Daily ceiling for AI Specs paid with free tokens (see takeFreeAiSlot in accounts.ts). An empty variable means the default.
+export function freeAiDailyCap(): number {
+  return Math.floor(num(process.env.PRD_AI_FREE_DAILY_CAP?.trim() || undefined, 30));
+}
 
 // Extra free tokens for joining the Discord server. 0 turns the bonus off.
 export const DISCORD_BONUS = Math.floor(num(process.env.PRD_DISCORD_BONUS, 3));

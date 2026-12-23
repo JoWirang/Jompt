@@ -106,6 +106,7 @@ put(root, "cssda/taken-slug.md", file(fine({ title: "Slug Clash", sourceUrl: "ht
 put(root, "mobbin/screen-one.md", file(fine({ title: "Pixel Pay", sourceUrl: "https://mobbin.com/explore/screens/450fda65-6456-4d82-ac49-932badb575a7", siteType: "Finance" }), goodPrompt("Pixel Pay")));
 put(root, "lapa/mobbin-site.md", file(fine({ title: "Pixel Site", sourceUrl: "https://mobbin.com/" }), goodPrompt("Pixel Site")));
 put(root, "nogallery/x.md", "hello");
+put(root, "lapa/html-title.md", file(fine({ title: "Evil </script>", sourceUrl: "https://evil-title-site.com/" }), goodPrompt("Evil Title")));
 put(root, "other/Bad_Name.md", file(fine({ title: "Bad Name", sourceUrl: "https://badname-site.com/" }), goodPrompt("Bad Name")));
 put(root, "README.md", "ignored readme");
 
@@ -155,6 +156,7 @@ ok("Indonesian is rejected", () => assert.ok(reasonCodes(res, "godly/indonesian.
 ok("original brand name in the prompt is rejected", () => assert.ok(reasonCodes(res, "godly/brand-leak.md").includes("brand-in-prompt")));
 ok("real email is rejected", () => assert.ok(reasonCodes(res, "godly/real-mail.md").includes("real-email")));
 ok("token is rejected", () => assert.ok(reasonCodes(res, "godly/has-secret.md").includes("secret")));
+ok("a title with < or > is rejected", () => assert.deepEqual(reasonCodes(res, "lapa/html-title.md"), ["bad-title"]));
 ok("bad slug is rejected", () => assert.ok(reasonCodes(res, "other/Bad_Name.md").includes("bad-slug")));
 ok("remake of a site in the catalog (www, locale path) replaces the old record in place", () => {
   assert.ok(res.replaced.some((d) => d.path === "lapa/dup-existing.md" && d.slug === "already-here"));

@@ -172,6 +172,7 @@ async function run() {
 
     const title = meta.title.replace(/\s+/g, " ").trim();
     if (title.length < 2 || title.length > LIMITS.maxTitle) reasons.push({ code: "bad-title", msg: `Title must be 2-${LIMITS.maxTitle} characters.` });
+    else if (/[<>]/.test(title)) reasons.push({ code: "bad-title", msg: "Title must not contain < or >." });
     const src = urlKey(meta.sourceUrl);
     if (!src) reasons.push({ code: "bad-source-url", msg: `sourceUrl "${meta.sourceUrl.slice(0, 100)}" is not a valid http(s) address.` });
     if (src && isRemovedHost(src.host)) reasons.push({ code: "mobbin-removed", msg: MOBBIN_REMOVED_MSG });

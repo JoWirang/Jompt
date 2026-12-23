@@ -104,6 +104,25 @@ export async function startCharge(u: SessionUser, templateSlug?: string): Promis
   return null;
 }
 
+// Free tokens share a number of AI Specs per day (Jakarta time), so that many new accounts cannot run up the AI bill.
+// One guarded upsert on site_counters, so requests that arrive together cannot pass the cap. Returns the key that
+// now counts one more (give it back with releaseAiSlot), or null when the day is full.
+export async function takeFreeAiSlot(cap: number): Promise<string | null> {
+  if (cap <= 0) return null;
+  const [r] = await q<{ key: string }>(
+    `insert into site_counters (key, value) values ('ai_free:' || to_char(now() at time zone 'Asia/Jakarta', 'YYYY-MM-DD'), 1)
+     on conflict (key) do update set value = site_counters.value + 1, updated_at = now() where site_counters.value < $1::int
+     returning key`,
+    [cap],
+  );
+  return r?.key ?? null;
+}
+
+// No AI Spec came out of the attempt: it does not count against the day.
+export async function releaseAiSlot(key: string): Promise<void> {
+  await q(`update site_counters set value = value - 1 where key = $1 and value > 0`, [key]);
+}
+
 // The Spec was saved: the token stays spent.
 export async function settleCharge(id: string): Promise<void> {
   await q(`update prd_charges set status = 'done' where id = $1 and status = 'pending'`, [id]);

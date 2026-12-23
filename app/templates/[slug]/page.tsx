@@ -10,6 +10,7 @@ import TemplatePreview from "@/components/TemplatePreview";
 import OriginalSitePreview from "@/components/OriginalSitePreview";
 import originalStatus from "@/data/original-status.json";
 import { prdEnabled, specSoon } from "@/lib/prd/config";
+import { jsonLdText } from "@/lib/json-ld";
 
 // Gallery pages are not the real site, so they cannot be shown as "Original site".
 const GALLERY_HOSTS = ["awwwards.com", "godly.website", "land-book.com", "lapa.ninja", "siteinspire.com", "onepagelove.com", "cssdesignawards.com", "mobbin.com"];
@@ -119,7 +120,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
 
   return (
     <div className="mx-auto max-w-[1264px] 2xl:max-w-[1480px] px-4 py-10 md:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }} />
       <nav className="text-xs leading-5 text-neutral-500 [&_a]:inline-block [&_a]:py-1">
         <ListLink ns="home" href="/" className="hover:text-[#171717]">
           <Tx k="d.home" />
