@@ -9,15 +9,15 @@
 // For when the payment is not seen: "Saya sudah bayar" puts one card in #pesanan-jose (owner and bot only), where
 // the owner, who saw the money, presses "Uang masuk, kirim". Nobody else can make the server count a sale as paid.
 //
-// No table in the bot: the sales are kept by the account server. "QR tidak bisa dibayar?" shows the shop's plain QR,
-// which is not in the code (the repo is public): the owner attaches it in #pesanan-jose and pins that message.
+// No table in the bot: the sales are kept by the account server. A buyer who cannot pay writes in their thread, where
+// the owner is.
 import "server-only";
 import { botConfig, discord, type BotConfig } from "./api";
 import { joseDoor, type BotDiscord, type OpenSale } from "./jose-akun";
 import { memberOf, notHere } from "./jose-connect";
-import { addMember, customIds, deliverSales, historyOf, isDelivery, newThread, ORDER_BUTTON, orderOn, PAY_BUTTON, stripPayButtons, type Delivery, type Stored } from "./jose-deliver";
+import { addMember, deliverSales, historyOf, isDelivery, newThread, ORDER_BUTTON, orderOn, PAY_BUTTON, stripPayButtons, type Delivery, type Stored } from "./jose-deliver";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
-import { cannotRenewMessage, button, notSeenText, offerMessage, paidCard, qrMessage, row, SHOP_TEXT, staticQrMessage, threadNote, WANT_BUTTON, type Kind } from "./jose-ui";
+import { cannotRenewMessage, button, notSeenText, offerMessage, paidCard, qrMessage, row, SHOP_TEXT, threadNote, WANT_BUTTON, type Kind } from "./jose-ui";
 import { ORDERS_CHANNEL } from "./names";
 import { reply } from "./search";
 import type { Lang } from "./text";
@@ -188,39 +188,18 @@ async function tellOwner(cfg: BotConfig, card: Omit<Parameters<typeof paidCard>[
 }
 
 // "Saya sudah bayar": look at once; if the money has not been seen, the owner is told.
-async function paid(i: Interaction, lang: Lang, renew: boolean, threadLang: Lang, order: string) {
+async function paid(i: Interaction, lang: Lang, renew: boolean, threadLang: Lang, order: string, amount: number | null) {
   const cfg = botConfig();
   const presser = memberOf(i, cfg);
   const thread = i.channel_id;
   if (!cfg || !presser || !isSnowflake(thread)) return say(notHere(lang));
   const paidFor = await alreadyPaid(cfg, thread, lang, renew, order);
   if (paidFor) return say(paidFor);
-  // The amount is on the "QR not working?" button of the same message.
-  const amount = customIds(i.message ?? {}).map((id) => /^jose:pay:qr:(?:id|en):(\d{1,9})$/.exec(id)?.[1]).find(Boolean);
-  const told = await tellOwner(cfg, { buyer: buyerOf(i, presser), renew, amount: amount ? Number(amount) : null, thread, lang: threadLang, order });
+  const told = await tellOwner(cfg, { buyer: buyerOf(i, presser), renew, amount, thread, lang: threadLang, order });
   return say(notSeenText(lang, renew, told));
 }
 
 const isSnowflake = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);
-
-// "QR tidak bisa dibayar?": the newest picture the owner pinned in #pesanan-jose.
-async function staticQr(i: Interaction, lang: Lang, amount: number) {
-  const cfg = botConfig();
-  if (!cfg || !memberOf(i, cfg)) return say(notHere(lang));
-  const channel = textChannel(await guildChannels(cfg), ORDERS_CHANNEL);
-  const owner = await ownerOf(cfg);
-  let picture: string | null = null;
-  if (channel && owner) {
-    const res = await discord<{ items?: { pinned_at?: string; message?: Stored }[] }>("GET", `/channels/${channel.id}/messages/pins?limit=50`, cfg.token);
-    const pins = [...(res.items ?? [])].sort((a, b) => String(b.pinned_at).localeCompare(String(a.pinned_at)));
-    for (const { message } of pins) {
-      if (message?.author?.id !== owner) continue;
-      picture = message.attachments?.find((a) => a.url && (a.content_type?.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(a.filename ?? "")))?.url ?? null;
-      if (picture) break;
-    }
-  }
-  return show(staticQrMessage(lang, amount, picture));
-}
 
 // ---- the owner ----
 
@@ -259,22 +238,19 @@ async function ownerPress(i: Interaction, action: "ok" | "new", buyerLang: Lang,
 // ---- routing from jose.ts ----
 
 const BUY_BUTTON = /^jose:buy:(new|renew)$/;
-const QR_BUTTON = /^jose:pay:qr:(id|en):(\d{1,9})$/;
 
 export async function shopComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const id = i.data?.custom_id ?? "";
   const bought = BUY_BUTTON.exec(id);
   const pay = PAY_BUTTON.exec(id);
-  const qr = QR_BUTTON.exec(id);
   const ord = ORDER_BUTTON.exec(id);
-  if (id !== WANT_BUTTON && !bought && !pay && !qr && !ord) return null;
+  if (id !== WANT_BUTTON && !bought && !pay && !ord) return null;
   try {
     if (ord) return await ownerPress(i, ord[1] as "ok" | "new", ord[2] as Lang, ord[3]);
     if (pay) {
-      const [, what, kind, threadLang, order] = pay;
-      return what === "done" ? await paid(i, lang, kind === "r", threadLang as Lang, order) : await freshQr(i, lang, kind === "r" ? "renew" : "new", threadLang as Lang, order);
+      const [, what, kind, threadLang, amount, order] = pay;
+      return what === "done" ? await paid(i, lang, kind === "r", threadLang as Lang, order, amount ? Number(amount) : null) : await freshQr(i, lang, kind === "r" ? "renew" : "new", threadLang as Lang, order);
     }
-    if (qr) return await staticQr(i, lang, Number(qr[2]));
     return bought ? await buy(i, lang, bought[1] as Kind) : await offer(i, lang);
   } catch (err) {
     console.error("JoSe shop failed", err instanceof Error ? err.message : err);
@@ -287,6 +263,6 @@ export async function shopComponent(i: Interaction, lang: Lang): Promise<unknown
 export const shopDeferral = {
   component: (id: string) => {
     if (ORDER_BUTTON.test(id) || PAY_BUTTON.exec(id)?.[1] === "new") return { type: 6 as const, ephemeral: false };
-    return id === WANT_BUTTON || BUY_BUTTON.test(id) || PAY_BUTTON.test(id) || QR_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : null;
+    return id === WANT_BUTTON || BUY_BUTTON.test(id) || PAY_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : null;
   },
 };
