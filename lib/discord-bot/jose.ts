@@ -10,6 +10,7 @@ import { record } from "./audit";
 import { field, modal, safeLink } from "./community";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
 import { shopComponent, shopDeferral, shopModal } from "./jose-shop";
+import { COLOR } from "./look";
 import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
 import { canonicalCommand, isJoseName, JOSE, slug } from "./names";
@@ -158,11 +159,15 @@ async function rilisPress(action: "send" | "cancel", id: number, i: Interaction,
 
 // ---- /tanya ----
 
-const FOOTER = { id: "\n-# 🐾 Jawaban otomatis dari teks FAQ. Salah atau kurang? Tunggu admin.", en: "\n-# 🐾 Automatic answer from the FAQ text. Wrong or missing something? Wait for an admin." };
+const FAQ_NOTE = { id: "🐾 Jawaban otomatis dari teks FAQ. Salah atau kurang? Tunggu admin.", en: "🐾 Automatic answer from the FAQ text. Wrong or missing something? Wait for an admin." };
 
-export function faqReply(question: string, lang: JoseLang, channels: { tanya?: string; pengumuman?: string } = {}): string | null {
+// The FAQ answer as a card: the question in bold at the top of the text becomes the title.
+export function faqReply(question: string, lang: JoseLang, channels: { tanya?: string; pengumuman?: string } = {}): { embeds: Embed[] } | null {
   const hit = matchJoseFaq(question);
-  return hit ? answerFor(hit.entry, lang, channels) + FOOTER[lang] : null;
+  if (!hit) return null;
+  const lines = answerFor(hit.entry, lang, channels).split("\n");
+  const title = /^\*\*(.+)\*\*$/.exec(lines[0])?.[1];
+  return { embeds: [{ title: `💬 ${title ?? "JoSe"}`, description: (title ? lines.slice(1) : lines).join("\n"), color: COLOR, footer: { text: FAQ_NOTE[lang] } }] };
 }
 
 export const unknownText = (lang: JoseLang, owner: string | null) =>
@@ -176,7 +181,7 @@ async function tanyaCommand(i: Interaction, lang: Lang) {
   const language = guessLang(question, lang);
   const inJose = isJoseName(i.channel?.name);
   const answer = question ? faqReply(question, language) : null;
-  if (answer) return say({ content: answer }, !inJose);
+  if (answer) return say(answer, !inJose);
   if (!inJose) {
     return say({ content: T(language, `🤔 Aku belum punya jawabannya di FAQ, dan aku tidak mau menebak. Tanyakan di #${JOSE.qa}, nanti admin yang menjawab.`, `🤔 I do not have an answer for that in the FAQ, and I do not want to guess. Ask in #${JOSE.qa} and an admin will answer.`) }, true);
   }

@@ -6,10 +6,13 @@
 // The first and the last end by giving the role that opens the Jompt rooms (Kitten, the role the rest of the bot already needs).
 // Nothing happens until the channel exists: a server without #verifikasi never sees any of this.
 import "server-only";
-import { botConfig, discord, type BotConfig, type MessageBody } from "./api";
+import { botConfig, discord, type BotConfig, type Embed, type MessageBody } from "./api";
 import { field, modal } from "./community";
 import { connectWithCode, memberOf, notHere, openJomptRooms } from "./jose-connect";
-import { salesState, WANT_BUTTON } from "./jose-shop";
+import { salesState } from "./jose-shop";
+import { WANT_BUTTON } from "./jose-ui";
+import { COLOR } from "./look";
+import { SITE } from "@/lib/site";
 import { slug, VERIFY_CHANNEL } from "./names";
 import { reply } from "./search";
 import type { Lang } from "./text";
@@ -20,28 +23,27 @@ const BUYER_BUTTON = "jose:v:buyer";
 const OTHER_BUTTON = "jose:v:other";
 const CODE_MODAL = "jose:v:code";
 
-// The text of the message. With the shop open there is a button in the middle, so the order of the others is named.
-export function verifyContent(sales = false): string {
-  return [
-    "**Selamat datang di Jompt!** Pilih dulu, supaya ruangnya terbuka.",
-    "",
-    "🛒 **Pembeli JoSe:** di JoSe, buka Pengaturan, Role Pembeli, tekan Sambungkan. Salin kode pendeknya, lalu tekan tombol pertama di bawah.",
-    ...(sales ? ["🛍️ **Ingin beli JoSe:** tekan tombol kedua untuk lihat JoSe dan membelinya."] : []),
-    `👋 **Bukan pembeli:** tekan tombol ${sales ? "ketiga" : "kedua"}. Ruang Jompt langsung terbuka.`,
-    "",
-    "*Welcome to Jompt! Pick one first so the rooms open.*",
-    "*JoSe buyers: in JoSe, open Settings, Buyer role, press Connect. Copy the short code, then press the first button below.*",
-    ...(sales ? ["*Want to buy JoSe: press the second button to see it and buy it.*"] : []),
-    `*Not a buyer: press the ${sales ? "third" : "second"} button. The Jompt rooms open at once.*`,
-    "-# 🔒 Admin tidak pernah meminta kata sandi atau kode pembelian. · Admins never ask for passwords or purchase codes.",
-  ].join("\n");
-}
-export const VERIFY_CONTENT = verifyContent();
-
-export function verifyPanel(sales = false): MessageBody & { content: string; components: unknown[] } {
+// The message: a card with one short part per button, in Indonesian and English. With the shop open there is a button
+// in the middle, so the order of the others is named.
+export function verifyPanel(sales = false): MessageBody & { content: string; embeds: Embed[]; components: unknown[] } {
+  const third = sales ? "ketiga" : "kedua";
   return {
-    content: verifyContent(sales),
+    content: "",
     allowed_mentions: { parse: [] },
+    embeds: [
+      {
+        title: "🐾 Selamat datang di Jompt!",
+        description: "Pilih dulu, supaya ruangnya terbuka.\n*Welcome! Pick one first so the rooms open.*",
+        color: COLOR,
+        thumbnail: { url: `${SITE.url}/apple-icon.png` },
+        fields: [
+          { name: "🛒 Pembeli JoSe · JoSe buyer", value: "Di JoSe: Pengaturan, Role Pembeli, **Sambungkan**. Salin kode pendeknya, lalu tekan **tombol pertama**.\n*In JoSe: Settings, Buyer role, **Connect**. Copy the short code, then press the **first button**.*" },
+          ...(sales ? [{ name: "🛍️ Ingin beli JoSe · Want to buy", value: "Tekan **tombol kedua** untuk lihat JoSe dan membelinya.\n*Press the **second button** to see JoSe and buy it.*" }] : []),
+          { name: "👋 Bukan pembeli · Not a buyer", value: `Tekan **tombol ${third}**. Ruang Jompt langsung terbuka.\n*Press the **${sales ? "third" : "second"} button**. The Jompt rooms open at once.*` },
+        ],
+        footer: { text: "🔒 Admin tidak pernah meminta kata sandi atau kode pembelian.\nAdmins never ask for passwords or purchase codes." },
+      },
+    ],
     components: [
       {
         type: 1,
@@ -52,7 +54,7 @@ export function verifyPanel(sales = false): MessageBody & { content: string; com
         ],
       },
     ],
-  } as MessageBody & { content: string; components: unknown[] };
+  };
 }
 
 // ---- the buttons and the box ----
@@ -98,14 +100,17 @@ interface Posted {
   id: string;
   content?: string;
   author?: { bot?: boolean };
+  embeds?: Embed[];
   components?: { components?: { custom_id?: string; label?: string }[] }[];
 }
 
-const buttonsOf = (c: Posted["components"]) =>
-  (c ?? [])
-    .flatMap((row) => row.components ?? [])
-    .map((b) => `${b.custom_id}|${b.label}`)
-    .join();
+// What the message says and offers, without the extra properties Discord adds to what it sends back.
+const shape = (m: { content?: string; embeds?: Embed[]; components?: unknown }) =>
+  JSON.stringify([
+    m.content ?? "",
+    (m.embeds ?? []).map((e) => [e.title, e.description, e.color, e.thumbnail?.url, (e.fields ?? []).map((f) => [f.name, f.value]), e.footer?.text]),
+    ((m.components ?? []) as NonNullable<Posted["components"]>).flatMap((row) => row.components ?? []).map((b) => [b.custom_id, b.label]),
+  ]);
 
 // Makes the message when #verifikasi exists and has none, edits it when its text or buttons are out of date, and
 // otherwise does nothing (reads only). "none" when the channel is not there. At most 4 Discord calls: two more when
@@ -121,7 +126,7 @@ export async function ensureVerifyPanel(cfg: BotConfig, channels: Ch[]): Promise
     await discord("POST", `/channels/${channel.id}/messages`, cfg.token, want);
     return "created";
   }
-  if (mine.content === want.content && buttonsOf(mine.components) === buttonsOf(want.components as Posted["components"])) return "same";
+  if (shape(mine) === shape(want)) return "same";
   await discord("PATCH", `/channels/${channel.id}/messages/${mine.id}`, cfg.token, want);
   return "updated";
 }

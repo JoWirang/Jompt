@@ -206,7 +206,7 @@ export async function joseTick(cfg: BotConfig, at: number, opts: { commands: Com
     const answer = faqReply(text, language, { tanya: qa.id, pengumuman: announce?.id });
     try {
       if (answer && out.answered < MAX_REPLIES) {
-        await postReply(token, channel.id, msg.id, { content: answer });
+        await postReply(token, channel.id, msg.id, answer);
         spent++;
         out.answered++;
         answeredFor.add(who);

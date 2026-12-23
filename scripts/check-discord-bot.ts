@@ -21,8 +21,8 @@ import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } 
 import { isJoseName } from "../lib/discord-bot/names";
 import { akunHooks, type BotDiscord, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { roleSync } from "../lib/discord-bot/jose-roles";
-import { ensureVerifyPanel, VERIFY_CONTENT, verifyContent, verifyPanel } from "../lib/discord-bot/jose-verify";
-import { SHOP_TEXT } from "../lib/discord-bot/jose-shop";
+import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
+import { codeMessage, notFoundMessage, offerMessage, orderCard, orderedMessage, payMessage, renewedMessage, SHOP_TEXT, threadNote } from "../lib/discord-bot/jose-ui";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
 import { hexToBytes, sameSecret, verifyDiscordRequest } from "../lib/discord-bot/verify";
@@ -83,7 +83,8 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   if (/^\/channels\/\d+\/thread-members\/\d+$/.test(path)) return new Response(null, { status: 204 });
   if (init.method === "POST" && threads.has(path.split("/")[2]) && path.endsWith("/messages")) {
     const id = path.split("/")[2];
-    channelMessages[id] = [...(channelMessages[id] ?? []), { author: { bot: true }, content: (body as { content?: string }).content }];
+    const sent = body as { content?: string; embeds?: unknown[] };
+    channelMessages[id] = [...(channelMessages[id] ?? []), { author: { bot: true }, content: sent.content, embeds: sent.embeds }];
     return json({ id: "43" });
   }
   if (path.endsWith("/auto-moderation/rules") && (init.method ?? "GET") === "GET") return json(automodRules);
@@ -505,11 +506,12 @@ async function main() {
 
   const tanya = (question: string, channel: string, locale = "id") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name: "tanya", options: [{ name: "question", value: question }] } }) as Promise<Any>;
   const t1 = await tanya("Berapa harganya?", "general");
-  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels", t1.data?.flags === 64 && /Rp 20\.000/.test(t1.data?.content ?? "") && /Jawaban otomatis/.test(t1.data?.content ?? ""));
+  const card = (r: Any) => JSON.stringify(r.data?.embeds ?? []);
+  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels, as a card titled with the question", t1.data?.flags === 64 && /Rp 20\.000/.test(card(t1)) && /Jawaban otomatis/.test(card(t1)) && (t1.data?.embeds?.[0].title ?? "").startsWith("💬 Berapa harganya") && !(t1.data?.embeds?.[0].description ?? "").includes("**Berapa"), t1.data);
   const t2 = await tanya("Berapa harganya?", "💬・jose-ngobrol");
-  check("/tanya: and in a JoSe channel it is public", t2.data?.flags === undefined && /Rp 20\.000/.test(t2.data?.content ?? ""));
+  check("/tanya: and in a JoSe channel it is public", t2.data?.flags === undefined && /Rp 20\.000/.test(card(t2)));
   const t3 = await tanya("how much is it", "general", "en-US");
-  check("/tanya: English in, English out", /Rp 20,000/.test(t3.data?.content ?? "") && /Automatic answer/.test(t3.data?.content ?? ""));
+  check("/tanya: English in, English out", /Rp 20,000/.test(card(t3)) && /Automatic answer/.test(card(t3)));
   const t4 = await tanya("JoSe crash waktu dibuka, kenapa ya?", "general");
   check("/tanya: an unknown question is not guessed; outside the JoSe channels it says where to ask and pings nobody", t4.data?.flags === 64 && /tidak mau menebak/.test(t4.data?.content ?? "") && /#jose-tanya-jawab/.test(t4.data?.content ?? "") && !/<@/.test(t4.data?.content ?? ""));
   const t5 = await tanya("JoSe crash waktu dibuka, kenapa ya?", "❓・jose-tanya-jawab");
@@ -520,9 +522,9 @@ async function main() {
   // English names: /ask is /tanya and /release is /rilis
   const askAs = (name: string, question: string, channel: string, locale = "en-US") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name, options: [{ name: "question", value: question }] } }) as Promise<Any>;
   const a1 = await askAs("ask", "how much is it", "general");
-  check("/ask: answers exactly like /tanya (private outside the JoSe channels, English in, English out)", a1.data?.flags === 64 && /Rp 20,000/.test(a1.data?.content ?? "") && /Automatic answer/.test(a1.data?.content ?? ""));
+  check("/ask: answers exactly like /tanya (private outside the JoSe channels, English in, English out)", a1.data?.flags === 64 && /Rp 20,000/.test(card(a1)) && /Automatic answer/.test(card(a1)));
   const a2 = await askAs("ask", "Berapa harganya?", "💬・jose-ngobrol", "id");
-  check("/ask: public in a JoSe channel, like /tanya", a2.data?.flags === undefined && /Rp 20\.000/.test(a2.data?.content ?? ""));
+  check("/ask: public in a JoSe channel, like /tanya", a2.data?.flags === undefined && /Rp 20\.000/.test(card(a2)));
   check("/ask: deferred like /tanya", deferralOf({ ...live, member, type: 2, channel: { name: "general" }, data: { name: "ask" } })?.ephemeral === true && deferralOf({ ...live, member, type: 2, channel: { name: "jose-faq" }, data: { name: "ask" } })?.ephemeral === false);
   const releaseCmd = (who: string) => handleInteraction(asUser(who, { type: 2, data: { name: "release" } })) as Promise<Any>;
   const rel1 = await releaseCmd(OWNER);
@@ -705,10 +707,19 @@ async function main() {
   const none = await ensureVerifyPanel(cfgV, guildChannels);
   check("verify panel: no #verifikasi channel, no call at all", none === "none" && calls.length === 0);
   const made = await ensureVerifyPanel(cfgV, withVerify);
-  const madeBody = postsTo(VERIFY)[0]?.body as { content: string; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[] } };
-  check("verify panel: made once with the text and two buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && madeBody.content === VERIFY_CONTENT && madeBody.content.length < 2000 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:buyer,jose:v:other" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0);
-  check("verify panel: the text names the steps in Indonesian and English and none of the owner's agents", /Pengaturan, Role Pembeli/.test(VERIFY_CONTENT) && /Settings, Buyer role/.test(VERIFY_CONTENT) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(VERIFY_CONTENT));
-  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: VERIFY_CONTENT, components: verifyPanel().components }, { id: "8", author: { bot: false }, content: "halo" }] };
+  type Card = { title?: string; description?: string; fields?: { name: string; value: string }[]; footer?: { text: string }; url?: string; image?: { url: string } };
+  // Discord's limits for the cards of one message.
+  const fits = (embeds: Card[] | undefined) =>
+    (embeds ?? []).length <= 10 &&
+    (embeds ?? []).every((e) => (e.title ?? "").length <= 256 && (e.description ?? "").length <= 4096 && (e.fields ?? []).length <= 25 && (e.fields ?? []).every((f) => f.name.length >= 1 && f.name.length <= 256 && f.value.length >= 1 && f.value.length <= 1024) && (e.footer?.text ?? "").length <= 2048) &&
+    (embeds ?? []).reduce((n, e) => n + (e.title ?? "").length + (e.description ?? "").length + (e.footer?.text ?? "").length + (e.fields ?? []).reduce((m, f) => m + f.name.length + f.value.length, 0), 0) <= 6000;
+  const madeBody = postsTo(VERIFY)[0]?.body as { content: string; embeds: Card[]; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[] } };
+  check("verify panel: made once as a card with two buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && madeBody.content === "" && JSON.stringify(madeBody.embeds) === JSON.stringify(verifyPanel().embeds) && fits(madeBody.embeds) && madeBody.embeds[0].fields?.length === 2 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:buyer,jose:v:other" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0);
+  const panelText = JSON.stringify(verifyPanel());
+  check("verify panel: the text names the steps in Indonesian and English and none of the owner's agents", /Pengaturan, Role Pembeli/.test(panelText) && /Settings, Buyer role/.test(panelText) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(panelText));
+  // As Discord sends it back: the same card with properties of its own added.
+  const stored = (sales: boolean) => ({ id: "7", author: { bot: true }, content: "", embeds: verifyPanel(sales).embeds.map((e) => ({ ...e, type: "rich", thumbnail: { ...e.thumbnail, proxy_url: "https://media.example/x", width: 180 } })), components: verifyPanel(sales).components });
+  channelMessages = { [VERIFY]: [stored(false), { id: "8", author: { bot: false }, content: "halo" }] };
   calls.length = 0;
   const same = await ensureVerifyPanel(cfgV, withVerify);
   check("verify panel: running again changes nothing (one read, no second message)", same === "same" && calls.length === 1 && calls[0].method === "GET");
@@ -806,7 +817,7 @@ async function main() {
   const panelMade = async () => {
     calls.length = 0;
     await ensureVerifyPanel(cfgV, guildChannels);
-    return postsTo(VERIFY)[0]?.body as { content: string; components: { components: { custom_id: string; label: string }[] }[] };
+    return postsTo(VERIFY)[0]?.body as { content: string; embeds: Card[]; components: { components: { custom_id: string; label: string }[] }[] };
   };
   shopOpen();
   guildChannels = withVerify;
@@ -816,15 +827,15 @@ async function main() {
   const noPin = await panelMade();
   pins = [pin("201", "Bayar ke saya", true), pin(OWNER, "catatan: cek pesanan tiap pagi", false), pin(OWNER, "   ", true)];
   const badPins = await panelMade();
-  check("shop: no buy button without #pesanan-jose, without a pin, or with pins that are not the owner's text with a picture", [noOrdersChannel, noPin, badPins].every((p) => buttonIds(p) === "jose:v:buyer,jose:v:other" && p.content === VERIFY_CONTENT));
+  check("shop: no buy button without #pesanan-jose, without a pin, or with pins that are not the owner's text with a picture", [noOrdersChannel, noPin, badPins].every((p) => buttonIds(p) === "jose:v:buyer,jose:v:other" && JSON.stringify(p.embeds) === JSON.stringify(verifyPanel().embeds)));
   shopOpen();
   const withSales = await panelMade();
-  check("shop: with the owner's payment message pinned there are three buttons in order, buy in the middle, and the text names them in both languages", buttonIds(withSales) === "jose:v:buyer,jose:v:want,jose:v:other" && withSales.content === verifyContent(true) && /tombol ketiga/.test(withSales.content) && /third button/.test(withSales.content) && withSales.content.length < 2000 && withSales.components[0].components.every((b) => b.label.length <= 80), withSales);
-  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: VERIFY_CONTENT, components: verifyPanel().components }] };
+  check("shop: with the owner's payment message pinned there are three buttons in order, buy in the middle, and the text names them in both languages", buttonIds(withSales) === "jose:v:buyer,jose:v:want,jose:v:other" && JSON.stringify(withSales.embeds) === JSON.stringify(verifyPanel(true).embeds) && /tombol ketiga/.test(JSON.stringify(withSales.embeds)) && /third button/.test(JSON.stringify(withSales.embeds)) && fits(withSales.embeds) && withSales.embeds[0].fields?.length === 3 && withSales.components[0].components.every((b) => b.label.length <= 80), withSales);
+  channelMessages = { [VERIFY]: [stored(false)] };
   calls.length = 0;
   const grew = await ensureVerifyPanel(cfgV, shopChannels);
   check("shop: the existing message is edited to add the button, no second message", grew === "updated" && calls.some((c) => c.method === "PATCH" && c.path === `/channels/${VERIFY}/messages/7`) && postsTo(VERIFY).length === 0);
-  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: verifyContent(true), components: verifyPanel(true).components }] };
+  channelMessages = { [VERIFY]: [stored(true)] };
   pinsFail = true;
   const unsure = await ensureVerifyPanel(cfgV, shopChannels);
   pinsFail = false;
@@ -837,10 +848,10 @@ async function main() {
   shopOpen();
   customerAnswer = { canRenew: false, paidUntil: null };
   const offerNew = (await pressAs("jose:v:want")) as Any & { data: { embeds: { image?: { url: string } }[] } };
-  check("shop: the offer is private, asks the account server about this member, has the price, three photos and one button", offerNew.data?.flags === 64 && JSON.stringify(doorLog) === JSON.stringify([{ fn: "customer", arg: { user: BUYER } }]) && offerNew.data?.content === SHOP_TEXT.offer.id && /Rp 20\.000 per bulan/.test(offerNew.data.content) && offerNew.data.embeds.length === 3 && flat(offerNew) === "jose:buy:new", offerNew);
+  check("shop: the offer is private, asks the account server about this member, has the price, three photos and one button", offerNew.data?.flags === 64 && JSON.stringify(doorLog) === JSON.stringify([{ fn: "customer", arg: { user: BUYER } }]) && card(offerNew).includes(SHOP_TEXT.offerTitle.id) && /Rp 20\.000\*\* per bulan/.test(card(offerNew)) && card(offerNew).includes(SHOP_TEXT.madeBy.id) && offerNew.data.embeds.length === 3 && new Set(offerNew.data.embeds.map((e) => (e as Card).url)).size === 1 && fits(offerNew.data.embeds as Card[]) && flat(offerNew) === "jose:buy:new", offerNew);
   customerAnswer = { canRenew: true, paidUntil: Date.UTC(2027, 0, 5) };
   const offerOld = (await pressAs("jose:v:want", "en-US")) as Any & { data: { embeds: { image?: { url: string } }[] } };
-  check("shop: canRenew decides the buttons (renew first, with the end date, then another account), in English too", flat(offerOld) === "jose:buy:renew,jose:buy:new" && (offerOld.data?.content ?? "").startsWith(SHOP_TEXT.offer.en) && /active until <t:1799107200:D>/.test(offerOld.data?.content ?? ""), offerOld);
+  check("shop: canRenew decides the buttons (renew first, with the end date, then another account), in English too", flat(offerOld) === "jose:buy:renew,jose:buy:new" && card(offerOld).includes(SHOP_TEXT.offerTitle.en) && /active until <t:1799107200:D>/.test(card(offerOld)), offerOld);
   const photoFiles = [...offerNew.data.embeds, ...offerOld.data.embeds].map((e) => new URL(e.image!.url));
   check("shop: the six photo addresses are files in public/jose (Indonesian and English)", photoFiles.length === 6 && photoFiles.every((u) => u.origin === "https://jompt.my.id" && existsSync(`public${u.pathname}`)) && photoFiles.slice(0, 3).every((u) => u.pathname.endsWith("-id.webp")) && photoFiles.slice(3).every((u) => u.pathname.endsWith("-en.webp")), photoFiles.map(String));
   customerAnswer = new Error("down");
@@ -878,7 +889,7 @@ async function main() {
         resolved: extra.proof ? { attachments: { [extra.proof]: { url: `https://${extra.host ?? "cdn.discordapp.com"}/ephemeral-attachments/1/2/struk.JPG`, filename: "struk.JPG", size: 100 } } } : undefined,
       },
     }) as Promise<Any>;
-  type OrderBody = { content: string; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[]; users?: string[] }; files?: string[]; attachments?: { filename: string }[] };
+  type OrderBody = { content: string; embeds: Card[]; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[]; users?: string[] }; files?: string[]; attachments?: { filename: string }[] };
   shopOpen();
   const placed = await sendBox("new", "Rani <@1> **x**", { proof: "800000000000000001" });
   const opened = calls.find((c) => c.path === `/channels/${VERIFY}/threads`)?.body as { type: number; name: string };
@@ -886,22 +897,22 @@ async function main() {
   const closedInvites = calls.some((c) => c.method === "PATCH" && c.path === `/channels/${THREAD}` && (c.body as { invitable: boolean }).invitable === false);
   const order = postsTo(ORDERS)[0]?.body as OrderBody;
   const orderIds = order?.components[0].components.map((c) => c.custom_id) ?? [];
-  check("shop: the order makes a private thread under #verifikasi with the buyer and the owner, closed to invites, and tells the buyer there", opened?.type === 12 && /rani_demo/.test(opened.name) && added.join() === `${BUYER},${OWNER}` && closedInvites && (postsTo(THREAD)[0]?.body as { content: string }).content === `<@${BUYER}> ${SHOP_TEXT.ordered.id}` && placed.data?.flags === 64 && (placed.data?.content ?? "").includes(`<#${THREAD}>`), { placed, calls: calls.map((c) => `${c.method} ${c.path}`) });
-  check("shop: the order in #pesanan-jose names buyer, kind, price, sender (made safe) and thread, pings only the owner, and has the two buttons", postsTo(ORDERS).length === 1 && order.content.includes(`<@${BUYER}>`) && /beli baru/.test(order.content) && /Rp 20\.000/.test(order.content) && /Nama pengirim: Rani 1 x/.test(order.content) && order.content.includes(`<#${THREAD}>`) && JSON.stringify(order.allowed_mentions) === JSON.stringify({ parse: [], users: [OWNER] }) && orderIds.join() === `jose:ord:ok:${BUYER}:${THREAD}:n:id,jose:ord:no:${BUYER}:${THREAD}:n:id` && orderIds.every((x) => x.length <= 100), order);
-  check("shop: the picture of the payment goes with the order as a file", order.files?.join() === "files[0]" && order.attachments?.[0].filename === "bukti.jpg");
+  check("shop: the order makes a private thread under #verifikasi with the buyer and the owner, closed to invites, and tells the buyer there", opened?.type === 12 && /rani_demo/.test(opened.name) && added.join() === `${BUYER},${OWNER}` && closedInvites && (postsTo(THREAD)[0]?.body as OrderBody).content === `<@${BUYER}>` && (postsTo(THREAD)[0].body as OrderBody).embeds[0].description === SHOP_TEXT.ordered.id && placed.data?.flags === 64 && card(placed).includes(`<#${THREAD}>`) && JSON.stringify(placed.data).includes(`https://discord.com/channels/${GUILD}/${THREAD}`), { placed, calls: calls.map((c) => `${c.method} ${c.path}`) });
+  check("shop: the order in #pesanan-jose names buyer, kind, price, sender (made safe) and thread, pings only the owner, and has the two buttons", postsTo(ORDERS).length === 1 && order.content === `<@${OWNER}>` && fits(order.embeds) && [`<@${BUYER}>`, "rani_demo", "Beli baru", "Rp 20.000", `<#${THREAD}>`].every((x) => JSON.stringify(order.embeds).includes(x)) && order.embeds[0].fields?.find((f) => f.name === "Nama pengirim")?.value === "Rani 1 x" && JSON.stringify(order.allowed_mentions) === JSON.stringify({ parse: [], users: [OWNER] }) && orderIds.join() === `jose:ord:ok:${BUYER}:${THREAD}:n:id,jose:ord:no:${BUYER}:${THREAD}:n:id` && orderIds.every((x) => x.length <= 100), order);
+  check("shop: the picture of the payment goes with the order as a file and is shown in the card", order.files?.join() === "files[0]" && order.attachments?.[0].filename === "bukti.jpg" && order.embeds[0].image?.url === "attachment://bukti.jpg");
   shopOpen();
   await sendBox("renew", "Rani", { locale: "en-US" });
   const renewOrder = postsTo(ORDERS)[0]?.body as OrderBody;
-  check("shop: a renewal without a picture, in English: the buttons carry 'renew' and the buyer's language", renewOrder.files === undefined && /perpanjang/.test(renewOrder.content) && /tidak dikirim/.test(renewOrder.content) && renewOrder.components[0].components[0].custom_id === `jose:ord:ok:${BUYER}:${THREAD}:r:en` && (postsTo(THREAD)[0]?.body as { content: string }).content.endsWith(SHOP_TEXT.orderedRenew.en));
+  check("shop: a renewal without a picture, in English: the buttons carry 'renew' and the buyer's language", renewOrder.files === undefined && renewOrder.embeds[0].image === undefined && /Perpanjang 1 bulan/.test(JSON.stringify(renewOrder.embeds)) && /tidak dikirim/.test(JSON.stringify(renewOrder.embeds)) && renewOrder.components[0].components[0].custom_id === `jose:ord:ok:${BUYER}:${THREAD}:r:en` && (postsTo(THREAD)[0]?.body as OrderBody).embeds[0].description === SHOP_TEXT.orderedRenew.en);
   shopOpen();
   await sendBox("new", "Rani", { proof: "800000000000000001", host: "evil.example" });
-  check("shop: a picture that is not on Discord is never fetched; the order still arrives and says so", !calls.some((c) => c.path.includes("ephemeral-attachments")) && /gagal diambil/.test((postsTo(ORDERS)[0]?.body as OrderBody).content));
+  check("shop: a picture that is not on Discord is never fetched; the order still arrives and says so", !calls.some((c) => c.path.includes("ephemeral-attachments")) && /gagal diambil/.test(JSON.stringify((postsTo(ORDERS)[0]?.body as OrderBody).embeds)));
   const openMessage = { id: ORDER, author: { bot: true }, content: order.content, components: order.components };
   shopOpen();
   channelMessages = { [ORDERS]: [openMessage] };
   const secondBox = await sendBox("new", "Rani");
   const wantAgain = await pressAs("jose:v:want");
-  check("shop: one open order per member: pressing again shows the thread that exists, and makes nothing", [secondBox, wantAgain].every((r) => (r.data?.content ?? "").includes(`<#${THREAD}>`)) && !calls.some((c) => c.method === "POST") && doorLog.length === 0);
+  check("shop: one open order per member: pressing again shows the thread that exists, and makes nothing", [secondBox, wantAgain].every((r) => card(r).includes(`<#${THREAD}>`)) && !calls.some((c) => c.method === "POST") && doorLog.length === 0);
   shopOpen();
   channelMessages = { [ORDERS]: [{ ...openMessage, components: [] }] };
   await sendBox("new", "Rani");
@@ -910,7 +921,7 @@ async function main() {
   // the owner's buttons
   const press = (action: string, who = OWNER, flag = "n", lang = "id") => handleInteraction({ type: 3, locale: "id", member: { user: { id: who } }, message: { id: ORDER, content: "🧾 **Pesanan JoSe**" }, data: { custom_id: `jose:ord:${action}:${BUYER}:${THREAD}:${flag}:${lang}` } }) as Promise<Any>;
   const delivered = () => doorLog.filter((x) => x.fn === "deliver").map((x) => x.arg);
-  const inThread = () => ((channelMessages[THREAD] ?? []) as { content: string }[]).map((m) => m.content);
+  const inThread = () => ((channelMessages[THREAD] ?? []) as { content: string; embeds?: Card[] }[]).map((m) => JSON.stringify(m));
   const ready = () => {
     shopOpen();
     threads.add(THREAD);
@@ -920,7 +931,7 @@ async function main() {
   const sneaky = [await press("ok", BUYER), await press("new", BUYER), await press("no", BUYER), await press("ok", "300000000000000003")];
   check("shop: anybody but the owner pressing gets nothing: deliver is not called and nothing is written", delivered().length === 0 && inThread().length === 0 && sneaky.every((r) => r.type === 4 && r.data?.flags === 64 && /Cuma pemilik/.test(r.data?.content ?? "")));
   const ok1 = await press("ok");
-  check("shop: the owner's press delivers for the BUYER with the order message id, writes code and download link in the thread, then removes the buttons", JSON.stringify(delivered()) === JSON.stringify([{ order: ORDER, user: BUYER, renew: false }]) && inThread().length === 1 && inThread()[0].startsWith(`<@${BUYER}> Pembayaran diterima. Kode pembelianmu: \`JOSE-TEST-0000-0001\`.`) && inThread()[0].includes("<https://example.test/jose.exe>") && ok1.type === 7 && ok1.data?.components?.length === 0 && /Terkirim/.test(ok1.data?.content ?? "") && !(ok1.data?.content ?? "").includes("JOSE-TEST"), { ok1, thread: inThread() });
+  check("shop: the owner's press delivers for the BUYER with the order message id, writes code and download link in the thread, then removes the buttons", JSON.stringify(delivered()) === JSON.stringify([{ order: ORDER, user: BUYER, renew: false }]) && inThread().length === 1 && (postsTo(THREAD)[0].body as OrderBody).content === `<@${BUYER}>` && /Pembayaran diterima/.test(inThread()[0]) && (postsTo(THREAD)[0].body as OrderBody).embeds[0].description === "Kode pembelianmu:\n```\nJOSE-TEST-0000-0001\n```" && inThread()[0].includes("[unduh di sini](https://example.test/jose.exe)") && JSON.stringify((postsTo(THREAD)[0].body as { components: unknown }).components).includes('"style":5') && fits((postsTo(THREAD)[0].body as OrderBody).embeds) && ok1.type === 7 && ok1.data?.components?.length === 0 && /Terkirim/.test(ok1.data?.content ?? "") && !(ok1.data?.content ?? "").includes("JOSE-TEST"), { ok1, thread: inThread() });
   const sent1 = postsTo(THREAD)[0].body as { nonce: string; enforce_nonce: boolean; allowed_mentions: { users: string[] } };
   await press("ok");
   check("shop: pressed twice: the same order number both times, one code in the thread", delivered().length === 2 && new Set(delivered().map((x) => (x as { order: string }).order)).size === 1 && inThread().length === 1 && sent1.enforce_nonce === true && sent1.nonce.length <= 25 && sent1.allowed_mentions.users.join() === BUYER);
@@ -941,7 +952,7 @@ async function main() {
   check("shop: cannot_renew sends the buyer nothing and gives the owner 'Kirim kode baru'", JSON.stringify(delivered()) === JSON.stringify([{ order: ORDER, user: BUYER, renew: true }]) && inThread().length === 0 && !calls.some((c) => c.method === "POST") && cannot.type === 7 && flat(cannot) === `jose:ord:new:${BUYER}:${THREAD}:r:id`, cannot);
   deliverAnswer = { result: "code", code: "JOSE-TEST-0000-0002", months: 1, download: null };
   const fresh = await press("new", OWNER, "r", "en");
-  check("shop: 'Kirim kode baru' asks with the same order and renew false; English buyer reads English; a missing download link is pointed out", JSON.stringify(delivered()[1]) === JSON.stringify({ order: ORDER, user: BUYER, renew: false }) && /Your purchase code: `JOSE-TEST-0000-0002`/.test(inThread()[0] ?? "") && /an admin will send the download link/.test(inThread()[0] ?? "") && fresh.type === 7 && /tidak memberi link/.test(fresh.data?.content ?? ""), { fresh, thread: inThread() });
+  check("shop: 'Kirim kode baru' asks with the same order and renew false; English buyer reads English; a missing download link is pointed out", JSON.stringify(delivered()[1]) === JSON.stringify({ order: ORDER, user: BUYER, renew: false }) && /Your purchase code:/.test(inThread()[0] ?? "") && /JOSE-TEST-0000-0002/.test(inThread()[0] ?? "") && /an admin will send the download link/.test(inThread()[0] ?? "") && fresh.type === 7 && /tidak memberi link/.test(fresh.data?.content ?? ""), { fresh, thread: inThread() });
   ready();
   deliverAnswer = { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) };
   const renewed = await press("ok", OWNER, "r");
@@ -949,8 +960,24 @@ async function main() {
   check("shop: a renewal writes the new end date once and no code", inThread().length === 1 && /aktif sampai <t:1801785600:D>/.test(inThread()[0]) && /Sudah bayar/.test(inThread()[0]) && !/Kode pembelianmu/.test(inThread()[0]) && renewed.type === 7 && renewed.data?.components?.length === 0);
   ready();
   const nope = await press("no", OWNER, "n", "en");
-  check("shop: 'Uang belum masuk' writes it in the thread in the buyer's language; the order stays open", inThread().join() === `<@${BUYER}> ${SHOP_TEXT.notFound.en}` && delivered().length === 0 && nope.type === 4 && nope.data?.flags === 64);
-  check("shop: nothing a buyer reads promises a refund, and no text names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify(SHOP_TEXT) + verifyContent(true)));
+  check("shop: 'Uang belum masuk' writes it in the thread in the buyer's language; the order stays open", inThread().length === 1 && inThread()[0].includes(`<@${BUYER}>`) && inThread()[0].includes(SHOP_TEXT.notFound.en) && delivered().length === 0 && nope.type === 4 && nope.data?.flags === 64);
+  const every = (["id", "en"] as const).flatMap((l) => [
+    offerMessage(l, { canRenew: true, paidUntil: 1 }),
+    offerMessage(l, { canRenew: false, paidUntil: null }),
+    payMessage(l, "new", { text: "x".repeat(4000), qr: "https://cdn.discordapp.com/q.png" }),
+    threadNote(l, "placed", GUILD, THREAD),
+    threadNote(l, "open", GUILD, THREAD),
+    orderedMessage(l, "new", BUYER),
+    orderedMessage(l, "renew", BUYER),
+    codeMessage(l, BUYER, "JOSE-TEST-0000-0001", "https://example.test/" + "a".repeat(600)),
+    codeMessage(l, BUYER, "JOSE-TEST-0000-0001", null),
+    renewedMessage(l, BUYER, 1),
+    notFoundMessage(l, BUYER),
+    orderCard({ owner: OWNER, buyer: BUYER, username: "a".repeat(32), kind: "new", sender: "b".repeat(60), thread: THREAD, proof: "di bawah", tail: "t" }),
+    verifyPanel(true),
+  ]);
+  check("shop: every card fits Discord's limits, in both languages", every.every((m) => fits(m.embeds as Card[]) || JSON.stringify(m).includes("x".repeat(4000))), every.filter((m) => !fits(m.embeds as Card[])).map((m) => m.embeds?.[0].title));
+  check("shop: nothing a buyer reads promises a refund, and no text names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify(every)));
 
   console.error = silenced;
   guildChannels = channelsBefore;
@@ -997,7 +1024,7 @@ async function main() {
   check("scan: deletes the three messages that hold secrets, and only those", paths("DELETE").map((c) => c.path).join() === `/channels/${CH.qa}/messages/${sf(3)},/channels/${CH.chat}/messages/${sf(11)},/channels/${CH.ideas}/messages/${sf(21)}` && tick.deleted === 3, paths("DELETE").map((c) => c.path));
   check("scan: the writers get a bilingual reminder in a private message that does not repeat the secret", dmText.length === 3 && dmText.every((t) => /dihapus/.test(t) && /I deleted/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t)) && calls.filter((c) => c.path === "/users/@me/channels").length === 3);
   check("scan: #mod-log hears about each deletion without the content, and the log has the kind only", notes.length === 3 && notes.every((t) => /Deleted a message/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t) && !/allowed_mentions/.test(t)) && joseLogs.length === 3 && joseLogs.every((l) => l.kind === "jose-secret" && !/Abc12345|AB12CD34|Secret123/.test(l.detail)), { notes, joseLogs });
-  check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(replies[0].content) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
+  check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(JSON.stringify((replies[0] as { embeds?: unknown[] }).embeds)) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
   check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
   check("scan: leaves replies, the owner's own messages, plain chat and other channels' questions alone", !replies.some((r) => [sf(4), sf(5), sf(6), sf(7), sf(8), sf(9), sf(12)].includes(r.message_reference.message_id)) && !paths("DELETE").some((c) => c.path.endsWith(sf(12))));
   check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 13 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
