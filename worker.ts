@@ -41,8 +41,10 @@ const CRONS: Record<string, Job[]> = {
   // Every minute, so that a paid JoSe sale is written within a minute. The other jobs of this trigger run every
   // 10 minutes (one trigger for both: the account has a limited number of them).
   "* * * * *": [
-    // Paid JoSe sales, written in the buyers' threads (one quiet call when there is none).
+    // Paid JoSe sales, written in the buyers' threads, and then the reminder for QRs about to run out (in that order,
+    // so that whoever has just paid is not reminded). One quiet call each when there is nothing.
     { path: "sales", body: () => ({}), quiet: ['"pending":0'] },
+    { path: "sales", body: () => ({ part: "remind" }), quiet: ['"pending":0'] },
     // The role Pembeli, given and taken as the JoSe account server says (one quiet call when nothing changed).
     { path: "roles", body: () => ({}), quiet: ['"changes":0', '"errorCount":0'], everyMinutes: 10 },
     // Welcome DM for whoever joined since the last run.

@@ -77,7 +77,7 @@ export function threadNote(lang: Lang, state: "placed" | "open", guild: string, 
     embeds: [
       {
         title: placed ? T(lang, "📲 QR-mu sudah siap", "📲 Your QR is ready") : T(lang, "📦 Masih ada pesanan terbuka", "📦 You still have an open order"),
-        description: placed ? T(lang, `Buka thread ini untuk scan QR-nya: <#${thread}>`, `Open this thread to scan it: <#${thread}>`) : T(lang, `Kamu masih punya pesanan yang belum dibayar: <#${thread}>. QR-nya ada di sana.`, `You still have an unpaid order: <#${thread}>. The QR is there.`),
+        description: placed ? T(lang, `Buka thread ini untuk scan QR-nya: <#${thread}>`, `Open this thread to scan it: <#${thread}>`) : T(lang, `Kamu masih punya pesanan yang belum dibayar. QR barunya sudah ada di <#${thread}>.`, `You still have an unpaid order. A new QR is waiting in <#${thread}>.`),
         color: placed ? DONE : WAIT,
       },
     ],
@@ -94,10 +94,17 @@ export const rupiah = (lang: Lang, amount: number) => `Rp ${String(Math.trunc(am
 
 // ---- in the buyer's private thread (the buyer is mentioned, so they get a notification) ----
 
-// The QR, its amount already filled in. The picture is attached to the same message as `file`.
-export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, amount: number, file: string): MessageBody {
+// The pay buttons carry the kind of sale, the buyer's language and the order number (see jose-deliver.ts).
+const payId = (what: "done" | "new", lang: Lang, kind: Kind, order: string) => `jose:pay:${what}:${kind === "renew" ? "r" : "n"}:${lang}:${order}`;
+const newQrButton = (lang: Lang, kind: Kind, order: string) => button(1, T(lang, "🔄 QR baru", "🔄 New QR"), payId("new", lang, kind, order));
+
+// The QR, its amount already filled in. The picture is attached to the same message as `file`. `until` is written as
+// Discord time, so the countdown runs by itself.
+export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, amount: number, until: number, file: string): MessageBody {
   const sum = rupiah(lang, amount);
   const renew = kind === "renew";
+  const at = `<t:${unix(until)}:t>`;
+  const left = `<t:${unix(until)}:R>`;
   const text =
     lang === "id"
       ? [
@@ -105,6 +112,7 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
           "Buka Discord di HP? Simpan gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet kamu.",
           "Nama yang muncul harus **Jompt**. Jangan ubah jumlahnya, karena dari situ kami mengenali pembayaranmu.",
           renew ? "Kabar perpanjangannya dikirim di sini, otomatis." : "Kodenya dikirim di sini, otomatis.",
+          `Berlaku sampai ${at} (${left}). Lewat waktu? Tekan **QR baru**.`,
         ]
       : [
           `Scan this QR. The amount is already filled in: **${sum}**.`,
@@ -112,6 +120,7 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
           "The name shown must be **Jompt**. Please do not change the amount: it is how we recognise your payment.",
           renew ? "Your renewal is confirmed here by itself." : "Your code arrives here by itself.",
           "QRIS works with Indonesian banks and e-wallets.",
+          `Good until ${at} (${left}). Too late? Press **New QR**.`,
         ];
   return {
     content: `<@${buyer}>`,
@@ -125,7 +134,22 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
         footer: { text: steps(lang, 2) },
       },
     ],
-    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), `jose:pay:done:${renew ? "r" : "n"}:${lang}:${order}`), button(2, T(lang, "❓ QR tidak bisa dibayar?", "❓ QR not working?"), `jose:pay:qr:${lang}:${Math.trunc(amount)}`))],
+    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), payId("done", lang, kind, order)), newQrButton(lang, kind, order), button(2, T(lang, "❓ QR tidak bisa dibayar?", "❓ QR not working?"), `jose:pay:qr:${lang}:${Math.trunc(amount)}`))],
+  };
+}
+
+// Five minutes before the QR runs out, in the buyer's thread. `kind` is null when the QR message is not there any
+// more: then there is no button, because a new QR has to know what is being bought.
+export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, order: string, until: number): MessageBody {
+  const left = `<t:${unix(until)}:R>`;
+  const renew = kind === "renew";
+  const ask = renew ? T(lang, "Masih mau perpanjang?", "Still want to renew?") : T(lang, "Masih mau beli?", "Still want to buy?");
+  const how = kind ? T(lang, "Bayar sekarang, atau tekan **QR baru**.", "Pay now, or press **New QR**.") : T(lang, "Bayar sekarang.", "Pay now.");
+  const wait = renew ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.") : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
+  return {
+    content: `<@${buyer}> ${T(lang, `QR kamu habis ${left}.`, `Your QR runs out ${left}.`)} ${ask} ${how} ${wait}`,
+    allowed_mentions: ping(buyer),
+    ...(kind ? { components: [row(newQrButton(lang, kind, order))] } : {}),
   };
 }
 

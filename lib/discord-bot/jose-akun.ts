@@ -27,8 +27,8 @@ export interface BotDiscord {
   // Selling (handoff of 23 Dec 2026). The server makes the sale, its amount and the QR picture, and knows when the
   // money is in. The bot only shows the QR and writes the answer. (The server still has `deliver`, the old manual
   // way; it is not used any more.)
-  /** A member wants to buy. Asked again within 3 days and still unpaid: the same sale, the same amount. Throws
-   *  "no_qris" (the shop is not set up) or "busy" (too many open sales). */
+  /** A member wants to buy, or wants a new QR. Asked again within 3 days and still unpaid: the same sale, the same
+   *  amount, and its 15 minutes start again. Throws "no_qris" (the shop is not set up) or "busy" (too many open sales). */
   openSale(wish: { user: string; renew: boolean }): Promise<OpenSale | { result: "cannot_renew" }>; // renew: true, but the account is not clear
   /** The thread the bot made for that sale. */
   placeSale(where: { order: string; place: string }): Promise<{ ok: boolean }>;
@@ -36,6 +36,10 @@ export interface BotDiscord {
   salesToTell(): Promise<{ sales: PaidSale[] }>;
   /** Written where the buyer sees it. */
   salesTold(orders: string[]): Promise<{ ok: true }>;
+  /** Unpaid and the QR runs out within 5 minutes: at most 20. The same answer comes again until salesReminded. */
+  salesEnding(): Promise<{ sales: { order: string; user: string; place: string; until: number }[] }>;
+  /** The reminder is in the thread. A QR that is opened again later is reminded of again. */
+  salesReminded(orders: string[]): Promise<{ ok: true }>;
   /** ONLY after the owner pressed that they saw the money come in. */
   confirmSale(sale: { order: string; asNew?: boolean }): Promise<{ result: "done" | "held" | "unknown" }>; // unknown: older than 90 days
 }
@@ -46,6 +50,7 @@ export interface OpenSale {
   amount: number; // rupiah; only this sale's for 7 days, which is how the server knows who paid
   qris: string;
   picture: Uint8Array; // a PNG, ready to send
+  until: number; // milliseconds: how long the QR is shown as good. A payment after that is still recognised.
   place: string | null; // the thread id, null when there is none yet
 }
 

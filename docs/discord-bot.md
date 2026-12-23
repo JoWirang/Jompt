@@ -78,15 +78,22 @@ The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message whil
 1. **Offer** (private): what JoSe is, three screenshots (`public/jose/<name>-<id|en>.webp`), the price, and **Beli 1
    bulan**. If `customer()` says the account can be renewed: **Perpanjang 1 bulan** (with the end date) and **Beli
    untuk akun lain**.
-2. **Beli / Perpanjang**: `openSale({ user, renew })`. The same unpaid sale comes back for 3 days. The bot makes a
-   **private thread** under `#verifikasi` (buyer, bot, owner; further invites off), tells the server (`placeSale`)
-   before anything else, and posts the QR picture with the amount and two buttons. Pressing again leads to the same
-   thread; a deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
+2. **Beli / Perpanjang**: `openSale({ user, renew })`. The same unpaid sale comes back for 3 days, with 15 fresh
+   minutes. The bot makes a **private thread** under `#verifikasi` (buyer, bot, owner; further invites off), tells the
+   server (`placeSale`) before anything else, and posts the QR picture with the amount, until when it is good (Discord
+   time, so the countdown runs by itself) and three buttons. Pressing again leads to the same thread with a new QR
+   message there; only the newest keeps its buttons. A deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
    opened"; any other failure is tried once more first. `cannot_renew` offers **Beli untuk akun lain**.
+   **QR baru** calls `openSale` again for the buyer the message names and puts the new QR in place of the pressed
+   message. Something already paid is delivered instead, so no second sale is opened. A payment after the 15 minutes
+   is still recognised: the bot never cancels anything.
 3. **Sending the code** (`deliverSales`, every minute through `/api/discord/sales`, and on each press below):
    `salesToTell()`, write each answer in its thread (making the thread when there is none), take the buttons off the
    QR, then `salesTold()` for those that were really written. A failed write comes again in the next run. A code is
    never written twice in a thread, and never logged. A run handles 5 sales (the Worker's 50-call limit).
+   **Reminder** (the same minute, after the delivery): `salesEnding()` names the unpaid QRs with 5 minutes left. The
+   bot writes in the thread, mentioning the buyer only, with **QR baru**, then `salesReminded()` for those written. A
+   deleted thread counts as reminded. The server keeps who has been reminded: one reminder per QR.
 4. **Saya sudah bayar** looks at once. If nothing has been seen the buyer is told the code comes by itself, and one
    card goes to `#pesanan-jose` (buyer, amount, thread) with **Uang masuk, kirim**, for when the owner's computer is
    off. However often it is pressed, one card per sale.
