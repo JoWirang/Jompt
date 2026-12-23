@@ -1001,6 +1001,8 @@ async function main() {
   const delivery1 = await deliverSales(cfgV);
   const code1 = kept(THREAD)[1];
   check("shop: a paid sale is written in its thread with the code and the download link, the QR loses its buttons, and it is reported", delivery1.sent.join() === book[0].order && kept(THREAD).length === 2 && code1.content === `<@${BUYER}>` && code1.embeds[0].description === "Kode pembelianmu:\n```\nJOSE-TEST-0000-0001\n```" && JSON.stringify(code1.embeds).includes("[unduh di sini](https://example.test/jose.exe)") && buttonsOf(kept(THREAD)[0]).length === 0 && JSON.stringify(asked("salesTold")) === JSON.stringify([[book[0].order]]) && !calls.some((c) => c.path === `/channels/${VERIFY}/threads`), { delivery1, t: kept(THREAD) });
+  const takenOut = () => calls.filter((c) => c.method === "DELETE" && c.path.includes("/thread-members/")).map((c) => `${c.path.split("/")[2]}:${c.path.split("/")[4]}`).join();
+  check("shop: once the code is there the owner is taken out of the thread, and only the owner", takenOut() === `${THREAD}:${OWNER}`, takenOut());
   clear();
   const delivery2 = await deliverSales(cfgV);
   check("shop: the next run has nothing left", delivery2.pending === 0 && calls.length === 0);
@@ -1017,6 +1019,7 @@ async function main() {
   writeFail = (p) => (p === `/channels/${book[0].place}/messages` ? json({ message: "oops" }, 500) : null);
   const half = await deliverSales(cfgV);
   check("shop: only what was really written is reported", half.sent.join() === book[1].order && half.failed.join() === book[0].order && JSON.stringify(asked("salesTold")) === JSON.stringify([[book[1].order]]) && book[0].told === false, half);
+  check("shop: a sale that could not be written keeps the owner in its thread", takenOut() === `${book[1].place}:${OWNER}`, takenOut());
   check("shop: the buyer's language is the one under the QR, and codes never reach the log", /Your purchase code:/.test(JSON.stringify(kept(book[1].place!))) && !JSON.stringify(shopLog).includes("JOSE-TEST"));
   clear();
   const secondGo = await deliverSales(cfgV);
@@ -1031,12 +1034,19 @@ async function main() {
   book = [{ order: "lonelyOrder1", user: BUYER, renew: true, amount: 20050, place: null, paid: true, told: false, answer: { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) } }];
   await deliverSales(cfgV);
   check("shop: with no thread one is made and told to the server, and a renewal writes the new date and no code", openedThreads().length === 1 && /perpanjang/.test((openedThreads()[0].body as { name: string }).name) && book[0].place === THREAD && /aktif sampai <t:1801785600:D>/.test(JSON.stringify(kept(THREAD))) && !/Kode pembelianmu/.test(JSON.stringify(kept(THREAD))) && book[0].told);
+  check("shop: a thread made for a sale that is already paid never has the owner", calls.every((c) => !c.path.endsWith(`/thread-members/${OWNER}`)) && calls.some((c) => c.method === "PUT" && c.path.endsWith(`/thread-members/${BUYER}`)));
   book[0].told = false;
   clear();
   gone.add(THREAD);
   nextThreads = [THREAD2];
   await deliverSales(cfgV);
   check("shop: a deleted thread: a new one is made and written", book[0].place === THREAD2 && kept(THREAD2).length === 1 && book[0].told);
+  shopOpen();
+  book = [{ order: "ownBuyOrder1", user: OWNER, renew: false, amount: 20051, place: THREAD, paid: true, told: false, answer: { result: "code", code: "JOSE-TEST-2222-0000", months: 1, download: null } }];
+  threads.add(THREAD);
+  clear();
+  await deliverSales(cfgV);
+  check("shop: the owner buying for themself stays in the thread", book[0].told && takenOut() === "", takenOut());
   shopOpen();
   book = Array.from({ length: 12 }, (_, n) => ({ order: `many${n}Order`, user: BUYER, renew: false, amount: 20060 + n, place: null, paid: true, told: false, answer: { result: "code" as const, code: `JOSE-TEST-1111-${String(n).padStart(4, "0")}`, months: 1, download: null } }));
   const many = await deliverSales(cfgV, { first: "many11Order" });

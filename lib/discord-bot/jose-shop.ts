@@ -1,6 +1,7 @@
 // Selling JoSe through the bot (handoffs from the JoSe chat, 23 Dec 2026). Nobody has to press anything for a sale:
 //   "Saya ingin beli JoSe" in #verifikasi -> what JoSe is, three photos, the price, "Beli 1 bulan" (or "Perpanjang")
-//   -> a private thread under #verifikasi (buyer, bot, owner) with a QR whose amount is already filled in, shown as
+//   -> a private thread under #verifikasi (buyer, bot, and the owner until the code is there) with a QR whose amount
+//      is already filled in, shown as
 //   good for 15 minutes ("QR baru" opens it again)
 //   -> once the JoSe account server sees the money, the code (or the new end date) appears there (jose-deliver.ts).
 // The server makes the sale, the amount and the picture, and knows when it is paid: the bot only shows and writes.

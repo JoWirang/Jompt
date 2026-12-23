@@ -10,7 +10,7 @@ import { codeMessage, DONE, reminderMessage, renewedMark, renewedMessage, type K
 import { ORDERS_CHANNEL, VERIFY_CHANNEL } from "./names";
 import type { Lang } from "./text";
 
-// Sales per run: one takes 3 of the Worker's 50 calls per request, or 8 when its thread has to be made. The rest
+// Sales per run: one takes 4 of the Worker's 50 calls per request, or 8 when its thread has to be made. The rest
 // comes a minute later.
 const PER_RUN = 5;
 
@@ -79,30 +79,31 @@ export async function addMember(cfg: BotConfig, thread: string, user: string): P
   }
 }
 
-// A private thread under #verifikasi for one sale, with the buyer and the owner. The account server is told at once,
-// so that a run that stops half way does not make a second thread.
-export async function newThread(cfg: BotConfig, door: BotDiscord, o: { order: string; buyer: string; kind: Kind; name: string }): Promise<{ id: string; joined: boolean }> {
+// A private thread under #verifikasi for one sale, with the buyer and, while the sale is still open, the owner. The
+// account server is told at once, so that a run that stops half way does not make a second thread.
+export async function newThread(cfg: BotConfig, door: BotDiscord, o: { order: string; buyer: string; kind: Kind; name: string; paid?: boolean }): Promise<{ id: string; joined: boolean }> {
   const lobby = textChannel(await guildChannels(cfg), VERIFY_CHANNEL);
   if (!lobby) throw new Error("there is no channel #verifikasi");
   // Opened as "invitable" so that the bot can put the two people in, then closed to further invites.
   const thread = await discord<{ id: string }>("POST", `/channels/${lobby.id}/threads`, cfg.token, { name: `JoSe ${o.kind === "renew" ? "perpanjang" : "beli"} · ${o.name}`.slice(0, 100), type: 12, invitable: true, auto_archive_duration: 10080 });
   await door.placeSale({ order: o.order, place: thread.id });
   const joined = await addMember(cfg, thread.id, o.buyer);
-  // The owner sees every thread anyway; being in it is what brings the notifications.
-  const owner = await ownerOf(cfg);
+  // The owner sees every thread anyway; being in it is what brings the notifications while the buyer is paying.
+  const owner = o.paid ? null : await ownerOf(cfg);
   if (owner) await addMember(cfg, thread.id, owner);
   await discord("PATCH", `/channels/${thread.id}`, cfg.token, { invitable: false }).catch(() => undefined);
   return { id: thread.id, joined };
 }
 
 // Writes one paid sale in its thread, once: not again when it is already there.
-async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale): Promise<void> {
+async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale, owner: string | null): Promise<void> {
   const answer = sale.answer;
   let thread = sale.place;
   let history = thread ? await historyOf(cfg, thread) : null;
+  const made = !thread || !history;
   if (!thread || !history) {
     // No thread yet, or it was deleted.
-    thread = (await newThread(cfg, door, { order: sale.order, buyer: sale.user, kind: answer.result === "renewed" ? "renew" : "new", name: sale.user.slice(-4) })).id;
+    thread = (await newThread(cfg, door, { order: sale.order, buyer: sale.user, kind: answer.result === "renewed" ? "renew" : "new", name: sale.user.slice(-4), paid: true })).id;
     history = [];
   }
   // The buyer's language is on the buttons under the QR.
@@ -115,6 +116,10 @@ async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale): Promise<v
   }
   // The QR has served: its buttons go.
   await stripPayButtons(cfg, thread, history);
+  // So has the owner's place in it: only open sales stay in their channel list. A thread made just now never had them.
+  if (!made && owner && owner !== sale.user) {
+    await discord("DELETE", `/channels/${thread}/thread-members/${owner}`, cfg.token).catch((err) => console.error("JoSe owner could not be taken out of a thread", err instanceof Error ? err.message : err));
+  }
 }
 
 // The owner's cards of sales that have now been delivered lose their button.
@@ -148,9 +153,10 @@ export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepC
   const queue = [...sales.slice(turn), ...sales.slice(0, turn)].sort((a, b) => Number(b.order === opts.first) - Number(a.order === opts.first)).slice(0, PER_RUN);
   const sent: string[] = [];
   const failed: string[] = [];
+  const owner = queue.length ? await ownerOf(cfg) : null;
   for (const sale of queue) {
     try {
-      await tell(cfg, door, sale);
+      await tell(cfg, door, sale, owner);
       sent.push(sale.order);
     } catch (err) {
       failed.push(sale.order);
