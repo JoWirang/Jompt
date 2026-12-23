@@ -93,6 +93,9 @@ The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message whil
    `salesToTell()`, write each answer in its thread (making the thread when there is none), take the buttons off the
    QR, then `salesTold()` for those that were really written. A failed write comes again in the next run. A code is
    never written twice in a thread, and never logged. A run handles 5 sales (the Worker's 50-call limit).
+   Once a sale is written the owner is taken out of its thread, so that only open sales stay in their channel list; a
+   thread made only now never has them. The owner can still open any of them from **Threads** in `#verifikasi`, but
+   gets no notification from it unless mentioned.
    **Reminder** (the same minute, after the delivery): `salesEnding()` names the unpaid QRs with 5 minutes left. The
    bot writes in the thread, mentioning the buyer only, with **QR baru**, then `salesReminded()` for those written. A
    deleted thread counts as reminded. The server keeps who has been reminded: one reminder per QR.
