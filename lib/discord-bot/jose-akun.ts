@@ -24,13 +24,36 @@ export interface BotDiscord {
   rolesDone(done: RoleChange[]): Promise<{ ok: true }>;
   /** Whether this member can be offered a renewal, and until when their account is paid (milliseconds). */
   customer(member: { user: string }): Promise<{ canRenew: boolean; paidUntil: number | null }>;
-  /** ONLY after the owner pressed that the money is in. `order` is the same for the same sale, so a button pressed
-   *  twice makes neither two codes nor two months (the server remembers it for 90 days). `user` is the BUYER. */
-  deliver(sale: { order: string; user: string; renew: boolean }): Promise<
-    | { result: "code"; code: string; months: number; download: string | null } // renew: false
-    | { result: "renewed"; paidUntil: number } // renew: true, the month is already on their account
-    | { result: "cannot_renew" } // renew: true, but the account is not clear; nothing was added
-  >;
+  // Selling (handoff of 23 Dec 2026). The server makes the sale, its amount and the QR picture, and knows when the
+  // money is in. The bot only shows the QR and writes the answer. (The server still has `deliver`, the old manual
+  // way; it is not used any more.)
+  /** A member wants to buy. Asked again within 3 days and still unpaid: the same sale, the same amount. Throws
+   *  "no_qris" (the shop is not set up) or "busy" (too many open sales). */
+  openSale(wish: { user: string; renew: boolean }): Promise<OpenSale | { result: "cannot_renew" }>; // renew: true, but the account is not clear
+  /** The thread the bot made for that sale. */
+  placeSale(where: { order: string; place: string }): Promise<{ ok: boolean }>;
+  /** Paid and not yet written to the buyer: at most 20. The same answer comes again until salesTold is called. */
+  salesToTell(): Promise<{ sales: PaidSale[] }>;
+  /** Written where the buyer sees it. */
+  salesTold(orders: string[]): Promise<{ ok: true }>;
+  /** ONLY after the owner pressed that they saw the money come in. */
+  confirmSale(sale: { order: string; asNew?: boolean }): Promise<{ result: "done" | "held" | "unknown" }>; // unknown: older than 90 days
+}
+
+export interface OpenSale {
+  result: "open";
+  order: string;
+  amount: number; // rupiah; only this sale's for 7 days, which is how the server knows who paid
+  qris: string;
+  picture: Uint8Array; // a PNG, ready to send
+  place: string | null; // the thread id, null when there is none yet
+}
+
+export interface PaidSale {
+  order: string;
+  user: string;
+  place: string | null;
+  answer: { result: "code"; code: string; months: number; download: string | null } | { result: "renewed"; paidUntil: number };
 }
 
 const CF_CONTEXT = Symbol.for("__cloudflare-context__");
