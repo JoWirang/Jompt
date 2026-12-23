@@ -30,8 +30,8 @@ export const JOSE_FAQ: JoseFaqEntry[] = [
   },
   {
     id: "price",
-    id_text: "**Berapa harganya, dan bayarnya bagaimana?**\nRp 20.000 per bulan per akun JoSe, dijual atas nama Jompt, dibayar lewat Mayar. Kamu perpanjang sendiri tiap bulan. Tidak ada pemotongan otomatis.",
-    en_text: "**How much is it, and how do I pay?**\nRp 20,000 per month per JoSe account, sold in the name of Jompt, paid through Mayar. You renew it yourself every month. Nothing is charged automatically.",
+    id_text: "**Berapa harganya, dan bayarnya bagaimana?**\nRp 20.000 per bulan per akun JoSe, dijual atas nama Jompt. Tekan **Saya ingin beli JoSe** di #verifikasi, scan QR dari bot, uangnya masuk, kodenya datang sendiri. QR-nya berlaku 15 menit, dan bisa diminta lagi. Jumlah di QR sedikit lebih besar, supaya kami tahu itu pembayaranmu. Kamu perpanjang sendiri tiap bulan. Tidak ada pemotongan otomatis.",
+    en_text: "**How much is it, and how do I pay?**\nRp 20,000 per month per JoSe account, sold in the name of Jompt. Press **Buy JoSe** in #verifikasi, scan the QR from the bot, and once the money arrives your code comes by itself. The QR is good for 15 minutes, and you can ask for a new one. The amount on the QR is slightly higher so that we know the payment is yours. You renew it yourself every month. Nothing is charged automatically.",
     phrases: [
       "berapa harga", "harga berapa", "harga jose", "price of jose", "jose price", "how much", "cara bayar", "bayar pakai apa", "bayar lewat mana", "bayar lewat apa",
       "metode pembayaran", "payment method", "how to pay", "how do pay", "per bulan", "per month", "rp 20 000", "20 000", "20k", "auto debit", "autodebit",
