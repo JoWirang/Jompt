@@ -290,6 +290,33 @@ export async function listedCards(): Promise<{ card: PromptCardRecord; updatedAt
   return (await loadIndex()).filter(isListed).map((e) => ({ card: toCardOnly(e), updatedAt: e.updatedAt, rank: e.rebuiltRank }));
 }
 
+// "More like this" on a template page: three templates of the same type, taken
+// 1, 7 and 49 places further on in a fixed mixed-up order (wrapping around).
+// Every template is then linked from three others, so a search engine reaches
+// the whole catalog by following links, not only the first few of each type.
+const RELATED_STEPS = [1, 7, 49];
+
+export async function relatedCards(slug: string): Promise<PromptCardRecord[]> {
+  const index = await loadIndex();
+  const self = index.find((e) => e.slug === slug);
+  if (!self) return [];
+  const sameKind = (e: IndexEntry) => (self.siteType ? e.siteType === self.siteType : e.category === self.category);
+  const ring = index
+    .filter((e) => isListed(e) && sameKind(e))
+    .map((e) => ({ e, key: seededKey(e.id, 1) }))
+    .sort((a, b) => a.key - b.key)
+    .map((x) => x.e);
+  const at = ring.findIndex((e) => e.slug === slug);
+  const picked: IndexEntry[] = [];
+  // The fixed steps first; small groups then fill up with the nearest ones.
+  for (const step of [...RELATED_STEPS, ...ring.map((_, i) => i + 1)]) {
+    if (picked.length === RELATED_STEPS.length) break;
+    const next = ring[(at + step) % ring.length];
+    if (next && next.slug !== slug && !picked.includes(next)) picked.push(next);
+  }
+  return picked.map(toCardOnly);
+}
+
 // Whether sites/<gallery>/<slug>/index.html exists (the generated live
 // preview served by /api/site-preview). Production reads it from the card
 // index, because the detail page's server bundle does not ship sites/.

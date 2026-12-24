@@ -25,8 +25,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
-  alternates: { canonical: "/", languages: { en: "/", "x-default": "/" } },
-  robots: { index: true, follow: true },
+  // No canonical here: every page would inherit it and call itself a copy of
+  // the home page. Each indexable page sets its own (home: app/page.tsx).
 };
 
 export const viewport: Viewport = {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import HomeHeroCatalog from "@/components/HomeHeroCatalog";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -7,6 +8,10 @@ import { Tx } from "@/components/Lang";
 import type { K } from "@/lib/i18n";
 import { store } from "@/lib/store";
 import { specLive, specSoon } from "@/lib/prd/config";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/", languages: { en: "/", "x-default": "/" } },
+};
 
 const FEATURES: { title: K; desc: K }[] = [
   { title: "home.f1t", desc: "home.f1d" },
