@@ -5,6 +5,11 @@
 //   data/prompts/records/<slug>.json                one file per prompt record
 //   data/prompts/search.generated.json              small search index (no prompt text)
 //   sites/<gallery>/<slug>/index.html.txt           generated live previews
+// Only what a visitor can see is uploaded (a deploy may hold 20,000 asset files):
+// live previews of rebuilt templates, since no other template page shows one, and
+// card thumbnails of templates without a screenshot of the real site, since a card
+// shows that screenshot first. The files stay in the repository, so a template that
+// is rebuilt, or loses its screenshot, gets its file back on the next build.
 // It also writes the _headers file that gives card thumbnails a long cache.
 import { existsSync, promises as fs } from "fs";
 import path from "path";
@@ -40,6 +45,15 @@ for (const shard of manifest.shards) {
 }
 await fs.writeFile(path.join(outPrompts, "search.generated.json"), JSON.stringify({ items: search }));
 
+const cards = JSON.parse(await fs.readFile(path.join(PROMPTS, "cards.generated.json"), "utf-8")).items;
+const key = (c) => `${c.gallery}/${c.slug}`;
+const rebuilt = new Set(cards.filter((c) => c.built).map(key));
+const needThumb = new Set(cards.filter((c) => c.shot && !c.orig).map(key));
+if (!rebuilt.size) {
+  console.error("The card index marks no template as rebuilt: refusing to drop every live preview.");
+  process.exit(1);
+}
+
 let sites = 0;
 const SITES = path.join(ROOT, "sites");
 for (const gallery of await fs.readdir(SITES, { withFileTypes: true })) {
@@ -47,11 +61,25 @@ for (const gallery of await fs.readdir(SITES, { withFileTypes: true })) {
   for (const slug of await fs.readdir(path.join(SITES, gallery.name), { withFileTypes: true })) {
     if (!slug.isDirectory()) continue;
     const src = path.join(SITES, gallery.name, slug.name, "index.html");
-    if (!existsSync(src)) continue;
+    if (!existsSync(src) || !rebuilt.has(`${gallery.name}/${slug.name}`)) continue;
     const dir = path.join(OUT, "sites", gallery.name, slug.name);
     await fs.mkdir(dir, { recursive: true });
     await fs.copyFile(src, path.join(dir, "index.html.txt"));
     sites++;
+  }
+}
+
+// OpenNext has already copied all of public/ into the assets: take the unused thumbnails out again.
+let thumbsSkipped = 0;
+const THUMBS = path.join(ASSETS, "thumbs");
+if (existsSync(THUMBS)) {
+  for (const gallery of await fs.readdir(THUMBS, { withFileTypes: true })) {
+    if (!gallery.isDirectory()) continue;
+    for (const name of await fs.readdir(path.join(THUMBS, gallery.name))) {
+      if (!name.endsWith(".webp") || needThumb.has(`${gallery.name}/${name.slice(0, -".webp".length)}`)) continue;
+      await fs.rm(path.join(THUMBS, gallery.name, name));
+      thumbsSkipped++;
+    }
   }
 }
 
@@ -68,7 +96,9 @@ async function count(dir) {
   }
 }
 await count(ASSETS);
-console.log(`cloudflare assets: ${records} records, ${sites} sites, ${files} asset files in total (limit 20000)`);
+console.log(
+  `cloudflare assets: ${records} records, ${sites} sites, ${thumbsSkipped} unused thumbnails left out, ${files} asset files in total (limit 20000)`,
+);
 if (files > 20000) {
   console.error("Too many static asset files for Cloudflare Workers (20000 per deploy).");
   process.exit(1);
