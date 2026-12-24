@@ -19,6 +19,7 @@ import { answerFor, guessLang, JOSE_FAQ, looksLikeQuestion, matchJoseFaq } from 
 import { commandsInSync, joseTick, snowflakeAt } from "../lib/discord-bot/jose-scan";
 import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } from "../lib/discord-bot/jose-secrets";
 import { isJoseName } from "../lib/discord-bot/names";
+import { DOWN_TITLE, resetAdminWatch, watchAdmin } from "../lib/discord-bot/jose-admin";
 import { akunHooks, type BotDiscord, type PaidSale, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { roleSync } from "../lib/discord-bot/jose-roles";
 import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
@@ -590,6 +591,9 @@ async function main() {
   let confirmFails = false;
   let clock = Date.UTC(2026, 11, 23, 14, 0, 0); // the server's time: a QR is good for 15 minutes of it
   const MIN = 60_000;
+  // What the server says about JoSe Admin: heard just now, not for an hour, or nothing (a server that does not report it).
+  let admin: "on" | "off" | "unsaid" = "on";
+  const said = (): { adminSeen?: number } => (admin === "unsaid" ? {} : { adminSeen: admin === "on" ? Date.now() : Date.now() - 60 * MIN });
   const answerFor_ = (x: Sale, asNew: boolean): PaidSale["answer"] =>
     x.renew && !asNew ? { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) } : { result: "code", code: `JOSE-TEST-0000-${String(book.indexOf(x) + 1).padStart(4, "0")}`, months: 1, download: "https://example.test/jose.exe" };
   const moneyIn = (order: string) => {
@@ -629,7 +633,7 @@ async function main() {
         book.push(x);
       }
       x.until = clock + 15 * MIN;
-      return { result: "open", order: x.order, amount: x.amount, qris: "0002", picture: new Uint8Array([137, 80, 78, 71]), until: x.until, place: x.place };
+      return { result: "open", order: x.order, amount: x.amount, qris: "0002", picture: new Uint8Array([137, 80, 78, 71]), until: x.until, place: x.place, ...said() };
     },
     async placeSale(where) {
       doorLog.push({ fn: "placeSale", arg: where });
@@ -639,7 +643,7 @@ async function main() {
     },
     async salesToTell() {
       doorLog.push({ fn: "salesToTell", arg: null });
-      return { sales: book.filter((x) => x.answer && !x.told).map((x) => ({ order: x.order, user: x.user, place: x.place, answer: x.answer! })) };
+      return { sales: book.filter((x) => x.answer && !x.told).map((x) => ({ order: x.order, user: x.user, place: x.place, answer: x.answer! })), ...said() };
     },
     async salesTold(orders) {
       doorLog.push({ fn: "salesTold", arg: orders });
@@ -648,7 +652,7 @@ async function main() {
     },
     async salesEnding() {
       doorLog.push({ fn: "salesEnding", arg: null });
-      return { sales: book.filter((x) => x.place && !x.paid && !x.answer && x.until! > clock && x.until! <= clock + 5 * MIN && (x.reminded ?? 0) < x.until!).map((x) => ({ order: x.order, user: x.user, place: x.place!, until: x.until! })) };
+      return { sales: book.filter((x) => x.place && !x.paid && !x.answer && x.until! > clock && x.until! <= clock + 5 * MIN && (x.reminded ?? 0) < x.until!).map((x) => ({ order: x.order, user: x.user, place: x.place!, until: x.until! })), ...said() };
     },
     async salesReminded(orders) {
       doorLog.push({ fn: "salesReminded", arg: orders });
@@ -1166,7 +1170,7 @@ async function main() {
   moneyIn(book[0].order);
   clear();
   const tooLate = await newQr(kept(THREAD)[0]);
-  check("shop: 'QR baru' on something already paid sends the code and opens no second sale", asked("openSale").length === 0 && book.length === 1 && patchedWithPicture().length === 0 && /Pembayaranmu sudah masuk/.test(tooLate.data?.content ?? "") && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001"), tooLate);
+  check("shop: 'QR baru' on something already paid sends the code and opens no second sale", asked("openSale").length === 0 && book.length === 1 && patchedWithPicture().length === 0 && /pembayaranmu sudah masuk/.test(tooLate.data?.content ?? "") && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001"), tooLate);
   shopOpen();
   await pressAs("jose:buy:renew");
   unclear = true;
@@ -1321,6 +1325,44 @@ async function main() {
   const dmStart = (await handleInteraction({ type: 2, locale: "id", user: { id: BUYER }, data: { name: "start" } })) as Reply;
   check("menu: not outside the Jompt server", /hanya|server Jompt/i.test(dmStart.data?.content ?? ""), dmStart);
   check("menu: no text promises a refund or names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify((["id", "en"] as const).flatMap((l) => SCREENS.map((x) => menuMessage(x, l, { user: BUYER, name: "A", avatar: "https://cdn.discordapp.com/embed/avatars/0.png", selling: true, account: null, orders: [] }))))));
+
+  // ---- JoSe Admin (jose-admin.ts) ----
+  const ownerCards = () => kept(ORDERS);
+  const titled = (words: string) => ownerCards().filter((m) => m.embeds?.[0]?.title?.includes(words));
+  shopOpen();
+  admin = "unsaid";
+  await pressAs("jose:buy:new");
+  await pressAs("jose:buy:new");
+  check("admin: a server that does not report JoSe Admin: one card for a new order, pinging only the owner", ownerCards().length === 1 && titled("Pesanan baru").length === 1 && ownerCards()[0].content === `<@${OWNER}>` && JSON.stringify(ownerCards()[0].embeds).includes(`<@${BUYER}>`), ownerCards());
+  shopOpen();
+  admin = "off";
+  clear();
+  await pressAs("jose:buy:new");
+  const offQr = JSON.stringify(postsTo(THREAD)[0]?.body);
+  check("admin: off: the QR says checking is off and to press I have paid", offQr.includes("Pengecekan otomatis lagi mati") && offQr.includes("sesudah dicek") && !offQr.includes("nungguin") && ownerCards().length === 0, offQr);
+  const offPaid = await paidPress();
+  check("admin: off: I have paid says it is checked by hand", /harus dicek manual/.test(offPaid.data?.content ?? "") && !/otomatis begitu masuk/.test(offPaid.data?.content ?? ""), offPaid);
+  clock += 11 * MIN;
+  clear();
+  await remindSales(cfgV);
+  const offNudge = JSON.stringify(postsTo(THREAD)[0]?.body);
+  check("admin: off: the reminder does not tell them just to wait", offNudge.includes("Tekan **Saya sudah bayar**") && !offNudge.includes("Tunggu saja"), offNudge);
+  admin = "on";
+  shopOpen();
+  resetAdminWatch();
+  clear();
+  const noon = Date.UTC(2026, 11, 24, 5, 3); // not a 10th minute
+  const dead = noon - 30 * MIN;
+  const silentRuns = [await watchAdmin(cfgV, undefined, noon), await watchAdmin(cfgV, noon - MIN, noon)];
+  check("admin: nothing to say costs no call to Discord", silentRuns.join() === "skipped,up" && calls.length === 0, silentRuns);
+  await watchAdmin(cfgV, dead, noon);
+  await watchAdmin(cfgV, dead, noon + MIN);
+  resetAdminWatch(); // another copy of the Worker finds the card there
+  await watchAdmin(cfgV, dead, noon + 2 * MIN);
+  check("admin: silent: one card for the owner, not one a minute", ownerCards().length === 1 && titled(DOWN_TITLE).length === 1 && ownerCards()[0].content === `<@${OWNER}>`, ownerCards());
+  await watchAdmin(cfgV, noon + 3 * MIN, noon + 3 * MIN);
+  await watchAdmin(cfgV, noon + 10 * MIN, noon + 10 * MIN);
+  check("admin: back: the owner is told once, and the old card no longer says it is off", ownerCards().length === 2 && titled("aktif lagi").length === 1 && titled(DOWN_TITLE).length === 0 && titled("sempat mati").length === 1, ownerCards());
 
   console.error = silenced;
   guildChannels = channelsBefore;

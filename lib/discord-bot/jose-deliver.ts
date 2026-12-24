@@ -5,6 +5,7 @@
 import "server-only";
 import { discord, DiscordApiError, type BotConfig } from "./api";
 import { joseDoor, type BotDiscord, type PaidSale } from "./jose-akun";
+import { adminDown } from "./jose-admin";
 import { guildChannels, ownerOf, textChannel } from "./jose-guild";
 import { orderIndex, type WrittenOrder } from "./jose-orders";
 import { codeMessage, DONE, reminderMessage, renewedMark, renewedMessage, type Kind } from "./jose-ui";
@@ -143,6 +144,7 @@ export interface Delivery {
   pending: number; // what the server had to send
   sent: string[];
   failed: string[];
+  adminSeen?: number | null; // from the account server (jose-admin.ts)
 }
 
 // Everything that is paid and not yet written. `first` goes before the others; `keepCard` is an order whose card the
@@ -150,7 +152,7 @@ export interface Delivery {
 export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepCard?: string } = {}): Promise<Delivery> {
   const door = joseDoor();
   if (!door) return { pending: 0, sent: [], failed: [] };
-  const { sales } = await door.salesToTell();
+  const { sales, adminSeen } = await door.salesToTell();
   // With more than fit in one run, each minute starts elsewhere, so that ones that keep failing do not block the rest.
   const turn = sales.length > PER_RUN ? Math.floor(Date.now() / 60_000) % sales.length : 0;
   const queue = [...sales.slice(turn), ...sales.slice(0, turn)].sort((a, b) => Number(b.order === opts.first) - Number(a.order === opts.first)).slice(0, PER_RUN);
@@ -176,7 +178,7 @@ export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepC
     await door.salesTold(sent).catch((err) => console.error("JoSe sales could not be reported as written", err instanceof Error ? err.name : "error"));
     await closeCards(cfg, sent.filter((order) => order !== opts.keepCard)).catch((err) => console.error("JoSe order cards could not be updated", err instanceof Error ? err.message : err));
   }
-  return { pending: sales.length, sent, failed };
+  return { pending: sales.length, sent, failed, adminSeen };
 }
 
 // The reminder, once per QR: the server keeps who is due and who has had it. A thread that was deleted is not made
@@ -184,7 +186,7 @@ export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepC
 export async function remindSales(cfg: BotConfig): Promise<Delivery> {
   const door = joseDoor();
   if (!door) return { pending: 0, sent: [], failed: [] };
-  const { sales } = await door.salesEnding();
+  const { sales, adminSeen } = await door.salesEnding();
   const sent: string[] = [];
   const failed: string[] = [];
   for (const sale of sales) {
@@ -192,7 +194,7 @@ export async function remindSales(cfg: BotConfig): Promise<Delivery> {
       const history = await historyOf(cfg, sale.place);
       if (history) {
         const info = history.filter((m) => orderOn(m, PAY_BUTTON) === sale.order).map(payInfo).find(Boolean);
-        const message = reminderMessage(info?.lang ?? "id", info?.kind ?? null, sale.user, sale.order, sale.until);
+        const message = reminderMessage(info?.lang ?? "id", info?.kind ?? null, sale.user, sale.order, sale.until, adminDown(adminSeen));
         await discord("POST", `/channels/${sale.place}/messages`, cfg.token, { ...message, nonce: `r${sale.order}${Math.floor(sale.until / 1000)}`.slice(0, 25), enforce_nonce: true });
       }
       sent.push(sale.order);
