@@ -119,6 +119,14 @@ const SCHEMA = [
     kind text not null default 'n', amount integer, qr_message bigint, sending_at timestamptz, delivered_at timestamptz,
     blocked_at timestamptz, created_at timestamptz not null default now()
   )`,
+  // What /recover needs to send a delivered order again: which message holds it, and the download button's link.
+  `alter table telegram_orders add column if not exists code_message bigint`,
+  `alter table telegram_orders add column if not exists download text`,
+  // The Discord shop's index of orders (lib/discord-bot/jose-orders.ts) for /history, /profile and /recover. No code here.
+  `create table if not exists discord_orders (
+    order_id text primary key, user_id text not null, thread_id text, kind text not null default 'n', amount integer,
+    message_id text, delivered_at timestamptz, created_at timestamptz not null default now()
+  )`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,

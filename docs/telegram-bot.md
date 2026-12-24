@@ -7,14 +7,24 @@ closes the bot.
 
 ## What a buyer does
 
-1. Opens the bot and presses **Mulai**: picture, price, **Beli 1 bulan**, **Perpanjang 1 bulan**, **Grup Jompt**,
-   **English**.
+1. Opens the bot and presses **Mulai**: the menu (banner with the cat, price, **Beli 1 bulan**, **Perpanjang 1
+   bulan**, **Produk**, **Dompet**, **Profil**, **Riwayat**, **Kirim ulang**, **Grup Jompt**, **English**).
 2. **Beli** sends the QR at once, with the amount filled in, good for 15 minutes. Under it: **Saya sudah bayar** and
    **QR baru** (replaces the picture in the same message).
 3. Five minutes before the QR runs out, one reminder.
 4. The code arrives within about a minute of paying, with **Unduh JoSe**.
 
 The language follows the client (`language_code` "id" gives Indonesian, anything else English).
+
+## The menu
+
+`/start`, `/products`, `/wallet`, `/profile`, `/history`, `/recover` are in Telegram's "/" menu. Each is one picture
+(`public/jose/menu/<screen>-<id|en>.jpg`) with a caption and buttons; moving between them changes the same message.
+**Dompet** only says it is not active: a balance needs the account server. **Riwayat** lists the orders the bot has
+kept. **Kirim ulang** copies the old message that holds the code, so the bot never stores a code.
+
+Every text speaks as the shop's cat (a face at the start, "🐾 Jompt Cat" at the end). The sentences agreed with the
+JoSe chat stay as they were.
 
 ## The group
 
@@ -60,7 +70,8 @@ The bot also needs the service binding `JOSE_TELEGRAM` (service `jose-akun`, ent
 | `app/api/telegram/route.ts` | The webhook. Refuses anything without the secret header, answers at once. |
 | `app/api/telegram/cron/route.ts` | Every minute: codes, then reminders. Every 10 minutes: the webhook. |
 | `lib/telegram-bot/handle.ts` | One update, taken once; private chat or group. |
-| `lib/telegram-bot/shop.ts` | Start screen, buying, New QR, I have paid. |
+| `lib/telegram-bot/shop.ts` | Commands and button presses, buying, New QR, I have paid. |
+| `lib/telegram-bot/menu-ui.ts`, `menu.ts` | The menu screens, and sending a delivered code again. |
 | `lib/telegram-bot/deliver.ts` | Sending codes and reminders. |
 | `lib/telegram-bot/group.ts` | The group rules. |
 | `lib/telegram-bot/owner.ts`, `cards.ts` | The owner's cards in Discord. |

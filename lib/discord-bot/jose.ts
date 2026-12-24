@@ -9,6 +9,7 @@ import { botConfig, discord, postMessage, type BotConfig, type Embed, type Messa
 import { record } from "./audit";
 import { field, modal, safeLink } from "./community";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
+import { menuComponent, menuDeferral } from "./jose-menu";
 import { shopComponent, shopDeferral } from "./jose-shop";
 import { COLOR } from "./look";
 import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
@@ -54,7 +55,7 @@ export function bullets(text: string): string {
 export function announcementBody(version: string, newsId: string, newsEn: string, link: string | null): MessageBody {
   const embeds: Embed[] = [
     {
-      title: `🚀 JoSe ${version} sudah tersedia`,
+      title: `😸 Meong! JoSe ${version} sudah tersedia`,
       description: bullets(newsId) + (link ? `\n\n⬇️ **Unduh:** ${link}` : ""),
       color: BLUE,
       footer: { text: "🇮🇩 Admin tidak pernah meminta kata sandi atau kode pembelian." },
@@ -62,7 +63,7 @@ export function announcementBody(version: string, newsId: string, newsEn: string
   ];
   if (newsEn.trim()) {
     embeds.push({
-      title: `🚀 JoSe ${version} is out`,
+      title: `😸 Meow! JoSe ${version} is out`,
       description: bullets(newsEn) + (link ? `\n\n⬇️ **Download:** ${link}` : ""),
       color: BLUE,
       footer: { text: "🇬🇧 Admins never ask for passwords or purchase codes." },
@@ -171,13 +172,13 @@ export function faqReply(question: string, lang: JoseLang, channels: { tanya?: s
   if (!hit) return null;
   const lines = answerFor(hit.entry, lang, channels).split("\n");
   const title = /^\*\*(.+)\*\*$/.exec(lines[0])?.[1];
-  return { embeds: [{ title: `💬 ${title ?? "JoSe"}`, description: (title ? lines.slice(1) : lines).join("\n"), color: COLOR, footer: { text: FAQ_NOTE[lang] } }] };
+  return { embeds: [{ title: `😺 ${title ?? "JoSe"}`, description: (title ? lines.slice(1) : lines).join("\n"), color: COLOR, footer: { text: FAQ_NOTE[lang] } }] };
 }
 
 export const unknownText = (lang: JoseLang, owner: string | null) =>
   lang === "id"
-    ? `🤔 Aku belum punya jawabannya di FAQ, dan aku tidak mau menebak.${owner ? ` <@${owner}>, tolong bantu ya.` : ""}`
-    : `🤔 I do not have an answer for that in the FAQ, and I do not want to guess.${owner ? ` <@${owner}>, could you help?` : ""}`;
+    ? `🙀 Meong, aku belum punya jawabannya di FAQ, dan aku tidak mau menebak.${owner ? ` <@${owner}>, tolong bantu ya.` : ""}`
+    : `🙀 Meow, I do not have an answer for that in the FAQ, and I do not want to guess.${owner ? ` <@${owner}>, could you help?` : ""}`;
 
 async function tanyaCommand(i: Interaction, lang: Lang) {
   const raw = optionValue(i, "question");
@@ -187,7 +188,7 @@ async function tanyaCommand(i: Interaction, lang: Lang) {
   const answer = question ? faqReply(question, language) : null;
   if (answer) return say(answer, !inJose);
   if (!inJose) {
-    return say({ content: T(language, `🤔 Aku belum punya jawabannya di FAQ, dan aku tidak mau menebak. Tanyakan di #${JOSE.qa}, nanti admin yang menjawab.`, `🤔 I do not have an answer for that in the FAQ, and I do not want to guess. Ask in #${JOSE.qa} and an admin will answer.`) }, true);
+    return say({ content: T(language, `🙀 Meong, aku belum punya jawabannya di FAQ, dan aku tidak mau menebak. Tanyakan di #${JOSE.qa}, nanti admin yang menjawab.`, `🙀 Meow, I do not have an answer for that in the FAQ, and I do not want to guess. Ask in #${JOSE.qa} and an admin will answer.`) }, true);
   }
   const owner = await ownerOf(botConfig());
   return say({ content: unknownText(language, owner) }, false, owner ? [owner] : []);
@@ -204,7 +205,7 @@ export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown |
 
 export async function joseComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const m = /^jose:rilis:(send|cancel):(\d{1,9})$/.exec(i.data?.custom_id ?? "");
-  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await shopComponent(i, lang)) ?? verifyComponent(i, lang));
+  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await menuComponent(i, lang)) ?? (await shopComponent(i, lang)) ?? verifyComponent(i, lang));
 }
 
 export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | null> {
@@ -214,6 +215,6 @@ export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | n
 // The deferral that fits each of these (see defer.ts): /rilis answers with a form at once, so it is not deferred.
 export const joseDeferral = {
   command: (name: string, i: Interaction) => (name === "tanya" ? { type: 5 as const, ephemeral: !isJoseName(i.channel?.name) } : null),
-  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : (shopDeferral.component(id) ?? verifyDeferral.component(id))),
+  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : (menuDeferral(id) ?? shopDeferral.component(id) ?? verifyDeferral.component(id))),
   modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : verifyDeferral.modal(id)),
 };

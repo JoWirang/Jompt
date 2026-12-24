@@ -6,10 +6,10 @@ import "server-only";
 import { botConfig } from "@/lib/discord-bot/api";
 import { closeCards } from "@/lib/discord-bot/jose-deliver";
 import { telegramDoor, type TelegramPaidSale } from "./akun";
-import { botToken, isBlocked, tg } from "./api";
+import { botToken, isBlocked, TelegramError, tg } from "./api";
 import { blockedCard, TG_ORDER_BUTTON } from "./cards";
-import { tgStore, type TgOrder } from "./store";
-import { codeText, downloadKeyboard, downloadLink, renewedText, reminderKeyboard, reminderText } from "./ui";
+import { tgStore, type SentSale, type TgOrder } from "./store";
+import { codeKeyboard, codeText, downloadLink, renewedText, reminderKeyboard, reminderText } from "./ui";
 
 // Sales per run: one takes up to 4 of the Worker's 50 calls per request (two to the database, two to Telegram).
 const PER_RUN = 8;
@@ -29,16 +29,30 @@ const why = (err: unknown) => (err instanceof Error ? err.message : "error");
 const BLOCKED_AGAIN = 10 * 60_000;
 const later = new Map<string, number>();
 
-async function send(sale: TelegramPaidSale, info: TgOrder | undefined): Promise<void> {
+// Telegram's 🎉 effect, shown over the chat when the message arrives. Should Telegram ever refuse it, the message
+// goes without.
+const PARTY = "5046509860389126442";
+
+async function celebrate(params: Record<string, unknown>): Promise<number> {
+  try {
+    return (await tg<{ message_id: number }>("sendMessage", { ...params, message_effect_id: PARTY })).message_id;
+  } catch (err) {
+    if (!(err instanceof TelegramError && err.code === 400)) throw err;
+    return (await tg<{ message_id: number }>("sendMessage", params)).message_id;
+  }
+}
+
+async function send(sale: TelegramPaidSale, info: TgOrder | undefined): Promise<SentSale> {
   const lang = info?.lang ?? "id";
   const answer = sale.answer;
   const base = { chat_id: sale.user, parse_mode: "HTML", link_preview_options: { is_disabled: true } };
   if (answer.result === "renewed") {
-    await tg("sendMessage", { ...base, text: renewedText(lang, answer.paidUntil) });
-    return;
+    await celebrate({ ...base, text: renewedText(lang, answer.paidUntil) });
+    return { kind: "r", codeMessage: null, download: null };
   }
   const link = downloadLink(answer.download);
-  await tg("sendMessage", { ...base, text: codeText(lang, answer.code, Boolean(link)), ...(link ? { reply_markup: downloadKeyboard(lang, link) } : {}) });
+  const codeMessage = await celebrate({ ...base, text: codeText(lang, answer.code, Boolean(link)), reply_markup: codeKeyboard(lang, answer.code, link) });
+  return { kind: "n", codeMessage, download: link };
 }
 
 // Everything that is paid and not yet sent. `first` goes before the others; `keepCard` is an order whose card in
@@ -73,8 +87,9 @@ export async function deliverTelegram(opts: { first?: string; keepCard?: string 
       out.busy.push(sale.order);
       continue;
     }
+    let done: SentSale;
     try {
-      await send(sale, info);
+      done = await send(sale, info);
     } catch (err) {
       await store.release(sale.order).catch(() => undefined);
       if (isBlocked(err)) {
@@ -88,7 +103,7 @@ export async function deliverTelegram(opts: { first?: string; keepCard?: string 
       continue;
     }
     out.sent.push(sale.order);
-    await store.delivered(sale.order).catch((err) => console.error("JoSe Telegram order could not be marked", why(err)));
+    await store.delivered(sale.order, done).catch((err) => console.error("JoSe Telegram order could not be marked", why(err)));
     // The QR has served: its buttons go.
     if (info?.qrMessage) await tg("editMessageReplyMarkup", { chat_id: sale.user, message_id: info.qrMessage }).catch(() => undefined);
   }

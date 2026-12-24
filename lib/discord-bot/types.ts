@@ -3,6 +3,7 @@ interface DiscordUser {
   id?: string;
   username?: string;
   global_name?: string | null;
+  avatar?: string | null;
 }
 export interface Interaction {
   type?: number; // 1 ping, 2 slash command, 3 button, 5 form submit

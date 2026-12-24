@@ -18,6 +18,7 @@ import { joseDoor, type BotDiscord, type OpenSale } from "./jose-akun";
 import { memberOf, notHere } from "./jose-connect";
 import { addMember, deliverSales, historyOf, isDelivery, newThread, ORDER_BUTTON, orderOn, PAY_BUTTON, stripPayButtons, type Delivery, type Stored } from "./jose-deliver";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
+import { orderIndex } from "./jose-orders";
 import { cannotRenewMessage, button, notSeenText, offerMessage, paidCard, qrMessage, row, SHOP_TEXT, threadNote, WANT_BUTTON, type Kind } from "./jose-ui";
 import { ORDERS_CHANNEL } from "./names";
 import { reply } from "./search";
@@ -33,7 +34,7 @@ const say = (content: string) => reply({ content }, true);
 const show = (body: Parameters<typeof reply>[0]) => reply(body, true);
 const unix = (ms: number) => Math.floor(ms / 1000);
 
-const closed = (lang: Lang) => T(lang, "🙀 Penjualan JoSe lagi tutup. Coba lagi nanti.", "🙀 JoSe is not on sale right now. Try again later.");
+const closed = (lang: Lang) => T(lang, "🙀 Meong, penjualan JoSe lagi tutup. Coba lagi nanti.", "🙀 Meow, JoSe is not on sale right now. Try again later.");
 const failed = (lang: Lang) => T(lang, "😿 Ada yang gagal di sisi bot. Coba lagi sebentar lagi, atau tanya admin.", "😿 Something failed on the bot's side. Try again in a moment, or ask an admin.");
 
 // For the message in #verifikasi: the buy button needs #pesanan-jose (where the owner is told) and the door to the
@@ -71,6 +72,12 @@ async function openSale(door: BotDiscord, wish: { user: string; renew: boolean }
   }
   return null;
 }
+
+// For /history and /recover. A sale goes on whether or not this can be written.
+const noted = (order: string, user: string, thread: string, kind: Kind, amount: number) =>
+  orderIndex()
+    .opened({ order, user, thread, kind: kind === "renew" ? "r" : "n", amount })
+    .catch((err) => console.error("JoSe order could not be noted", err instanceof Error ? err.message : err));
 
 // The QR message: a new one in the thread, or (with `replace`) put where a QR or a reminder was.
 async function sendQr(cfg: BotConfig, thread: string, lang: Lang, kind: Kind, buyer: string, sale: OpenSale, replace?: string): Promise<void> {
@@ -112,6 +119,7 @@ async function buy(i: Interaction, lang: Lang, kind: Kind) {
       history = [];
     } else if (!(await addMember(cfg, thread, user))) throw new Error("the buyer could not be put in the thread");
     await sendQr(cfg, thread, lang, kind, user, sale);
+    await noted(sale.order, user, thread, kind, sale.amount);
     // Only the newest QR keeps its buttons.
     await stripPayButtons(cfg, thread, history);
     return show(threadNote(lang, made ? "placed" : "open", cfg.guildId, thread));
@@ -161,6 +169,7 @@ async function freshQr(i: Interaction, lang: Lang, kind: Kind, threadLang: Lang,
     // An old sale has run out and the server made another: it belongs to this thread too.
     if (sale.place !== thread) await door.placeSale({ order: sale.order, place: thread });
     await sendQr(cfg, thread, threadLang, kind, buyer, sale, pressed);
+    await noted(sale.order, buyer, thread, kind, sale.amount);
     await stripPayButtons(cfg, thread, (await historyOf(cfg, thread)) ?? [], pressed);
     return say(T(lang, `✅ QR baru sudah siap, berlaku sampai <t:${unix(sale.until)}:t>.`, `✅ Your new QR is ready, good until <t:${unix(sale.until)}:t>.`));
   } finally {

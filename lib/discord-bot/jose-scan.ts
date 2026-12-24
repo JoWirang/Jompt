@@ -69,8 +69,8 @@ export function commandsInSync(existing: CommandLite[], wanted: CommandLite[]): 
 }
 
 const reminder = (where: string) =>
-  `🔒 Pesanmu di **#${where}** dihapus karena kelihatannya berisi kata sandi, kode pembelian, atau data login. Jangan kirim itu ke siapa pun di Discord. Admin tidak akan pernah memintanya. Kalau itu data asli, anggap sudah bocor dan kabari admin lewat #${JOSE.qa} (jangan tulis datanya di sana).\n\n` +
-  `🔒 I deleted your message in **#${where}** because it looked like it held a password, a purchase code, or login details. Never send those to anyone on Discord. Admins will never ask for them. If it was real, treat it as leaked and tell an admin in #${JOSE.qa} (without writing the data there).`;
+  `🙀 Meong! Pesanmu di **#${where}** dihapus karena kelihatannya berisi kata sandi, kode pembelian, atau data login. Jangan kirim itu ke siapa pun di Discord. Admin tidak akan pernah memintanya. Kalau itu data asli, anggap sudah bocor dan kabari admin lewat #${JOSE.qa} (jangan tulis datanya di sana).\n\n` +
+  `🙀 Meow! I deleted your message in **#${where}** because it looked like it held a password, a purchase code, or login details. Never send those to anyone on Discord. Admins will never ask for them. If it was real, treat it as leaked and tell an admin in #${JOSE.qa} (without writing the data there).`;
 
 const KIND_NAME: Record<SecretKind, string> = { password: "a password", "purchase-code": "a purchase code", token: "a key or token", login: "a login" };
 

@@ -1,8 +1,9 @@
-// How the JoSe screens look, and every text a buyer reads in the shop. Cards in the cat's ginger (look.ts), green once
-// a sale is done, amber when something is missing. Pure functions, no I/O; jose-shop.ts decides when each is shown.
+// How the JoSe screens look, and every text a buyer reads in the shop, in the voice of the shop's cat: a face at the
+// start, the signature at the end. Cards in the cat's ginger (look.ts), green once a sale is done, amber when something
+// is missing. Pure functions, no I/O; jose-shop.ts decides when each is shown.
 // The owner has seen these texts: keep them in step with docs/discord-bot.md.
 import type { Embed, MessageBody } from "./api";
-import { COLOR } from "./look";
+import { COLOR, FOOTER } from "./look";
 import { SITE } from "@/lib/site";
 import type { Lang } from "./text";
 
@@ -30,17 +31,17 @@ export const SHOP_TEXT = {
   price: { id: "**Rp 20.000** per bulan\nSatu akun untuk satu laptop", en: "**Rp 20,000** per month\nOne account for one laptop" },
   needs: { id: "Windows 10 atau 11\nMinimal dua akun Muse\n(akun Muse tidak termasuk)", en: "Windows 10 or 11\nAt least two Muse accounts\n(Muse accounts are not included)" },
   madeBy: { id: "JoSe dibuat oleh Jompt, tidak terkait dengan Meta atau Muse.", en: "JoSe is made by Jompt and is not affiliated with Meta or Muse." },
-  cannotOpen: { id: "Tokonya sedang tidak bisa dibuka. Coba lagi sebentar lagi.", en: "The shop cannot be opened right now. Try again in a moment." },
+  cannotOpen: { id: "😿 Meong, tokonya sedang tidak bisa dibuka. Coba lagi sebentar lagi.", en: "😿 Meow, the shop cannot be opened right now. Try again in a moment." },
   cannotRenew: {
-    id: "JoSe kamu belum tersambung ke Discord ini, jadi pilih yang cocok.\n\n**JoSe masih bisa dibuka?** Buka Pengaturan, tekan **Sambungkan**, ketik kodenya di sini dengan `/sambung`, lalu tekan **Perpanjang 1 bulan** lagi.\n\n**JoSe sudah terkunci?** Tekan **Beli 1 bulan**, lalu pakai kodenya di JoSe dengan email dan kata sandi lamamu. Akunmu bertambah 1 bulan.",
-    en: "Your JoSe is not connected to this Discord account yet, so pick what fits.\n\n**Can you still open JoSe?** Go to Settings, press **Connect**, type the code here with `/sambung`, then press **Renew for 1 month** again.\n\n**Is JoSe locked?** Press **Buy 1 month**, then use the code in JoSe with the email and password you already have. Your account gets 1 more month.",
+    id: "🙀 **Meong, akunmu belum ketemu.**\nJoSe kamu belum tersambung ke Discord ini, jadi pilih yang cocok.\n\n**JoSe masih bisa dibuka?** Buka Pengaturan, tekan **Sambungkan**, ketik kodenya di sini dengan `/sambung`, lalu tekan **Perpanjang 1 bulan** lagi.\n\n**JoSe sudah terkunci?** Tekan **Beli 1 bulan**, lalu pakai kodenya di JoSe dengan email dan kata sandi lamamu. Akunmu bertambah 1 bulan.",
+    en: "🙀 **Meow, we cannot find your account yet.**\nYour JoSe is not connected to this Discord account yet, so pick what fits.\n\n**Can you still open JoSe?** Go to Settings, press **Connect**, type the code here with `/sambung`, then press **Renew for 1 month** again.\n\n**Is JoSe locked?** Press **Buy 1 month**, then use the code in JoSe with the email and password you already have. Your account gets 1 more month.",
   },
 };
 
-// Where the buyer is: "✓ Pilih › ● Bayar › ○ Dicek › ○ Selesai". `at` is the step in hand, 1 to 4.
+// Where the buyer is, in paw prints: "🐾 Pilih › 😺 Bayar › ○ Dicek › ○ Selesai". `at` is the step in hand, 1 to 4.
 export function steps(lang: Lang, at: number): string {
   const names = lang === "id" ? ["Pilih", "Bayar", "Dicek", "Selesai"] : ["Choose", "Pay", "Check", "Done"];
-  return names.map((n, i) => `${i + 1 < at ? "✓" : i + 1 === at ? "●" : "○"} ${n}`).join("  ›  ");
+  return names.map((n, i) => `${i + 1 < at ? "🐾" : i + 1 === at ? "😺" : "○"} ${n}`).join("  ›  ");
 }
 
 // ---- the offer (private) ----
@@ -55,7 +56,7 @@ export function offerMessage(lang: Lang, account: { canRenew: boolean; paidUntil
   const [first, ...more] = PHOTOS.map((name) => ({ url: SITE.url, image: { url: `${SITE.url}/jose/${name}-${lang}.webp` } }));
   const card: Embed = {
     ...first,
-    title: `✨ ${SHOP_TEXT.offerTitle[lang]}`,
+    title: `😺 ${SHOP_TEXT.offerTitle[lang]}`,
     description: SHOP_TEXT.offerLead[lang] + until,
     color: COLOR,
     fields: [
@@ -78,9 +79,10 @@ export function threadNote(lang: Lang, state: "placed" | "open", guild: string, 
   return {
     embeds: [
       {
-        title: placed ? T(lang, "📲 QR-mu sudah siap", "📲 Your QR is ready") : T(lang, "📦 Masih ada pesanan terbuka", "📦 You still have an open order"),
+        title: placed ? T(lang, "😺 Meong! QR-mu sudah siap", "😺 Meow! Your QR is ready") : T(lang, "😼 Meong, masih ada pesanan terbuka", "😼 Meow, you still have an open order"),
         description: placed ? T(lang, `Buka thread ini untuk scan QR-nya: <#${thread}>`, `Open this thread to scan it: <#${thread}>`) : T(lang, `Kamu masih punya pesanan yang belum dibayar. QR barunya sudah ada di <#${thread}>.`, `You still have an unpaid order. A new QR is waiting in <#${thread}>.`),
         color: placed ? DONE : WAIT,
+        footer: { text: FOOTER },
       },
     ],
     components: [row(linkButton(T(lang, "💬 Buka thread", "💬 Open the thread"), `https://discord.com/channels/${guild}/${thread}`))],
@@ -88,7 +90,7 @@ export function threadNote(lang: Lang, state: "placed" | "open", guild: string, 
 }
 
 export function cannotRenewMessage(lang: Lang): MessageBody {
-  return { embeds: [{ description: SHOP_TEXT.cannotRenew[lang], color: WAIT }], components: [row(button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), "jose:buy:new"))] };
+  return { embeds: [{ description: SHOP_TEXT.cannotRenew[lang], color: WAIT, footer: { text: FOOTER } }], components: [row(button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), "jose:buy:new"))] };
 }
 
 // Rp 20.037 in Indonesian, Rp 20,037 in English.
@@ -130,11 +132,11 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
     allowed_mentions: ping(buyer),
     embeds: [
       {
-        title: renew ? T(lang, "📲 Bayar perpanjangan 1 bulan", "📲 Pay for your 1-month renewal") : T(lang, "📲 Bayar JoSe 1 bulan", "📲 Pay for 1 month of JoSe"),
-        description: text.join("\n\n"),
+        title: renew ? T(lang, "😺 Meong! Bayar perpanjangan 1 bulan", "😺 Meow! Pay for your 1-month renewal") : T(lang, "😺 Meong! Bayar JoSe 1 bulan", "😺 Meow! Pay for 1 month of JoSe"),
+        description: [...text, T(lang, "😽 *Kucingnya nungguin di sini, ya.*", "😽 *The cat waits right here.*")].join("\n\n"),
         color: COLOR,
         image: { url: `attachment://${file}` },
-        footer: { text: steps(lang, 2) },
+        footer: { text: `${steps(lang, 2)}\n${FOOTER}` },
       },
     ],
     components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), payId("done", lang, kind, order, amount)), newQrButton(lang, kind, order))],
@@ -150,7 +152,7 @@ export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, or
   const how = kind ? T(lang, "Bayar sekarang, atau tekan **QR baru**.", "Pay now, or press **New QR**.") : T(lang, "Bayar sekarang.", "Pay now.");
   const wait = renew ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.") : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
   return {
-    content: `<@${buyer}> ${T(lang, `QR kamu habis ${left}.`, `Your QR runs out ${left}.`)} ${ask} ${how} ${wait}`,
+    content: `<@${buyer}> ${T(lang, `😼 Meong! QR kamu habis ${left}.`, `😼 Meow! Your QR runs out ${left}.`)} ${ask} ${how} ${wait} 🐾`,
     allowed_mentions: ping(buyer),
     ...(kind ? { components: [row(newQrButton(lang, kind, order))] } : {}),
   };
@@ -158,10 +160,10 @@ export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, or
 
 // "I have paid" while nothing has been seen. `told`: the owner has a card about it.
 export function notSeenText(lang: Lang, renew: boolean, told: boolean): string {
-  const first = T(lang, "Pembayaranmu belum terlihat.", "We cannot see your payment yet.");
+  const first = T(lang, "🙀 Pembayaranmu belum terlihat.", "🙀 We cannot see your payment yet.");
   const then = renew ? T(lang, "Kabarnya dikirim di sini otomatis begitu masuk.", "Your renewal is confirmed here by itself once we do.") : T(lang, "Kodenya dikirim di sini otomatis begitu masuk.", "Your code arrives here by itself once we do.");
   const last = told ? T(lang, " Kami juga sudah diberi tahu.", " We have been told too.") : "";
-  return `${first} ${then}${last}`;
+  return `${first} ${then}${last} 🐾`;
 }
 
 export function codeMessage(lang: Lang, buyer: string, code: string, download: string | null): MessageBody {
@@ -176,12 +178,12 @@ export function codeMessage(lang: Lang, buyer: string, code: string, download: s
     allowed_mentions: ping(buyer),
     embeds: [
       {
-        title: T(lang, "🎉 Pembayaran diterima", "🎉 Payment received"),
+        title: T(lang, "😻 Purr... Pembayaran diterima", "😻 Purr... Payment received"),
         // A code block can be copied with one press.
         description: `${T(lang, "Kode pembelianmu:", "Your purchase code:")}\n\`\`\`\n${code}\n\`\`\``,
         color: DONE,
         fields: [{ name: T(lang, "Cara memakainya", "How to use it"), value: how.slice(0, 1024) }],
-        footer: { text: T(lang, "Ruang pembeli terbuka sendiri paling lama 10 menit setelah kamu masuk.", "The rooms for buyers open by themselves within 10 minutes after you sign in.") },
+        footer: { text: `${T(lang, "Ruang pembeli terbuka sendiri paling lama 10 menit setelah kamu masuk.", "The rooms for buyers open by themselves within 10 minutes after you sign in.")}\n${FOOTER}` },
       },
     ],
     ...(link && link.length <= 512 ? { components: [row(linkButton(T(lang, "⬇️ Unduh JoSe", "⬇️ Download JoSe"), link))] } : {}),
@@ -197,10 +199,10 @@ export function renewedMessage(lang: Lang, buyer: string, paidUntil: number): Me
     allowed_mentions: ping(buyer),
     embeds: [
       {
-        title: T(lang, "✅ JoSe kamu diperpanjang", "✅ Your JoSe is renewed"),
+        title: T(lang, "😻 Purr... JoSe kamu diperpanjang", "😻 Purr... your JoSe is renewed"),
         description: T(lang, `Pembayaran diterima. JoSe kamu aktif sampai ${date}. Kalau JoSe-nya terkunci, tekan **Cek lagi** di sana.`, `Payment received. Your JoSe is active until ${date}. If JoSe is locked, press **Check again** there.`),
         color: DONE,
-        footer: { text: steps(lang, 5) },
+        footer: { text: `${steps(lang, 5)}\n${FOOTER}` },
       },
     ],
   };
@@ -215,7 +217,7 @@ export function paidCard(o: { owner: string | null; buyer: string; renew: boolea
     allowed_mentions: { parse: [], ...(o.owner ? { users: [o.owner] } : {}) },
     embeds: [
       {
-        title: "⏳ Pembeli bilang sudah bayar, uangnya belum terbaca",
+        title: "🙀 Pembeli bilang sudah bayar, uangnya belum terbaca",
         color: WAIT,
         fields: [
           { name: "Pembeli", value: `<@${o.buyer}>`, inline: true },

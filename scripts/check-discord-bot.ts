@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { announceDrops, dropMessage, pickShown, type Candidate, type DropsDeps } from "../lib/discord-bot/drops";
 import { commandDefinitions, handleInteraction, PANELS, panelMessage, type Interaction } from "../lib/discord-bot/commands";
 import { accountAgeDays, isoWeek, issueDraft, issueText, isStaff, safeLink, worthAnIssue } from "../lib/discord-bot/community";
-import { deferralOf, deferredAnswer, isSearch } from "../lib/discord-bot/defer";
+import { deferralOf, deferredAnswer, finishInteraction, isSearch } from "../lib/discord-bot/defer";
 import { instagramLink } from "../lib/discord-bot/staff";
 import type { Q } from "../lib/discord-bot/store";
 import { welcomeText } from "../lib/discord-bot/welcome";
@@ -24,6 +24,8 @@ import { roleSync } from "../lib/discord-bot/jose-roles";
 import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
 import { cannotRenewMessage, codeMessage, offerMessage, paidCard, qrMessage, reminderMessage, renewedMessage, SHOP_TEXT, threadNote } from "../lib/discord-bot/jose-ui";
 import { deliverSales, remindSales } from "../lib/discord-bot/jose-deliver";
+import { banner, menuMessage, SCREENS } from "../lib/discord-bot/jose-menu-ui";
+import { orderHooks, type DcOrder } from "../lib/discord-bot/jose-orders";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
 import { hexToBytes, sameSecret, verifyDiscordRequest } from "../lib/discord-bot/verify";
@@ -109,6 +111,10 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   }
   if (/^\/guilds\/\d+\/roles$/.test(path) && (init.method ?? "GET") === "GET") return json(guildRoles);
   if (/^\/guilds\/\d+\/members\/\d+\/roles\/\d+$/.test(path)) return roleAnswer(init.method ?? "PUT", path.split("/")[4]);
+  if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && (init.method ?? "GET") === "GET") {
+    const found = ((channelMessages[path.split("/")[2]] ?? []) as { id?: string }[]).find((m) => m.id === path.split("/")[4]);
+    return found ? json(found) : json({ message: "Unknown Message", code: 10008 }, 404);
+  }
   if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "PATCH") {
     const kept = (channelMessages[path.split("/")[2]] ?? []) as { id?: string }[];
     const target = kept.find((m) => m.id === path.split("/")[4]);
@@ -126,6 +132,27 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   if (path === "/users/@me" || /^\/channels\/\d+$/.test(path)) return json({ id: "1" });
   return json({ message: "Unknown", code: 10000 }, 404);
 }) as typeof fetch;
+
+// The shop's order index, in memory.
+let orderRows: DcOrder[] = [];
+let born = Date.now() - 60_000;
+orderHooks.index = {
+  async opened(o) {
+    const old = orderRows.find((r) => r.order === o.order);
+    if (old) Object.assign(old, { thread: o.thread, kind: o.kind, amount: o.amount });
+    else orderRows.push({ ...o, message: null, delivered: false, created: born++ });
+  },
+  async written(list) {
+    for (const w of list) {
+      const old = orderRows.find((r) => r.order === w.order);
+      if (old) Object.assign(old, { thread: w.thread, kind: w.kind, message: w.message ?? old.message, delivered: true });
+      else orderRows.push({ ...w, amount: null, delivered: true, created: born++ });
+    }
+  },
+  async list(user, limit) {
+    return orderRows.filter((r) => r.user === user).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
+  },
+};
 
 const ID = "123456789012345678";
 const member = { user: { id: ID } };
@@ -155,7 +182,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 13;
+  let defsOk = defs.length === 19;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -354,7 +381,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the thirteen commands for the server (the JoSe commands also under their English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","sambung","connect","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the nineteen commands for the server (the shop menu, and the JoSe commands also under their English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","start","products","wallet","profile","history","recover","sambung","connect","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);
@@ -481,7 +508,7 @@ async function main() {
   const pv = await rilisForm(OWNER, { version: "v1.2.0", news_id: "- Agent bisa rapat\n- Kirim file lebih cepat", news_en: "- Agents can hold meetings\n- Faster file sending", link: "https://example.com/jose-1.2.0.exe" });
   const pvButtons = pv.data?.components?.[0]?.components.map((c) => c.custom_id);
   check("/rilis: the form becomes a private preview of the real message with Send and Cancel", pv.type === 4 && pv.data?.flags === 64 && /Pratinjau/.test(pv.data?.content ?? "") && pv.data?.embeds?.length === 2 && JSON.stringify(pvButtons) === '["jose:rilis:send:1","jose:rilis:cancel:1"]' && DRAFT_TABLE.get(1)?.status === "draft", pv);
-  check("/rilis: Indonesian and English, a tidy title, bullets, the link, and the safety line", pv.data?.embeds?.[0].title === "🚀 JoSe 1.2.0 sudah tersedia" && pv.data?.embeds?.[1].title === "🚀 JoSe 1.2.0 is out" && pv.data?.embeds?.[0].description === "• Agent bisa rapat\n• Kirim file lebih cepat\n\n⬇️ **Unduh:** https://example.com/jose-1.2.0.exe" && /Download:\*\* https:\/\/example\.com/.test(pv.data?.embeds?.[1].description ?? "") && /kata sandi/.test(pv.data?.embeds?.[0].footer?.text ?? "") && /passwords/.test(pv.data?.embeds?.[1].footer?.text ?? ""));
+  check("/rilis: Indonesian and English, a tidy title, bullets, the link, and the safety line", pv.data?.embeds?.[0].title === "😸 Meong! JoSe 1.2.0 sudah tersedia" && pv.data?.embeds?.[1].title === "😸 Meow! JoSe 1.2.0 is out" && pv.data?.embeds?.[0].description === "• Agent bisa rapat\n• Kirim file lebih cepat\n\n⬇️ **Unduh:** https://example.com/jose-1.2.0.exe" && /Download:\*\* https:\/\/example\.com/.test(pv.data?.embeds?.[1].description ?? "") && /kata sandi/.test(pv.data?.embeds?.[0].footer?.text ?? "") && /passwords/.test(pv.data?.embeds?.[1].footer?.text ?? ""));
   check("/rilis: nothing is posted before Send", postsTo(CH.news).length === 0);
 
   const badLink = await rilisForm(OWNER, { version: "1.2.1", news_id: "x", link: "http://example.com/a" });
@@ -516,7 +543,7 @@ async function main() {
   const tanya = (question: string, channel: string, locale = "id") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name: "tanya", options: [{ name: "question", value: question }] } }) as Promise<Any>;
   const t1 = await tanya("Berapa harganya?", "general");
   const card = (r: Any) => JSON.stringify(r.data?.embeds ?? []);
-  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels, as a card titled with the question", t1.data?.flags === 64 && /Rp 20\.000/.test(card(t1)) && /Jawaban otomatis/.test(card(t1)) && (t1.data?.embeds?.[0].title ?? "").startsWith("💬 Berapa harganya") && !(t1.data?.embeds?.[0].description ?? "").includes("**Berapa"), t1.data);
+  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels, as a card titled with the question", t1.data?.flags === 64 && /Rp 20\.000/.test(card(t1)) && /Jawaban otomatis/.test(card(t1)) && (t1.data?.embeds?.[0].title ?? "").startsWith("😺 Berapa harganya") && !(t1.data?.embeds?.[0].description ?? "").includes("**Berapa"), t1.data);
   const t2 = await tanya("Berapa harganya?", "💬・jose-ngobrol");
   check("/tanya: and in a JoSe channel it is public", t2.data?.flags === undefined && /Rp 20\.000/.test(card(t2)));
   const t3 = await tanya("how much is it", "general", "en-US");
@@ -733,9 +760,9 @@ async function main() {
   doorLog.length = 0;
   const sub2 = await submitAs("JOSE-7K2M-QX9P-4HTB");
   const sub2en = await submitAs("jose-7k2m-qx9p-4htb", "en-US");
-  check("verify: a pasted purchase code is never passed on: no call to the account server, no role, and the answer says what to use (both languages)", doorLog.length === 0 && roleCalls().length === 0 && /Itu kode pembelian/.test(sub2.data?.content ?? "") && /That is a purchase code/.test(sub2en.data?.content ?? "") && !JSON.stringify([sub2, sub2en]).includes("7K2M"));
+  check("verify: a pasted purchase code is never passed on: no call to the account server, no role, and the answer says what to use (both languages)", doorLog.length === 0 && roleCalls().length === 0 && /itu kode pembelian/.test(sub2.data?.content ?? "") && /that is a purchase code/.test(sub2en.data?.content ?? "") && !JSON.stringify([sub2, sub2en]).includes("7K2M"));
   const sambungPaste = await connectAs("sambung", "kode", {}, "id", "JOSE-7K2M-QX9P-4HTB");
-  check("verify: /sambung treats a pasted purchase code the same way", doorLog.length === 0 && /Itu kode pembelian/.test(sambungPaste.data?.content ?? ""));
+  check("verify: /sambung treats a pasted purchase code the same way", doorLog.length === 0 && /itu kode pembelian/.test(sambungPaste.data?.content ?? ""));
   connectAnswer = { result: "wrong_code" };
   const sub3 = await submitAs("ZZZZ-ZZZZ");
   connectAnswer = { result: "connected", active: false, paidUntil: 1 };
@@ -759,7 +786,7 @@ async function main() {
   calls.length = 0;
   doorLog.length = 0;
   const other = await pressAs("jose:v:other");
-  check("verify: 'I did not buy it' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /Ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && other.data?.flags === 64);
+  check("verify: 'I did not buy it' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && other.data?.flags === 64);
   roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
   const other403 = await pressAs("jose:v:other");
   roleAnswer = () => new Response(null, { status: 204 });
@@ -871,6 +898,7 @@ async function main() {
   };
   const shopOpen = () => {
     clear();
+    orderRows = [];
     guildChannels = shopChannels;
     channelMessages = {};
     threads.clear();
@@ -907,7 +935,7 @@ async function main() {
   shopOpen();
   threads.delete(ORDERS);
   const withSales = await panelMade();
-  check("shop: with #pesanan-jose there are three buttons, buy in the middle, and nothing has to be pinned", buttonIds(withSales) === "jose:v:buyer,jose:v:want,jose:v:other" && JSON.stringify(withSales.embeds) === JSON.stringify(verifyPanel(true).embeds) && !calls.some((c) => c.path.includes("/pins")) && fits(withSales.embeds) && withSales.components[0].components.every((b) => b.label.length <= 80), withSales);
+  check("shop: with #pesanan-jose there are four buttons (buy second, the shop menu last), and nothing has to be pinned", buttonIds(withSales) === "jose:v:buyer,jose:v:want,jose:v:other,jose:menu:open" && JSON.stringify(withSales.embeds) === JSON.stringify(verifyPanel(true).embeds) && !calls.some((c) => c.path.includes("/pins")) && fits(withSales.embeds) && withSales.components[0].components.every((b) => b.label.length <= 80), withSales);
   channelMessages = { [VERIFY]: [stored(false)] };
   calls.length = 0;
   const grew = await ensureVerifyPanel(cfgV, shopChannels);
@@ -1062,7 +1090,7 @@ async function main() {
   clear();
   const early = [await paidPress(), await paidPress(), await paidPress("id", OWNER)];
   const cards = kept(ORDERS);
-  check("shop: 'I have paid' with nothing seen says the code comes by itself and that we were told", early.every((r) => r.data?.flags === 64 && r.data?.content === "Pembayaranmu belum terlihat. Kodenya dikirim di sini otomatis begitu masuk. Kami juga sudah diberi tahu.") && asked("confirmSale").length === 0, early);
+  check("shop: 'I have paid' with nothing seen says the code comes by itself and that we were told", early.every((r) => r.data?.flags === 64 && r.data?.content === "🙀 Pembayaranmu belum terlihat. Kodenya dikirim di sini otomatis begitu masuk. Kami juga sudah diberi tahu. 🐾") && asked("confirmSale").length === 0, early);
   check("shop: pressed many times: one card in #pesanan-jose, with buyer, amount, thread and the owner's button, pinging only the owner", cards.length === 1 && cards[0].content === `<@${OWNER}>` && [`<@${BUYER}>`, "Rp 20.037", `<#${THREAD}>`, "Beli baru"].every((x) => JSON.stringify(cards[0].embeds).includes(x)) && buttonsOf(cards[0]).join() === `jose:ord:ok:id:${book[0].order}` && JSON.stringify((postsTo(ORDERS)[0]?.body as { allowed_mentions?: unknown } | undefined)?.allowed_mentions ?? { parse: [], users: [OWNER] }) === JSON.stringify({ parse: [], users: [OWNER] }) && fits(cards[0].embeds), cards);
   const press = (who = OWNER, action = "ok", order = book[0]?.order ?? "") => handleInteraction({ type: 3, locale: "id", member: { user: { id: who } }, message: { id: kept(ORDERS)[0]?.id ?? "700000000000000001", content: `<@${OWNER}>` }, data: { custom_id: `jose:ord:${action}:id:${order}` } }) as Promise<Any>;
   clear();
@@ -1169,7 +1197,7 @@ async function main() {
   const nudge = kept(THREAD)[1];
   const left = Math.floor(book[0].until! / 1000);
   const nudgeSent = postsTo(THREAD)[0]?.body as { allowed_mentions: unknown; nonce: string };
-  check("shop: the reminder mentions the buyer only, says when it runs out, and has 'QR baru'", reminded.sent.join() === book[0].order && nudge.content === `<@${BUYER}> QR kamu habis <t:${left}:R>. Masih mau beli? Bayar sekarang, atau tekan **QR baru**. Sudah bayar? Tunggu saja, kodenya dikirim otomatis.` && JSON.stringify(nudgeSent.allowed_mentions) === JSON.stringify({ parse: [], users: [BUYER] }) && nudgeSent.nonce.length <= 25 && buttonsOf(nudge).join() === `jose:pay:new:n:id:${book[0].order}` && JSON.stringify(asked("salesReminded")) === JSON.stringify([[book[0].order]]), { nudge, reminded });
+  check("shop: the reminder mentions the buyer only, says when it runs out, and has 'QR baru'", reminded.sent.join() === book[0].order && nudge.content === `<@${BUYER}> 😼 Meong! QR kamu habis <t:${left}:R>. Masih mau beli? Bayar sekarang, atau tekan **QR baru**. Sudah bayar? Tunggu saja, kodenya dikirim otomatis. 🐾` && JSON.stringify(nudgeSent.allowed_mentions) === JSON.stringify({ parse: [], users: [BUYER] }) && nudgeSent.nonce.length <= 25 && buttonsOf(nudge).join() === `jose:pay:new:n:id:${book[0].order}` && JSON.stringify(asked("salesReminded")) === JSON.stringify([[book[0].order]]), { nudge, reminded });
   clear();
   await remindSales(cfgV);
   check("shop: one reminder per QR", postsTo(THREAD).length === 0);
@@ -1227,6 +1255,73 @@ async function main() {
   check("shop: even the longest order number fits in a button id", !/"custom_id":"[^"]{101,}"/.test(JSON.stringify(longest)));
   check("shop: nothing a buyer reads promises a refund, and no text names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify(every)));
 
+  // ---- the shop menu (jose-menu.ts): the same six screens as in Telegram ----
+  shopOpen();
+  type Node = { type: number; content?: string; custom_id?: string; url?: string; style?: number; label?: string; items?: { media: { url: string } }[]; components?: Node[]; accessory?: Node; media?: { url: string } };
+  const nodes = (list: Node[] | undefined): Node[] => (list ?? []).flatMap((n) => [n, ...nodes(n.components), ...(n.accessory ? [n.accessory] : [])]);
+  const partsOf = (r: unknown) => nodes((r as { data?: { components?: Node[] } }).data?.components);
+  const btnIds = (r: unknown) => partsOf(r).filter((n) => n.type === 2 && n.custom_id).map((n) => n.custom_id).join();
+  const words = (r: unknown) => partsOf(r).filter((n) => n.type === 10).map((n) => n.content).join("\n");
+  const pics = (r: unknown) => partsOf(r).filter((n) => n.type === 12).flatMap((n) => n.items!.map((x) => x.media.url));
+  const flagsOf = (r: unknown) => (r as { data?: { flags?: number } }).data?.flags;
+  const run = (name: string, locale = "id", who = BUYER) => handleInteraction({ type: 2, locale, guild_id: GUILD, member: { user: { id: who, username: "budi", global_name: "Budi **@everyone**" } }, data: { name } }) as Promise<Any>;
+  const tap = (id: string, locale = "id", who = BUYER) => handleInteraction({ type: 3, locale, guild_id: GUILD, member: { user: { id: who, username: "budi" } }, data: { custom_id: id } }) as Promise<Any>;
+
+  for (const [name, screen] of [["start", "home"], ["products", "products"], ["wallet", "wallet"], ["profile", "profile"], ["history", "history"], ["recover", "recover"]] as const) {
+    const r = await run(name);
+    const all = partsOf(r);
+    check(`menu: /${name} is a private card with its banner, within Discord's limits`, r.type === 4 && flagsOf(r) === 32768 + 64 && pics(r)[0] === banner(screen, "id") && all.length <= 40 && words(r).length <= 4000 && all.filter((n) => n.type === 1).every((n) => n.components!.length >= 1 && n.components!.length <= 5) && all.filter((n) => n.type === 2).every((n) => (n.label ?? "").length <= 80 && (n.custom_id ?? "").length <= 100) && (r.data as { content?: string; embeds?: unknown }).content === undefined, r);
+    check(`menu: /${name} is answered after 'thinking', privately`, deferralOf({ ...live, member, type: 2, data: { name } })?.type === 5 && deferralOf({ ...live, member, type: 2, data: { name } })?.ephemeral === true);
+  }
+  const home = await run("start");
+  check("menu: home has buy, renew and the five screens, and greets by mention without pinging", btnIds(home) === "jose:buy:new,jose:buy:renew,jose:menu:products,jose:menu:wallet,jose:menu:profile,jose:menu:history,jose:menu:recover" && words(home).includes(`<@${BUYER}>`) && JSON.stringify((home.data as { allowed_mentions?: unknown }).allowed_mentions) === '{"parse":[]}', home);
+  const homeEn = await run("start", "en-US");
+  check("menu: in English for an English client", /welcome to Jompt/.test(words(homeEn)) && pics(homeEn)[0] === banner("home", "en"));
+  const productsCard = await tap("jose:menu:products");
+  check("menu: a button changes the same card", productsCard.type === 7 && flagsOf(productsCard) === 32768 && /Minimal dua akun Muse/.test(words(productsCard)) && pics(productsCard).length === 4 && btnIds(productsCard).includes("jose:menu:home"), productsCard);
+  check("menu: a card button updates later (type 6), the open button and 'send again' make a new private answer", deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:menu:products" } })?.type === 6 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:menu:open" } })?.type === 5 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:send:abc" } })?.ephemeral === true);
+  const opened = await tap("jose:menu:open");
+  check("menu: the button in #verifikasi opens a card of one's own", opened.type === 4 && flagsOf(opened) === 32768 + 64 && pics(opened)[0] === banner("home", "id"));
+  check("menu: pictures of all screens are files in public/jose/menu, in both languages", SCREENS.every((x) => (["id", "en"] as const).every((l) => existsSync(`public${new URL(banner(x, l)).pathname}`))));
+  calls.length = 0;
+  await finishInteraction({ type: 2, locale: "id", guild_id: GUILD, application_id: "111222333444555666", token: "tok", member: { user: { id: BUYER } }, data: { name: "wallet" } } as Interaction, { type: 5, ephemeral: true });
+  const finished = calls.find((c) => c.path === "/webhooks/111222333444555666/tok/messages/@original")?.body as { flags?: number; components?: unknown[] } | undefined;
+  check("menu: the finished answer keeps the layout mark, or Discord would refuse the card", finished?.flags === 32768 && Array.isArray(finished.components), finished);
+
+  // profile, history, send again
+  customerAnswer = { canRenew: true, paidUntil: Date.UTC(2027, 0, 24) };
+  doorLog.length = 0;
+  const me = await run("profile");
+  check("menu: the profile asks the account server about this member, shows the end date, and the name cannot ping", JSON.stringify(doorLog) === JSON.stringify([{ fn: "customer", arg: { user: BUYER } }]) && /✅ aktif sampai <t:\d+:D>/.test(words(me)) && !words(me).includes("@everyone") && btnIds(me).startsWith("jose:buy:renew") && partsOf(me).some((n) => n.type === 11 && n.media!.url.startsWith("https://cdn.discordapp.com/")), me);
+  const empty = await run("history");
+  check("menu: history says so when there is nothing", /Belum ada pesanan/.test(words(empty)));
+  await pressAs("jose:buy:new");
+  const mine = orderRows[0];
+  check("menu: a sale opened in the shop is noted for the history", orderRows.length === 1 && mine.user === BUYER && mine.thread === THREAD && mine.amount === 20037 && !mine.delivered, orderRows);
+  const waiting = await run("history");
+  check("menu: history shows the open order as waiting", /Rp 20\.037/.test(words(waiting)) && /menunggu pembayaran/.test(words(waiting)) && !btnIds(waiting).includes("jose:menu:recover"), words(waiting));
+  moneyIn(book[0].order);
+  clear();
+  const listed = await run("recover");
+  check("menu: recover first writes what is paid and not yet written, then offers it", orderRows[0].delivered && orderRows[0].message !== null && kept(THREAD).length === 2 && btnIds(listed) === `jose:send:${mine.order},jose:menu:home`, { rows: orderRows, listed: btnIds(listed) });
+  clear();
+  const resent = await tap(`jose:send:${mine.order}`);
+  check("menu: sending again shows the code from the thread to the buyer alone, with the download button, and writes nothing new", resent.type === 4 && flagsOf(resent) === 64 && JSON.stringify(resent.data).includes("JOSE-TEST-0000-0001") && JSON.stringify(resent.data).includes("https://example.test/jose.exe") && calls.every((c) => c.method === "GET") && kept(THREAD).length === 2, resent);
+  check("menu: the code is not kept by the bot and not logged", !JSON.stringify(orderRows).includes("JOSE-TEST") && !JSON.stringify(shopLog).includes("JOSE-TEST"));
+  const thief = await tap(`jose:send:${mine.order}`, "id", "300000000000000003");
+  check("menu: somebody else cannot have it sent", !JSON.stringify(thief).includes("JOSE-TEST") && /tidak bisa diambil/.test(thief.data?.content ?? ""), thief);
+  gone.add(THREAD);
+  const deletedThread = await tap(`jose:send:${mine.order}`);
+  check("menu: a deleted thread: the buyer is told", /tidak bisa diambil/.test(deletedThread.data?.content ?? ""));
+  gone.delete(THREAD);
+  guildChannels = withVerify;
+  const closedHome = await run("start");
+  check("menu: with sales closed there are no buy buttons", !btnIds(closedHome).includes("jose:buy") && /lagi tutup/.test(words(closedHome)));
+  guildChannels = shopChannels;
+  const dmStart = (await handleInteraction({ type: 2, locale: "id", user: { id: BUYER }, data: { name: "start" } })) as Reply;
+  check("menu: not outside the Jompt server", /hanya|server Jompt/i.test(dmStart.data?.content ?? ""), dmStart);
+  check("menu: no text promises a refund or names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify((["id", "en"] as const).flatMap((l) => SCREENS.map((x) => menuMessage(x, l, { user: BUYER, name: "A", avatar: "https://cdn.discordapp.com/embed/avatars/0.png", selling: true, account: null, orders: [] }))))));
+
   console.error = silenced;
   guildChannels = channelsBefore;
   channelMessages = {};
@@ -1276,7 +1371,7 @@ async function main() {
   check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(JSON.stringify((replies[0] as { embeds?: unknown[] }).embeds)) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
   check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
   check("scan: leaves replies, the owner's own messages, plain chat and other channels' questions alone", !replies.some((r) => [sf(4), sf(5), sf(6), sf(7), sf(8), sf(9), sf(12)].includes(r.message_reference.message_id)) && !paths("DELETE").some((c) => c.path.endsWith(sf(12))));
-  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 13 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
+  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 19 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
   check("scan: stays far below the Worker's 50 calls per request", calls.length <= 40, calls.length);
   check("scan: the owner is looked up once", guildCalls - guildBefore === 1);
   check("scan: the answer to the cron is short and says when something happened", tick.acted === 3 + 1 + 1 + 2 && tick.errorCount === 0);

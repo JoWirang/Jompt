@@ -71,7 +71,8 @@ export async function discord<T = unknown>(method: string, path: string, token: 
   return json as T;
 }
 
-export const MESSAGE_FLAGS = { EPHEMERAL: 64 } as const;
+// COMPONENTS_V2: the message is made of layout components only (containers, text, galleries), no content or embeds.
+export const MESSAGE_FLAGS = { EPHEMERAL: 64, COMPONENTS_V2: 32768 } as const;
 
 export interface Embed {
   title?: string;
