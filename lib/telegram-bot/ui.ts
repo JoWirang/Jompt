@@ -52,6 +52,17 @@ export const againKeyboard = (lang: Lang) => keyboard([getButton(lang)]);
 export const groupText = (lang: Lang) => `😺 <b>${freeTitle(lang)}</b>\n${T(lang, "Ambil kodemu lewat chat pribadi dengan bot.", "Get your code in a private chat with the bot.")}`;
 export const groupKeyboard = (lang: Lang, bot: string) => keyboard([{ text: getLabel(lang), style: "success", url: getLink(bot) }]);
 
+// When somebody joins the group. names: the newcomers, already escaped and linked.
+export const greetingText = (names: string) =>
+  [
+    `😻 <b>Miaw, selamat datang,</b> ${names}<b>!</b>`,
+    "Senang kamu gabung di Jompt. Kenalan dulu di sini, ya. JoSe gratis untuk anggota, ambil lewat tombol di bawah.",
+    "",
+    "🇬🇧 <b>Welcome!</b> Glad you are here. Say hi, and get JoSe free with the button below.",
+    "",
+    `<i>${FOOTER}</i>`,
+  ].join("\n");
+
 // Posted once by /pasang, for the owner to pin. One message for both languages: the group is mixed.
 export function pinnedText(): string {
   return [

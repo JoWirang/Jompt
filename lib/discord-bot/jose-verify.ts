@@ -84,7 +84,7 @@ export async function verifyComponent(i: Interaction, lang: Lang): Promise<unkno
       { id: "kode", label: T(lang, "Kode dari JoSe", "Code from JoSe"), placeholder: T(lang, "XXXX-XXXX. Di JoSe: Pengaturan, Sambungkan", "XXXX-XXXX. In JoSe: Settings, Connect"), max: 40 },
     ]);
   }
-  return say(await openJomptRooms(cfg, user, lang));
+  return say(await openJomptRooms(cfg, user, lang, i.member?.roles ?? []));
 }
 
 export async function verifyModal(i: Interaction, lang: Lang): Promise<unknown | null> {
@@ -92,7 +92,7 @@ export async function verifyModal(i: Interaction, lang: Lang): Promise<unknown |
   const cfg = botConfig();
   const user = memberOf(i, cfg);
   if (!user || !cfg) return say(notHere(lang));
-  return say(await connectWithCode(cfg, user, field(i, "kode"), lang));
+  return say(await connectWithCode(cfg, user, field(i, "kode"), lang, i.member?.roles ?? []));
 }
 
 // The deferral that fits each of these (see defer.ts): the box opens at once, the rest calls Discord and the JoSe server.

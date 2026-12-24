@@ -370,6 +370,21 @@ async function main() {
   reset();
   check("but again when Telegram is being turned away", (await setupTelegram()).state === "set");
 
+  // ---- a greeting for whoever joins ----
+  const joins = (members: unknown[], username = "josebyjompt") => inGroup("", 90, { text: undefined, new_chat_members: members, chat: { id: -100, type: "supergroup", username } });
+  reset();
+  await handleUpdate(joins([{ id: 91, first_name: "Kai <b>", language_code: "en" }, { id: 92, first_name: "Nova" }, { id: 93, is_bot: true, first_name: "Robo" }]));
+  const hello = sent()[0];
+  check(
+    "a join is greeted once, by name (escaped), in both languages, with the button to the private chat and no code; bots are not greeted",
+    sent().length === 1 && said(hello).includes('<a href="tg://user?id=91">Kai &lt;b&gt;</a>') && said(hello).includes("Nova") && !said(hello).includes("Robo") && /selamat datang/.test(said(hello)) && /Welcome!/.test(said(hello)) && buttons(hello)[0].url === "https://t.me/JoSeTestBot?start=jose" && !said(hello).includes("JOSE-") && doorLog.length === 0,
+    hello,
+  );
+  reset();
+  await handleUpdate(joins([{ id: 94, is_bot: true, first_name: "Robo" }]));
+  await handleUpdate(joins([{ id: 95, first_name: "Remi" }], "grouplain"));
+  check("no greeting for a bot alone, or in another group", sent().length === 0, tgCalls);
+
   // ---- news to the group ----
   reset();
   const news = announcementBody("1.2.0", "- Agent bisa rapat", "- Agents can meet", "https://example.com/jose.exe");

@@ -24,7 +24,8 @@ stand in old chats give the code or show the first screen.
 
 ## The group
 
-The bot is admin there with **Delete messages** only (it also needs to be admin to look up members). It removes
+The bot is admin there with **Delete messages** only (it also needs to be admin to look up members). It greets
+whoever joins, with the button to the private chat, removes
 messages that hold a JoSe code, answers `/jose`, `/beli` and `/start` with one button to the private chat, and posts
 the message to pin when an admin types `/pasang`. New version news sent with `/rilis` in Discord is also posted in
 the group. A code never goes to a group.
