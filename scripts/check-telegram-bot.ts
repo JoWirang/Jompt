@@ -241,7 +241,7 @@ async function main() {
   const start = did("sendPhoto")[0];
   check(
     "private /start shows the picture, the price and the four buttons, and opens no sale",
-    start?.p.photo === "https://jompt.my.id/jose/telegram-id.jpg" && String(start.p.caption).includes("Rp 20.000 per bulan") && buttons(start).map((b) => b.text).join("|") === "🛒 Beli 1 bulan|🔁 Perpanjang 1 bulan|👥 Grup JoSe|🌐 English" && buttons(start)[2].url === "https://t.me/josebyjompt" && asked("openSale").length === 0,
+    start?.p.photo === "https://jompt.my.id/jose/telegram-id.jpg" && String(start.p.caption).includes("Rp 20.000 per bulan") && buttons(start).map((b) => b.text).join("|") === "🛒 Beli 1 bulan|🔁 Perpanjang 1 bulan|👥 Grup Jompt|🌐 English" && buttons(start)[2].url === "https://t.me/josebyjompt" && asked("openSale").length === 0,
     start,
   );
   reset();
@@ -374,7 +374,7 @@ async function main() {
   await deliverTelegram();
   check("a blocked buyer is not tried again every minute", tgCalls.length === 0 && toTell.length === 1, tgCalls);
   await deliverTelegram({ first: "sale-d" });
-  check("once unblocked the code goes out, without a download link the group is named", sentText()[0].includes("Link unduhannya diumumkan di grup JoSe: https://t.me/josebyjompt") && buttons(did("sendMessage")[0]).length === 0 && toTell.length === 0);
+  check("once unblocked the code goes out, without a download link the group is named", sentText()[0].includes("Link unduhannya diumumkan di grup Jompt: https://t.me/josebyjompt") && buttons(did("sendMessage")[0]).length === 0 && toTell.length === 0);
 
   rows.set("sale-e", { ...blank("sale-e", "35") });
   toTell = [paid("sale-e", "35", "JOSE-JJJJ-KKKK-LLLL")];
@@ -437,7 +437,7 @@ async function main() {
   env.TELEGRAM_JUAL = "tidak";
   reset();
   await handleUpdate(privateText(61, "/start"));
-  check("TELEGRAM_JUAL off: no buy buttons, and the closed line", buttons(did("sendPhoto")[0]).map((b) => b.text).join("|") === "👥 Grup JoSe|🌐 English" && String(did("sendPhoto")[0].p.caption).includes("lagi tutup"));
+  check("TELEGRAM_JUAL off: no buy buttons, and the closed line", buttons(did("sendPhoto")[0]).map((b) => b.text).join("|") === "👥 Grup Jompt|🌐 English" && String(did("sendPhoto")[0].p.caption).includes("lagi tutup"));
   reset();
   await handleUpdate(press(61, "buy:id:n"));
   check("TELEGRAM_JUAL off: an old buy button opens nothing", asked("openSale").length === 0 && sentText()[0].includes("lagi tutup"));

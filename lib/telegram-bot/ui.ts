@@ -45,7 +45,7 @@ export function startKeyboard(lang: Lang) {
     ? [[{ text: T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), callback_data: `buy:${k(lang, "n")}` }], [{ text: T(lang, "🔁 Perpanjang 1 bulan", "🔁 Renew for 1 month"), callback_data: `buy:${k(lang, "r")}` }]]
     : [];
   const link = groupLink();
-  const group: Button[] = link ? [{ text: T(lang, "👥 Grup JoSe", "👥 JoSe group"), url: link }] : [];
+  const group: Button[] = link ? [{ text: T(lang, "👥 Grup Jompt", "👥 Jompt group"), url: link }] : [];
   return keyboard(...buy, [...group, { text: T(lang, "🌐 English", "🌐 Indonesia"), callback_data: `lang:${T(lang, "en", "id")}` }]);
 }
 
@@ -109,7 +109,7 @@ export const buyKeyboard = (lang: Lang) => keyboard([{ text: T(lang, "🛒 Beli 
 
 export function codeText(lang: Lang, code: string, download: boolean): string {
   // The account server gives the link (its setting UNDUHAN); without one there is no button, so say where to look.
-  const noLink = !download && groupName() ? T(lang, ` Link unduhannya diumumkan di grup JoSe: ${groupLink()}`, ` The download link is announced in the JoSe group: ${groupLink()}`) : "";
+  const noLink = !download && groupName() ? T(lang, ` Link unduhannya diumumkan di grup Jompt: ${groupLink()}`, ` The download link is announced in the Jompt group: ${groupLink()}`) : "";
   return lang === "id"
     ? [
         `Pembayaran diterima. Ini kode pembelianmu: <code>${esc(code)}</code> (ketuk untuk menyalin).`,
