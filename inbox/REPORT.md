@@ -1,326 +1,109 @@
-# Inbox import report (2026-12-23)
+# Inbox import report (2026-12-24)
 
-- Imported: **185**
-- Replaced (remakes that overwrote the old template of the same site): **25**
-- Duplicates (already in the catalog or twice in the inbox, removed): **94**
-- Rejected (fix and push again, see below): **1**
-- Catalog size: 4049 -> 4209
+- Imported: **25**
+- Replaced (remakes that overwrote the old template of the same site): **6**
+- Duplicates (already in the catalog or twice in the inbox, removed): **34**
+- Rejected (fix and push again, see below): **0**
+- Catalog size: 4209 -> 4228
 
-Imported per gallery: awwwards 39, cssda 27, landbook 19, lapa 38, onepagelove 34, siteinspire 28
-
-## Rejected
-
-Each file was moved to `inbox/_rejected/<gallery>/<slug>.md` with a `.reasons.txt` next to it. Fix it and push it to `inbox/<gallery>/<slug>.md` again.
-
-- `godly/embacy.md`
-  - `bad-title`: Title must be 2-80 characters.
+Imported per gallery: awwwards 12, cssda 4, lapa 3, onepagelove 6
 
 ## Replaced (remake of a site already in the catalog)
 
 Same slug, id and address; text, title, tags and labels were replaced.
 
-- `duskline`: `Duskline` -> `Kelvane — Everyday Movement Essentials, an Apparel Shop Homepage`
-- `elio-marchetti`: `Elio Marchetti` -> `Tomaso Rinaldi — Websites That Work Without Surprises`
-- `ember-vale-beef`: `Ember Vale` -> `Bramley Downs — Pasture-Raised Reserve Beef`
-- `fable-awwwards`: `Fable — AI Filmmaking Crew in Your Pocket` -> `Reelora — A Filmmaking Crew in Your Pocket`
-- `dorian-falk`: `Dorian Falk` -> `Ellis Marlowe — Creative Direction, Film and Photography`
-- `dwell-au`: `Haven & Hearth Living` -> `Havenpath — A New Way Into a Home of Your Own`
-- `echoforge`: `Echoforge` -> `Utterloom — Voice Dictation at the Speed of Thought`
-- `elias-thorne`: `Elias Thorne` -> `Corin Hale — Design Engineering in Particles`
-- `ellis-vane-portfolio`: `Ellis Vane Portfolio` -> `Wren Calloway — A Sidebar Portfolio for a Lead Product Designer`
-- `ember-journey`: `Mara Voss — Product Designer Portfolio` -> `June Mereworth — Product Designer, Hard to Summarise`
-- `emberline-marketing`: `Emberline Marketing` -> `Scorchline Growth Studio`
-- `everlasting-epic`: `The Everlasting Epic` -> `The Everlasting Folio — Living Archive of an Epic Reimagined`
-- `fablemark-studio`: `Fablemark Studio` -> `Tessell & Tide Studio — Digital Growth With a Human Pulse`
-- `fieldcraft-studio`: `Fieldcraft Studio` -> `Alderwick — A Different Kind of Digital Product Studio`
-- `final-notices`: `The Final Notices` -> `Ember Atlas — Notices Left in the Light`
-- `fleece-and-firefly`: `Fleece & Firefly` -> `Puddlewick — A Little Studio Where a Sheep Keeps Shop`
-- `foldline-news`: `Foldline News` -> `The Crease — Every Story True, None of It New`
-- `framewright-120`: `Framewright 120` -> `Tautline 90 — Pneumatic Canvas Tensioning Bench`
-- `driftframe-studio`: `Driftframe Studio` -> `Motionfield Atelier — CGI and Motion Direction Studio`
-- `echo-impact`: `Echo Impact` -> `Proofgrove — One Evidence Base for Every Sustainability Assessment`
-- `elias-brandt`: `Elias Brandt` -> `Hollis Vane — Websites That Outwork the Room`
-- `ellis-marlowe`: `Ellis Marlowe` -> `Casper Holt — A Black Mono Tile Wall for a Graphic Designer`
-- `endless-grove`: `Endless Grove` -> `Verdant Loop — A Living Brand Laboratory`
-- `ever-after-tales`: `Ever After Tales` -> `Garnet Vow — A Branding Studio That Writes the Long Version`
-- `fleetforge`: `Fleetforge` -> `Yardline — The Operating System for Construction Fleets`
+- `frostline-outfitters`: `Frostline Outfitters` -> `Sastrugi Works — Expedition Apparel and Guided Challenges`
+- `frosty-goat-advent`: `Frosty Goat Advent` -> `Emberling — A December Design Calendar With Two Moods`
+- `garnet-atelier`: `Garnet Atelier` -> `Copperfield Atelier — Product and Web Design for Ambitious Teams`
+- `groove-vault`: `Groove Vault` -> `Jewelbox — Interactive 3D CD Collection`
+- `grace-legion`: `Grace Legion` -> `Velvet Parade — Commerce and Brand Direction With a Romantic Streak`
+- `greenpod-energy`: `GreenPod Energy` -> `Loamcurrent — Turn Food Waste into On-Site Energy`
 
 ## Not replaced
 
-- `awwwards/detroit-paris.md` would replace `detroit-paris`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/digilab.md` would replace `digilab`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/digitalists.md` would replace `digitalists`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/dime-mtl.md` would replace `dime-mtl`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/don-molinico.md` would replace `don-molinico`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/dragonfly-redux.md` would replace `dragonfly-redux`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/dropbox-brand.md` would replace `dropbox-brand`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/dulcedo.md` would replace `dulcedo`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/edoardo-lunardi.md` would replace `edoardo-lunardi`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/effortel.md` would replace `effortel`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/elliott-mangham.md` would replace `elliott-mangham`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/emilie-aubry.md` would replace `emilie-aubry`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/enerblock.md` would replace `enerblock`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/era-residence.md` would replace `era-residence`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/estrela.md` would replace `estrela`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/everswap.md` would replace `everswap`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/fauna-robotics.md` would replace `fauna-robotics`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `awwwards/figma-weave.md` would replace `figma-weave`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/doughy.md` would replace `doughy`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/duyu-care.md` would replace `duyu-care`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/entroparc.md` would replace `entroparc`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/epioneskincare.md` would replace `epioneskincare`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/essential-movement.md` would replace `essential-movement`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/eugenetkv.md` would replace `eugenetkv`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/fairvuepartners-com.md` would replace `fairvuepartners-com`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/fitosauna.md` would replace `fitosauna`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `cssda/flowty.md` would replace `flowty`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/diogo-akio.md` would replace `diogo-akio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/dnco.md` would replace `dnco`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/dokument-studio.md` would replace `dokument-studio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/dries-bos.md` would replace `dries-bos`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/drop.md` would replace `drop`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/earlydog.md` would replace `earlydog`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/ed-hinrichsen.md` would replace `ed-hinrichsen`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/egstad.md` would replace `egstad`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/eindhoven-design-district.md` would replace `eindhoven-design-district`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/electronic-materials-office.md` would replace `electronic-materials-office`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/elvina-prasad.md` would replace `elvina-prasad`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/enclose.md` would replace `enclose`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/everafter.md` would replace `everafter`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/family.md` would replace `family`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `godly/fora.md` would replace `fora`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/dimple-contacts.md` would replace `dimple-contacts`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/dipsea.md` would replace `dipsea`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/draftbit.md` would replace `draftbit`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/dreamers-of-drea.md` would replace `dreamers-of-drea`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/ds-and-durga.md` would replace `ds-and-durga`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/duo-studio.md` would replace `duo-studio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/durable.md` would replace `durable`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/everlywell-com.md` would replace `everlywell-com`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/exactly.md` would replace `exactly`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/eyeso.md` would replace `eyeso`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/fabiana-filippi.md` would replace `fabiana-filippi`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/fair-supply.md` would replace `fair-supply`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/fitsole.md` would replace `fitsole`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/flexbe.md` would replace `flexbe`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/flim.md` would replace `flim`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/flint.md` would replace `flint`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/floema.md` would replace `floema`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/forai.md` would replace `forai`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `landbook/formo-bio.md` would replace `formo-bio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/dive.md` would replace `dive`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/double-play.md` would replace `double-play`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/dr-pepper.md` would replace `dr-pepper`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/drex.md` would replace `drex`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/due.md` would replace `due`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/duten.md` would replace `duten`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/eightyone.md` would replace `eightyone`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/elevate.md` would replace `elevate`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/era.md` would replace `era`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/explose.md` would replace `explose`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/family-style.md` would replace `family-style`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/few-and-far.md` would replace `few-and-far`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/fold.md` would replace `fold`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/forma-2.md` would replace `forma-2`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `lapa/founders-future.md` would replace `founders-future`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/dev-different.md` would replace `dev-different`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/diego.md` would replace `diego`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/faris-kassim.md` would replace `faris-kassim`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/felice-della-gatta.md` would replace `felice-della-gatta`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/figma-plugins.md` would replace `figma-plugins`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/finarkein-com.md` would replace `finarkein-com`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/flowjam.md` would replace `flowjam`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `onepagelove/forma.md` would replace `forma`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/dia-studio.md` would replace `dia-studio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/dmva.md` would replace `dmva`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/dovetail.md` would replace `dovetail`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/durimel-co.md` would replace `durimel-co`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/emi-takahashi-ca.md` would replace `emi-takahashi-ca`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/etablissements.md` would replace `etablissements`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/fabbrica.md` would replace `fabbrica`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/fearon-hay.md` would replace `fearon-hay`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/felix-peault.md` would replace `felix-peault`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
-- `siteinspire/five-talks-motion.md` would replace `five-talks-motion`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `awwwards/freshman.md` would replace `freshman`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `awwwards/fromanother-love.md` would replace `fromanother-love`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `awwwards/gil-huybrecht.md` would replace `gil-huybrecht`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `awwwards/gionatan-nese.md` would replace `gionatan-nese`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `cssda/gavril.md` would replace `gavril`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `cssda/get-blue.md` would replace `get-blue`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `cssda/grink.md` would replace `grink`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `cssda/groupeshapiro.md` would replace `groupeshapiro`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `godly/embacy.md` would replace `embacy`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `godly/friends-of-the-new.md` would replace `friends-of-the-new`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `godly/george-thomas-hatton.md` would replace `george-thomas-hatton`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `godly/grand-matter.md` would replace `grand-matter`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/frontify.md` would replace `frontify`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/funner.md` would replace `funner`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/geon.md` would replace `geon`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/girl-studio.md` would replace `girl-studio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/glyphsapp-com.md` would replace `glyphsapp-com`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/grida.md` would replace `grida`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `landbook/guglielmo-pardo.md` would replace `guglielmo-pardo`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `lapa/gaio.md` would replace `gaio`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `lapa/genie.md` would replace `genie`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `lapa/griflan.md` would replace `griflan`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `lapa/gt-pantheon.md` would replace `gt-pantheon`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `onepagelove/grace-walker.md` would replace `grace-walker`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `onepagelove/gregor-ojstersek.md` would replace `gregor-ojstersek`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/frank-chimero.md` would replace `frank-chimero`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/franklin-azzi-fr.md` would replace `franklin-azzi-fr`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/frederic-lord.md` would replace `frederic-lord`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/fume.md` would replace `fume`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/giraffe.md` would replace `giraffe`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/grafik.md` would replace `grafik`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/great-jones.md` would replace `great-jones`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/gucci-osteria.md` would replace `gucci-osteria`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
+- `siteinspire/gumroad.md` would replace `gumroad`, but it is a bespoke rebuilt template, its preview is built from the old prompt. Tell Jo if it should still be replaced.
 
 ## Duplicates
 
-- `awwwards/detroit-paris.md` is the same site as `detroit-paris`
-- `awwwards/digilab.md` is the same site as `digilab`
-- `awwwards/digitalists.md` is the same site as `digitalists`
-- `awwwards/dime-mtl.md` is the same site as `dime-mtl`
-- `awwwards/don-molinico.md` is the same site as `don-molinico`
-- `awwwards/dragonfly-redux.md` is the same site as `dragonfly-redux`
-- `awwwards/dropbox-brand.md` is the same site as `dropbox-brand`
-- `awwwards/dulcedo.md` is the same site as `dulcedo`
-- `awwwards/edoardo-lunardi.md` is the same site as `edoardo-lunardi`
-- `awwwards/effortel.md` is the same site as `effortel`
-- `awwwards/elliott-mangham.md` is the same site as `elliott-mangham`
-- `awwwards/emilie-aubry.md` is the same site as `emilie-aubry`
-- `awwwards/enerblock.md` is the same site as `enerblock`
-- `awwwards/era-residence.md` is the same site as `era-residence`
-- `awwwards/estrela.md` is the same site as `estrela`
-- `awwwards/everswap.md` is the same site as `everswap`
-- `awwwards/fauna-robotics.md` is the same site as `fauna-robotics`
-- `awwwards/figma-weave.md` is the same site as `figma-weave`
-- `cssda/doughy.md` is the same site as `doughy`
-- `cssda/duyu-care.md` is the same site as `duyu-care`
-- `cssda/entroparc.md` is the same site as `entroparc`
-- `cssda/epioneskincare.md` is the same site as `epioneskincare`
-- `cssda/essential-movement.md` is the same site as `essential-movement`
-- `cssda/eugenetkv.md` is the same site as `eugenetkv`
-- `cssda/fairvuepartners-com.md` is the same site as `fairvuepartners-com`
-- `cssda/fitosauna.md` is the same site as `fitosauna`
-- `cssda/flowty.md` is the same site as `flowty`
-- `godly/diogo-akio.md` is the same site as `diogo-akio`
-- `godly/dnco.md` is the same site as `dnco`
-- `godly/dokument-studio.md` is the same site as `dokument-studio`
-- `godly/dries-bos.md` is the same site as `dries-bos`
-- `godly/drop.md` is the same site as `drop`
-- `godly/earlydog.md` is the same site as `earlydog`
-- `godly/ed-hinrichsen.md` is the same site as `ed-hinrichsen`
-- `godly/egstad.md` is the same site as `egstad`
-- `godly/eindhoven-design-district.md` is the same site as `eindhoven-design-district`
-- `godly/electronic-materials-office.md` is the same site as `electronic-materials-office`
-- `godly/elvina-prasad.md` is the same site as `elvina-prasad`
-- `godly/enclose.md` is the same site as `enclose`
-- `godly/everafter.md` is the same site as `everafter`
-- `godly/family.md` is the same site as `family`
-- `godly/fora.md` is the same site as `fora`
-- `landbook/dimple-contacts.md` is the same site as `dimple-contacts`
-- `landbook/dipsea.md` is the same site as `dipsea`
-- `landbook/draftbit.md` is the same site as `draftbit`
-- `landbook/dreamers-of-drea.md` is the same site as `dreamers-of-drea`
-- `landbook/ds-and-durga.md` is the same site as `ds-and-durga`
-- `landbook/duo-studio.md` is the same site as `duo-studio`
-- `landbook/durable.md` is the same site as `durable`
-- `landbook/everlywell-com.md` is the same site as `everlywell-com`
-- `landbook/exactly.md` is the same site as `exactly`
-- `landbook/eyeso.md` is the same site as `eyeso`
-- `landbook/fabiana-filippi.md` is the same site as `fabiana-filippi`
-- `landbook/fair-supply.md` is the same site as `fair-supply`
-- `landbook/fitsole.md` is the same site as `fitsole`
-- `landbook/flexbe.md` is the same site as `flexbe`
-- `landbook/flim.md` is the same site as `flim`
-- `landbook/flint.md` is the same site as `flint`
-- `landbook/floema.md` is the same site as `floema`
-- `landbook/forai.md` is the same site as `forai`
-- `landbook/formo-bio.md` is the same site as `formo-bio`
-- `lapa/dive.md` is the same site as `dive`
-- `lapa/double-play.md` is the same site as `double-play`
-- `lapa/dr-pepper.md` is the same site as `dr-pepper`
-- `lapa/drex.md` is the same site as `drex`
-- `lapa/due.md` is the same site as `due`
-- `lapa/duten.md` is the same site as `duten`
-- `lapa/eightyone.md` is the same site as `eightyone`
-- `lapa/elevate.md` is the same site as `elevate`
-- `lapa/era.md` is the same site as `era`
-- `lapa/explose.md` is the same site as `explose`
-- `lapa/family-style.md` is the same site as `family-style`
-- `lapa/few-and-far.md` is the same site as `few-and-far`
-- `lapa/fold.md` is the same site as `fold`
-- `lapa/forma-2.md` is the same site as `forma-2`
-- `lapa/founders-future.md` is the same site as `founders-future`
-- `onepagelove/dev-different.md` is the same site as `dev-different`
-- `onepagelove/diego.md` is the same site as `diego`
-- `onepagelove/faris-kassim.md` is the same site as `faris-kassim`
-- `onepagelove/felice-della-gatta.md` is the same site as `felice-della-gatta`
-- `onepagelove/figma-plugins.md` is the same site as `figma-plugins`
-- `onepagelove/finarkein-com.md` is the same site as `finarkein-com`
-- `onepagelove/flowjam.md` is the same site as `flowjam`
-- `onepagelove/forma.md` is the same site as `forma`
-- `siteinspire/dia-studio.md` is the same site as `dia-studio`
-- `siteinspire/dmva.md` is the same site as `dmva`
-- `siteinspire/dovetail.md` is the same site as `dovetail`
-- `siteinspire/durimel-co.md` is the same site as `durimel-co`
-- `siteinspire/emi-takahashi-ca.md` is the same site as `emi-takahashi-ca`
-- `siteinspire/etablissements.md` is the same site as `etablissements`
-- `siteinspire/fabbrica.md` is the same site as `fabbrica`
-- `siteinspire/fearon-hay.md` is the same site as `fearon-hay`
-- `siteinspire/felix-peault.md` is the same site as `felix-peault`
-- `siteinspire/five-talks-motion.md` is the same site as `five-talks-motion`
+- `awwwards/freshman.md` is the same site as `freshman`
+- `awwwards/fromanother-love.md` is the same site as `fromanother-love`
+- `awwwards/gil-huybrecht.md` is the same site as `gil-huybrecht`
+- `awwwards/gionatan-nese.md` is the same site as `gionatan-nese`
+- `cssda/gavril.md` is the same site as `gavril`
+- `cssda/get-blue.md` is the same site as `get-blue`
+- `cssda/grink.md` is the same site as `grink`
+- `cssda/groupeshapiro.md` is the same site as `groupeshapiro`
+- `godly/embacy.md` is the same site as `embacy`
+- `godly/friends-of-the-new.md` is the same site as `friends-of-the-new`
+- `godly/george-thomas-hatton.md` is the same site as `george-thomas-hatton`
+- `godly/grand-matter.md` is the same site as `grand-matter`
+- `landbook/frontify.md` is the same site as `frontify`
+- `landbook/funner.md` is the same site as `funner`
+- `landbook/geon.md` is the same site as `geon`
+- `landbook/girl-studio.md` is the same site as `girl-studio`
+- `landbook/glyphsapp-com.md` is the same site as `glyphsapp-com`
+- `landbook/grida.md` is the same site as `grida`
+- `landbook/guglielmo-pardo.md` is the same site as `guglielmo-pardo`
+- `lapa/gaio.md` is the same site as `gaio`
+- `lapa/genie.md` is the same site as `genie`
+- `lapa/griflan.md` is the same site as `griflan`
+- `lapa/gt-pantheon.md` is the same site as `gt-pantheon`
+- `onepagelove/grace-walker.md` is the same site as `grace-walker`
+- `onepagelove/gregor-ojstersek.md` is the same site as `gregor-ojstersek`
+- `siteinspire/frank-chimero.md` is the same site as `frank-chimero`
+- `siteinspire/franklin-azzi-fr.md` is the same site as `franklin-azzi-fr`
+- `siteinspire/frederic-lord.md` is the same site as `frederic-lord`
+- `siteinspire/fume.md` is the same site as `fume`
+- `siteinspire/giraffe.md` is the same site as `giraffe`
+- `siteinspire/grafik.md` is the same site as `grafik`
+- `siteinspire/great-jones.md` is the same site as `great-jones`
+- `siteinspire/gucci-osteria.md` is the same site as `gucci-osteria`
+- `siteinspire/gumroad.md` is the same site as `gumroad`
 
 ## Site type was guessed with low confidence
 
 Add `siteType:` to the header to set it yourself.
 
-- `millbridge-marker-walks` -> Automotive
-- `solder-and-sweets-console` -> Finance
-- `northmere-reserve` -> Food & Drink
-- `veldyne-fabrication` -> Tech & SaaS
-- `five-minute-interface-lessons` -> Games & Sports
-- `nocturne-tab-sky` -> Automotive
-- `orbital-creator-program` -> Education
-- `plum-parallax-studio` -> Health & Wellness
-- `screenpattern-library` -> Automotive
-- `taskhaven-creative-briefs` -> Automotive
-- `velvet-ledger-letter` -> Automotive
+- `wordling-planet` -> Games & Sports
 
 ## Warnings (imported anyway)
 
-- `bram-waits-by-the-door` `unknown-site-type`: siteType "Nonprofit" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Business & Services".
-- `harborlink-connectivity` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `limebill-invoicing-saas` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `millbridge-marker-walks` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `milo-momo-english-club` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `north-vale-web-studio` `phone`: A phone number was found; use a fictional one.
-- `northgate-motor-parts` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `solder-and-sweets-console` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `tallythread-flow-graph` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `veldfrost-professional-cooling` `phone`: A phone number was found; use a fictional one.
-- `veldfrost-professional-cooling` `unknown-site-type`: siteType "Product Landing" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `verdania-botanical-platform` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `lumen-harbor-gathering` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `violet-anvil-digital` `phone`: A phone number was found; use a fictional one.
-- `fernway-hr-suite` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `formforge-cad` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `lantern-row` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `loopledger-operations` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `nordic-poster-atelier` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `northloop-knowledge-ops` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `pastureloop-herd-collar` `phone`: A phone number was found; use a fictional one.
-- `pastureloop-herd-collar` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `prism-harbour-collective` `unknown-site-type`: siteType "Editorial" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
-- `saltmere-expeditions` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
-- `veldra-modular-outerwear` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `wildhaven-healing-home` `unknown-site-type`: siteType "Nonprofit" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Business & Services".
-- `willowmere-longevity-clinic` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `born-makers-studio` `phone`: A phone number was found; use a fictional one.
-- `brisa-sol-personal-care` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `marlowe-ember-studio` `phone`: A phone number was found; use a fictional one.
-- `meridian-borderless-banking` `unknown-site-type`: siteType "SaaS / Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `nimbus-nord-weatherwear` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `northmere-reserve` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `solfield-compute` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `tern-hollow-exchange-chair` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `veldyne-fabrication` `phone`: A phone number was found; use a fictional one.
-- `veldyne-fabrication` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `verdant-compute-platform` `unknown-site-type`: siteType "SaaS / Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `verdant-oddworks` `phone`: A phone number was found; use a fictional one.
-- `brightstack-interactive-course` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `canvasforge-ai-design-studio` `unknown-site-type`: siteType "Product Landing" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `crimson-verdict-metal` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `curious-parcel-archive` `unknown-site-type`: siteType "Editorial & Blog" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
-- `emerald-grove-press` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `five-minute-interface-lessons` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `five-minute-wire` `unknown-site-type`: siteType "Editorial & Blog" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
-- `lumen-ledger-joined-northhaven` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `makers-pledge-climate-manifesto` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `marigold-racquet-club` `phone`: A phone number was found; use a fictional one.
-- `marigold-racquet-club` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `menu-pattern-vault` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
-- `nocturne-tab-sky` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `orbital-creator-program` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `plum-parallax-studio` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `screenpattern-library` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `sendly-signatures` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `taskhaven-creative-briefs` `external-urls`: Links to real sites in the prompt: northlight.example.. Prefer .example addresses.
-- `taskhaven-creative-briefs` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `trovefield-artifact-space` `unknown-site-type`: siteType "SaaS / Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `velvet-ledger-letter` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `verdelle-living-systems` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `wren-day-planner` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `hart-and-vale-studio` `phone`: A phone number was found; use a fictional one.
-- `marigold-and-mortar-studio` `phone`: A phone number was found; use a fictional one.
-- `northbeam-digital-partners` `phone`: A phone number was found; use a fictional one.
-- `singular-atelier-studio` `phone`: A phone number was found; use a fictional one.
-- `wrenfield-colour-studio` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `confetti-cove-celebrations` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `halide-street-camera` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `kestrel-pocketdeck-tribute` `unknown-site-type`: siteType "Music Film & Entertainment" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was mapped to "Music, Film & Entertainment".
+- `wordling-planet` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `sunny-helper-robot` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Automotive, Health & Wellness, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `vela-motion-studio` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
