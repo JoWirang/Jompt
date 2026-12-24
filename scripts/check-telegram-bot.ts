@@ -10,7 +10,7 @@ import type { Interaction } from "../lib/discord-bot/types";
 import { telegramAkunHooks, type BotTelegram, type TelegramPaidSale } from "../lib/telegram-bot/akun";
 import { tg, type TgUpdate } from "../lib/telegram-bot/api";
 import { announceTelegram } from "../lib/telegram-bot/announce";
-import { deliverTelegram, remindTelegram } from "../lib/telegram-bot/deliver";
+import { closeTelegramQrs, deliverTelegram, remindTelegram } from "../lib/telegram-bot/deliver";
 import { handleUpdate } from "../lib/telegram-bot/handle";
 import { setupTelegram, webhookSecret, webhookUrl } from "../lib/telegram-bot/setup";
 import { telegramStoreHooks, type TelegramStore, type TgOrder } from "../lib/telegram-bot/store";
@@ -141,6 +141,13 @@ const memory: TelegramStore = {
   },
   async list(user, limit) {
     return [...rows.values()].filter((r) => r.user === user).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
+  },
+  async openQrs(limit) {
+    return [...rows.values()].filter((r) => !r.delivered && r.qrMessage).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
+  },
+  async closedQr(order) {
+    const row = rows.get(order);
+    if (row) Object.assign(row, { reminderMessage: row.qrMessage, qrMessage: null });
   },
   async claim(order, user) {
     const row = rows.get(order) ?? blank(order, user);
@@ -653,21 +660,50 @@ async function main() {
   reset();
   await handleUpdate(press(62, "buy:id:n"));
   check("JoSe Admin running: the usual QR, and no card for the owner", !String(did("sendPhoto")[0].p.caption).includes("lagi mati") && String(did("sendPhoto")[0].p.caption).includes("dikirim di sini, otomatis") && cards.length === 0, did("sendPhoto")[0]?.p.caption);
-  admin = "off";
+  // Off: nothing can be sold or paid. What was open before is taken back.
   rows.clear();
+  cards = [];
   reset();
   await handleUpdate(press(63, "buy:id:n"));
-  const offCaption = String(did("sendPhoto")[0].p.caption);
-  check("JoSe Admin off: the QR says checking is off and to press I have paid", offCaption.includes("Pengecekan otomatis lagi mati") && offCaption.includes("sesudah dicek") && !offCaption.includes("otomatis. Berlaku") && !offCaption.includes("nungguin") && offCaption.length <= 1024 && cards.length === 0, offCaption);
+  const open63 = rows.get(orderId("63", false))!.qrMessage!;
+  admin = "off";
+  balance = 45_000;
+  reset();
+  await handleUpdate(press(63, "buy:id:n"));
+  await handleUpdate(press(63, "buy:id:r"));
+  await handleUpdate(press(63, "buyq:id:n"));
+  await handleUpdate(press(63, "top:id:20"));
+  await handleUpdate(press(63, "pay:id:n:abc123"));
+  await handleUpdate(press(63, `qr:id:n:${orderId("63", false)}`));
+  check(
+    "JoSe Admin off: buying, renewing, topping up, paying from the balance and a new QR are all closed, and nothing is made or paid",
+    sentText().length === 6 && sentText().every((x) => x.includes("pembayaran lagi ditutup")) && did("sendPhoto").length === 0 && asked("openSale").length === 0 && asked("openTopUp").length === 0 && asked("payFromWallet").length === 0,
+    sentText(),
+  );
+  balance = 0;
   reset();
   await handleUpdate(press(63, `paid:id:n:${orderId("63", false)}`));
   check("and I have paid says it is checked by hand, with the owner's card", sentText()[0].includes("harus dicek manual") && !sentText()[0].includes("otomatis begitu masuk") && cards.length === 1, sentText());
   ending = [{ order: orderId("63", false), user: "63", until: UNTIL }];
   reset();
   await remindTelegram();
-  check("and the reminder does not tell them just to wait", String(did("sendMessage")[0].p.text).includes("Tekan <b>Saya sudah bayar</b>") && !String(did("sendMessage")[0].p.text).includes("Tunggu saja"), did("sendMessage")[0]?.p.text);
-  admin = "on";
+  check("and no reminder says to pay, nor is it reported as sent", did("sendMessage").length === 0 && asked("salesReminded").length === 0, tgCalls);
   ending = [];
+  reset();
+  const taken = await closeTelegramQrs();
+  const edit = did("editMessageMedia")[0];
+  const swapped = edit?.p.media as { media?: string; caption?: string } | undefined;
+  check(
+    "just off: the QR picture is swapped for the cat, its two buttons stay, and no new message is sent",
+    taken === 1 && edit?.p.message_id === open63 && String(swapped?.media).includes("/jose/menu/home-id.jpg") && String(swapped?.caption).includes("pembayaran lagi ditutup") && String(swapped?.caption).length <= 1024 && buttons(edit).map((x) => x.callback_data).join() === `paid:id:n:${orderId("63", false)},qr:id:n:${orderId("63", false)}` && did("sendMessage").length === 0 && did("sendPhoto").length === 0,
+    tgCalls,
+  );
+  reset();
+  check("just off: the next run has nothing left to change", (await closeTelegramQrs()) === 0 && tgCalls.length === 0, tgCalls);
+  admin = "on";
+  reset();
+  await handleUpdate(press(63, `qr:id:n:${orderId("63", false)}`, { message_id: open63 }));
+  check("back on: 'QR baru' gives a new QR and the closed one leaves", did("sendPhoto").length === 1 && did("deleteMessage").some((c) => c.p.message_id === open63), tgCalls);
   cards = [];
   rows.clear();
 

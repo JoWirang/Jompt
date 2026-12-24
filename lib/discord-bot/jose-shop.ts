@@ -17,13 +17,13 @@
 // and "Perpanjang" first ask whether to pay from the balance; then the thread is made and the code appears in it.
 import "server-only";
 import { botConfig, discord, type BotConfig } from "./api";
-import { adminDown, newOrderCard } from "./jose-admin";
+import { adminDown, newOrderCard, paymentsClosed } from "./jose-admin";
 import { joseDoor, type BotDiscord, type OpenSale } from "./jose-akun";
 import { memberOf, notHere } from "./jose-connect";
 import { addMember, deliverSales, dropPayMessages, historyOf, isDelivery, newThread, ORDER_BUTTON, orderOn, PAY_BUTTON, type Delivery, type Stored } from "./jose-deliver";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
 import { orderIndex } from "./jose-orders";
-import { cannotRenewMessage, button, notEnoughMessage, notSeenText, offerMessage, paidCard, qrMessage, row, SHOP_TEXT, threadNote, walletAsk, walletPaidMessage, walletStuckText, WANT_BUTTON, type Kind } from "./jose-ui";
+import { cannotRenewMessage, button, notEnoughMessage, notSeenText, offerMessage, paidCard, pausedText, qrMessage, row, SHOP_TEXT, threadNote, walletAsk, walletPaidMessage, walletStuckText, WANT_BUTTON, type Kind } from "./jose-ui";
 import { chosenAmount, MONTH_PRICE, newRequest, type Wallet, type WalletPay } from "./jose-wallet";
 import { ORDERS_CHANNEL } from "./names";
 import { reply } from "./search";
@@ -103,7 +103,7 @@ const noted = (order: string, user: string, thread: string, kind: Kind, amount: 
 // The QR message, new at the end of the thread. Returns its id.
 async function sendQr(cfg: BotConfig, thread: string, lang: Lang, kind: Kind, buyer: string, sale: OpenSale): Promise<string> {
   const file = "qris.png";
-  const message = qrMessage(lang, kind, buyer, sale.order, sale.amount, sale.until, file, adminDown(sale.adminSeen));
+  const message = qrMessage(lang, kind, buyer, sale.order, sale.amount, sale.until, file);
   const form = new FormData();
   form.set("payload_json", JSON.stringify({ ...message, attachments: [{ id: 0, filename: file }] }));
   form.set("files[0]", new Blob([new Uint8Array(sale.picture)], { type: "image/png" }), file);
@@ -125,6 +125,7 @@ const busy = (lang: Lang) => T(lang, "🐾 QR-mu sedang dibuat, tunggu sebentar.
 // The thread with the QR, for a month or a top-up. Again within 3 days: the same thread, with a new QR message.
 async function qrThread(i: Interaction, cfg: BotConfig, door: BotDiscord, lang: Lang, wish: Wish) {
   const { user, kind } = wish;
+  if (await paymentsClosed(door)) return say(pausedText(lang));
   const sale = await openSale(door, wish);
   if (!sale) return say(SHOP_TEXT.cannotOpen[lang]);
   if (sale.result === "cannot_renew") return show(cannotRenewMessage(lang));
@@ -154,7 +155,10 @@ async function buy(i: Interaction, lang: Lang, kind: Month, byQr: boolean) {
   if (!salesState(await guildChannels(cfg))) return say(closed(lang));
   if (!byQr) {
     const wallet = await walletOf(user);
-    if (wallet && wallet.balance >= MONTH_PRICE) return show(walletAsk(lang, kind, wallet.balance, newRequest()));
+    if (wallet && wallet.balance >= MONTH_PRICE) {
+      if (await paymentsClosed(joseDoor()!)) return say(pausedText(lang));
+      return show(walletAsk(lang, kind, wallet.balance, newRequest()));
+    }
   }
   if (opening.has(user)) return say(busy(lang));
   opening.add(user);
@@ -199,6 +203,7 @@ async function payWallet(i: Interaction, lang: Lang, kind: Month, request: strin
   if (opening.has(user)) return say(busy(lang));
   opening.add(user);
   try {
+    if (await paymentsClosed(door)) return say(pausedText(lang));
     let paid: WalletPay | null = null;
     for (let tries = 0; !paid && tries < 2; tries++) {
       try {
@@ -269,8 +274,9 @@ async function freshQr(i: Interaction, lang: Lang, kind: Kind, threadLang: Lang,
   opening.add(buyer);
   try {
     // Asking for a QR for something already paid would start a second sale.
-    const paidFor = (await alreadyPaid(cfg, thread, lang, kind, order)).said;
+    const { said: paidFor, manual } = await alreadyPaid(cfg, thread, lang, kind, order);
     if (paidFor) return say(paidFor);
+    if (manual) return say(pausedText(lang));
     const sale = await openSale(door, kind === "topup" ? { user: buyer, kind, base: base! } : { user: buyer, kind });
     if (!sale) return say(SHOP_TEXT.cannotOpen[lang]);
     if (sale.result === "cannot_renew") return show(cannotRenewMessage(lang));

@@ -19,13 +19,13 @@ import { answerFor, guessLang, JOSE_FAQ, looksLikeQuestion, matchJoseFaq } from 
 import { commandsInSync, joseTick, snowflakeAt } from "../lib/discord-bot/jose-scan";
 import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } from "../lib/discord-bot/jose-secrets";
 import { isJoseName } from "../lib/discord-bot/names";
-import { DOWN_TITLE, resetAdminWatch, watchAdmin } from "../lib/discord-bot/jose-admin";
+import { DOWN_TITLE, justDown, resetAdminWatch, watchAdmin } from "../lib/discord-bot/jose-admin";
 import { akunHooks, type BotDiscord, type PaidSale, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { roleSync } from "../lib/discord-bot/jose-roles";
 import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
 import { cannotRenewMessage, codeMessage, notEnoughMessage, offerMessage, paidCard, qrMessage, reminderMessage, renewedMessage, SHOP_TEXT, threadNote, topUpMessage, walletAsk, walletPaidMessage } from "../lib/discord-bot/jose-ui";
 import type { Wallet } from "../lib/discord-bot/jose-wallet";
-import { deliverSales, PLACE_WAIT, remindSales } from "../lib/discord-bot/jose-deliver";
+import { closeOpenQrs, deliverSales, PLACE_WAIT, remindSales } from "../lib/discord-bot/jose-deliver";
 import { banner, menuMessage, SCREENS } from "../lib/discord-bot/jose-menu-ui";
 import { orderHooks, type DcOrder } from "../lib/discord-bot/jose-orders";
 import { runSetup } from "../lib/discord-bot/setup";
@@ -158,6 +158,9 @@ orderHooks.index = {
   },
   async list(user, limit) {
     return orderRows.filter((r) => r.user === user).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
+  },
+  async openThreads(limit) {
+    return [...new Set(orderRows.filter((r) => !r.delivered && r.thread).sort((a, b) => b.created - a.created).map((r) => r.thread!))].slice(0, limit);
   },
   async unplaced(o) {
     let row = orderRows.find((r) => r.order === o.order);
@@ -1386,7 +1389,7 @@ async function main() {
 
   const every = (["id", "en"] as const).flatMap((l) => [
     qrMessage(l, "topup", BUYER, "abc", 200999, clock, "qris.png"),
-    reminderMessage(l, "topup", BUYER, "abc", clock, false, 200000),
+    reminderMessage(l, "topup", BUYER, "abc", clock, 200000),
     topUpMessage(l, BUYER, 200999, 999999, "x".repeat(64)),
     walletAsk(l, "new", 999999, "x".repeat(16)),
     walletAsk(l, "renew", 999999, "x".repeat(16)),
@@ -1489,19 +1492,49 @@ async function main() {
   await pressAs("jose:buy:new");
   await pressAs("jose:buy:new");
   check("admin: a server that does not report JoSe Admin: one card for a new order, pinging only the owner", ownerCards().length === 1 && titled("Pesanan baru").length === 1 && ownerCards()[0].content === `<@${OWNER}>` && JSON.stringify(ownerCards()[0].embeds).includes(`<@${BUYER}>`), ownerCards());
+  // Off: nothing can be sold or paid. What was open before is taken back.
   shopOpen();
-  admin = "off";
-  clear();
+  admin = "on";
   await pressAs("jose:buy:new");
-  const offQr = JSON.stringify(postsTo(THREAD)[0]?.body);
-  check("admin: off: the QR says checking is off and to press I have paid", offQr.includes("Pengecekan otomatis lagi mati") && offQr.includes("sesudah dicek") && !offQr.includes("nungguin") && ownerCards().length === 0, offQr);
-  const offPaid = await paidPress();
-  check("admin: off: I have paid says it is checked by hand", /harus dicek manual/.test(offPaid.data?.content ?? "") && !/otomatis begitu masuk/.test(offPaid.data?.content ?? ""), offPaid);
+  const before = kept(THREAD)[0];
+  const [newButton, paidButton] = [buttonsOf(before)[1], buttonsOf(before)[0]];
+  admin = "off";
+  balance = 45_000;
+  clear();
+  const refused = [await pressAs("jose:buy:new"), await pressAs("jose:buy:renew"), await pressAs("jose:buy:new:qr"), await pressAs("jose:top:20"), await pressAs("jose:w:pay:n:abc123")];
+  check(
+    "admin: off: buying, renewing, topping up and paying from the balance are all closed, and nothing is made or paid",
+    refused.every((r) => /pembayaran lagi ditutup/.test(r.data?.content ?? "")) && asked("openSale").length === 0 && asked("openTopUp").length === 0 && asked("payFromWallet").length === 0 && !calls.some((c) => c.method === "POST"),
+    refused,
+  );
+  const inThread = (customId: string) => handleInteraction({ type: 3, locale: "id", channel_id: THREAD, member: { user: { id: BUYER } }, message: { id: before.id, content: before.content, components: before.components }, data: { custom_id: customId } }) as Promise<Any>;
+  clear();
+  const offNew = await inThread(newButton);
+  check("admin: off: 'QR baru' gives no QR", /pembayaran lagi ditutup/.test(offNew.data?.content ?? "") && asked("openSale").length === 0 && postsTo(THREAD).length === 0, offNew);
+  const offPaid = await inThread(paidButton);
+  check("admin: off: I have paid says it is checked by hand, with the owner's card", /harus dicek manual/.test(offPaid.data?.content ?? "") && !/otomatis begitu masuk/.test(offPaid.data?.content ?? "") && ownerCards().length === 1, offPaid);
   clock += 11 * MIN;
   clear();
   await remindSales(cfgV);
-  const offNudge = JSON.stringify(postsTo(THREAD)[0]?.body);
-  check("admin: off: the reminder does not tell them just to wait", offNudge.includes("Tekan **Saya sudah bayar**") && !offNudge.includes("Tunggu saja"), offNudge);
+  check("admin: off: no reminder that says to pay, and it is not reported as sent", postsTo(THREAD).length === 0 && asked("salesReminded").length === 0);
+  admin = "on";
+  await remindSales(cfgV);
+  check("admin: back on: the reminder follows", kept(THREAD).length === 2 && asked("salesReminded").length === 1, kept(THREAD));
+  clear();
+  const taken = await closeOpenQrs(cfgV);
+  const closedQr = kept(THREAD)[0];
+  check(
+    "admin: just off: the QR's picture is taken off, its buttons stay, the reminder is deleted and nobody is notified",
+    taken === 1 && kept(THREAD).length === 1 && /pembayaran lagi ditutup/.test(closedQr.embeds[0]?.title ?? "") && !closedQr.embeds[0]?.image && buttonsOf(closedQr).join() === [paidButton, newButton].join() && !calls.some((c) => c.method === "POST"),
+    kept(THREAD),
+  );
+  clear();
+  check("admin: just off: the next run leaves it as it is", (await closeOpenQrs(cfgV)) === 0 && !calls.some((c) => c.method !== "GET"), calls.map((c) => c.method));
+  clear();
+  await inThread(newButton);
+  check("admin: back on: 'QR baru' gives a new QR and the closed one leaves", kept(THREAD).length === 1 && kept(THREAD)[0].id !== closedQr.id && Boolean(kept(THREAD)[0].embeds[0]?.image), kept(THREAD));
+  const t = Date.now();
+  check("admin: off after 2.5 minutes of silence; the open QRs are taken back only just then", !justDown(t - 2 * MIN, t) && justDown(t - 3 * MIN, t) && !justDown(t - 60 * MIN, t) && !justDown(null, t));
   admin = "on";
   shopOpen();
   resetAdminWatch();
