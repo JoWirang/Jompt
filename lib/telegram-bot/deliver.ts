@@ -7,13 +7,13 @@ import { botConfig } from "@/lib/discord-bot/api";
 import { adminDown } from "@/lib/discord-bot/jose-admin";
 import { closeCards } from "@/lib/discord-bot/jose-deliver";
 import { telegramDoor, type TelegramPaidSale } from "./akun";
-import { botToken, isBlocked, TelegramError, tg } from "./api";
+import { botToken, dropMessage, isBlocked, TelegramError, tg } from "./api";
 import { blockedCard, TG_ORDER_BUTTON } from "./cards";
 import { tgStore, type SentSale, type TgOrder } from "./store";
-import { codeKeyboard, codeText, downloadLink, renewedText, reminderKeyboard, reminderText } from "./ui";
+import { codeKeyboard, codeText, downloadLink, renewedText, reminderKeyboard, reminderText, topUpCode, topUpKeyboard, topUpText, type Code } from "./ui";
 
-// Sales per run: one takes up to 4 of the Worker's 50 calls per request (two to the database, two to Telegram).
-const PER_RUN = 8;
+// Sales per run: one takes up to 6 of the Worker's 50 calls per request (two to the database, up to four to Telegram).
+const PER_RUN = 6;
 
 export interface TgDelivery {
   pending: number; // what the server had to send
@@ -48,6 +48,10 @@ async function send(sale: TelegramPaidSale, info: TgOrder | undefined): Promise<
   const lang = info?.lang ?? "id";
   const answer = sale.answer;
   const base = { chat_id: sale.user, parse_mode: "HTML", link_preview_options: { is_disabled: true } };
+  if (answer.result === "topup") {
+    await celebrate({ ...base, text: topUpText(lang, answer.added, answer.balance), reply_markup: topUpKeyboard(lang) });
+    return { kind: "t", codeMessage: null, download: null };
+  }
   if (answer.result === "renewed") {
     await celebrate({ ...base, text: renewedText(lang, answer.paidUntil) });
     return { kind: "r", codeMessage: null, download: null };
@@ -97,7 +101,7 @@ export async function deliverTelegram(opts: { first?: string; keepCard?: string 
       if (isBlocked(err)) {
         later.set(sale.order, Date.now() + BLOCKED_AGAIN);
         out.blocked.push(sale.order);
-        if (await store.firstBlock(sale.order).catch(() => false)) await blockedCard({ name: info?.name ?? "", kind: sale.answer.result === "renewed" ? "r" : "n", order: sale.order });
+        if (await store.firstBlock(sale.order).catch(() => false)) await blockedCard({ name: info?.name ?? "", kind: sale.answer.result === "topup" ? "t" : sale.answer.result === "renewed" ? "r" : "n", order: sale.order });
       } else {
         out.failed.push(sale.order);
         console.error("JoSe Telegram sale could not be sent", why(err));
@@ -106,8 +110,8 @@ export async function deliverTelegram(opts: { first?: string; keepCard?: string 
     }
     out.sent.push(sale.order);
     await store.delivered(sale.order, done).catch((err) => console.error("JoSe Telegram order could not be marked", why(err)));
-    // The QR has served: its buttons go.
-    if (info?.qrMessage) await tg("editMessageReplyMarkup", { chat_id: sale.user, message_id: info.qrMessage }).catch(() => undefined);
+    // The QR has served: it leaves the chat, and its reminder with it.
+    for (const message of [info?.qrMessage, info?.reminderMessage]) if (message) await dropMessage(sale.user, message);
   }
 
   if (out.sent.length > 0) {
@@ -119,7 +123,7 @@ export async function deliverTelegram(opts: { first?: string; keepCard?: string 
 }
 
 // The reminder, once per QR: the server keeps who is due and who has had it. A buyer who blocked the bot counts as
-// reminded. One takes one call, so all 20 fit in one run.
+// reminded. One takes two calls, so all 20 fit in one run.
 export async function remindTelegram(): Promise<TgDelivery> {
   const door = telegramDoor();
   if (!door || !botToken()) return nothing();
@@ -132,11 +136,13 @@ export async function remindTelegram(): Promise<TgDelivery> {
   for (const sale of sales) {
     const info = orders.get(sale.order);
     const lang = info?.lang ?? "id";
-    const kind = info?.kind ?? "n";
+    const kind = sale.topup ? "t" : (info?.kind ?? "n");
+    // Without knowing what is being bought there is no button: a new QR needs to know it.
+    const code: Code | null = !info ? null : kind !== "t" ? kind : info.amount ? topUpCode(info.amount) : null;
     try {
-      // Without knowing what is being bought there is no button: a new QR needs to know it.
-      await tg("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind, adminDown(adminSeen)), parse_mode: "HTML", ...(info ? { reply_markup: reminderKeyboard(lang, kind, sale.order) } : {}) });
+      const sent = await tg<{ message_id: number }>("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind, adminDown(adminSeen)), parse_mode: "HTML", ...(code ? { reply_markup: reminderKeyboard(lang, code, sale.order) } : {}) });
       out.sent.push(sale.order);
+      if (info) await tgStore().reminded(sale.order, sent.message_id).catch((err) => console.error("JoSe Telegram reminder could not be noted", why(err)));
     } catch (err) {
       if (isBlocked(err)) out.sent.push(sale.order);
       else {

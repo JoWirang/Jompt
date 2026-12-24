@@ -23,8 +23,9 @@ import { DOWN_TITLE, resetAdminWatch, watchAdmin } from "../lib/discord-bot/jose
 import { akunHooks, type BotDiscord, type PaidSale, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { roleSync } from "../lib/discord-bot/jose-roles";
 import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
-import { cannotRenewMessage, codeMessage, offerMessage, paidCard, qrMessage, reminderMessage, renewedMessage, SHOP_TEXT, threadNote } from "../lib/discord-bot/jose-ui";
-import { deliverSales, remindSales } from "../lib/discord-bot/jose-deliver";
+import { cannotRenewMessage, codeMessage, notEnoughMessage, offerMessage, paidCard, qrMessage, reminderMessage, renewedMessage, SHOP_TEXT, threadNote, topUpMessage, walletAsk, walletPaidMessage } from "../lib/discord-bot/jose-ui";
+import type { Wallet } from "../lib/discord-bot/jose-wallet";
+import { deliverSales, PLACE_WAIT, remindSales } from "../lib/discord-bot/jose-deliver";
 import { banner, menuMessage, SCREENS } from "../lib/discord-bot/jose-menu-ui";
 import { orderHooks, type DcOrder } from "../lib/discord-bot/jose-orders";
 import { runSetup } from "../lib/discord-bot/setup";
@@ -122,6 +123,11 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
     if (target && threads.has(path.split("/")[2])) Object.assign(target, body);
     return json({ id: path.split("/")[4] });
   }
+  if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE" && threads.has(path.split("/")[2]) && !denyDelete) {
+    const channel = path.split("/")[2];
+    channelMessages[channel] = ((channelMessages[channel] ?? []) as { id?: string }[]).filter((m) => m.id !== path.split("/")[4]);
+    return new Response(null, { status: 204 });
+  }
   if (path === "/users/@me/channels") return json({ id: "999000999000999000" });
   if (/^\/guilds\/\d+\/channels$/.test(path)) return json(guildChannels);
   if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE") return denyDelete ? json({ message: "Missing Permissions", code: 50013 }, 403) : new Response(null, { status: 204 });
@@ -152,6 +158,11 @@ orderHooks.index = {
   },
   async list(user, limit) {
     return orderRows.filter((r) => r.user === user).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
+  },
+  async unplaced(o) {
+    let row = orderRows.find((r) => r.order === o.order);
+    if (!row) orderRows.push((row = { ...o, thread: null, amount: null, message: null, delivered: false, created: Date.now() }));
+    return { thread: row.thread, since: row.created };
   },
 };
 
@@ -584,7 +595,7 @@ async function main() {
   let doneFails = false;
   let customerAnswer: Awaited<ReturnType<BotDiscord["customer"]>> | Error = { canRenew: false, paidUntil: null };
   // A small copy of what the account server does with sales.
-  interface Sale { order: string; user: string; renew: boolean; amount: number; place: string | null; paid: boolean; told: boolean; answer: PaidSale["answer"] | null; until?: number; reminded?: number }
+  interface Sale { order: string; user: string; renew: boolean; amount: number; place: string | null; paid: boolean; told: boolean; answer: PaidSale["answer"] | null; until?: number; reminded?: number; topup?: boolean }
   let book: Sale[] = [];
   let openFails: Error[] = [];
   let unclear = false; // the account cannot be renewed
@@ -592,9 +603,14 @@ async function main() {
   let clock = Date.UTC(2026, 11, 23, 14, 0, 0); // the server's time: a QR is good for 15 minutes of it
   const MIN = 60_000;
   // What the server says about JoSe Admin: heard just now, not for an hour, or nothing (a server that does not report it).
-  let admin: "on" | "off" | "unsaid" = "on";
-  const said = (): { adminSeen?: number } => (admin === "unsaid" ? {} : { adminSeen: admin === "on" ? Date.now() : Date.now() - 60 * MIN });
+  let admin: "on" | "off" | "unsaid" | "never" = "on";
+  const said = (): { adminSeen?: number | null } => (admin === "unsaid" ? {} : { adminSeen: admin === "never" ? null : admin === "on" ? Date.now() : Date.now() - 60 * MIN });
+  // The wallet as the account server keeps it.
+  let balance = 0;
+  let walletLines: Wallet["history"] = [];
+  let walletDown = false;
   const answerFor_ = (x: Sale, asNew: boolean): PaidSale["answer"] =>
+    x.topup ? { result: "topup", added: x.amount, balance: balance + x.amount } :
     x.renew && !asNew ? { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) } : { result: "code", code: `JOSE-TEST-0000-${String(book.indexOf(x) + 1).padStart(4, "0")}`, months: 1, download: "https://example.test/jose.exe" };
   const moneyIn = (order: string) => {
     const x = book.find((y) => y.order === order)!;
@@ -652,7 +668,7 @@ async function main() {
     },
     async salesEnding() {
       doorLog.push({ fn: "salesEnding", arg: null });
-      return { sales: book.filter((x) => x.place && !x.paid && !x.answer && x.until! > clock && x.until! <= clock + 5 * MIN && (x.reminded ?? 0) < x.until!).map((x) => ({ order: x.order, user: x.user, place: x.place!, until: x.until! })), ...said() };
+      return { sales: book.filter((x) => x.place && !x.paid && !x.answer && x.until! > clock && x.until! <= clock + 5 * MIN && (x.reminded ?? 0) < x.until!).map((x) => ({ order: x.order, user: x.user, place: x.place!, until: x.until!, ...(x.topup ? { topup: true } : {}) })), ...said() };
     },
     async salesReminded(orders) {
       doorLog.push({ fn: "salesReminded", arg: orders });
@@ -670,6 +686,37 @@ async function main() {
         x.answer = answerFor_(x, sale.asNew === true);
       }
       return { result: "done" };
+    },
+    async wallet(who) {
+      doorLog.push({ fn: "wallet", arg: who });
+      if (walletDown) throw new Error("down");
+      return { balance, history: walletLines };
+    },
+    async openTopUp(wish) {
+      doorLog.push({ fn: "openTopUp", arg: wish });
+      const failure = openFails.shift();
+      if (failure) throw failure;
+      let x = book.find((y) => y.user === wish.user && y.topup && !y.paid && y.amount >= wish.amount && y.amount < wish.amount + 1000);
+      if (!x) {
+        x = { order: `top${book.length + 1}AbC_d-e`, user: wish.user, renew: false, topup: true, amount: wish.amount + 37 + book.length, place: null, paid: false, told: false, answer: null };
+        book.push(x);
+      }
+      x.until = clock + 15 * MIN;
+      return { result: "open", order: x.order, amount: x.amount, qris: "0002", picture: new Uint8Array([137, 80, 78, 71]), until: x.until, place: x.place, ...said() };
+    },
+    async payFromWallet(wish) {
+      doorLog.push({ fn: "payFromWallet", arg: wish });
+      if (walletDown) throw new Error("down");
+      if (wish.renew && unclear) return { result: "cannot_renew" };
+      const order = `w${wish.request}`;
+      if (!book.some((y) => y.order === order)) {
+        if (balance < 20_000) return { result: "not_enough", balance, price: 20_000 };
+        balance -= 20_000;
+        const x: Sale = { order, user: wish.user, renew: wish.renew, amount: 20000, place: null, paid: true, told: false, answer: null };
+        book.push(x);
+        x.answer = answerFor_(x, false);
+      }
+      return { result: "done", order };
     },
   };
   akunHooks.door = stand;
@@ -914,6 +961,9 @@ async function main() {
     unclear = false;
     confirmFails = false;
     customerAnswer = { canRenew: false, paidUntil: null };
+    balance = 0;
+    walletLines = [];
+    walletDown = false;
   };
   const silenced = console.error;
   const shopLog: unknown[][] = [];
@@ -983,8 +1033,8 @@ async function main() {
   clear();
   clock += MIN;
   const againBought = await pressAs("jose:buy:new");
-  check("shop: buying again leads to the same thread, with a new QR message there and no second thread", openedThreads().length === 0 && postsTo(THREAD).length === 1 && book.length === 1 && card(againBought).includes(`<#${THREAD}>`) && /QR barunya sudah ada/.test(card(againBought)) && kept(THREAD)[1].embeds[0].description!.includes(`<t:${T1 + 60}:t>`));
-  check("shop: only the newest QR keeps its buttons", buttonsOf(kept(THREAD)[0]).length === 0 && buttonsOf(kept(THREAD)[1]).length === 2);
+  check("shop: buying again leads to the same thread, with a new QR message there and no second thread", openedThreads().length === 0 && postsTo(THREAD).length === 1 && book.length === 1 && card(againBought).includes(`<#${THREAD}>`) && /QR barunya sudah ada/.test(card(againBought)) && kept(THREAD).at(-1)!.embeds[0].description!.includes(`<t:${T1 + 60}:t>`));
+  check("shop: the older QR is deleted, only the newest is left", kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 2 && calls.filter((c) => c.method === "DELETE" && c.path.startsWith(`/channels/${THREAD}/messages/`)).length === 1, kept(THREAD));
   clear();
   gone.add(THREAD);
   nextThreads = [THREAD2];
@@ -1030,9 +1080,10 @@ async function main() {
   check("shop: a run with nothing paid is one call through the door and no Discord call", nothing.pending === 0 && calls.length === 0 && doorLog.length === 1);
   moneyIn(book[0].order);
   clear();
+  const paidQr = kept(THREAD)[0].id;
   const delivery1 = await deliverSales(cfgV);
-  const code1 = kept(THREAD)[1];
-  check("shop: a paid sale is written in its thread with the code and the download link, the QR loses its buttons, and it is reported", delivery1.sent.join() === book[0].order && kept(THREAD).length === 2 && code1.content === `<@${BUYER}>` && code1.embeds[0].description === "Kode pembelianmu:\n```\nJOSE-TEST-0000-0001\n```" && JSON.stringify(code1.embeds).includes("[unduh di sini](https://example.test/jose.exe)") && buttonsOf(kept(THREAD)[0]).length === 0 && JSON.stringify(asked("salesTold")) === JSON.stringify([[book[0].order]]) && !calls.some((c) => c.path === `/channels/${VERIFY}/threads`), { delivery1, t: kept(THREAD) });
+  const code1 = kept(THREAD)[0];
+  check("shop: a paid sale is written in its thread with the code and the download link, the QR is deleted, and it is reported", delivery1.sent.join() === book[0].order && kept(THREAD).length === 1 && calls.some((c) => c.method === "DELETE" && c.path === `/channels/${THREAD}/messages/${paidQr}`) && code1.content === `<@${BUYER}>` && code1.embeds[0].description === "Kode pembelianmu:\n```\nJOSE-TEST-0000-0001\n```" && JSON.stringify(code1.embeds).includes("[unduh di sini](https://example.test/jose.exe)") && JSON.stringify(asked("salesTold")) === JSON.stringify([[book[0].order]]) && !calls.some((c) => c.path === `/channels/${VERIFY}/threads`), { delivery1, t: kept(THREAD) });
   const takenOut = () => calls.filter((c) => c.method === "DELETE" && c.path.includes("/thread-members/")).map((c) => `${c.path.split("/")[2]}:${c.path.split("/")[4]}`).join();
   check("shop: once the code is there the owner is taken out of the thread, and only the owner", takenOut() === `${THREAD}:${OWNER}`, takenOut());
   clear();
@@ -1064,6 +1115,9 @@ async function main() {
   // a paid sale without a thread, or whose thread is gone
   shopOpen();
   book = [{ order: "lonelyOrder1", user: BUYER, renew: true, amount: 20050, place: null, paid: true, told: false, answer: { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) } }];
+  const waiting_ = await deliverSales(cfgV);
+  check("shop: a paid sale without a thread is left alone for a moment, so that the button making one is not doubled", waiting_.sent.length === 0 && waiting_.failed.length === 0 && openedThreads().length === 0 && asked("salesTold").length === 0, waiting_);
+  orderRows[0].created -= PLACE_WAIT + 1000;
   await deliverSales(cfgV);
   check("shop: with no thread one is made and told to the server, and a renewal writes the new date and no code", openedThreads().length === 1 && /perpanjang/.test((openedThreads()[0].body as { name: string }).name) && book[0].place === THREAD && /aktif sampai <t:1801785600:D>/.test(JSON.stringify(kept(THREAD))) && !/Kode pembelianmu/.test(JSON.stringify(kept(THREAD))) && book[0].told);
   check("shop: a thread made for a sale that is already paid never has the owner", calls.every((c) => !c.path.endsWith(`/thread-members/${OWNER}`)) && calls.some((c) => c.method === "PUT" && c.path.endsWith(`/thread-members/${BUYER}`)));
@@ -1081,8 +1135,10 @@ async function main() {
   check("shop: the owner buying for themself stays in the thread", book[0].told && takenOut() === "", takenOut());
   shopOpen();
   book = Array.from({ length: 12 }, (_, n) => ({ order: `many${n}Order`, user: BUYER, renew: false, amount: 20060 + n, place: null, paid: true, told: false, answer: { result: "code" as const, code: `JOSE-TEST-1111-${String(n).padStart(4, "0")}`, months: 1, download: null } }));
+  orderRows = book.map((x) => ({ order: x.order, user: x.user, thread: null, kind: "n" as const, amount: null, message: null, delivered: false, created: 0 }));
+  clear();
   const many = await deliverSales(cfgV, { first: "many11Order" });
-  check("shop: many at once: a few per run (the asked one first), within the Worker's 50 calls even when each needs a thread", many.pending === 12 && many.sent.length === 5 && many.sent[0] === "many11Order" && calls.length + doorLog.length <= 50, { calls: calls.length, door: doorLog.length, many });
+  check("shop: many at once: a few per run (the asked one first), within the Worker's 50 calls even when each needs a thread", many.pending === 12 && many.sent.length === 4 && many.sent[0] === "many11Order" && calls.length + doorLog.length <= 50, { calls: calls.length, door: doorLog.length, many });
 
   // "I have paid"
   const paidPress = (locale = "id", who = BUYER, thread = THREAD) => {
@@ -1106,10 +1162,10 @@ async function main() {
   check("shop: a silent account server: press again, nothing written", silent.type === 4 && silent.data?.content === "Server JoSe tidak menjawab. Tekan lagi sebentar lagi." && kept(THREAD).length === 1);
   clear();
   const ok1 = await press();
-  check("shop: the owner's press confirms the sale, writes the code in the thread and marks the card sent", JSON.stringify(asked("confirmSale")) === JSON.stringify([{ order: book[0].order }]) && kept(THREAD).length === 2 && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001") && ok1.type === 7 && ok1.data?.components?.length === 0 && /Terkirim/.test(ok1.data?.content ?? "") && !(ok1.data?.content ?? "").includes("JOSE-TEST"), ok1);
+  check("shop: the owner's press confirms the sale, writes the code in the thread and marks the card sent", JSON.stringify(asked("confirmSale")) === JSON.stringify([{ order: book[0].order }]) && kept(THREAD).length === 1 && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001") && ok1.type === 7 && ok1.data?.components?.length === 0 && /Terkirim/.test(ok1.data?.content ?? "") && !(ok1.data?.content ?? "").includes("JOSE-TEST"), ok1);
   clear();
   await press();
-  check("shop: pressed twice: still one code in the thread", kept(THREAD).length === 2);
+  check("shop: pressed twice: still one code in the thread", kept(THREAD).length === 1);
   shopOpen();
   await pressAs("jose:buy:new");
   await paidPress();
@@ -1119,7 +1175,7 @@ async function main() {
   clear();
   await deliverSales(cfgV);
   check("shop: paid while a card waits: the card loses its button by itself", buttonsOf(kept(ORDERS)[0]).length === 0 && /Terkirim otomatis/.test(kept(ORDERS)[0].content));
-  channelMessages[THREAD] = [qrButtons, ...kept(THREAD).slice(1)];
+  channelMessages[THREAD] = [qrButtons, ...kept(THREAD)];
   clear();
   const late = await paidPress();
   check("shop: 'I have paid' after the code is there says so and makes no card", /Kodenya ada di thread ini/.test(late.data?.content ?? "") && postsTo(ORDERS).length === 0, late);
@@ -1128,7 +1184,7 @@ async function main() {
   moneyIn(book[0].order);
   clear();
   const atOnce = await paidPress("en-US");
-  check("shop: 'I have paid' writes a paid sale at once, without waiting for the minute", /Your code is in this thread/.test(atOnce.data?.content ?? "") && kept(THREAD).length === 2 && postsTo(ORDERS).length === 0 && book[0].told);
+  check("shop: 'I have paid' writes a paid sale at once, without waiting for the minute", /Your code is in this thread/.test(atOnce.data?.content ?? "") && kept(THREAD).length === 1 && postsTo(ORDERS).length === 0 && book[0].told);
   shopOpen();
   await pressAs("jose:buy:new");
   clear();
@@ -1154,7 +1210,8 @@ async function main() {
   // "QR baru"
   const press_ = (id: string, message: Kept, who = BUYER, locale = "id") => handleInteraction({ type: 3, locale, channel_id: THREAD, member: { user: { id: who } }, message: { id: message.id, content: message.content, components: message.components }, data: { custom_id: id } }) as Promise<Any>;
   const newQr = (message: Kept, who = BUYER) => press_(buttonsOf(message).find((x) => x.startsWith("jose:pay:new:"))!, message, who);
-  const patchedWithPicture = () => calls.filter((c) => c.method === "PATCH" && (c.body as { files?: string[] }).files);
+  const patchedWithPicture = () => calls.filter((c) => (c.method === "PATCH" || c.method === "POST") && (c.body as { files?: string[] } | undefined)?.files);
+  const deletedIn = (thread: string) => calls.filter((c) => c.method === "DELETE" && c.path.startsWith(`/channels/${thread}/messages/`)).map((c) => c.path.split("/")[4]);
   shopOpen();
   await pressAs("jose:buy:new");
   const firstQr = kept(THREAD)[0];
@@ -1163,7 +1220,7 @@ async function main() {
   clock += 20 * MIN; // run out
   const renewedQr = await newQr(firstQr);
   const T2 = Math.floor((clock + 15 * MIN) / 1000);
-  check("shop: 'QR baru' puts a fresh QR where the old one was: same message, new time, no second thread", patchedWithPicture().length === 1 && patchedWithPicture()[0].path === `/channels/${THREAD}/messages/${firstId}` && kept(THREAD).length === 1 && kept(THREAD)[0].embeds[0].description!.includes(`<t:${T2}:t>`) && buttonsOf(kept(THREAD)[0]).length === 2 && openedThreads().length === 0 && book.length === 1 && renewedQr.data?.flags === 64 && (renewedQr.data?.content ?? "").includes(`<t:${T2}:t>`), { renewedQr, calls: calls.map((c) => `${c.method} ${c.path}`) });
+  check("shop: 'QR baru' sends a fresh QR with a new time and deletes the old one, no second thread", patchedWithPicture().length === 1 && patchedWithPicture()[0].method === "POST" && deletedIn(THREAD).join() === firstId && kept(THREAD).length === 1 && kept(THREAD)[0].id !== firstId && kept(THREAD)[0].embeds[0].description!.includes(`<t:${T2}:t>`) && buttonsOf(kept(THREAD)[0]).length === 2 && openedThreads().length === 0 && book.length === 1 && renewedQr.data?.flags === 64 && (renewedQr.data?.content ?? "").includes(`<t:${T2}:t>`), { renewedQr, calls: calls.map((c) => `${c.method} ${c.path}`) });
   clear();
   await newQr(kept(THREAD)[0], OWNER);
   check("shop: a new QR is for the buyer the message names, whoever presses", JSON.stringify(asked("openSale")) === JSON.stringify([{ user: BUYER, renew: false }]) && book.length === 1);
@@ -1205,9 +1262,10 @@ async function main() {
   clear();
   await remindSales(cfgV);
   check("shop: one reminder per QR", postsTo(THREAD).length === 0);
+  const beforeNudge = kept(THREAD)[0].id;
   clear();
   await newQr(nudge);
-  check("shop: 'QR baru' on the reminder turns the reminder into the QR, and the old QR loses its buttons", patchedWithPicture()[0]?.path === `/channels/${THREAD}/messages/${nudge.id}` && buttonsOf(kept(THREAD)[0]).length === 0 && buttonsOf(kept(THREAD)[1]).length === 2 && kept(THREAD).length === 2);
+  check("shop: 'QR baru' on the reminder sends a new QR and deletes both the old QR and the reminder", patchedWithPicture().length === 1 && deletedIn(THREAD).sort().join() === [beforeNudge, nudge.id].sort().join() && kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 2, { deleted: deletedIn(THREAD), left: kept(THREAD).map((m) => m.id) });
   clock += 11 * MIN;
   clear();
   await remindSales(cfgV);
@@ -1215,7 +1273,7 @@ async function main() {
   moneyIn(book[0].order);
   clear();
   await deliverSales(cfgV);
-  check("shop: after payment neither the QR nor a reminder keeps a button", kept(THREAD).every((m) => buttonsOf(m).length === 0));
+  check("shop: after payment neither the QR nor a reminder is left in the thread", kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 0, kept(THREAD));
   shopOpen();
   await pressAs("jose:buy:new");
   moneyIn(book[0].order);
@@ -1237,7 +1295,104 @@ async function main() {
   const lost = await remindSales(cfgV);
   check("shop: a deleted thread counts as reminded, and no thread is made for a reminder", lost.sent.length === 1 && openedThreads().length === 0 && postsTo(THREAD).length === 0 && asked("salesReminded").length === 1);
 
+  // ---- the wallet ----
+  const threadName_ = () => (openedThreads()[0]?.body as { name?: string } | undefined)?.name ?? "";
+  shopOpen();
+  clear();
+  const toppedUp = await pressAs("jose:top:60");
+  const topSale = book[0];
+  const topQr = kept(THREAD)[0];
+  check("wallet: a top-up button opens a QR for that amount in a private thread of its own", JSON.stringify(asked("openTopUp")) === JSON.stringify([{ user: BUYER, amount: 60000 }]) && /^JoSe isi saldo · /.test(threadName_()) && book[0].place === THREAD && topQr.embeds[0].title === "😺 Meong! Isi saldo Rp 60.000" && topQr.embeds[0].description!.includes("**Rp 60.037**. Semuanya masuk saldo.") && buttonsOf(topQr).join() === `jose:pay:done:t:id:60037:${topSale.order},jose:pay:new:t:id:60000:${topSale.order}` && card(toppedUp).includes(`<#${THREAD}>`) && orderRows[0]?.kind === "t", { topQr, rows: orderRows });
+  check("wallet: its buttons are answered in time", defer(3, "jose:top:60")?.type === 5 && defer(3, `jose:pay:done:t:id:60037:${topSale.order}`)?.type === 5 && defer(3, "jose:buy:new:qr")?.type === 5 && defer(3, "jose:w:pay:n:abc")?.type === 6 && defer(3, "jose:wallet:open")?.type === 5 && defer(3, "jose:wallet:open")?.ephemeral === true);
+  const topPaid = await paidPress();
+  check("wallet: 'I have paid' for a top-up not seen yet says so, and the card says it is a top-up", /Saldonya masuk di sini/.test(topPaid.data?.content ?? "") && JSON.stringify(kept(ORDERS)[0]?.embeds).includes("👛 Isi saldo"), { topPaid, cards: kept(ORDERS) });
+  clock += 11 * MIN;
+  clear();
+  await remindSales(cfgV);
+  const topNudge = kept(THREAD).at(-1)!;
+  check("wallet: the reminder of a top-up offers the same amount again", topNudge.content.includes("Masih mau isi saldo?") && buttonsOf(topNudge).join() === `jose:pay:new:t:id:60000:${topSale.order}`, topNudge);
+  clear();
+  await newQr(topNudge);
+  check("wallet: its 'QR baru' asks for the chosen amount and leaves one QR", JSON.stringify(asked("openTopUp")) === JSON.stringify([{ user: BUYER, amount: 60000 }]) && kept(THREAD).length === 1 && book.length === 1);
+  moneyIn(topSale.order);
+  clear();
+  const topDelivery = await deliverSales(cfgV);
+  const inMsg = kept(THREAD)[0];
+  check("wallet: a paid top-up: 'saldo masuk' in the thread, the QR deleted, reported, and buy/renew buttons under it", topDelivery.sent.join() === topSale.order && kept(THREAD).length === 1 && inMsg.embeds[0].title === "😻 Purr... saldo masuk!" && inMsg.embeds[0].description!.includes("**Rp 60.037** masuk dompetmu") && buttonsOf(inMsg).join() === "jose:buy:new,jose:buy:renew,jose:wallet:open" && JSON.stringify(asked("salesTold")) === JSON.stringify([[topSale.order]]), { inMsg, topDelivery });
+  topSale.told = false;
+  clear();
+  await deliverSales(cfgV);
+  check("wallet: not written twice when the report was lost", postsTo(THREAD).length === 0 && topSale.told);
+
+  // paying from the balance
+  shopOpen();
+  await pressAs("jose:buy:renew"); // a QR left open
+  balance = 45_037;
+  clear();
+  const asking = await pressAs("jose:buy:new");
+  const payId_ = flat(asking).split(",")[0];
+  check("wallet: with enough balance Beli asks once before taking it, and opens no sale", asked("openSale").length === 0 && asked("payFromWallet").length === 0 && card(asking).includes("Bayar **Rp 20.000** dari saldo untuk JoSe 1 bulan?") && /^jose:w:pay:n:[\w-]{16}$/.test(payId_) && flat(asking).endsWith(",jose:buy:new:qr"), asking);
+  const request = payId_.split(":")[4];
+  nextThreads = [THREAD2];
+  const openQrThread = book[0].place!;
+  clear();
+  const paidOut = (await pressAs(payId_)) as Any;
+  check("wallet: paying makes the thread, writes the code there at once and links to it", JSON.stringify(asked("payFromWallet")) === JSON.stringify([{ user: BUYER, renew: false, request }]) && openedThreads().length === 1 && /^JoSe beli · /.test(threadName_()) && book[1].place === THREAD2 && kept(THREAD2).length === 1 && JSON.stringify(kept(THREAD2)).includes("JOSE-TEST-0000-0002") && book[1].told && paidOut.type === 7 && card(paidOut).includes(`<#${THREAD2}>`), { paidOut, t: kept(THREAD2), calls: calls.map((c) => `${c.method} ${c.path}`) });
+  check("wallet: the owner is not put in a thread that is already paid, and the QR still open is deleted", !calls.some((c) => c.path.endsWith(`/thread-members/${OWNER}`) && c.method === "PUT") && kept(openQrThread).length === 0);
+  clear();
+  await pressAs(payId_);
+  check("wallet: pressed again: the same request, no second thread and no second code", asked("payFromWallet").length === 1 && openedThreads().length === 0 && kept(THREAD2).length === 1 && book.length === 2);
+  balance = 5_000;
+  const short = (await pressAs("jose:w:pay:r:someRequest00000")) as Any;
+  check("wallet: not enough: the balance and the price, with top up or a QR", short.type === 7 && card(short).includes("Saldo kamu **Rp 5.000**, harganya **Rp 20.000**") && flat(short) === "jose:wallet:open,jose:buy:renew:qr", short);
+  clear();
+  await pressAs("jose:buy:new");
+  check("wallet: with too little balance Beli shows the QR at once", asked("openSale").length === 1);
+  balance = 60_000;
+  clear();
+  await pressAs("jose:buy:new:qr");
+  check("wallet: 'Bayar pakai QR' goes to the QR without asking again", asked("wallet").length === 0 && asked("openSale").length === 1);
+  unclear = true;
+  const noRenewal = await pressAs("jose:w:pay:r:someRequest00001");
+  check("wallet: cannot_renew from the balance says the same as from a QR", card(noRenewal).includes("Akunmu bertambah 1 bulan."), noRenewal);
+  unclear = false;
+  walletDown = true;
+  const stuck = await pressAs("jose:w:pay:n:someRequest00002");
+  check("wallet: a silent server: press again, it is never taken twice", /tidak akan terpotong dua kali/.test(stuck.data?.content ?? "") && asked("payFromWallet").slice(-2).length === 2, stuck);
+  clear();
+  await pressAs("jose:buy:new");
+  check("wallet: a balance that cannot be read does not stop a QR purchase", asked("openSale").length === 1);
+
+  // the wallet screen
+  shopOpen();
+  balance = 45_037;
+  walletLines = [
+    { at: Date.UTC(2026, 11, 23), amount: -20_000, what: "buy" },
+    { at: Date.UTC(2026, 11, 22), amount: 60_037, what: "topup" },
+  ];
+  const walletCard = await handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: BUYER, username: "budi" } }, data: { custom_id: "jose:wallet:open" } });
+  const walletJson = JSON.stringify(walletCard);
+  check("wallet: the screen shows the server's balance and lines, says Discord and Telegram are apart, and has four top-up buttons", walletJson.includes("Saldo: **Rp 45.037**") && walletJson.includes("**−Rp 20.000** · Beli JoSe") && walletJson.includes("**+Rp 60.037** · Isi saldo") && walletJson.includes("Saldo Discord dan Telegram terpisah") && [20, 60, 100, 200].every((n) => walletJson.includes(`"custom_id":"jose:top:${n}"`)) && !/uang kembali|ditarik/i.test(walletJson), walletCard);
+  guildChannels = withVerify;
+  const closedWallet = JSON.stringify(await handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: BUYER, username: "budi" } }, data: { custom_id: "jose:wallet:open" } }));
+  const closedTop = await pressAs("jose:top:20");
+  check("wallet: with sales closed there is no top-up, the balance still shows", closedWallet.includes("Rp 45.037") && !closedWallet.includes("jose:top:") && /lagi tutup/.test(closedTop.data?.content ?? "") && asked("openTopUp").length === 0, closedWallet);
+  guildChannels = shopChannels;
+  shopOpen();
+  admin = "never";
+  await pressAs("jose:buy:new");
+  check("admin: null (JoSe Admin not heard of yet) is not 'off': the usual QR, and the owner is told of the order", !JSON.stringify(kept(THREAD)).includes("lagi mati") && kept(ORDERS).length === 1, kept(ORDERS));
+  admin = "on";
+
   const every = (["id", "en"] as const).flatMap((l) => [
+    qrMessage(l, "topup", BUYER, "abc", 200999, clock, "qris.png"),
+    reminderMessage(l, "topup", BUYER, "abc", clock, false, 200000),
+    topUpMessage(l, BUYER, 200999, 999999, "x".repeat(64)),
+    walletAsk(l, "new", 999999, "x".repeat(16)),
+    walletAsk(l, "renew", 999999, "x".repeat(16)),
+    notEnoughMessage(l, "renew", 5000, 20000),
+    walletPaidMessage(l, GUILD, THREAD),
+    paidCard({ owner: OWNER, buyer: BUYER, renew: false, topup: true, amount: 200999, thread: THREAD, lang: l, order: "x".repeat(64) }),
     offerMessage(l, { canRenew: true, paidUntil: 1 }),
     offerMessage(l, { canRenew: false, paidUntil: null }),
     threadNote(l, "placed", GUILD, THREAD),
@@ -1307,10 +1462,10 @@ async function main() {
   moneyIn(book[0].order);
   clear();
   const listed = await run("recover");
-  check("menu: recover first writes what is paid and not yet written, then offers it", orderRows[0].delivered && orderRows[0].message !== null && kept(THREAD).length === 2 && btnIds(listed) === `jose:send:${mine.order},jose:menu:home`, { rows: orderRows, listed: btnIds(listed) });
+  check("menu: recover first writes what is paid and not yet written, then offers it", orderRows[0].delivered && orderRows[0].message !== null && kept(THREAD).length === 1 && btnIds(listed) === `jose:send:${mine.order},jose:menu:home`, { rows: orderRows, listed: btnIds(listed) });
   clear();
   const resent = await tap(`jose:send:${mine.order}`);
-  check("menu: sending again shows the code from the thread to the buyer alone, with the download button, and writes nothing new", resent.type === 4 && flagsOf(resent) === 64 && JSON.stringify(resent.data).includes("JOSE-TEST-0000-0001") && JSON.stringify(resent.data).includes("https://example.test/jose.exe") && calls.every((c) => c.method === "GET") && kept(THREAD).length === 2, resent);
+  check("menu: sending again shows the code from the thread to the buyer alone, with the download button, and writes nothing new", resent.type === 4 && flagsOf(resent) === 64 && JSON.stringify(resent.data).includes("JOSE-TEST-0000-0001") && JSON.stringify(resent.data).includes("https://example.test/jose.exe") && calls.every((c) => c.method === "GET") && kept(THREAD).length === 1, resent);
   check("menu: the code is not kept by the bot and not logged", !JSON.stringify(orderRows).includes("JOSE-TEST") && !JSON.stringify(shopLog).includes("JOSE-TEST"));
   const thief = await tap(`jose:send:${mine.order}`, "id", "300000000000000003");
   check("menu: somebody else cannot have it sent", !JSON.stringify(thief).includes("JOSE-TEST") && /tidak bisa diambil/.test(thief.data?.content ?? ""), thief);

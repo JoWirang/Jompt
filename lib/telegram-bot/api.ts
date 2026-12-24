@@ -37,6 +37,15 @@ export async function tg<T = unknown>(method: string, params: Record<string, unk
   return data.result as T;
 }
 
+// Takes a message of the bot out of a private chat. Telegram allows that for 48 hours; after that only its buttons go.
+export async function dropMessage(chat: number | string, id: number): Promise<void> {
+  try {
+    await tg("deleteMessage", { chat_id: chat, message_id: id });
+  } catch {
+    await tg("editMessageReplyMarkup", { chat_id: chat, message_id: id }).catch(() => undefined);
+  }
+}
+
 // Text that goes into a message with parse_mode HTML.
 export const esc = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 

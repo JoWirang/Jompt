@@ -4,6 +4,7 @@
 // name of the buyer: only a short code that the buyer typed, their Discord user id, and who should have the role.
 import "server-only";
 import { discord, type BotConfig } from "./api";
+import type { TopUpDone, TopUpRefused, Wallet, WalletPay } from "./jose-wallet";
 import { slug, VERIFIED_ROLE } from "./names";
 
 export interface RoleChange {
@@ -37,11 +38,18 @@ export interface BotDiscord {
   /** Written where the buyer sees it. */
   salesTold(orders: string[]): Promise<{ ok: true }>;
   /** Unpaid and the QR runs out within 5 minutes: at most 20. The same answer comes again until salesReminded. */
-  salesEnding(): Promise<{ sales: { order: string; user: string; place: string; until: number }[]; adminSeen?: number | null }>;
+  salesEnding(): Promise<{ sales: { order: string; user: string; place: string; until: number; topup?: boolean }[]; adminSeen?: number | null }>;
   /** The reminder is in the thread. A QR that is opened again later is reminded of again. */
   salesReminded(orders: string[]): Promise<{ ok: true }>;
   /** ONLY after the owner pressed that they saw the money come in. */
   confirmSale(sale: { order: string; asNew?: boolean }): Promise<{ result: "done" | "held" | "unknown" }>; // unknown: older than 90 days
+  // The wallet (handoff of 24 Dec 2026). The balance of a Discord member is separate from the one of a Telegram buyer.
+  wallet(who: { user: string }): Promise<Wallet>;
+  /** Like openSale, for a top-up: the same amount asked again gives the same QR. */
+  openTopUp(wish: { user: string; amount: number }): Promise<OpenSale | TopUpRefused>;
+  /** Takes the price from the balance and makes the code, both or neither. The same `request` pays once. The sale then
+   *  comes through salesToTell, without a place until the bot has made a thread and called placeSale. */
+  payFromWallet(wish: { user: string; renew: boolean; request: string }): Promise<WalletPay>;
 }
 
 export interface OpenSale {
@@ -59,7 +67,7 @@ export interface PaidSale {
   order: string;
   user: string;
   place: string | null;
-  answer: { result: "code"; code: string; months: number; download: string | null } | { result: "renewed"; paidUntil: number };
+  answer: { result: "code"; code: string; months: number; download: string | null } | { result: "renewed"; paidUntil: number } | TopUpDone;
 }
 
 const CF_CONTEXT = Symbol.for("__cloudflare-context__");

@@ -4,6 +4,7 @@
 import { MESSAGE_FLAGS, type MessageBody } from "./api";
 import type { DcOrder } from "./jose-orders";
 import { PHOTOS, rupiah, SHOP_TEXT } from "./jose-ui";
+import { signed, TOPUPS, whatText, type Wallet } from "./jose-wallet";
 import { COLOR, FOOTER } from "./look";
 import type { Lang } from "./text";
 import { plain } from "./text";
@@ -15,7 +16,7 @@ export type Screen = (typeof SCREENS)[number];
 export const MENU_COMMANDS: { name: string; screen: Screen; id: string; en: string }[] = [
   { name: "start", screen: "home", id: "Mulai dan buka menu", en: "Start and open the menu" },
   { name: "products", screen: "products", id: "Lihat produk", en: "Show available products" },
-  { name: "wallet", screen: "wallet", id: "Buka dompet", en: "Open your wallet" },
+  { name: "wallet", screen: "wallet", id: "Saldo dan isi saldo", en: "Your balance and top-up" },
   { name: "profile", screen: "profile", id: "Lihat profil kamu", en: "View your profile" },
   { name: "history", screen: "history", id: "Riwayat pembelian", en: "See your purchase history" },
   { name: "recover", screen: "recover", id: "Kirim ulang pesanan", en: "Re-send a delivered order" },
@@ -31,6 +32,7 @@ export interface MenuData {
   selling: boolean;
   account?: { canRenew: boolean; paidUntil: number | null } | null; // profile: null when the account server did not answer
   orders?: DcOrder[]; // profile, history, recover: the newest first
+  wallet?: Wallet | null; // wallet: null when the account server did not answer
 }
 
 const T = (lang: Lang, id: string, en: string) => (lang === "id" ? id : en);
@@ -52,13 +54,13 @@ const buy = (lang: Lang) => button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 m
 const renew = (lang: Lang) => button(1, T(lang, "🔁 Perpanjang 1 bulan", "🔁 Renew for 1 month"), "jose:buy:renew");
 const closed = (lang: Lang) => T(lang, "🙀 Meong, penjualan JoSe lagi tutup. Coba lagi nanti.", "🙀 Meow, JoSe is not on sale right now. Try again later.");
 
-export const orderName = (lang: Lang, kind: "n" | "r") => (kind === "r" ? T(lang, "Perpanjang 1 bulan", "1-month renewal") : T(lang, "JoSe 1 bulan", "JoSe, 1 month"));
+export const orderName = (lang: Lang, kind: "n" | "r" | "t") => (kind === "t" ? T(lang, "Isi saldo", "Top-up") : kind === "r" ? T(lang, "Perpanjang 1 bulan", "1-month renewal") : T(lang, "JoSe 1 bulan", "JoSe, 1 month"));
 
 // An unpaid sale can be opened again for 3 days (the account server's rule), after that it is over.
 const OPEN_FOR = 3 * 24 * 60 * 60 * 1000;
 
 function status(lang: Lang, o: DcOrder, now: number): string {
-  if (o.delivered) return T(lang, "✅ terkirim", "✅ delivered");
+  if (o.delivered) return o.kind === "t" ? T(lang, "✅ masuk saldo", "✅ added") : T(lang, "✅ terkirim", "✅ delivered");
   return now - o.created < OPEN_FOR ? T(lang, "⏳ menunggu pembayaran", "⏳ waiting for payment") : T(lang, "✖️ tidak dibayar", "✖️ not paid");
 }
 
@@ -107,18 +109,21 @@ function products(lang: Lang, d: MenuData): unknown[] {
   ];
 }
 
-// There is no balance yet: it needs the account server, which keeps all money matters.
+// The balance and its last lines come from the account server; the bot keeps none of it.
 function wallet(lang: Lang, d: MenuData): unknown[] {
+  const w = d.wallet;
+  const latest = (w?.history ?? []).slice(0, 5).map((l) => `<t:${unix(l.at)}:f> · **${signed(lang, l.amount)}** · ${whatText(lang, l.what)}`);
+  const balance = w
+    ? T(lang, `> Saldo: **${rupiah(lang, w.balance)}**`, `> Balance: **${rupiah(lang, w.balance)}**`)
+    : T(lang, "😿 Saldo tidak bisa dicek sekarang. Coba lagi sebentar lagi.", "😿 Your balance cannot be checked right now. Try again in a moment.");
+  const lines = latest.length ? latest : w ? [T(lang, "🐈 Belum ada isi saldo.", "🐈 No top-ups yet.")] : [];
+  const note = T(lang, "Saldo ini untuk beli atau perpanjang JoSe di sini. Saldo Discord dan Telegram terpisah.", "This balance buys or renews JoSe here. Discord and Telegram balances are separate.");
+  const amount = (thousands: number) => button(2, `➕ ${rupiah(lang, thousands * 1000)}`, `jose:top:${thousands}`);
   return [
-    text(
-      T(
-        lang,
-        "## 😴 Dompet\n*Zzz... kucingnya masih tidur di atas dompet.*\nDompet belum aktif. Belum perlu saldo: beli dan perpanjang dibayar langsung lewat QR dari bank atau e-wallet kamu.",
-        "## 😴 Wallet\n*Zzz... the cat is still asleep on the wallet.*\nThe wallet is not active yet. You need no balance: buying and renewing are paid directly by QR from your bank or e-wallet.",
-      ),
-    ),
+    text([`## 👛 ${T(lang, "Dompet", "Wallet")} 🐾`, balance, ...lines, `-# ${note}`].join("\n")),
     line(),
-    row(...(d.selling ? [buy(lang)] : []), back()),
+    ...(d.selling ? [row(buy(lang), renew(lang)), text(T(lang, "Mau isi saldo? Pilih jumlahnya 👇", "Want to top up? Pick an amount 👇")), row(...TOPUPS.map(amount))] : [text(closed(lang))]),
+    row(back()),
   ];
 }
 
@@ -129,7 +134,7 @@ function profile(lang: Lang, d: MenuData, now: number): unknown[] {
   else if (!a.canRenew) jose = T(lang, "belum ada akun tersambung", "no account connected yet");
   else if (a.paidUntil && a.paidUntil <= now) jose = T(lang, `⏰ habis pada <t:${unix(a.paidUntil)}:D>`, `⏰ ran out on <t:${unix(a.paidUntil)}:D>`);
   else jose = a.paidUntil ? T(lang, `✅ aktif sampai <t:${unix(a.paidUntil)}:D>`, `✅ active until <t:${unix(a.paidUntil)}:D>`) : T(lang, "✅ aktif", "✅ active");
-  const done = (d.orders ?? []).filter((o) => o.delivered).length;
+  const done = (d.orders ?? []).filter((o) => o.delivered && o.kind !== "t").length;
   const how = a && !a.canRenew ? T(lang, "\n-# Akun tersambung sendiri setelah kode dari sini dipakai di JoSe.", "\n-# Your account connects by itself once a code from here is used in JoSe.") : "";
   return [
     {

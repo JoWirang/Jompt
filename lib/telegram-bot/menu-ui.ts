@@ -2,6 +2,7 @@
 // with a caption and buttons, and moving between them changes the same message. Pure functions, no I/O.
 import "server-only";
 import { rupiah, SHOP_TEXT } from "@/lib/discord-bot/jose-ui";
+import { MONTH_PRICE, signed, TOPUPS, whatText, type Wallet } from "@/lib/discord-bot/jose-wallet";
 import { FOOTER } from "@/lib/discord-bot/look";
 import type { Lang } from "@/lib/discord-bot/text";
 import { SITE } from "@/lib/site";
@@ -16,7 +17,7 @@ export type Screen = (typeof SCREENS)[number];
 export const COMMANDS: { command: string; screen: Screen; id: string; en: string }[] = [
   { command: "start", screen: "home", id: "😺 Mulai dan buka menu", en: "😺 Start and open the menu" },
   { command: "products", screen: "products", id: "😸 Lihat produk", en: "😸 Show available products" },
-  { command: "wallet", screen: "wallet", id: "😴 Buka dompet", en: "😴 Open your wallet" },
+  { command: "wallet", screen: "wallet", id: "👛 Saldo dan isi saldo", en: "👛 Your balance and top-up" },
   { command: "profile", screen: "profile", id: "🐱 Lihat profil kamu", en: "🐱 View your profile" },
   { command: "history", screen: "history", id: "🐾 Riwayat pembelian", en: "🐾 See your purchase history" },
   { command: "recover", screen: "recover", id: "😽 Kirim ulang pesanan", en: "😽 Re-send a delivered order" },
@@ -32,6 +33,7 @@ export interface ScreenData {
   user: string;
   account?: Account | null; // profile: null when the account server did not answer
   orders?: TgOrder[]; // profile, history, recover: the newest first
+  wallet?: Wallet | null; // wallet: null when the account server did not answer
 }
 
 export interface Page {
@@ -51,13 +53,13 @@ const back = (lang: Lang) => go(lang, "home", "🐾 Menu");
 const when = (lang: Lang, ms: number) =>
   new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ms);
 
-export const orderName = (lang: Lang, kind: "n" | "r") => (kind === "r" ? T(lang, "Perpanjang 1 bulan", "1-month renewal") : T(lang, "JoSe 1 bulan", "JoSe, 1 month"));
+export const orderName = (lang: Lang, kind: "n" | "r" | "t") => (kind === "t" ? T(lang, "Isi saldo", "Top-up") : kind === "r" ? T(lang, "Perpanjang 1 bulan", "1-month renewal") : T(lang, "JoSe 1 bulan", "JoSe, 1 month"));
 
 // An unpaid sale can be opened again for 3 days (the account server's rule), after that it is over.
 const OPEN_FOR = 3 * 24 * 60 * 60 * 1000;
 
 function status(lang: Lang, o: TgOrder, now: number): string {
-  if (o.delivered) return T(lang, "✅ terkirim", "✅ delivered");
+  if (o.delivered) return o.kind === "t" ? T(lang, "✅ masuk saldo", "✅ added") : T(lang, "✅ terkirim", "✅ delivered");
   return now - o.created < OPEN_FOR ? T(lang, "⏳ menunggu pembayaran", "⏳ waiting for payment") : T(lang, "✖️ tidak dibayar", "✖️ not paid");
 }
 
@@ -116,15 +118,29 @@ function products(lang: Lang): { text: string; rows: Button[][] } {
   return { text: lines.join("\n"), rows: [...(selling() ? [[buyButton(lang)], [renewButton(lang)]] : []), [{ text: "🌐 jompt.my.id", url: SITE.url }, back(lang)]] };
 }
 
-// There is no balance yet: it needs the account server, which keeps all money matters.
-function wallet(lang: Lang): { text: string; rows: Button[][] } {
+// The balance and its last lines come from the account server; the bot keeps none of it. Topping up closes with the
+// shop (TELEGRAM_JUAL), a balance that is there can still be seen and used.
+function wallet(lang: Lang, d: ScreenData): { text: string; rows: Button[][] } {
+  const w = d.wallet;
+  const enough = Boolean(w && w.balance >= MONTH_PRICE);
+  const latest = (w?.history ?? []).slice(0, 5).map((l) => `${when(lang, l.at)} · <b>${signed(lang, l.amount)}</b> · ${whatText(lang, l.what)}`);
   const text = [
-    T(lang, "😴 <b>Dompet</b>", "😴 <b>Wallet</b>"),
+    T(lang, "👛 <b>Dompet</b> 🐾", "👛 <b>Wallet</b> 🐾"),
     "",
-    T(lang, "<i>Zzz... kucingnya masih tidur di atas dompet.</i>", "<i>Zzz... the cat is still asleep on the wallet.</i>"),
-    T(lang, "Dompet belum aktif. Belum perlu saldo: beli dan perpanjang dibayar langsung lewat QR dari bank atau e-wallet kamu.", "The wallet is not active yet. You need no balance: buying and renewing are paid directly by QR from your bank or e-wallet."),
+    w
+      ? T(lang, `<blockquote>Saldo: <b>${rupiah(lang, w.balance)}</b></blockquote>`, `<blockquote>Balance: <b>${rupiah(lang, w.balance)}</b></blockquote>`)
+      : T(lang, "😿 Saldo tidak bisa dicek sekarang. Coba lagi sebentar lagi.", "😿 Your balance cannot be checked right now. Try again in a moment."),
+    ...(latest.length ? latest : w ? [T(lang, "🐈 Belum ada isi saldo.", "🐈 No top-ups yet.")] : []),
+    "",
+    T(lang, "Saldo ini untuk beli atau perpanjang JoSe di sini. Saldo Telegram dan Discord terpisah.", "This balance buys or renews JoSe here. Telegram and Discord balances are separate."),
+    selling() ? T(lang, "Mau isi saldo? Pilih jumlahnya 👇", "Want to top up? Pick an amount 👇") : T(lang, "Isi saldo lagi tutup.", "Top-ups are closed right now."),
+    "",
+    `<i>${FOOTER}</i>`,
   ].join("\n");
-  return { text, rows: [selling() ? [buyButton(lang)] : [], [back(lang)]] };
+  const use: Button[][] = selling() || enough ? [[buyButton(lang)], [renewButton(lang)]] : [];
+  const amount = (thousands: number): Button => ({ text: `➕ ${rupiah(lang, thousands * 1000)}`, callback_data: `top:${lang}:${thousands}` });
+  const top: Button[][] = selling() ? [TOPUPS.slice(0, 2).map(amount), TOPUPS.slice(2).map(amount)] : [];
+  return { text, rows: [...use, ...top, [back(lang)]] };
 }
 
 function profile(lang: Lang, d: ScreenData, now: number): { text: string; rows: Button[][] } {
@@ -134,7 +150,7 @@ function profile(lang: Lang, d: ScreenData, now: number): { text: string; rows: 
   else if (!a.canRenew) jose = T(lang, "belum ada akun tersambung", "no account connected yet");
   else if (a.paidUntil && a.paidUntil <= now) jose = T(lang, `⏰ habis pada ${dayText(lang, a.paidUntil)}`, `⏰ ran out on ${dayText(lang, a.paidUntil)}`);
   else jose = a.paidUntil ? T(lang, `✅ aktif sampai ${dayText(lang, a.paidUntil)}`, `✅ active until ${dayText(lang, a.paidUntil)}`) : T(lang, "✅ aktif", "✅ active");
-  const done = (d.orders ?? []).filter((o) => o.delivered).length;
+  const done = (d.orders ?? []).filter((o) => o.delivered && o.kind !== "t").length;
   const lines = [
     T(lang, "🐱 <b>Profil</b> 🐾", "🐱 <b>Profile</b> 🐾"),
     "",
@@ -170,7 +186,7 @@ function recover(lang: Lang, d: ScreenData): { text: string; rows: Button[][] } 
 export function page(screen: Screen, lang: Lang, d: ScreenData, now = Date.now()): Page {
   const made =
     screen === "products" ? products(lang)
-    : screen === "wallet" ? wallet(lang)
+    : screen === "wallet" ? wallet(lang, d)
     : screen === "profile" ? profile(lang, d, now)
     : screen === "history" ? history(lang, d, now)
     : screen === "recover" ? recover(lang, d)

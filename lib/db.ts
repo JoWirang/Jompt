@@ -122,6 +122,8 @@ const SCHEMA = [
   // What /recover needs to send a delivered order again: which message holds it, and the download button's link.
   `alter table telegram_orders add column if not exists code_message bigint`,
   `alter table telegram_orders add column if not exists download text`,
+  // The "your QR runs out" message, so that it leaves the chat with its QR.
+  `alter table telegram_orders add column if not exists reminder_message bigint`,
   // The Discord shop's index of orders (lib/discord-bot/jose-orders.ts) for /history, /profile and /recover. No code here.
   `create table if not exists discord_orders (
     order_id text primary key, user_id text not null, thread_id text, kind text not null default 'n', amount integer,

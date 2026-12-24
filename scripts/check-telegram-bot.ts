@@ -4,6 +4,7 @@
 //   npm run telegram:check
 import { POST } from "../app/api/telegram/route";
 import { announcementBody } from "../lib/discord-bot/jose";
+import type { Wallet, WalletPay } from "../lib/discord-bot/jose-wallet";
 import { shopComponent, shopDeferral } from "../lib/discord-bot/jose-shop";
 import type { Interaction } from "../lib/discord-bot/types";
 import { telegramAkunHooks, type BotTelegram, type TelegramPaidSale } from "../lib/telegram-bot/akun";
@@ -118,7 +119,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
 const rows = new Map<string, TgOrder & { sending: boolean; blocked: boolean }>();
 const updates = new Set<number>();
 let born = Date.now();
-const blank = (order: string, user: string) => ({ order, user, lang: "id" as const, name: "", kind: "n" as const, amount: null, qrMessage: null, delivered: false, codeMessage: null, download: null, created: born++, sending: false, blocked: false });
+const blank = (order: string, user: string) => ({ order, user, lang: "id" as const, name: "", kind: "n" as const, amount: null, qrMessage: null, reminderMessage: null, delivered: false, codeMessage: null, download: null, created: born++, sending: false, blocked: false });
 const memory: TelegramStore = {
   async firstSight(id) {
     if (updates.has(id)) return false;
@@ -129,7 +130,14 @@ const memory: TelegramStore = {
     return new Map(orders.filter((o) => rows.has(o)).map((o) => [o, { ...rows.get(o)! }]));
   },
   async save(o) {
-    rows.set(o.order, { ...(rows.get(o.order) ?? blank(o.order, o.user)), ...o });
+    rows.set(o.order, { ...(rows.get(o.order) ?? blank(o.order, o.user)), ...o, reminderMessage: null });
+  },
+  async reminded(order, message) {
+    const row = rows.get(order);
+    if (row) row.reminderMessage = message;
+  },
+  async forgetQr(orders) {
+    for (const order of orders) Object.assign(rows.get(order) ?? {}, { qrMessage: null, reminderMessage: null });
   },
   async list(user, limit) {
     return [...rows.values()].filter((r) => r.user === user).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
@@ -163,7 +171,12 @@ telegramStoreHooks.store = memory;
 const PNG = [0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4];
 let doorLog: { method: string; arg: unknown }[] = [];
 let toTell: TelegramPaidSale[] = [];
-let ending: { order: string; user: string; until: number }[] = [];
+let ending: { order: string; user: string; until: number; topup?: boolean }[] = [];
+// The wallet as the account server keeps it: what it says, and what paying from it answers.
+let balance = 0;
+let walletLines: Wallet["history"] = [];
+let walletDown = false;
+let payAnswer: WalletPay | null = null; // null: paid, unless the balance is short
 let canRenew = true;
 let openError: string | null = null;
 let confirmAnswer: "done" | "held" | "unknown" = "done";
@@ -172,6 +185,7 @@ let admin: "on" | "off" | "unsaid" = "on";
 const said = (): { adminSeen?: number } => (admin === "unsaid" ? {} : { adminSeen: admin === "on" ? Date.now() : Date.now() - 3_600_000 });
 const UNTIL = Date.UTC(2026, 11, 24, 3, 15); // 10.15 WIB
 const orderId = (user: string, renew: boolean) => `ord${user}${renew ? "r" : "n"}abcdef`.slice(0, 16);
+const topOrder = (user: string) => `top${user}abcdefgh`.slice(0, 16);
 const door: BotTelegram = {
   async customer(who) {
     doorLog.push({ method: "customer", arg: who });
@@ -205,6 +219,24 @@ const door: BotTelegram = {
     doorLog.push({ method: "confirmSale", arg: sale });
     if (confirmAnswer === "done") toTell.push({ order: sale.order, user: "55", answer: { result: "code", code: "JOSE-OWNR-CODE-1234", months: 1, download: null } });
     return { result: confirmAnswer };
+  },
+  async wallet(who) {
+    doorLog.push({ method: "wallet", arg: who });
+    if (walletDown) throw new Error("unreachable");
+    return { balance, history: walletLines };
+  },
+  async openTopUp(wish) {
+    doorLog.push({ method: "openTopUp", arg: wish });
+    if (openError) throw new Error(openError);
+    return { result: "open", order: topOrder(wish.user), amount: wish.amount + 37, qris: "000201", picture: new Uint8Array(PNG), until: UNTIL, ...said() };
+  },
+  async payFromWallet(wish) {
+    doorLog.push({ method: "payFromWallet", arg: wish });
+    if (payAnswer) return payAnswer;
+    if (balance < 20_000) return { result: "not_enough", balance, price: 20_000 };
+    const order = `w${wish.request}`;
+    if (!toTell.some((t) => t.order === order)) toTell.push({ order, user: wish.user, answer: { result: "code", code: "JOSE-WALL-ETPA-YMNT", months: 1, download: null } });
+    return { result: "done", order };
   },
 };
 telegramAkunHooks.door = door;
@@ -276,7 +308,7 @@ async function main() {
   // ---- the menu ----
   const screens: [string, string, RegExp][] = [
     ["/products", "products", /Minimal dua akun Muse/],
-    ["/wallet", "wallet", /Dompet belum aktif/],
+    ["/wallet", "wallet", /Saldo: <b>Rp 0<\/b>/],
     ["/profile", "profile", /ID Telegram: <code>13<\/code>/],
     ["/history", "history", /Belum ada pesanan/],
     ["/recover", "recover", /Belum ada kode terkirim/],
@@ -338,15 +370,20 @@ async function main() {
   await handleUpdate({ ...press(11, "buy:id:n"), update_id: 5 });
   check("an update already taken by another instance does nothing", did("sendPhoto").length === 1 && asked("openSale").length === 1);
 
+  const gone = () => did("deleteMessage").map((c) => Number(c.p.message_id));
   const qrId = rows.get(order)!.qrMessage!;
   reset();
   await handleUpdate(press(11, `qr:id:n:${order}`, { message_id: qrId }));
-  const swapped = did("editMessageMedia")[0];
-  check("New QR replaces the picture in the same message", swapped?.p.message_id === String(qrId) && swapped.file?.field === "qr" && (swapped.p.media as { media: string }).media === "attach://qr" && did("sendPhoto").length === 0 && rows.get(order)?.qrMessage === qrId, tgCalls.map((c) => c.method));
+  check("New QR sends a new picture at the end of the chat and takes the old one out", did("sendPhoto").length === 1 && did("editMessageMedia").length === 0 && gone().join() === String(qrId) && rows.get(order)?.qrMessage === messageId, { calls: tgCalls.map((c) => c.method), gone: gone() });
+  const older = rows.get(order)!.qrMessage!;
   reset();
-  tgFail = (m) => (m === "editMessageMedia" ? { code: 400, description: "Bad Request: message to edit not found" } : null);
-  await handleUpdate(press(11, `qr:id:n:${order}`, { message_id: qrId }));
-  check("New QR on a deleted message sends a new one", did("sendPhoto").length === 1 && rows.get(order)?.qrMessage === messageId);
+  await handleUpdate(press(11, "buy:id:n"));
+  check("Beli again while a QR is open: only the newest stays in the chat", did("sendPhoto").length === 1 && gone().join() === String(older), gone());
+  const stale = rows.get(order)!.qrMessage!;
+  reset();
+  tgFail = (m) => (m === "deleteMessage" ? { code: 400, description: "Bad Request: message can't be deleted" } : null);
+  await handleUpdate(press(11, `qr:id:n:${order}`, { message_id: stale }));
+  check("a QR Telegram will not delete loses its buttons instead, and the new one still comes", did("sendPhoto").length === 1 && did("editMessageReplyMarkup").length === 1 && rows.get(order)?.qrMessage === messageId && sentText().every((t) => !t.startsWith("😿")), tgCalls.map((c) => c.method));
   tgFail = () => null;
   reset();
   await handleUpdate(press(99, `qr:id:n:${order}`));
@@ -386,7 +423,7 @@ async function main() {
   reset();
   const owned = await ownerPress(OWNER, `jose:tg:ok:id:${order}`);
   check("the owner's press confirms, sends the code to the buyer and closes the card", JSON.stringify(asked("confirmSale")) === JSON.stringify([{ order }]) && sentText().some((t) => t.includes("<code>JOSE-OWNR-CODE-1234</code>")) && asked("salesTold").length === 1 && owned.type === 7 && /✅ Terkirim/.test(owned.data?.content ?? "") && owned.data?.components?.length === 0, { owned, calls: tgCalls.map((c) => c.method) });
-  check("the QR's buttons are taken off once the code is sent", did("editMessageReplyMarkup").length === 1 && rows.get(order)?.delivered === true);
+  check("a paid QR leaves the chat once the code is sent", did("deleteMessage").length === 1 && Number(did("deleteMessage")[0].p.message_id) === rows.get(order)?.qrMessage && rows.get(order)?.delivered === true, tgCalls.map((c) => c.method));
   reset();
   await handleUpdate(press(11, `paid:id:n:${order}`));
   await handleUpdate(press(11, `qr:id:n:${order}`));
@@ -503,9 +540,11 @@ async function main() {
     did("sendMessage").length === 2 && String(did("sendMessage")[0].p.text).startsWith("😼 <b>Meow!</b> Your QR runs out in 5 minutes. Still want to buy?") && String(did("sendMessage")[1].p.text).includes("Masih mau perpanjang?") && buttons(did("sendMessage")[0])[0].callback_data === "qr:en:n:rem-a" && JSON.stringify(asked("salesReminded")) === JSON.stringify([["rem-a", "rem-b"]]),
     tgCalls,
   );
+  const reminder = rows.get("rem-a")!.reminderMessage!;
+  Object.assign(rows.get("rem-a")!, { qrMessage: 650 });
   reset();
-  await handleUpdate(press(41, "qr:en:n:rem-a", { photo: false }));
-  check("New QR under the reminder sends a new picture", did("sendPhoto").length === 1 && did("editMessageMedia").length === 0);
+  await handleUpdate(press(41, "qr:en:n:rem-a", { photo: false, message_id: reminder }));
+  check("New QR under the reminder sends a new picture and takes out the old QR and the reminder", did("sendPhoto").length === 1 && [650, reminder].every((m) => did("deleteMessage").some((c) => Number(c.p.message_id) === m)) && rows.get("rem-a")?.qrMessage === null, tgCalls.map((c) => [c.method, c.p.message_id]));
   ending = [{ order: "rem-c", user: "43", until: UNTIL }];
   reset();
   tgFail = () => ({ code: 403, description: "Forbidden: bot was blocked by the user" });
@@ -630,6 +669,114 @@ async function main() {
   admin = "on";
   ending = [];
   cards = [];
+  rows.clear();
+
+  // ---- the wallet ----
+  rows.clear();
+  toTell = [];
+  balance = 45_037;
+  walletLines = [
+    { at: Date.UTC(2026, 11, 23, 2), amount: -20_000, what: "buy" },
+    { at: Date.UTC(2026, 11, 22, 2), amount: 60_037, what: "topup" },
+    { at: Date.UTC(2026, 11, 21, 2), amount: 20_000, what: "refund" },
+  ];
+  reset();
+  await handleUpdate(privateText(91, "/wallet"));
+  let screen = did("sendPhoto")[0];
+  let shown = String(screen?.p.caption);
+  check(
+    "Dompet shows the server's balance and lines, and that Discord's balance is another one",
+    shown.includes("Saldo: <b>Rp 45.037</b>") && shown.includes("<b>−Rp 20.000</b> · Beli JoSe") && shown.includes("<b>+Rp 60.037</b> · Isi saldo") && shown.includes("Saldo dikembalikan") && shown.includes("Saldo Telegram dan Discord terpisah") && !/uang kembali|ditarik/i.test(shown) && shown.length <= 1024 && JSON.stringify(asked("wallet")) === JSON.stringify([{ user: "91" }]),
+    shown,
+  );
+  check("with four top-up buttons", buttons(screen).filter((b) => b.callback_data?.startsWith("top:")).map((b) => b.callback_data).join() === "top:id:20,top:id:60,top:id:100,top:id:200", buttons(screen));
+  walletDown = true;
+  reset();
+  await handleUpdate(privateText(91, "/wallet"));
+  check("a wallet the server cannot read says so, never Rp 0", String(did("sendPhoto")[0].p.caption).includes("tidak bisa dicek") && !String(did("sendPhoto")[0].p.caption).includes("Rp 0"));
+  walletDown = false;
+
+  balance = 0;
+  cards = [];
+  reset();
+  await handleUpdate(press(91, "top:id:60"));
+  const topQr = did("sendPhoto")[0];
+  const topId = topOrder("91");
+  check("a top-up button opens a QR for that amount", JSON.stringify(asked("openTopUp")) === JSON.stringify([{ user: "91", amount: 60000 }]) && String(topQr?.p.caption).includes("Isi saldo Rp 60.000") && String(topQr.p.caption).includes("<b>Rp 60.037</b>. Semuanya masuk saldo.") && buttons(topQr).map((b) => b.callback_data).join() === `paid:id:t60:${topId},qr:id:t60:${topId}` && rows.get(topId)?.kind === "t", topQr?.p);
+  const topMessage = rows.get(topId)!.qrMessage!;
+  ending = [{ order: topId, user: "91", until: UNTIL, topup: true }];
+  reset();
+  await remindTelegram();
+  const topReminder = did("sendMessage")[0];
+  check("its reminder speaks of the top-up and offers the same amount again", String(topReminder?.p.text).includes("Masih mau isi saldo?") && buttons(topReminder)[0].callback_data === `qr:id:t60:${topId}`, topReminder?.p);
+  const topRemindMessage = rows.get(topId)!.reminderMessage!;
+  reset();
+  await handleUpdate(press(91, `qr:id:t60:${topId}`, { message_id: topMessage }));
+  check("New QR for a top-up asks for the chosen amount, not the QR's", JSON.stringify(asked("openTopUp")) === JSON.stringify([{ user: "91", amount: 60000 }]) && did("sendPhoto").length === 1 && [topMessage, topRemindMessage].every((m) => did("deleteMessage").some((c) => Number(c.p.message_id) === m)), tgCalls.map((c) => c.method));
+  const newTop = rows.get(topId)!.qrMessage!;
+  toTell = [{ order: topId, user: "91", answer: { result: "topup", added: 60_037, balance: 60_037 } }];
+  reset();
+  await deliverTelegram();
+  check("a paid top-up: Saldo masuk, told to the server, and the QR leaves the chat", sentText()[0]?.includes("saldo masuk") && sentText()[0].includes("<b>Rp 60.037</b> masuk dompetmu") && JSON.stringify(asked("salesTold")) === JSON.stringify([[topId]]) && did("deleteMessage").some((c) => Number(c.p.message_id) === newTop), { sent: sentText(), calls: tgCalls.map((c) => c.method) });
+  ending = [];
+
+  balance = 60_037;
+  rows.clear();
+  rows.set("open-qr", { ...blank("open-qr", "92"), qrMessage: 660, amount: 20011 });
+  reset();
+  await handleUpdate(press(92, "buy:id:n"));
+  const ask = did("sendMessage")[0];
+  const payData = buttons(ask)[0]?.callback_data ?? "";
+  check("with enough balance Beli asks once before taking it, and opens no sale", asked("openSale").length === 0 && asked("payFromWallet").length === 0 && String(ask?.p.text).includes("Bayar <b>Rp 20.000</b> dari saldo untuk JoSe 1 bulan?") && /^pay:id:n:[\w-]{16}$/.test(payData) && buttons(ask)[1]?.callback_data === "buyq:id:n", ask?.p);
+  reset();
+  await handleUpdate(press(92, payData, { message_id: 800, photo: false }));
+  const request = payData.split(":")[3];
+  check("Bayar dari saldo pays with the button's own request and sends the code at once", JSON.stringify(asked("payFromWallet")) === JSON.stringify([{ user: "92", renew: false, request }]) && did("editMessageText")[0]?.p.message_id === 800 && sentText().some((t) => t.includes("JOSE-WALL-ETPA-YMNT")) && rows.get(`w${request}`)?.delivered === true && asked("salesTold").length === 1, tgCalls.map((c) => c.method));
+  check("and the QR that was still open for it leaves the chat", did("deleteMessage").some((c) => c.p.message_id === 660) && rows.get("open-qr")?.qrMessage === null);
+  reset();
+  await handleUpdate(press(92, payData, { message_id: 800, photo: false }));
+  check("pressing it again sends the same request and no second code", JSON.stringify(asked("payFromWallet")) === JSON.stringify([{ user: "92", renew: false, request }]) && !sentText().some((t) => t.includes("JOSE-WALL")), sentText());
+
+  balance = 5_000;
+  reset();
+  await handleUpdate(press(92, "pay:id:r:someRequest00000", { message_id: 801, photo: false }));
+  const short = did("editMessageText")[0];
+  check("not enough: the balance and the price, with top up or a QR", String(short?.p.text).includes("Saldo kamu <b>Rp 5.000</b>, harganya <b>Rp 20.000</b>") && buttons(short).map((b) => b.callback_data).join() === "open:id:wallet,buyq:id:r", short?.p);
+  reset();
+  await handleUpdate(press(92, "buy:id:n"));
+  check("with too little balance Beli shows the QR at once", did("sendPhoto").length === 1 && asked("openSale").length === 1);
+  balance = 60_000;
+  reset();
+  await handleUpdate(press(92, "buyq:id:n", { message_id: 802, photo: false }));
+  check("Bayar pakai QR goes to the QR and takes the question away", did("sendPhoto").length === 1 && asked("payFromWallet").length === 0 && did("deleteMessage").some((c) => c.p.message_id === 802));
+  payAnswer = { result: "cannot_renew" };
+  reset();
+  await handleUpdate(press(92, "pay:id:r:someRequest00001", { photo: false }));
+  check("cannot_renew from the wallet says the same as from a QR", sentText()[0]?.startsWith("🙀 <b>Meong, akunmu belum ketemu.</b>"), sentText());
+  payAnswer = null;
+  walletDown = true;
+  reset();
+  await handleUpdate(press(93, "buy:id:n"));
+  check("a wallet that cannot be read does not stop a QR purchase", did("sendPhoto").length === 1);
+  walletDown = false;
+
+  env.TELEGRAM_JUAL = "tidak";
+  rows.clear();
+  reset();
+  await handleUpdate(press(94, "top:id:20"));
+  check("TELEGRAM_JUAL off closes top-up too", asked("openTopUp").length === 0 && sentText()[0].includes("lagi tutup"));
+  reset();
+  await handleUpdate(privateText(94, "/wallet"));
+  screen = did("sendPhoto")[0];
+  shown = String(screen.p.caption);
+  check("but the balance can still be seen and used", shown.includes("Rp 60.000") && buttons(screen).some((b) => b.callback_data === "buy:id:n") && !buttons(screen).some((b) => b.callback_data?.startsWith("top:")), buttons(screen));
+  reset();
+  await handleUpdate(press(94, "buy:id:n"));
+  check("and paying from it is offered without a QR", buttons(did("sendMessage")[0]).map((b) => b.callback_data?.split(":")[0]).join() === "pay" && asked("openSale").length === 0, buttons(did("sendMessage")[0]));
+  delete env.TELEGRAM_JUAL;
+  balance = 0;
+  walletLines = [];
+  toTell = [];
   rows.clear();
 
   // ---- the token stays out of logs and errors ----

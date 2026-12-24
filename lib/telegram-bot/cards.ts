@@ -13,7 +13,7 @@ export const TG_ORDER_BUTTON = /^jose:tg:(ok|new):(id|en):([\w-]{1,64})$/;
 
 interface Card {
   name: string; // the buyer's Telegram display name
-  kind: "n" | "r";
+  kind: "n" | "r" | "t";
   order: string;
 }
 
@@ -23,7 +23,7 @@ export const cardName = (name: string): string => name.replace(/[*_~`|<>@#[\]()\
 const fields = (c: Card, amount: number | null) => [
   { name: "Pembeli", value: `${cardName(c.name)} (Telegram)`, inline: true },
   ...(amount === null ? [] : [{ name: "Jumlah", value: rupiah("id", amount), inline: true }]),
-  { name: "Jenis", value: c.kind === "r" ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
+  { name: "Jenis", value: c.kind === "t" ? "👛 Isi saldo" : c.kind === "r" ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
 ];
 
 async function post(build: (owner: string | null) => MessageBody, nonce: string, once?: string): Promise<boolean> {
@@ -85,7 +85,7 @@ export async function blockedCard(c: Card): Promise<boolean> {
     () => ({
       embeds: [
         {
-          title: "😿 Telegram: sudah dibayar, tapi kodenya belum sampai",
+          title: c.kind === "t" ? "😿 Telegram: saldo sudah masuk, tapi pembelinya belum bisa dikabari" : "😿 Telegram: sudah dibayar, tapi kodenya belum sampai",
           description: "Pembeli memblokir bot, atau akunnya sudah dihapus.",
           color: WAIT,
           fields: fields(c, null),

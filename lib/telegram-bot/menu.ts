@@ -1,6 +1,7 @@
 // Showing the menu screens (menu-ui.ts) and sending a delivered code again. Only ever in a private chat: handle.ts sends
 // only private chats this way.
 import "server-only";
+import type { Wallet } from "@/lib/discord-bot/jose-wallet";
 import type { Lang } from "@/lib/discord-bot/text";
 import { telegramDoor } from "./akun";
 import { isBlocked, tg, type TgMessage, type TgUser } from "./api";
@@ -21,6 +22,16 @@ async function ordersOf(user: string): Promise<TgOrder[]> {
     });
 }
 
+// Null when the account server did not answer. The balance is only there; nothing of it is kept here.
+export async function walletOf(user: string): Promise<Wallet | null> {
+  try {
+    return (await telegramDoor()?.wallet({ user })) ?? null;
+  } catch (err) {
+    console.error("JoSe wallet could not be read", why(err));
+    return null;
+  }
+}
+
 async function accountOf(user: string): Promise<Account | null> {
   try {
     return (await telegramDoor()?.customer({ user })) ?? null;
@@ -36,6 +47,7 @@ async function dataFor(screen: Screen, from: TgUser): Promise<ScreenData> {
   const d: ScreenData = { user, name: (screen === "home" ? (from.first_name ?? "") : full).slice(0, 64) };
   if (screen === "profile") [d.account, d.orders] = await Promise.all([accountOf(user), ordersOf(user)]);
   if (screen === "history") d.orders = await ordersOf(user);
+  if (screen === "wallet") d.wallet = await walletOf(user);
   if (screen === "recover") {
     d.orders = await ordersOf(user);
     // Paid and not yet sent: send it now, which is what somebody here is looking for.

@@ -3,11 +3,13 @@
 // is missing. Pure functions, no I/O; jose-shop.ts decides when each is shown.
 // The owner has seen these texts: keep them in step with docs/discord-bot.md.
 import type { Embed, MessageBody } from "./api";
+import { chosenAmount, MONTH_PRICE } from "./jose-wallet";
 import { COLOR, FOOTER } from "./look";
 import { SITE } from "@/lib/site";
 import type { Lang } from "./text";
 
-export type Kind = "new" | "renew";
+export type Kind = "new" | "renew" | "topup";
+export const WALLET_BUTTON = "jose:wallet:open"; // the wallet screen as a card of one's own
 
 export const DONE = 0x3ba55d;
 export const WAIT = 0xfaa61a;
@@ -105,32 +107,36 @@ export const rupiah = (lang: Lang, amount: number) => `Rp ${String(Math.trunc(am
 
 // ---- in the buyer's private thread (the buyer is mentioned, so they get a notification) ----
 
-// The pay buttons carry the kind of sale, the buyer's language and the order number (see jose-deliver.ts).
+// The pay buttons carry the kind of sale, the buyer's language and the order number (see jose-deliver.ts). The number
+// before the order is the amount of the QR on "done", and the chosen amount of a top-up on "new".
 const payId = (what: "done" | "new", lang: Lang, kind: Kind, order: string, amount?: number) =>
-  `jose:pay:${what}:${kind === "renew" ? "r" : "n"}:${lang}:${amount ? `${Math.trunc(amount)}:` : ""}${order}`;
-const newQrButton = (lang: Lang, kind: Kind, order: string) => button(1, T(lang, "🔄 QR baru", "🔄 New QR"), payId("new", lang, kind, order));
+  `jose:pay:${what}:${kind === "renew" ? "r" : kind === "topup" ? "t" : "n"}:${lang}:${amount ? `${Math.trunc(amount)}:` : ""}${order}`;
+const newQrButton = (lang: Lang, kind: Kind, order: string, base?: number) => button(1, T(lang, "🔄 QR baru", "🔄 New QR"), payId("new", lang, kind, order, base));
 
 // The QR, its amount already filled in. The picture is attached to the same message as `file`. `until` is written as
 // Discord time, so the countdown runs by itself.
 export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, amount: number, until: number, file: string, manual = false): MessageBody {
   const sum = rupiah(lang, amount);
   const renew = kind === "renew";
+  const topup = kind === "topup";
+  const chosen = rupiah(lang, chosenAmount(amount));
+  const whole = topup ? T(lang, " Semuanya masuk saldo.", " All of it goes into your balance.") : "";
   const at = `<t:${unix(until)}:t>`;
   const left = `<t:${unix(until)}:R>`;
   const text =
     lang === "id"
       ? [
-          `Scan QR ini. Jumlahnya sudah terisi: **${sum}**.`,
+          `Scan QR ini. Jumlahnya sudah terisi: **${sum}**.${whole}`,
           "Buka Discord di HP? Simpan gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet kamu.",
           "Nama yang muncul harus **Jompt**. Jangan ubah jumlahnya, karena dari situ kami mengenali pembayaranmu.",
-          `${renew ? "Kabar perpanjangannya" : "Kodenya"} dikirim di sini, ${manual ? "sesudah dicek" : "otomatis"}.`,
+          `${topup ? "Saldonya masuk" : renew ? "Kabar perpanjangannya dikirim" : "Kodenya dikirim"} di sini, ${manual ? "sesudah dicek" : "otomatis"}.`,
           `Berlaku sampai ${at} (${left}). Lewat waktu? Tekan **QR baru**.`,
         ]
       : [
-          `Scan this QR. The amount is already filled in: **${sum}**.`,
+          `Scan this QR. The amount is already filled in: **${sum}**.${whole}`,
           "Reading this on your phone? Save the picture and pick it from the gallery in your bank or e-wallet app.",
           "The name shown must be **Jompt**. Please do not change the amount: it is how we recognise your payment.",
-          `${renew ? "Your renewal is confirmed" : "Your code arrives"} here ${manual ? "after the check" : "by itself"}.`,
+          `${topup ? "Your balance is added" : renew ? "Your renewal is confirmed" : "Your code arrives"} here ${manual ? "after the check" : "by itself"}.`,
           "QRIS works with Indonesian banks and e-wallets.",
           `Good until ${at} (${left}). Too late? Press **New QR**.`,
         ];
@@ -139,40 +145,48 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
     allowed_mentions: ping(buyer),
     embeds: [
       {
-        title: renew ? T(lang, "😺 Meong! Bayar perpanjangan 1 bulan", "😺 Meow! Pay for your 1-month renewal") : T(lang, "😺 Meong! Bayar JoSe 1 bulan", "😺 Meow! Pay for 1 month of JoSe"),
+        title: topup
+          ? T(lang, `😺 Meong! Isi saldo ${chosen}`, `😺 Meow! Top up ${chosen}`)
+          : renew
+            ? T(lang, "😺 Meong! Bayar perpanjangan 1 bulan", "😺 Meow! Pay for your 1-month renewal")
+            : T(lang, "😺 Meong! Bayar JoSe 1 bulan", "😺 Meow! Pay for 1 month of JoSe"),
         description: [...text, manual ? manualNote(lang) : T(lang, "😽 *Kucingnya nungguin di sini, ya.*", "😽 *The cat waits right here.*")].join("\n\n"),
         color: COLOR,
         image: { url: `attachment://${file}` },
         footer: { text: `${steps(lang, 2)}\n${FOOTER}` },
       },
     ],
-    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), payId("done", lang, kind, order, amount)), newQrButton(lang, kind, order))],
+    components: [row(button(3, T(lang, "✅ Saya sudah bayar", "✅ I have paid"), payId("done", lang, kind, order, amount)), newQrButton(lang, kind, order, topup ? chosenAmount(amount) : undefined))],
   };
 }
 
 // Five minutes before the QR runs out, in the buyer's thread. `kind` is null when the QR message is not there any
-// more: then there is no button, because a new QR has to know what is being bought.
-export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, order: string, until: number, manual = false): MessageBody {
+// more: then there is no button, because a new QR has to know what is being bought. `base`: the chosen amount of a
+// top-up, which its "New QR" needs.
+export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, order: string, until: number, manual = false, base?: number): MessageBody {
   const left = `<t:${unix(until)}:R>`;
   const renew = kind === "renew";
-  const ask = renew ? T(lang, "Masih mau perpanjang?", "Still want to renew?") : T(lang, "Masih mau beli?", "Still want to buy?");
+  const topup = kind === "topup";
+  const ask = topup ? T(lang, "Masih mau isi saldo?", "Still want to top up?") : renew ? T(lang, "Masih mau perpanjang?", "Still want to renew?") : T(lang, "Masih mau beli?", "Still want to buy?");
   const how = kind ? T(lang, "Bayar sekarang, atau tekan **QR baru**.", "Pay now, or press **New QR**.") : T(lang, "Bayar sekarang.", "Pay now.");
   const wait = manual
     ? T(lang, "Sudah bayar? Tekan **Saya sudah bayar** di pesan QR, karena pengecekan otomatis lagi mati.", "Already paid? Press **I have paid** on the QR message, because automatic checking is off.")
-    : renew
-      ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.")
-      : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
+    : topup
+      ? T(lang, "Sudah bayar? Tunggu saja, saldonya masuk otomatis.", "Already paid? Just wait, your balance is added by itself.")
+      : renew
+        ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.")
+        : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
   return {
     content: `<@${buyer}> ${T(lang, `😼 Meong! QR kamu habis ${left}.`, `😼 Meow! Your QR runs out ${left}.`)} ${ask} ${how} ${wait} 🐾`,
     allowed_mentions: ping(buyer),
-    ...(kind ? { components: [row(newQrButton(lang, kind, order))] } : {}),
+    ...(kind && (!topup || base) ? { components: [row(newQrButton(lang, kind, order, topup ? base : undefined))] } : {}),
   };
 }
 
 // "I have paid" while nothing has been seen. `told`: the owner has a card about it.
-export function notSeenText(lang: Lang, renew: boolean, told: boolean, manual = false): string {
+export function notSeenText(lang: Lang, renew: boolean, told: boolean, manual = false, topup = false): string {
   const first = T(lang, "🙀 Pembayaranmu belum terlihat.", "🙀 We cannot see your payment yet.");
-  const then = manual ? T(lang, "Pengecekan otomatis lagi mati, jadi harus dicek manual.", "Automatic checking is off, so it has to be checked by hand.") : renew ? T(lang, "Kabarnya dikirim di sini otomatis begitu masuk.", "Your renewal is confirmed here by itself once we do.") : T(lang, "Kodenya dikirim di sini otomatis begitu masuk.", "Your code arrives here by itself once we do.");
+  const then = manual ? T(lang, "Pengecekan otomatis lagi mati, jadi harus dicek manual.", "Automatic checking is off, so it has to be checked by hand.") : topup ? T(lang, "Saldonya masuk di sini otomatis begitu terbaca.", "Your balance is added here by itself once we do.") : renew ? T(lang, "Kabarnya dikirim di sini otomatis begitu masuk.", "Your renewal is confirmed here by itself once we do.") : T(lang, "Kodenya dikirim di sini otomatis begitu masuk.", "Your code arrives here by itself once we do.");
   const last = told ? T(lang, " Kami juga sudah diberi tahu.", " We have been told too.") : "";
   return `${first} ${then}${last} 🐾`;
 }
@@ -219,10 +233,65 @@ export function renewedMessage(lang: Lang, buyer: string, paidUntil: number): Me
   };
 }
 
+// ---- the wallet ----
+
+// A finished top-up. The order in the footer keeps the message from being written twice.
+export function topUpMessage(lang: Lang, buyer: string, added: number, balance: number, order: string): MessageBody {
+  return {
+    content: `<@${buyer}>`,
+    allowed_mentions: ping(buyer),
+    embeds: [
+      {
+        title: T(lang, "😻 Purr... saldo masuk!", "😻 Purr... your balance is in!"),
+        description: T(lang, `Pembayaran diterima. **${rupiah(lang, added)}** masuk dompetmu. Saldo sekarang **${rupiah(lang, balance)}**.`, `Payment received. **${rupiah(lang, added)}** went into your wallet. Your balance is now **${rupiah(lang, balance)}**.`),
+        color: DONE,
+        footer: { text: `${FOOTER} · ${order}` },
+      },
+    ],
+    components: [row(button(3, T(lang, "🛒 Beli 1 bulan", "🛒 Buy 1 month"), "jose:buy:new"), button(1, T(lang, "🔁 Perpanjang 1 bulan", "🔁 Renew for 1 month"), "jose:buy:renew"), button(2, T(lang, "👛 Dompet", "👛 Wallet"), WALLET_BUTTON))],
+  };
+}
+
+type Month = "new" | "renew";
+const byQr = (lang: Lang, kind: Month) => button(2, T(lang, "📷 Bayar pakai QR", "📷 Pay by QR"), `jose:buy:${kind}:qr`);
+const card = (title: string, description: string, color: number, components: unknown[]): MessageBody => ({ embeds: [{ title, description, color, footer: { text: FOOTER } }], components });
+
+// Asked before anything is taken from the balance. `request` makes this one button pay once, however often pressed.
+export function walletAsk(lang: Lang, kind: Month, balance: number, request: string): MessageBody {
+  const what = kind === "renew" ? T(lang, "perpanjang 1 bulan", "a 1-month renewal") : T(lang, "JoSe 1 bulan", "1 month of JoSe");
+  return card(
+    T(lang, "👛 Meong! Bayar dari saldo?", "👛 Meow! Pay from your balance?"),
+    T(lang, `Saldo kamu **${rupiah(lang, balance)}**. Bayar **${rupiah(lang, MONTH_PRICE)}** dari saldo untuk ${what}?`, `Your balance is **${rupiah(lang, balance)}**. Pay **${rupiah(lang, MONTH_PRICE)}** from it for ${what}?`),
+    COLOR,
+    [row(button(3, T(lang, "✅ Bayar dari saldo", "✅ Pay from balance"), `jose:w:pay:${kind === "renew" ? "r" : "n"}:${request}`), byQr(lang, kind))],
+  );
+}
+
+export function notEnoughMessage(lang: Lang, kind: Month, balance: number, price: number): MessageBody {
+  return card(
+    T(lang, "🙀 Meong, saldonya kurang", "🙀 Meow, not enough balance"),
+    T(lang, `Saldo kamu **${rupiah(lang, balance)}**, harganya **${rupiah(lang, price)}**.`, `You have **${rupiah(lang, balance)}**, the price is **${rupiah(lang, price)}**.`),
+    WAIT,
+    [row(button(3, T(lang, "➕ Isi saldo", "➕ Top up"), WALLET_BUTTON), byQr(lang, kind))],
+  );
+}
+
+export function walletPaidMessage(lang: Lang, guild: string, thread: string): MessageBody {
+  return card(
+    T(lang, "😸 Meong! Dibayar dari saldo", "😸 Meow! Paid from your balance"),
+    T(lang, `Kabarnya ada di <#${thread}>.`, `The news is in <#${thread}>.`),
+    DONE,
+    [row(linkButton(T(lang, "💬 Buka thread", "💬 Open the thread"), `https://discord.com/channels/${guild}/${thread}`))],
+  );
+}
+
+export const walletStuckText = (lang: Lang) =>
+  T(lang, "😿 Meong, saldonya belum bisa dipakai. Tekan lagi sebentar lagi, tidak akan terpotong dua kali.", "😿 Meow, your balance cannot be used right now. Press again in a moment, it is never taken twice.");
+
 // ---- for the owner (Indonesian) ----
 
 // Posted in #pesanan-jose when a buyer says they paid and the money has not been seen.
-export function paidCard(o: { owner: string | null; buyer: string; renew: boolean; amount: number | null; thread: string; lang: Lang; order: string }): MessageBody {
+export function paidCard(o: { owner: string | null; buyer: string; renew: boolean; topup?: boolean; amount: number | null; thread: string; lang: Lang; order: string }): MessageBody {
   return {
     content: o.owner ? `<@${o.owner}>` : "",
     allowed_mentions: { parse: [], ...(o.owner ? { users: [o.owner] } : {}) },
@@ -233,7 +302,7 @@ export function paidCard(o: { owner: string | null; buyer: string; renew: boolea
         fields: [
           { name: "Pembeli", value: `<@${o.buyer}>`, inline: true },
           { name: "Jumlah", value: o.amount ? rupiah("id", o.amount) : "lihat di thread", inline: true },
-          { name: "Jenis", value: o.renew ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
+          { name: "Jenis", value: o.topup ? "👛 Isi saldo" : o.renew ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
           { name: "Thread", value: `<#${o.thread}>`, inline: true },
         ],
         footer: { text: "Kalau JoSe Admin membaca pembayarannya, kodenya terkirim sendiri. Tekan Uang masuk, kirim hanya kalau kamu sendiri sudah melihat uang sejumlah itu masuk." },
