@@ -257,7 +257,7 @@ async function main() {
   const labels = (c: TgCall | undefined) => buttons(c).map((b) => b.text).join("|");
   check(
     "private /start shows the banner, the price and the menu, and opens no sale",
-    start?.p.photo === "https://jompt.my.id/jose/menu/home-id.jpg" && String(start.p.caption).includes("<b>Rp 20.000</b> per bulan") && String(start.p.caption).includes("Hai <b>Budi</b>") && labels(start) === "🛒 Beli 1 bulan|🔁 Perpanjang 1 bulan|🛍 Produk|👛 Dompet|👤 Profil|🧾 Riwayat|📨 Kirim ulang|👥 Grup Jompt|🌐 English" && buttons(start)[7].url === "https://t.me/josebyjompt" && asked("openSale").length === 0,
+    start?.p.photo === "https://jompt.my.id/jose/menu/home-id.jpg?v=2" && String(start.p.caption).includes("<b>Rp 20.000</b> per bulan") && String(start.p.caption).includes("Hai <b>Budi</b>") && labels(start) === "🛒 Beli 1 bulan|🔁 Perpanjang 1 bulan|🛍 Produk|👛 Dompet|👤 Profil|🧾 Riwayat|📨 Kirim ulang|👥 Grup Jompt|🌐 English" && buttons(start)[7].url === "https://t.me/josebyjompt" && asked("openSale").length === 0,
     start,
   );
   check("buy is green, renew is blue", buttons(start)[0].style === "success" && buttons(start)[1].style === "primary" && buttons(start).every((b) => Buffer.byteLength(b.callback_data ?? "") <= 64));
@@ -268,10 +268,10 @@ async function main() {
   reset();
   await handleUpdate(press(11, "go:en:home", { message_id: 40 }));
   let media = did("editMessageMedia")[0]?.p.media as Media;
-  check("the English button turns the same message into English", media?.media === "https://jompt.my.id/jose/menu/home-en.jpg" && Boolean(media.caption?.includes("per month")) && did("sendPhoto").length === 0);
+  check("the English button turns the same message into English", media?.media === "https://jompt.my.id/jose/menu/home-en.jpg?v=2" && Boolean(media.caption?.includes("per month")) && did("sendPhoto").length === 0);
   reset();
   await handleUpdate(press(11, "lang:id", { message_id: 40 }));
-  check("the language button of an older start message still works", (did("editMessageMedia")[0]?.p.media as Media)?.media === "https://jompt.my.id/jose/menu/home-id.jpg");
+  check("the language button of an older start message still works", (did("editMessageMedia")[0]?.p.media as Media)?.media === "https://jompt.my.id/jose/menu/home-id.jpg?v=2");
 
   // ---- the menu ----
   const screens: [string, string, RegExp][] = [
@@ -287,13 +287,13 @@ async function main() {
     reset();
     await handleUpdate(privateText(13, command));
     const got = did("sendPhoto")[0];
-    check(`${command} opens ${screen}`, got?.p.photo === `https://jompt.my.id/jose/menu/${screen}-id.jpg` && says.test(String(got.p.caption)) && String(got.p.caption).length <= 1024 && asked("openSale").length === 0, got?.p);
+    check(`${command} opens ${screen}`, got?.p.photo === `https://jompt.my.id/jose/menu/${screen}-id.jpg?v=2` && says.test(String(got.p.caption)) && String(got.p.caption).length <= 1024 && asked("openSale").length === 0, got?.p);
     if (screen !== "home") check(`${screen} has a way back to the menu`, buttons(got).some((b) => b.callback_data === "go:id:home"), buttons(got));
   }
   reset();
   await handleUpdate(press(13, "go:en:products", { message_id: 41 }));
   media = did("editMessageMedia")[0]?.p.media as Media;
-  check("a menu button changes the message in place", media?.media === "https://jompt.my.id/jose/menu/products-en.jpg" && Boolean(media.caption?.includes("At least two Muse accounts")) && did("sendPhoto").length === 0 && did("editMessageMedia")[0].p.message_id === 41);
+  check("a menu button changes the message in place", media?.media === "https://jompt.my.id/jose/menu/products-en.jpg?v=2" && Boolean(media.caption?.includes("At least two Muse accounts")) && did("sendPhoto").length === 0 && did("editMessageMedia")[0].p.message_id === 41);
   reset();
   tgFail = (m) => (m === "editMessageMedia" ? { code: 400, description: "Bad Request: message is not modified" } : null);
   await handleUpdate(press(13, "go:en:products", { message_id: 41 }));
