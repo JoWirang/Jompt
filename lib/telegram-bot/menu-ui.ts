@@ -43,7 +43,7 @@ export interface Page {
 const T = (lang: Lang, id: string, en: string) => (lang === "id" ? id : en);
 
 // Telegram and Discord keep a picture by its address: raise v when the files change.
-export const banner = (screen: Screen, lang: Lang) => `${SITE.url}/jose/menu/${screen}-${lang}.jpg?v=2`;
+export const banner = (screen: Screen, lang: Lang) => `${SITE.url}/jose/menu/${screen}-${lang}.jpg?v=3`;
 
 const go = (lang: Lang, screen: Screen, text: string): Button => ({ text, callback_data: `go:${lang}:${screen}` });
 const back = (lang: Lang) => go(lang, "home", "🐾 Menu");
