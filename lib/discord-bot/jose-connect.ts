@@ -1,8 +1,7 @@
 // Connecting a JoSe account to Discord: /sambung (English: /connect) and the verification buttons (jose-verify.ts)
-// both end here. A buyer types the short code that JoSe shows (Settings, "Role Pembeli", Sambungkan); the JoSe
-// account server checks it and says whether the subscription is active (jose-akun.ts); this file talks to the buyer
-// and gives the roles: Pembeli (the JoSe rooms, only with an active subscription) and the role that opens the Jompt
-// rooms (with any correct code, so a lapsed buyer keeps the Jompt rooms).
+// both end here. A JoSe user types the short code that JoSe shows (Settings, Sambungkan); the JoSe account server checks
+// it and says whether the account is switched on (jose-akun.ts); this file talks to them and gives the roles: the JoSe
+// role (the JoSe rooms, only with an account that is on) and the role that opens the Jompt rooms (with any correct code).
 // The code is never repeated in an answer, a log or the mod-log. Every answer is private.
 import "server-only";
 import { botConfig, discord, type BotConfig } from "./api";
@@ -24,7 +23,7 @@ export function memberOf(i: Interaction, cfg: BotConfig | null): string | null {
   return isUserId(user) && cfg && (!i.guild_id || i.guild_id === cfg.guildId) ? user : null;
 }
 
-// Where a new buyer starts, as a channel mention when the channel can be found.
+// Where a new JoSe user starts, as a channel mention when the channel can be found.
 async function startHere(cfg: BotConfig, lang: Lang): Promise<string> {
   try {
     const channels = await discord<{ id: string; name: string; type: number }[]>("GET", `/guilds/${cfg.guildId}/channels`, cfg.token);
@@ -36,7 +35,7 @@ async function startHere(cfg: BotConfig, lang: Lang): Promise<string> {
   return T(lang, ` Mulai dari #${JOSE.start}.`, ` Start in #${JOSE.start}.`);
 }
 
-// The role that opens the Jompt rooms, for somebody who is not a JoSe buyer (the second verification button).
+// The role that opens the Jompt rooms, for somebody who does not use JoSe (the last verification button).
 export async function openJomptRooms(cfg: BotConfig, user: string, lang: Lang): Promise<string> {
   let role: string | null = null;
   try {
@@ -51,11 +50,11 @@ export async function openJomptRooms(cfg: BotConfig, user: string, lang: Lang): 
 // The whole answer to somebody who typed a code. The roles are given here too.
 export async function connectWithCode(cfg: BotConfig, user: string, typed: string, lang: Lang): Promise<string> {
   const code = typed.trim().slice(0, 40);
-  const wrong = T(lang, "😿 Kode ini salah atau sudah kedaluwarsa. Buka JoSe, Pengaturan, Role Pembeli, lalu ambil kode baru.", "😿 This code is wrong or too old. Open JoSe, Settings, Buyer role, and get a new one.");
+  const wrong = T(lang, "😿 Kode ini salah atau sudah kedaluwarsa. Buka JoSe, Pengaturan, Sambungkan, lalu ambil kode baru.", "😿 This code is wrong or too old. Open JoSe, Settings, Connect, and get a new one.");
   if (!code) return wrong;
-  // The long purchase code is a secret and not what is asked for: it never reaches the account server.
+  // The JoSe code (the one that opens the app) is a secret and not what is asked for: it never reaches the account server.
   if (looksLikePurchaseCode(code)) {
-    return T(lang, "🙀 Meong, itu kode pembelian. Yang dipakai di sini kode pendek dari JoSe: Pengaturan, Role Pembeli, Sambungkan.", "🙀 Meow, that is a purchase code. What is used here is the short code from JoSe: Settings, Buyer role, Connect.");
+    return T(lang, "🙀 Meong, itu kode JoSe untuk masuk ke aplikasinya. Yang dipakai di sini kode pendek dari JoSe: Pengaturan, Sambungkan.", "🙀 Meow, that is the JoSe code that opens the app. What is used here is the short code from JoSe: Settings, Connect.");
   }
 
   const door = joseDoor();
@@ -73,8 +72,8 @@ export async function connectWithCode(cfg: BotConfig, user: string, typed: strin
     return T(lang, `😾 Terlalu banyak percobaan. Coba lagi ${minutes} menit lagi.`, `😾 Too many tries. Try again in ${minutes} minutes.`);
   }
 
-  // Connected. Give what the subscription allows; when Discord refuses, say so and never claim a room is open.
-  let ids: { buyer: string | null; verified: string | null } = { buyer: null, verified: null };
+  // Connected. Give the roles; when Discord refuses, say so and never claim a room is open.
+  let ids: { jose: string | null; verified: string | null } = { jose: null, verified: null };
   try {
     ids = await rolesOf(cfg);
   } catch (err) {
@@ -85,23 +84,23 @@ export async function connectWithCode(cfg: BotConfig, user: string, typed: strin
 
   if (!result.active) {
     return verifiedOk
-      ? T(lang, "😺 Akunmu tersambung, tapi langganan JoSe-nya sudah habis. Ruang Jompt sudah terbuka, dan role Pembeli datang sendiri setelah diperpanjang.", "😺 Your account is connected, but the JoSe subscription is over. The Jompt rooms are open, and the buyer role comes by itself after you renew.")
-      : T(lang, "😿 Akunmu tersambung, tapi langganan JoSe-nya sudah habis, dan bot belum bisa membuka ruang Jompt. Coba lagi nanti atau tanya admin.", "😿 Your account is connected, but the JoSe subscription is over, and the bot could not open the Jompt rooms yet. Try again later or ask an admin.");
+      ? T(lang, "😿 Akunmu tersambung, tapi akun JoSe-mu sedang dimatikan. Tanya admin di grup. Ruang Jompt sudah terbuka.", "😿 Your account is connected, but your JoSe account is switched off. Ask an admin in the group. The Jompt rooms are open.")
+      : T(lang, "😿 Akunmu tersambung, tapi akun JoSe-mu sedang dimatikan, dan bot belum bisa membuka ruang Jompt. Tanya admin di grup.", "😿 Your account is connected, but your JoSe account is switched off, and the bot could not open the Jompt rooms yet. Ask an admin in the group.");
   }
 
-  const buyerOk = ids.buyer ? await giveRole(cfg, user, ids.buyer) : false;
-  if (!ids.buyer) console.error("The role Pembeli was not found");
-  if (buyerOk) {
+  const joseOk = ids.jose ? await giveRole(cfg, user, ids.jose) : false;
+  if (!ids.jose) console.error("The role JoSe (or Pembeli) was not found");
+  if (joseOk) {
     try {
       await joseDoor()!.rolesDone([{ user, role: true }]);
     } catch {
       /* the next scheduled run reports it; giving the role again changes nothing */
     }
   }
-  if (buyerOk && verifiedOk) return T(lang, "😻 Berhasil! Role Pembeli sudah kamu dapat, ruang pembeli sekarang terbuka.", "😻 Done! You now have the buyer role and the rooms for buyers are open.") + (await startHere(cfg, lang));
-  if (buyerOk) return T(lang, "😼 Kodenya benar dan role Pembeli sudah kamu dapat, tapi bot belum bisa membuka ruang Jompt. Coba lagi sebentar lagi atau tanya admin.", "😼 The code is right and you have the buyer role, but the bot could not open the Jompt rooms yet. Try again in a moment or ask an admin.") + (await startHere(cfg, lang));
-  if (verifiedOk) return T(lang, "😺 Akunmu tersambung dan ruang Jompt sudah terbuka. Role Pembeli menyusul paling lama 10 menit.", "😺 Your account is connected and the Jompt rooms are open. The buyer role follows within 10 minutes.");
-  return T(lang, "😺 Akunmu tersambung. Role Pembeli menyusul paling lama 10 menit. Kalau ruang Jompt belum terbuka, coba lagi nanti atau tanya admin.", "😺 Your account is connected. The buyer role follows within 10 minutes. If the Jompt rooms are not open, try again later or ask an admin.");
+  if (joseOk && verifiedOk) return T(lang, "😻 Berhasil! Role JoSe sudah kamu dapat, ruang JoSe sekarang terbuka.", "😻 Done! You now have the JoSe role and the JoSe rooms are open.") + (await startHere(cfg, lang));
+  if (joseOk) return T(lang, "😼 Kodenya benar dan role JoSe sudah kamu dapat, tapi bot belum bisa membuka ruang Jompt. Coba lagi sebentar lagi atau tanya admin.", "😼 The code is right and you have the JoSe role, but the bot could not open the Jompt rooms yet. Try again in a moment or ask an admin.") + (await startHere(cfg, lang));
+  if (verifiedOk) return T(lang, "😺 Akunmu tersambung dan ruang Jompt sudah terbuka. Role JoSe menyusul paling lama 10 menit.", "😺 Your account is connected and the Jompt rooms are open. The JoSe role follows within 10 minutes.");
+  return T(lang, "😺 Akunmu tersambung. Role JoSe menyusul paling lama 10 menit. Kalau ruang Jompt belum terbuka, coba lagi nanti atau tanya admin.", "😺 Your account is connected. The JoSe role follows within 10 minutes. If the Jompt rooms are not open, try again later or ask an admin.");
 }
 
 export async function connectCommand(i: Interaction, lang: Lang) {

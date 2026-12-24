@@ -34,9 +34,9 @@ async function setCommands(): Promise<void> {
   await tg("setMyCommands", { scope: private_, commands: commandList("en") });
   await tg("setMyCommands", { scope: private_, language_code: "en", commands: commandList("en") });
   await tg("setMyCommands", { scope: private_, language_code: "id", commands: commandList("id") });
-  await tg("setMyCommands", { scope: groups, commands: [{ command: "beli", description: "Buy JoSe through the bot" }] });
-  await tg("setMyCommands", { scope: groups, language_code: "en", commands: [{ command: "beli", description: "Buy JoSe through the bot" }] });
-  await tg("setMyCommands", { scope: groups, language_code: "id", commands: [{ command: "beli", description: "Beli JoSe lewat bot" }] });
+  await tg("setMyCommands", { scope: groups, commands: [{ command: "jose", description: "Get JoSe for free" }] });
+  await tg("setMyCommands", { scope: groups, language_code: "en", commands: [{ command: "jose", description: "Get JoSe for free" }] });
+  await tg("setMyCommands", { scope: groups, language_code: "id", commands: [{ command: "jose", description: "Dapatkan JoSe gratis" }] });
 }
 
 async function commandsCurrent(): Promise<boolean> {
@@ -44,26 +44,27 @@ async function commandsCurrent(): Promise<boolean> {
   return Array.isArray(now) && JSON.stringify(now.map((c) => [c.command, c.description])) === JSON.stringify(commandList("id").map((c) => [c.command, c.description]));
 }
 
-// What a newcomer reads above the Start button. Written only while the bot has none, so that a text the owner puts
-// there with BotFather stays.
+// What a newcomer reads above the Start button. Written while the bot has none, or still has one from the shop (the price,
+// paying by QR); any other text the owner puts there with BotFather stays.
 export const ABOUT = {
   en: {
-    description: "The official Jompt shop 🐾\nJoSe: all your Muse agents in one group chat, on your Windows laptop.\nRp 20,000 per month. Pay by QR, the code arrives by itself.\n\nPress Start to open the menu.",
-    short: "The official Jompt shop: buy JoSe, pay by QR, get the code by itself.",
+    description: "The official Jompt bot 🐾\nJoSe: all your Muse agents in one chat, for Windows 10 and 11.\nFree for members of the Jompt group.\nJoSe is made by Jompt and is not affiliated with Meta or Muse.\n\nPress Start to get your code.",
+    short: "JoSe by Jompt: free for members of the Jompt group.",
   },
   id: {
-    description: "Toko resmi Jompt 🐾\nJoSe: semua agent Muse kamu dalam satu obrolan grup, di laptop Windows.\nRp 20.000 per bulan. Bayar lewat QR, kodenya dikirim otomatis.\n\nTekan Start untuk buka menu.",
-    short: "Toko resmi Jompt: beli JoSe, bayar lewat QR, kode dikirim otomatis.",
+    description: "Bot resmi Jompt 🐾\nJoSe: semua agent Muse kamu dalam satu obrolan, untuk Windows 10 dan 11.\nGratis untuk anggota grup Jompt.\nJoSe dibuat oleh Jompt, tidak terkait dengan Meta atau Muse.\n\nTekan Start untuk ambil kodemu.",
+    short: "JoSe by Jompt: gratis untuk anggota grup Jompt.",
   },
 };
 
+const outdated = (text: string | undefined): boolean => text === "" || /Rp\s?20|(pay by|bayar lewat) QR/i.test(text ?? "");
+
 async function describe(): Promise<void> {
-  const now = await tg<{ description?: string }>("getMyDescription");
-  if (now?.description !== "") return;
-  await tg("setMyDescription", { description: ABOUT.en.description });
-  await tg("setMyDescription", { description: ABOUT.id.description, language_code: "id" });
-  await tg("setMyShortDescription", { short_description: ABOUT.en.short });
-  await tg("setMyShortDescription", { short_description: ABOUT.id.short, language_code: "id" });
+  for (const lang of ["en", "id"] as const) {
+    const where = lang === "en" ? {} : { language_code: lang };
+    if (outdated((await tg<{ description?: string }>("getMyDescription", where))?.description)) await tg("setMyDescription", { description: ABOUT[lang].description, ...where });
+    if (outdated((await tg<{ short_description?: string }>("getMyShortDescription", where))?.short_description)) await tg("setMyShortDescription", { short_description: ABOUT[lang].short, ...where });
+  }
 }
 
 export async function setupTelegram(): Promise<{ state: "waiting" | "ok" | "set" }> {

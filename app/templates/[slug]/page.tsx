@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasSitePreview, store } from "@/lib/store";
+import { hasSitePreview, relatedCards, store } from "@/lib/store";
 import PromptCard from "@/components/PromptCard";
 import ListLink from "@/components/ListLink";
 import CopyButton from "@/components/CopyButton";
@@ -65,11 +65,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const record = await store.getBySlug(slug);
   if (!record) notFound();
-  const sameCategory = (
-    await store.list(record.siteType ? { siteType: record.siteType, perPage: 100 } : { category: record.category, perPage: 100 })
-  ).items
-    .filter((r) => r.slug !== slug)
-    .slice(0, 3);
+  const sameCategory = await relatedCards(slug);
 
   // The generated site loads in the iframe from /api/site-preview, so its
   // HTML is not inlined into this page.
@@ -171,6 +167,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
             {prdEnabled() && (
               <Link
                 href={`/prd/new?template=${encodeURIComponent(record.slug)}`}
+                rel="nofollow"
                 className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[#EBEBEB] bg-white px-4 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] sm:flex-none"
               >
                 <Tx k="d.makeSpecShort" />

@@ -1,4 +1,4 @@
-// The JoSe buyer channels, background side. The bot has no permanent connection to Discord (it lives in a Worker),
+// The JoSe channels, background side. The bot has no permanent connection to Discord (it lives in a Worker),
 // so a cron trigger runs this every 10 minutes (see worker.ts). It looks at what was written in the last 10
 // minutes in #jose-tanya-jawab, #jose-saran and #jose-ngobrol and:
 //   - deletes a message that looks like a password, a purchase code or a login, sends the writer a reminder in a
@@ -69,10 +69,10 @@ export function commandsInSync(existing: CommandLite[], wanted: CommandLite[]): 
 }
 
 const reminder = (where: string) =>
-  `🙀 Meong! Pesanmu di **#${where}** dihapus karena kelihatannya berisi kata sandi, kode pembelian, atau data login. Jangan kirim itu ke siapa pun di Discord. Admin tidak akan pernah memintanya. Kalau itu data asli, anggap sudah bocor dan kabari admin lewat #${JOSE.qa} (jangan tulis datanya di sana).\n\n` +
-  `🙀 Meow! I deleted your message in **#${where}** because it looked like it held a password, a purchase code, or login details. Never send those to anyone on Discord. Admins will never ask for them. If it was real, treat it as leaked and tell an admin in #${JOSE.qa} (without writing the data there).`;
+  `🙀 Meong! Pesanmu di **#${where}** dihapus karena kelihatannya berisi kata sandi, kode JoSe, atau data login. Jangan kirim itu ke siapa pun di Discord. Admin tidak akan pernah memintanya. Kalau itu data asli, anggap sudah bocor dan kabari admin lewat #${JOSE.qa} (jangan tulis datanya di sana).\n\n` +
+  `🙀 Meow! I deleted your message in **#${where}** because it looked like it held a password, a JoSe code, or login details. Never send those to anyone on Discord. Admins will never ask for them. If it was real, treat it as leaked and tell an admin in #${JOSE.qa} (without writing the data there).`;
 
-const KIND_NAME: Record<SecretKind, string> = { password: "a password", "purchase-code": "a purchase code", token: "a key or token", login: "a login" };
+const KIND_NAME: Record<SecretKind, string> = { password: "a password", "purchase-code": "a JoSe code", token: "a key or token", login: "a login" };
 
 export async function joseTick(cfg: BotConfig, at: number, opts: { commands: CommandLite[]; q?: db.Q }): Promise<JoseTickResult> {
   const out: JoseTickResult = { scanned: 0, acted: 0, deleted: 0, answered: 0, asked: 0, synced: [], errorCount: 0, errors: [] };

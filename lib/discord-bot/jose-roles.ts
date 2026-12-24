@@ -1,14 +1,14 @@
-// The role Pembeli, given and taken by itself. The JoSe account server (jose-akun.ts) knows who is connected and
-// who has paid; every 10 minutes it is asked "whose role is not as it should be?" and the answer is carried out:
+// The JoSe role (called Pembeli before JoSe became free), given and taken by itself. The JoSe account server
+// (jose-akun.ts) knows who is connected and whose account is switched on; every 10 minutes it is asked "whose role is not as it should be?" and the answer is carried out:
 //   - an empty answer ends the run: one call through the door, no Discord call, no database;
 //   - each change is one Discord call; what worked is reported back with one call, so it does not come again;
 //   - a member who left the server (Discord 10007) is reported done too, or the change would sit in the list for
 //     ever and take the place of others;
 //   - a 403 (role order or permission) is the same for everybody: the run stops and reports nothing;
 //   - a 429 or a 5xx is not reported, so the next run tries again;
-//   - whoever is given Pembeli is given the role that opens the Jompt rooms (Kitten) too, because a buyer who came
-//     through the shop never pressed a verification button. If that one fails the change is not reported.
-// People who got Pembeli by hand are not touched: the account server only speaks about members who connected.
+//   - whoever is given the JoSe role is given the role that opens the Jompt rooms (Kitten) too, because not everyone
+//     pressed a verification button. If that one fails the change is not reported.
+// People who got the role by hand are not touched: the account server only speaks about members who connected.
 import "server-only";
 import { DiscordApiError, discord, type BotConfig } from "./api";
 import { isUserId, joseDoor, rolesOf, type BotDiscord, type RoleChange } from "./jose-akun";
@@ -52,14 +52,14 @@ export async function roleSync(cfg: BotConfig, door: BotDiscord | null = joseDoo
   let role: string | null;
   let verified: string | null;
   try {
-    ({ buyer: role, verified } = await rolesOf(cfg));
+    ({ jose: role, verified } = await rolesOf(cfg));
     spent++;
   } catch (err) {
     fail("role lookup", err);
     return out;
   }
   if (!role) {
-    fail("role", new Error("the role Pembeli was not found"));
+    fail("role", new Error("the role JoSe (or Pembeli) was not found"));
     return out;
   }
 

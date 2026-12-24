@@ -6,7 +6,7 @@ import { NO_STORE } from "@/lib/security";
 
 export const runtime = "nodejs";
 
-// POST /api/discord/roles — gives and takes the role Pembeli as the JoSe account server says (see
+// POST /api/discord/roles — gives and takes the role JoSe as the JoSe account server says (see
 // lib/discord-bot/jose-roles.ts). Called by the cron trigger (worker.ts) every 10 minutes with the admin secret.
 // A quiet run is one call through the inner door and nothing else.
 export async function POST(req: Request) {

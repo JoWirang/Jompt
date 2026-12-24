@@ -1,9 +1,9 @@
 // One update from Telegram, after the webhook has checked that it is Telegram. Each update is taken once: Telegram
-// sends one again when it did not hear the answer. Private chats go to the shop, groups to the group rules.
+// sends one again when it did not hear the answer. Private chats go to the menu and the code, groups to the group rules.
 import "server-only";
 import { tg, type TgUpdate } from "./api";
 import { groupMessage } from "./group";
-import { privateMessage, privatePress } from "./shop";
+import { privateMessage, privatePress } from "./chat";
 import { tgStore } from "./store";
 
 const why = (err: unknown) => (err instanceof Error ? err.message.slice(0, 200) : "error");
@@ -33,7 +33,7 @@ export async function handleUpdate(update: TgUpdate): Promise<void> {
     const press = update.callback_query;
     if (press) {
       const message = press.message;
-      // QR codes and purchase codes only ever go to a private chat.
+      // Codes only ever go to a private chat.
       if (!message || message.chat.type !== "private" || !press.data) return void (await tg("answerCallbackQuery", { callback_query_id: press.id }));
       return await privatePress({ id: press.id, from: press.from, message, data: press.data });
     }

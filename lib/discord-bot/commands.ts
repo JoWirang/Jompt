@@ -25,21 +25,21 @@ export type { Interaction };
 
 // ---- registration payload for PUT /applications/:id/guilds/:id/commands ----
 
-// /sambung (and its English name /connect): the buyer types the short code that JoSe shows and gets the role Pembeli.
+// /sambung (and its English name /connect): a JoSe user types the short code that JoSe shows and gets the JoSe role.
 function connectDefinition(name: string, option: string, optionNames: Record<string, string>) {
   return {
     name,
     type: 1,
-    description: "Connect your JoSe account and get the buyer role",
-    description_localizations: { id: "Sambungkan akun JoSe dan dapatkan role Pembeli" },
+    description: "Connect your JoSe account and get the JoSe role",
+    description_localizations: { id: "Sambungkan akun JoSe dan dapatkan role JoSe" },
     contexts: [0],
     options: [
       {
         type: 3,
         name: option,
         name_localizations: optionNames,
-        description: "The code JoSe shows (Settings, Buyer role, Connect)",
-        description_localizations: { id: "Kode dari JoSe (Pengaturan, Role Pembeli, Sambungkan)" },
+        description: "The short code JoSe shows (Settings, Connect)",
+        description_localizations: { id: "Kode pendek dari JoSe (Pengaturan, Sambungkan)" },
         required: true,
         max_length: 40,
       },
@@ -154,7 +154,7 @@ export function commandDefinitions() {
         },
       ],
     },
-    // The shop menu, the same six as in Telegram.
+    // The JoSe menu, the same as in Telegram.
     ...MENU_COMMANDS.map((c) => ({ name: c.name, type: 1, description: c.en, description_localizations: { id: c.id }, contexts: [0] })),
     connectDefinition("sambung", "kode", { "en-US": "code", "en-GB": "code" }),
     connectDefinition("connect", "code", { id: "kode" }),

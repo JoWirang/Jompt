@@ -31,31 +31,22 @@ interface Job {
   path: string; // under /api/discord/, or a whole path that starts with "/"
   body: (at: number) => unknown;
   quiet?: string[]; // when the answer has all of these, nothing happened: not worth a log line
-  everyMinutes?: number; // for a trigger that fires more often than this job should run
 }
 const CRONS: Record<string, Job[]> = {
   // New-template notice, points, ranks, referrals.
   "0 3,15 * * *": [{ path: "tick", body: () => ({ part: "activity" }) }],
   // Weekly challenge and monthly badge.
   "20 3,15 * * *": [{ path: "tick", body: () => ({ part: "weekly" }) }],
-  // Every minute, so that a paid JoSe sale is written within a minute. The other jobs of this trigger run every
-  // 10 minutes (one trigger for both: the account has a limited number of them).
-  "* * * * *": [
-    // Paid JoSe sales, written in the buyers' threads, and then the reminder for QRs about to run out (in that order,
-    // so that whoever has just paid is not reminded). One quiet call each when there is nothing.
-    { path: "sales", body: () => ({}), quiet: ['"pending":0'] },
-    { path: "sales", body: () => ({ part: "remind" }), quiet: ['"pending":0'] },
-    // The same for the Telegram shop (lib/telegram-bot). Quiet, one or no door call, until it is set up.
-    { path: "/api/telegram/cron", body: () => ({ part: "sales" }), quiet: ['"pending":0'] },
-    { path: "/api/telegram/cron", body: () => ({ part: "remind" }), quiet: ['"pending":0'] },
+  // The other jobs, every 10 minutes (one trigger for all: the account has a limited number of them).
+  "*/10 * * * *": [
     // Tells Telegram where the webhook is, once the bot token and the door are there.
-    { path: "/api/telegram/cron", body: () => ({ part: "setup" }), quiet: ['"changed":false'], everyMinutes: 10 },
-    // The role Pembeli, given and taken as the JoSe account server says (one quiet call when nothing changed).
-    { path: "roles", body: () => ({}), quiet: ['"changes":0', '"errorCount":0'], everyMinutes: 10 },
+    { path: "/api/telegram/cron", body: () => ({}), quiet: ['"changed":false'] },
+    // The JoSe role, given and taken as the JoSe account server says (one quiet call when nothing changed).
+    { path: "roles", body: () => ({}), quiet: ['"changes":0', '"errorCount":0'] },
     // Welcome DM for whoever joined since the last run.
-    { path: "welcome", body: (at) => ({ at }), quiet: ['"joined":0'], everyMinutes: 10 },
-    // The JoSe buyer channels: delete passwords and purchase codes, answer FAQ questions.
-    { path: "jose", body: (at) => ({ at }), quiet: ['"acted":0', '"errorCount":0'], everyMinutes: 10 },
+    { path: "welcome", body: (at) => ({ at }), quiet: ['"joined":0'] },
+    // The JoSe channels: delete passwords and codes, answer FAQ questions, keep the message in #verifikasi.
+    { path: "jose", body: (at) => ({ at }), quiet: ['"acted":0', '"errorCount":0'] },
   ],
 };
 
@@ -83,8 +74,7 @@ async function run(event: ScheduledController, env: Env): Promise<void> {
     return;
   }
   // One after the other, so a slow job never starves the next one of its connection.
-  const minute = new Date(event.scheduledTime).getUTCMinutes();
-  for (const job of jobs) if (minute % (job.everyMinutes ?? 1) === 0) await runJob(job, event, env, secret);
+  for (const job of jobs) await runJob(job, event, env, secret);
 }
 
 const worker = {

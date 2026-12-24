@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // API answers are never search results. The previews are whole copies of
+        // websites, so their links are not followed either.
+        source: "/api/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/thumbs/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
