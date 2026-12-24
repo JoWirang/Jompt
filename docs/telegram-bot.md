@@ -9,10 +9,28 @@ closes the bot.
 
 1. Opens the bot and presses **Mulai**: the menu (banner with the cat, price, **Beli 1 bulan**, **Perpanjang 1
    bulan**, **Produk**, **Dompet**, **Profil**, **Riwayat**, **Kirim ulang**, **Grup Jompt**, **English**).
-2. **Beli** sends the QR at once, with the amount filled in, good for 15 minutes. Under it: **Saya sudah bayar** and
-   **QR baru** (replaces the picture in the same message).
+2. **Beli** sends the QR at once, with the amount filled in, good for 15 minutes (with enough in the wallet the buyer
+   is first asked whether to pay from it). Under it: **Saya sudah bayar** and **QR baru** (a new message at the end of
+   the chat; the old QR and its reminder are deleted).
 3. Five minutes before the QR runs out, one reminder.
-4. The code arrives within about a minute of paying, with **Unduh JoSe**.
+4. The code arrives within about a minute of paying, with **Unduh JoSe**. The paid QR and its reminder are deleted.
+
+At most one unpaid QR stays in a chat, so that no old one is scanned. A message Telegram will not delete (older than
+48 hours) loses its buttons instead.
+
+## The wallet
+
+The balance lives on the account server (`wallet`, `openTopUp`, `payFromWallet`); the bot keeps and counts nothing of
+it. Telegram and Discord balances are separate.
+
+- **Dompet** (`/wallet`): the balance, the last five lines, **Beli**, **Perpanjang** and top-up buttons (Rp 20.000,
+  60.000, 100.000, 200.000).
+- **Isi saldo**: a QR for the chosen amount plus unique digits; all of it goes into the balance. "Saldo masuk" comes
+  through `salesToTell` like a code does.
+- **Beli / Perpanjang** with at least Rp 20.000: one question, **Bayar dari saldo** or **Bayar pakai QR**. The question
+  carries a random request number, so pressing twice takes the money once. `not_enough` offers top-up or QR.
+- `TELEGRAM_JUAL=tidak` closes top-up too; a balance can still be seen and used.
+- Nothing is said about refunds or withdrawing a balance (not decided).
 
 The language follows the client (`language_code` "id" gives Indonesian, anything else English).
 
@@ -20,7 +38,7 @@ The language follows the client (`language_code` "id" gives Indonesian, anything
 
 `/start`, `/products`, `/wallet`, `/profile`, `/history`, `/recover` are in Telegram's "/" menu. Each is one picture
 (`public/jose/menu/<screen>-<id|en>.jpg`) with a caption and buttons; moving between them changes the same message.
-**Dompet** only says it is not active: a balance needs the account server. **Riwayat** lists the orders the bot has
+**Riwayat** lists the orders the bot has
 kept. **Kirim ulang** copies the old message that holds the code, so the bot never stores a code.
 
 Every text speaks as the shop's cat (a face at the start, "🐾 Jompt Cat" at the end). The sentences agreed with the
@@ -86,7 +104,8 @@ The bot also needs the service binding `JOSE_TELEGRAM` (service `jose-akun`, ent
 
 - Telegram's terms ask for Stars for digital goods. The owner chose QR anyway. If Telegram warns the bot, set
   `TELEGRAM_JUAL` to `tidak` first.
-- The bot cannot read its old messages, so it keeps each order's language, buyer name and QR message in the database.
+- The bot cannot read its old messages, so it keeps each order's language, buyer name, QR message and reminder message
+  in the database.
 - A code is reported to the account server as sent only when Telegram accepted the message.
 
 ## Checks

@@ -1,6 +1,7 @@
 // Is JoSe Admin, the app on the owner's computer that reads the payments, running? The account server says when it last
-// heard from it (`adminSeen`, milliseconds; null: never). A server that does not say yet leaves it out: then the owner
-// is told of each new order instead, so that JoSe Admin can be started by hand. The owner's cards are in #pesanan-jose.
+// heard from it (`adminSeen`, milliseconds). null: it has never heard from it, as with a JoSe Admin that was started
+// before it began to report; then nothing is known, and the owner is told of each new order instead, so that JoSe Admin
+// can be started by hand. The owner's cards are in #pesanan-jose.
 // No table: what has been said already is read from that channel.
 import "server-only";
 import { discord, type BotConfig, type MessageBody } from "./api";
@@ -11,8 +12,8 @@ import { ORDERS_CHANNEL } from "./names";
 
 export const ADMIN_SILENT = 10 * 60_000;
 
-/** True only when the server reports on JoSe Admin and has not heard from it for 10 minutes. */
-export const adminDown = (seen: number | null | undefined, now = Date.now()): boolean => seen !== undefined && (seen === null || now - seen > ADMIN_SILENT);
+/** True only when the server has heard from JoSe Admin before and not in the last 10 minutes. */
+export const adminDown = (seen: number | null | undefined, now = Date.now()): boolean => seen != null && now - seen > ADMIN_SILENT;
 
 export const DOWN_TITLE = "😿 JoSe Admin mati";
 
@@ -32,7 +33,7 @@ async function ownerCard(cfg: BotConfig, channel: string, body: MessageBody, non
 }
 
 // A new order while the server cannot say whether JoSe Admin is running. `buyer` is already safe to show.
-export async function newOrderCard(cfg: BotConfig | null, o: { order: string; buyer: string; amount: number; renew: boolean }): Promise<void> {
+export async function newOrderCard(cfg: BotConfig | null, o: { order: string; buyer: string; amount: number; renew: boolean; topup?: boolean }): Promise<void> {
   if (!cfg) return;
   try {
     const channel = await ordersChannel(cfg);
@@ -48,7 +49,7 @@ export async function newOrderCard(cfg: BotConfig | null, o: { order: string; bu
             fields: [
               { name: "Pembeli", value: o.buyer, inline: true },
               { name: "Jumlah", value: rupiah("id", o.amount), inline: true },
-              { name: "Jenis", value: o.renew ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
+              { name: "Jenis", value: o.topup ? "👛 Isi saldo" : o.renew ? "🔁 Perpanjang 1 bulan" : "🛒 Beli baru, 1 bulan", inline: true },
             ],
             footer: { text: "Belum tentu dibayar. Kalau uangnya masuk dan JoSe Admin sedang jalan, kodenya terkirim sendiri." },
           },
@@ -73,7 +74,7 @@ let warned = false;
 /** Every minute, with what the server said: one card when JoSe Admin goes silent, one when it is back. While all is
  *  well the channel is only looked at every 10th minute. */
 export async function watchAdmin(cfg: BotConfig, seen: number | null | undefined, now = Date.now()): Promise<"skipped" | "down" | "up"> {
-  if (seen === undefined) return "skipped";
+  if (seen == null) return "skipped";
   const down = adminDown(seen, now);
   if (down && warned) return "down";
   if (!down && !warned && new Date(now).getUTCMinutes() % 10 !== 0) return "up";
@@ -83,7 +84,7 @@ export async function watchAdmin(cfg: BotConfig, seen: number | null | undefined
   const open = recent.find((m) => m.author?.bot && m.embeds?.some((e) => e.title === DOWN_TITLE));
   if (down) {
     if (!open) {
-      const since = seen ? `Terakhir terdengar <t:${Math.floor(seen / 1000)}:R>.` : "Belum pernah terdengar.";
+      const since = `Terakhir terdengar <t:${Math.floor(seen / 1000)}:R>.`;
       await ownerCard(
         cfg,
         channel,
@@ -96,7 +97,7 @@ export async function watchAdmin(cfg: BotConfig, seen: number | null | undefined
             },
           ],
         },
-        `a${Math.floor((seen ?? 0) / 1000)}`,
+        `a${Math.floor(seen / 1000)}`,
       );
     }
     warned = true;

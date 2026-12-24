@@ -73,8 +73,8 @@ The bot finds them by name.
 
 The same six screens as in Telegram: `/start`, `/products`, `/wallet`, `/profile`, `/history`, `/recover`, and the
 button **Menu toko** on the `#verifikasi` message (members cannot type commands there). Each answer is private: one
-card (Components V2) with a banner, text and buttons, changed in place when moving between screens. **Dompet** only
-says it is not active: a balance needs the account server. **Riwayat** reads the table `discord_orders` (order,
+card (Components V2) with a banner, text and buttons, changed in place when moving between screens. **Dompet** shows
+the wallet (see "The wallet" below). **Riwayat** reads the table `discord_orders` (order,
 member, thread, kind, amount, delivery message; no codes, no email addresses), so it covers sales from this version
 on. **Kirim ulang** reads the delivery message in the buyer's own thread and shows it again, only to them.
 
@@ -86,8 +86,9 @@ Payments are only read while JoSe Admin runs on the owner's computer. The accoun
 heard from it: `adminSeen` (milliseconds, `null` for never) on the answers of `openSale`, `salesToTell` and
 `salesEnding`, on both doors.
 
-- **While the server does not send it**: each new order (both shops) puts one card in `#pesanan-jose` that mentions the
-  owner, so that JoSe Admin can be started.
+- **While the server does not send it, or says `null`** (never heard of JoSe Admin, as right after the server went
+  online): each new order (both shops) puts one card in `#pesanan-jose` that mentions the owner, so that JoSe Admin can
+  be started. Buyers are not told that the check is off.
 - **Once it does**: silent for more than 10 minutes means off. The owner gets one card, and one more when it is back.
   Buyers are told on the QR, in the reminder and after **Saya sudah bayar** that the check is done by hand. The
   per-order card stops.
@@ -105,17 +106,18 @@ The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message whil
    minutes. The bot makes a **private thread** under `#verifikasi` (buyer, bot, owner; further invites off), tells the
    server (`placeSale`) before anything else, and posts the QR picture with the amount, until when it is good (Discord
    time, so the countdown runs by itself) and two buttons. Pressing again leads to the same thread with a new QR
-   message there; only the newest keeps its buttons. A deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
+   message there, and the older one is deleted. A deleted thread or a QR that was never sent is made good. `no_qris` and `busy` show "the shop cannot be
    opened"; any other failure is tried once more first. `cannot_renew` (the account is not connected to this
    Discord yet) shows both ways, with **Beli 1 bulan**: connect with `/sambung` and renew again, or, when JoSe is locked,
    buy and enter the code with the same email and password.
-   **QR baru** calls `openSale` again for the buyer the message names and puts the new QR in place of the pressed
-   message. Something already paid is delivered instead, so no second sale is opened. A payment after the 15 minutes
+   **QR baru** calls `openSale` again for the buyer the message names, posts the new QR at the end of the thread and
+   deletes the old QR and its reminder. Something already paid is delivered instead, so no second sale is opened. A payment after the 15 minutes
    is still recognised: the bot never cancels anything.
 3. **Sending the code** (`deliverSales`, every minute through `/api/discord/sales`, and on each press below):
-   `salesToTell()`, write each answer in its thread (making the thread when there is none), take the buttons off the
-   QR, then `salesTold()` for those that were really written. A failed write comes again in the next run. A code is
-   never written twice in a thread, and never logged. A run handles 5 sales (the Worker's 50-call limit).
+   `salesToTell()`, write each answer in its thread (making the thread when there is none), delete the QR and the
+   reminder, then `salesTold()` for those that were really written. A failed write comes again in the next run. A code
+   is never written twice in a thread, and never logged. A run handles 4 sales (the Worker's 50-call limit). A paid
+   sale without a thread is left alone for 90 seconds, because the button that paid it from the wallet is making one.
    Once a sale is written the owner is taken out of its thread, so that only open sales stay in their channel list; a
    thread made only now never has them. The owner can still open any of them from **Threads** in `#verifikasi`, but
    gets no notification from it unless mentioned.
@@ -134,7 +136,7 @@ The third button, **Saya ingin beli JoSe**, is on the `#verifikasi` message whil
 A buyer who cannot pay writes in their thread, where the owner is. There is no spare QR, and nothing has to be pinned
 in `#pesanan-jose`.
 
-No table in the bot. The Pembeli and Kitten roles arrive through the 10-minute role run once the buyer signs in with
+The bot's only table is the list of orders (`discord_orders`). The Pembeli and Kitten roles arrive through the 10-minute role run once the buyer signs in with
 the code: no second code. Every screen is a card built in `jose-ui.ts` (texts included), with a footer showing the
 step (🐾 Pilih, 😺 Bayar, ○ Dicek, ○ Selesai) while paying. Nothing is said about refunds (not decided).
 
@@ -164,6 +166,21 @@ keeps working without the bot). Never Administrator.
 
 The same JoSe is also sold in Telegram, see [telegram-bot.md](telegram-bot.md). Its owner cards land in the same
 `#pesanan-jose`.
+
+### The wallet (`jose-wallet.ts`, `jose-shop.ts`)
+
+The balance lives on the account server (`wallet`, `openTopUp`, `payFromWallet`); the bot keeps and counts nothing of
+it. Discord and Telegram balances are separate.
+
+- **Dompet** (`/wallet`, the menu): balance, last five lines, **Beli**, **Perpanjang** and top-up buttons (Rp 20.000,
+  60.000, 100.000, 200.000).
+- **Isi saldo**: a private thread like a purchase, with a QR for the chosen amount plus unique digits; all of it goes
+  into the balance. "Saldo masuk" is written in the thread through `salesToTell`.
+- **Beli / Perpanjang** with at least Rp 20.000: asked first, **Bayar dari saldo** (with a random request number, so
+  pressing twice takes the money once) or **Bayar pakai QR**. After paying, the bot makes the thread, calls `placeSale`
+  and writes the code there at once; QRs still open for a month are deleted.
+- Top-up is closed whenever sales are (no `#pesanan-jose`); a balance can still be seen.
+- Nothing is said about refunds or withdrawing a balance (not decided).
 
 ## Limits of running without a server
 
@@ -200,7 +217,8 @@ The same JoSe is also sold in Telegram, see [telegram-bot.md](telegram-bot.md). 
 | `lib/discord-bot/jose-akun.ts` | The door to the JoSe account server (types, the `JOSE_AKUN` binding, the role id). |
 | `lib/discord-bot/jose-connect.ts` | `/sambung`, `/connect`, and the code-to-roles answer the verification box shares. |
 | `lib/discord-bot/jose-verify.ts` | The verification message in `#verifikasi`, its buttons and the code box. |
-| `lib/discord-bot/jose-shop.ts` | Selling JoSe: the offer, the private thread with the QR, "I have paid", the owner's button. |
+| `lib/discord-bot/jose-shop.ts` | Selling JoSe: the offer, the private thread with the QR, the wallet, "I have paid", the owner's button. |
+| `lib/discord-bot/jose-wallet.ts` | What both bots know about the wallet: the price, the top-up amounts, the request number. |
 | `lib/discord-bot/jose-deliver.ts` + `app/api/discord/sales/route.ts` | The every-minute run that writes paid sales in their threads. |
 | `lib/discord-bot/jose-ui.ts` | The shop's cards and texts. |
 | `lib/discord-bot/jose-admin.ts` | The owner's alerts about JoSe Admin, for both shops. |

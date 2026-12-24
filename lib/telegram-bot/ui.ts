@@ -6,12 +6,20 @@ import "server-only";
 import { discordInvite } from "@/lib/prd/config";
 import { SITE } from "@/lib/site";
 import { rupiah, steps } from "@/lib/discord-bot/jose-ui";
+import { chosenAmount, MONTH_PRICE } from "@/lib/discord-bot/jose-wallet";
 import { FOOTER } from "@/lib/discord-bot/look";
 import type { Lang } from "@/lib/discord-bot/text";
 import { esc } from "./api";
 
 const T = (lang: Lang, id: string, en: string) => (lang === "id" ? id : en);
-const k = (lang: Lang, kind: "n" | "r") => `${lang}:${kind}`;
+// What is being paid: "n" buy, "r" renew, "t" top up the wallet.
+export type Kind = "n" | "r" | "t";
+// The same in a button's data, where a top-up also names the chosen amount in thousands: "t60" is Rp 60.000.
+export type Code = "n" | "r" | `t${number}`;
+export const kindOf = (code: Code): Kind => (code.startsWith("t") ? "t" : (code as Kind));
+export const topUpOf = (code: Code): number => Number(code.slice(1)) * 1000;
+export const topUpCode = (qrAmount: number): Code => `t${chosenAmount(qrAmount) / 1000}`;
+const k = (lang: Lang, code: Code) => `${lang}:${code}`;
 const SIGNED = `\n\n<i>${FOOTER}</i>`;
 // Added to a QR while JoSe Admin is off: the payment is not read by itself then.
 const manualNote = (lang: Lang) =>
@@ -52,44 +60,105 @@ export const busyText = (lang: Lang) => T(lang, "🐾 QR-mu sedang dibuat, tungg
 const clock = (lang: Lang, ms: number) => new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ms);
 export const dayText = (lang: Lang, ms: number) => new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }).format(ms);
 
-export function qrText(lang: Lang, kind: "n" | "r", amount: number, until: number, manual = false): string {
+export function qrText(lang: Lang, code: Code, amount: number, until: number, manual = false): string {
+  const kind = kindOf(code);
   const sum = rupiah(lang, amount);
   const at = clock(lang, until);
-  const head = `😺 <b>${kind === "r" ? T(lang, "Meong! Bayar perpanjangan 1 bulan", "Meow! Pay for your 1-month renewal") : T(lang, "Meong! Bayar JoSe 1 bulan", "Meow! Pay for 1 month of JoSe")}</b>\n<i>${steps(lang, 2)}</i>\n\n`;
+  const what =
+    kind === "t"
+      ? T(lang, `Meong! Isi saldo ${rupiah(lang, topUpOf(code))}`, `Meow! Top up ${rupiah(lang, topUpOf(code))}`)
+      : kind === "r"
+        ? T(lang, "Meong! Bayar perpanjangan 1 bulan", "Meow! Pay for your 1-month renewal")
+        : T(lang, "Meong! Bayar JoSe 1 bulan", "Meow! Pay for 1 month of JoSe");
+  const head = `😺 <b>${what}</b>\n<i>${steps(lang, 2)}</i>\n\n`;
   const waiting = manual ? manualNote(lang) : `\n\n😽 <i>${T(lang, "Kucingnya nungguin di sini, ya.", "The cat waits right here.")}</i>`;
+  const after = manual ? T(lang, "sesudah dicek", "after the check") : T(lang, "otomatis", "by itself");
+  const news =
+    kind === "t"
+      ? T(lang, `Saldonya masuk di sini, ${after}.`, `Your balance is added here ${after}.`)
+      : kind === "r"
+        ? T(lang, `Kabar perpanjangannya dikirim di sini, ${after}.`, `Your renewal is confirmed here ${after}.`)
+        : T(lang, `Kodenya dikirim di sini, ${after}.`, `Your code arrives here ${after}.`);
+  const whole = kind === "t" ? T(lang, " Semuanya masuk saldo.", " All of it goes into your balance.") : "";
   return head + (lang === "id"
     ? [
-        `Scan QR ini. Jumlahnya sudah terisi: <b>${sum}</b>.`,
+        `Scan QR ini. Jumlahnya sudah terisi: <b>${sum}</b>.${whole}`,
         "Buka Telegram di HP yang sama? Simpan gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet kamu.",
         "Nama yang muncul harus <b>Jompt</b>. Jangan ubah jumlahnya, karena dari situ kami mengenali pembayaranmu.",
-        `${kind === "r" ? `Kabar perpanjangannya dikirim di sini, ${manual ? "sesudah dicek" : "otomatis"}.` : `Kodenya dikirim di sini, ${manual ? "sesudah dicek" : "otomatis"}.`} Berlaku sampai ${at} WIB.`,
+        `${news} Berlaku sampai ${at} WIB.`,
       ].join("\n")
     : [
-        `Scan this QR. The amount is already filled in: <b>${sum}</b>.`,
+        `Scan this QR. The amount is already filled in: <b>${sum}</b>.${whole}`,
         "Reading this on the phone you pay with? Save the picture and pick it from the gallery in your bank or e-wallet app.",
         "The name shown must be <b>Jompt</b>. Please do not change the amount: it is how we recognise your payment.",
-        `${kind === "r" ? `Your renewal is confirmed here ${manual ? "after the check" : "by itself"}.` : `Your code arrives here ${manual ? "after the check" : "by itself"}.`} Good until ${at} (Jakarta time). QRIS works with Indonesian banks and e-wallets.`,
+        `${news} Good until ${at} (Jakarta time). QRIS works with Indonesian banks and e-wallets.`,
       ].join("\n")) + waiting;
 }
 
-const newQr = (lang: Lang, kind: "n" | "r", order: string): Button => ({ text: T(lang, "🔄 QR baru", "🔄 New QR"), style: "primary", callback_data: `qr:${k(lang, kind)}:${order}` });
+const newQr = (lang: Lang, code: Code, order: string): Button => ({ text: T(lang, "🔄 QR baru", "🔄 New QR"), style: "primary", callback_data: `qr:${k(lang, code)}:${order}` });
 
-export const qrKeyboard = (lang: Lang, kind: "n" | "r", order: string) => keyboard([{ text: T(lang, "✅ Saya sudah bayar", "✅ I have paid"), style: "success", callback_data: `paid:${k(lang, kind)}:${order}` }], [newQr(lang, kind, order)]);
+export const qrKeyboard = (lang: Lang, code: Code, order: string) => keyboard([{ text: T(lang, "✅ Saya sudah bayar", "✅ I have paid"), style: "success", callback_data: `paid:${k(lang, code)}:${order}` }], [newQr(lang, code, order)]);
 
-export function reminderText(lang: Lang, kind: "n" | "r", manual = false): string {
-  const renew = kind === "r";
-  const ask = renew
-    ? T(lang, "😼 <b>Meong!</b> QR kamu habis 5 menit lagi. Masih mau perpanjang?", "😼 <b>Meow!</b> Your QR runs out in 5 minutes. Still want to renew?")
-    : T(lang, "😼 <b>Meong!</b> QR kamu habis 5 menit lagi. Masih mau beli?", "😼 <b>Meow!</b> Your QR runs out in 5 minutes. Still want to buy?");
+export function reminderText(lang: Lang, kind: Kind, manual = false): string {
+  const still =
+    kind === "t"
+      ? T(lang, "Masih mau isi saldo?", "Still want to top up?")
+      : kind === "r"
+        ? T(lang, "Masih mau perpanjang?", "Still want to renew?")
+        : T(lang, "Masih mau beli?", "Still want to buy?");
+  const ask = `${T(lang, "😼 <b>Meong!</b> QR kamu habis 5 menit lagi.", "😼 <b>Meow!</b> Your QR runs out in 5 minutes.")} ${still}`;
   const how = T(lang, "Bayar sekarang, atau tekan <b>QR baru</b>.", "Pay now, or press <b>New QR</b>.");
   const wait = manual
     ? T(lang, "Sudah bayar? Tekan <b>Saya sudah bayar</b> di pesan QR, karena pengecekan otomatis lagi mati.", "Already paid? Press <b>I have paid</b> on the QR message, because automatic checking is off.")
-    : renew
-      ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.")
-      : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
+    : kind === "t"
+      ? T(lang, "Sudah bayar? Tunggu saja, saldonya masuk otomatis.", "Already paid? Just wait, your balance is added by itself.")
+      : kind === "r"
+        ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.")
+        : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
   return `${ask} ${how} ${wait}`;
 }
-export const reminderKeyboard = (lang: Lang, kind: "n" | "r", order: string) => keyboard([newQr(lang, kind, order)]);
+export const reminderKeyboard = (lang: Lang, code: Code, order: string) => keyboard([newQr(lang, code, order)]);
+
+// ---- the wallet ----
+
+// Opens a screen as a new message, so that the message with the button stays as it is.
+export const walletButton = (lang: Lang, text = T(lang, "👛 Dompet", "👛 Wallet")): Button => ({ text, callback_data: `open:${lang}:wallet` });
+// Straight to the QR, past the question about the balance.
+const byQr = (lang: Lang, kind: "n" | "r"): Button => ({ text: T(lang, "📷 Bayar pakai QR", "📷 Pay by QR"), style: "primary", callback_data: `buyq:${k(lang, kind)}` });
+const monthName = (lang: Lang, kind: "n" | "r") => (kind === "r" ? T(lang, "perpanjang 1 bulan", "a 1-month renewal") : T(lang, "JoSe 1 bulan", "1 month of JoSe"));
+
+export const askWalletText = (lang: Lang, kind: "n" | "r", balance: number) =>
+  `👛 <b>${T(lang, "Meong! Bayar dari saldo?", "Meow! Pay from your balance?")}</b>\n` +
+  T(
+    lang,
+    `Saldo kamu <b>${rupiah(lang, balance)}</b>. Bayar <b>${rupiah(lang, MONTH_PRICE)}</b> dari saldo untuk ${monthName(lang, kind)}?`,
+    `Your balance is <b>${rupiah(lang, balance)}</b>. Pay <b>${rupiah(lang, MONTH_PRICE)}</b> from it for ${monthName(lang, kind)}?`,
+  );
+// `request` makes this one button pay once, however often it is pressed. `qr`: the shop sells by QR right now.
+export const askWalletKeyboard = (lang: Lang, kind: "n" | "r", request: string, qr: boolean) =>
+  keyboard([{ text: T(lang, "✅ Bayar dari saldo", "✅ Pay from balance"), style: "success", callback_data: `pay:${k(lang, kind)}:${request}` }], qr ? [byQr(lang, kind)] : []);
+
+export const notEnoughText = (lang: Lang, balance: number, price: number) =>
+  T(
+    lang,
+    `🙀 Meong, saldonya kurang. Saldo kamu <b>${rupiah(lang, balance)}</b>, harganya <b>${rupiah(lang, price)}</b>.`,
+    `🙀 Meow, not enough balance. You have <b>${rupiah(lang, balance)}</b>, the price is <b>${rupiah(lang, price)}</b>.`,
+  );
+export const notEnoughKeyboard = (lang: Lang, kind: "n" | "r", selling: boolean) => keyboard(selling ? [walletButton(lang, T(lang, "➕ Isi saldo", "➕ Top up"))] : [], selling ? [byQr(lang, kind)] : []);
+
+export const walletPaidText = (lang: Lang) => T(lang, "😸 <b>Dibayar dari saldo.</b> Kabarnya ada di bawah. 🐾", "😸 <b>Paid from your balance.</b> The news is below. 🐾");
+export const walletStuckText = (lang: Lang) =>
+  T(lang, "😿 Meong, saldonya belum bisa dipakai. Tekan lagi sebentar lagi, tidak akan terpotong dua kali.", "😿 Meow, your balance cannot be used right now. Press again in a moment, it is never taken twice.");
+
+export const topUpText = (lang: Lang, added: number, balance: number) =>
+  `😻 <b>${T(lang, "Purr... saldo masuk!", "Purr... your balance is in!")}</b>\n` +
+  T(
+    lang,
+    `Pembayaran diterima. <b>${rupiah(lang, added)}</b> masuk dompetmu. Saldo sekarang <b>${rupiah(lang, balance)}</b>.`,
+    `Payment received. <b>${rupiah(lang, added)}</b> went into your wallet. Your balance is now <b>${rupiah(lang, balance)}</b>.`,
+  ) +
+  SIGNED;
+export const topUpKeyboard = (lang: Lang) => keyboard([buyButton(lang)], [renewButton(lang)], [walletButton(lang)]);
 
 export function cannotRenewText(lang: Lang): string {
   return T(
@@ -142,9 +211,9 @@ export const renewedText = (lang: Lang, paidUntil: number) =>
 export const seenText = (lang: Lang) => T(lang, "😸 Meong, pembayaranmu sudah masuk. Kabarnya ada di chat ini.", "😸 Meow, we have your payment. The news is in this chat.");
 export const followsText = (lang: Lang) => T(lang, "😸 Meong, pembayaranmu sudah masuk. Kabarnya menyusul di sini sebentar lagi.", "😸 Meow, we have your payment. It follows here in a moment.");
 
-export function notSeenText(lang: Lang, kind: "n" | "r", told: boolean, manual = false): string {
+export function notSeenText(lang: Lang, kind: Kind, told: boolean, manual = false): string {
   const first = T(lang, "🙀 Pembayaranmu belum terlihat.", "🙀 We cannot see your payment yet.");
-  const then = manual ? T(lang, "Pengecekan otomatis lagi mati, jadi harus dicek manual.", "Automatic checking is off, so it has to be checked by hand.") : kind === "r" ? T(lang, "Kabarnya dikirim di sini otomatis begitu masuk.", "Your renewal is confirmed here by itself once we do.") : T(lang, "Kodenya dikirim di sini otomatis begitu masuk.", "Your code arrives here by itself once we do.");
+  const then = manual ? T(lang, "Pengecekan otomatis lagi mati, jadi harus dicek manual.", "Automatic checking is off, so it has to be checked by hand.") : kind === "t" ? T(lang, "Saldonya masuk di sini otomatis begitu terbaca.", "Your balance is added here by itself once we do.") : kind === "r" ? T(lang, "Kabarnya dikirim di sini otomatis begitu masuk.", "Your renewal is confirmed here by itself once we do.") : T(lang, "Kodenya dikirim di sini otomatis begitu masuk.", "Your code arrives here by itself once we do.");
   return `${first} ${then}${told ? T(lang, " Kami juga sudah diberi tahu.", " We have been told too.") : ""} 🐾`;
 }
 

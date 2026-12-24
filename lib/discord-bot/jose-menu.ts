@@ -8,7 +8,8 @@ import { joseDoor } from "./jose-akun";
 import { guildChannels } from "./jose-guild";
 import { MENU_COMMANDS, menuMessage, OPEN_MENU, SCREENS, type MenuData, type Screen } from "./jose-menu-ui";
 import { orderIndex, type DcOrder } from "./jose-orders";
-import { salesState } from "./jose-shop";
+import { salesState, walletOf } from "./jose-shop";
+import { WALLET_BUTTON } from "./jose-ui";
 import { canonicalCommand } from "./names";
 import { reply } from "./search";
 import type { Lang } from "./text";
@@ -50,6 +51,7 @@ async function dataFor(screen: Screen, i: Interaction, cfg: BotConfig, user: str
     d.orders = await ordersOf(user);
   }
   if (screen === "history") d.orders = await ordersOf(user);
+  if (screen === "wallet") d.wallet = await walletOf(user);
   if (screen === "recover") {
     d.orders = await ordersOf(user);
     // Paid and not yet written in the thread: write it now, which is what somebody here is looking for.
@@ -121,6 +123,7 @@ const SEND_BUTTON = /^jose:send:([\w-]{1,64})$/;
 export async function menuComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const id = i.data?.custom_id ?? "";
   if (id === OPEN_MENU) return show(i, lang, "home", false);
+  if (id === WALLET_BUTTON) return show(i, lang, "wallet", false);
   const screen = SCREEN_BUTTON.exec(id)?.[1] as Screen | undefined;
   if (screen) return SCREENS.includes(screen) ? show(i, lang, screen, true) : null;
   const order = SEND_BUTTON.exec(id)?.[1];
@@ -129,6 +132,6 @@ export async function menuComponent(i: Interaction, lang: Lang): Promise<unknown
 
 // The deferral that fits each of these (see defer.ts): all of them ask Discord. A button on a card changes that card.
 export const menuDeferral = (id: string): { type: 5 | 6; ephemeral: boolean } | null => {
-  if (id === OPEN_MENU || SEND_BUTTON.test(id)) return { type: 5, ephemeral: true };
+  if (id === OPEN_MENU || id === WALLET_BUTTON || SEND_BUTTON.test(id)) return { type: 5, ephemeral: true };
   return SCREEN_BUTTON.test(id) ? { type: 6, ephemeral: false } : null;
 };

@@ -8,7 +8,7 @@ export interface DcOrder {
   order: string;
   user: string;
   thread: string | null;
-  kind: "n" | "r";
+  kind: "n" | "r" | "t"; // buy, renew, top up the wallet
   amount: number | null;
   message: string | null; // the message with the purchase code, once written
   delivered: boolean;
@@ -19,7 +19,7 @@ export interface OpenedOrder {
   order: string;
   user: string;
   thread: string;
-  kind: "n" | "r";
+  kind: "n" | "r" | "t";
   amount: number;
 }
 
@@ -27,7 +27,7 @@ export interface WrittenOrder {
   order: string;
   user: string;
   thread: string;
-  kind: "n" | "r";
+  kind: "n" | "r" | "t";
   message: string | null;
 }
 
@@ -36,6 +36,9 @@ export interface OrderIndex {
   written(list: WrittenOrder[]): Promise<void>;
   /** The newest orders of one buyer first. */
   list(user: string, limit: number): Promise<DcOrder[]>;
+  /** A paid sale without a thread, noted the first time it is seen: the thread the bot made for it, if any, and since
+   *  when it has been known (milliseconds). */
+  unplaced(o: { order: string; user: string; kind: "n" | "r" | "t" }): Promise<{ thread: string | null; since: number }>;
 }
 
 export type Q = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
@@ -60,6 +63,15 @@ export function sqlOrders(q: Q): OrderIndex {
         [JSON.stringify(list)],
       );
     },
+    async unplaced(o) {
+      const rows = await q<{ thread_id: string | null; since: string | number }>(
+        `insert into discord_orders (order_id, user_id, kind) values ($1, $2, $3)
+         on conflict (order_id) do update set order_id = excluded.order_id
+         returning thread_id, (extract(epoch from created_at) * 1000)::bigint as since`,
+        [o.order, o.user, o.kind],
+      );
+      return { thread: rows[0]?.thread_id ?? null, since: Number(rows[0]?.since ?? 0) };
+    },
     async list(user, limit) {
       const rows = await q<{ order_id: string; user_id: string; thread_id: string | null; kind: string; amount: number | null; message_id: string | null; delivered: boolean; created: string | number }>(
         `select order_id, user_id, thread_id, kind, amount, message_id, delivered_at is not null as delivered,
@@ -67,7 +79,7 @@ export function sqlOrders(q: Q): OrderIndex {
            from discord_orders where user_id = $1 order by created_at desc limit $2::int`,
         [user, limit],
       );
-      return rows.map((r) => ({ order: r.order_id, user: r.user_id, thread: r.thread_id, kind: r.kind === "r" ? "r" : "n", amount: r.amount, message: r.message_id, delivered: r.delivered, created: Number(r.created) }));
+      return rows.map((r) => ({ order: r.order_id, user: r.user_id, thread: r.thread_id, kind: r.kind === "r" || r.kind === "t" ? r.kind : "n", amount: r.amount, message: r.message_id, delivered: r.delivered, created: Number(r.created) }));
     },
   };
 }

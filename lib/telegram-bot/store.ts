@@ -1,5 +1,6 @@
 // The little the Telegram bot keeps for itself. Telegram does not let a bot read its old messages back, so for each
-// order it remembers the buyer's language, their display name, which message holds the QR, whether the code went out
+// order it remembers the buyer's language, their display name, which messages hold the QR and its reminder (so that they
+// can be taken out of the chat), whether the code went out
 // and which message holds it (/recover copies that message again, so the code itself is never kept here). No code, no
 // email address and no money data is kept here: those stay on the account server.
 import "server-only";
@@ -11,9 +12,10 @@ export interface TgOrder {
   user: string;
   lang: Lang;
   name: string;
-  kind: "n" | "r";
+  kind: "n" | "r" | "t"; // buy, renew, top up the wallet
   amount: number | null;
   qrMessage: number | null;
+  reminderMessage: number | null;
   delivered: boolean;
   codeMessage: number | null; // the message with the purchase code, once sent
   download: string | null; // the link of the download button under it
@@ -21,7 +23,7 @@ export interface TgOrder {
 }
 
 export interface SentSale {
-  kind: "n" | "r";
+  kind: "n" | "r" | "t";
   codeMessage: number | null;
   download: string | null;
 }
@@ -31,6 +33,10 @@ export interface TelegramStore {
   firstSight(updateId: number): Promise<boolean>;
   get(orders: string[]): Promise<Map<string, TgOrder>>;
   save(o: Pick<TgOrder, "order" | "user" | "lang" | "name" | "kind" | "amount" | "qrMessage">): Promise<void>;
+  /** The reminder of this order's QR. */
+  reminded(order: string, message: number): Promise<void>;
+  /** These orders have no QR and no reminder in the chat any more. */
+  forgetQr(orders: string[]): Promise<void>;
   /** The newest orders of one buyer first. */
   list(user: string, limit: number): Promise<TgOrder[]>;
   /** Before sending a code: false when another run is sending it right now, or it has been sent. */
@@ -44,7 +50,7 @@ export interface TelegramStore {
 
 export type Q = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
-const COLUMNS = `order_id, user_id, lang, name, kind, amount, qr_message, code_message, download,
+const COLUMNS = `order_id, user_id, lang, name, kind, amount, qr_message, reminder_message, code_message, download,
   delivered_at is not null as delivered, (extract(epoch from created_at) * 1000)::bigint as created`;
 
 interface Row {
@@ -55,6 +61,7 @@ interface Row {
   kind: string;
   amount: number | null;
   qr_message: string | null;
+  reminder_message: string | null;
   code_message: string | null;
   download: string | null;
   delivered: boolean;
@@ -66,9 +73,10 @@ const toOrder = (r: Row): TgOrder => ({
   user: r.user_id,
   lang: r.lang === "en" ? "en" : "id",
   name: r.name,
-  kind: r.kind === "r" ? "r" : "n",
+  kind: r.kind === "r" || r.kind === "t" ? r.kind : "n",
   amount: r.amount,
   qrMessage: r.qr_message === null ? null : Number(r.qr_message),
+  reminderMessage: r.reminder_message === null ? null : Number(r.reminder_message),
   delivered: r.delivered,
   codeMessage: r.code_message === null ? null : Number(r.code_message),
   download: r.download,
@@ -88,9 +96,15 @@ export function sqlStore(q: Q): TelegramStore {
     async save(o) {
       await q(
         `insert into telegram_orders (order_id, user_id, lang, name, kind, amount, qr_message) values ($1, $2, $3, $4, $5, $6::int, $7::bigint)
-         on conflict (order_id) do update set lang = excluded.lang, name = excluded.name, kind = excluded.kind, amount = excluded.amount, qr_message = excluded.qr_message`,
+         on conflict (order_id) do update set lang = excluded.lang, name = excluded.name, kind = excluded.kind, amount = excluded.amount, qr_message = excluded.qr_message, reminder_message = null`,
         [o.order, o.user, o.lang, o.name, o.kind, o.amount, o.qrMessage],
       );
+    },
+    async reminded(order, message) {
+      await q(`update telegram_orders set reminder_message = $2::bigint where order_id = $1`, [order, message]);
+    },
+    async forgetQr(orders) {
+      if (orders.length) await q(`update telegram_orders set qr_message = null, reminder_message = null where order_id in (select jsonb_array_elements_text($1::jsonb))`, [JSON.stringify(orders)]);
     },
     async list(user, limit) {
       return (await q<Row>(`select ${COLUMNS} from telegram_orders where user_id = $1 order by created_at desc limit $2::int`, [user, limit])).map(toOrder);

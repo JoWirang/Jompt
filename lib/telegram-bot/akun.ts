@@ -4,6 +4,7 @@
 // Telegram user id as a string of digits. Telegram and Discord sales are separate: this door only answers about
 // Telegram buyers. In a private chat the chat id is the user id, so there is no placeSale here.
 import "server-only";
+import type { TopUpDone, TopUpRefused, Wallet, WalletPay } from "@/lib/discord-bot/jose-wallet";
 
 export interface TelegramSale {
   result: "open";
@@ -18,7 +19,7 @@ export interface TelegramSale {
 export interface TelegramPaidSale {
   order: string;
   user: string;
-  answer: { result: "code"; code: string; months: number; download: string | null } | { result: "renewed"; paidUntil: number };
+  answer: { result: "code"; code: string; months: number; download: string | null } | { result: "renewed"; paidUntil: number } | TopUpDone;
 }
 
 export interface BotTelegram {
@@ -30,10 +31,16 @@ export interface BotTelegram {
   salesToTell(): Promise<{ sales: TelegramPaidSale[]; adminSeen?: number | null }>;
   salesTold(orders: string[]): Promise<{ ok: true }>;
   /** Unpaid and the QR runs out within 5 minutes. The same answer comes again until salesReminded. */
-  salesEnding(): Promise<{ sales: { order: string; user: string; until: number }[]; adminSeen?: number | null }>;
+  salesEnding(): Promise<{ sales: { order: string; user: string; until: number; topup?: boolean }[]; adminSeen?: number | null }>;
   salesReminded(orders: string[]): Promise<{ ok: true }>;
   /** ONLY after the owner pressed that they saw the money come in. */
   confirmSale(sale: { order: string; asNew?: boolean }): Promise<{ result: "done" | "held" | "unknown" }>;
+  // The wallet. The balance of a Telegram buyer is separate from the one of a Discord member.
+  wallet(who: { user: string }): Promise<Wallet>;
+  /** Like openSale, for a top-up: the same amount asked again gives the same QR. */
+  openTopUp(wish: { user: string; amount: number }): Promise<TelegramSale | TopUpRefused>;
+  /** Takes the price from the balance and makes the code, both or neither. The same `request` pays once. */
+  payFromWallet(wish: { user: string; renew: boolean; request: string }): Promise<WalletPay>;
 }
 
 const CF_CONTEXT = Symbol.for("__cloudflare-context__");
