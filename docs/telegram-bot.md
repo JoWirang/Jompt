@@ -40,16 +40,16 @@ itself once they unblock.
 Type the token yourself, in the dashboard or with `npx wrangler secret put TELEGRAM_BOT_TOKEN --name jompt`. Never put
 it in a chat, a file or git. Plain variables set in the dashboard are wiped by the next deploy, so use a Secret there.
 
-The bot also needs the service binding `JOSE_TELEGRAM` (service `jose-akun`, entrypoint `BotTelegram`) in
-`wrangler.jsonc`. Add it only once that entrypoint is deployed: a deploy naming a missing entrypoint fails.
+The bot also needs the service binding `JOSE_TELEGRAM` (service `jose-akun`, entrypoint `BotTelegram`), which is in
+`wrangler.jsonc`. A deploy naming a missing entrypoint fails.
 
 ## Setup, in order
 
 1. @BotFather: `/newbot`, name **JoSe**, a username ending in `bot`. Then `/setuserpic` with the JoSe logo.
 2. Store the token as above.
 3. Make the public group **JoSe by Jompt**, add the bot as admin with **Delete messages** only, set `TELEGRAM_GROUP`.
-4. Add the `JOSE_TELEGRAM` binding and push. Within 10 minutes the cron sets the webhook by itself (its secret header
-   is made from the token, so there is nothing else to set).
+4. Within 10 minutes of the token being stored the cron sets the webhook by itself (its secret header is made from
+   the token, so there is nothing else to set).
 5. In the group type `/pasang` and pin the message it posts.
 6. Buy once, with JoSe Admin open.
 
