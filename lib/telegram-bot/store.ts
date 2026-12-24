@@ -39,6 +39,10 @@ export interface TelegramStore {
   forgetQr(orders: string[]): Promise<void>;
   /** The newest orders of one buyer first. */
   list(user: string, limit: number): Promise<TgOrder[]>;
+  /** Orders of the last 7 days, not delivered yet, whose QR is still in the chat; newest first. */
+  openQrs(limit: number): Promise<TgOrder[]>;
+  /** This order's QR message has no picture any more. It is still taken out of the chat later, like a reminder. */
+  closedQr(order: string): Promise<void>;
   /** Before sending a code: false when another run is sending it right now, or it has been sent. */
   claim(order: string, user: string): Promise<boolean>;
   release(order: string): Promise<void>;
@@ -108,6 +112,14 @@ export function sqlStore(q: Q): TelegramStore {
     },
     async list(user, limit) {
       return (await q<Row>(`select ${COLUMNS} from telegram_orders where user_id = $1 order by created_at desc limit $2::int`, [user, limit])).map(toOrder);
+    },
+    async openQrs(limit) {
+      return (
+        await q<Row>(`select ${COLUMNS} from telegram_orders where delivered_at is null and qr_message is not null and created_at > now() - interval '7 days' order by created_at desc limit $1::int`, [limit])
+      ).map(toOrder);
+    },
+    async closedQr(order) {
+      await q(`update telegram_orders set reminder_message = qr_message, qr_message = null where order_id = $1`, [order]);
     },
     async claim(order, user) {
       const rows = await q(

@@ -3,7 +3,7 @@
 // group: handle.ts sends only private chats this way.
 import "server-only";
 import { botConfig } from "@/lib/discord-bot/api";
-import { adminDown, newOrderCard } from "@/lib/discord-bot/jose-admin";
+import { adminDown, newOrderCard, paymentsClosed } from "@/lib/discord-bot/jose-admin";
 import { MONTH_PRICE, newRequest, type WalletPay } from "@/lib/discord-bot/jose-wallet";
 import type { Lang } from "@/lib/discord-bot/text";
 import { telegramDoor, type TelegramSale } from "./akun";
@@ -15,7 +15,7 @@ import { COMMANDS, SCREENS, type Screen } from "./menu-ui";
 import { tgStore, type TgOrder } from "./store";
 import {
   askWalletKeyboard, askWalletText, busyText, buyKeyboard, cannotOpenText, cannotRenewText, closedText, followsText, kindOf, langFor,
-  notEnoughKeyboard, notEnoughText, notSeenText, qrKeyboard, qrText, seenText, selling, topUpOf, walletPaidText, walletStuckText, type Code,
+  notEnoughKeyboard, notEnoughText, notSeenText, pausedText, qrKeyboard, qrText, seenText, selling, topUpOf, walletPaidText, walletStuckText, type Code,
 } from "./ui";
 
 const why = (err: unknown) => (err instanceof Error ? err.message.slice(0, 200) : "error");
@@ -29,6 +29,12 @@ export interface Press {
 
 const say = (chat: number, text: string, keyboard?: object) =>
   tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...(keyboard ? { reply_markup: keyboard } : {}) });
+
+// JoSe Admin is off: nothing is sold or paid.
+const closedNow = async (): Promise<boolean> => {
+  const door = telegramDoor();
+  return door ? paymentsClosed(door) : false;
+};
 
 const nameOf = (u: TgUser) => [u.first_name, u.last_name].filter(Boolean).join(" ").slice(0, 100);
 
@@ -71,7 +77,7 @@ function withPicture(sale: TelegramSale, fields: Record<string, string>): FormDa
 }
 
 async function showQr(chat: number, lang: Lang, code: Code, sale: TelegramSale): Promise<number> {
-  const caption = qrText(lang, code, sale.amount, sale.until, adminDown(sale.adminSeen));
+  const caption = qrText(lang, code, sale.amount, sale.until);
   const reply_markup = JSON.stringify(qrKeyboard(lang, code, sale.order));
   return (await tg<{ message_id: number }>("sendPhoto", withPicture(sale, { chat_id: String(chat), caption, parse_mode: "HTML", reply_markup }))).message_id;
 }
@@ -108,6 +114,7 @@ async function sell(press: Press, lang: Lang, code: Code, pressed?: number): Pro
   if (opening.has(user)) return;
   opening.add(user);
   try {
+    if (await closedNow()) return void (await say(chat, pausedText(lang)));
     const sale = await open(user, code);
     if (!sale) return void (await say(chat, cannotOpenText(lang)));
     if (sale.result === "cannot_renew") return void (await say(chat, cannotRenewText(lang), buyKeyboard(lang)));
@@ -129,7 +136,10 @@ async function buy(press: Press, lang: Lang, kind: "n" | "r"): Promise<void> {
   opening.add(user);
   try {
     const wallet = await walletOf(user);
-    if (wallet && wallet.balance >= MONTH_PRICE) return void (await say(press.message.chat.id, askWalletText(lang, kind, wallet.balance), askWalletKeyboard(lang, kind, newRequest(), selling())));
+    if (wallet && wallet.balance >= MONTH_PRICE) {
+      if (await closedNow()) return void (await say(press.message.chat.id, pausedText(lang)));
+      return void (await say(press.message.chat.id, askWalletText(lang, kind, wallet.balance), askWalletKeyboard(lang, kind, newRequest(), selling())));
+    }
   } finally {
     opening.delete(user);
   }
@@ -170,6 +180,7 @@ async function payFromBalance(press: Press, lang: Lang, kind: "n" | "r", request
   if (opening.has(user)) return;
   opening.add(user);
   try {
+    if (await closedNow()) return void (await say(chat, pausedText(lang)));
     let paid: WalletPay | null = null;
     for (let tries = 0; !paid && tries < 2; tries++) {
       try {

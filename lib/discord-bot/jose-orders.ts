@@ -36,6 +36,8 @@ export interface OrderIndex {
   written(list: WrittenOrder[]): Promise<void>;
   /** The newest orders of one buyer first. */
   list(user: string, limit: number): Promise<DcOrder[]>;
+  /** Threads of the last 7 days whose sale has not been written yet, newest first: a QR may still be in them. */
+  openThreads(limit: number): Promise<string[]>;
   /** A paid sale without a thread, noted the first time it is seen: the thread the bot made for it, if any, and since
    *  when it has been known (milliseconds). */
   unplaced(o: { order: string; user: string; kind: "n" | "r" | "t" }): Promise<{ thread: string | null; since: number }>;
@@ -71,6 +73,14 @@ export function sqlOrders(q: Q): OrderIndex {
         [o.order, o.user, o.kind],
       );
       return { thread: rows[0]?.thread_id ?? null, since: Number(rows[0]?.since ?? 0) };
+    },
+    async openThreads(limit) {
+      const rows = await q<{ thread_id: string }>(
+        `select thread_id from discord_orders where delivered_at is null and thread_id is not null and created_at > now() - interval '7 days'
+         group by thread_id order by max(created_at) desc limit $1::int`,
+        [limit],
+      );
+      return rows.map((r) => r.thread_id);
     },
     async list(user, limit) {
       const rows = await q<{ order_id: string; user_id: string; thread_id: string | null; kind: string; amount: number | null; message_id: string | null; delivered: boolean; created: string | number }>(

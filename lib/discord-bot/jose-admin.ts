@@ -2,6 +2,8 @@
 // heard from it (`adminSeen`, milliseconds). null: it has never heard from it, as with a JoSe Admin that was started
 // before it began to report; then nothing is known, and the owner is told of each new order instead, so that JoSe Admin
 // can be started by hand. The owner's cards are in #pesanan-jose.
+// While it is off nothing can be paid in either shop, by QR or from the wallet (owner, 24 Dec 2026): a QR would be paid
+// with nobody reading it. QRs still in a chat when it goes off are taken back.
 // No table: what has been said already is read from that channel.
 import "server-only";
 import { discord, type BotConfig, type MessageBody } from "./api";
@@ -10,10 +12,27 @@ import { rupiah, WAIT } from "./jose-ui";
 import { COLOR } from "./look";
 import { ORDERS_CHANNEL } from "./names";
 
-export const ADMIN_SILENT = 10 * 60_000;
+// JoSe Admin reports every minute, so this is two reports missed.
+export const ADMIN_SILENT = 150_000;
+// How long after it went silent the runs still look for open QRs. Later runs leave the database asleep.
+const SWEEP_FOR = 5 * 60_000;
 
-/** True only when the server has heard from JoSe Admin before and not in the last 10 minutes. */
+/** True only when the server has heard from JoSe Admin before and not in the last 2.5 minutes. */
 export const adminDown = (seen: number | null | undefined, now = Date.now()): boolean => seen != null && now - seen > ADMIN_SILENT;
+
+/** It has just gone silent: the time to take the open QRs back. */
+export const justDown = (seen: number | null | undefined, now = Date.now()): boolean => adminDown(seen, now) && now - seen! <= ADMIN_SILENT + SWEEP_FOR;
+
+/** Asked before anything is sold or paid from a wallet. The look changes nothing on the account server. When the server
+ *  does not answer, this says false: the sale that follows cannot be made then either. */
+export async function paymentsClosed(door: { salesToTell(): Promise<{ adminSeen?: number | null }> }): Promise<boolean> {
+  try {
+    return adminDown((await door.salesToTell()).adminSeen);
+  } catch (err) {
+    console.error("JoSe account server did not answer", err instanceof Error ? err.name : "error");
+    return false;
+  }
+}
 
 export const DOWN_TITLE = "😿 JoSe Admin mati";
 
@@ -92,7 +111,7 @@ export async function watchAdmin(cfg: BotConfig, seen: number | null | undefined
           embeds: [
             {
               title: DOWN_TITLE,
-              description: `${since} Selama mati, pembayaran tidak terbaca dan kode tidak terkirim. Nyalakan JoSe Admin di komputermu.`,
+              description: `${since} Semua pembayaran di bot ditutup sampai JoSe Admin aktif lagi: tidak ada QR baru, saldo tidak bisa dipakai, dan QR yang masih terbuka dicabut. Nyalakan JoSe Admin di komputermu.`,
               color: WAIT,
             },
           ],
@@ -105,7 +124,7 @@ export async function watchAdmin(cfg: BotConfig, seen: number | null | undefined
   }
   if (open) {
     // The old card stops counting as open, and a new message says it is over: an edit would not notify.
-    await ownerCard(cfg, channel, { embeds: [{ title: "😸 Meong! JoSe Admin aktif lagi", description: "Cek juga kartu pesanan yang belum terkirim.", color: COLOR }] }, `u${open.id}`);
+    await ownerCard(cfg, channel, { embeds: [{ title: "😸 Meong! JoSe Admin aktif lagi", description: "Pembayaran dibuka lagi. Cek juga kartu pesanan yang belum terkirim.", color: COLOR }] }, `u${open.id}`);
     await discord("PATCH", `/channels/${channel}/messages/${open.id}`, cfg.token, { embeds: [{ title: "😸 JoSe Admin sempat mati", color: COLOR }] });
   }
   warned = false;

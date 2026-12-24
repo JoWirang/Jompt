@@ -9,8 +9,9 @@ import { closeCards } from "@/lib/discord-bot/jose-deliver";
 import { telegramDoor, type TelegramPaidSale } from "./akun";
 import { botToken, dropMessage, isBlocked, TelegramError, tg } from "./api";
 import { blockedCard, TG_ORDER_BUTTON } from "./cards";
+import { banner } from "./menu-ui";
 import { tgStore, type SentSale, type TgOrder } from "./store";
-import { codeKeyboard, codeText, downloadLink, renewedText, reminderKeyboard, reminderText, topUpCode, topUpKeyboard, topUpText, type Code } from "./ui";
+import { closedQrText, codeKeyboard, codeText, downloadLink, qrKeyboard, renewedText, reminderKeyboard, reminderText, topUpCode, topUpKeyboard, topUpText, type Code } from "./ui";
 
 // Sales per run: one takes up to 6 of the Worker's 50 calls per request (two to the database, up to four to Telegram).
 const PER_RUN = 6;
@@ -128,6 +129,8 @@ export async function remindTelegram(): Promise<TgDelivery> {
   const door = telegramDoor();
   if (!door || !botToken()) return nothing();
   const { sales, adminSeen } = await door.salesEnding();
+  // Nothing to hurry anybody with while payments are closed. Not reported, so it follows if the QR is still good then.
+  if (adminDown(adminSeen)) return nothing();
   const out = { ...nothing(), pending: sales.length };
   if (!sales.length) return out;
   const orders = await tgStore()
@@ -140,7 +143,7 @@ export async function remindTelegram(): Promise<TgDelivery> {
     // Without knowing what is being bought there is no button: a new QR needs to know it.
     const code: Code | null = !info ? null : kind !== "t" ? kind : info.amount ? topUpCode(info.amount) : null;
     try {
-      const sent = await tg<{ message_id: number }>("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind, adminDown(adminSeen)), parse_mode: "HTML", ...(code ? { reply_markup: reminderKeyboard(lang, code, sale.order) } : {}) });
+      const sent = await tg<{ message_id: number }>("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind), parse_mode: "HTML", ...(code ? { reply_markup: reminderKeyboard(lang, code, sale.order) } : {}) });
       out.sent.push(sale.order);
       if (info) await tgStore().reminded(sale.order, sent.message_id).catch((err) => console.error("JoSe Telegram reminder could not be noted", why(err)));
     } catch (err) {
@@ -153,4 +156,30 @@ export async function remindTelegram(): Promise<TgDelivery> {
   }
   if (out.sent.length > 0) await door.salesReminded(out.sent).catch((err) => console.error("JoSe Telegram reminders could not be reported", why(err)));
   return out;
+}
+
+// JoSe Admin has just gone silent: a QR still in a chat could be paid with nobody reading it. The QR picture is swapped
+// for the cat (an edit notifies nobody) and the two buttons stay, for who has paid already and for later. A reminder,
+// which says to pay now, is deleted. A message that cannot be changed is deleted. Says how many QRs were taken back.
+export async function closeTelegramQrs(): Promise<number> {
+  if (!botToken()) return 0;
+  let closed = 0;
+  for (const order of await tgStore().openQrs(20)) {
+    const code: Code | null = order.kind !== "t" ? order.kind : order.amount ? topUpCode(order.amount) : null;
+    if (order.reminderMessage) await dropMessage(order.user, order.reminderMessage);
+    try {
+      await tg("editMessageMedia", {
+        chat_id: order.user,
+        message_id: order.qrMessage,
+        media: { type: "photo", media: banner("home", order.lang), caption: closedQrText(order.lang), parse_mode: "HTML" },
+        ...(code ? { reply_markup: qrKeyboard(order.lang, code, order.order) } : {}),
+      });
+      closed++;
+    } catch (err) {
+      console.error("JoSe Telegram open QR could not be changed", why(err));
+      await dropMessage(order.user, order.qrMessage!);
+    }
+    await tgStore().closedQr(order.order).catch((err) => console.error("JoSe Telegram open QR could not be noted", why(err)));
+  }
+  return closed;
 }

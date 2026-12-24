@@ -82,16 +82,22 @@ The shop's texts speak as its cat (a face at the start, "🐾 Jompt Cat" at the 
 
 ### Is JoSe Admin running? (`jose-admin.ts`)
 
-Payments are only read while JoSe Admin runs on the owner's computer. The account server is asked to say when it last
-heard from it: `adminSeen` (milliseconds, `null` for never) on the answers of `openSale`, `salesToTell` and
+Payments are only read while JoSe Admin runs on the owner's computer. It reports to the account server about once a
+minute, and the server says when it last heard from it: `adminSeen` (milliseconds, `null` for never) on the answers of `openSale`, `salesToTell` and
 `salesEnding`, on both doors.
 
 - **While the server does not send it, or says `null`** (never heard of JoSe Admin, as right after the server went
   online): each new order (both shops) puts one card in `#pesanan-jose` that mentions the owner, so that JoSe Admin can
   be started. Buyers are not told that the check is off.
-- **Once it does**: silent for more than 10 minutes means off. The owner gets one card, and one more when it is back.
-  Buyers are told on the QR, in the reminder and after **Saya sudah bayar** that the check is done by hand. The
-  per-order card stops.
+- **Once it does**: silent for more than 2.5 minutes (two reports missed) means off, and **nothing can be paid** in
+  either shop: buying, renewing, topping up, **QR baru** and paying from the wallet answer "pembayaran lagi ditutup".
+  No sale is made and no reminder is sent. The owner gets one card, and one more when it is back. The per-order card
+  stops.
+- **Just after it goes off** (the runs of the next 5 minutes), the QRs still in chats are taken back: the picture is
+  removed by editing the message, so nobody is notified, **Saya sudah bayar** and **QR baru** stay, and a reminder is
+  deleted. In Telegram the QR picture is swapped for the cat. Threads and orders of the last 7 days are looked at, at
+  most 8 threads in Discord and 20 QRs a run in Telegram. A screenshot of a QR can still be paid; **Saya sudah bayar**
+  then says it is checked by hand.
 
 ### Selling JoSe (`jose-shop.ts`, `jose-deliver.ts`)
 
@@ -221,7 +227,7 @@ it. Discord and Telegram balances are separate.
 | `lib/discord-bot/jose-wallet.ts` | What both bots know about the wallet: the price, the top-up amounts, the request number. |
 | `lib/discord-bot/jose-deliver.ts` + `app/api/discord/sales/route.ts` | The every-minute run that writes paid sales in their threads. |
 | `lib/discord-bot/jose-ui.ts` | The shop's cards and texts. |
-| `lib/discord-bot/jose-admin.ts` | The owner's alerts about JoSe Admin, for both shops. |
+| `lib/discord-bot/jose-admin.ts` | Whether JoSe Admin is running, for both shops: closing payments, and the owner's alerts. |
 | `lib/discord-bot/jose-menu-ui.ts`, `jose-menu.ts`, `jose-orders.ts` | The shop menu and the list of orders. |
 | `lib/discord-bot/jose-guild.ts` | The server owner and the channel list, for the JoSe files. |
 | `lib/discord-bot/jose-roles.ts` + `app/api/discord/roles/route.ts` | The 10-minute run that gives and takes the role Pembeli. |

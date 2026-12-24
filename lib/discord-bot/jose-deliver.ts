@@ -8,7 +8,7 @@ import { joseDoor, type BotDiscord, type PaidSale } from "./jose-akun";
 import { adminDown } from "./jose-admin";
 import { guildChannels, ownerOf, textChannel } from "./jose-guild";
 import { orderIndex, type WrittenOrder } from "./jose-orders";
-import { codeMessage, DONE, reminderMessage, renewedMark, renewedMessage, topUpMessage, type Kind } from "./jose-ui";
+import { closedQrEmbed, codeMessage, DONE, reminderMessage, renewedMark, renewedMessage, topUpMessage, type Kind } from "./jose-ui";
 import { chosenAmount } from "./jose-wallet";
 import { ORDERS_CHANNEL, VERIFY_CHANNEL } from "./names";
 import type { Lang } from "./text";
@@ -29,7 +29,8 @@ export interface Stored {
   id: string;
   content?: string;
   author?: { id?: string; bot?: boolean };
-  embeds?: { color?: number }[];
+  embeds?: { color?: number; image?: unknown }[];
+  attachments?: unknown[];
   components?: unknown[];
 }
 
@@ -65,6 +66,29 @@ export async function dropPayMessages(cfg: BotConfig, thread: string, history: S
       await discord("PATCH", `/channels/${thread}/messages/${m.id}`, cfg.token, { components: [] }).catch(() => undefined);
     }
   }
+}
+
+// JoSe Admin has just gone silent: a QR still in a thread could be paid with nobody reading it. Its picture is taken off
+// the message (an edit notifies nobody) and the two buttons stay, for who has paid already and for later. A reminder,
+// which says to pay now, is deleted. Says how many QRs were taken back.
+export async function closeOpenQrs(cfg: BotConfig): Promise<number> {
+  let closed = 0;
+  for (const thread of await orderIndex().openThreads(8)) {
+    try {
+      for (const m of (await historyOf(cfg, thread)) ?? []) {
+        const info = payInfo(m);
+        if (!info || !orderOn(m, PAY_BUTTON)) continue;
+        if (!customIds(m).some((id) => PAY_BUTTON.exec(id)?.[1] === "done")) await discord("DELETE", `/channels/${thread}/messages/${m.id}`, cfg.token);
+        else if (m.attachments?.length || m.embeds?.some((e) => e.image)) {
+          await discord("PATCH", `/channels/${thread}/messages/${m.id}`, cfg.token, { embeds: [closedQrEmbed(info.lang)], attachments: [] });
+          closed++;
+        }
+      }
+    } catch (err) {
+      console.error("JoSe open QR could not be taken back", err instanceof Error ? err.message : err);
+    }
+  }
+  return closed;
 }
 
 // The code or the new end date is already there.
@@ -220,6 +244,8 @@ export async function remindSales(cfg: BotConfig): Promise<Delivery> {
   const door = joseDoor();
   if (!door) return { pending: 0, sent: [], failed: [] };
   const { sales, adminSeen } = await door.salesEnding();
+  // Nothing to hurry anybody with while payments are closed. Not reported, so it follows if the QR is still good then.
+  if (adminDown(adminSeen)) return { pending: 0, sent: [], failed: [] };
   const sent: string[] = [];
   const failed: string[] = [];
   for (const sale of sales) {
@@ -228,7 +254,7 @@ export async function remindSales(cfg: BotConfig): Promise<Delivery> {
       if (history) {
         const info = history.filter((m) => orderOn(m, PAY_BUTTON) === sale.order).map(payInfo).find(Boolean);
         const kind = sale.topup ? "topup" : (info?.kind ?? null);
-        const message = reminderMessage(info?.lang ?? "id", kind, sale.user, sale.order, sale.until, adminDown(adminSeen), info?.amount ? chosenAmount(info.amount) : undefined);
+        const message = reminderMessage(info?.lang ?? "id", kind, sale.user, sale.order, sale.until, info?.amount ? chosenAmount(info.amount) : undefined);
         await discord("POST", `/channels/${sale.place}/messages`, cfg.token, { ...message, nonce: `r${sale.order}${Math.floor(sale.until / 1000)}`.slice(0, 25), enforce_nonce: true });
       }
       sent.push(sale.order);

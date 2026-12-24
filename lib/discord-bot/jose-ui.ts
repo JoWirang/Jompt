@@ -23,13 +23,24 @@ export const button = (style: number, label: string, custom_id: string) => ({ ty
 export const linkButton = (label: string, url: string) => ({ type: 2, style: 5, label, url });
 export const row = (...buttons: unknown[]) => ({ type: 1, components: buttons });
 const ping = (buyer: string) => ({ parse: [], users: [buyer] });
-// While JoSe Admin is off the payment is not read by itself.
-const manualNote = (lang: Lang) =>
+// While JoSe Admin is off nothing can be paid (jose-admin.ts).
+export const pausedText = (lang: Lang) =>
   T(
     lang,
-    "😿 **Pengecekan otomatis lagi mati.** Sesudah bayar, tekan **Saya sudah bayar** supaya dicek manual. Bisa lebih lama dari biasanya.",
-    "😿 **Automatic checking is off right now.** After paying, press **I have paid** so it is checked by hand. It can take longer than usual.",
+    "😿 **Meong, pembayaran lagi ditutup sebentar.** Pengecekan pembayarannya sedang mati. Coba lagi nanti.",
+    "😿 **Meow, payments are closed for a moment.** Payment checking is off. Try again later.",
   );
+// What a QR message turns into when JoSe Admin goes off: its picture is taken off, its two buttons stay.
+export const closedQrEmbed = (lang: Lang): Embed => ({
+  title: T(lang, "😿 Meong, pembayaran lagi ditutup", "😿 Meow, payments are closed for now"),
+  description: T(
+    lang,
+    "Pengecekan pembayaran sedang mati, jadi QR ini dicabut dulu. Jangan bayar sekarang.\n\nSudah terlanjur bayar? Tekan **Saya sudah bayar** supaya dicek. Mau lanjut nanti? Tekan **QR baru**.",
+    "Payment checking is off, so this QR has been taken back. Please do not pay now.\n\nAlready paid? Press **I have paid** so it gets checked. To carry on later, press **New QR**.",
+  ),
+  color: WAIT,
+  footer: { text: FOOTER },
+});
 
 export const SHOP_TEXT = {
   offerTitle: { id: "JoSe: semua agent Muse kamu, dalam satu obrolan.", en: "JoSe: all your Muse agents in one chat." },
@@ -115,7 +126,7 @@ const newQrButton = (lang: Lang, kind: Kind, order: string, base?: number) => bu
 
 // The QR, its amount already filled in. The picture is attached to the same message as `file`. `until` is written as
 // Discord time, so the countdown runs by itself.
-export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, amount: number, until: number, file: string, manual = false): MessageBody {
+export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, amount: number, until: number, file: string): MessageBody {
   const sum = rupiah(lang, amount);
   const renew = kind === "renew";
   const topup = kind === "topup";
@@ -129,14 +140,14 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
           `Scan QR ini. Jumlahnya sudah terisi: **${sum}**.${whole}`,
           "Buka Discord di HP? Simpan gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet kamu.",
           "Nama yang muncul harus **Jompt**. Jangan ubah jumlahnya, karena dari situ kami mengenali pembayaranmu.",
-          `${topup ? "Saldonya masuk" : renew ? "Kabar perpanjangannya dikirim" : "Kodenya dikirim"} di sini, ${manual ? "sesudah dicek" : "otomatis"}.`,
+          `${topup ? "Saldonya masuk" : renew ? "Kabar perpanjangannya dikirim" : "Kodenya dikirim"} di sini, otomatis.`,
           `Berlaku sampai ${at} (${left}). Lewat waktu? Tekan **QR baru**.`,
         ]
       : [
           `Scan this QR. The amount is already filled in: **${sum}**.${whole}`,
           "Reading this on your phone? Save the picture and pick it from the gallery in your bank or e-wallet app.",
           "The name shown must be **Jompt**. Please do not change the amount: it is how we recognise your payment.",
-          `${topup ? "Your balance is added" : renew ? "Your renewal is confirmed" : "Your code arrives"} here ${manual ? "after the check" : "by itself"}.`,
+          `${topup ? "Your balance is added" : renew ? "Your renewal is confirmed" : "Your code arrives"} here by itself.`,
           "QRIS works with Indonesian banks and e-wallets.",
           `Good until ${at} (${left}). Too late? Press **New QR**.`,
         ];
@@ -150,7 +161,7 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
           : renew
             ? T(lang, "😺 Meong! Bayar perpanjangan 1 bulan", "😺 Meow! Pay for your 1-month renewal")
             : T(lang, "😺 Meong! Bayar JoSe 1 bulan", "😺 Meow! Pay for 1 month of JoSe"),
-        description: [...text, manual ? manualNote(lang) : T(lang, "😽 *Kucingnya nungguin di sini, ya.*", "😽 *The cat waits right here.*")].join("\n\n"),
+        description: [...text, T(lang, "😽 *Kucingnya nungguin di sini, ya.*", "😽 *The cat waits right here.*")].join("\n\n"),
         color: COLOR,
         image: { url: `attachment://${file}` },
         footer: { text: `${steps(lang, 2)}\n${FOOTER}` },
@@ -163,19 +174,17 @@ export function qrMessage(lang: Lang, kind: Kind, buyer: string, order: string, 
 // Five minutes before the QR runs out, in the buyer's thread. `kind` is null when the QR message is not there any
 // more: then there is no button, because a new QR has to know what is being bought. `base`: the chosen amount of a
 // top-up, which its "New QR" needs.
-export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, order: string, until: number, manual = false, base?: number): MessageBody {
+export function reminderMessage(lang: Lang, kind: Kind | null, buyer: string, order: string, until: number, base?: number): MessageBody {
   const left = `<t:${unix(until)}:R>`;
   const renew = kind === "renew";
   const topup = kind === "topup";
   const ask = topup ? T(lang, "Masih mau isi saldo?", "Still want to top up?") : renew ? T(lang, "Masih mau perpanjang?", "Still want to renew?") : T(lang, "Masih mau beli?", "Still want to buy?");
   const how = kind ? T(lang, "Bayar sekarang, atau tekan **QR baru**.", "Pay now, or press **New QR**.") : T(lang, "Bayar sekarang.", "Pay now.");
-  const wait = manual
-    ? T(lang, "Sudah bayar? Tekan **Saya sudah bayar** di pesan QR, karena pengecekan otomatis lagi mati.", "Already paid? Press **I have paid** on the QR message, because automatic checking is off.")
-    : topup
-      ? T(lang, "Sudah bayar? Tunggu saja, saldonya masuk otomatis.", "Already paid? Just wait, your balance is added by itself.")
-      : renew
-        ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.")
-        : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
+  const wait = topup
+    ? T(lang, "Sudah bayar? Tunggu saja, saldonya masuk otomatis.", "Already paid? Just wait, your balance is added by itself.")
+    : renew
+      ? T(lang, "Sudah bayar? Tunggu saja, kabarnya dikirim otomatis.", "Already paid? Just wait, the news arrives by itself.")
+      : T(lang, "Sudah bayar? Tunggu saja, kodenya dikirim otomatis.", "Already paid? Just wait, your code arrives by itself.");
   return {
     content: `<@${buyer}> ${T(lang, `😼 Meong! QR kamu habis ${left}.`, `😼 Meow! Your QR runs out ${left}.`)} ${ask} ${how} ${wait} 🐾`,
     allowed_mentions: ping(buyer),
