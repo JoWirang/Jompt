@@ -112,6 +112,13 @@ const SCHEMA = [
     id serial primary key, owner_id text not null, version text not null, body jsonb not null,
     status text not null default 'draft', message_id text, created_at timestamptz not null default now()
   )`,
+  // The Telegram shop (lib/telegram-bot/store.ts): updates already taken, and per order what a reply needs.
+  `create table if not exists telegram_updates (id bigint primary key, at timestamptz not null default now())`,
+  `create table if not exists telegram_orders (
+    order_id text primary key, user_id text not null, lang text not null default 'id', name text not null default '',
+    kind text not null default 'n', amount integer, qr_message bigint, sending_at timestamptz, delivered_at timestamptz,
+    blocked_at timestamptz, created_at timestamptz not null default now()
+  )`,
   `create table if not exists prd_payments (
     id uuid primary key default gen_random_uuid(),
     user_id text not null references prd_users (id) on delete cascade,

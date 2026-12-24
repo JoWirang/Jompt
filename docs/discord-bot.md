@@ -139,6 +139,9 @@ the `jose-…` category (not server-wide). **Manage Server** is only needed for 
 registration check; **Manage Channels** only for `provision`. After the rule exists they can be taken away (the rule
 keeps working without the bot). Never Administrator.
 
+The same JoSe is also sold in Telegram, see [telegram-bot.md](telegram-bot.md). Its owner cards land in the same
+`#pesanan-jose`.
+
 ## Limits of running without a server
 
 - **The welcome DM can take up to 10 minutes.** Being told of a join at once needs Discord's Gateway, a permanent

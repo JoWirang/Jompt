@@ -28,7 +28,7 @@ interface WaitContext {
 // Which cron trigger does what: each job is one request to the site itself, so each has its own time and call
 // budget. Keep in step with "triggers" in wrangler.jsonc.
 interface Job {
-  path: string;
+  path: string; // under /api/discord/, or a whole path that starts with "/"
   body: (at: number) => unknown;
   quiet?: string[]; // when the answer has all of these, nothing happened: not worth a log line
   everyMinutes?: number; // for a trigger that fires more often than this job should run
@@ -45,6 +45,11 @@ const CRONS: Record<string, Job[]> = {
     // so that whoever has just paid is not reminded). One quiet call each when there is nothing.
     { path: "sales", body: () => ({}), quiet: ['"pending":0'] },
     { path: "sales", body: () => ({ part: "remind" }), quiet: ['"pending":0'] },
+    // The same for the Telegram shop (lib/telegram-bot). Quiet, one or no door call, until it is set up.
+    { path: "/api/telegram/cron", body: () => ({ part: "sales" }), quiet: ['"pending":0'] },
+    { path: "/api/telegram/cron", body: () => ({ part: "remind" }), quiet: ['"pending":0'] },
+    // Tells Telegram where the webhook is, once the bot token and the door are there.
+    { path: "/api/telegram/cron", body: () => ({ part: "setup" }), quiet: ['"changed":false'], everyMinutes: 10 },
     // The role Pembeli, given and taken as the JoSe account server says (one quiet call when nothing changed).
     { path: "roles", body: () => ({}), quiet: ['"changes":0', '"errorCount":0'], everyMinutes: 10 },
     // Welcome DM for whoever joined since the last run.
@@ -56,7 +61,8 @@ const CRONS: Record<string, Job[]> = {
 
 async function runJob(job: Job, event: ScheduledController, env: Env, secret: string): Promise<void> {
   try {
-    const res = await env.WORKER_SELF_REFERENCE!.fetch(`https://jompt.my.id/api/discord/${job.path}`, {
+    const path = job.path.startsWith("/") ? job.path : `/api/discord/${job.path}`;
+    const res = await env.WORKER_SELF_REFERENCE!.fetch(`https://jompt.my.id${path}`, {
       method: "POST",
       headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
       body: JSON.stringify(job.body(event.scheduledTime)),

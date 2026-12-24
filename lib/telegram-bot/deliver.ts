@@ -1,0 +1,133 @@
+// What the Telegram bot sends on its own: the code (or the new end date) of a paid sale, and the reminder that a QR is
+// about to run out. Both run every minute (cron trigger, /api/telegram/cron); the delivery also when a buyer presses
+// "I have paid" or "New QR", and when the owner confirms a payment. A sale is reported as told only when the message
+// really went out.
+import "server-only";
+import { botConfig } from "@/lib/discord-bot/api";
+import { closeCards } from "@/lib/discord-bot/jose-deliver";
+import { telegramDoor, type TelegramPaidSale } from "./akun";
+import { botToken, isBlocked, tg } from "./api";
+import { blockedCard, TG_ORDER_BUTTON } from "./cards";
+import { tgStore, type TgOrder } from "./store";
+import { codeText, downloadKeyboard, downloadLink, renewedText, reminderKeyboard, reminderText } from "./ui";
+
+// Sales per run: one takes up to 4 of the Worker's 50 calls per request (two to the database, two to Telegram).
+const PER_RUN = 8;
+
+export interface TgDelivery {
+  pending: number; // what the server had to send
+  sent: string[];
+  failed: string[];
+  blocked: string[]; // the buyer blocked the bot
+  busy: string[]; // another run is sending it right now
+}
+const nothing = (): TgDelivery => ({ pending: 0, sent: [], failed: [], blocked: [], busy: [] });
+const why = (err: unknown) => (err instanceof Error ? err.message : "error");
+
+// Buyers who blocked the bot are tried again every 10 minutes, not every minute, so that one of them does not keep the
+// database awake all day. Their own press ("I have paid") tries at once.
+const BLOCKED_AGAIN = 10 * 60_000;
+const later = new Map<string, number>();
+
+async function send(sale: TelegramPaidSale, info: TgOrder | undefined): Promise<void> {
+  const lang = info?.lang ?? "id";
+  const answer = sale.answer;
+  const base = { chat_id: sale.user, parse_mode: "HTML", link_preview_options: { is_disabled: true } };
+  if (answer.result === "renewed") {
+    await tg("sendMessage", { ...base, text: renewedText(lang, answer.paidUntil) });
+    return;
+  }
+  const link = downloadLink(answer.download);
+  await tg("sendMessage", { ...base, text: codeText(lang, answer.code, Boolean(link)), ...(link ? { reply_markup: downloadKeyboard(lang, link) } : {}) });
+}
+
+// Everything that is paid and not yet sent. `first` goes before the others; `keepCard` is an order whose card in
+// #pesanan-jose the caller updates itself. Codes are never written to the log.
+export async function deliverTelegram(opts: { first?: string; keepCard?: string } = {}): Promise<TgDelivery> {
+  const door = telegramDoor();
+  if (!door || !botToken()) return nothing();
+  const { sales } = await door.salesToTell();
+  const out = { ...nothing(), pending: sales.length };
+  const due = sales.filter((s) => s.order === opts.first || (later.get(s.order) ?? 0) <= Date.now());
+  out.blocked = sales.filter((s) => !due.includes(s)).map((s) => s.order);
+  if (!due.length) return out;
+  // With more than fit in one run, each minute starts elsewhere, so that ones that keep failing do not block the rest.
+  const turn = due.length > PER_RUN ? Math.floor(Date.now() / 60_000) % due.length : 0;
+  const queue = [...due.slice(turn), ...due.slice(0, turn)].sort((a, b) => Number(b.order === opts.first) - Number(a.order === opts.first)).slice(0, PER_RUN);
+  const store = tgStore();
+  const orders = await store.get(queue.map((s) => s.order)).catch((err) => {
+    console.error("JoSe Telegram orders could not be read", why(err));
+    return new Map<string, TgOrder>();
+  });
+
+  for (const sale of queue) {
+    const info = orders.get(sale.order);
+    // Sent before, but the server did not hear it: report it, do not send it twice.
+    if (info?.delivered) {
+      out.sent.push(sale.order);
+      continue;
+    }
+    // Without the database the code is still sent: a second copy does less harm than none.
+    const mine = await store.claim(sale.order, sale.user).catch(() => true);
+    if (!mine) {
+      out.busy.push(sale.order);
+      continue;
+    }
+    try {
+      await send(sale, info);
+    } catch (err) {
+      await store.release(sale.order).catch(() => undefined);
+      if (isBlocked(err)) {
+        later.set(sale.order, Date.now() + BLOCKED_AGAIN);
+        out.blocked.push(sale.order);
+        if (await store.firstBlock(sale.order).catch(() => false)) await blockedCard({ name: info?.name ?? "", kind: sale.answer.result === "renewed" ? "r" : "n", order: sale.order });
+      } else {
+        out.failed.push(sale.order);
+        console.error("JoSe Telegram sale could not be sent", why(err));
+      }
+      continue;
+    }
+    out.sent.push(sale.order);
+    await store.delivered(sale.order).catch((err) => console.error("JoSe Telegram order could not be marked", why(err)));
+    // The QR has served: its buttons go.
+    if (info?.qrMessage) await tg("editMessageReplyMarkup", { chat_id: sale.user, message_id: info.qrMessage }).catch(() => undefined);
+  }
+
+  if (out.sent.length > 0) {
+    await door.salesTold(out.sent).catch((err) => console.error("JoSe Telegram sales could not be reported as sent", why(err)));
+    const cfg = botConfig();
+    if (cfg) await closeCards(cfg, out.sent.filter((order) => order !== opts.keepCard), TG_ORDER_BUTTON).catch((err) => console.error("JoSe order cards could not be updated", why(err)));
+  }
+  return out;
+}
+
+// The reminder, once per QR: the server keeps who is due and who has had it. A buyer who blocked the bot counts as
+// reminded. One takes one call, so all 20 fit in one run.
+export async function remindTelegram(): Promise<TgDelivery> {
+  const door = telegramDoor();
+  if (!door || !botToken()) return nothing();
+  const { sales } = await door.salesEnding();
+  const out = { ...nothing(), pending: sales.length };
+  if (!sales.length) return out;
+  const orders = await tgStore()
+    .get(sales.map((s) => s.order))
+    .catch(() => new Map<string, TgOrder>());
+  for (const sale of sales) {
+    const info = orders.get(sale.order);
+    const lang = info?.lang ?? "id";
+    const kind = info?.kind ?? "n";
+    try {
+      // Without knowing what is being bought there is no button: a new QR needs to know it.
+      await tg("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind), parse_mode: "HTML", ...(info ? { reply_markup: reminderKeyboard(lang, kind, sale.order) } : {}) });
+      out.sent.push(sale.order);
+    } catch (err) {
+      if (isBlocked(err)) out.sent.push(sale.order);
+      else {
+        out.failed.push(sale.order);
+        console.error("JoSe Telegram reminder could not be sent", why(err));
+      }
+    }
+  }
+  if (out.sent.length > 0) await door.salesReminded(out.sent).catch((err) => console.error("JoSe Telegram reminders could not be reported", why(err)));
+  return out;
+}

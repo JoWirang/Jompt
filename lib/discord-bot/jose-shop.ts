@@ -23,6 +23,8 @@ import { ORDERS_CHANNEL } from "./names";
 import { reply } from "./search";
 import type { Lang } from "./text";
 import type { Interaction } from "./types";
+import { TG_ORDER_BUTTON } from "@/lib/telegram-bot/cards";
+import { telegramOwnerPress } from "@/lib/telegram-bot/owner";
 
 export { WANT_BUTTON };
 
@@ -241,6 +243,16 @@ async function ownerPress(i: Interaction, action: "ok" | "new", buyerLang: Lang,
 const BUY_BUTTON = /^jose:buy:(new|renew)$/;
 
 export async function shopComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
+  const telegram = TG_ORDER_BUTTON.exec(i.data?.custom_id ?? "");
+  if (telegram) {
+    // The owner's card of a Telegram order, in the same channel as the Discord ones.
+    try {
+      return await telegramOwnerPress(i, telegram[1] as "ok" | "new", telegram[2] as Lang, telegram[3]);
+    } catch (err) {
+      console.error("JoSe shop failed", err instanceof Error ? err.message : err);
+      return say(failed("id"));
+    }
+  }
   const id = i.data?.custom_id ?? "";
   const bought = BUY_BUTTON.exec(id);
   const pay = PAY_BUTTON.exec(id);
@@ -263,7 +275,7 @@ export async function shopComponent(i: Interaction, lang: Lang): Promise<unknown
 // owner's buttons change the message they are on, so no "thinking…" note is put under it.
 export const shopDeferral = {
   component: (id: string) => {
-    if (ORDER_BUTTON.test(id) || PAY_BUTTON.exec(id)?.[1] === "new") return { type: 6 as const, ephemeral: false };
+    if (ORDER_BUTTON.test(id) || TG_ORDER_BUTTON.test(id) || PAY_BUTTON.exec(id)?.[1] === "new") return { type: 6 as const, ephemeral: false };
     return id === WANT_BUTTON || BUY_BUTTON.test(id) || PAY_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : null;
   },
 };
