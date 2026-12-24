@@ -1,0 +1,492 @@
+// Offline check of the JoSe Telegram bot (lib/telegram-bot/): the webhook gate, buying, QR codes, delivery, reminders,
+// the owner's button and the group rules, with a stand-in for the account server's door, a fake Telegram, a fake
+// Discord and a table in memory. No network, no database, no real token.
+//   npm run telegram:check
+import { POST } from "../app/api/telegram/route";
+import { announcementBody } from "../lib/discord-bot/jose";
+import { shopComponent, shopDeferral } from "../lib/discord-bot/jose-shop";
+import type { Interaction } from "../lib/discord-bot/types";
+import { telegramAkunHooks, type BotTelegram, type TelegramPaidSale } from "../lib/telegram-bot/akun";
+import { tg, type TgUpdate } from "../lib/telegram-bot/api";
+import { announceTelegram } from "../lib/telegram-bot/announce";
+import { deliverTelegram, remindTelegram } from "../lib/telegram-bot/deliver";
+import { handleUpdate } from "../lib/telegram-bot/handle";
+import { setupTelegram, webhookSecret, webhookUrl } from "../lib/telegram-bot/setup";
+import { telegramStoreHooks, type TelegramStore, type TgOrder } from "../lib/telegram-bot/store";
+
+let failed = 0;
+const printed: string[] = [];
+function check(name: string, ok: boolean, extra?: unknown) {
+  process.stdout.write(`${ok ? "ok  " : "FAIL"} ${name}${ok || extra === undefined ? "" : "  " + JSON.stringify(extra)}\n`);
+  if (!ok) failed++;
+}
+// Everything the bot logs is kept, to show at the end that no line holds the token.
+for (const name of ["log", "error", "warn", "info"] as const) console[name] = (...args: unknown[]) => void printed.push(args.map((a) => (a instanceof Error ? `${a.message} ${a.stack}` : String(a))).join(" "));
+
+const env = process.env as Record<string, string | undefined>;
+const TOKEN = "123456789:AAH-secret-token-for-the-check";
+const GUILD = "111222333444555777";
+const OWNER = "100000000000000001";
+const STRANGER = "200000000000000002";
+const ORDERS = "700000000000000001";
+env.DISCORD_BOT_TOKEN = "d.i.s";
+env.DISCORD_CLIENT_ID = "111222333444555666";
+env.DISCORD_GUILD_ID = GUILD;
+env.TELEGRAM_BOT_TOKEN = TOKEN;
+env.TELEGRAM_GROUP = "https://t.me/josebyjompt";
+delete env.TELEGRAM_JUAL;
+
+// ---- fake Telegram and Discord (global fetch) ----
+interface TgCall {
+  method: string;
+  p: Record<string, unknown>;
+  file?: { field: string; bytes: number[] };
+}
+let tgCalls: TgCall[] = [];
+let tgFail: (method: string, p: Record<string, unknown>) => { code: number; description: string } | "throw" | null = () => null;
+let messageId = 100;
+const members: Record<string, string> = {};
+let webhook: Record<string, unknown> = { url: "" };
+interface Card {
+  id: string;
+  author: { bot: boolean };
+  content?: string;
+  embeds?: { title?: string; fields?: { name: string; value: string }[] }[];
+  components?: { components: { custom_id: string; label: string }[] }[];
+}
+let cards: Card[] = [];
+let discordCalls: string[] = [];
+
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
+globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+  const url = new URL(String(input));
+  if (url.hostname === "api.telegram.org") {
+    const [, bot, method] = url.pathname.split("/");
+    if (bot !== `bot${TOKEN}`) return json({ ok: false, error_code: 401, description: "Unauthorized" }, 401);
+    const p: Record<string, unknown> = {};
+    let file: TgCall["file"];
+    if (init.body instanceof FormData) {
+      for (const [k, v] of init.body.entries()) {
+        if (typeof v === "string") p[k] = k === "reply_markup" || k === "media" ? JSON.parse(v) : v;
+        else file = { field: k, bytes: [...new Uint8Array(await v.arrayBuffer())] };
+      }
+    } else Object.assign(p, JSON.parse(String(init.body ?? "{}")));
+    tgCalls.push({ method, p, file });
+    const fail = tgFail(method, p);
+    if (fail === "throw") throw new TypeError(`fetch failed: ${url}`);
+    if (fail) return json({ ok: false, error_code: fail.code, description: fail.description }, fail.code);
+    const ok = (result: unknown) => json({ ok: true, result });
+    if (method === "getMe") return ok({ id: 1, username: "JoSeTestBot" });
+    if (method === "getChatMember") return ok({ status: members[String(p.user_id)] ?? "member" });
+    if (method === "getWebhookInfo") return ok(webhook);
+    if (method === "setWebhook") {
+      webhook = { url: p.url, allowed_updates: p.allowed_updates };
+      return ok(true);
+    }
+    if (method === "sendPhoto" || method === "sendMessage") return ok({ message_id: ++messageId });
+    return ok(true);
+  }
+  const path = url.pathname.replace("/api/v10", "");
+  const method = init.method ?? "GET";
+  discordCalls.push(`${method} ${path}`);
+  const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+  if (path === `/guilds/${GUILD}/channels`) return json([{ id: ORDERS, name: "pesanan-jose", type: 0 }]);
+  if (path === `/guilds/${GUILD}`) return json({ id: GUILD, owner_id: OWNER });
+  if (path === `/channels/${ORDERS}/messages` && method === "GET") return json([...cards].reverse());
+  if (path === `/channels/${ORDERS}/messages` && method === "POST") {
+    const card = { ...(body as object), id: String(900000 + cards.length), author: { bot: true } } as Card;
+    cards.push(card);
+    return json({ id: card.id });
+  }
+  const patched = cards.find((c) => path === `/channels/${ORDERS}/messages/${c.id}`);
+  if (patched && method === "PATCH") {
+    Object.assign(patched, body);
+    return json({ id: patched.id });
+  }
+  return json({ message: "Unknown", code: 10000 }, 404);
+}) as typeof fetch;
+
+// ---- the table in memory ----
+const rows = new Map<string, TgOrder & { sending: boolean; blocked: boolean }>();
+const updates = new Set<number>();
+const blank = (order: string, user: string) => ({ order, user, lang: "id" as const, name: "", kind: "n" as const, amount: null, qrMessage: null, delivered: false, sending: false, blocked: false });
+const memory: TelegramStore = {
+  async firstSight(id) {
+    if (updates.has(id)) return false;
+    updates.add(id);
+    return true;
+  },
+  async get(orders) {
+    return new Map(orders.filter((o) => rows.has(o)).map((o) => [o, { ...rows.get(o)! }]));
+  },
+  async save(o) {
+    rows.set(o.order, { ...(rows.get(o.order) ?? blank(o.order, o.user)), ...o });
+  },
+  async claim(order, user) {
+    const row = rows.get(order) ?? blank(order, user);
+    rows.set(order, row);
+    if (row.delivered || row.sending) return false;
+    row.sending = true;
+    return true;
+  },
+  async release(order) {
+    const row = rows.get(order);
+    if (row) row.sending = false;
+  },
+  async delivered(order) {
+    const row = rows.get(order);
+    if (row) Object.assign(row, { delivered: true, sending: false });
+  },
+  async firstBlock(order) {
+    const row = rows.get(order);
+    if (!row || row.blocked) return false;
+    row.blocked = true;
+    return true;
+  },
+  async cleanUp() {},
+};
+telegramStoreHooks.store = memory;
+
+// ---- the stand-in for the account server ----
+const PNG = [0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4];
+let doorLog: { method: string; arg: unknown }[] = [];
+let toTell: TelegramPaidSale[] = [];
+let ending: { order: string; user: string; until: number }[] = [];
+let canRenew = true;
+let openError: string | null = null;
+let confirmAnswer: "done" | "held" | "unknown" = "done";
+const UNTIL = Date.UTC(2026, 11, 24, 3, 15); // 10.15 WIB
+const orderId = (user: string, renew: boolean) => `ord${user}${renew ? "r" : "n"}abcdef`.slice(0, 16);
+const door: BotTelegram = {
+  async customer(who) {
+    doorLog.push({ method: "customer", arg: who });
+    return { canRenew, paidUntil: null };
+  },
+  async openSale(wish) {
+    doorLog.push({ method: "openSale", arg: wish });
+    if (openError) throw new Error(openError);
+    if (wish.renew && !canRenew) return { result: "cannot_renew" };
+    return { result: "open", order: orderId(wish.user, wish.renew), amount: 20000, qris: "000201", picture: new Uint8Array(PNG), until: UNTIL };
+  },
+  async salesToTell() {
+    doorLog.push({ method: "salesToTell", arg: null });
+    return { sales: toTell.slice(0, 20) };
+  },
+  async salesTold(orders) {
+    doorLog.push({ method: "salesTold", arg: orders });
+    toTell = toTell.filter((s) => !orders.includes(s.order));
+    return { ok: true };
+  },
+  async salesEnding() {
+    doorLog.push({ method: "salesEnding", arg: null });
+    return { sales: ending };
+  },
+  async salesReminded(orders) {
+    doorLog.push({ method: "salesReminded", arg: orders });
+    ending = ending.filter((s) => !orders.includes(s.order));
+    return { ok: true };
+  },
+  async confirmSale(sale) {
+    doorLog.push({ method: "confirmSale", arg: sale });
+    if (confirmAnswer === "done") toTell.push({ order: sale.order, user: "55", answer: { result: "code", code: "JOSE-OWNR-CODE-1234", months: 1, download: null } });
+    return { result: confirmAnswer };
+  },
+};
+telegramAkunHooks.door = door;
+
+// ---- helpers ----
+let updateId = 1000;
+const person = (id: number, lang = "id", name = "Budi") => ({ id, first_name: name, language_code: lang });
+const privateText = (id: number, text: string, lang = "id"): TgUpdate => ({ update_id: ++updateId, message: { message_id: ++messageId, chat: { id, type: "private" }, from: person(id, lang), text } });
+const press = (id: number, data: string, message: { message_id?: number; photo?: boolean; type?: "private" | "supergroup"; lang?: string; name?: string } = {}): TgUpdate => ({
+  update_id: ++updateId,
+  callback_query: {
+    id: `cb${updateId}`,
+    from: person(id, message.lang, message.name),
+    data,
+    message: { message_id: message.message_id ?? 1, chat: { id: message.type === "supergroup" ? -100 : id, type: message.type ?? "private" }, ...(message.photo === false ? {} : { photo: [{}] }) },
+  },
+});
+const groupText = (text: string, from = 77, extra: Record<string, unknown> = {}): TgUpdate => ({ update_id: ++updateId, message: { message_id: ++messageId, chat: { id: -100, type: "supergroup", username: "josebyjompt" }, from: person(from), text, ...extra } });
+const reset = () => {
+  tgCalls = [];
+  doorLog = [];
+  discordCalls = [];
+};
+const did = (method: string) => tgCalls.filter((c) => c.method === method);
+const asked = (method: string) => doorLog.filter((l) => l.method === method).map((l) => l.arg);
+type Button = { text: string; callback_data?: string; url?: string };
+const buttons = (c: TgCall | undefined): Button[] => ((c?.p.reply_markup as { inline_keyboard?: Button[][] } | undefined)?.inline_keyboard ?? []).flat();
+const sentText = () => tgCalls.filter((c) => c.method === "sendMessage" || c.method === "sendPhoto").map((c) => String(c.p.text ?? c.p.caption ?? ""));
+
+async function main() {
+  // ---- the webhook ----
+  const hook = (secret: string | null, body: unknown = privateText(1, "/start")) =>
+    POST(new Request("https://jompt.my.id/api/telegram", { method: "POST", headers: secret === null ? {} : { "x-telegram-bot-api-secret-token": secret }, body: JSON.stringify(body) }));
+  reset();
+  const without = await hook(null);
+  const wrong = await hook("0".repeat(64));
+  check("webhook without the secret or with a wrong one is refused and nothing is called", without.status === 403 && wrong.status === 403 && tgCalls.length === 0 && doorLog.length === 0, { without: without.status, wrong: wrong.status });
+  // With the right secret the request passes the gate; the work is put after the answer, which only a real server can do.
+  const right = await hook(await webhookSecret()).then((r) => r.status, (e: Error) => (/after/.test(e.message) ? 200 : 500));
+  check("webhook with the right secret passes the gate", right === 200, right);
+  delete env.TELEGRAM_BOT_TOKEN;
+  check("webhook without a bot token answers 503", (await hook("x")).status === 503);
+  env.TELEGRAM_BOT_TOKEN = TOKEN;
+  check("the webhook secret is made from the token and fits Telegram's rules", /^[0-9a-f]{64}$/.test(await webhookSecret()) && !(await webhookSecret()).includes("secret-token"));
+
+  // ---- the start screen ----
+  reset();
+  await handleUpdate(privateText(11, "/start beli"));
+  const start = did("sendPhoto")[0];
+  check(
+    "private /start shows the picture, the price and the four buttons, and opens no sale",
+    start?.p.photo === "https://jompt.my.id/jose/telegram-id.jpg" && String(start.p.caption).includes("Rp 20.000 per bulan") && buttons(start).map((b) => b.text).join("|") === "🛒 Beli 1 bulan|🔁 Perpanjang 1 bulan|👥 Grup JoSe|🌐 English" && buttons(start)[2].url === "https://t.me/josebyjompt" && asked("openSale").length === 0,
+    start,
+  );
+  reset();
+  await handleUpdate(privateText(12, "halo", "en-US"));
+  check("a client that is not Indonesian gets English", String(did("sendPhoto")[0]?.p.caption).includes("All your Muse agents") && buttons(did("sendPhoto")[0])[3].text === "🌐 Indonesia");
+  reset();
+  await handleUpdate(press(11, "lang:en", { message_id: 40 }));
+  const media = did("editMessageMedia")[0]?.p.media as { media?: string; caption?: string } | undefined;
+  check("the English button turns the same message into English", media?.media === "https://jompt.my.id/jose/telegram-en.jpg" && Boolean(media.caption?.includes("per month")) && did("sendPhoto").length === 0);
+
+  // ---- buying ----
+  reset();
+  const buy = press(11, "buy:id:n");
+  await handleUpdate(buy);
+  const qr = did("sendPhoto")[0];
+  const caption = [
+    "Scan QR ini. Jumlahnya sudah terisi: <b>Rp 20.000</b>.",
+    "Buka Telegram di HP yang sama? Simpan gambarnya, lalu pilih dari galeri di aplikasi bank atau e-wallet kamu.",
+    "Nama yang muncul harus <b>Jompt</b>. Jangan ubah jumlahnya, karena dari situ kami mengenali pembayaranmu.",
+    "Kodenya dikirim di sini, otomatis. Berlaku sampai 10.15 WIB.",
+  ].join("\n");
+  check("Beli answers the press first, opens the sale for this person and sends the server's own picture", tgCalls[0]?.method === "answerCallbackQuery" && JSON.stringify(asked("openSale")) === JSON.stringify([{ user: "11", renew: false }]) && qr?.file?.field === "photo" && JSON.stringify(qr.file.bytes) === JSON.stringify(PNG) && qr.p.chat_id === "11", { calls: tgCalls.map((c) => c.method) });
+  check("the QR text is the agreed one", qr?.p.caption === caption && qr.p.parse_mode === "HTML", qr?.p.caption);
+  check("under the QR: I have paid and New QR, each within 64 bytes", buttons(qr).map((b) => b.text).join("|") === "✅ Saya sudah bayar|🔄 QR baru" && buttons(qr).every((b) => Buffer.byteLength(b.callback_data ?? "") <= 64), buttons(qr));
+  const order = orderId("11", false);
+  check("the order is kept with its buyer, language and QR message", rows.get(order)?.user === "11" && rows.get(order)?.amount === 20000 && rows.get(order)?.name === "Budi" && rows.get(order)?.qrMessage === messageId);
+  await handleUpdate(buy);
+  check("the same update twice makes one QR", did("sendPhoto").length === 1 && asked("openSale").length === 1);
+  updates.add(5);
+  await handleUpdate({ ...press(11, "buy:id:n"), update_id: 5 });
+  check("an update already taken by another instance does nothing", did("sendPhoto").length === 1 && asked("openSale").length === 1);
+
+  const qrId = rows.get(order)!.qrMessage!;
+  reset();
+  await handleUpdate(press(11, `qr:id:n:${order}`, { message_id: qrId }));
+  const swapped = did("editMessageMedia")[0];
+  check("New QR replaces the picture in the same message", swapped?.p.message_id === String(qrId) && swapped.file?.field === "qr" && (swapped.p.media as { media: string }).media === "attach://qr" && did("sendPhoto").length === 0 && rows.get(order)?.qrMessage === qrId, tgCalls.map((c) => c.method));
+  reset();
+  tgFail = (m) => (m === "editMessageMedia" ? { code: 400, description: "Bad Request: message to edit not found" } : null);
+  await handleUpdate(press(11, `qr:id:n:${order}`, { message_id: qrId }));
+  check("New QR on a deleted message sends a new one", did("sendPhoto").length === 1 && rows.get(order)?.qrMessage === messageId);
+  tgFail = () => null;
+  reset();
+  await handleUpdate(press(99, `qr:id:n:${order}`));
+  await handleUpdate(press(99, `paid:id:n:${order}`));
+  check("somebody else's order: New QR and I have paid do nothing", asked("openSale").length === 0 && asked("salesToTell").length === 0 && sentText().length === 0 && cards.length === 0);
+
+  reset();
+  canRenew = false;
+  await handleUpdate(press(21, "buy:id:r"));
+  check("Perpanjang without a connected account: the agreed text and the Beli button", sentText().length === 1 && sentText()[0].startsWith("JoSe kamu belum tersambung ke Telegram ini.") && buttons(did("sendMessage")[0]).map((b) => b.callback_data).join() === "buy:id:n" && did("sendPhoto").length === 0);
+  canRenew = true;
+  reset();
+  openError = "no_qris";
+  await handleUpdate(press(22, "buy:id:n"));
+  check("when the shop cannot open the buyer is told, and no_qris is not asked twice", sentText()[0] === "Tokonya sedang tidak bisa dibuka. Coba lagi sebentar lagi." && asked("openSale").length === 1);
+  openError = null;
+
+  // ---- not paid yet ----
+  reset();
+  await handleUpdate(press(11, `paid:id:n:${order}`, { name: "Budi **@everyone** [x](http://y)" }));
+  const card = cards[0];
+  check("I have paid, nothing seen: the buyer is told, with that we know", sentText()[0] === "Pembayaranmu belum terlihat. Kodenya dikirim di sini otomatis begitu masuk. Kami juga sudah diberi tahu." && asked("salesToTell").length === 1, sentText());
+  check(
+    "and one card in #pesanan-jose: Telegram, name, amount, Uang masuk kirim",
+    cards.length === 1 && /Telegram/.test(card.embeds?.[0]?.title ?? "") && card.embeds![0].fields!.some((f) => f.value === "Budi (Telegram)") && card.embeds![0].fields!.some((f) => f.value === "Rp 20.000") && card.components?.[0]?.components?.[0]?.custom_id === `jose:tg:ok:id:${order}` && card.content === `<@${OWNER}>`,
+    card,
+  );
+  await handleUpdate(press(11, `paid:id:n:${order}`));
+  check("pressing it again makes no second card", cards.length === 1);
+
+  // ---- the owner's button ----
+  const ownerPress = (who: string, id: string) => shopComponent({ type: 3, guild_id: GUILD, member: { user: { id: who } }, data: { custom_id: id }, message: { content: `<@${OWNER}>` } } as Interaction, "id") as Promise<{ type: number; data?: { content?: string; components?: unknown[]; flags?: number } }>;
+  reset();
+  const stranger = await ownerPress(STRANGER, `jose:tg:ok:id:${order}`);
+  check("a button press from anybody but the owner does not confirm the sale", asked("confirmSale").length === 0 && /Cuma pemilik/.test(stranger.data?.content ?? "") && stranger.data?.flags === 64);
+  check("the owner's button is answered without a new message first", shopDeferral.component(`jose:tg:ok:id:${order}`)?.type === 6 && shopDeferral.component(`jose:tg:new:en:${order}`)?.type === 6);
+  reset();
+  const owned = await ownerPress(OWNER, `jose:tg:ok:id:${order}`);
+  check("the owner's press confirms, sends the code to the buyer and closes the card", JSON.stringify(asked("confirmSale")) === JSON.stringify([{ order }]) && sentText().some((t) => t.includes("<code>JOSE-OWNR-CODE-1234</code>")) && asked("salesTold").length === 1 && owned.type === 7 && /✅ Terkirim/.test(owned.data?.content ?? "") && owned.data?.components?.length === 0, { owned, calls: tgCalls.map((c) => c.method) });
+  check("the QR's buttons are taken off once the code is sent", did("editMessageReplyMarkup").length === 1 && rows.get(order)?.delivered === true);
+  reset();
+  await handleUpdate(press(11, `paid:id:n:${order}`));
+  await handleUpdate(press(11, `qr:id:n:${order}`));
+  check("after delivery the old buttons only say it is paid, and open no sale", asked("openSale").length === 0 && sentText().every((t) => t.startsWith("✅ Pembayaranmu sudah masuk.")) && sentText().length === 2);
+  confirmAnswer = "held";
+  const held = await ownerPress(OWNER, `jose:tg:ok:en:${order}`);
+  check("a held sale offers to send a new code", JSON.stringify(held.data?.components).includes(`jose:tg:new:en:${order}`));
+  confirmAnswer = "done";
+  cards = [];
+  rows.clear();
+  toTell = [];
+
+  // ---- delivery ----
+  const paid = (o: string, user: string, code: string, download: string | null = "https://example.com/JoSe-Setup.exe"): TelegramPaidSale => ({ order: o, user, answer: { result: "code", code, months: 1, download } });
+  rows.set("sale-a", { ...blank("sale-a", "31"), lang: "id", name: "Ani" });
+  rows.set("sale-b", { ...blank("sale-b", "32"), lang: "en", name: "Ben" });
+  toTell = [paid("sale-a", "31", "JOSE-AAAA-BBBB-CCCC"), paid("sale-b", "32", "JOSE-DDDD-EEEE-FFFF")];
+  reset();
+  tgFail = (m, p) => (m === "sendMessage" && p.chat_id === "31" ? { code: 500, description: "Internal Server Error" } : null);
+  const first = await deliverTelegram();
+  check("a code that could not be sent is not reported as sent", first.sent.join() === "sale-b" && first.failed.join() === "sale-a" && JSON.stringify(asked("salesTold")) === JSON.stringify([["sale-b"]]), first);
+  tgFail = () => null;
+  reset();
+  const second = await deliverTelegram();
+  const codeMsg = did("sendMessage")[0];
+  check(
+    "the next round sends it: the code in <code>, the steps and the download button",
+    second.sent.join() === "sale-a" && String(codeMsg?.p.text).startsWith("Pembayaran diterima. Ini kode pembelianmu: <code>JOSE-AAAA-BBBB-CCCC</code> (ketuk untuk menyalin).\n1. Unduh dan pasang JoSe.\n") && buttons(codeMsg)[0].text === "⬇️ Unduh JoSe" && buttons(codeMsg)[0].url === "https://example.com/JoSe-Setup.exe",
+    codeMsg,
+  );
+  check("nothing to send: one call to the door, nothing else", (await deliverTelegram()).pending === 0 && tgCalls.length === 1);
+
+  toTell = [{ order: "sale-c", user: "33", answer: { result: "renewed", paidUntil: Date.UTC(2027, 0, 24, 5) } }];
+  reset();
+  await deliverTelegram();
+  check("a renewal says until when", sentText()[0] === "Pembayaran diterima. JoSe kamu aktif sampai <b>24 Januari 2027</b>. Kalau JoSe-nya terkunci, tekan <b>Cek lagi</b> di sana.", sentText());
+
+  rows.set("sale-d", { ...blank("sale-d", "34"), name: "Dodi" });
+  toTell = [paid("sale-d", "34", "JOSE-GGGG-HHHH-IIII", null)];
+  cards = [];
+  reset();
+  tgFail = (m, p) => (m === "sendMessage" && p.chat_id === "34" ? { code: 403, description: "Forbidden: bot was blocked by the user" } : null);
+  const blocked1 = await deliverTelegram();
+  const blocked2 = await deliverTelegram();
+  check("a buyer who blocked the bot: not reported as sent, and the owner gets one card", blocked1.blocked.join() === "sale-d" && blocked2.blocked.join() === "sale-d" && asked("salesTold").length === 0 && cards.length === 1 && /belum sampai/.test(cards[0].embeds?.[0]?.title ?? ""), { blocked1, cards });
+  check("the card holds no code", !JSON.stringify(cards).includes("GGGG"));
+  tgFail = () => null;
+  reset();
+  await deliverTelegram();
+  check("a blocked buyer is not tried again every minute", tgCalls.length === 0 && toTell.length === 1, tgCalls);
+  await deliverTelegram({ first: "sale-d" });
+  check("once unblocked the code goes out, without a download link the group is named", sentText()[0].includes("Link unduhannya diumumkan di grup JoSe: https://t.me/josebyjompt") && buttons(did("sendMessage")[0]).length === 0 && toTell.length === 0);
+
+  rows.set("sale-e", { ...blank("sale-e", "35") });
+  toTell = [paid("sale-e", "35", "JOSE-JJJJ-KKKK-LLLL")];
+  reset();
+  await Promise.all([deliverTelegram(), deliverTelegram()]);
+  check("two runs at once send the code once", did("sendMessage").length === 1);
+
+  // ---- reminders ----
+  rows.set("rem-a", { ...blank("rem-a", "41"), lang: "en", kind: "n" });
+  rows.set("rem-b", { ...blank("rem-b", "42"), kind: "r" });
+  ending = [{ order: "rem-a", user: "41", until: UNTIL }, { order: "rem-b", user: "42", until: UNTIL }];
+  reset();
+  await remindTelegram();
+  await remindTelegram();
+  check(
+    "one reminder per QR, in the buyer's language, with New QR",
+    did("sendMessage").length === 2 && String(did("sendMessage")[0].p.text).startsWith("Your QR runs out in 5 minutes. Still want to buy?") && String(did("sendMessage")[1].p.text).includes("Masih mau perpanjang?") && buttons(did("sendMessage")[0])[0].callback_data === "qr:en:n:rem-a" && JSON.stringify(asked("salesReminded")) === JSON.stringify([["rem-a", "rem-b"]]),
+    tgCalls,
+  );
+  reset();
+  await handleUpdate(press(41, "qr:en:n:rem-a", { photo: false }));
+  check("New QR under the reminder sends a new picture", did("sendPhoto").length === 1 && did("editMessageMedia").length === 0);
+  ending = [{ order: "rem-c", user: "43", until: UNTIL }];
+  reset();
+  tgFail = () => ({ code: 403, description: "Forbidden: bot was blocked by the user" });
+  await remindTelegram();
+  check("a reminder to somebody who blocked the bot counts as sent", JSON.stringify(asked("salesReminded")) === JSON.stringify([["rem-c"]]));
+  tgFail = () => null;
+
+  // ---- the group ----
+  for (const text of ["/beli", "/start", "/beli@JoSeTestBot"]) {
+    reset();
+    await handleUpdate({ ...groupText(text), message: { ...groupText(text).message!, chat: { id: -100 - updateId, type: "supergroup" } } });
+    const answer = did("sendMessage")[0];
+    check(`group ${text}: one button to the private chat, never a QR`, did("sendPhoto").length === 0 && asked("openSale").length === 0 && buttons(answer).length === 1 && buttons(answer)[0].url === "https://t.me/JoSeTestBot?start=beli", tgCalls);
+  }
+  reset();
+  await handleUpdate(groupText("/beli@OtherBot"));
+  await handleUpdate(groupText("halo semua, gimana JoSe?"));
+  await handleUpdate(press(55, "buy:id:n", { type: "supergroup" }));
+  check("group: other bots' commands, talk and pressed buttons get nothing", sentText().length === 0 && asked("openSale").length === 0 && did("sendPhoto").length === 0 && did("answerCallbackQuery").length === 1);
+  reset();
+  printed.length = 0;
+  await handleUpdate(groupText("kode gw JOSE-7K2M-QX9P-4HTB nih", 78));
+  await handleUpdate(groupText("", 78, { text: undefined, caption: "jose-7k2m-qx9p-4htb", photo: [{}] }));
+  check("group: a purchase code is deleted, in text or caption, and not logged", did("deleteMessage").length === 2 && !printed.join().toUpperCase().includes("7K2M") && sentText().length === 0, tgCalls);
+  reset();
+  await handleUpdate(groupText("/pasang", 79));
+  check("group /pasang by a member does nothing", sentText().length === 0 && did("deleteMessage").length === 0);
+  members["80"] = "creator";
+  reset();
+  await handleUpdate(groupText("/pasang", 80));
+  const pinned = did("sendMessage")[0];
+  check("group /pasang by an admin posts the message to pin, with the bot button and Discord", /Admin tidak pernah menghubungi duluan/.test(String(pinned?.p.text)) && String(pinned.p.text).includes("https://discord.gg/") && buttons(pinned)[0].url === "https://t.me/JoSeTestBot?start=beli" && did("deleteMessage").length === 1);
+  reset();
+  await handleUpdate(groupText("/pasang", 81, { sender_chat: { id: -100 } }));
+  check("an anonymous admin may too", did("sendMessage").length === 1);
+
+  // ---- selling turned off ----
+  env.TELEGRAM_JUAL = "tidak";
+  reset();
+  await handleUpdate(privateText(61, "/start"));
+  check("TELEGRAM_JUAL off: no buy buttons, and the closed line", buttons(did("sendPhoto")[0]).map((b) => b.text).join("|") === "👥 Grup JoSe|🌐 English" && String(did("sendPhoto")[0].p.caption).includes("lagi tutup"));
+  reset();
+  await handleUpdate(press(61, "buy:id:n"));
+  check("TELEGRAM_JUAL off: an old buy button opens nothing", asked("openSale").length === 0 && sentText()[0].includes("lagi tutup"));
+  rows.set("sale-f", { ...blank("sale-f", "62") });
+  toTell = [paid("sale-f", "62", "JOSE-MMMM-NNNN-OOOO")];
+  reset();
+  await deliverTelegram();
+  check("TELEGRAM_JUAL off: a paid order still gets its code", sentText()[0].includes("JOSE-MMMM-NNNN-OOOO") && toTell.length === 0);
+  delete env.TELEGRAM_JUAL;
+
+  // ---- setting up ----
+  telegramAkunHooks.door = null;
+  reset();
+  check("without the door nothing is set up", (await setupTelegram()).state === "waiting" && tgCalls.length === 0);
+  telegramAkunHooks.door = door;
+  reset();
+  const set = await setupTelegram();
+  const call = did("setWebhook")[0];
+  check("the webhook is set with its secret and only messages and button presses", set.state === "set" && call?.p.url === webhookUrl() && call.p.secret_token === (await webhookSecret()) && JSON.stringify(call.p.allowed_updates) === JSON.stringify(["message", "callback_query"]) && did("setMyCommands").length === 4);
+  reset();
+  check("and not again while it stands", (await setupTelegram()).state === "ok" && did("setWebhook").length === 0);
+  webhook = { ...webhook, last_error_date: Math.floor(Date.now() / 1000) - 60, last_error_message: "Wrong response from the webhook: 403 Forbidden" };
+  reset();
+  check("but again when Telegram is being turned away", (await setupTelegram()).state === "set");
+
+  // ---- news to the group ----
+  reset();
+  const news = announcementBody("1.2.0", "- Agent bisa rapat", "- Agents can meet", "https://example.com/jose.exe");
+  check("a new version is also told to the Telegram group", (await announceTelegram(news)) === "sent" && did("sendMessage")[0].p.chat_id === "@josebyjompt" && String(did("sendMessage")[0].p.text).includes("<b>🚀 JoSe 1.2.0 sudah tersedia</b>") && !String(did("sendMessage")[0].p.text).includes("**"), tgCalls[0]);
+  delete env.TELEGRAM_GROUP;
+  check("without a group name it is skipped", (await announceTelegram(news)) === "skipped");
+  env.TELEGRAM_GROUP = "josebyjompt";
+
+  // ---- the token stays out of logs and errors ----
+  printed.length = 0;
+  tgFail = () => "throw";
+  const thrown = await tg("sendMessage", { chat_id: 1, text: "x" }).then(() => "", (e: Error) => `${e.message} ${e.stack}`);
+  await handleUpdate(privateText(71, "/start"));
+  toTell = [paid("sale-g", "72", "JOSE-PPPP-QQQQ-RRRR")];
+  await deliverTelegram();
+  openError = "busy";
+  await handleUpdate(press(71, "buy:id:n"));
+  openError = null;
+  tgFail = () => null;
+  const everything = printed.join("\n");
+  check("a network error never carries the token, in the error or the log", thrown.includes("no answer") && !thrown.includes(TOKEN) && everything.length > 0 && !everything.includes(TOKEN) && !everything.includes("secret-token"), { thrown: thrown.slice(0, 80), lines: printed.length });
+  check("no code is ever written to the log", !/JOSE-[A-Z]{4}-/.test(everything));
+
+  process.stdout.write(failed ? `\n${failed} failed\n` : "\nAll passed\n");
+  process.exit(failed ? 1 : 0);
+}
+void main();

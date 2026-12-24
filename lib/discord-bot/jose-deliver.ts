@@ -123,13 +123,13 @@ async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale, owner: str
 }
 
 // The owner's cards of sales that have now been delivered lose their button.
-async function closeCards(cfg: BotConfig, orders: string[]): Promise<void> {
+export async function closeCards(cfg: BotConfig, orders: string[], button: RegExp = ORDER_BUTTON): Promise<void> {
   if (orders.length === 0) return;
   const channel = textChannel(await guildChannels(cfg), ORDERS_CHANNEL);
   if (!channel) return;
   const messages = await discord<Stored[]>("GET", `/channels/${channel.id}/messages?limit=100`, cfg.token);
   for (const m of messages) {
-    const order = orderOn(m, ORDER_BUTTON);
+    const order = orderOn(m, button);
     if (!order || !orders.includes(order)) continue;
     const content = `${m.content ?? ""}\n✅ Terkirim otomatis <t:${Math.floor(Date.now() / 1000)}:f>`.slice(-2000);
     await discord("PATCH", `/channels/${channel.id}/messages/${m.id}`, cfg.token, { content, components: [], allowed_mentions: { parse: [] } });

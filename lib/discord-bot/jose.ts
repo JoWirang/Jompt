@@ -17,6 +17,7 @@ import { canonicalCommand, isJoseName, JOSE, slug } from "./names";
 import { optionValue, userIdOf } from "./search";
 import { plain, type Lang } from "./text";
 import type { Interaction } from "./types";
+import { announceTelegram } from "@/lib/telegram-bot/announce";
 import * as db from "./store";
 
 const BLUE = 0x4f8cff;
@@ -148,7 +149,10 @@ async function rilisPress(action: "send" | "cancel", id: number, i: Interaction,
     const sent = await postMessage(cfg.token, channel.id, draft.body as MessageBody);
     await db.finishJoseDraft(id, "sent", sent.id, joseHooks.q);
     await record("jose-rilis", uid, `JoSe ${draft.version}`, `📣 <@${uid}> announced JoSe ${draft.version} in <#${channel.id}>`, joseHooks.q).catch(() => undefined);
-    return done(T(lang, `✅ Terkirim ke <#${channel.id}>.`, `✅ Sent to <#${channel.id}>.`));
+    // The same news for the Telegram group, when there is one. Its failure does not undo the Discord post.
+    const telegram = await announceTelegram(draft.body as MessageBody);
+    const also = telegram === "sent" ? T(lang, " Grup Telegram juga.", " The Telegram group too.") : telegram === "failed" ? T(lang, " Tapi ke grup Telegram gagal, kirim sendiri di sana.", " Sending to the Telegram group failed, post it there yourself.") : "";
+    return done(T(lang, `✅ Terkirim ke <#${channel.id}>.`, `✅ Sent to <#${channel.id}>.`) + also);
   } catch (err) {
     // Put the draft back so that Send can be pressed again once the problem is fixed.
     await db.finishJoseDraft(id, "draft", null, joseHooks.q).catch(() => undefined);
