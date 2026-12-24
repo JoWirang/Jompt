@@ -36,7 +36,8 @@ export interface MenuData {
 const T = (lang: Lang, id: string, en: string) => (lang === "id" ? id : en);
 const unix = (ms: number) => Math.floor(ms / 1000);
 
-export const banner = (screen: Screen, lang: Lang) => `${SITE.url}/jose/menu/${screen}-${lang}.jpg`;
+// Telegram and Discord keep a picture by its address: raise v when the files change.
+export const banner = (screen: Screen, lang: Lang) => `${SITE.url}/jose/menu/${screen}-${lang}.jpg?v=2`;
 
 const text = (content: string) => ({ type: 10, content });
 const line = () => ({ type: 14, divider: true, spacing: 1 });
