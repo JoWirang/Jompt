@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
+import { SITE } from "@/lib/site";
 import { maxRevisions, paidEngine, prdEnabled, revisionDailyCap, specLive } from "@/lib/prd/config";
 import { templateInfo } from "@/lib/prd/types";
 import { AiTimeoutError, reviseAiPrd } from "@/lib/prd/ai-writer";
@@ -65,7 +66,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const t0 = Date.now();
   try {
-    const result = await reviseAiPrd({ instruction, previous: doc.data }, templateInfo(record), { signal: req.signal });
+    const shot = await store.screenshotOf(record.slug);
+    const template = templateInfo(record, shot ? `${SITE.url}${shot}` : null);
+    const result = await reviseAiPrd({ instruction, previous: doc.data }, template, { signal: req.signal });
     const newId = await saveDocument(user.id, { ...result, tier: doc.tier, engine: "ai", input: doc.data.input, rootId: doc.rootId });
     await settleCharge(charge).catch((e) => console.error("Settle failed", e));
     return NextResponse.json({ id: newId }, { headers: NO_STORE });

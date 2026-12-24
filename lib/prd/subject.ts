@@ -50,7 +50,7 @@ const ASSETS = need(
   "assets",
   ["What logo, pictures or art do you already have?", "Logo, gambar, atau karya apa yang sudah Anda punya?"],
   ["Logo, 10 photos, a 30-second video", "Logo, 10 foto, video 30 detik"],
-  ["Clearly marked image placeholders with a caption saying what real picture goes there.", "Penampung gambar yang diberi tanda jelas, dengan keterangan gambar asli yang harus dipasang."],
+  ["Freely licensed photos or original artwork that fit the subject, until your own arrive.", "Foto berlisensi bebas atau ilustrasi asli yang sesuai, sampai foto Anda sendiri ada."],
   8,
 );
 
@@ -518,7 +518,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       "past",
       ["Do you have photos or notes from a past event?", "Apakah ada foto atau catatan dari acara sebelumnya?"],
       ["12 photos from the January meetup", "12 foto dari pertemuan Januari"],
-      ["A small photo grid with captions (pictures to add).", "Kotak foto kecil dengan keterangan (foto menyusul)."],
+      ["A small photo grid from a freely licensed source, until your own photos arrive.", "Kisi foto kecil dari sumber berlisensi bebas, sampai foto Anda sendiri ada."],
       6,
     ),
     CONTACT,

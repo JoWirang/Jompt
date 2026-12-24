@@ -6,6 +6,7 @@ import { aiModels, aiTimeouts } from "./config";
 import { redact } from "./redact";
 import { chat, secs, watchdog } from "./ai-transport";
 import { ownerBrief } from "./ai-prompt";
+import { NO_AI_TELLS } from "./reference";
 import { designDigest, MAX_SECTIONS, parseBlueprint, type Blueprint } from "./blueprint";
 import { NEEDS } from "./subject";
 import { ARCHETYPES, pick } from "./suggest";
@@ -14,21 +15,25 @@ import { MAX_PAGES, PRD_FEATURES, PRD_PAGE_OPTIONS, type PrdInput, type PrdTempl
 
 export const architectEnabled = () => process.env.PRD_AI_ARCHITECT !== "0" && process.env.PRD_AI_ARCHITECT !== "false";
 
-export const ARCHITECT_SYSTEM = `You are a web design director who plans one small business website before anyone writes it. You decide the pages, the sections on each page and how every section is composed, so that the site fits THIS business and looks as considered as the design reference.
+export const ARCHITECT_SYSTEM = `You are a web design director who plans one small business website before anyone writes it. You decide the pages, the sections on each page and how every section is composed. The owner picked a design reference: the finished site must look like that reference, carrying this owner's business.
 
 Reply with one JSON object only: no prose, no code fence.
-{"kind":"food","second":null,"format":"multi-page","pages":[{"name":"Home","sections":[{"title":"...","purpose":"...","look":"..."}]}],"features":["..."],"facts":{"menu":"..."},"colors":"","tone":"","language":""}
+{"kind":"food","second":null,"format":"multi-page","pages":[{"name":"Home","sections":[{"title":"...","purpose":"...","look":"..."}]}],"features":["..."],"facts":{"menu":"..."},"colors":"","tone":"","language":"","palette":{"background":"#FFFFFF","surface":"#F5F5F5","ink":"#111111","muted":"#555555","border":"#E5E5E5","accent":"#111111","accent2":"#3A8FBD"},"fonts":{"heading":"Inter Tight","body":"Inter"},"business":"...","audience":"..."}
 
 Rules
 - Read the owner's answers closely. Every page, section, feature and detail they ask for must appear. Their words beat every default.
 - Sections: what this visitor needs, in the order they need it. The home page has 5 to 8, other pages 2 to 6. Start each page with a hero and end a page that asks for action with a section titled "Closing call to action". Give the others concrete English titles ("Today's roast board", not "Features").
-- purpose: one short sentence, under 100 characters.
-- look: one or two sentences, under 220 characters, saying how the section is composed: grid, alignment, type size, how pictures are cropped or placed, colour use, motion. Take the visual language from the design reference notes. Never mention the reference, its brand or its subject, and give no hex values. No two neighbouring sections are composed the same way.
+- purpose: one short sentence, under 100 characters, in English.
+- look: one or two sentences in English, under 220 characters, saying how the section is composed: grid, alignment, type size, how pictures are cropped or placed, colour use, motion. Compose it the way the reference composes its matching part, above all the header area and the hero (full-bleed, split or centred; where the headline sits and how large it is). Do not tone the reference down and do not invent devices it does not have. Never mention the reference, its brand or its subject, and give no hex values.
+- ${NO_AI_TELLS}
+- palette: the reference's own colours, as hex: its measured colour tokens when the notes list them, else your most faithful reading of its description. background = page, ink = main text, accent = buttons.
+- fonts: Google Fonts family names: the reference's typefaces when Google Fonts has them, else the closest ones.
+- business: what kind of business this is, 2 to 5 words in the site language. audience: who visits, one short phrase in English.
 - Page names: use these where they fit: ${PRD_PAGE_OPTIONS.join(", ")}. Otherwise a short name in the site language.
 - format: "one-page" when there is one simple offer and one action (then give only a Home page holding every section), else "multi-page".
 - features: what the site must do. Use these names where they fit: ${PRD_FEATURES.join(", ")}. Add your own short name for anything else the owner asks for. Leave out what nobody needs.
 - kind and second: ids from the list given; second only when the business clearly does two different things, else null.
-- facts: only what the owner really wrote, copied word for word (several items on separate lines inside the string). Leave the rest out.
+- facts: only what the owner really wrote, copied word for word as short items (a name, a product, a price, a service; several on separate lines inside the string). Never a whole sentence of their description. Leave the rest out.
 - colors, tone, language: only when the owner's text asks for them, else "".`;
 
 export interface Change {
@@ -43,6 +48,9 @@ const currentPlan = (d: SpecData) =>
     format: d.input.format === "one-page" ? "one-page" : "multi-page",
     pages: d.pages.map((p) => ({ name: p.page, sections: p.sections.map((s) => ({ title: s.title, purpose: s.purpose, look: s.look ?? "" })) })),
     features: d.input.features,
+    ...(d.ref ? { palette: { ...d.ref.tokens, background: d.ref.tokens.bg }, fonts: { heading: d.ref.heading, body: d.ref.body } } : {}),
+    business: d.business ?? "",
+    audience: d.audience ?? "",
   });
 
 export function architectPrompt(kit: SpecKit, input: PrdInput, t: PrdTemplateInfo, change?: Change): string {
@@ -57,12 +65,12 @@ export function architectPrompt(kit: SpecKit, input: PrdInput, t: PrdTemplateInf
   const kinds = ARCHETYPES.map((a) => `${a.id} = ${pick(a.label, "en")}`).join("; ");
   const facts = (NEEDS[b.archetype.id] ?? NEEDS.general).map((n) => `- ${n.key}: ${pick(n.ask, "en")}`).join("\n");
 
-  const out = [`THE OWNER'S ANSWERS\n${brief}`, `DESIGN REFERENCE NOTES (how it should look; they are about another business)\n${notes}`, `Kinds of site: ${kinds}.`];
+  const out = [`THE OWNER'S ANSWERS\n${brief}`, `DESIGN REFERENCE NOTES (the look to reproduce; they are about another business)\n${notes}`, `Kinds of site: ${kinds}.`];
   if (change) {
     out.push(
       `THE CURRENT PLAN\n${currentPlan(change.previous)}`,
       `THE OWNER'S CHANGE REQUEST (about the finished website plan and its text)\n“${change.instruction}”`,
-      `Return the whole plan again with the request carried out fully and well. Keep every page, section, title, purpose, look and feature the request does not touch exactly as it is, character for character. When it asks for a different look or feel, rewrite the look of the sections concerned with real care. Set colors, tone or language only if the request changes them.\n\nFacts to look for in the request or the answers:\n${facts}`,
+      `Return the whole plan again with the request carried out fully and well. Keep every page, section, title, purpose, look and feature the request does not touch exactly as it is, character for character. When it asks for a different look or feel, rewrite the look of the sections concerned with real care. Keep the palette, fonts, business and audience unless the request changes them. Set colors, tone or language only if the request changes them.\n\nFacts to look for in the request or the answers:\n${facts}`,
     );
   } else {
     const chosen = input.ownPages ? input.pages : null;

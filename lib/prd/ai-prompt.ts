@@ -1,14 +1,16 @@
 // The words sent to the AI model: the rules, the owner's answers and the design reference.
 import { briefForAi, type Brief } from "./brief";
+import { NO_AI_TELLS } from "./reference";
+import { MATCH_TOPIC_COLORS } from "./suggest";
 import type { PrdInput, PrdTemplateInfo } from "./types";
 
 // Quality rules 1 to 6 are the same for the one-call writer and for every part of the parallel writer.
 export const RULES_COMMON = `1. Specific, not generic. Every headline and line must make sense only for THIS business and use words from the owner's answers. If a sentence could sit on any website, rewrite it.
-2. Vary the writing. Use the business name at most once per section. Every headline is unique. The main action keeps one label in the navigation but is worded differently in the hero, in the middle of the page and in the closing block. Never repeat a sentence on two pages. Define the header and footer once. Quote each fact the owner gave (a list of programmes, products, rules, an impact figure) word for word once, on the page it belongs to; everywhere else mention it in a fresh, shorter sentence. Never paste the same list on three pages.
-3. Never hide behind placeholders. A missing fact is never a reason to write "hide until the owner supplies it" or to leave a section empty. Write a concrete, believable example in its place and mark it "Example — replace", so the page works today and the owner knows exactly what to swap. The analysis block lists, for this site, the facts the owner gave (use them word for word) and the facts still missing, with an example for each. Only facts you cannot know stay as labelled placeholders: URLs, prices, addresses, phone numbers, real quotes and numbers about the business. Never invent testimonials, statistics, awards, certifications, biographies or health claims. Mark each idea that goes beyond the owner's answers with "**Suggested:**".
+2. Vary the writing. Use the business name at most once per section. Every headline is unique and says something concrete. The main action has one label, the same in the header, the hero and the closing block. Never repeat a sentence on two pages. Define the header and footer once. Quote each short fact the owner gave (names of programmes, products, rules, an impact figure) word for word once, on the page it belongs to; everywhere else mention it in a fresh, shorter sentence. Never paste the same list on three pages. The owner's description is raw notes: rewrite it into clean copy with correct capitals and punctuation, and never paste it as page text.
+3. Never hide behind placeholders. A missing fact is never a reason to write "hide until the owner supplies it" or to leave a section empty. Write a concrete, believable example in its place and mark it "Example — replace", so the page works today and the owner knows exactly what to swap. The analysis block lists, for this site, the facts the owner gave (use them word for word) and the facts still missing, with an example for each. Only facts you cannot know stay as labelled placeholders: URLs, prices, addresses, phone numbers, real quotes and numbers about the business. Never invent testimonials, statistics, awards, certifications, biographies or health claims. Never make a promise in the business's name that the owner did not make (response time, delivery or trip duration, weight or size limit, guarantee, free rescheduling), not even as a sample. Mark each idea that goes beyond the owner's answers with "**Suggested:**".
    What follows "Example — replace" is always the sample itself, written exactly as a visitor would read it. It is never an instruction to the owner. Never write "Add ...", "Confirm ...", "Supply ..." or "Replace with ..." after the label, and never copy the analysis block's description of a sample into the page as if it were copy. WRONG: "Example — replace: Add a one-line description of how funds are used." RIGHT: "Example — replace: Every rupiah goes to school fees, learning materials and hot meals first; running costs come last." WRONG: "Example — replace: Add two or three suggested amounts." RIGHT: "Example — replace: Rp 50.000 — a week of hot lunches for one child." The Build prompt is rendered as the page, so it may hold only text a visitor could read, never notes to the owner.
 3b. Build only the pages listed in the analysis block, and only features that suit this kind of site. A game gets "How to play" and "Characters", not a food menu or booking; a cafe gets a menu, not a pricing table. If the analysis block says a page or feature was left out, do not add it back.
-4. The design must suit the subject, not only the reference. Use the owner's colours if given. If they asked to keep the template's colours, use the reference palette. Otherwise use the analysis block's palette plan and adjust it when the subject calls for it; never fall back on generic blue-and-white when the subject has a clearer mood. Body text needs contrast of at least 7:1 and button labels at least 4.5:1.
+4. The finished site must look like the design reference the owner picked: its layout, header, hero composition, type scale, picture placement and motion, carrying this business's words and pictures. Do not tone it down. The analysis block's colours and fonts are final (they follow the reference unless the owner chose otherwise). ${NO_AI_TELLS} Body text needs contrast of at least 7:1 and button labels at least 4.5:1.
 5. Language. Write all visitor-facing text (headlines, button labels, form messages, microcopy, SEO titles and descriptions, and the copy inside the Build prompt) in the requested site language, in natural native wording and not a literal translation. If the site is bilingual, give both versions of headlines, buttons and navigation. Everything else is in English.
 6. Match the requested tone in the copy.`;
 
@@ -16,7 +18,7 @@ export const RULES_COMMON = `1. Specific, not generic. Every headline and line m
 export const SYSTEM = `You are a senior product strategist, copywriter and web designer. You write a "Spec": a product requirements document for a small business website, detailed enough that a designer, a developer or an AI website builder can build it without asking questions.
 
 You receive three things:
-1. A design reference: a detailed prompt describing an existing award-winning website. Use it for STRUCTURE only (layout rhythm, grid, type scale, motion character). Never copy its brand name, copy, people, addresses or logos.
+1. A design reference: a detailed prompt describing an existing award-winning website. Use its LOOK (layout, composition, type scale, picture placement, colour use, motion), closely. Never copy its brand name, copy, people, addresses or logos.
 2. The owner's answers about their own business.
 3. An analysis block computed from those answers (kind of site, how much the owner told us, a colour plan, ideas, questions). Treat it as a strong default and improve on it when the owner's answers justify that.
 
@@ -43,7 +45,7 @@ What each section holds:
 4. Sitemap: every page with its path, purpose and how it links to the others. Describe the header and footer once here.
 5. Pages and sections: first "### Shared on every page" (header and footer, defined once). Then every page the owner chose. For each section give: Purpose, Headline, Copy (the real draft text), Button (if any) and "Template layout" (which section of the reference it borrows its layout from).
 6. Features: each with acceptance criteria that can be tested.
-7. Design direction: start with "Design translation": what is kept from the reference (layout rhythm, grid, type scale, motion character) and what changes to suit the subject (mood, palette, imagery). Then a colour token table with hex values and roles, up to two alternative palettes that also suit the subject (when the analysis block lists them, include them as a short table; do not invent unreadable ones), a free Google Fonts pairing, spacing and shape, imagery direction specific to this subject, motion, and responsive rules.
+7. Design direction: start with "Design translation": the site looks like the reference (header, hero composition, layout, type scale, picture placement, motion) and only the words, pictures and subject are this business's. Then a colour token table with hex values and roles, up to two alternative palettes (only when the analysis block lists them, as a short table), the two Google Fonts of the analysis block, spacing and shape as in the reference, what the pictures show for this subject, motion as in the reference, and responsive rules.
 8. Content checklist: only what the owner must supply and you cannot write for them.
 9. Technical notes: stack, integrations, SEO (a title and description for each page), accessibility, performance, analytics events.
 10. Launch plan: milestones in order, each with who does it.
@@ -63,7 +65,15 @@ export function ownerBrief(input: PrdInput): string {
     `Main action for visitors: ${input.goal || "(not given)"}`,
     `Pages: ${input.pages.join(", ")}`,
     `Features: ${input.features.join(", ") || "(none)"}`,
-    `Colours: ${input.colors ? (/^palette:/i.test(input.colors.trim()) ? `${input.colors.trim().replace(/^palette:\s*/i, "")} (a palette the owner picked from the suggested ones; the analysis block has its tokens)` : input.colors) : "(not given: choose a palette that fits the subject)"}`,
+    `Colours: ${
+      input.colors === MATCH_TOPIC_COLORS
+        ? "(a palette that fits the subject; the analysis block has its tokens)"
+        : input.colors
+          ? /^palette:/i.test(input.colors.trim())
+            ? `${input.colors.trim().replace(/^palette:\s*/i, "")} (a palette the owner picked from the suggested ones; the analysis block has its tokens)`
+            : input.colors
+          : "(not given: keep the design reference's own colours)"
+    }`,
     `Tone: ${input.tone || "(not given)"}`,
     `Site language: ${input.language}`,
     `Content they have: ${input.content || "(not given)"}`,

@@ -5,11 +5,12 @@
 // contrast, and a build prompt that stands on its own.
 import { designDigest, norm, type Blueprint } from "./blueprint";
 import { analyseBrief, type Brief } from "./brief";
-import { CTA_CLOSE, HOME, NOUNS } from "./copy";
+import { HOME, NOUNS } from "./copy";
+import { isProse, NO_AI_TELLS, type ReferenceLook } from "./reference";
 import { ALSO_NEED, FAQS, KIND_GOAL, PLACE, TECH } from "./depth";
 import { round1 } from "./palette";
 import { carryPrevious, foldIntoOnePage, keepFacts, shapeSections } from "./shape";
-import { pick, type ArchetypeId, type L, type SpecLang } from "./suggest";
+import { MATCH_TOPIC_COLORS, pick, type ArchetypeId, type L, type SpecLang } from "./suggest";
 import { EXAMPLE_TAG, GRADE_LABEL, exampleOf, labelOf, stateMap } from "./subject";
 import { BUILDERS, type PrdInput, type PrdResult, type PrdTemplateInfo } from "./types";
 
@@ -40,6 +41,10 @@ export interface SpecData {
   body: Record<BodyKey, string>;
   art?: string;
   palette: string;
+  ref?: ReferenceLook; // the template's colours and typefaces, as the plan read them
+  business?: string;
+  audience?: string;
+  like?: 1; // written since "no colour wish" means "like the template"
 }
 
 export interface PrepareOptions {
@@ -146,8 +151,13 @@ function applyBlueprint(raw: PrdInput, bp: Blueprint, revising: boolean): PrdInp
 export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOptions = {}): SpecKit {
   const bp = opts.blueprint;
   const previous = opts.previous;
-  const given = bp ? applyBlueprint(raw, bp, Boolean(previous)) : raw;
-  const b = analyseBrief(given, t, { kind: bp?.kind ?? previous?.kind, second: bp && bp.second !== undefined ? bp.second : previous?.second });
+  const planned = bp ? applyBlueprint(raw, bp, Boolean(previous)) : raw;
+  // A Spec from before the template's colours were the default keeps its topic palette when revised.
+  const given = previous && !previous.like && !planned.colors ? { ...planned, colors: MATCH_TOPIC_COLORS } : planned;
+  const ref = bp?.ref ?? previous?.ref;
+  const business = bp?.business || previous?.business;
+  const audienceHint = bp?.audience || previous?.audience;
+  const b = analyseBrief(given, t, { kind: bp?.kind ?? previous?.kind, second: bp && bp.second !== undefined ? bp.second : previous?.second, ref, audience: audienceHint });
   const input = b.input; // pages and features already fitted to this kind of site
   const lang: SpecLang = b.lang;
   const T = (en: string, id: string) => (lang === "id" ? id : en);
@@ -156,7 +166,8 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const arch = b.archetype;
   const nouns = NOUNS[arch.id];
   const home = HOME[arch.id];
-  const ctaClose = CTA_CLOSE[b.ctaKey] ? L_(CTA_CLOSE[b.ctaKey]) : b.cta;
+  // One label for the main action everywhere: a page with five wordings of one button reads as unsure.
+  const ctaClose = b.cta;
 
   // ---------- the owner's facts, or an example marked as such ----------
   // Facts of a mixed site's second side are looked up the same way as the main kind's.
@@ -166,6 +177,10 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const items = (key: string): { list: string[]; real: boolean } => {
     const st = S[key];
     if (!st) return { list: [], real: false };
+    // Rough sentences become one tidy line each, never one raw paragraph.
+    if (st.have && st.value && isProse(st.value)) {
+      return { list: st.value.split(/(?<=[.!?])\s+/).map((x) => x.replace(/[.\s]+$/, "")).filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1)), real: true };
+    }
     if (st.have && st.value) return { list: st.items.length ? st.items : st.value.split(/\s*\n\s*/).filter(Boolean), real: true };
     return { list: exampleOf(st.need, lang).split("\n").filter(Boolean), real: false };
   };
@@ -472,7 +487,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
     Listings: listingsSecs, Donate: donateSecs, Programs: programsSecs, Schedule: scheduleSecs, Tickets: ticketsSecs,
   };
 
-  const homeTitle = `${name} | ${arch.id === "general" ? T("Official website", "Situs resmi") : L_(arch.label)}`;
+  const homeTitle = `${name} | ${business || (arch.id === "general" ? T("Official website", "Situs resmi") : L_(arch.label))}`;
   // A fact with no page of its own gets a block on the best page that exists (see depth.ts).
   const placedOn = (page: string): { sec: Sec; replaces?: string[] }[] => {
     const table = { ...(b.secondary ? PLACE[b.secondary.id] ?? {} : {}), ...(PLACE[arch.id] ?? {}) };
@@ -652,8 +667,8 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
 
   // ---------- section 6: features ----------
   const FEATURE_SPEC: Record<string, string[]> = {
-    "Contact form": ["Name, email and message are required; the email format is validated on the server.", "Shows a loading state, blocks double submits and shows a clear success or error message.", "Messages reach the owner's email or a form service; a honeypot field and rate limiting stop spam; nothing sensitive is logged to analytics."],
-    "Booking / appointments": ["Visitors pick a service, a date and a time from available slots.", "A confirmation message is shown and sent by email or WhatsApp.", "The owner can see and cancel bookings (or an embedded booking service handles this)."],
+    "Contact form": ["The form asks only for the fields its page section lists; a name and one way to reply are required and checked again on the server.", "Shows a loading state, blocks double submits and shows a clear success or error message.", "Messages reach the owner's email or a form service; a honeypot field and rate limiting stop spam; nothing sensitive is logged to analytics."],
+    "Booking / appointments": ["Visitors say which service, date and time they want and the owner confirms; opening hours and free slots are never invented.", "A confirmation message is shown and sent by email or WhatsApp.", "The owner can see and cancel bookings (or an embedded booking service handles this)."],
     "Online shop": ["Product catalogue with variants, a cart and checkout through a local payment gateway.", "Order confirmation by email and an order number the customer can quote.", "Stock count per product, with a sold-out state instead of a dead link."],
     "Blog / news": ["Posts are written in Markdown or a simple CMS, with title, date, cover and excerpt.", "Each post has its own title and description for search and sharing.", "List page paginates or loads more after twelve posts."],
     "Portfolio / gallery": ["A grid of images with consistent crops and a lightbox that works by keyboard.", "Images are lazy-loaded and sized to avoid layout shift.", "Each item can link to a detail page."],
@@ -674,7 +689,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   };
   const globalFeatures = [
     { n: "Global navigation", ac: [onePage ? "The header stays usable while scrolling and its links jump to their section." : `The wordmark links to Home; ${navLabels.join(", ")} are reachable from every page.`, "The current page is marked visibly and with aria-current.", "On narrow screens the menu collapses into a button that works by keyboard."] },
-    { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, with different wording in the closing block.", link ? `It opens ${link}, stored once as a setting.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
+    { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, as a solid button with the same label.", link ? `It opens ${link}, stored once as a setting.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
     { n: "Responsive layout", ac: ["No horizontal scrolling at 320 px wide.", "Multi-column blocks stack into one column on phones; tap targets are at least 44 × 44 px.", "Text scales with the viewport without breaking the layout."] },
   ];
   // A feature the owner named themselves still gets criteria that can be tested.
@@ -700,7 +715,8 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const tokensMd = `| Token | Hex | Use |\n|---|---|---|\n${tokenRows.map(([k, h, u]) => `| \`${k}\` | \`${h}\` | ${u} |`).join("\n")}`;
   const checksMd = p.checks.map((c) => `${c.label}: ${round1(c.ratio)}:1 ${c.pass ? "✓" : "(below target, adjust before launch)"}`).join("; ");
   const style = t.style || "Modern";
-  const radius = /bold|retro/i.test(style) ? "20–28 px" : /minimal|dark/i.test(style) ? "8–12 px" : "14–20 px";
+  const likeTemplate = p.mode === "template";
+  const borrowedFonts = Boolean(ref?.heading && p.heading === ref.heading);
   const fontNote = p.headingKind === "serif" ? "a serif for headlines gives warmth and authority" : p.headingKind === "display" ? "a rounded display face gives personality" : "a clean sans keeps it modern and readable";
 
   const altsMd = p.alternatives.length
@@ -709,19 +725,19 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
         .join("\n")}\n`
     : "";
 
-  const designMd = `**Design translation.** The reference (“${t.title}”, ${style.toLowerCase()} style) supplies the *structure*: its layout rhythm, grid, type scale and motion character. The *mood* comes from the subject — ${arch.id === "general" ? "no strong cue, so the template's palette is the starting point" : `${pick(arch.label, "en").toLowerCase()}`} — and from the owner's wishes (${or(input.tone, "no tone given")}). Every brand name, line of copy and image from the reference is replaced.
+  const designMd = `**Design translation.** The finished site should look like the reference (“${t.title}”, ${style.toLowerCase()} style): its header, hero composition, layout rhythm, grid, type scale, picture placement and motion${likeTemplate ? ", colours included" : ""}. ${likeTemplate ? "" : "Only the colours change, to follow your choice or your subject. "}Every brand name, line of copy and picture from the reference is replaced with yours (${or(input.tone, "no tone given")}).
 
 - **Mood:** ${p.moodName}. ${p.why}
-- **Colour tokens**${p.mode === "owner" ? " (built from the owner's colours)" : p.mode === "template" ? " (the template's palette)" : p.picked ? " (the palette you picked)" : " (suggested for the subject)"}:
+- **Colour tokens**${p.mode === "owner" ? " (built from the owner's colours)" : likeTemplate ? " (the template's palette)" : p.picked ? " (the palette you picked)" : " (suggested for the subject)"}:
 
 ${tokensMd}
 
 - **Contrast:** ${checksMd}.${altsMd}
-- **Typography:** **${p.heading}** for headings (${fontNote}) and **${p.body}** for body text and controls; both are free on Google Fonts. Fluid headline size, for example \`clamp(2.25rem, 5vw, 4rem)\`; body 16–18 px with a 1.6 line height; at most two weights per family.
-- **Spacing and shape:** 8 px spacing scale; centered container up to 1200 px; 24–32 px card padding; section spacing 80–120 px on desktop and 48–72 px on phones; corner radius ${radius}; buttons use the same radius family as cards.
-- **Imagery:** ${nouns.imagery} Always add descriptive alt text; mark decorative images as decorative.
-- **Motion:** Take the reference's motion character (see its prompt) and keep it modest. ${nouns.motion} Transitions are 150–250 ms with an ease-out curve; honour \`prefers-reduced-motion: reduce\` by removing non-essential movement.
-- **Responsive rules:** Mobile first. Stack columns on phones, keep the main button reachable without scrolling, keep text off the screen edge (at least 16 px padding), and test at 320, 375, 768 and 1280 px.`;
+- **Typography:** **${p.heading}** for headings and **${p.body}** for body text and controls, ${borrowedFonts ? "the reference's typefaces or the closest free Google Fonts" : `both free on Google Fonts (${fontNote})`}. Headline size, weight and letter spacing follow the reference; body 16–18 px with a 1.6 line height.
+- **Spacing and shape:** follow the reference for container width, corner radius, borders, shadows and section rhythm; at least 16 px side padding on phones.
+- **Imagery:** pictures sit where the reference puts them, at its sizes and crops. Photos worth supplying: ${nouns.imagery} Add descriptive alt text; mark decorative images as decorative.
+- **Motion:** the reference's motion, kept smooth (150–250 ms unless it says otherwise); honour \`prefers-reduced-motion: reduce\` by removing non-essential movement.
+- **Responsive rules:** Mobile first. Stack columns on phones, keep the main button reachable without scrolling, keep text off the screen edge, and test at 320, 375, 768 and 1280 px.`;
 
   // ---------- section 8: content checklist ----------
   const need: string[] = [];
@@ -831,26 +847,34 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
     })
     .join("\n\n");
 
-  const digest = designDigest(t.prompt, t.title);
+  const digest = designDigest(t.prompt, t.title) || `${t.style || "Modern"} style${t.sectionTypes.length ? `; sections seen: ${t.sectionTypes.join(", ")}` : ""}.`;
   const builder = BUILDERS.find((x) => x.id === input.builder) ?? BUILDERS[0];
-  const artDirection = (art?: string) =>
-    art
-      ? art.replace(/```+/g, "").trim()
-      : `Mood: ${p.moodName}. Take the layout rhythm, grid, type scale and motion character from the notes below. They describe a different website: use the look only, never its brand, words, subject or pictures. Where they disagree with the colours and fonts above, the ones above win.${digest ? `\n\n${digest}` : ""}`;
+  const cleanArt = (art?: string) => (art ? art.replace(/```+/g, "").trim() : "");
+  const sampleTag = lang === "id" ? "contoh" : "sample";
+  const referenceLook = `${t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Ignore any cookie banner in it.\n` : ""}The notes below describe the reference website, which belongs to another business. Reproduce its header, hero composition, layout, type scale, picture placement and motion as closely as you can, with this business's words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners and video players. Where the notes disagree with the colours and fonts above, the ones above win.
 
-  const buildPromptFor = (ps: PagePlan[], art?: string) => `Build a polished, responsive ${onePage ? "one-page" : `${ps.length}-page`} website for “${name}”. ${input.description.replace(/\s+/g, " ").trim()}
+${digest}`;
+
+  const buildPromptFor = (ps: PagePlan[], art?: string) => `Build a polished, responsive ${onePage ? "one-page" : `${ps.length}-page`} website for “${name}”.
+What the business does, in the owner's own rough notes (understand them; never paste them on the page): “${input.description.replace(/\s+/g, " ").trim()}”
 Audience: ${b.audience}. Main action: “${b.cta}”. Voice: ${or(input.tone, "clear and friendly")}. All visitor-facing copy is in ${input.language}${b.bilingual ? " with a language switcher; provide both versions" : ""}.
 ${builder.note}
-Do not invent facts: no made-up reviews, numbers, prices, addresses, awards or biographies. Where a line says "${EXAMPLE_TAG}", build it as real-looking sample content that the owner can edit in one place, and leave a visible code comment saying it is a sample.
+Do not invent facts: no made-up reviews, numbers, prices, addresses, awards, biographies or promises. Where a line says "${EXAMPLE_TAG}", build it as real-looking sample content that the owner can edit in one place, without printing those words, and leave a code comment saying it is a sample. A sample phone number, email address or street address also carries a small “(${sampleTag})” tag on the page and is not a link.
 
 DESIGN SYSTEM
 Colours: ink ${tk.ink}; background ${tk.bg}; surface ${tk.surface}; muted text ${tk.muted}; border ${tk.border}; accent ${tk.accent} (button label ${p.onAccent}); accent for links ${p.accentText}; secondary accent ${tk.accent2}.
-Fonts: ${p.heading} for headings, ${p.body} for body (Google Fonts, with system fallbacks). Container max 1200 px; 8 px spacing scale; radius ${radius}; sections spaced 80–120 px on desktop and 48–72 px on mobile.
-Imagery: ${nouns.imagery}
-Motion: ${nouns.motion} 150–250 ms transitions; respect prefers-reduced-motion.
+Fonts: ${p.heading} for headings, ${p.body} for body (Google Fonts, with system fallbacks).
+Container width, corner radius, borders, header height, headline size, section spacing and motion: as REFERENCE LOOK describes; where it says nothing, a 1200 px container, an 8 px spacing scale, small radius, no shadows and 150–250 ms transitions. Respect prefers-reduced-motion.
 
-ART DIRECTION
-${artDirection(art)}
+REFERENCE LOOK — the site must look like this
+${referenceLook}
+${art ? `\nART DIRECTION\n${cleanArt(art)}\n` : ""}
+PICTURES
+The site must look finished. Put pictures where the reference puts them, at its sizes and crops. Use the owner's photos if they are supplied; otherwise use freely licensed photographs that fit each section, saved into the project and listed in one content file so they can be swapped. If you cannot fetch images, draw original full-size artwork in SVG or CSS. Never show grey placeholder boxes, photo numbers or captions about a missing picture.
+
+DO NOT
+${NO_AI_TELLS}
+In the lists below, “·” separates items and “—” separates an item's name from its description: lay them out as separate elements and do not print those characters.
 
 SHARED PARTS
 Header: ${shared.header}
@@ -862,10 +886,10 @@ FEATURES
 ${[...globalFeatures.map((f) => `- ${f.n}: ${f.ac[0]}`), ...input.features.map((f) => `- ${f}: ${criteria(f)[0]}`)].join("\n")}
 
 QUALITY
-Mobile first and no horizontal scroll at 320 px. Semantic HTML, one h1 per page, visible focus, labelled form fields with accessible errors, alt text, AA contrast. Lazy-load images below the fold and reserve their size. Unique title and meta description per page, canonical URLs, Open Graph tags, sitemap and favicon. Privacy-friendly analytics for the main button, contact taps and form events; never record what visitors type.
+Mobile first and no horizontal scroll at 320 px. Semantic HTML, one h1 per page, visible focus, labelled form fields with accessible errors, alt text, AA contrast. Lazy-load images below the fold and reserve their size. Unique title and meta description per page, canonical URLs, Open Graph tags, sitemap and favicon. Privacy-friendly analytics for the main button, contact taps and form events; never record what visitors type. With Tailwind CSS v4, keep your own element resets (h1–h6, p, a) inside @layer base: outside a layer they silently override the spacing and colour utilities.
 ${input.content ? `\nThe owner already has: ${input.content}\n` : ""}${input.extra ? `\nAlso: ${input.extra}\n` : ""}
 HOW TO WORK
-Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Before you finish, check every page at 360 px and 1280 px wide.
+Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Before you finish, look at every page at 360 px and 1280 px wide: compare the header, hero and section rhythm with REFERENCE LOOK, and check that the space between headings, text and buttons is really there.
 Deliver complete, production-quality code with every page, the shared components and working interactions.`;
 
   // The instant text of every numbered section. The parallel AI writer swaps in its own text
@@ -937,7 +961,7 @@ ${b_("features")}
 
 ## 7. Design direction
 
-${b_("design")}${art ? `\n\n**Art direction**\n\n${artDirection(art)}` : ""}
+${b_("design")}${art ? `\n\n**Art direction**\n\n${cleanArt(art)}` : ""}
 
 ## 8. Content checklist
 
@@ -978,7 +1002,7 @@ ${buildPromptFor(ps, art)}
       const pagesOut = over.plans ?? plans;
       const bodyOut = { ...body, ...(over.body ?? {}) };
       const art = over.art ?? keptArt;
-      const data: SpecData = { v: 2, input, kind: arch.id, second: b.secondary?.id ?? null, pages: pagesOut, body: bodyOut, art, palette: paletteKey };
+      const data: SpecData = { v: 2, input, kind: arch.id, second: b.secondary?.id ?? null, pages: pagesOut, body: bodyOut, art, palette: paletteKey, ref, business, audience: audienceHint, like: 1 };
       return { title: `${name} — website Spec`, markdown: assemble(pagesOut, bodyOut, art), data };
     },
   };

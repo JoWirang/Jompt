@@ -594,7 +594,6 @@ export default function PrdForm({
                         ))}
                       </span>
                     )}
-                    {c.id === "match" && known ? "✦ " : ""}
                     {L(c.label)}
                   </button>
                 );

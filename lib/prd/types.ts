@@ -112,8 +112,10 @@ export interface PrdInput {
   ownFeatures?: boolean;
 }
 
-export function templateInfo(r: PromptRecord): PrdTemplateInfo {
+// `screenshot` is the full address of the picture of the real site, when the catalog has one.
+export function templateInfo(r: PromptRecord, screenshot: string | null = null): PrdTemplateInfo {
   return {
+    screenshot,
     slug: r.slug,
     title: r.title,
     category: r.category,
@@ -134,6 +136,7 @@ export interface PrdTemplateInfo {
   palette: PreviewSiteData["palette"] | null;
   sectionTypes: string[];
   prompt: string; // the template's full generation prompt (design reference)
+  screenshot?: string | null;
 }
 
 export interface PrdResult {

@@ -86,8 +86,14 @@ Both writers start from the same analysis (`lib/prd/brief.ts`), so the instant a
   cause-type one (nonprofit, community, events, creator, game, general), where another subject is only a topic. A mixed
   site keeps the pages and features both sides need, asks the second kind's best questions ("Because you also mentioned
   ..."), and the Spec says so in the overview and section 8.
-- **Colours.** `lib/prd/palette.ts`: the owner's colours win, then "keep the template's", otherwise a palette that fits the
-  subject. Every kind of site has 3-4 palettes (`MORE_MOODS` in `suggest.ts`, each with tone tags and subject words).
+- **The site looks like the template.** By default ("Like the template") the Spec takes the template's colours and
+  typefaces: the planner reads them from the template's prompt (`palette`, `fonts` in the plan, checked by `parseLook` in
+  `lib/prd/reference.ts`), and the record's preview palette stands in when there is no plan. The Build prompt has a
+  REFERENCE LOOK block (the design digest, plus the address of the real site's screenshot when there is one), a PICTURES
+  rule (no placeholder boxes) and a DO NOT list of machine-made decorations (`NO_AI_TELLS`; `dropAiTells` also removes
+  orders for them from what the models write).
+- **Colours.** `lib/prd/palette.ts`: a picked topic palette or the owner's own colours win; "Match my topic" asks for a
+  palette that fits the subject; otherwise the template's. Every kind of site has 3-4 palettes (`MORE_MOODS` in `suggest.ts`, each with tone tags and subject words).
   `rankMoods` scores them by the chosen tone, then words in the description, then the kind's default, and uses the
   business name only to break ties; a dark or niche palette leads only when the tone or subject asks for it. The Spec
   lists two alternatives, and the form shows the top three as cards (tapping one writes "Palette: <name>" in the colours
@@ -147,8 +153,8 @@ Both writers start from the same analysis (`lib/prd/brief.ts`), so the instant a
 
 ## Planning before writing
 With the AI writer, a first request (`lib/prd/architect.ts`) plans the site before anything is written: pages, the
-sections on each page, how each section is composed (its "look"), features, format, and the facts, colours, tone and
-language found in the description. It reads a digest of the template's prompt (`designDigest` in `lib/prd/blueprint.ts`:
+sections on each page, how each section is composed (its "look"), features, format, the template's colours and fonts,
+what kind of business this is and who visits, and the facts, colours, tone and language found in the description. It reads a digest of the template's prompt (`designDigest` in `lib/prd/blueprint.ts`:
 the look of each section, without the reference's copy and brand). The answer is cleaned by `parseBlueprint` (only facts
 the owner really wrote are kept, names are sanitised), turned into the same page plans the instant writer uses
 (`lib/prd/shape.ts`), and every part is then written from that plan. The design part also writes an "Art direction" text,

@@ -736,12 +736,13 @@ export const TONES: { value: string; label: L }[] = [
   { value: "Trustworthy", label: ["Trustworthy", "Tepercaya"] },
 ];
 
-// Quick colour choices. "" means "match my topic" (the writer picks a mood that
-// fits the subject); KEEP_TEMPLATE_COLORS means "use the template's palette".
+// Quick colour choices. "" means "like the template" (the default: its colours and typefaces);
+// MATCH_TOPIC_COLORS asks for a palette that fits the subject instead.
 export const KEEP_TEMPLATE_COLORS = "Keep the template's colours";
+export const MATCH_TOPIC_COLORS = "Match my topic";
 export const COLOR_CHOICES: { id: string; label: L; value: string; swatch: string[] }[] = [
-  { id: "match", label: ["Match my topic", "Sesuai topik saya"], value: "", swatch: [] },
-  { id: "keep", label: ["Keep the template's", "Pakai warna template"], value: KEEP_TEMPLATE_COLORS, swatch: [] },
+  { id: "keep", label: ["Like the template", "Seperti template"], value: "", swatch: [] },
+  { id: "match", label: ["Match my topic", "Sesuai topik saya"], value: MATCH_TOPIC_COLORS, swatch: [] },
   { id: "earthy", label: ["Warm and earthy", "Hangat dan membumi"], value: "warm brown, cream and caramel", swatch: ["#B4561F", "#FBF5EC"] },
   { id: "fresh", label: ["Fresh green", "Hijau segar"], value: "fresh green and white", swatch: ["#2A7F62", "#F3F8F6"] },
   { id: "calm", label: ["Calm blue", "Biru tenang"], value: "calm blue and white", swatch: ["#1B64D6", "#F7F8FB"] },

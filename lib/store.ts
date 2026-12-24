@@ -239,6 +239,9 @@ export const jsonStore: PromptStore = {
     if (onCloudflare()) return readJson<PromptRecord>(`${DATA_REL}/records/${slug}.json`).catch(() => null);
     return (await loadShard(entry.shard)).find((r) => r.slug === slug) ?? null;
   },
+  async screenshotOf(slug: string) {
+    return (await loadIndex()).find((e) => e.slug === slug)?.orig ?? null;
+  },
   async getCategories() {
     const m = await loadManifest();
     return m.categories;

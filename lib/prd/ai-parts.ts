@@ -24,6 +24,7 @@ import { AiTimeoutError, chat, secs, watchdog } from "./ai-transport";
 import { ownerBrief, referenceText, RULES_COMMON, SYSTEM } from "./ai-prompt";
 import { briefForAi } from "./brief";
 import { pick } from "./suggest";
+import { dropAiTells, isProse, NO_AI_TELLS } from "./reference";
 import { prepareSpec, type BodyKey, type PagePlan, type Sec, type SpecData, type SpecKit } from "./template-writer";
 import type { PrdInput, PrdResult, PrdTemplateInfo } from "./types";
 
@@ -37,7 +38,7 @@ The Spec is written in parts, by several writers at the same moment, and the par
 - Write only the part named in YOUR TASK, in exactly the format given. No preamble, no closing remarks, no outer code fence, and nothing that belongs to another part.
 - The SHARED PLAN fixes the pages, the sections, the palette, the button wording and the one place where each fact of the owner is quoted. Follow it exactly: the other writers follow it too, and that is what keeps the parts consistent.
 
-You receive the owner's answers, an analysis computed from them (strong defaults: improve on them when the owner's answers justify it), the shared plan, and your task last. Where a design reference is given, use it for structure only (layout rhythm, grid, type scale, motion character) and never copy its brand name, copy, people, addresses or logos.
+You receive the owner's answers, an analysis computed from them (strong defaults: improve on them when the owner's answers justify it), the shared plan, and your task last. Where a design reference is given, use its look closely (layout, composition, type scale, picture placement, colour use, motion) and never copy its brand name, copy, people, addresses or logos.
 
 QUALITY RULES (these matter most)
 ${RULES_COMMON}
@@ -85,6 +86,7 @@ export interface Placement {
   anchor: string; // a short normalised piece of the fact, used to check it reached the page
   page?: string;
   section?: string;
+  prose?: boolean; // written as sentences: to be rewritten, not quoted
 }
 
 const secText = (s: Sec) => [s.title, s.purpose, s.headline, s.copy, s.cta, ...(s.extra ?? [])].filter(Boolean).join(" ");
@@ -98,6 +100,10 @@ export function placements(kit: SpecKit): Placement[] {
     const anchor = norm(first).slice(0, 28);
     if (anchor.length < 4) continue;
     const p: Placement = { key: st.need.key, label: L(st.need.ask), value: st.value.replace(/\s*\n\s*/g, " / "), anchor };
+    if (!SETTINGS.has(st.need.key) && isProse(st.value)) {
+      out.push({ ...p, prose: true });
+      continue;
+    }
     // The instant writer often shows a fact twice: a short teaser on Home and the full list on its own page.
     // The fact belongs on the page that carries most of it; when two carry the same, the later one (the
     // dedicated page comes after Home) wins.
@@ -129,6 +135,7 @@ export function planBlock(kit: SpecKit, input: PrdInput): string {
     .join("\n");
   const facts = placements(kit)
     .map((f) => {
+      if (f.prose) return `- ${f.label} → “${f.value.slice(0, 400)}” — the owner's rough notes: use what they say, rewritten as clean copy; never paste them.`;
       const v = `“${f.value.slice(0, 160)}${f.value.length > 160 ? "…" : ""}”`;
       if (SETTINGS.has(f.key)) return `- ${f.label} → ${v} — a setting of the site: use it exactly wherever the Spec names it (the main button, the contact page, the footer), as often as that is.`;
       return `- ${f.label} → ${v} — quote it word for word on the ${f.page ? `${f.page} page, in the section “${f.section}”` : "page where it fits best"}, and nowhere else.`;
@@ -137,11 +144,11 @@ export function planBlock(kit: SpecKit, input: PrdInput): string {
   return [
     "SHARED PLAN (the same for every writer; follow it exactly)",
     `Site: “${input.businessName}”, a ${kit.onePage ? "one-page (one scrolling page)" : `${kit.plans.length}-page`} ${L(b.archetype.label).toLowerCase()} website. Visitor-facing copy is in ${input.language}${b.bilingual ? " (bilingual: both versions of headlines, buttons and navigation)" : ""}; everything else is in English.`,
-    `Main action: “${b.cta}” in the header and in the hero. The closing block of a page says “${kit.ctaClose}”. A button in the middle of a page words the same action differently again.`,
+    `Main action: “${b.cta}”, the same label in the header, the hero and the closing block of a page. A button that does something else says what it does and where it leads.`,
     kit.onePage
       ? "Header: a few short links that scroll to the main sections, and the main button. The footer repeats them."
       : `Header navigation, in order: ${kit.plans.map((p) => `“${p.label}”`).join(" · ")}. The footer repeats it.`,
-    `Colour tokens (final; use exactly these values wherever a colour is named and add no others): ink ${tk.ink}; background ${tk.bg}; surface ${tk.surface}; muted text ${tk.muted}; border ${tk.border}; accent ${tk.accent} (button label ${b.palette.onAccent}); accent for links ${b.palette.accentText}; secondary accent ${tk.accent2}. Mood: ${b.palette.moodName}. Fonts: ${b.palette.heading} for headings, ${b.palette.body} for body.`,
+    `Colour tokens (final; use exactly these values wherever a colour is named and add no others): ink ${tk.ink}; background ${tk.bg}; surface ${tk.surface}; muted text ${tk.muted}; border ${tk.border}; accent ${tk.accent} (button label ${b.palette.onAccent}); accent for links ${b.palette.accentText}; secondary accent ${tk.accent2}. Mood: ${b.palette.moodName}. Fonts: ${b.palette.heading} for headings, ${b.palette.body} for body. The layout, type scale, picture placement and motion follow the design reference.`,
     `Pages and their sections (fixed: these pages, in this order, with these sections; a section title may be sharpened but never dropped or added):\n${pages}`,
     facts ? `The owner's own facts:\n${facts}\nA fact that has a page is mentioned elsewhere only in a fresh, shorter sentence, never in the same words again.` : "",
   ]
@@ -265,7 +272,7 @@ export function planParts(kit: SpecKit, input: PrdInput): PartPlan[] {
     7000,
   )}
 
-After section 8, write one more block under the heading “## Art direction”, 1,500 to 3,000 characters. It goes into the Build prompt word for word, so write it to an AI website builder: the visual idea in two sentences, then short bullet points on grid and composition, type scale with sizes, where each colour is used, how pictures are cropped and placed, the signature graphic details, motion with timings and easing, and what to avoid. Make it specific enough that two builders would produce nearly the same site. Draw the look from the design reference, fitted to this business. Never name the reference, its brand or its subject, and write no hex values (the builder has the tokens).${looksOf(kit)}`;
+After section 8, write one more block under the heading “## Art direction”, 1,500 to 3,000 characters. It goes into the Build prompt word for word, so write it to an AI website builder: the visual idea in two sentences, then short bullet points on header, hero composition, grid, type scale with sizes, where each colour is used, how pictures are cropped and placed, shape (corners, lines, shadows), motion with timings and easing, and what to avoid. Make it specific enough that two builders would produce nearly the same site. Describe the design reference's look as faithfully as you can, carried over to this business: do not tone it down, and do not add devices it does not have. ${NO_AI_TELLS} Never ask for placeholder boxes or captions about missing pictures. Do not contradict the section plan. Never name the reference, its brand or its subject, and write no hex values (the builder has the tokens).${looksOf(kit)}`;
   parts.push(design);
   if (groupPages.length >= 3) {
     // Many pages: the three page groups take the capacity, so the opening and closing sections share one request.
@@ -474,7 +481,7 @@ function splitArt(text: string): { rest: string; art?: string } {
   const from = head.index ?? 0;
   const after = text.slice(from + head[0].length);
   const next = after.search(/^##[ \t]+\d+\./m);
-  const art = (next < 0 ? after : after.slice(0, next)).replace(/```+[a-z]*/g, "").trim();
+  const art = dropAiTells((next < 0 ? after : after.slice(0, next)).replace(/```+[a-z]*/g, "")).trim();
   return { rest: `${text.slice(0, from)}${next < 0 ? "" : after.slice(next)}`.trim(), art: art.length >= 400 ? art.slice(0, 4000) : undefined };
 }
 
@@ -495,7 +502,8 @@ export function parsePart(kit: SpecKit, part: PartPlan, raw: string, strict = fa
       }
       const from = (marks[at].index ?? 0) + marks[at][0].length;
       const to = marks[at + 1]?.index ?? text.length;
-      const body = text.slice(from, to).trim();
+      const written = text.slice(from, to).trim();
+      const body = key === "design" ? dropAiTells(written) : written;
       if (LOOKS_RIGHT[key](body)) res.bodies[key] = body;
       else res.notes.push(`section ${n} did not look right`);
     }
@@ -595,7 +603,7 @@ export function assembleParts(kit: SpecKit, parsed: Record<string, ParsedPart | 
   const pageText = (pl: PagePlan) => norm(pl.sections.map(secText).join(" "));
   // (Not when a revision asked to take something out: it would put it back.)
   for (const f of cuts ? [] : placements(kit)) {
-    if (!f.page) continue;
+    if (!f.page || f.prose) continue;
     const i = plans.findIndex((p) => p.page === f.page);
     if (i < 0) continue;
     // A setting only has to be on some page; any other fact has to be on its own.
@@ -634,6 +642,9 @@ export const blueprintOf = (d: SpecData): Blueprint => ({
   format: d.input.format === "one-page" ? "one-page" : "multi-page",
   pages: d.pages.map((p) => ({ name: p.page, sections: p.sections.map((s) => ({ title: s.title, purpose: s.purpose, look: s.look ?? "" })) })),
   features: d.input.features,
+  ref: d.ref,
+  business: d.business,
+  audience: d.audience,
 });
 
 export async function writeAiPrdParallel(typed: PrdInput, t: PrdTemplateInfo, opts: { signal?: AbortSignal; change?: Change } = {}): Promise<PrdResult> {

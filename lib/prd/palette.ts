@@ -1,7 +1,8 @@
 // Colour planning for a Spec: turn what the owner typed ("brown and cream",
 // "#0A2D67", "keep the template's") into a full set of tokens with checked
 // contrast. Pure functions, no I/O.
-import { KEEP_TEMPLATE_COLORS, PALETTE_PREFIX, moodByName, pick, rankMoods, type Archetype, type Mood, type SpecLang } from "./suggest";
+import type { ReferenceLook } from "./reference";
+import { KEEP_TEMPLATE_COLORS, MATCH_TOPIC_COLORS, PALETTE_PREFIX, moodByName, pick, rankMoods, type Archetype, type Mood, type SpecLang } from "./suggest";
 
 export interface Tokens {
   ink: string;
@@ -183,6 +184,7 @@ export function planPalette(opts: {
   tone: string;
   archetype: Archetype;
   template: Tokens | null;
+  reference?: ReferenceLook | null; // the template's look as the planner read it from its prompt
   lang: SpecLang;
   text?: string;
   seed?: string;
@@ -192,8 +194,13 @@ export function planPalette(opts: {
   // The form writes "Palette: <name>" when someone taps one of the suggested palettes.
   const chosenName = colors.trim().toLowerCase().startsWith(PALETTE_PREFIX.trim().toLowerCase()) ? colors.trim().slice(PALETTE_PREFIX.trim().length).replace(/^:/, "").trim() : "";
   const chosen = opts.mood ?? (chosenName ? moodByName(archetype, chosenName) : null);
-  const wantsTemplate = !chosen && colors && (colors.trim() === KEEP_TEMPLATE_COLORS || /\b(template|keep|same|sama)\b/i.test(colors) && !/#[0-9a-f]{3,6}/i.test(colors));
-  const owner = !chosen && !wantsTemplate && colors ? parseOwnerColours(colors) : null;
+  const wantsTopic = !chosen && colors.trim().toLowerCase() === MATCH_TOPIC_COLORS.toLowerCase();
+  // With no colour wish the site looks like the template the owner picked.
+  const wantsTemplate =
+    !chosen && !wantsTopic && (!colors.trim() || colors.trim() === KEEP_TEMPLATE_COLORS || (/\b(template|keep|same|sama)\b/i.test(colors) && !/#[0-9a-f]{3,6}/i.test(colors)));
+  const owner = !chosen && !wantsTopic && !wantsTemplate ? parseOwnerColours(colors) : null;
+  const reference = opts.reference ?? null;
+  const templateTokens = reference?.tokens ?? template;
   const ranking = rankMoods(archetype, tone, opts.text ?? "", opts.seed ?? "");
   const noCue = archetype.id === "general" && !ranking.cue;
   const mood: Mood | null = chosen ?? (noCue ? null : ranking.ranked[0]);
@@ -229,11 +236,11 @@ export function planPalette(opts: {
       [`Your colours (${colors}) become the accent and supporting tones; the neutrals around them are tinted to match so the page feels like one brand.`, `Warna Anda (${colors}) menjadi aksen dan warna pendukung; warna netral di sekitarnya disesuaikan agar halaman terasa satu merek.`],
       lang,
     );
-  } else if (wantsTemplate && template) {
+  } else if (wantsTemplate && templateTokens) {
     mode = "template";
-    t = template;
+    t = templateTokens;
     moodName = pick(["The template's own palette", "Palet bawaan template"], lang);
-    why = pick(["You asked to keep the template's colours, so its palette is used as is, with contrast checked.", "Anda memilih memakai warna template, jadi paletnya dipakai apa adanya dengan kontras yang sudah dicek."], lang);
+    why = pick(["The site should look like the template you picked, so its colours are used, with contrast checked.", "Situs ini dibuat semirip template yang Anda pilih, jadi warnanya dipakai dengan kontras yang sudah dicek."], lang);
   } else if (mood) {
     mode = "mood";
     t = { ink: mood.ink, bg: mood.bg, surface: mood.surface, muted: mood.muted, border: mood.border, accent: mood.accent, accent2: mood.accent2 };
@@ -241,20 +248,24 @@ export function planPalette(opts: {
     why = pick(mood.why, lang);
   } else {
     mode = "template";
-    t = template ?? { ink: "#17171A", bg: "#FAFAF8", surface: "#FFFFFF", muted: "#5E5E5E", border: "#E6E6E0", accent: "#1B64D6", accent2: "#0F9E8E" };
+    t = templateTokens ?? { ink: "#17171A", bg: "#FAFAF8", surface: "#FFFFFF", muted: "#5E5E5E", border: "#E6E6E0", accent: "#1B64D6", accent2: "#0F9E8E" };
     moodName = pick(["Neutral and clear", "Netral dan jelas"], lang);
     why = pick(["No strong cue for the colours, so the template's palette is the starting point. Swap the accent for your brand colour when you have one.", "Belum ada petunjuk kuat soal warna, jadi palet template dipakai sebagai titik awal. Ganti aksen dengan warna merek Anda bila sudah ada."], lang);
   }
 
-  // Tone nudges the headline font.
-  if (/premium|elegan|mewah|luxury/i.test(tone) && !/serif/i.test(heading)) heading = "Playfair Display";
-  if (/playful|ceria|fun|lucu/i.test(tone) && mood === null) heading = "Fredoka";
+  // The template's typefaces stay, whatever the colours, unless the owner picked a topic palette.
+  const borrowed = !chosen && !wantsTopic ? reference : null;
+  if (borrowed?.heading) heading = borrowed.heading;
+  if (borrowed?.body) body = borrowed.body;
+  // Otherwise the tone nudges the headline font.
+  if (!borrowed?.heading && /premium|elegan|mewah|luxury/i.test(tone) && !/serif/i.test(heading)) heading = "Playfair Display";
+  if (!borrowed?.heading && /playful|ceria|fun|lucu/i.test(tone) && mood === null) heading = "Fredoka";
 
   const done = finish(t);
 
   // Other palettes that would also suit the subject, so the owner is not stuck with one idea.
   const alternatives: AltPalette[] = [];
-  const offer = mode === "mood" || (noCue && !owner && !wantsTemplate);
+  const offer = mode === "mood" || (!owner && !colors.trim()) || (noCue && !owner && !wantsTemplate);
   if (offer) {
     const others = ranking.ranked.filter((x) => x !== mood);
     for (const x of mode === "mood" ? others.slice(0, 2) : ranking.ranked.slice(0, 2)) {

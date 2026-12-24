@@ -4,6 +4,7 @@
 // Both Spec writers start from this, so the free and the AI Spec agree.
 import { ALSO_NEED, FAQS, KIND_GOAL, TECH } from "./depth";
 import { planPalette, round1, type PalettePlan, type Tokens } from "./palette";
+import type { ReferenceLook } from "./reference";
 import { ARCHETYPES, ctaLabel, defaultsFor, detectArchetype, detectSecondary, isBilingual, pick, siteLang, textOf, type Archetype, type ArchetypeId, type SpecLang } from "./suggest";
 import { EXAMPLE_TAG, crossNeeds, needStates, readiness, reconcile, type NeedState, type Plan, type Readiness } from "./subject";
 import type { PrdInput, PrdTemplateInfo } from "./types";
@@ -171,6 +172,8 @@ function templateTokens(t: PrdTemplateInfo): Tokens | null {
 export interface KindHint {
   kind?: ArchetypeId;
   second?: ArchetypeId | null;
+  ref?: ReferenceLook; // the template's colours and typefaces
+  audience?: string; // who visits, when the owner did not say
 }
 
 export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint = {}): Brief {
@@ -200,9 +203,9 @@ export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint =
   const cross = crossNeeds(input, archetype.id, secId);
   const thin = ready.grade === "thin";
 
-  const palette = planPalette({ colors: input.colors, tone: input.tone, archetype, template: templateTokens(t), lang: "en", text, seed: input.businessName });
+  const palette = planPalette({ colors: input.colors, tone: input.tone, archetype, template: templateTokens(t), reference: hint.ref, lang: "en", text, seed: input.businessName });
   const cta = ctaLabel(input.goal, archetype, lang);
-  const audience = input.audience || pick(archetype.audiences[0], "en");
+  const audience = input.audience || hint.audience || pick(archetype.audiences[0], "en");
 
   // Open questions: the facts that would improve the Spec most, each with what was used instead.
   const questions: Brief["questions"] = [];
@@ -216,7 +219,10 @@ export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint =
     const sample = pick(c.need.example, "en").split("\n");
     questions.push({ q: `You also mentioned ${pick(secondary!.label, "en").toLowerCase()}. ${pick(c.need.ask, "en")}`, assumed: `A sample marked “${EXAMPLE_TAG}” is used until you answer: ${sample.slice(0, 2).join(" / ")}${sample.length > 2 ? " …" : ""}` });
   }
-  if (!input.colors) questions.push({ q: "Do you have brand colours or a logo?", assumed: `${palette.moodName} palette chosen to suit the subject; ${palette.alternatives.length ? `${palette.alternatives.map((a) => a.name).join(" and ")} are listed as alternatives` : "see section 7"}.` });
+  if (!input.colors) {
+    const chosen = palette.mode === "template" ? "The template's own colours are used" : `${palette.moodName} palette chosen to suit the subject`;
+    questions.push({ q: "Do you have brand colours or a logo?", assumed: `${chosen}; ${palette.alternatives.length ? `${palette.alternatives.map((a) => a.name).join(" and ")} are listed as alternatives` : "see section 7"}.` });
+  }
   for (const a of plan.adjustments.filter((x) => x.kind !== "add").slice(0, 2))
     questions.push({ q: `Do you really need ${a.kind === "page" ? `a ${a.item} page` : `${a.item}`}?`, assumed: `Left out because ${a.why}${a.swappedFor ? `; “${a.swappedFor}” takes its place` : ""}.` });
 
@@ -261,7 +267,7 @@ export function briefForAi(b: Brief, input: PrdInput): string {
     b.palette.mode === "owner"
       ? "built from the owner's colours"
       : b.palette.mode === "template"
-        ? "the reference template's palette (the owner asked to keep it, or no cue was found)"
+        ? "the design reference's own palette, so the site looks like the template the owner picked"
         : b.palette.picked
           ? "picked by the owner from the suggested palettes"
           : "suggested to fit the subject (the owner gave no colours)";
@@ -272,7 +278,7 @@ export function briefForAi(b: Brief, input: PrdInput): string {
     `Kind of site: ${pick(b.archetype.label, "en")}.${b.secondary ? ` The description also clearly describes a second kind: ${pick(b.secondary.label, "en")}. Keep the pages and features that second side needs, and give it its own section where the pages allow; do not drop them as out of place.` : ""}`,
     `How much the owner told us: ${b.thin ? "very little. Do the thinking for them: propose structure, section ideas and example copy, mark proposals as **Suggested:**, and end with good questions." : "a fair amount. Use it faithfully and add only what clearly helps."}`,
     `Copy language: ${input.language}${b.bilingual ? " (bilingual: give both versions of headlines, buttons and navigation)" : ""}. Everything outside the visitor-facing copy stays in English.`,
-    `Main button label in the site language: "${b.cta}". Use different wording for the same action in the hero, mid-page and closing blocks.`,
+    `Main button label in the site language: "${b.cta}". The same label everywhere the main action appears.`,
     `Mood and palette (${modeText}): ${b.palette.moodName}. ${b.palette.why} Tokens: ${hexLine(b.palette)}. Fonts: ${b.palette.heading} for headings, ${b.palette.body} for body (free Google Fonts). Contrast already checked: ${b.palette.checks.map((c) => `${c.label} ${round1(c.ratio)}:1`).join("; ")}.${alts}`,
     `Brief strength: ${b.ready.score}/100 (${b.ready.grade === "thin" ? "thin" : b.ready.grade === "fair" ? "fair" : "strong"}).`,
     `Pages to build, already fitted to this kind of site (build exactly these, in this order): ${b.input.pages.join(", ")}.${b.plan.adjustments.length ? `\nAdjusted from the owner's selection: ${b.plan.adjustments.map((a) => (a.kind === "add" ? `${a.item} page added (${a.why})` : `${a.item} left out (${a.why})${a.swappedFor ? `, replaced by ${a.swappedFor}` : ""}`)).join("; ")}. Say this in one short line in section 4 and ask about it in section 11.` : ""}`,

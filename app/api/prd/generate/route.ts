@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
+import { SITE } from "@/lib/site";
 import { freeAiDailyCap, paidEngine, prdEnabled, specLive, type PrdEngine } from "@/lib/prd/config";
 import { cleanPrdInput, templateInfo } from "@/lib/prd/types";
 import { generatePrd } from "@/lib/prd/generate";
@@ -29,6 +30,9 @@ export async function POST(req: Request) {
   if (typeof input === "string") return NextResponse.json({ error: input }, { status: 400, headers: NO_STORE });
   const record = await store.getBySlug(input.templateSlug);
   if (!record) return NextResponse.json({ error: "Template not found." }, { status: 404, headers: NO_STORE });
+  // The picture of the real site goes into the Build prompt, so a builder can look at what it is matching.
+  const shot = await store.screenshotOf(record.slug);
+  const screenshot = shot ? `${SITE.url}${shot}` : null;
 
   // Taking the token and recording the attempt is one step. From here on, the token is
   // always settled (Spec saved) or refunded; if this request dies in between, the stale
@@ -55,14 +59,14 @@ export async function POST(req: Request) {
   try {
     let result;
     try {
-      result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });
+      result = await generatePrd(engine, input, templateInfo(record, screenshot), { signal: req.signal });
     } catch (aiErr) {
       // If the AI provider is down, still deliver the instant Spec instead of an error.
       if (engine !== "ai" || req.signal.aborted) throw aiErr;
       console.error(`AI writer failed, using the instant writer instead: ${redact(aiErr)}`);
       if (aiSlot) await releaseAiSlot(aiSlot).catch((e) => console.error(`AI daily counter failed: ${redact(e)}`));
       engine = "template";
-      result = await generatePrd(engine, input, templateInfo(record), { signal: req.signal });
+      result = await generatePrd(engine, input, templateInfo(record, screenshot), { signal: req.signal });
     }
     const id = await saveDocument(user.id, { ...result, tier: charge.tier, engine, input });
     // The Spec exists; if marking the token as used fails, the stale refund returns it later, which only costs us.

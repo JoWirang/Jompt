@@ -4,11 +4,13 @@
 //   npx tsx scripts/check-spec.ts --write    (also writes the Specs to /tmp/specs)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { aiPromptFor, finishSpec } from "../lib/prd/ai-writer";
+import { designDigest, parseBlueprint } from "../lib/prd/blueprint";
 import { analyseBrief } from "../lib/prd/brief";
 import { planPalette } from "../lib/prd/palette";
+import { dropAiTells } from "../lib/prd/reference";
 import { ARCHETYPES, MORE_MOODS, detectArchetype, moodPool, PALETTE_PREFIX } from "../lib/prd/suggest";
 import { readiness, reconcile } from "../lib/prd/subject";
-import { writeTemplatePrd } from "../lib/prd/template-writer";
+import { prepareSpec, writeTemplatePrd } from "../lib/prd/template-writer";
 import { cleanPrdInput, type PrdInput, type PrdTemplateInfo } from "../lib/prd/types";
 
 const tpl: PrdTemplateInfo = {
@@ -235,6 +237,41 @@ for (const [text, siteType, want] of [
   // 6. Facts are cleaned on the way in.
   const dirty = cleanPrdInput({ ...base, businessName: "X", description: "A game with heroes", facts: { link: " https://a.b ", __proto__: "x", "Bad Key": "y", rules: "a\nb", empty: "  " } });
   if (typeof dirty === "string" || dirty.facts?.link !== "https://a.b" || dirty.facts?.["Bad Key"] || dirty.facts?.empty) fail("facts input", `facts not cleaned: ${JSON.stringify(typeof dirty === "string" ? dirty : dirty.facts)}`);
+}
+
+// The finished site looks like the template the owner picked, without the machine-made decorations.
+{
+  const prompt = "## §3. COLOUR PALETTE\n- Predominantly white background; dark text.\n\n## §4. TYPOGRAPHY\n- Very large sans-serif headlines.\n\n## §6. SECTION ORDER PER PAGE\nHomepage (top to bottom):\n1. Hero — full-bleed photo → labelled panel.\n2. Eyebrow \"Company\".\n\n/about (redirects to /company):\nTeam headshots and milestones.\n";
+  const look = designDigest(prompt, "Sample Reference");
+  for (const v of ["COLOUR PALETTE", "TYPOGRAPHY", "SECTION ORDER", "full-bleed photo"]) if (!look.includes(v)) fail("reference look", `the digest lost: ${v}`);
+  if (/labell?ed panel|eyebrow|milestones/i.test(look)) fail("reference look", "placeholder, eyebrow or subpage wording is still in the digest");
+
+  const cut = dropAiTells("- **Signature details:** 1px hairlines; uppercase eyebrow labels above each section title; a thin accent rule under the wordmark; a 2px accent underline on the active link.");
+  if (/eyebrow|under the wordmark/i.test(cut) || !/hairlines/.test(cut) || !/active link/.test(cut)) fail("ai tells", `not cleaned as expected: ${cut}`);
+
+  const description = "Flying motorbikes for the city of tomorrow. we pick people up fast and they never sit in traffic again. we also deliver light goods, heavy goods and full truck loads";
+  const gojo = cleanPrdInput({ ...base, businessName: "GoJo", description }) as PrdInput;
+  const shown = { ...tpl, screenshot: "https://jompt.my.id/originals/sample.webp" };
+  const own = prepareSpec(gojo, shown);
+  if (own.brief.palette.mode !== "template" || own.brief.palette.tokens.bg !== "#F5F2EB") fail("reference look", "with no colour wish the template's colours are not used");
+  if (prepareSpec({ ...gojo, colors: "Match my topic" }, shown).brief.palette.mode !== "mood") fail("reference look", "“Match my topic” does not pick a topic palette");
+
+  const plan = parseBlueprint(
+    JSON.stringify({
+      pages: [{ name: "Home", sections: [{ title: "Hero", look: "Full-bleed photo. Uppercase eyebrow label above the title." }, { title: "Closing call to action", look: "Centred." }] }],
+      facts: { services: description },
+      palette: { background: "#000000", ink: "#ffffff", accent: "#ffd400" }, fonts: { heading: "Space Grotesk", body: "sans-serif" }, business: "Flying motorbike transport",
+    }),
+    { input: gojo, chosenPages: null, format: "auto" }, own.brief.archetype.id,
+  );
+  if (plan.pages[0].sections[0].look !== "Full-bleed photo.") fail("ai tells", `the plan still orders one: ${plan.pages[0].sections[0].look}`);
+  const planned = prepareSpec(gojo, shown, { blueprint: plan });
+  if (planned.brief.palette.tokens.bg !== "#000000" || planned.brief.palette.heading !== "Space Grotesk") fail("reference look", "the plan's colours and fonts are not used");
+  if (!planned.plans[0].seoTitle.includes("Flying motorbike transport")) fail("reference look", "the plan's kind of business is not in the title");
+  const md = planned.render().markdown;
+  const build = md.slice(md.indexOf("## Build prompt"));
+  for (const v of ["REFERENCE LOOK", shown.screenshot, "PICTURES", "DO NOT", "@layer base"]) if (!build.includes(v)) fail("build prompt", `missing: ${v}`);
+  if (/eyebrow labels above|labelled panel/i.test(build)) fail("build prompt", "still orders eyebrows or placeholder panels");
 }
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }

@@ -1,6 +1,7 @@
 // Fits the instant writer's page sections onto the plan of a Spec (blueprint.ts), so that a planned
 // section starts with the closest standard text, the owner's facts are never lost on the way, a site
 // can be folded into one page, and a revision starts from the text the owner already has.
+import { isProse } from "./reference";
 import { norm, type BlueSection } from "./blueprint";
 import { EXAMPLE_TAG, type NeedState } from "./subject";
 import type { PagePlan, Sec } from "./template-writer";
@@ -111,7 +112,8 @@ export function keepFacts(plans: PagePlan[], states: NeedState[]): PagePlan[] {
   if (!out.length) return out;
   let all = out.flatMap((p) => p.sections).map(textOfSec).join(" ");
   for (const st of states) {
-    if (!st.have || !st.value || st.need.key === "assets") continue;
+    // Sentences are notes to write from, not a line to add to a page.
+    if (!st.have || !st.value || st.need.key === "assets" || isProse(st.value)) continue;
     const items = st.items.length ? st.items : st.value.split(/\s*\n\s*/).filter(Boolean);
     const lost = items.filter((x) => anchorOf(x).length >= 4 && !all.includes(anchorOf(x)));
     if (!lost.length) continue;

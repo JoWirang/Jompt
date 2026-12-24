@@ -101,6 +101,7 @@ export interface PromptQuery {
 export interface PromptStore {
   list(query: PromptQuery): Promise<PromptCardListResult>; // card data only, no prompt text
   getBySlug(slug: string): Promise<PromptRecord | null>;
+  screenshotOf(slug: string): Promise<string | null>; // path of the real site's screenshot
   getCategories(): Promise<string[]>;
   getGalleries(): Promise<{ key: string; name: string; count: number }[]>;
   getTotal(): Promise<number>;

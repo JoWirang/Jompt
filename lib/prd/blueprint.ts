@@ -3,6 +3,7 @@
 // so the structure fits what the owner asked for instead of a fixed outline. Everything a model returns
 // is checked here: names are cleaned, sizes are capped, the owner's own page choice is kept, and a fact
 // is only accepted when the owner really wrote it. Pure functions, no network.
+import { dropAiTells, parseLook, type ReferenceLook } from "./reference";
 import { NEEDS } from "./subject";
 import { ARCHETYPES, type ArchetypeId } from "./suggest";
 import { cleanName, FEATURE_NAME_MAX, MAX_CUSTOM_FEATURES, MAX_PAGES, PAGE_NAME_MAX, PRD_FEATURES, type PrdInput, type SiteFormat } from "./types";
@@ -26,6 +27,9 @@ export interface Blueprint {
   colors?: string;
   tone?: string;
   language?: string;
+  ref?: ReferenceLook; // the reference's colours and typefaces
+  business?: string; // what kind of business this is, for titles
+  audience?: string; // who visits, used when the owner did not say
 }
 
 export const MAX_SECTIONS = 10;
@@ -46,25 +50,30 @@ const line = (v: unknown, max: number): string =>
 
 // Template prompts describe a whole site, copy included. These headings are about how it looks and moves.
 const LOOK_HEADINGS: [RegExp, number][] = [
-  [/\b(role|goal|mood|vibe|identity|look|style|general style|design)\b|gaya|identitas/i, 1],
-  [/palette|colou?rs?\b|warna/i, 2],
-  [/typograph|\bfonts?\b|\btype\b|tipografi/i, 2],
-  [/layout|structure|spacing|grid|measured css|tata letak/i, 3],
-  [/section order|sitemap|site map|page structure|homepage structure/i, 3],
-  [/\b(hero|loader|preloader)\b/i, 4],
+  [/palette|colou?rs?\b|warna|measured css/i, 1],
+  [/typograph|\bfonts?\b|\btype\b|tipografi/i, 1],
+  [/layout|structure|spacing|grid|tata letak|section order|sitemap|site map|page structure|homepage structure/i, 2],
+  [/\b(hero|loader|preloader)\b|homepage|global design/i, 2],
+  [/\b(role|goal|mood|vibe|identity|look|style|general style|design)\b|gaya|identitas/i, 3],
   [/motion|animation|animasi|gerakan|interaction|interaksi/i, 4],
   [/responsive/i, 5],
 ];
 const NOT_LOOK = /content|copy|verbatim|text|footer|header|navigation|site ?map|uncertain|yang belum|not exist|does not|verify|contradiction|limitation|data|flow|build instruction|rules?\b/i;
 // Sentences that tell a builder to copy the template, or only report how it was inspected.
 const NOT_ADVICE = /^(?:you are\b|your task\b|replicate\b|recreate\b|rebuild\b|build\b|reproduce\b|one `?index)|\bverbatim\b|not tested|unverified|only desktop|was (?:only )?(?:checked|observed|opened)|were not|could not/i;
+// Lines about things a new site must not copy: cookie banners, and motion nobody saw.
+const NOISE = /cookie|consent (?:banner|dialog)|not yet (?:verified|observed)|^[-*]\s*reload\b|^\|.*\b(?:not present|does not exist|reload)\b|^(?:[-*]\s*)?(?:site name|(?:homepage )?tab title|url|language)\s*:/i;
+// Where a list of sections moves on to the other pages ("/about (redirects to …)"): the home page shows the look.
+const OTHER_PAGES = /\n\/[a-z0-9][a-z0-9/_-]*(?=[ :(])[\s\S]*$/i;
+// "§6. ", "2) " or "B. " in front of a heading. (Only real numbering: a heading in capitals keeps its letters.)
+const NUMBERING = /^(?:§\s*\d+[A-Z]?[.):]?|\d+(?:\.\d+)*[.):]|[A-Z][.)])\s*/;
 
 // The parts of a template prompt that describe its look, with its brand name and long copy removed.
-export function designDigest(prompt: string, title: string, max = 6000): string {
+export function designDigest(prompt: string, title: string, max = 7000): string {
   const blocks: { rank: number; at: number; head: string; body: string }[] = [];
   const marks = [...prompt.matchAll(/^(#{1,4})\s+(.*)$/gm)];
   marks.forEach((m, i) => {
-    const head = m[2].replace(/^[§\d.\s:()A-Z]{0,6}(?=[A-Z[])/, "").trim();
+    const head = m[2].replace(NUMBERING, "").trim();
     if (NOT_LOOK.test(head)) return;
     const hit = LOOK_HEADINGS.find(([re]) => re.test(head));
     if (!hit) return;
@@ -85,6 +94,12 @@ export function designDigest(prompt: string, title: string, max = 6000): string 
       .replace(/```[\s\S]*?```/g, "")
       .replace(/`{3,}/g, "")
       .replace(/^.*(?:https?:\/\/|Observation date).*$/gim, "")
+      .replace(/;?\s*woff2? files?\b[^\n]*/gi, "")
+      // A row of the reference's own menu or partner names.
+      .replace(/(?:"[^"\n]{0,28}"(?:,| and)?\s*){3,}/g, "several short names ")
+      // The catalog's prompts draw labelled boxes where the real site has pictures.
+      .replace(/(?:→|->)\s*(?:a )?labell?ed (?:image )?(?:panel|placeholder)s?/gi, "(a picture)")
+      .replace(/labell?ed (?:image )?(?:panel|placeholder)s?/gi, "picture")
       // Longer quoted text is the template's own copy, not its look.
       .replace(/"([^"\n]*)"|“([^”\n]*)”/g, (m, a?: string, b?: string) => {
         const inner = a ?? b ?? "";
@@ -93,20 +108,27 @@ export function designDigest(prompt: string, title: string, max = 6000): string 
     out = out
       .replace(/(?:“…”[,;.]?\s*){2,}/g, "several short lines. ")
       .split("\n")
+      .filter((l) => !NOISE.test(l.trim()))
       .map((l) =>
         l.trim().startsWith("|") ? l : l.split(/(?<=[.!?])\s+/).filter((x) => !NOT_ADVICE.test(x.trim().replace(/^[-*]\s+/, ""))).join(" "),
       )
       .join("\n");
     for (const n of names) out = out.split(n).join("[brand]").split(n.toUpperCase()).join("[BRAND]");
-    return out.replace(/\n{3,}/g, "\n\n");
+    return dropAiTells(out).replace(/\n{3,}/g, "\n\n");
   };
   const picked: { at: number; text: string }[] = [];
+  const seen = new Set<string>();
   let used = 0;
   for (const b of blocks) {
-    const room = Math.min(max - used, b.rank === 1 ? 500 : 1400);
+    const cap = b.rank === 2 ? 2200 : b.rank >= 4 ? 700 : 1400;
+    const room = Math.min(max - used, cap);
     if (room < 200) continue;
-    const body = clean(b.body).trim();
-    if (body.length < 20) continue;
+    const homeOnly = b.body.replace(OTHER_PAGES, "");
+    const body = clean(homeOnly.length >= 60 ? homeOnly : b.body).trim();
+    // Some prompts carry the same table twice (measured, then translated).
+    const key = norm(b.head).slice(0, 12);
+    if (body.length < 20 || (b.rank >= 4 && seen.has(key))) continue;
+    seen.add(key);
     const cut = body.length > room ? `${body.slice(0, body.lastIndexOf("\n", room) > room * 0.5 ? body.lastIndexOf("\n", room) : room).trim()} …` : body;
     picked.push({ at: b.at, text: `[${clean(b.head)}]\n${cut}` });
     used += cut.length + b.head.length + 4;
@@ -187,7 +209,7 @@ export function parseBlueprint(raw: string, rules: BlueprintRules, fallbackKind:
       const sec = (s ?? {}) as Record<string, unknown>;
       const title = cleanName(sec.title, 80);
       if (!title || sections.some((x) => norm(x.title) === norm(title))) continue;
-      sections.push({ title, purpose: line(sec.purpose, 200), look: line(sec.look ?? sec.layout, 320) });
+      sections.push({ title, purpose: line(sec.purpose, 200), look: dropAiTells(line(sec.look ?? sec.layout, 320)).trim() });
       if (sections.length >= MAX_SECTIONS) break;
     }
     pages.push({ name, sections });
@@ -223,6 +245,9 @@ export function parseBlueprint(raw: string, rules: BlueprintRules, fallbackKind:
   const colors = line(o.colors, 200);
   const tone = line(o.tone, 120);
   const language = line(o.language, 60);
+  const ref = parseLook(o.palette, o.fonts);
+  const business = cleanName(o.business, 60);
+  const audience = line(o.audience, 160);
   return {
     kind,
     second,
@@ -233,5 +258,8 @@ export function parseBlueprint(raw: string, rules: BlueprintRules, fallbackKind:
     ...(colors ? { colors } : {}),
     ...(tone ? { tone } : {}),
     ...(language ? { language } : {}),
+    ...(ref ? { ref } : {}),
+    ...(business ? { business } : {}),
+    ...(audience ? { audience } : {}),
   };
 }
