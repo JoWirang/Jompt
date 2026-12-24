@@ -1,0 +1,237 @@
+// The plan of a Spec: which pages, which sections on each, how each section is laid out, and which of the
+// owner's facts were found in the brief. The AI writer asks a model for it before writing (ai-parts.ts),
+// so the structure fits what the owner asked for instead of a fixed outline. Everything a model returns
+// is checked here: names are cleaned, sizes are capped, the owner's own page choice is kept, and a fact
+// is only accepted when the owner really wrote it. Pure functions, no network.
+import { NEEDS } from "./subject";
+import { ARCHETYPES, type ArchetypeId } from "./suggest";
+import { cleanName, FEATURE_NAME_MAX, MAX_CUSTOM_FEATURES, MAX_PAGES, PAGE_NAME_MAX, PRD_FEATURES, type PrdInput, type SiteFormat } from "./types";
+
+export interface BlueSection {
+  title: string;
+  purpose: string;
+  look: string; // how it is laid out, taken from the design reference
+}
+export interface BluePage {
+  name: string;
+  sections: BlueSection[]; // empty = use the standard sections for this page
+}
+export interface Blueprint {
+  kind?: ArchetypeId;
+  second?: ArchetypeId | null;
+  format?: Exclude<SiteFormat, "auto">;
+  pages: BluePage[];
+  features?: string[];
+  facts?: Record<string, string>;
+  colors?: string;
+  tone?: string;
+  language?: string;
+}
+
+export const MAX_SECTIONS = 10;
+
+export const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+const line = (v: unknown, max: number): string =>
+  typeof v === "string"
+    ? v
+        .replace(/[\u0000-\u001f\u007f<>`]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, max)
+        .trim()
+    : "";
+
+// ---------- what the design reference says about looks ----------
+
+// Template prompts describe a whole site, copy included. These headings are about how it looks and moves.
+const LOOK_HEADINGS: [RegExp, number][] = [
+  [/\b(role|goal|mood|vibe|identity|look|style|general style|design)\b|gaya|identitas/i, 1],
+  [/palette|colou?rs?\b|warna/i, 2],
+  [/typograph|\bfonts?\b|\btype\b|tipografi/i, 2],
+  [/layout|structure|spacing|grid|measured css|tata letak/i, 3],
+  [/section order|sitemap|site map|page structure|homepage structure/i, 3],
+  [/\b(hero|loader|preloader)\b/i, 4],
+  [/motion|animation|animasi|gerakan|interaction|interaksi/i, 4],
+  [/responsive/i, 5],
+];
+const NOT_LOOK = /content|copy|verbatim|text|footer|header|navigation|site ?map|uncertain|yang belum|not exist|does not|verify|contradiction|limitation|data|flow|build instruction|rules?\b/i;
+// Sentences that tell a builder to copy the template, or only report how it was inspected.
+const NOT_ADVICE = /^(?:you are\b|your task\b|replicate\b|recreate\b|rebuild\b|build\b|reproduce\b|one `?index)|\bverbatim\b|not tested|unverified|only desktop|was (?:only )?(?:checked|observed|opened)|were not|could not/i;
+
+// The parts of a template prompt that describe its look, with its brand name and long copy removed.
+export function designDigest(prompt: string, title: string, max = 6000): string {
+  const blocks: { rank: number; at: number; head: string; body: string }[] = [];
+  const marks = [...prompt.matchAll(/^(#{1,4})\s+(.*)$/gm)];
+  marks.forEach((m, i) => {
+    const head = m[2].replace(/^[§\d.\s:()A-Z]{0,6}(?=[A-Z[])/, "").trim();
+    if (NOT_LOOK.test(head)) return;
+    const hit = LOOK_HEADINGS.find(([re]) => re.test(head));
+    if (!hit) return;
+    const from = (m.index ?? 0) + m[0].length;
+    const body = prompt.slice(from, marks[i + 1]?.index ?? prompt.length).replace(/^\s*-{3,}\s*$/gm, "").trim();
+    if (body.length < 20) return;
+    blocks.push({ rank: hit[1], at: i, head, body });
+  });
+  blocks.sort((a, b) => a.rank - b.rank || a.at - b.at);
+
+  // The template's own name must not travel into the owner's site: the full title, and its first word
+  // when the text never uses that word as an ordinary word ("Lirenne" from "Lirenne Interiors").
+  const first = title.trim().split(/\s+/)[0] ?? "";
+  const properNoun = first.length >= 4 && /^\p{Lu}/u.test(first) && !new RegExp(`(?<![\\p{L}])${first.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")}(?![\\p{L}])`, "u").test(prompt);
+  const names = [title.trim(), properNoun ? first : ""].filter((n) => n.length >= 3);
+  const clean = (s: string) => {
+    let out = s
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/`{3,}/g, "")
+      .replace(/^.*(?:https?:\/\/|Observation date).*$/gim, "")
+      // Longer quoted text is the template's own copy, not its look.
+      .replace(/"([^"\n]*)"|“([^”\n]*)”/g, (m, a?: string, b?: string) => {
+        const inner = a ?? b ?? "";
+        return inner.length >= 16 && /\s/.test(inner) ? "“…”" : m;
+      });
+    out = out
+      .replace(/(?:“…”[,;.]?\s*){2,}/g, "several short lines. ")
+      .split("\n")
+      .map((l) =>
+        l.trim().startsWith("|") ? l : l.split(/(?<=[.!?])\s+/).filter((x) => !NOT_ADVICE.test(x.trim().replace(/^[-*]\s+/, ""))).join(" "),
+      )
+      .join("\n");
+    for (const n of names) out = out.split(n).join("[brand]").split(n.toUpperCase()).join("[BRAND]");
+    return out.replace(/\n{3,}/g, "\n\n");
+  };
+  const picked: { at: number; text: string }[] = [];
+  let used = 0;
+  for (const b of blocks) {
+    const room = Math.min(max - used, b.rank === 1 ? 500 : 1400);
+    if (room < 200) continue;
+    const body = clean(b.body).trim();
+    if (body.length < 20) continue;
+    const cut = body.length > room ? `${body.slice(0, body.lastIndexOf("\n", room) > room * 0.5 ? body.lastIndexOf("\n", room) : room).trim()} …` : body;
+    picked.push({ at: b.at, text: `[${clean(b.head)}]\n${cut}` });
+    used += cut.length + b.head.length + 4;
+  }
+  return picked.sort((a, b) => a.at - b.at).map((p) => p.text).join("\n\n");
+}
+
+// ---------- reading the architect's answer ----------
+
+export interface BlueprintRules {
+  input: PrdInput;
+  // The owner chose these pages: exactly these, in this order.
+  chosenPages: string[] | null;
+  format: SiteFormat;
+  // Used when neither the owner nor the model says (a revision keeps what the site was).
+  fallbackFormat?: "one-page" | "multi-page";
+}
+
+function jsonObject(raw: string): Record<string, unknown> {
+  const from = raw.indexOf("{");
+  const to = raw.lastIndexOf("}");
+  if (from < 0 || to <= from) throw new Error("the plan is not JSON");
+  const text = raw.slice(from, to + 1);
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    value = JSON.parse(text.replace(/,\s*([}\]])/g, "$1")); // trailing commas are the usual slip
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("the plan is not an object");
+  return value as Record<string, unknown>;
+}
+
+const kindId = (v: unknown): ArchetypeId | undefined => ARCHETYPES.find((a) => a.id === v)?.id;
+
+// Everything the owner typed, flattened for "did they really say this?".
+export const ownerWords = (input: PrdInput): string =>
+  norm([input.businessName, input.description, input.audience, input.goal, input.content, input.extra, ...Object.values(input.facts ?? {})].filter(Boolean).join(" "));
+
+// A fact is kept only line by line, and only the lines the owner really wrote: a model must not
+// be able to put a price, an address or an opening hour into the Spec that nobody gave it.
+export function verifiedFacts(raw: unknown, kind: ArchetypeId, input: PrdInput, extraText = ""): Record<string, string> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const keys = new Set((NEEDS[kind] ?? NEEDS.general).map((n) => n.key));
+  const said = ownerWords(input) + norm(extraText);
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!keys.has(k)) continue;
+    const text = Array.isArray(v) ? v.filter((x) => typeof x === "string").join("\n") : typeof v === "string" ? v : "";
+    const lines = text
+      .split(/\r?\n|;/)
+      .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim())
+      .filter((l) => norm(l).length >= 3 && said.includes(norm(l)));
+    const joined = lines.join("\n").slice(0, 400);
+    if (joined.length >= 3) out[k] = joined;
+  }
+  return out;
+}
+
+export function parseBlueprint(raw: string, rules: BlueprintRules, fallbackKind: ArchetypeId, extraText = ""): Blueprint {
+  const o = jsonObject(raw);
+  const kind = kindId(o.kind);
+  const second = o.second === null ? null : kindId(o.second);
+  let format: "one-page" | "multi-page" =
+    rules.format === "one-page" || rules.format === "multi-page"
+      ? rules.format
+      : o.format === "one-page" || o.format === "multi-page"
+        ? o.format
+        : (rules.fallbackFormat ?? "multi-page");
+
+  const pages: BluePage[] = [];
+  for (const p of (Array.isArray(o.pages) ? o.pages : []).slice(0, 24)) {
+    const page = (p ?? {}) as Record<string, unknown>;
+    const name = cleanName(page.name, PAGE_NAME_MAX);
+    if (name.length < 2 || pages.some((x) => norm(x.name) === norm(name))) continue;
+    const sections: BlueSection[] = [];
+    for (const s of (Array.isArray(page.sections) ? page.sections : []).slice(0, 20)) {
+      const sec = (s ?? {}) as Record<string, unknown>;
+      const title = cleanName(sec.title, 80);
+      if (!title || sections.some((x) => norm(x.title) === norm(title))) continue;
+      sections.push({ title, purpose: line(sec.purpose, 200), look: line(sec.look ?? sec.layout, 320) });
+      if (sections.length >= MAX_SECTIONS) break;
+    }
+    pages.push({ name, sections });
+  }
+  if (!pages.some((p) => p.sections.length >= 2)) throw new Error("the plan has no usable pages");
+
+  let out = pages;
+  if (format === "one-page") {
+    // One page: everything becomes sections of the home page, in order, the closing block last.
+    const all = pages.flatMap((p) => p.sections);
+    const closing = all.filter((s) => /closing|call to action/i.test(s.title));
+    const body = all.filter((s) => !closing.includes(s)).filter((s, i, a) => a.findIndex((x) => norm(x.title) === norm(s.title)) === i);
+    out = [{ name: "Home", sections: [...body.slice(0, MAX_SECTIONS - 1), ...closing.slice(-1)] }];
+  } else if (rules.chosenPages) {
+    out = rules.chosenPages.map((want) => ({ name: want, sections: pages.find((p) => norm(p.name) === norm(want))?.sections ?? [] }));
+  } else {
+    const home = out.find((p) => norm(p.name) === "home");
+    out = [home ?? { name: "Home", sections: [] }, ...out.filter((p) => p !== home)].slice(0, MAX_PAGES);
+    if (out.length < 2) format = "one-page";
+  }
+
+  const useKind = kind ?? fallbackKind;
+  const facts = verifiedFacts(o.facts, useKind, rules.input, extraText);
+  const features: string[] = [];
+  let own = 0;
+  for (const f of Array.isArray(o.features) ? o.features.slice(0, 30) : []) {
+    const name = cleanName(f, FEATURE_NAME_MAX);
+    const match = PRD_FEATURES.find((k) => norm(k) === norm(name));
+    if (name.length < 2 || features.some((x) => norm(x) === norm(match ?? name))) continue;
+    if (!match && (own += 1) > MAX_CUSTOM_FEATURES) continue;
+    features.push(match ?? name);
+  }
+  const colors = line(o.colors, 200);
+  const tone = line(o.tone, 120);
+  const language = line(o.language, 60);
+  return {
+    kind,
+    second,
+    format,
+    pages: out,
+    ...(features.length ? { features } : {}),
+    ...(Object.keys(facts).length ? { facts } : {}),
+    ...(colors ? { colors } : {}),
+    ...(tone ? { tone } : {}),
+    ...(language ? { language } : {}),
+  };
+}

@@ -170,8 +170,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <ul className="mt-3 divide-y divide-[#EBEBEB] rounded-xl border border-[#EBEBEB] bg-white">
           {docs.map((d) => (
             <li key={d.id}>
-              <Link href={`/prd/${d.id}`} className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 text-sm hover:bg-[#FAFAFA] sm:px-5">
-                <span className="min-w-0 break-words font-medium text-[#171717]">{d.title}</span>
+              <Link href={`/prd/${d.latest_id}`} className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 text-sm hover:bg-[#FAFAFA] sm:px-5">
+                <span className="min-w-0 break-words font-medium text-[#171717]">
+                  {d.title}
+                  {d.revisions > 0 && (
+                    <span className="ml-2 whitespace-nowrap text-xs font-normal text-neutral-500">
+                      <Tx k="r.version" vars={{ n: d.revisions + 1 }} />
+                    </span>
+                  )}
+                </span>
                 <span className="shrink-0 whitespace-nowrap text-xs text-neutral-500">
                   <LocalDate iso={new Date(d.created_at).toISOString()} />
                 </span>

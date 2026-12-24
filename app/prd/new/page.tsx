@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { buyOpen, prdEnabled, specLive } from "@/lib/prd/config";
+import { buyOpen, maxRevisions, paidEngine, prdEnabled, specLive } from "@/lib/prd/config";
 import { getBalance } from "@/lib/prd/accounts";
 import { currentUser } from "@/lib/session";
+import { DESCRIPTION_MAX } from "@/lib/prd/types";
 import PrdForm from "@/components/prd/PrdForm";
 import SpecPreview from "@/components/prd/SpecPreview";
 import { Tx } from "@/components/Lang";
@@ -19,7 +20,7 @@ export default async function NewPrdPage({ searchParams }: { searchParams: Promi
     return <SpecPreview template={found ? { slug: found.slug, title: found.title } : null} />;
   }
   // The home page search box passes the visitor's idea along; it only fills in the first field.
-  const ideaText = idea ? idea.slice(0, 1500) : "";
+  const ideaText = idea ? idea.slice(0, DESCRIPTION_MAX) : "";
   const record = template ? await store.getBySlug(template) : null;
   if (!record) {
     return (
@@ -78,7 +79,7 @@ export default async function NewPrdPage({ searchParams }: { searchParams: Promi
             </Link>
           </div>
         ) : (
-          <PrdForm templateSlug={record.slug} tokens={balance?.total ?? 0} siteType={record.siteType ?? null} initialDescription={ideaText} />
+          <PrdForm templateSlug={record.slug} tokens={balance?.total ?? 0} siteType={record.siteType ?? null} initialDescription={ideaText} revisions={paidEngine() === "ai" ? maxRevisions() : 0} />
         )}
       </div>
     </div>

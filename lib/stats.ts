@@ -25,7 +25,7 @@ export async function getSiteStats(): Promise<SiteStats | null> {
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.stats;
   try {
     const [r] = await q<{ specs: string; copies: string }>(
-      `select (select count(*) from prd_documents) as specs,
+      `select (select count(*) from prd_documents where root_id is null) as specs,
               coalesce((select value from site_counters where key = $1), 0) as copies`,
       [COPIES_KEY],
     );

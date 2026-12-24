@@ -884,7 +884,13 @@ export function suggestFor(text: string, siteType?: string | null): Suggestion {
   const archetype = archetypeOf(detectArchetype(text, siteType));
   const sec = detectSecondary(text, archetype.id);
   const secondary = sec ? archetypeOf(sec) : null;
-  // A mixed site keeps its own pages and takes the two best pages and one feature of the second kind.
+  const { pages, features } = defaultsFor(archetype, secondary);
+  return { archetype, secondary, pages, features, goals: archetype.goals, audiences: archetype.audiences, tones: archetype.tones };
+}
+
+// The pages and features a site of this kind starts with. A mixed site keeps its own and takes the
+// two best pages and one feature of the second kind.
+export function defaultsFor(archetype: Archetype, secondary: Archetype | null): { pages: string[]; features: string[] } {
   const pages = [...archetype.pages];
   const features = [...archetype.features];
   if (secondary) {
@@ -892,7 +898,7 @@ export function suggestFor(text: string, siteType?: string | null): Suggestion {
     const f = secondary.features.find((f) => !features.includes(f) && f !== "Contact form");
     if (f) features.push(f);
   }
-  return { archetype, secondary, pages, features, goals: archetype.goals, audiences: archetype.audiences, tones: archetype.tones };
+  return { pages, features };
 }
 
 // Main-action label for a button, taken from the owner's own goal text when we

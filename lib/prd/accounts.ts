@@ -3,6 +3,7 @@ import { q } from "@/lib/db";
 import { syncPendingPayments } from "@/lib/payments";
 import type { SessionUser } from "@/lib/session";
 import { PRD_FREE_TOKENS, type PrdEngine } from "./config";
+import type { SpecData } from "./template-writer";
 import type { PrdInput } from "./types";
 
 export type TokenTier = "free" | "paid";
@@ -18,6 +19,20 @@ export interface PrdDocumentRow {
   template_slug: string;
   title: string;
   markdown: string;
+  tier: TokenTier;
+  created_at: string;
+  root_id: string | null; // the first version, when this row is a revision
+  revision: number;
+  revisable: boolean; // it has the structured form a revision needs
+}
+
+// A Spec in the account list: the first version, linked to its newest one.
+export interface PrdListRow {
+  id: string;
+  latest_id: string;
+  revisions: number;
+  template_slug: string;
+  title: string;
   tier: TokenTier;
   created_at: string;
 }
@@ -105,15 +120,16 @@ export async function startCharge(u: SessionUser, templateSlug?: string): Promis
 }
 
 // Free tokens share a number of AI Specs per day (Jakarta time), so that many new accounts cannot run up the AI bill.
-// One guarded upsert on site_counters, so requests that arrive together cannot pass the cap. Returns the key that
-// now counts one more (give it back with releaseAiSlot), or null when the day is full.
-export async function takeFreeAiSlot(cap: number): Promise<string | null> {
+// Free revisions have a daily number of their own, so they never use up what new Specs need. One guarded upsert on
+// site_counters, so requests that arrive together cannot pass the cap. Returns the key that now counts one more
+// (give it back with releaseAiSlot), or null when the day is full.
+export async function takeFreeAiSlot(cap: number, kind: "ai_free" | "ai_rev" = "ai_free"): Promise<string | null> {
   if (cap <= 0) return null;
   const [r] = await q<{ key: string }>(
-    `insert into site_counters (key, value) values ('ai_free:' || to_char(now() at time zone 'Asia/Jakarta', 'YYYY-MM-DD'), 1)
+    `insert into site_counters (key, value) values ($2::text || ':' || to_char(now() at time zone 'Asia/Jakarta', 'YYYY-MM-DD'), 1)
      on conflict (key) do update set value = site_counters.value + 1, updated_at = now() where site_counters.value < $1::int
      returning key`,
-    [cap],
+    [cap, kind],
   );
   return r?.key ?? null;
 }
@@ -128,10 +144,28 @@ export async function settleCharge(id: string): Promise<void> {
   await q(`update prd_charges set status = 'done' where id = $1 and status = 'pending'`, [id]);
 }
 
-// The Spec was not delivered: give the token back, once. Returns false if it was already settled or refunded.
+// One of a Spec's free revisions, taken before the writer starts. The count sits on the first version and
+// is checked in the same statement that raises it, so two tabs cannot get more than the limit between them.
+export async function startRevisionCharge(u: SessionUser, rootId: string, max: number): Promise<string | null> {
+  await ensureUser(u);
+  await refundStaleCharges(u.id);
+  const [r] = await q<{ id: string }>(
+    `with slot as (
+       update prd_documents set revisions_used = revisions_used + 1
+       where id = $2::uuid and user_id = $1 and root_id is null and revisions_used < $3::int
+       returning id, template_slug
+     )
+     insert into prd_charges (user_id, tier, template_slug, doc_id) select $1, 'revision', template_slug, id from slot returning id`,
+    [u.id, rootId, max],
+  );
+  return r?.id ?? null;
+}
+
+// The Spec was not delivered: give the token (or the revision) back, once. Returns false if it was already settled or refunded.
 export async function refundCharge(id: string): Promise<boolean> {
   const rows = await q(
-    `with c as (update prd_charges set status = 'refunded' where id = $1 and status = 'pending' returning user_id, tier)
+    `with c as (update prd_charges set status = 'refunded' where id = $1 and status = 'pending' returning user_id, tier, doc_id),
+     d as (update prd_documents p set revisions_used = greatest(p.revisions_used - 1, 0) from c where c.tier = 'revision' and p.id = c.doc_id returning p.id)
      update prd_users u set
        paid_tokens = u.paid_tokens + (case when c.tier = 'paid' then 1 else 0 end),
        free_tokens = u.free_tokens + (case when c.tier = 'free' then 1 else 0 end)
@@ -148,7 +182,10 @@ export async function refundStaleCharges(userId: string): Promise<number> {
     `with c as (
        update prd_charges set status = 'refunded'
        where user_id = $1 and status = 'pending' and created_at < now() - make_interval(mins => $2::int)
-       returning tier
+       returning tier, doc_id
+     ), d as (
+       update prd_documents p set revisions_used = greatest(p.revisions_used - (select count(*) from c where c.tier = 'revision' and c.doc_id = p.id)::int, 0)
+       where p.user_id = $1 and p.id in (select doc_id from c where tier = 'revision') returning p.id
      ), u as (
        update prd_users set
          paid_tokens = paid_tokens + (select count(*) from c where tier = 'paid')::int,
@@ -163,31 +200,66 @@ export async function refundStaleCharges(userId: string): Promise<number> {
 
 export async function saveDocument(
   userId: string,
-  doc: { title: string; markdown: string; tier: TokenTier; engine: PrdEngine; input: PrdInput },
+  doc: { title: string; markdown: string; tier: TokenTier; engine: PrdEngine; input: PrdInput; data?: object; rootId?: string },
 ): Promise<string> {
+  // The answers as the writer used them (the plan of the site fills in what was left open).
+  const used = (doc.data as SpecData | undefined)?.input ?? doc.input;
   const [r] = await q<{ id: string }>(
-    `insert into prd_documents (user_id, template_slug, title, markdown, tier, engine, input)
-     values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-    [userId, doc.input.templateSlug, doc.title, doc.markdown, doc.tier, doc.engine, JSON.stringify(doc.input)],
+    `insert into prd_documents (user_id, template_slug, title, markdown, tier, engine, input, data, root_id, revision)
+     values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::uuid,
+       case when $9::uuid is null then 0 else (select coalesce(max(revision), 0) + 1 from prd_documents where root_id = $9::uuid) end)
+     returning id`,
+    [userId, doc.input.templateSlug, doc.title, doc.markdown, doc.tier, doc.engine, JSON.stringify(used), doc.data ? JSON.stringify(doc.data) : null, doc.rootId ?? null],
   );
   return r.id;
 }
 
-export async function listDocuments(userId: string): Promise<Omit<PrdDocumentRow, "markdown">[]> {
+export async function listDocuments(userId: string): Promise<PrdListRow[]> {
   return q(
-    `select id, template_slug, title, tier, created_at from prd_documents
-     where user_id = $1 order by created_at desc limit 100`,
+    `select d.id, d.template_slug, d.title, d.tier, d.created_at,
+       coalesce((select v.id from prd_documents v where v.root_id = d.id order by v.revision desc limit 1), d.id) as latest_id,
+       (select count(*)::int from prd_documents v where v.root_id = d.id) as revisions
+     from prd_documents d
+     where d.user_id = $1 and d.root_id is null order by d.created_at desc limit 100`,
     [userId],
   );
 }
 
+const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
+
 export async function getDocument(userId: string, id: string): Promise<PrdDocumentRow | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!isId(id)) return null;
   const [r] = await q<PrdDocumentRow>(
-    `select id, template_slug, title, markdown, tier, created_at from prd_documents where user_id = $1 and id = $2`,
+    `select id, template_slug, title, markdown, tier, created_at, root_id, revision, data is not null as revisable
+     from prd_documents where user_id = $1 and id = $2`,
     [userId, id],
   );
   return r ?? null;
+}
+
+// Every version of one Spec, oldest first, and how many revisions have been used up.
+export async function listVersions(userId: string, rootId: string): Promise<{ versions: { id: string; revision: number; created_at: string }[]; used: number }> {
+  const rows = await q<{ id: string; revision: number; created_at: string; revisions_used: number; root_id: string | null }>(
+    `select id, revision, created_at, revisions_used, root_id from prd_documents
+     where user_id = $1 and (id = $2::uuid or root_id = $2::uuid) order by revision, created_at`,
+    [userId, rootId],
+  );
+  return {
+    versions: rows.map(({ id, revision, created_at }) => ({ id, revision, created_at })),
+    used: rows.find((r) => r.root_id === null)?.revisions_used ?? 0,
+  };
+}
+
+// What a revision of one version starts from.
+export async function getRevisable(userId: string, id: string): Promise<{ rootId: string; tier: TokenTier; data: SpecData } | null> {
+  if (!isId(id)) return null;
+  const [r] = await q<{ root_id: string | null; tier: TokenTier; data: SpecData | string | null }>(
+    `select root_id, tier, data from prd_documents where user_id = $1 and id = $2`,
+    [userId, id],
+  );
+  if (!r?.data) return null;
+  const data = typeof r.data === "string" ? (JSON.parse(r.data) as SpecData) : r.data;
+  return data.v === 2 ? { rootId: r.root_id ?? id, tier: r.tier, data } : null;
 }
 
 // What the cat helper shows about the signed-in visitor's Specs. One statement, so a poll costs
@@ -219,7 +291,7 @@ export async function specStatus(userId: string): Promise<SpecStatusRow> {
           where user_id = $1 order by created_at desc limit 4) x) as recent,
        (select coalesce(json_agg(x), '[]'::json) from (
           select id, template_slug, extract(epoch from now() - created_at)::int as age from prd_charges
-          where user_id = $1 and status = 'refunded' and created_at > now() - interval '30 minutes'
+          where user_id = $1 and status = 'refunded' and tier <> 'revision' and created_at > now() - interval '30 minutes'
           order by created_at desc limit 3) x) as failed`,
     [userId, STALE_MINUTES],
   );

@@ -3,13 +3,15 @@
 // nothing and always produces the same ten sections as the AI writer: real draft
 // copy in the site language, goals with a reason, a colour plan with checked
 // contrast, and a build prompt that stands on its own.
+import { designDigest, norm, type Blueprint } from "./blueprint";
 import { analyseBrief, type Brief } from "./brief";
 import { CTA_CLOSE, HOME, NOUNS } from "./copy";
 import { ALSO_NEED, FAQS, KIND_GOAL, PLACE, TECH } from "./depth";
 import { round1 } from "./palette";
-import { pick, type L, type SpecLang } from "./suggest";
+import { carryPrevious, foldIntoOnePage, keepFacts, shapeSections } from "./shape";
+import { pick, type ArchetypeId, type L, type SpecLang } from "./suggest";
 import { EXAMPLE_TAG, GRADE_LABEL, exampleOf, labelOf, stateMap } from "./subject";
-import type { PrdInput, PrdResult, PrdTemplateInfo } from "./types";
+import { BUILDERS, type PrdInput, type PrdResult, type PrdTemplateInfo } from "./types";
 
 export type BodyKey = "overview" | "goals" | "users" | "sitemap" | "features" | "design" | "content" | "tech" | "launch" | "suggestions";
 
@@ -22,8 +24,27 @@ export interface SpecKit {
   shared: { header: string; footer: string };
   body: Record<BodyKey, string>;
   ctaClose: string;
+  onePage: boolean; // one scrolling page instead of several
+  art?: string; // the art direction of an earlier version, kept by a revision
   layoutText: (layoutKey: string) => string;
-  render: (over?: { plans?: PagePlan[]; body?: Partial<Record<BodyKey, string>> }) => PrdResult;
+  render: (over?: { plans?: PagePlan[]; body?: Partial<Record<BodyKey, string>>; art?: string }) => PrdResult;
+}
+
+// The structured form of a finished Spec, saved with it so that it can be revised later.
+export interface SpecData {
+  v: 2;
+  input: PrdInput; // the answers as used, with whatever the plan of the site worked out
+  kind: ArchetypeId;
+  second: ArchetypeId | null;
+  pages: PagePlan[];
+  body: Record<BodyKey, string>;
+  art?: string;
+  palette: string;
+}
+
+export interface PrepareOptions {
+  blueprint?: Blueprint; // the planned pages and sections (see blueprint.ts)
+  previous?: SpecData; // the version being revised
 }
 
 export interface Sec {
@@ -34,6 +55,7 @@ export interface Sec {
   cta?: string;
   extra?: string[];
   layout: string;
+  look?: string; // how the plan wants this section composed
 }
 export interface PagePlan {
   page: string;
@@ -103,8 +125,29 @@ const bullet = (items: (string | undefined | false)[], indent = ""): string =>
 const or = (v: string, fallback: string) => (v && v.trim() ? v.trim() : fallback);
 const lower1 = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
-export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
-  const b = analyseBrief(raw, t);
+// The answers as the plan of the site completes them. The owner's own words win on a first Spec;
+// in a revision the change they asked for wins.
+function applyBlueprint(raw: PrdInput, bp: Blueprint, revising: boolean): PrdInput {
+  const prefer = (own: string, planned?: string) => (revising ? planned || own : own || planned || "");
+  return {
+    ...raw,
+    pages: bp.pages.map((p) => p.name),
+    ownPages: true,
+    features: bp.features?.length && (revising || !raw.ownFeatures) ? bp.features : raw.features,
+    ownFeatures: revising || Boolean(raw.ownFeatures) || Boolean(bp.features?.length),
+    format: bp.format ?? raw.format,
+    colors: prefer(raw.colors, bp.colors),
+    tone: prefer(raw.tone, bp.tone),
+    language: revising ? bp.language || raw.language : raw.language,
+    facts: revising ? { ...raw.facts, ...bp.facts } : { ...bp.facts, ...raw.facts },
+  };
+}
+
+export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOptions = {}): SpecKit {
+  const bp = opts.blueprint;
+  const previous = opts.previous;
+  const given = bp ? applyBlueprint(raw, bp, Boolean(previous)) : raw;
+  const b = analyseBrief(given, t, { kind: bp?.kind ?? previous?.kind, second: bp && bp.second !== undefined ? bp.second : previous?.second });
   const input = b.input; // pages and features already fitted to this kind of site
   const lang: SpecLang = b.lang;
   const T = (en: string, id: string) => (lang === "id" ? id : en);
@@ -136,7 +179,11 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
     return r.list.slice(0, max).map((x, i) => `${label} ${i + 1}: “${x}”${tag(r.real)}`);
   };
   const link = S.link?.have ? S.link.value : "";
-  const linkNote = (what: string) => (link ? `${what} opens ${link}.` : `${what} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`);
+  // Orders taken on WhatsApp need no other link: the main button opens a chat with the number given.
+  const chat = !link && input.features.includes("WhatsApp chat button") ? (S.contact?.value ?? "").match(/(?:\+?62|\b0)8[\d\s-]{7,14}\d/)?.[0] : undefined;
+  const waLink = chat ? `https://wa.me/${chat.replace(/\D/g, "").replace(/^0/, "62")}` : "";
+  const linkNote = (what: string) =>
+    link ? `${what} opens ${link}.` : waLink ? `${what} opens a WhatsApp chat (${waLink}).` : `${what} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`;
 
   const fill = (s: string) =>
     s
@@ -148,7 +195,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
   // How the reference template lays out this kind of block (shown in the Spec).
   const layout = (kind: string): string => {
     const hit = (COMPAT[kind] ?? []).find((ty) => t.sectionTypes.includes(ty));
-    return hit ? `the reference's "${hit}" section (${TYPE_DESC[hit] ?? hit})` : "no direct match in the reference; reuse its card style, spacing and type scale";
+    return hit ? `the reference's "${hit}" section (${TYPE_DESC[hit] ?? hit})` : `${GENERIC[kind] ?? kind}; keep the reference's card style, spacing and type scale`;
   };
 
   const nav = (p: string) => L_(NAV[p] ?? [p, p]);
@@ -190,6 +237,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
     if (has("Testimonials / reviews")) out.push({ title: "Social proof", purpose: "Show that real people have used it. Hide the block until at least three real quotes exist.", headline: fill(L_(home.proof.h)), copy: fill(L_(home.proof.d)), layout: "proof" });
     if (arch.id === "game" && hasPage("Community"))
       out.push({ title: "Community strip", purpose: "Show that other people play too and give them a place to meet.", headline: T("You do not have to play alone", "Tidak harus bermain sendirian"), copy: T("A short invitation with the group link and one line on what happens there.", "Ajakan singkat dengan tautan grup dan satu kalimat tentang apa yang terjadi di sana."), cta: T("Join the community", "Gabung komunitas"), extra: [linkOrExample("community", "Button")], layout: "cta" });
+    if (has("Contact form") && !hasPage("Contact")) out.push(contactForm());
     out.push({ title: "Closing call to action", purpose: "Offer the main action once more, in different words.", headline: fill(L_(home.closing.h)), copy: fill(L_(home.closing.d)), cta: ctaClose, layout: "cta" });
     return out;
   };
@@ -265,21 +313,22 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
     ...(has("Newsletter signup") ? [{ title: "Newsletter", purpose: "Keep readers coming back.", headline: T("Get new posts by email", "Dapatkan tulisan baru lewat email"), copy: T("One field, one button and a promise not to spam.", "Satu kolom, satu tombol, dan janji tidak mengirim spam."), cta: T("Subscribe", "Berlangganan"), layout: "cta" }] : []),
   ];
 
+  const contactForm = (): Sec => ({
+    title: "Contact form", purpose: "Let visitors send a message.", headline: T("Send a message", "Kirim pesan"),
+    extra: [
+      `${T("Fields", "Kolom")}: “${T("Your name", "Nama Anda")}”, “${T("Email address", "Alamat email")}”, “${T("Your message", "Pesan Anda")}”`,
+      `${T("Submit button", "Tombol kirim")}: “${T("Send message", "Kirim pesan")}”`,
+      `${T("Privacy note", "Catatan privasi")}: “${T("Your details are only used to reply to your message.", "Data Anda hanya dipakai untuk membalas pesan Anda.")}”`,
+      `${T("Success", "Berhasil")}: “${T("Thanks, your message has been sent.", "Terima kasih, pesan Anda sudah terkirim.")}”`,
+      `${T("Error", "Gagal")}: “${T("Your message could not be sent. Please try again.", "Pesan Anda belum terkirim. Silakan coba lagi.")}”`,
+    ], layout: "form",
+  });
+
   const contactSecs = (): Sec[] => {
     const secs: Sec[] = [
       { title: "Intro", purpose: "Say how and how fast you reply.", headline: T("Get in touch", "Hubungi kami"), copy: T("Send a message and we will get back to you. For quick questions, messaging is usually fastest.", "Kirim pesan dan kami akan membalas. Untuk pertanyaan cepat, kirim pesan biasanya paling cepat."), layout: "hero" },
     ];
-    if (has("Contact form") || !has("WhatsApp chat button"))
-      secs.push({
-        title: "Contact form", purpose: "Let visitors send a message.", headline: T("Send a message", "Kirim pesan"),
-        extra: [
-          `${T("Fields", "Kolom")}: “${T("Your name", "Nama Anda")}”, “${T("Email address", "Alamat email")}”, “${T("Your message", "Pesan Anda")}”`,
-          `${T("Submit button", "Tombol kirim")}: “${T("Send message", "Kirim pesan")}”`,
-          `${T("Privacy note", "Catatan privasi")}: “${T("Your details are only used to reply to your message.", "Data Anda hanya dipakai untuk membalas pesan Anda.")}”`,
-          `${T("Success", "Berhasil")}: “${T("Thanks, your message has been sent.", "Terima kasih, pesan Anda sudah terkirim.")}”`,
-          `${T("Error", "Gagal")}: “${T("Your message could not be sent. Please try again.", "Pesan Anda belum terkirim. Silakan coba lagi.")}”`,
-        ], layout: "form",
-      });
+    if (has("Contact form") || !has("WhatsApp chat button")) secs.push(contactForm());
     secs.push({ title: "Direct details", purpose: "Offer the quick routes.", headline: T("Prefer to message directly?", "Lebih suka kirim pesan langsung?"), copy: T("Show the WhatsApp number, email and social links the owner provides, each as a tap-to-open link.", "Tampilkan nomor WhatsApp, email, dan tautan sosial dari pemilik, masing-masing sebagai tautan sekali ketuk."), extra: [real("contact") ? `Contact: ${one("contact").text}` : `Contact: ${one("contact").text} *(${EXAMPLE_TAG})*`], layout: "list" });
     if (has("Maps / locations") || ["food", "local", "health", "travel"].includes(arch.id))
       secs.push({
@@ -465,22 +514,36 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
     const last = base[base.length - 1];
     return last && last.layout === "cta" ? [...base.slice(0, -1), ...append, last] : [...base, ...append];
   };
-  const plans: PagePlan[] = pages.map((p) => {
-    const sections = withPlaced(p, (BUILD[p] ?? (() => customSecs(p)))());
+  const slugOf = (p: string, i: number) => p.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `page-${i + 1}`;
+  const built: PagePlan[] = pages.map((p, i) => {
+    const standard = withPlaced(p, (BUILD[p] ?? (() => customSecs(p)))());
+    const planned = bp?.pages.find((x) => norm(x.name) === norm(p))?.sections ?? [];
+    const sections = shapeSections(standard, planned, { name, cta: b.cta, ctaClose });
     return {
       page: p,
-      path: PATHS[p] ?? `/${p.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      path: PATHS[p] ?? `/${slugOf(p, i)}`,
       label: nav(p),
       seoTitle: p === "Home" ? homeTitle : `${nav(p)} | ${name}`,
       seoDesc: p === "Home" ? seoDescFor(T(`Learn more and ${lower1(b.cta)}.`, `Pelajari lebih lanjut dan ${lower1(b.cta)}.`)) : `${(sections[0]?.copy ?? sections[0]?.headline ?? "").slice(0, 150)}`,
       sections,
     };
   });
+  const onePage = (bp?.format ?? input.format) === "one-page";
+  const shaped = onePage ? foldIntoOnePage(built) : built;
+  // A revision keeps the text it already has; then nothing the owner told us may be missing.
+  const plans = keepFacts(previous ? carryPrevious(shaped, previous.pages) : shaped, [...b.states, ...b.cross]);
 
-  const navLabels = plans.map((p) => p.label);
+  // One page has no other pages to link to: the header scrolls to its sections instead.
+  const anchors = onePage ? (plans[0]?.sections ?? []).filter((s) => NAV[s.title] && s.title !== "Home").map((s) => L_(NAV[s.title]!)).slice(0, 5) : [];
+  const navLabels = onePage ? (anchors.length >= 2 ? anchors : []) : plans.map((p) => p.label);
+  const navText = onePage
+    ? navLabels.length
+      ? `${T("navigation that scrolls to", "navigasi yang menggulir ke")}: ${navLabels.map((l) => `“${l}”`).join(", ")}`
+      : T("a few short links that scroll to the main sections", "beberapa tautan singkat yang menggulir ke bagian utama")
+    : `${T("navigation", "navigasi")}: ${navLabels.map((l) => `“${l}”`).join(", ")}`;
   const social = has("Social media links");
   const shared = {
-    header: `${T("Wordmark", "Wordmark")} “${name}” (${T("links to Home", "tertaut ke Beranda")}); ${T("navigation", "navigasi")}: ${navLabels.map((l) => `“${l}”`).join(", ")}; ${T("button", "tombol")} “${b.cta}”.`,
+    header: `${T("Wordmark", "Wordmark")} “${name}” (${T("links to Home", "tertaut ke Beranda")}); ${navText}; ${T("button", "tombol")} “${b.cta}”.`,
     footer: `“${name}”; ${T("the same navigation", "navigasi yang sama")}; ${T("contact details and social links the owner provides", "detail kontak dan tautan sosial dari pemilik")}; ${T("small print", "teks kecil")}: “© ${new Date().getFullYear()} ${name}”.`,
   };
 
@@ -558,7 +621,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
 
   // ---------- section 4: sitemap ----------
   const sitemap = plans
-    .map((p) => `- **${p.page}** (\`${p.path}\`${lang === "id" ? `, menu label “${p.label}”` : ""}) — ${p.sections.slice(0, 3).map((s) => s.title.toLowerCase()).join(", ")}.`)
+    .map((p) => `- **${p.page}** (\`${p.path}\`${lang === "id" ? `, menu label “${p.label}”` : ""}) — ${onePage ? "one scrolling page: " : ""}${p.sections.slice(0, onePage ? 12 : 3).map((s) => s.title.toLowerCase()).join(", ")}.`)
     .join("\n");
 
   const adjustNote = b.plan.adjustments.length
@@ -580,7 +643,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
       s.copy ? `   - **Copy:** “${s.copy}”` : "",
       s.cta ? `   - **Button:** “${s.cta}”` : "",
       ...(s.extra ?? []).map((e) => `   - ${e}`),
-      `   - **Template layout:** ${layout(s.layout)}`,
+      s.look ? `   - **Layout:** ${s.look}` : `   - **Template layout:** ${layout(s.layout)}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -610,11 +673,14 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo): SpecKit {
     Search: ["A search field that filters by name and category as the visitor types.", "A clear 'no results' state with suggestions.", "Search works without a page reload and by keyboard."],
   };
   const globalFeatures = [
-    { n: "Global navigation", ac: [`The wordmark links to Home; ${navLabels.join(", ")} are reachable from every page.`, "The current page is marked visibly and with aria-current.", "On narrow screens the menu collapses into a button that works by keyboard."] },
+    { n: "Global navigation", ac: [onePage ? "The header stays usable while scrolling and its links jump to their section." : `The wordmark links to Home; ${navLabels.join(", ")} are reachable from every page.`, "The current page is marked visibly and with aria-current.", "On narrow screens the menu collapses into a button that works by keyboard."] },
     { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, with different wording in the closing block.", link ? `It opens ${link}, stored once as a setting.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
     { n: "Responsive layout", ac: ["No horizontal scrolling at 320 px wide.", "Multi-column blocks stack into one column on phones; tap targets are at least 44 × 44 px.", "Text scales with the viewport without breaking the layout."] },
   ];
-  const featuresMd = [...globalFeatures.map((f) => ({ n: f.n, ac: f.ac })), ...input.features.map((f) => ({ n: f, ac: FEATURE_SPEC[f] ?? [] }))]
+  // A feature the owner named themselves still gets criteria that can be tested.
+  const criteria = (f: string): string[] =>
+    FEATURE_SPEC[f] ?? [`“${f}” works from start to finish as described, on phones and desktop.`, "It has clear loading, empty, success and error states.", "It works by keyboard and is labelled for screen readers; anything it saves is checked on the server."];
+  const featuresMd = [...globalFeatures.map((f) => ({ n: f.n, ac: f.ac })), ...input.features.map((f) => ({ n: f, ac: criteria(f) }))]
     .map((f, i) => `${i + 1}. **${f.n}**\n   - Acceptance criteria:\n${bullet(f.ac, "     ")}`)
     .join("\n");
 
@@ -730,7 +796,7 @@ ${b.questions.map((q, i) => `${i + 1}. ${q.q}\n   - *Assumed here:* ${q.assumed}
 
   // ---------- overview ----------
   const goalPhrase = input.goal ? lower1(input.goal) : lower1(pick(arch.goals[0], "en"));
-  const overview = `${name} is ${[8, 11, 18].includes(plans.length) ? "an" : "a"} ${plans.length}-page ${pick(arch.label, "en").toLowerCase()} website. The main thing a visitor should be able to do: ${goalPhrase}.
+  const overview = `${name} is ${[8, 11, 18].includes(plans.length) ? "an" : "a"} ${onePage ? "one" : plans.length}-page ${pick(arch.label, "en").toLowerCase()} website. The main thing a visitor should be able to do: ${goalPhrase}.
 
 - **In the owner's words:** ${input.description.replace(/\s+/g, " ").trim()}
 - **Audience:** ${b.audience}${input.audience ? "" : " (suggested; confirm with the owner)"}
@@ -743,35 +809,48 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
   // ---------- build prompt ----------
   // Notes to the owner ("**Suggested:** ...") belong in the Spec, never in the text a builder renders as the page.
   const noNotes = (v: string) => v.replace(/\s*\*\*Suggested:\*\*[\s\S]*$/, "").trim();
+  const extrasFor = (s: Sec) =>
+    (s.extra ?? [])
+      .filter((e) => !/^\*\*[^*]+\*\*\s*:?\s*[“"]?\s*\*\*Suggested:\*\*/.test(e) && !/^\*\*Suggested:\*\*/.test(e))
+      .map((e) => noNotes(e).replace(/\*\*/g, "").replace(/ \*\((.*?)\)\*/g, " ($1)"));
   const buildPagesFor = (ps: PagePlan[]) => ps
     .map((pp) => {
       const secs = pp.sections
         .map((s, i) => {
-          const bits = [
-            `${i + 1}. ${s.title}`,
-            s.headline ? `headline “${noNotes(s.headline)}”` : "",
-            s.copy && noNotes(s.copy) ? `text “${noNotes(s.copy)}”` : "",
-            s.cta ? `button “${s.cta}”` : "",
-            ...(s.extra ?? []).filter((e) => !/^\*\*[^*]+\*\*\s*:?\s*[“"]?\s*\*\*Suggested:\*\*/.test(e) && !/^\*\*Suggested:\*\*/.test(e)).map((e) => noNotes(e).replace(/\*\*/g, "").replace(/ \*\((.*?)\)\*/g, " ($1)")),
-            `layout: ${GENERIC[s.layout] ?? s.layout}`,
+          const rows = [
+            s.headline && noNotes(s.headline) ? `Headline: “${noNotes(s.headline)}”` : "",
+            s.copy && noNotes(s.copy) ? `Text: “${noNotes(s.copy)}”` : "",
+            s.cta ? `Button: “${s.cta}”` : "",
+            ...extrasFor(s),
+            `Layout: ${noNotes(s.look || GENERIC[s.layout] || s.layout)}`,
           ].filter(Boolean);
-          return `   ${bits.join("; ")}.`;
+          return `${i + 1}. ${s.title}\n${rows.map((r) => `   ${r}`).join("\n")}`;
         })
         .join("\n");
       return `PAGE ${pp.page} (${pp.path}) — title “${pp.seoTitle}”\n${secs}`;
     })
     .join("\n\n");
 
-  const buildPromptFor = (ps: PagePlan[]) => `Build a polished, responsive ${ps.length}-page website for “${name}”. ${input.description.replace(/\s+/g, " ").trim()}
+  const digest = designDigest(t.prompt, t.title);
+  const builder = BUILDERS.find((x) => x.id === input.builder) ?? BUILDERS[0];
+  const artDirection = (art?: string) =>
+    art
+      ? art.replace(/```+/g, "").trim()
+      : `Mood: ${p.moodName}. Take the layout rhythm, grid, type scale and motion character from the notes below. They describe a different website: use the look only, never its brand, words, subject or pictures. Where they disagree with the colours and fonts above, the ones above win.${digest ? `\n\n${digest}` : ""}`;
+
+  const buildPromptFor = (ps: PagePlan[], art?: string) => `Build a polished, responsive ${onePage ? "one-page" : `${ps.length}-page`} website for “${name}”. ${input.description.replace(/\s+/g, " ").trim()}
 Audience: ${b.audience}. Main action: “${b.cta}”. Voice: ${or(input.tone, "clear and friendly")}. All visitor-facing copy is in ${input.language}${b.bilingual ? " with a language switcher; provide both versions" : ""}.
+${builder.note}
 Do not invent facts: no made-up reviews, numbers, prices, addresses, awards or biographies. Where a line says "${EXAMPLE_TAG}", build it as real-looking sample content that the owner can edit in one place, and leave a visible code comment saying it is a sample.
 
-DESIGN
-Take the layout rhythm, grid, type scale and motion character from the reference design described by the template prompt below the line (“${t.title}”, ${style.toLowerCase()} style), but replace its brand, copy and imagery completely. Mood: ${p.moodName}.
+DESIGN SYSTEM
 Colours: ink ${tk.ink}; background ${tk.bg}; surface ${tk.surface}; muted text ${tk.muted}; border ${tk.border}; accent ${tk.accent} (button label ${p.onAccent}); accent for links ${p.accentText}; secondary accent ${tk.accent2}.
 Fonts: ${p.heading} for headings, ${p.body} for body (Google Fonts, with system fallbacks). Container max 1200 px; 8 px spacing scale; radius ${radius}; sections spaced 80–120 px on desktop and 48–72 px on mobile.
 Imagery: ${nouns.imagery}
 Motion: ${nouns.motion} 150–250 ms transitions; respect prefers-reduced-motion.
+
+ART DIRECTION
+${artDirection(art)}
 
 SHARED PARTS
 Header: ${shared.header}
@@ -780,11 +859,13 @@ Footer: ${shared.footer}
 ${buildPagesFor(ps)}
 
 FEATURES
-${[...globalFeatures.map((f) => `- ${f.n}: ${f.ac[0]}`), ...input.features.map((f) => `- ${f}: ${(FEATURE_SPEC[f] ?? [""])[0]}`)].join("\n")}
+${[...globalFeatures.map((f) => `- ${f.n}: ${f.ac[0]}`), ...input.features.map((f) => `- ${f}: ${criteria(f)[0]}`)].join("\n")}
 
 QUALITY
-Mobile first and no horizontal scroll at 320 px. Semantic HTML, one h1 per page, visible focus, labelled form fields with accessible errors, alt text, AA contrast. Lazy-load images below the fold and reserve their size. Unique title and meta description per page, canonical URLs, Open Graph tags, sitemap and favicon. Privacy-friendly analytics for the main button, contact taps and form events; never record what visitors type. Next.js + TypeScript + Tailwind CSS.
+Mobile first and no horizontal scroll at 320 px. Semantic HTML, one h1 per page, visible focus, labelled form fields with accessible errors, alt text, AA contrast. Lazy-load images below the fold and reserve their size. Unique title and meta description per page, canonical URLs, Open Graph tags, sitemap and favicon. Privacy-friendly analytics for the main button, contact taps and form events; never record what visitors type.
 ${input.content ? `\nThe owner already has: ${input.content}\n` : ""}${input.extra ? `\nAlso: ${input.extra}\n` : ""}
+HOW TO WORK
+Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Before you finish, check every page at 360 px and 1280 px wide.
 Deliver complete, production-quality code with every page, the shared components and working interactions.`;
 
   // The instant text of every numbered section. The parallel AI writer swaps in its own text
@@ -793,7 +874,9 @@ Deliver complete, production-quality code with every page, the shared components
     overview,
     goals: `These are starting targets, each with the reasoning behind it. Replace them with your real numbers after the first 30 days.\n\n${goals}`,
     users: personas.map((ps) => `- ${ps.who}\n${ps.steps.map((s, i) => `  ${i + 1}. ${s}`).join("\n")}`).join("\n\n"),
-    sitemap: `${sitemap}\n\nHeader navigation on every page: ${navLabels.join(" · ")}. The wordmark links to Home. The footer repeats the same links.\n${adjustNote}`,
+    sitemap: onePage
+      ? `${sitemap}\n\nThe header holds links that scroll to the sections${navLabels.length ? ` (${navLabels.join(" · ")})` : ""} and the main button. The footer repeats them.\n${adjustNote}`
+      : `${sitemap}\n\nHeader navigation on every page: ${navLabels.join(" · ")}. The wordmark links to Home. The footer repeats the same links.\n${adjustNote}`,
     features: featuresMd,
     design: designMd,
     content: contentMd,
@@ -802,7 +885,22 @@ Deliver complete, production-quality code with every page, the shared components
     suggestions: sugMd,
   };
 
-  const assemble = (ps: PagePlan[], bd: Record<BodyKey, string>): string => {
+  // A revision keeps the text it has, except where the change made it untrue (other pages, colours or features).
+  const paletteKey = [tk.ink, tk.bg, tk.surface, tk.muted, tk.border, tk.accent, tk.accent2, p.heading, p.body].join(" ");
+  if (previous) {
+    const list = (x: string[]) => x.map(norm).sort().join(" ");
+    const samePages = list(previous.pages.map((x) => x.page)) === list(plans.map((x) => x.page));
+    const sameFeatures = list(previous.input.features) === list(input.features);
+    for (const k of Object.keys(body) as BodyKey[]) {
+      if ((k === "sitemap" || k === "tech") && !samePages) continue;
+      if (k === "design" && previous.palette !== paletteKey) continue;
+      if ((k === "features" || k === "content") && !sameFeatures) continue;
+      body[k] = previous.body[k] ?? body[k];
+    }
+  }
+  const keptArt = previous && previous.palette === paletteKey ? previous.art : undefined;
+
+  const assemble = (ps: PagePlan[], bd: Record<BodyKey, string>, art?: string): string => {
     const b_ = (k: BodyKey) => bd[k].replace(/\s+$/, "");
     return `# Website Spec — ${name}
 
@@ -839,7 +937,7 @@ ${b_("features")}
 
 ## 7. Design direction
 
-${b_("design")}
+${b_("design")}${art ? `\n\n**Art direction**\n\n${artDirection(art)}` : ""}
 
 ## 8. Content checklist
 
@@ -859,10 +957,10 @@ ${b_("suggestions")}
 
 ## Build prompt
 
-Paste this into your AI website builder. For extra design fidelity, also paste the template's full prompt (from the template page) underneath as the visual reference.
+Paste this into your AI website builder. If it struggles with a long prompt, send it in steps: first everything up to the first PAGE block, then one PAGE block per message.
 
 \`\`\`text
-${buildPromptFor(ps)}
+${buildPromptFor(ps, art)}
 \`\`\`
 `;
   };
@@ -873,11 +971,16 @@ ${buildPromptFor(ps)}
     shared,
     body,
     ctaClose,
+    onePage,
+    art: keptArt,
     layoutText: layout,
-    render: (over = {}) => ({
-      title: `${name} — website Spec`,
-      markdown: assemble(over.plans ?? plans, { ...body, ...(over.body ?? {}) }),
-    }),
+    render: (over = {}) => {
+      const pagesOut = over.plans ?? plans;
+      const bodyOut = { ...body, ...(over.body ?? {}) };
+      const art = over.art ?? keptArt;
+      const data: SpecData = { v: 2, input, kind: arch.id, second: b.secondary?.id ?? null, pages: pagesOut, body: bodyOut, art, palette: paletteKey };
+      return { title: `${name} — website Spec`, markdown: assemble(pagesOut, bodyOut, art), data };
+    },
   };
 }
 

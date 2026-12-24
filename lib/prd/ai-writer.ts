@@ -10,6 +10,7 @@ import { analyseBrief, suggestionsSection, type Brief } from "./brief";
 import { ask, referenceText, SYSTEM } from "./ai-prompt";
 import { AiTimeoutError, chat, secs, watchdog } from "./ai-transport";
 import { parallelEnabled, writeAiPrdParallel } from "./ai-parts";
+import type { Change } from "./architect";
 import type { PrdInput, PrdResult, PrdTemplateInfo } from "./types";
 
 export { AiTimeoutError };
@@ -45,6 +46,12 @@ export function aiPromptFor(input: PrdInput, t: PrdTemplateInfo): { system: stri
 
 export async function writeAiPrd(input: PrdInput, t: PrdTemplateInfo, opts: { signal?: AbortSignal } = {}): Promise<PrdResult> {
   return parallelEnabled() ? writeAiPrdParallel(input, t, opts) : writeAiPrdOneCall(input, t, opts);
+}
+
+// A change to a finished Spec. It always goes through the full writer (plan, then every part): there is
+// no cheaper path, and no fallback to the instant writer.
+export async function reviseAiPrd(change: Change, t: PrdTemplateInfo, opts: { signal?: AbortSignal } = {}): Promise<PrdResult> {
+  return writeAiPrdParallel(change.previous.input, t, { ...opts, change });
 }
 
 // The whole Spec in one request. Slower (a full Spec is a long answer), kept as a switch and as the reference.

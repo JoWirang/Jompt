@@ -8,8 +8,10 @@
 //   npm run ai:check
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { ARCHITECT_SYSTEM } from "../lib/prd/architect";
 import { instantAnswer, planParts } from "../lib/prd/ai-parts";
-import { prepareSpec, writeTemplatePrd } from "../lib/prd/template-writer";
+import { parseBlueprint } from "../lib/prd/blueprint";
+import { prepareSpec, writeTemplatePrd, type SpecData } from "../lib/prd/template-writer";
 import { cleanPrdInput, type PrdInput, type PrdTemplateInfo } from "../lib/prd/types";
 
 process.env.PRD_AI_PROVIDER = "openai";
@@ -38,12 +40,20 @@ const plan: Record<string, Behaviour> = {};
 const delta = (c: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// The kit the fake model writes from (a planned Spec has its own), what it says when asked to plan,
+// and how it changes its answer in a revision.
+let answering = { kit, parts: PARTS };
+let planAnswer = "";
+let change: (a: string, partId: string) => string = (a) => a;
+const asked: string[] = []; // the user message of every part request
+const ART = "Artline: " + "warm paper, oversized serif headlines, one photo per band. ".repeat(12);
+
 // What a model that wrote its part would send: the instant text, marked so a test can tell it from a fallback.
 function answerFor(partId: string, how: Behaviour): string {
-  const part = PARTS.find((p) => p.id === partId);
+  const part = answering.parts.find((p) => p.id === partId);
   if (!part) return "";
-  let a = instantAnswer(kit, part);
-  if (part.keys.length) return `${a.replace(/\n\n(?=## \d+\. )/g, "\n\nAIBODY\n\n")}\n\nAIBODY`;
+  let a = instantAnswer(answering.kit, part);
+  if (part.keys.length) return `${a.replace(/\n\n(?=## \d+\. )/g, "\n\nAIBODY\n\n")}\n\nAIBODY${part.art && !answering.kit.art ? `\n\n## Art direction\n\n${ART}` : ""}`;
   a = a.replace(/\*\*Headline:\*\* “/g, "**Headline:** “AI ");
   if (how === "badsample") a = a.replace(/\*\*Copy:\*\* “[^”]*”/, "**Copy:** “Example — replace: Add a one-line description of how funds are used.”");
   if (how === "notes") {
@@ -64,9 +74,13 @@ const server = createServer((req, res: ServerResponse) => {
   req.on("end", async () => {
     const { model, stream, messages } = JSON.parse(body) as { model: string; stream?: boolean; messages: { role: string; content: string }[] };
     const partId = messages[1]?.content.match(/YOUR TASK — part “([\w-]+)”/)?.[1] ?? "";
-    if (partId) seenParts.push(`${model}/${partId}`);
-    const how = plan[`${model}/${partId}`] ?? plan[model];
-    const text = partId ? answerFor(partId, how) : GOOD;
+    const planning = messages[0]?.content === ARCHITECT_SYSTEM;
+    if (partId) {
+      seenParts.push(`${model}/${partId}`);
+      asked.push(messages[1].content);
+    }
+    const how = plan[`${model}/${planning ? "plan" : partId}`] ?? plan[model];
+    const text = planning ? planAnswer || "No plan from me." : partId ? change(answerFor(partId, how), partId) : GOOD;
     if (how === "hang") return; // never answers
     if (how === "leak") { // a careless provider that echoes what it was sent, and a tunnel address
       res.writeHead(401, { "content-type": "application/json" });
@@ -161,7 +175,7 @@ async function main() {
       if (aiBodies(md) !== 10) return `expected the 10 numbered sections written by the model, found ${aiBodies(md)}`;
       if (aiHeads(md) < 10) return `the page headlines are not the model's (${aiHeads(md)})`;
       if (!md.includes("```text\nBuild a polished")) return "the Build prompt is not assembled in code";
-      if (!md.includes("headline “AI ")) return "the Build prompt does not carry the model's page copy";
+      if (!md.slice(md.indexOf("## Build prompt")).includes("Headline: “AI ")) return "the Build prompt does not carry the model's page copy";
       if (md.includes("**Template layout:**") === false) return "the template layout lines are missing";
       return null;
     },
@@ -256,6 +270,106 @@ async function main() {
   const ctl2 = new AbortController();
   setTimeout(() => ctl2.abort(), 700);
   await run("visitor leaves (parts)", { a: "hang", b: "hang" }, { maxSec: 2 }, { parallel: true, signal: ctl2.signal });
+
+  // ---- a model plans the site first, and a finished Spec can be revised ----
+  const { reviseAiPrd } = await import("../lib/prd/ai-writer");
+  const sec = (title: string, look: string) => ({ title, purpose: `What ${title.toLowerCase()} is for.`, look });
+  const planned = {
+    kind: "food", second: null, format: "multi-page",
+    pages: [
+      { name: "Home", sections: [sec("Hero", "Full-bleed photo with a huge headline."), sec("Roast board", "A ruled list, two columns."), sec("Visit us", "Map beside large hours."), sec("Closing call to action", "One wide band.")] },
+      { name: "Menu", sections: [sec("Hero", "Type only, left aligned."), sec("Seasonal picks", "Staggered cards."), sec("Closing call to action", "One wide band.")] },
+      { name: "Our roastery", sections: [sec("Hero", "Split screen."), sec("The roaster", "Large portrait with a caption."), sec("Closing call to action", "One wide band.")] },
+    ],
+    features: ["Contact form", "Bean subscription"],
+    facts: { hours: HOURS, menu: "A dish nobody mentioned - Rp 99.000" },
+  };
+  planAnswer = JSON.stringify(planned);
+  const parsed = parseBlueprint(planAnswer, { input, chosenPages: null, format: "auto" }, "food");
+  if (parsed.facts?.menu) fail("plan", "a fact the owner never wrote was accepted");
+  if (parsed.facts?.hours !== HOURS) fail("plan", "the owner's own fact was lost");
+  // The form sent these pages as suggestions, so the plan may choose others.
+  const free = { ...input, ownPages: false };
+  const planKit = prepareSpec(free, tpl, { blueprint: parsed });
+  answering = { kit: planKit, parts: planParts(planKit, planKit.brief.input) };
+
+  let first: SpecData | undefined;
+  let firstMd = "";
+  const spec = async (models: Record<string, Behaviour>, fn: () => Promise<{ markdown: string; data?: object }>) => {
+    Object.keys(plan).forEach((k) => delete plan[k]);
+    Object.assign(plan, models);
+    process.env.PRD_AI_MODEL = [...new Set(Object.keys(models).map((k) => k.split("/")[0]))].join(",");
+    process.env.PRD_AI_PARALLEL = "1";
+    asked.length = 0;
+    let md = "", data: SpecData | undefined, error = "";
+    await quiet(async () => {
+      try {
+        const r = await fn();
+        md = r.markdown;
+        data = r.data as SpecData | undefined;
+      } catch (e) {
+        error = e instanceof Error ? e.message : String(e);
+      }
+    })();
+    return { md, data, error };
+  };
+
+  {
+    const r = await spec({ a: "stream" }, () => writeAiPrd(free, tpl));
+    const name = "plan: the model's pages, sections, features and art are used";
+    console.log(`${name}: ${r.error ? "error" : "ok"}`);
+    first = r.data;
+    firstMd = r.md;
+    const build = r.md.slice(r.md.indexOf("## Build prompt"));
+    if (r.error || !r.data) fail(name, r.error || "no data to revise later");
+    for (const want of ["PAGE Our roastery (/our-roastery)", "Roast board", "Layout: A ruled list, two columns.", "ART DIRECTION\nArtline:", "Headline: “AI "])
+      if (!build.includes(want)) fail(name, `the Build prompt is missing ${JSON.stringify(want)}`);
+    if (!r.md.includes("**Bean subscription**")) fail(name, "the planned feature is missing");
+    if (!build.includes(HOURS) || !build.includes(ADDRESS)) fail(name, "an owner fact is missing");
+    if (r.md.includes("Rp 99.000")) fail(name, "an invented fact reached the Spec");
+  }
+
+  if (first) {
+    const previous = first;
+    const instruction = "Make the Home hero much more dramatic.";
+    const restyled = structuredClone(planned);
+    restyled.pages[0].sections[0].look = "Near-black stage, one giant headline, slow zoom.";
+    planAnswer = JSON.stringify(restyled);
+    const revKit = prepareSpec(previous.input, tpl, {
+      blueprint: parseBlueprint(planAnswer, { input: previous.input, chosenPages: null, format: "auto" }, "food", instruction),
+      previous,
+    });
+    answering = { kit: revKit, parts: planParts(revKit, revKit.brief.input) };
+    // The model rewrites one headline, and (wrongly) cuts one paragraph to a single word.
+    const thin = previous.pages[1].sections.find((x) => x.copy)!.copy!;
+    change = (a) => a.replace("**Headline:** “AI ", "**Headline:** “NEW ").split(`“${thin}”`).join("“Ok.”");
+
+    const r = await spec({ a: "stream" }, () => reviseAiPrd({ instruction, previous }, tpl));
+    const name = "revision: the change is applied, the rest is kept, nothing gets thinner";
+    console.log(`${name}: ${r.error ? "error" : "ok"}`);
+    const build = r.md.slice(r.md.indexOf("## Build prompt"));
+    if (r.error) fail(name, r.error);
+    if (!build.includes("Near-black stage")) fail(name, "the new look is missing");
+    if (!build.includes("Headline: “NEW ")) fail(name, "the rewritten headline is missing");
+    if (!build.includes(thin)) fail(name, "a paragraph came back thinner and was not kept");
+    if (build.includes("Text: “Ok.”")) fail(name, "the thin paragraph reached the Build prompt");
+    if (!build.includes("ART DIRECTION\nArtline:")) fail(name, "the art direction was lost");
+    if (r.md.length < firstMd.length * 0.95) fail(name, `the revised Spec is shorter: ${r.md.length} against ${firstMd.length}`);
+    if (!asked.length || !asked.every((u) => u.includes("REVISION") && u.includes("CURRENT VERSION OF YOUR PART") && u.includes(instruction)))
+      fail(name, "a part was not given the change and its current text");
+
+    // Free and counted, so all or nothing: a failed part or a failed plan delivers no Spec.
+    const half = await spec({ "a/design": "error", a: "stream" }, () => reviseAiPrd({ instruction, previous }, tpl));
+    console.log(`revision: one part fails: ${half.error ? "not delivered" : "delivered"}`);
+    if (!half.error) fail("revision: one part fails", "a half-updated Spec was delivered");
+    const nonsense = await spec({ "a/plan": "garbage", a: "stream" }, () => reviseAiPrd({ instruction, previous }, tpl));
+    planAnswer = "";
+    const unplanned = await spec({ a: "stream" }, () => reviseAiPrd({ instruction, previous }, tpl));
+    console.log(`revision: the plan fails: ${unplanned.error ? "not delivered" : "delivered"}`);
+    if (!unplanned.error || nonsense.md === undefined) fail("revision: the plan fails", "a Spec was delivered without a plan");
+  }
+  change = (a) => a;
+  answering = { kit, parts: PARTS };
 
   server.close();
   if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }

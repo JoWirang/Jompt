@@ -36,6 +36,13 @@ const SCHEMA = [
     created_at timestamptz not null default now()
   )`,
   `create index if not exists prd_documents_user_idx on prd_documents (user_id, created_at desc)`,
+  // Revisions: each is a row of its own that points at the first version (root_id). The structured form
+  // of a Spec (data) is what a revision starts from; the count of revisions used lives on the first one.
+  `alter table prd_documents add column if not exists data jsonb`,
+  `alter table prd_documents add column if not exists root_id uuid references prd_documents (id) on delete cascade`,
+  `alter table prd_documents add column if not exists revision integer not null default 0`,
+  `alter table prd_documents add column if not exists revisions_used integer not null default 0`,
+  `create index if not exists prd_documents_root_idx on prd_documents (root_id) where root_id is not null`,
   // One row per Spec attempt. The token is taken when the row is created and is given back
   // if the attempt fails or is never settled, so a crash cannot keep a token.
   `create table if not exists prd_charges (
@@ -47,6 +54,8 @@ const SCHEMA = [
   )`,
   // Which template the attempt is for, so the cat helper can say what is being written.
   `alter table prd_charges add column if not exists template_slug text`,
+  // Set for a revision attempt (tier 'revision', no token): the first version whose count it took one of.
+  `alter table prd_charges add column if not exists doc_id uuid`,
   `create index if not exists prd_charges_pending_idx on prd_charges (user_id) where status = 'pending'`,
   // Public usage totals shown on the home page. One row per counter, no personal data.
   `create table if not exists site_counters (

@@ -1,7 +1,8 @@
 # Custom PRD (paid tokens)
 
-A visitor picks a template, fills a short form about their own business, and gets a
-PRD for their website plus a ready-to-paste build prompt. It is on by default;
+A visitor picks a template, describes their own website in their own words (with as many or as few
+choices of their own as they like), and gets a PRD for it plus a ready-to-paste build prompt, which they
+can then have revised for free. It is on by default;
 `PRD_ENABLED=0` hides it (see `.env.example`). Changing a variable in the Cloudflare dashboard needs a redeploy.
 
 ## Coming soon / open to everyone (one switch)
@@ -70,6 +71,7 @@ the cat leave the Discord bonus out. Outcomes come back as `/account?discord=ok|
   `anthropic` uses the Claude API.
 - `PRD_AI_MODEL` can be a comma list (`model-a,model-b,model-c`): later models are fallbacks if the earlier one fails.
 - If generation fails the token is returned.
+- Revisions cost no token (see "Free revisions").
 - 9router: `PRD_AI_PROVIDER=openai`, `PRD_AI_BASE_URL=https://<9router host>/v1`, `PRD_AI_MODEL=<model or combo>`,
   `PRD_AI_API_KEY=<key from the 9router dashboard>`. 9router must be on a public URL (VPS, Docker,
   Cloudflare Tunnel); `localhost` on a laptop cannot be reached from the server. Set `REQUIRE_API_KEY=true` on it.
@@ -124,10 +126,12 @@ Both writers start from the same analysis (`lib/prd/brief.ts`), so the instant a
   parts at the same moment (`lib/prd/ai-parts.ts`, see "Writing the Spec in parts" below); `PRD_AI_PARALLEL=0` asks for the
   whole Spec in one request instead. In one-call mode the answer is checked (`finishSpec`): a Spec that is cut off or has no
   build prompt moves on to the next model in `PRD_AI_MODEL`, and a missing section 11 is added from the analysis.
-- **Form** (`components/prd/PrdForm.tsx`): three steps, examples to start from, and pages, features, goal, audience, tone
-  and colours suggested from the description (all in the browser). Only a name and a description are required. Step 2 also
-  asks the few facts this kind of site needs (optional) with the brief-strength meter, and warns when a chosen page or
-  feature does not fit the kind of site.
+- **Form** (`components/prd/PrdForm.tsx`): one page. Only a name and a free description (up to 4,000 characters) are
+  required. Everything else is optional and folded: website format (AI decides, one page, several pages), pages and
+  features ("AI decides", or the visitor's own picks, including names they type: 10 pages, 8 own features), goal and
+  audience, tone and colours, the facts this kind of site needs (with the brief-strength meter), site language, content,
+  notes, and which AI builder the build prompt is for. What is left alone is sent empty, so the planner decides it; what
+  the visitor chose is kept exactly (`ownPages`, `ownFeatures`).
 - **Viewer** (`components/prd/SpecDocument.tsx`): renders the Markdown as a page with contents and colour swatches, with a
   switch back to raw Markdown. Copy and download still use the raw Markdown.
 - `npm run spec:check` builds Specs for sample briefs (English and Indonesian) with the instant writer and fails on missing
@@ -140,6 +144,30 @@ Both writers start from the same analysis (`lib/prd/brief.ts`), so the instant a
   `-- --write` writes the Specs to `/tmp/matrix`.
 - `lib/prd/redact.ts` scrubs the API key, the AI address, bearer tokens and URLs from any error text before it is logged
   or thrown; `npm run ai:check` proves a provider that echoes them leaves nothing in the logs.
+
+## Planning before writing
+With the AI writer, a first request (`lib/prd/architect.ts`) plans the site before anything is written: pages, the
+sections on each page, how each section is composed (its "look"), features, format, and the facts, colours, tone and
+language found in the description. It reads a digest of the template's prompt (`designDigest` in `lib/prd/blueprint.ts`:
+the look of each section, without the reference's copy and brand). The answer is cleaned by `parseBlueprint` (only facts
+the owner really wrote are kept, names are sanitised), turned into the same page plans the instant writer uses
+(`lib/prd/shape.ts`), and every part is then written from that plan. The design part also writes an "Art direction" text,
+and the Build prompt (still assembled in code) carries the tokens, that art direction and a headline, text, button and
+layout line for every section. A long one can be sent page by page (`lib/prd/steps.ts`, "Build it page by page").
+- The planner gets at most 60 s (30 % of the budget). If it fails, a new Spec is written from the standard plan.
+- `PRD_AI_ARCHITECT=0` turns planning off.
+
+## Free revisions
+`POST /api/prd/<id>/revise` with `{ instruction }` (5-600 characters) writes a new version of a saved Spec from the
+version on screen. No token; `PRD_MAX_REVISIONS` (2) per Spec, counted on the first version in the same statement that
+takes the slot (`startRevisionCharge`), and given back when the revision is not delivered.
+- A revision uses the same AI pipeline and must be as good as the Spec it starts from: it never falls back to the
+  instant writer, every part has to succeed, and text the request did not ask to shorten is kept if the new one is
+  clearly thinner. Specs made by the instant writer before this existed have no structured data and cannot be revised.
+- Free revisions have their own daily cap, `PRD_AI_REVISION_DAILY_CAP` (60, counter `ai_rev:<date>`), so they never use
+  up what new free Specs need. Specs paid with a token are not capped.
+- Each version is its own row in `prd_documents` (`root_id`, `revision`, `data`); the account list shows one entry per
+  Spec and opens the newest version.
 
 ## Cloudflare
 - Everything here runs on Workers: Neon's HTTP driver, Auth.js, plain `fetch` to the AI provider and Xendit.
@@ -197,7 +225,8 @@ it into parts that are written at the same time, which brings it to roughly the 
 - **Logs.** `AI part: <id> written by <model> in <s>s` (with what fell back), `AI part failed: <id> <model> after <s>s: ...`,
   then `AI Spec written in <n>/<m> parts in <s>s`. The timing and usage lines carry the part id.
 - **Tests.** `npm run ai:check` (fake server: parts really run at the same time, a failed or unreadable part falls back,
-  facts survive, no secret in logs) and `npm run spec:matrix` (every kind: parts cover each page once, and the instant text
+  facts survive, no secret in logs, the planner's plan is used, a revision applies the change without getting thinner and
+  delivers nothing when a part fails) and `npm run spec:matrix` (every kind: parts cover each page once, and the instant text
   survives a round trip through the answer format byte for byte).
 
 ## Slow or failing AI: time limits and refunds

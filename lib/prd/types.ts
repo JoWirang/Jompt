@@ -49,6 +49,46 @@ export const PRD_PAGE_OPTIONS = [
   "Tickets",
 ] as const;
 
+// Indonesian names the owner may type for a standard page.
+const PAGE_ALIASES: Record<string, (typeof PRD_PAGE_OPTIONS)[number]> = {
+  beranda: "Home", tentang: "About", "tentang kami": "About", layanan: "Services", jasa: "Services", produk: "Products",
+  portofolio: "Portfolio", harga: "Pricing", kontak: "Contact", "hubungi kami": "Contact", karier: "Careers", galeri: "Gallery",
+  tim: "Team", video: "Videos", acara: "Events", "cara bermain": "How to play", karakter: "Characters", komunitas: "Community",
+  "kabar terbaru": "Updates", "daftar properti": "Listings", donasi: "Donate", program: "Programs", jadwal: "Schedule", tiket: "Tickets",
+};
+
+// One page or several. "auto" lets the writer decide from the brief.
+export const FORMATS = ["auto", "one-page", "multi-page"] as const;
+export type SiteFormat = (typeof FORMATS)[number];
+
+// The AI builder the Build prompt will be pasted into. It only changes the lines about the tech stack.
+export const BUILDERS = [
+  { id: "any", label: ["Any AI builder", "AI builder apa saja"], note: "Use Next.js, TypeScript and Tailwind CSS unless your tool has its own stack." },
+  { id: "lovable", label: ["Lovable", "Lovable"], note: "Build it in Lovable (React, TypeScript, Tailwind CSS, shadcn/ui). Set up the design tokens first, then the pages." },
+  { id: "v0", label: ["v0", "v0"], note: "Build it in v0 with the Next.js App Router, TypeScript, Tailwind CSS and shadcn/ui." },
+  { id: "bolt", label: ["Bolt", "Bolt"], note: "Build it in Bolt with Vite, React, TypeScript and Tailwind CSS." },
+  { id: "cursor", label: ["Cursor / Claude Code", "Cursor / Claude Code"], note: "Use Next.js, TypeScript and Tailwind CSS. Work page by page and make sure the project builds after each one." },
+  { id: "html", label: ["Plain HTML", "HTML biasa"], note: "Use plain HTML, CSS and JavaScript: one .html file per page, no framework and no build step." },
+] as const;
+export type BuilderId = (typeof BUILDERS)[number]["id"];
+
+export const MAX_PAGES = 10;
+export const MAX_CUSTOM_FEATURES = 8;
+export const PAGE_NAME_MAX = 30;
+export const FEATURE_NAME_MAX = 80;
+export const DESCRIPTION_MAX = 4000;
+
+// A page or feature name the owner typed: one line, no Markdown or HTML characters, so it can sit in a heading.
+export function cleanName(v: unknown, max: number): string {
+  if (typeof v !== "string") return "";
+  return v
+    .replace(/[\u0000-\u001f\u007f<>{}[\]|`#*_\\"“”]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max)
+    .trim();
+}
+
 // What the user tells us about their own site.
 export interface PrdInput {
   templateSlug: string;
@@ -65,6 +105,11 @@ export interface PrdInput {
   extra: string;
   // Short real facts the owner gave in answer to the follow-up questions (keys are question ids, see subject.ts).
   facts?: Record<string, string>;
+  format?: SiteFormat;
+  builder?: BuilderId;
+  // The owner chose the pages (or features) themselves: keep exactly these, never swap or drop one.
+  ownPages?: boolean;
+  ownFeatures?: boolean;
 }
 
 export function templateInfo(r: PromptRecord): PrdTemplateInfo {
@@ -94,12 +139,14 @@ export interface PrdTemplateInfo {
 export interface PrdResult {
   title: string;
   markdown: string; // the whole PRD, build prompt included
+  data?: object; // the structured Spec (SpecData in template-writer.ts), kept so it can be revised
 }
 
-const LIMITS: Record<keyof Omit<PrdInput, "pages" | "features" | "facts">, number> = {
+type TextKey = "templateSlug" | "businessName" | "description" | "audience" | "goal" | "colors" | "tone" | "content" | "language" | "extra";
+const LIMITS: Record<TextKey, number> = {
   templateSlug: 200,
   businessName: 120,
-  description: 1500,
+  description: DESCRIPTION_MAX,
   audience: 600,
   goal: 400,
   colors: 300,
@@ -118,10 +165,32 @@ export function cleanPrdInput(raw: unknown): PrdInput | string {
     const v = typeof r[k] === "string" ? (r[k] as string).trim() : "";
     out[k] = v.slice(0, max);
   }
-  const list = (v: unknown, allowed: readonly string[]) =>
-    Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && allowed.includes(x)))] : [];
-  out.pages = list(r.pages, PRD_PAGE_OPTIONS);
-  out.features = list(r.features, PRD_FEATURES);
+  // Pages and features from the fixed lists, plus the owner's own names.
+  const list = (v: unknown, known: readonly string[], nameMax: number, ownMax: number) => {
+    if (!Array.isArray(v)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    let own = 0;
+    for (const x of v.slice(0, 60)) {
+      const name = cleanName(x, nameMax);
+      if (name.length < 2 || !/[\p{L}\p{N}]/u.test(name)) continue;
+      const lower = name.toLowerCase();
+      const match = known.find((k) => k.toLowerCase() === lower) ?? (known === PRD_PAGE_OPTIONS ? PAGE_ALIASES[lower] : undefined);
+      const value = match ?? name;
+      const key = value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+      if (seen.has(key)) continue;
+      if (!match && (own += 1) > ownMax) continue;
+      seen.add(key);
+      out.push(value);
+    }
+    return out;
+  };
+  out.pages = list(r.pages, PRD_PAGE_OPTIONS, PAGE_NAME_MAX, MAX_PAGES).slice(0, MAX_PAGES);
+  out.features = list(r.features, PRD_FEATURES, FEATURE_NAME_MAX, MAX_CUSTOM_FEATURES);
+  out.format = FORMATS.includes(r.format as SiteFormat) ? r.format : "auto";
+  out.builder = BUILDERS.some((b) => b.id === r.builder) ? r.builder : "any";
+  out.ownPages = r.ownPages === true && (out.pages as string[]).length > 0;
+  out.ownFeatures = r.ownFeatures === true;
   const facts: Record<string, string> = {};
   if (r.facts && typeof r.facts === "object" && !Array.isArray(r.facts)) {
     for (const [k, v] of Object.entries(r.facts as Record<string, unknown>).slice(0, 12)) {
@@ -134,7 +203,6 @@ export function cleanPrdInput(raw: unknown): PrdInput | string {
   if (!input.templateSlug) return "Pick a template first.";
   if (!input.businessName) return "Enter your business or project name.";
   if (input.description.length < 10) return "Describe what your business does (a sentence or two).";
-  if (input.pages.length === 0) input.pages = ["Home", "About", "Contact"];
   if (!input.language) input.language = "English";
   return input;
 }

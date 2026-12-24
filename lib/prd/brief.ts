@@ -4,7 +4,7 @@
 // Both Spec writers start from this, so the free and the AI Spec agree.
 import { ALSO_NEED, FAQS, KIND_GOAL, TECH } from "./depth";
 import { planPalette, round1, type PalettePlan, type Tokens } from "./palette";
-import { ARCHETYPES, ctaLabel, detectArchetype, detectSecondary, isBilingual, pick, siteLang, textOf, type Archetype, type SpecLang } from "./suggest";
+import { ARCHETYPES, ctaLabel, defaultsFor, detectArchetype, detectSecondary, isBilingual, pick, siteLang, textOf, type Archetype, type ArchetypeId, type SpecLang } from "./suggest";
 import { EXAMPLE_TAG, crossNeeds, needStates, readiness, reconcile, type NeedState, type Plan, type Readiness } from "./subject";
 import type { PrdInput, PrdTemplateInfo } from "./types";
 
@@ -167,15 +167,33 @@ function templateTokens(t: PrdTemplateInfo): Tokens | null {
   return { ink, bg: p.bg, surface: p.surface, muted: p.muted, border: p.chip || "#E6E6E0", accent: p.accent, accent2: p.accent2 };
 }
 
-export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo): Brief {
+// A plan of the site (see blueprint.ts) may know the kind of site better than the word lists do.
+export interface KindHint {
+  kind?: ArchetypeId;
+  second?: ArchetypeId | null;
+}
+
+export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint = {}): Brief {
   const lang = siteLang(raw.language);
   const text = textOf([raw.businessName, raw.description, raw.goal]);
-  const archetype = ARCHETYPES.find((a) => a.id === detectArchetype(text, t.siteType)) ?? ARCHETYPES[ARCHETYPES.length - 1];
-  const secId = detectSecondary(text, archetype.id);
+  const archetype = ARCHETYPES.find((a) => a.id === (hint.kind ?? detectArchetype(text, t.siteType))) ?? ARCHETYPES[ARCHETYPES.length - 1];
+  const detected = hint.second === undefined ? detectSecondary(text, archetype.id) : hint.second;
+  const secId = detected === archetype.id ? null : detected;
   const secondary = secId ? (ARCHETYPES.find((a) => a.id === secId) ?? null) : null;
 
+  // Nothing picked means "you decide": start from what a site of this kind usually has.
+  const starts = defaultsFor(archetype, secondary);
+  const pages = raw.pages.length ? raw.pages : starts.pages;
+  const features = raw.features.length || raw.ownFeatures ? raw.features : starts.features;
+
   // Drop pages and features that do not belong to this kind of site and swap in ones that do.
-  const plan = reconcile(raw, archetype.id, secId);
+  // What the owner chose themselves is never dropped or swapped.
+  const fitted = reconcile({ ...raw, pages, features }, archetype.id, secId);
+  const plan = {
+    pages: raw.ownPages ? pages : fitted.pages,
+    features: raw.ownFeatures ? features : fitted.features,
+    adjustments: fitted.adjustments.filter((a) => (a.kind === "feature" ? !raw.ownFeatures : !raw.ownPages)),
+  };
   const input: PrdInput = { ...raw, pages: plan.pages, features: plan.features };
   const states = needStates(input, archetype.id);
   const ready = readiness(input, archetype.id);

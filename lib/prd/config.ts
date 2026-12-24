@@ -30,6 +30,11 @@
 //   PRD_FREE_TOKENS=3        tokens every new account starts with
 //   PRD_AI_FREE_DAILY_CAP=30 most AI Specs that free tokens get per day (Jakarta time), all accounts together. After
 //                            that free tokens get the instant writer. Paid tokens are not limited. 0 = no free AI.
+//   PRD_MAX_REVISIONS=2      free revisions of one Spec (no token). 0 turns revising off.
+//   PRD_AI_REVISION_DAILY_CAP=60  most free revisions per day, all accounts together (counted apart from new
+//                            Specs, so revisions never use up the free AI Specs). Specs paid with bought
+//                            tokens are not limited.
+//   PRD_AI_ARCHITECT=0       skip the planning request before a Spec is written (the standard page plan is used)
 //   PRD_DISCORD_BONUS=3      extra tokens, once per account and once per Discord account, for joining the Discord
 //                            server (lib/discord.ts). Needs DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and
 //                            DISCORD_GUILD_ID as Worker secrets; NEXT_PUBLIC_DISCORD_INVITE is the public invite link.
@@ -129,6 +134,14 @@ export const PRD_FREE_TOKENS = num(process.env.PRD_FREE_TOKENS, 3);
 // Daily ceiling for AI Specs paid with free tokens (see takeFreeAiSlot in accounts.ts). An empty variable means the default.
 export function freeAiDailyCap(): number {
   return Math.floor(num(process.env.PRD_AI_FREE_DAILY_CAP?.trim() || undefined, 30));
+}
+
+// Free revisions of one Spec, and the daily ceiling for them (see the note at the top).
+export function maxRevisions(): number {
+  return Math.floor(num(process.env.PRD_MAX_REVISIONS?.trim() || undefined, 2));
+}
+export function revisionDailyCap(): number {
+  return Math.floor(num(process.env.PRD_AI_REVISION_DAILY_CAP?.trim() || undefined, 60));
 }
 
 // Extra free tokens for joining the Discord server. 0 turns the bonus off.
