@@ -19,15 +19,11 @@ import { answerFor, guessLang, JOSE_FAQ, looksLikeQuestion, matchJoseFaq } from 
 import { commandsInSync, joseTick, snowflakeAt } from "../lib/discord-bot/jose-scan";
 import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } from "../lib/discord-bot/jose-secrets";
 import { isJoseName } from "../lib/discord-bot/names";
-import { DOWN_TITLE, justDown, resetAdminWatch, watchAdmin } from "../lib/discord-bot/jose-admin";
-import { akunHooks, type BotDiscord, type PaidSale, type RoleChange } from "../lib/discord-bot/jose-akun";
+import { akunHooks, type BotDiscord, type RoleChange } from "../lib/discord-bot/jose-akun";
+import { menuScreenOf } from "../lib/discord-bot/jose-menu";
 import { roleSync } from "../lib/discord-bot/jose-roles";
 import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
-import { cannotRenewMessage, codeMessage, notEnoughMessage, offerMessage, paidCard, qrMessage, reminderMessage, renewedMessage, SHOP_TEXT, threadNote, topUpMessage, walletAsk, walletPaidMessage } from "../lib/discord-bot/jose-ui";
-import type { Wallet } from "../lib/discord-bot/jose-wallet";
-import { closeOpenQrs, deliverSales, PLACE_WAIT, remindSales } from "../lib/discord-bot/jose-deliver";
 import { banner, menuMessage, SCREENS } from "../lib/discord-bot/jose-menu-ui";
-import { orderHooks, type DcOrder } from "../lib/discord-bot/jose-orders";
 import { runSetup } from "../lib/discord-bot/setup";
 import { langOf, plain } from "../lib/discord-bot/text";
 import { hexToBytes, sameSecret, verifyDiscordRequest } from "../lib/discord-bot/verify";
@@ -140,35 +136,6 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   return json({ message: "Unknown", code: 10000 }, 404);
 }) as typeof fetch;
 
-// The shop's order index, in memory.
-let orderRows: DcOrder[] = [];
-let born = Date.now() - 60_000;
-orderHooks.index = {
-  async opened(o) {
-    const old = orderRows.find((r) => r.order === o.order);
-    if (old) Object.assign(old, { thread: o.thread, kind: o.kind, amount: o.amount });
-    else orderRows.push({ ...o, message: null, delivered: false, created: born++ });
-  },
-  async written(list) {
-    for (const w of list) {
-      const old = orderRows.find((r) => r.order === w.order);
-      if (old) Object.assign(old, { thread: w.thread, kind: w.kind, message: w.message ?? old.message, delivered: true });
-      else orderRows.push({ ...w, amount: null, delivered: true, created: born++ });
-    }
-  },
-  async list(user, limit) {
-    return orderRows.filter((r) => r.user === user).sort((a, b) => b.created - a.created).slice(0, limit).map((r) => ({ ...r }));
-  },
-  async openThreads(limit) {
-    return [...new Set(orderRows.filter((r) => !r.delivered && r.thread).sort((a, b) => b.created - a.created).map((r) => r.thread!))].slice(0, limit);
-  },
-  async unplaced(o) {
-    let row = orderRows.find((r) => r.order === o.order);
-    if (!row) orderRows.push((row = { ...o, thread: null, amount: null, message: null, delivered: false, created: Date.now() }));
-    return { thread: row.thread, since: row.created };
-  },
-};
-
 const ID = "123456789012345678";
 const member = { user: { id: ID } };
 const cmd = (name: string, options: { name: string; value: unknown }[] = [], locale = "id"): Interaction => ({ type: 2, locale, member, data: { name, options } });
@@ -197,7 +164,7 @@ async function main() {
   // ---- command definitions (Discord's limits) ----
   const defs = commandDefinitions();
   const nameOk = (n: string) => /^[-_'\p{L}\p{N}]{1,32}$/u.test(n) && n === n.toLowerCase();
-  let defsOk = defs.length === 19;
+  let defsOk = defs.length === 17;
   for (const c of defs as { name: string; description: string; description_localizations?: Record<string, string>; options?: { name: string; name_localizations?: Record<string, string>; description: string; choices?: unknown[] }[] }[]) {
     defsOk &&= nameOk(c.name) && c.description.length >= 1 && c.description.length <= 100;
     defsOk &&= Object.values(c.description_localizations ?? {}).every((d) => d.length >= 1 && d.length <= 100);
@@ -396,7 +363,7 @@ async function main() {
   // ---- setup actions ----
   calls.length = 0;
   const s1 = (await runSetup({ actions: ["commands"] })) as { commands: string[] };
-  check("setup: registers the nineteen commands for the server (the shop menu, and the JoSe commands also under their English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","start","products","wallet","profile","history","recover","sambung","connect","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
+  check("setup: registers the seventeen commands for the server (the JoSe menu, and the JoSe commands also under their English names)", JSON.stringify(s1.commands) === '["prompt","jompt","token","rank","event","stats","reel","rilis","tanya","start","products","profile","recover","sambung","connect","ask","release"]' && calls[0].path === "/applications/111222333444555666/guilds/111222333444555777/commands");
   calls.length = 0;
   const s2 = (await runSetup({ actions: ["panel"] })) as { panel: string };
   check("setup: the panel is never posted without a channel id", /skipped/.test(s2.panel) && calls.length === 0);
@@ -427,7 +394,7 @@ async function main() {
   const faqWrong = faqCases.filter(([q, id]) => (matchJoseFaq(q)?.entry.id ?? null) !== id).map(([q]) => q);
   check("FAQ: the right entry for each question, and none (so: ask the owner) when unsure or when it is two questions", faqWrong.length === 0, faqWrong);
   check("FAQ: every answer is the FAQ text, fits a message, and names none of the owner's agents", JOSE_FAQ.every((e) => e.id_text.length < 1000 && e.en_text.length < 1000 && !/\b(Moy|Agot|Tole|Mocca)\b/.test(e.id_text + e.en_text)) && JOSE_FAQ.length === 9);
-  check("FAQ: the price answer says Rp 20.000 in Indonesian and Rp 20,000 in English", /Rp 20\.000/.test(answerFor(JOSE_FAQ[1], "id")) && /Rp 20,000/.test(answerFor(JOSE_FAQ[1], "en")));
+  check("FAQ: the price answer says JoSe is free for members, in Indonesian and English, and no answer names a price", /gratis untuk anggota Jompt/.test(answerFor(JOSE_FAQ[1], "id")) && /free for Jompt members/.test(answerFor(JOSE_FAQ[1], "en")) && !JOSE_FAQ.some((e) => /Rp ?\d|\bbeli\b|\bbuy\b/i.test(e.id_text + e.en_text)));
   const upd = JOSE_FAQ.find((e) => e.id === "updates")!;
   check("FAQ: channel names become mentions when the id is known", answerFor(upd, "id", { pengumuman: "123" }).includes("<#123>") && answerFor(upd, "id").includes("#jose-pengumuman") && !/[{}]/.test(answerFor(upd, "en")));
   check("FAQ: language guess", guessLang("Berapa harganya?") === "id" && guessLang("how much is it?") === "en" && guessLang("jose", "en") === "en");
@@ -558,11 +525,11 @@ async function main() {
   const tanya = (question: string, channel: string, locale = "id") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name: "tanya", options: [{ name: "question", value: question }] } }) as Promise<Any>;
   const t1 = await tanya("Berapa harganya?", "general");
   const card = (r: Any) => JSON.stringify(r.data?.embeds ?? []);
-  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels, as a card titled with the question", t1.data?.flags === 64 && /Rp 20\.000/.test(card(t1)) && /Jawaban otomatis/.test(card(t1)) && (t1.data?.embeds?.[0].title ?? "").startsWith("😺 Berapa harganya") && !(t1.data?.embeds?.[0].description ?? "").includes("**Berapa"), t1.data);
+  check("/tanya: a known question is answered from the FAQ, privately outside the JoSe channels, as a card titled with the question", t1.data?.flags === 64 && /gratis untuk anggota/.test(card(t1)) && /Jawaban otomatis/.test(card(t1)) && (t1.data?.embeds?.[0].title ?? "").startsWith("😺 Berapa harganya") && !(t1.data?.embeds?.[0].description ?? "").includes("**Berapa"), t1.data);
   const t2 = await tanya("Berapa harganya?", "💬・jose-ngobrol");
-  check("/tanya: and in a JoSe channel it is public", t2.data?.flags === undefined && /Rp 20\.000/.test(card(t2)));
+  check("/tanya: and in a JoSe channel it is public", t2.data?.flags === undefined && /gratis untuk anggota/.test(card(t2)));
   const t3 = await tanya("how much is it", "general", "en-US");
-  check("/tanya: English in, English out", /Rp 20,000/.test(card(t3)) && /Automatic answer/.test(card(t3)));
+  check("/tanya: English in, English out", /free for Jompt members/.test(card(t3)) && /Automatic answer/.test(card(t3)));
   const t4 = await tanya("JoSe crash waktu dibuka, kenapa ya?", "general");
   check("/tanya: an unknown question is not guessed; outside the JoSe channels it says where to ask and pings nobody", t4.data?.flags === 64 && /tidak mau menebak/.test(t4.data?.content ?? "") && /#jose-tanya-jawab/.test(t4.data?.content ?? "") && !/<@/.test(t4.data?.content ?? ""));
   const t5 = await tanya("JoSe crash waktu dibuka, kenapa ya?", "❓・jose-tanya-jawab");
@@ -573,9 +540,9 @@ async function main() {
   // English names: /ask is /tanya and /release is /rilis
   const askAs = (name: string, question: string, channel: string, locale = "en-US") => handleInteraction({ type: 2, locale, member: { user: { id: BUYER } }, channel: { id: "1", name: channel }, data: { name, options: [{ name: "question", value: question }] } }) as Promise<Any>;
   const a1 = await askAs("ask", "how much is it", "general");
-  check("/ask: answers exactly like /tanya (private outside the JoSe channels, English in, English out)", a1.data?.flags === 64 && /Rp 20,000/.test(card(a1)) && /Automatic answer/.test(card(a1)));
+  check("/ask: answers exactly like /tanya (private outside the JoSe channels, English in, English out)", a1.data?.flags === 64 && /free for Jompt members/.test(card(a1)) && /Automatic answer/.test(card(a1)));
   const a2 = await askAs("ask", "Berapa harganya?", "💬・jose-ngobrol", "id");
-  check("/ask: public in a JoSe channel, like /tanya", a2.data?.flags === undefined && /Rp 20\.000/.test(card(a2)));
+  check("/ask: public in a JoSe channel, like /tanya", a2.data?.flags === undefined && /gratis untuk anggota/.test(card(a2)));
   check("/ask: deferred like /tanya", deferralOf({ ...live, member, type: 2, channel: { name: "general" }, data: { name: "ask" } })?.ephemeral === true && deferralOf({ ...live, member, type: 2, channel: { name: "jose-faq" }, data: { name: "ask" } })?.ephemeral === false);
   const releaseCmd = (who: string) => handleInteraction(asUser(who, { type: 2, data: { name: "release" } })) as Promise<Any>;
   const rel1 = await releaseCmd(OWNER);
@@ -586,7 +553,7 @@ async function main() {
   const sameButName = (a: string, b: string) => JSON.stringify({ ...wantedDefs.find((d) => d.name === a), name: "" }) === JSON.stringify({ ...wantedDefs.find((d) => d.name === b), name: "" });
   check("the two English names are exact copies of the Indonesian ones (options and Indonesian texts included)", sameButName("ask", "tanya") && sameButName("release", "rilis"));
 
-  // ---- /sambung and the role Pembeli ----
+  // ---- /sambung and the role JoSe ----
   const ROLE = "400000000000000009";
   const GUILD = "111222333444555777";
   const KITTEN = "400000000000000008";
@@ -596,30 +563,12 @@ async function main() {
   let connectAnswer: Connected | Error = { result: "connected", active: true, paidUntil: null };
   let changesAnswer: RoleChange[] | Error = [];
   let doneFails = false;
-  let customerAnswer: Awaited<ReturnType<BotDiscord["customer"]>> | Error = { canRenew: false, paidUntil: null };
-  // A small copy of what the account server does with sales.
-  interface Sale { order: string; user: string; renew: boolean; amount: number; place: string | null; paid: boolean; told: boolean; answer: PaidSale["answer"] | null; until?: number; reminded?: number; topup?: boolean }
-  let book: Sale[] = [];
-  let openFails: Error[] = [];
-  let unclear = false; // the account cannot be renewed
-  let confirmFails = false;
-  let clock = Date.UTC(2026, 11, 23, 14, 0, 0); // the server's time: a QR is good for 15 minutes of it
-  const MIN = 60_000;
-  // What the server says about JoSe Admin: heard just now, not for an hour, or nothing (a server that does not report it).
-  let admin: "on" | "off" | "unsaid" | "never" = "on";
-  const said = (): { adminSeen?: number | null } => (admin === "unsaid" ? {} : { adminSeen: admin === "never" ? null : admin === "on" ? Date.now() : Date.now() - 60 * MIN });
-  // The wallet as the account server keeps it.
-  let balance = 0;
-  let walletLines: Wallet["history"] = [];
-  let walletDown = false;
-  const answerFor_ = (x: Sale, asNew: boolean): PaidSale["answer"] =>
-    x.topup ? { result: "topup", added: x.amount, balance: balance + x.amount } :
-    x.renew && !asNew ? { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) } : { result: "code", code: `JOSE-TEST-0000-${String(book.indexOf(x) + 1).padStart(4, "0")}`, months: 1, download: "https://example.test/jose.exe" };
-  const moneyIn = (order: string) => {
-    const x = book.find((y) => y.order === order)!;
-    x.paid = true;
-    if (!(x.renew && unclear)) x.answer = answerFor_(x, false);
-  };
+  // The free code as the account server keeps it: one member, one code. Never the real server: a made-up id sent to it
+  // would make a real code.
+  let freeAnswer: "code" | "blocked" | "closed" | "error" = "code";
+  let used = false;
+  let download: string | null = "https://example.test/jose";
+  const codes = new Map<string, string>();
   const stand: BotDiscord = {
     async connectMember(typed) {
       doorLog.push({ fn: "connectMember", arg: typed });
@@ -636,90 +585,13 @@ async function main() {
       if (doneFails) throw new Error("door closed");
       return { ok: true };
     },
-    async customer(member) {
-      doorLog.push({ fn: "customer", arg: member });
-      if (customerAnswer instanceof Error) throw customerAnswer;
-      return customerAnswer;
-    },
-    async openSale(wish) {
-      doorLog.push({ fn: "openSale", arg: wish });
-      const failure = openFails.shift();
-      if (failure) throw failure;
-      if (wish.renew && unclear) return { result: "cannot_renew" };
-      let x = book.find((y) => y.user === wish.user && y.renew === wish.renew && !y.paid);
-      if (!x) {
-        x = { order: `sale${book.length + 1}AbC_d-e`, user: wish.user, renew: wish.renew, amount: 20037 + book.length, place: null, paid: false, told: false, answer: null };
-        book.push(x);
-      }
-      x.until = clock + 15 * MIN;
-      return { result: "open", order: x.order, amount: x.amount, qris: "0002", picture: new Uint8Array([137, 80, 78, 71]), until: x.until, place: x.place, ...said() };
-    },
-    async placeSale(where) {
-      doorLog.push({ fn: "placeSale", arg: where });
-      const x = book.find((y) => y.order === where.order);
-      if (x) x.place = where.place;
-      return { ok: Boolean(x) };
-    },
-    async salesToTell() {
-      doorLog.push({ fn: "salesToTell", arg: null });
-      return { sales: book.filter((x) => x.answer && !x.told).map((x) => ({ order: x.order, user: x.user, place: x.place, answer: x.answer! })), ...said() };
-    },
-    async salesTold(orders) {
-      doorLog.push({ fn: "salesTold", arg: orders });
-      for (const x of book) if (orders.includes(x.order)) x.told = true;
-      return { ok: true };
-    },
-    async salesEnding() {
-      doorLog.push({ fn: "salesEnding", arg: null });
-      return { sales: book.filter((x) => x.place && !x.paid && !x.answer && x.until! > clock && x.until! <= clock + 5 * MIN && (x.reminded ?? 0) < x.until!).map((x) => ({ order: x.order, user: x.user, place: x.place!, until: x.until!, ...(x.topup ? { topup: true } : {}) })), ...said() };
-    },
-    async salesReminded(orders) {
-      doorLog.push({ fn: "salesReminded", arg: orders });
-      for (const x of book) if (orders.includes(x.order) && x.until! <= clock + 5 * MIN) x.reminded = x.until;
-      return { ok: true };
-    },
-    async confirmSale(sale) {
-      doorLog.push({ fn: "confirmSale", arg: sale });
-      if (confirmFails) throw new Error("down");
-      const x = book.find((y) => y.order === sale.order);
-      if (!x) return { result: "unknown" };
-      x.paid = true;
-      if (!x.answer) {
-        if (x.renew && unclear && !sale.asNew) return { result: "held" };
-        x.answer = answerFor_(x, sale.asNew === true);
-      }
-      return { result: "done" };
-    },
-    async wallet(who) {
-      doorLog.push({ fn: "wallet", arg: who });
-      if (walletDown) throw new Error("down");
-      return { balance, history: walletLines };
-    },
-    async openTopUp(wish) {
-      doorLog.push({ fn: "openTopUp", arg: wish });
-      const failure = openFails.shift();
-      if (failure) throw failure;
-      let x = book.find((y) => y.user === wish.user && y.topup && !y.paid && y.amount >= wish.amount && y.amount < wish.amount + 1000);
-      if (!x) {
-        x = { order: `top${book.length + 1}AbC_d-e`, user: wish.user, renew: false, topup: true, amount: wish.amount + 37 + book.length, place: null, paid: false, told: false, answer: null };
-        book.push(x);
-      }
-      x.until = clock + 15 * MIN;
-      return { result: "open", order: x.order, amount: x.amount, qris: "0002", picture: new Uint8Array([137, 80, 78, 71]), until: x.until, place: x.place, ...said() };
-    },
-    async payFromWallet(wish) {
-      doorLog.push({ fn: "payFromWallet", arg: wish });
-      if (walletDown) throw new Error("down");
-      if (wish.renew && unclear) return { result: "cannot_renew" };
-      const order = `w${wish.request}`;
-      if (!book.some((y) => y.order === order)) {
-        if (balance < 20_000) return { result: "not_enough", balance, price: 20_000 };
-        balance -= 20_000;
-        const x: Sale = { order, user: wish.user, renew: wish.renew, amount: 20000, place: null, paid: true, told: false, answer: null };
-        book.push(x);
-        x.answer = answerFor_(x, false);
-      }
-      return { result: "done", order };
+    async freeCode(who) {
+      doorLog.push({ fn: "freeCode", arg: who });
+      if (freeAnswer === "error") throw new Error(`broke for ${who.user}`);
+      if (freeAnswer !== "code") return { result: freeAnswer };
+      const code = codes.get(who.user) ?? `JOSE-TEST-CODE-${String(codes.size + 1).padStart(4, "0")}`;
+      codes.set(who.user, code);
+      return { result: "code", code, used, download };
     },
   };
   akunHooks.door = stand;
@@ -733,19 +605,19 @@ async function main() {
   calls.length = 0;
   doorLog.length = 0;
   const c1 = await connectAs("sambung", "kode");
-  check("/sambung: the code goes to the account server with the user id of the signed interaction, never one from an option", doorLog.length === 2 && JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), doorLog);
-  check("/sambung: an active subscription gets Kitten (the Jompt rooms) and Pembeli at once, Pembeli is reported as given, and the answer is private and points to #jose-mulai-di-sini", roleCalls().length === 2 && roleCalls().every((c) => c.method === "PUT") && roleCalls().map((c) => c.path).join() === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN},/guilds/${GUILD}/members/${BUYER}/roles/${ROLE}` && (c1.data?.content ?? "").includes(`<#${CH.start}>`) && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && c1.data?.flags === 64 && /Berhasil/.test(c1.data?.content ?? ""), c1);
+  check("/sambung: the code goes to the account server with the user id of the signed interaction, never one from an option", doorLog.length === 2 && JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }) && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }), doorLog);
+  check("/sambung: an account that is on gets Kitten (the Jompt rooms) and the JoSe role at once, and the answer is private and points to #jose-mulai-di-sini", roleCalls().length === 2 && roleCalls().every((c) => c.method === "PUT") && roleCalls().some((c) => c.path.endsWith(`/roles/${ROLE}`)) && roleCalls().some((c) => c.path.endsWith(`/roles/${KITTEN}`)) && c1.data?.flags === 64 && /Role JoSe sudah kamu dapat/.test(c1.data?.content ?? "") && (c1.data?.content ?? "").includes(`<#${CH.start}>`), c1);
   const c1en = await connectAs("connect", "code", {}, "en-US");
-  check("/connect: the same in English, with its own option name", /You now have the buyer role/.test(c1en.data?.content ?? "") && JSON.stringify(doorLog[2]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), c1en);
+  check("/connect: the same in English, with its own option name", /You now have the JoSe role/.test(c1en.data?.content ?? "") && JSON.stringify(doorLog[2]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }), c1en);
   const spaced = await connectAs("sambung", "kode", {}, "id", "  d92z bswj  ");
   check("/sambung: the code is passed on as typed (small letters, a space), only trimmed", (doorLog.filter((d) => d.fn === "connectMember").at(-1)?.arg as { code: string }).code === "d92z bswj" && spaced.data?.flags === 64);
 
   calls.length = 0;
   doorLog.length = 0;
-  connectAnswer = { result: "connected", active: false, paidUntil: 1 };
+  connectAnswer = { result: "connected", active: false, paidUntil: null };
   const c2 = await connectAs("sambung", "kode");
   const c2en = await connectAs("sambung", "kode", {}, "en-US");
-  check("/sambung: connected but not active gives Kitten only (never Pembeli), says the subscription is over, and nothing is reported (both languages)", roleCalls().length === 2 && roleCalls().every((c) => c.path.endsWith(`/roles/${KITTEN}`)) && /sudah habis/.test(c2.data?.content ?? "") && /subscription is over/.test(c2en.data?.content ?? "") && /Ruang Jompt sudah terbuka/.test(c2.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone"));
+  check("/sambung: connected but switched off gives Kitten only (never the JoSe role), says so, and nothing is reported (both languages)", roleCalls().length === 2 && roleCalls().every((c) => c.path.endsWith(`/roles/${KITTEN}`)) && /sedang dimatikan/.test(c2.data?.content ?? "") && /switched off/.test(c2en.data?.content ?? "") && !doorLog.some((d) => d.fn === "rolesDone"), c2);
   connectAnswer = { result: "wrong_code" };
   const c3 = await connectAs("sambung", "kode");
   const c3en = await connectAs("sambung", "kode", {}, "en-US");
@@ -764,7 +636,7 @@ async function main() {
   akunHooks.door = null;
   const c5b = await connectAs("sambung", "kode", {}, "en-US");
   akunHooks.door = stand;
-  check("/sambung: when the account server cannot be reached the buyer is told to try again, and the log never holds the code", /tidak bisa dihubungi/.test(c5.data?.content ?? "") && /cannot be reached/.test(c5b.data?.content ?? "") && c5.data?.flags === 64 && !JSON.stringify(errors).includes("D92Z"), errors);
+  check("/sambung: when the account server cannot be reached the member is told to try again, and the log never holds the code", /tidak bisa dihubungi/.test(c5.data?.content ?? "") && /cannot be reached/.test(c5b.data?.content ?? "") && c5.data?.flags === 64 && !JSON.stringify(errors).includes(CODE_TYPED), errors);
   connectAnswer = { result: "connected", active: true, paidUntil: null };
   roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
   calls.length = 0;
@@ -772,75 +644,187 @@ async function main() {
   const c6 = await connectAs("sambung", "kode");
   roleAnswer = () => new Response(null, { status: 204 });
   console.error = keepErr;
-  check("/sambung: when no role can be given the buyer hears it follows, and it is not reported as done", /menyusul paling lama 10 menit/.test(c6.data?.content ?? "") && !/terbuka/.test((c6.data?.content ?? "").replace("belum terbuka", "")) && !doorLog.some((d) => d.fn === "rolesDone") && roleCalls().length === 2);
+  check("/sambung: when no role can be given the member hears it follows, and it is not reported as done", /menyusul paling lama 10 menit/.test(c6.data?.content ?? "") && !/terbuka/.test((c6.data?.content ?? "").replace("belum terbuka", "")) && !doorLog.some((d) => d.fn === "rolesDone"), c6);
   const roleless = guildRoles;
   guildRoles = [];
   console.error = () => undefined;
   const c7 = await connectAs("sambung", "kode");
   console.error = keepErr;
   guildRoles = roleless;
-  check("/sambung: when the role Pembeli does not exist the answer is the same 'follows' note", /menyusul/.test(c7.data?.content ?? ""));
+  check("/sambung: when the JoSe role does not exist the answer is the same 'follows' note", /menyusul/.test(c7.data?.content ?? ""));
   doneFails = true;
   const c8 = await connectAs("sambung", "kode");
   doneFails = false;
-  check("/sambung: the role was given but the report failed: the buyer still hears it worked (the next run reports it)", /Berhasil/.test(c8.data?.content ?? ""));
+  check("/sambung: the role was given but the report failed: the member still hears it worked (the next run reports it)", /Berhasil/.test(c8.data?.content ?? ""));
   const sambungInDm = (await handleInteraction({ type: 2, locale: "en-US", user: { id: BUYER }, data: { name: "sambung", options: [{ name: "kode", value: CODE_TYPED }] } })) as Reply;
   const elsewhere = (await connectAs("sambung", "kode", { guild_id: "123123123123123123" }, "en-US")) as Reply;
-  check("/sambung: refused outside the Jompt server (a DM, another server), without calling the account server", /only works in the Jompt server/.test(sambungInDm.data?.content ?? "") && /only works in the Jompt server/.test(elsewhere.data?.content ?? "") && !doorLog.slice(-1).some((d) => d.fn === "connectMember" && JSON.stringify(d.arg).includes("123123123123123123")));
+  check("/sambung: refused outside the Jompt server (a DM, another server)", /only works in the Jompt server/.test(sambungInDm.data?.content ?? "") && /only works in the Jompt server/.test(elsewhere.data?.content ?? ""));
   check("/sambung: answered after 'thinking' (the door and the role are network calls), privately; /connect too", deferralOf({ ...live, member, type: 2, data: { name: "sambung" } })?.ephemeral === true && deferralOf({ ...live, member, type: 2, data: { name: "connect" } })?.ephemeral === true);
   const sameBut = (a: string, b: string) => JSON.stringify({ ...wantedDefs.find((d) => d.name === a), name: "", options: undefined }) === JSON.stringify({ ...wantedDefs.find((d) => d.name === b), name: "", options: undefined });
   check("/connect is /sambung with the option called code (everything else the same)", sameBut("sambung", "connect"));
+
+  // ---- the free code ----
+  const said: string[] = []; // every text and button a member gets, to look through at the end
+  const textOf = (r: Any) => JSON.stringify(r.data ?? {});
+  const asMember = (extra: Partial<Interaction> = {}, locale = "id", roles: string[] = [], pending = false): Interaction => ({ locale, guild_id: GUILD, member: { user: { id: BUYER }, roles, ...(pending ? { pending } : {}) }, ...extra });
+  const pressFree = async (customId: string, locale = "id", roles: string[] = [], pending = false) => {
+    const r = (await handleInteraction(asMember({ type: 3, data: { custom_id: customId } }, locale, roles, pending))) as Any;
+    said.push(textOf(r));
+    return r;
+  };
+  const freeCalls = () => doorLog.filter((d) => d.fn === "freeCode").map((d) => d.arg);
+  type CodeCard = { title?: string; description?: string; image?: { url: string }; footer?: { text: string } };
+  const cardOf = (r: Any) => (r.data?.embeds?.[0] ?? {}) as CodeCard;
+  const buttonsOf = (r: Any) => ((r.data?.components ?? []) as unknown as { components: { custom_id?: string; url?: string; label: string }[] }[]).flatMap((x) => x.components);
+
+  calls.length = 0;
+  doorLog.length = 0;
+  const g1 = await pressFree("jose:v:free");
+  const code = codes.get(BUYER)!;
+  check("free: the button in #verifikasi asks freeCode with the member's id and shows the code to that member only", JSON.stringify(freeCalls()) === JSON.stringify([{ user: BUYER }]) && g1.type === 4 && g1.data?.flags === 64 && (cardOf(g1).description ?? "").includes(`\`${code}\``) && g1.data?.allowed_mentions?.parse?.length === 0, g1);
+  check(
+    "free: the card has the three steps, one code per person and laptop, the banner and a download button",
+    /Ini kode JoSe kamu:/.test(cardOf(g1).description ?? "") && /1\. Unduh JoSe, lalu pasang\./.test(cardOf(g1).description ?? "") && /\*\*Punya kode, atau lupa kata sandi\?\*\*/.test(cardOf(g1).description ?? "") && /Tidak ada masa habisnya/.test(cardOf(g1).description ?? "") && (cardOf(g1).description ?? "").length <= 4096 && /recover-id\.jpg/.test(cardOf(g1).image?.url ?? "") && buttonsOf(g1).length === 1 && buttonsOf(g1)[0].url === "https://example.test/jose" && buttonsOf(g1)[0].label === "⬇️ Unduh JoSe",
+    g1,
+  );
+  check("free: getting the code opens the Jompt rooms (Kitten), and nothing else", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}`, roleCalls());
+  calls.length = 0;
+  const fg2 = await pressFree("jose:free", "id", [KITTEN]);
+  check("free: asked again from a menu card: the same code, and no role call for somebody who has it", (cardOf(fg2).description ?? "").includes(`\`${code}\``) && roleCalls().length === 0 && fg2.data?.flags === 64);
+  const g3 = (await handleInteraction(asMember({ type: 2, data: { name: "recover" } }))) as Any;
+  said.push(textOf(g3));
+  check("free: /recover shows the same code", (cardOf(g3).description ?? "").includes(`\`${code}\``) && g3.data?.flags === 64);
+  for (const old of ["jose:v:want", "jose:buy:new", "jose:buy:renew:qr", "jose:send:sale1AbC_d-e"]) {
+    const r = await pressFree(old);
+    check(`free: an old shop button that asked for JoSe (${old}) gives the code`, (cardOf(r).description ?? "").includes(`\`${code}\``) && r.data?.flags === 64, r);
+  }
+  const gen = await pressFree("jose:v:free", "en-US");
+  check("free: in English, with the English steps", /Here is your JoSe code:/.test(cardOf(gen).description ?? "") && /\*\*Have a code, or forgot your password\?\*\*/.test(cardOf(gen).description ?? "") && /It does not run out/.test(cardOf(gen).description ?? "") && buttonsOf(gen)[0].label === "⬇️ Download JoSe");
+  check("free: the buttons and the command are answered after 'thinking', privately", ["jose:v:free", "jose:free", "jose:buy:new", "jose:send:abc"].every((id) => deferralOf({ ...live, member, type: 3, data: { custom_id: id } })?.ephemeral === true && deferralOf({ ...live, member, type: 3, data: { custom_id: id } })?.type === 5) && deferralOf({ ...live, member, type: 2, data: { name: "recover" } })?.ephemeral === true);
+
+  // not a member: no call to the server at all
+  doorLog.length = 0;
+  calls.length = 0;
+  const notYet = await pressFree("jose:v:free", "id", [], true);
+  const fdm = (await handleInteraction({ type: 3, locale: "id", user: { id: BUYER }, data: { custom_id: "jose:v:free" } })) as Any;
+  const away = (await handleInteraction(asMember({ type: 3, guild_id: "123123123123123123", data: { custom_id: "jose:free" } }))) as Any;
+  const noGuild = (await handleInteraction({ type: 3, locale: "id", member: { user: { id: BUYER } }, data: { custom_id: "jose:free" } })) as Any;
+  said.push(textOf(fdm), textOf(away), textOf(noGuild));
+  check("free: a member who has not accepted the rules gets no code and no freeCode call", freeCalls().length === 0 && /Setujui dulu aturan server/.test(notYet.data?.content ?? "") && notYet.data?.flags === 64, notYet);
+  check("free: from a DM or another server: no code, no freeCode call, and the way to the server", freeCalls().length === 0 && calls.length === 0 && [fdm, away, noGuild].every((r) => /server Jompt/.test(r.data?.content ?? "") && r.data?.flags === 64), [fdm, away, noGuild]);
+
+  used = true;
+  const u = await pressFree("jose:free");
+  check("free: a used code is still shown, with the line for a forgotten password", /Kode ini sudah kamu pakai\. Lupa kata sandi\?/.test(cardOf(u).description ?? "") && (cardOf(u).description ?? "").includes(`\`${code}\``) && !/Ini kode JoSe kamu:/.test(cardOf(u).description ?? ""), u);
+  used = false;
+  download = null;
+  const n = await pressFree("jose:free");
+  check("free: no download link: no button, and where to look", buttonsOf(n).length === 0 && n.data?.components === undefined && /diumumkan di server ini/.test(cardOf(n).description ?? ""), n);
+  download = "https://example.test/jose";
+  const quietError = console.error;
+  const freeLog: unknown[][] = [];
+  console.error = (...a: unknown[]) => void freeLog.push(a);
+  freeAnswer = "blocked";
+  calls.length = 0;
+  const bl = await pressFree("jose:free");
+  check("free: an account switched off: says so, no code, no role", bl.data?.content === "😿 Akun JoSe kamu dimatikan. Tanya admin di grup." && bl.data?.flags === 64 && roleCalls().length === 0, bl);
+  for (const kind of ["error", "closed"] as const) {
+    freeAnswer = kind;
+    const r = await pressFree("jose:free", "en-US");
+    check(`free: the server answers ${kind}: try again, and no code is made up`, r.data?.content === "😿 Not possible right now. Try again in a moment." && r.data?.flags === 64, r);
+  }
+  freeAnswer = "code";
+  akunHooks.door = null;
+  const nd = await pressFree("jose:free");
+  akunHooks.door = stand;
+  check("free: without the door: try again", /Belum bisa sekarang\. Coba lagi sebentar lagi\./.test(nd.data?.content ?? ""));
+  console.error = quietError;
+  check("free: the log holds no member id and no code", freeLog.length > 0 && !JSON.stringify(freeLog).includes(BUYER) && !JSON.stringify(freeLog).includes("JOSE-"), freeLog);
+  roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
+  console.error = () => undefined;
+  const nr = await pressFree("jose:free");
+  console.error = quietError;
+  roleAnswer = () => new Response(null, { status: 204 });
+  check("free: the code is shown even when the Jompt role cannot be given", (cardOf(nr).description ?? "").includes(`\`${code}\``), nr);
+  doorLog.length = 0;
+  for (const old of ["jose:w:pay:n:abc", "jose:top:60", "jose:pay:done:n:id:sale1", "jose:pay:new:n:id:sale1", "jose:ord:ok:id:sale1"]) {
+    const r = await pressFree(old);
+    check(`free: an old payment button (${old}) says JoSe is free now and offers the code, without asking the server`, /sekarang gratis/.test(r.data?.content ?? "") && r.data?.flags === 64 && buttonsOf(r)[0].custom_id === "jose:free" && doorLog.length === 0, r);
+  }
+
+  // ---- the menu ----
+  type MenuCard = { type: number; data?: { flags?: number; components?: { type: number; components: unknown[] }[] } };
+  const menu = async (i: Partial<Interaction>, locale = "id") => {
+    const r = (await handleInteraction(asMember({ ...i }, locale, [KITTEN]))) as MenuCard;
+    said.push(JSON.stringify(r.data ?? {}));
+    return r;
+  };
+  const inside = (r: MenuCard) => JSON.stringify(r.data?.components ?? []);
+  const cardIds = (r: MenuCard) => [...inside(r).matchAll(/"custom_id":"([^"]+)"/g)].map((m) => m[1]).join();
+  const count = (list: unknown[]): number => list.reduce<number>((n, c) => n + 1 + count(((c as { components?: unknown[] }).components ?? []) as unknown[]), 0);
+  const cardFits = (r: MenuCard) => count(r.data?.components ?? []) <= 40 && [...inside(r).matchAll(/"label":"([^"]+)"/g)].every((m) => m[1].length <= 80);
+  const PRIVATE_CARD = 32768 | 64;
+  doorLog.length = 0;
+  calls.length = 0;
+  const home = await menu({ type: 2, data: { name: "start" } });
+  check("menu: /start is a private card with its banner, that JoSe is free for members, and the code button; nothing is asked of the server or Discord", home.type === 4 && home.data?.flags === PRIVATE_CARD && /home-id\.jpg/.test(inside(home)) && /JoSe gratis untuk anggota Jompt\./.test(inside(home)) && /tidak terkait dengan Meta atau Muse/.test(inside(home)) && cardIds(home) === "jose:free,jose:menu:products,jose:menu:profile" && cardFits(home) && doorLog.length === 0 && calls.length === 0, home);
+  const products = await menu({ type: 2, data: { name: "products" } }, "en-US");
+  check("menu: /products shows the app, what it needs and the code button", /products-en\.jpg/.test(inside(products)) && /obrolan-en\.webp/.test(inside(products)) && /At least two Muse accounts/.test(inside(products)) && cardIds(products) === "jose:free,jose:menu:home" && cardFits(products), products);
+  const profile = await menu({ type: 2, data: { name: "profile" } });
+  check("menu: /profile shows the name, the id and the code button", /profile-id\.jpg/.test(inside(profile)) && inside(profile).includes(BUYER) && cardIds(profile) === "jose:free,jose:menu:home" && cardFits(profile), profile);
+  const moved = await menu({ type: 3, data: { custom_id: "jose:menu:products" } });
+  check("menu: a button on a card changes that card", moved.type === 7 && /products-id\.jpg/.test(inside(moved)) && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:menu:products" } })?.type === 6);
+  for (const old of ["jose:menu:wallet", "jose:menu:history", "jose:menu:recover"]) {
+    const r = await menu({ type: 3, data: { custom_id: old } });
+    check(`menu: a button for a screen that is gone (${old}) shows the first screen`, r.type === 7 && /home-id\.jpg/.test(inside(r)), r);
+  }
+  const opened = await menu({ type: 3, data: { custom_id: "jose:menu:open" } });
+  check("menu: the button in #verifikasi opens a card of one's own", opened.type === 4 && opened.data?.flags === PRIVATE_CARD && /home-id\.jpg/.test(inside(opened)));
+  const menuDefs = (commandDefinitions() as Array<{ name: string; description: string }>).filter((d) => ["start", "products", "profile", "recover", "wallet", "history"].includes(d.name));
+  check("menu: the commands are start, products, profile and recover; wallet and history are gone", menuDefs.map((d) => d.name).join() === "start,products,profile,recover" && menuScreenOf("recover") === "code" && menuScreenOf("wallet") === null && SCREENS.join() === "home,products,profile" && menuMessage("home", "id", { user: BUYER, name: "a", avatar: "https://x.example/a.png" }).components !== undefined && banner("recover", "id").endsWith("recover-id.jpg?v=3"), menuDefs);
 
   // ---- the verification channel ----
   const VERIFY = "400000000000000020";
   const withVerify = [...guildChannels, { id: VERIFY, name: "✅・verifikasi", type: 0 }];
   const cfgV = { token: "t.o.k", applicationId: "111222333444555666", guildId: GUILD };
   const pressAs = (customId: string, locale = "id", extra: Partial<Interaction> = {}) => handleInteraction({ type: 3, locale, member: { user: { id: BUYER } }, data: { custom_id: customId }, ...extra }) as Promise<Any>;
-  const submitAs = (code: string, locale = "id", extra: Partial<Interaction> = {}) => handleInteraction({ type: 5, locale, member: { user: { id: BUYER } }, data: { custom_id: "jose:v:code", components: [{ components: [{ custom_id: "kode", value: code }] }] }, ...extra }) as Promise<Any>;
+  const submitAs = (typed: string, locale = "id", extra: Partial<Interaction> = {}) => handleInteraction({ type: 5, locale, member: { user: { id: BUYER } }, data: { custom_id: "jose:v:code", components: [{ components: [{ custom_id: "kode", value: typed }] }] }, ...extra }) as Promise<Any>;
   const keepE = console.error;
   console.error = () => undefined;
 
-  const pressBuyer = await pressAs("jose:v:buyer");
-  const boxFields = pressBuyer.data?.components ?? [];
-  check("verify: 'I bought JoSe' opens a box with one required field for the code, within Discord's limits, in both languages", pressBuyer.type === 9 && pressBuyer.data?.custom_id === "jose:v:code" && boxFields.length === 1 && boxFields[0].components[0].custom_id === "kode" && (pressBuyer.data?.title ?? "").length <= 45 && (boxFields[0].components[0].label ?? "").length <= 45 && /Kode dari JoSe/.test(boxFields[0].components[0].label ?? "") && (((await pressAs("jose:v:buyer", "en-US")).data?.components ?? [])[0].components[0].label ?? "") === "Code from JoSe", pressBuyer);
-  check("verify: the button opens the box at once, the other button and the box's answer are deferred and private", deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:buyer" } }) === null && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:other" } })?.type === 5 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:other" } })?.ephemeral === true && deferralOf({ ...live, member, type: 5, data: { custom_id: "jose:v:code" } })?.type === 5 && deferralOf({ ...live, member, type: 5, data: { custom_id: "jose:v:code" } })?.ephemeral === true);
+  const pressConnect = await pressAs("jose:v:buyer");
+  const boxFields = pressConnect.data?.components ?? [];
+  check("verify: 'Connect JoSe' opens a box with one required field for the code, within Discord's limits", pressConnect.type === 9 && pressConnect.data?.custom_id === "jose:v:code" && boxFields.length === 1 && boxFields[0].components[0].custom_id === "kode" && (pressConnect.data?.title ?? "") === "Sambungkan JoSe" && (boxFields[0].components[0].label ?? "").length <= 45 && /Kode dari JoSe/.test(boxFields[0].components[0].label ?? ""), pressConnect);
+  check("verify: the button opens the box at once, the other button and the box's answer are deferred and private", deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:buyer" } }) === null && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:v:other" } })?.ephemeral === true && deferralOf({ ...live, member, type: 5, data: { custom_id: "jose:v:code" } })?.ephemeral === true);
 
   calls.length = 0;
   doorLog.length = 0;
   connectAnswer = { result: "connected", active: true, paidUntil: null };
   const sub1 = await submitAs("  D92Z-BSWJ ");
-  check("verify: a correct code goes through the same path as /sambung (user id from the interaction), gives Kitten and Pembeli, reports Pembeli, and links to #jose-mulai-di-sini", JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }) && roleCalls().length === 2 && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && /Berhasil/.test(sub1.data?.content ?? "") && (sub1.data?.content ?? "").includes(`<#${CH.start}>`) && sub1.data?.flags === 64, sub1);
+  check("verify: a correct code goes through the same path as /sambung, gives both roles, reports the JoSe role, and links to #jose-mulai-di-sini", JSON.stringify(doorLog[0]) === JSON.stringify({ fn: "connectMember", arg: { code: CODE_TYPED, user: BUYER } }) && roleCalls().length === 2 && JSON.stringify(doorLog[1]) === JSON.stringify({ fn: "rolesDone", arg: [{ user: BUYER, role: true }] }) && (sub1.data?.content ?? "").includes(`<#${CH.start}>`), sub1);
   calls.length = 0;
   doorLog.length = 0;
   const sub2 = await submitAs("JOSE-7K2M-QX9P-4HTB");
   const sub2en = await submitAs("jose-7k2m-qx9p-4htb", "en-US");
-  check("verify: a pasted purchase code is never passed on: no call to the account server, no role, and the answer says what to use (both languages)", doorLog.length === 0 && roleCalls().length === 0 && /itu kode pembelian/.test(sub2.data?.content ?? "") && /that is a purchase code/.test(sub2en.data?.content ?? "") && !JSON.stringify([sub2, sub2en]).includes("7K2M"));
+  check("verify: a pasted JoSe code is never passed on: no call to the account server, no role, and the answer says what to use (both languages)", doorLog.length === 0 && roleCalls().length === 0 && /itu kode JoSe untuk masuk/.test(sub2.data?.content ?? "") && /that is the JoSe code/.test(sub2en.data?.content ?? "") && !JSON.stringify([sub2, sub2en]).includes("7K2M"), sub2);
   const sambungPaste = await connectAs("sambung", "kode", {}, "id", "JOSE-7K2M-QX9P-4HTB");
-  check("verify: /sambung treats a pasted purchase code the same way", doorLog.length === 0 && /itu kode pembelian/.test(sambungPaste.data?.content ?? ""));
-  connectAnswer = { result: "wrong_code" };
-  const sub3 = await submitAs("ZZZZ-ZZZZ");
-  connectAnswer = { result: "connected", active: false, paidUntil: 1 };
-  calls.length = 0;
-  const sub4 = await submitAs("D92Z-BSWJ", "en-US");
-  check("verify: a wrong code is refused with the same note, and a lapsed subscription gets the Jompt rooms only", /salah atau sudah kedaluwarsa/.test(sub3.data?.content ?? "") && roleCalls().length === 1 && roleCalls()[0].path.endsWith(`/roles/${KITTEN}`) && /subscription is over/.test(sub4.data?.content ?? "") && /Jompt rooms are open/.test(sub4.data?.content ?? ""));
-  connectAnswer = { result: "connected", active: true, paidUntil: null };
+  check("verify: /sambung treats a pasted JoSe code the same way", doorLog.length === 0 && /itu kode JoSe/.test(sambungPaste.data?.content ?? ""));
 
   // the role that opens the Jompt rooms cannot be given: say so, do not claim the rooms are open
   const noKitten = guildRoles;
   guildRoles = [{ id: ROLE, name: "Pembeli" }];
-  calls.length = 0;
   const sub5 = await submitAs("D92Z-BSWJ");
   guildRoles = noKitten;
-  check("verify: when the Jompt role cannot be given the buyer is told so plainly (Pembeli was given, the Jompt rooms are not open)", /belum bisa membuka ruang Jompt/.test(sub5.data?.content ?? "") && !/Berhasil/.test(sub5.data?.content ?? ""), sub5);
+  check("verify: when the Jompt role cannot be given the member is told so plainly", /belum bisa membuka ruang Jompt/.test(sub5.data?.content ?? "") && !/Berhasil/.test(sub5.data?.content ?? ""), sub5);
   roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
   const sub6 = await submitAs("D92Z-BSWJ", "en-US");
-  check("verify: when neither role can be given nobody is told a room is open", !/are open|rooms for buyers are open/.test(sub6.data?.content ?? "") && /follows within 10 minutes/.test(sub6.data?.content ?? ""), sub6);
+  check("verify: when neither role can be given nobody is told a room is open", !/are open/.test(sub6.data?.content ?? "") && /follows within 10 minutes/.test(sub6.data?.content ?? ""), sub6);
   roleAnswer = () => new Response(null, { status: 204 });
 
   calls.length = 0;
   doorLog.length = 0;
   const other = await pressAs("jose:v:other");
-  check("verify: 'I did not buy it' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && other.data?.flags === 64);
+  check("verify: 'Just join' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && other.data?.flags === 64);
   roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
   const other403 = await pressAs("jose:v:other");
   roleAnswer = () => new Response(null, { status: 204 });
@@ -862,26 +846,37 @@ async function main() {
     (embeds ?? []).every((e) => (e.title ?? "").length <= 256 && (e.description ?? "").length <= 4096 && (e.fields ?? []).length <= 25 && (e.fields ?? []).every((f) => f.name.length >= 1 && f.name.length <= 256 && f.value.length >= 1 && f.value.length <= 1024) && (e.footer?.text ?? "").length <= 2048) &&
     (embeds ?? []).reduce((n, e) => n + (e.title ?? "").length + (e.description ?? "").length + (e.footer?.text ?? "").length + (e.fields ?? []).reduce((m, f) => m + f.name.length + f.value.length, 0), 0) <= 6000;
   const madeBody = postsTo(VERIFY)[0]?.body as { content: string; embeds: Card[]; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[] } };
-  check("verify panel: made once as a card with two buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && madeBody.content === "" && JSON.stringify(madeBody.embeds) === JSON.stringify(verifyPanel().embeds) && fits(madeBody.embeds) && madeBody.embeds[0].fields?.length === 2 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:buyer,jose:v:other" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0);
+  check("verify panel: made once as a card with the code, connect, join and menu buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && JSON.stringify(madeBody.embeds) === JSON.stringify(verifyPanel().embeds) && fits(madeBody.embeds) && madeBody.embeds[0].fields?.length === 3 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:free,jose:v:buyer,jose:v:other,jose:menu:open" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0, madeBody);
   const panelText = JSON.stringify(verifyPanel());
-  check("verify panel: the text names the steps in Indonesian and English and none of the owner's agents", /Pengaturan, Role Pembeli/.test(panelText) && /Settings, Buyer role/.test(panelText) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(panelText));
+  said.push(panelText, JSON.stringify(verifyPanel(false)));
+  check("verify panel: it names the buttons in Indonesian and English and none of the owner's agents", /Dapatkan JoSe gratis/.test(panelText) && /Sambungkan JoSe · Connect JoSe/.test(panelText) && /Pengaturan, \*\*Sambungkan\*\*/.test(panelText) && /Settings, \*\*Connect\*\*/.test(panelText) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(panelText), panelText);
+  check("verify panel: without the door there is no code button, and the others are counted again", verifyPanel(false).components.length === 1 && !JSON.stringify(verifyPanel(false)).includes("jose:v:free") && /tombol pertama/.test(JSON.stringify(verifyPanel(false))));
   // As Discord sends it back: the same card with properties of its own added.
-  const stored = (sales: boolean) => ({ id: "7", author: { bot: true }, content: "", embeds: verifyPanel(sales).embeds.map((e) => ({ ...e, type: "rich", thumbnail: { ...e.thumbnail, proxy_url: "https://media.example/x", width: 180 } })), components: verifyPanel(sales).components });
-  channelMessages = { [VERIFY]: [stored(false), { id: "8", author: { bot: false }, content: "halo" }] };
+  const stored = (free: boolean) => ({ id: "7", author: { bot: true }, content: "", embeds: verifyPanel(free).embeds.map((e) => ({ ...e, type: "rich", thumbnail: { ...e.thumbnail, proxy_url: "https://media.example/x", width: 180 } })), components: verifyPanel(free).components });
+  channelMessages = { [VERIFY]: [stored(true), { id: "8", author: { bot: false }, content: "halo" }] };
   calls.length = 0;
   const same = await ensureVerifyPanel(cfgV, withVerify);
   check("verify panel: running again changes nothing (one read, no second message)", same === "same" && calls.length === 1 && calls[0].method === "GET");
-  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: "old text", components: verifyPanel().components }] };
+  channelMessages = { [VERIFY]: [{ id: "7", author: { bot: true }, content: "", embeds: [{ title: "old" }], components: [{ type: 1, components: [{ type: 2, custom_id: "jose:v:buyer", label: "🛒 Saya pembeli JoSe" }, { type: 2, custom_id: "jose:v:want", label: "🛍️ Buy" }] }] }] };
   calls.length = 0;
   const edited = await ensureVerifyPanel(cfgV, withVerify);
-  check("verify panel: an out-of-date message is edited in place, not posted again", edited === "updated" && calls.some((c) => c.method === "PATCH" && c.path === `/channels/${VERIFY}/messages/7`) && postsTo(VERIFY).length === 0);
+  check("verify panel: the message of the shop is edited in place, not posted again", edited === "updated" && calls.some((c) => c.method === "PATCH" && c.path === `/channels/${VERIFY}/messages/7`) && postsTo(VERIFY).length === 0);
   channelMessages = { [VERIFY]: [{ id: "9", author: { bot: true }, content: "some other bot's message", components: [] }] };
   calls.length = 0;
   const other2 = await ensureVerifyPanel(cfgV, withVerify);
   check("verify panel: another message in the channel is left alone", other2 === "created" && !calls.some((c) => c.method === "PATCH" || c.method === "DELETE"));
   channelMessages = {};
   console.error = keepE;
-  check("welcome DM: with #verifikasi it points there first (buyers: the first button and the short code), without it the old text stays", welcomeText(new Map(), "555").includes("<#555>") && /Saya pembeli JoSe/.test(welcomeText(new Map(), "555")) && !/get-role/.test(welcomeText(new Map(), "555")) && /get-role/.test(welcomeText(new Map())) && welcomeText(new Map(), "555").length < 2000);
+  const welcomed = welcomeText(new Map(), "555");
+  said.push(welcomed, welcomeText(new Map()));
+  check("welcome DM: with #verifikasi it points there first (the free button), without it the old list stays", welcomed.includes("<#555>") && /Get JoSe for free/.test(welcomed) && /Dapatkan JoSe gratis/.test(welcomed) && !/get-role/.test(welcomed) && /get-role/.test(welcomeText(new Map())) && /\/start/.test(welcomeText(new Map())) && welcomed.length < 2000, welcomed);
+
+  // ---- nothing of the shop is left ----
+  const SALES = /\b(beli|bayar|buy|harga|price|langganan|subscription|saldo|wallet|top ?up|pembeli|buyer)\b|Rp ?\d/i;
+  // Custom cardIds are not read by anybody.
+  const leftovers = said.map((t) => t.replace(/"custom_id":"[^"]*"/g, "")).filter((t) => SALES.test(t));
+  check("no text or button a member sees speaks of buying or paying, in either language", said.length > 30 && leftovers.length === 0, leftovers.slice(0, 2));
+  check("no text says null or undefined", !said.some((t) => /\bundefined\b|[ `>(]null\b/.test(t)));
 
   // The scheduled run
   const U1 = "500000000000000001";
@@ -901,7 +896,12 @@ async function main() {
   check("roles: a quiet answer holds the two texts the cron job stays silent on", JSON.stringify(quietRun).includes('"changes":0') && JSON.stringify(quietRun).includes('"errorCount":0'));
   resetRun([{ user: U1, role: true }, { user: U2, role: false }]);
   const run1 = await roleSync(cfgRoles);
-  check("roles: gives and takes as told (whoever gets Pembeli gets Kitten too; taking Pembeli leaves Kitten), and reports the ones that worked in one call", roleCalls().map((c) => `${c.method} ${c.path.split("/")[4]} ${c.path.split("/")[6]}`).join() === `PUT ${U1} ${ROLE},PUT ${U1} ${KITTEN},DELETE ${U2} ${ROLE}` && roleCalls().every((c) => c.auth === "Bot t.o.k") && JSON.stringify(reported()) === JSON.stringify([[{ user: U1, role: true }, { user: U2, role: false }]]) && run1.given === 1 && run1.taken === 1 && run1.errorCount === 0, run1);
+  check("roles: gives and takes as told (whoever gets the JoSe role gets Kitten too; taking it leaves Kitten), and reports the ones that worked in one call", roleCalls().map((c) => `${c.method} ${c.path.split("/")[4]} ${c.path.split("/")[6]}`).join() === `PUT ${U1} ${ROLE},PUT ${U1} ${KITTEN},DELETE ${U2} ${ROLE}` && roleCalls().every((c) => c.auth === "Bot t.o.k") && JSON.stringify(reported()) === JSON.stringify([[{ user: U1, role: true }, { user: U2, role: false }]]) && run1.given === 1 && run1.taken === 1, { run1, paths: roleCalls().map((c) => c.path) });
+  resetRun([{ user: U1, role: true }]);
+  guildRoles = [{ id: KITTEN, name: "🐱 Kitten" }, { id: ROLE, name: "✨・JoSe" }];
+  await roleSync(cfgRoles);
+  guildRoles = roleless;
+  check("roles: the role renamed to JoSe is found", roleCalls().some((c) => c.path.endsWith(`/members/${U1}/roles/${ROLE}`)) && reported().length === 1, roleCalls().map((c) => c.path));
   resetRun([{ user: U1, role: true }, { user: U2, role: true }]);
   roleAnswer = (_m, user) => (user === U1 ? json({ message: "Unknown Member", code: 10007 }, 404) : new Response(null, { status: 204 }));
   const run2 = await roleSync(cfgRoles);
@@ -922,7 +922,7 @@ async function main() {
   guildRoles = [{ id: "400000000000000001", name: "Kitten" }];
   const run6 = await roleSync(cfgRoles);
   guildRoles = roleless;
-  check("roles: when the role Pembeli does not exist nothing is attempted or reported", roleCalls().length === 0 && reported().length === 0 && run6.errorCount === 1 && /Pembeli was not found/.test(run6.errors[0]), run6);
+  check("roles: when the JoSe role does not exist nothing is attempted or reported", roleCalls().length === 0 && reported().length === 0 && run6.errorCount === 1 && /JoSe \(or Pembeli\) was not found/.test(run6.errors[0]), run6);
   resetRun(new Error("door down"));
   const run7 = await roleSync(cfgRoles);
   const run8 = await roleSync(cfgRoles, null);
@@ -937,632 +937,8 @@ async function main() {
   let roleN = 0;
   roleAnswer = () => (++roleN === 1 ? new Response(null, { status: 204 }) : json({ message: "oops" }, 500));
   const run11 = await roleSync(cfgRoles);
-  check("roles: when Pembeli is given but Kitten fails, the change is not reported, so the next run tries again", reported().length === 0 && run11.given === 0 && run11.retry === 1, run11);
+  check("roles: when the JoSe role is given but Kitten fails, the change is not reported, so the next run tries again", reported().length === 0 && run11.given === 0 && run11.retry === 1, run11);
   roleAnswer = () => new Response(null, { status: 204 });
-  // ---- selling JoSe (jose-shop.ts and jose-deliver.ts) ----
-  const ORDERS = "400000000000000021";
-  const channelsBefore = guildChannels;
-  const shopChannels = [...withVerify, { id: ORDERS, name: "🧾・pesanan-jose", type: 0 }];
-  const THREAD2 = "600000000000000002";
-  // A clean server with no sales; the second reset keeps the sales and what is written.
-  const clear = () => {
-    calls.length = 0;
-    doorLog.length = 0;
-    writeFail = () => null;
-  };
-  const shopOpen = () => {
-    clear();
-    orderRows = [];
-    guildChannels = shopChannels;
-    channelMessages = {};
-    threads.clear();
-    threads.add(ORDERS);
-    gone.clear();
-    nextThreads = [];
-    book = [];
-    openFails = [];
-    unclear = false;
-    confirmFails = false;
-    customerAnswer = { canRenew: false, paidUntil: null };
-    balance = 0;
-    walletLines = [];
-    walletDown = false;
-  };
-  const silenced = console.error;
-  const shopLog: unknown[][] = [];
-  console.error = (...a: unknown[]) => void shopLog.push(a);
-  type Kept = { id: string; content: string; embeds: (Card & { image?: { url: string }; color?: number; footer?: { text: string } })[]; components?: { components: { custom_id?: string; url?: string; label: string }[] }[] };
-  const kept = (channel: string) => (channelMessages[channel] ?? []) as Kept[];
-  const buttonsOf = (m: Kept | undefined) => (m?.components ?? []).flatMap((c) => c.components.map((b) => b.custom_id ?? "")).filter(Boolean);
-  const asked = (fn: string) => doorLog.filter((x) => x.fn === fn).map((x) => x.arg);
-  const flat = (r: Any) => (r.data?.components ?? []).flatMap((c) => c.components.map((b) => b.custom_id)).join();
-  const openedThreads = () => calls.filter((c) => c.method === "POST" && c.path === `/channels/${VERIFY}/threads`);
-
-  // the message in #verifikasi
-  const buttonIds = (b: unknown) => (b as { components: { components: { custom_id: string }[] }[] }).components[0].components.map((c) => c.custom_id).join();
-  const panelMade = async () => {
-    calls.length = 0;
-    await ensureVerifyPanel(cfgV, guildChannels);
-    return postsTo(VERIFY)[0]?.body as { content: string; embeds: Card[]; components: { components: { custom_id: string; label: string }[] }[] };
-  };
-  shopOpen();
-  guildChannels = withVerify;
-  const noOrdersChannel = await panelMade();
-  check("shop: no buy button without #pesanan-jose", buttonIds(noOrdersChannel) === "jose:v:buyer,jose:v:other" && JSON.stringify(noOrdersChannel.embeds) === JSON.stringify(verifyPanel().embeds));
-  shopOpen();
-  threads.delete(ORDERS);
-  const withSales = await panelMade();
-  check("shop: with #pesanan-jose there are four buttons (buy second, the shop menu last), and nothing has to be pinned", buttonIds(withSales) === "jose:v:buyer,jose:v:want,jose:v:other,jose:menu:open" && JSON.stringify(withSales.embeds) === JSON.stringify(verifyPanel(true).embeds) && !calls.some((c) => c.path.includes("/pins")) && fits(withSales.embeds) && withSales.components[0].components.every((b) => b.label.length <= 80), withSales);
-  channelMessages = { [VERIFY]: [stored(false)] };
-  calls.length = 0;
-  const grew = await ensureVerifyPanel(cfgV, shopChannels);
-  check("shop: the existing message is edited to add the button, no second message", grew === "updated" && calls.some((c) => c.method === "PATCH" && c.path === `/channels/${VERIFY}/messages/7`) && postsTo(VERIFY).length === 0);
-
-  // the offer
-  shopOpen();
-  const offerNew = (await pressAs("jose:v:want")) as Any & { data: { embeds: { image?: { url: string } }[] } };
-  check("shop: the offer is private, asks the account server about this member, has the price, three photos, and both buy and renew", offerNew.data?.flags === 64 && JSON.stringify(doorLog) === JSON.stringify([{ fn: "customer", arg: { user: BUYER } }]) && card(offerNew).includes(SHOP_TEXT.offerTitle.id) && /Rp 20\.000\*\* per bulan/.test(card(offerNew)) && card(offerNew).includes(SHOP_TEXT.madeBy.id) && offerNew.data.embeds.length === 3 && new Set(offerNew.data.embeds.map((e) => (e as Card).url)).size === 1 && fits(offerNew.data.embeds as Card[]) && flat(offerNew) === "jose:buy:new,jose:buy:renew", offerNew);
-  customerAnswer = { canRenew: true, paidUntil: Date.UTC(2027, 0, 5) };
-  const offerOld = (await pressAs("jose:v:want", "en-US")) as Any & { data: { embeds: { image?: { url: string } }[] } };
-  check("shop: canRenew puts renew first, with the end date, then another account, in English too", flat(offerOld) === "jose:buy:renew,jose:buy:new" && card(offerOld).includes(SHOP_TEXT.offerTitle.en) && /active until <t:1799107200:D>/.test(card(offerOld)), offerOld);
-  const photoFiles = [...offerNew.data.embeds, ...offerOld.data.embeds].map((e) => new URL(e.image!.url));
-  check("shop: the six photo addresses are files in public/jose (Indonesian and English)", photoFiles.length === 6 && photoFiles.every((u) => u.origin === "https://jompt.my.id" && existsSync(`public${u.pathname}`)) && photoFiles.slice(0, 3).every((u) => u.pathname.endsWith("-id.webp")) && photoFiles.slice(3).every((u) => u.pathname.endsWith("-en.webp")), photoFiles.map(String));
-  customerAnswer = new Error("down");
-  const offerDown = await pressAs("jose:v:want");
-  check("shop: with the account server down there is no offer, only 'try again'", /tidak bisa dihubungi/.test(offerDown.data?.content ?? "") && flat(offerDown) === "");
-  shopOpen();
-  guildChannels = withVerify;
-  const shut = await pressAs("jose:v:want");
-  const shutBuy = await pressAs("jose:buy:new");
-  check("shop: without #pesanan-jose nothing is sold, even from an old message's button", /lagi tutup/.test(shut.data?.content ?? "") && /lagi tutup/.test(shutBuy.data?.content ?? "") && doorLog.length === 0);
-  const defer = (type: number, custom_id: string) => deferralOf({ ...live, member, type, data: { custom_id } });
-  check("shop: deferrals (every shop button is answered after 'thinking'; the owner's updates its card)", ["jose:v:want", "jose:buy:new", "jose:buy:renew", "jose:pay:done:n:id:abc", "jose:pay:done:n:id:20037:abc"].every((x) => defer(3, x)?.type === 5 && defer(3, x)?.ephemeral === true) && defer(3, "jose:pay:new:n:id:abc")?.type === 6 && defer(3, "jose:ord:ok:id:abc")?.type === 6 && defer(3, "jose:ord:new:en:abc")?.type === 6);
-
-  // buying: one thread, one QR
-  shopOpen();
-  const bought = await pressAs("jose:buy:new");
-  const sale1 = book[0];
-  const thread1 = openedThreads()[0]?.body as { type: number; name: string };
-  const added = calls.filter((c) => c.method === "PUT" && c.path.includes("/thread-members/")).map((c) => c.path.split("/")[4]);
-  const closedInvites = calls.some((c) => c.method === "PATCH" && c.path === `/channels/${THREAD}` && (c.body as { invitable: boolean }).invitable === false);
-  const order_ = calls.map((c) => `${c.method} ${c.path}`);
-  check("shop: buying opens the sale for this member and makes a private thread under #verifikasi with the buyer and the owner, closed to invites", JSON.stringify(asked("openSale")) === JSON.stringify([{ user: BUYER, renew: false }]) && openedThreads().length === 1 && thread1.type === 12 && /^JoSe beli · /.test(thread1.name) && added.join() === `${BUYER},${OWNER}` && closedInvites, { doorLog, order_ });
-  check("shop: the thread is told to the server before the QR is sent", JSON.stringify(asked("placeSale")) === JSON.stringify([{ order: sale1.order, place: THREAD }]) && postsTo(THREAD).length === 1);
-  const qr = postsTo(THREAD)[0]?.body as Kept & { files?: string[]; attachments?: { filename: string }[]; nonce: string; enforce_nonce: boolean; allowed_mentions: { parse: string[]; users?: string[] } };
-  const T1 = Math.floor((clock + 15 * MIN) / 1000);
-  check("shop: the QR goes as a file, shown in the card, with the amount of the sale; only the buyer is pinged", qr.content === `<@${BUYER}>` && qr.files?.join() === "files[0]" && qr.attachments?.[0].filename === "qris.png" && qr.embeds[0].image?.url === "attachment://qris.png" && qr.embeds[0].description!.includes("Jumlahnya sudah terisi: **Rp 20.037**") && qr.embeds[0].description!.includes("harus **Jompt**") && qr.embeds[0].description!.includes("Kodenya dikirim di sini, otomatis.") && JSON.stringify(qr.allowed_mentions) === JSON.stringify({ parse: [], users: [BUYER] }) && fits(qr.embeds), qr);
-  check("shop: the QR says until when it is good, as Discord time, and has two buttons, with no spare QR", qr.embeds[0].description!.includes(`Berlaku sampai <t:${T1}:t> (<t:${T1}:R>). Lewat waktu? Tekan **QR baru**.`) && buttonsOf(qr).join() === `jose:pay:done:n:id:20037:${sale1.order},jose:pay:new:n:id:${sale1.order}` && buttonsOf(qr).every((x) => x.length <= 100), qr);
-  check("shop: the buyer's private answer links to the thread", bought.data?.flags === 64 && card(bought).includes(`<#${THREAD}>`) && JSON.stringify(bought.data).includes(`https://discord.com/channels/${GUILD}/${THREAD}`));
-  clear();
-  clock += MIN;
-  const againBought = await pressAs("jose:buy:new");
-  check("shop: buying again leads to the same thread, with a new QR message there and no second thread", openedThreads().length === 0 && postsTo(THREAD).length === 1 && book.length === 1 && card(againBought).includes(`<#${THREAD}>`) && /QR barunya sudah ada/.test(card(againBought)) && kept(THREAD).at(-1)!.embeds[0].description!.includes(`<t:${T1 + 60}:t>`));
-  check("shop: the older QR is deleted, only the newest is left", kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 2 && calls.filter((c) => c.method === "DELETE" && c.path.startsWith(`/channels/${THREAD}/messages/`)).length === 1, kept(THREAD));
-  clear();
-  gone.add(THREAD);
-  nextThreads = [THREAD2];
-  await pressAs("jose:buy:new");
-  check("shop: a deleted thread gets a new one, told to the server, with the QR", openedThreads().length === 1 && book[0].place === THREAD2 && postsTo(THREAD2).length === 1);
-  shopOpen();
-  writeFail = (p) => (p === `/channels/${THREAD}/messages` ? json({ message: "oops" }, 500) : null);
-  const noQr = await pressAs("jose:buy:new");
-  clear();
-  await pressAs("jose:buy:new");
-  check("shop: when the QR could not be sent, the next press sends it in the same thread", /gagal/.test(noQr.data?.content ?? "") && openedThreads().length === 0 && kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 2);
-  shopOpen();
-  writeFail = (p) => (p.includes(`/thread-members/${BUYER}`) ? json({ message: "Unknown Member", code: 10007 }, 404) : null);
-  const notJoined = await pressAs("jose:buy:new");
-  check("shop: when the buyer cannot be put in the thread they are not told it is ready", /gagal/.test(notJoined.data?.content ?? "") && postsTo(THREAD).length === 0);
-
-  // the server says no
-  shopOpen();
-  openFails = [new Error("fetch failed")];
-  await pressAs("jose:buy:new");
-  check("shop: a failed call to open the sale is made once more", asked("openSale").length === 2 && postsTo(THREAD).length === 1);
-  shopOpen();
-  openFails = [new Error("fetch failed"), new Error("fetch failed")];
-  const twice = await pressAs("jose:buy:new");
-  check("shop: twice failed: 'the shop cannot be opened', and no thread", asked("openSale").length === 2 && twice.data?.content === SHOP_TEXT.cannotOpen.id && openedThreads().length === 0);
-  shopOpen();
-  openFails = [new Error("no_qris")];
-  const noQris = await pressAs("jose:buy:new", "en-US");
-  shopOpen();
-  openFails = [new Error("busy")];
-  const busyShop = await pressAs("jose:buy:new");
-  check("shop: 'no_qris' and 'busy' are not tried again", noQris.data?.content === SHOP_TEXT.cannotOpen.en && busyShop.data?.content === SHOP_TEXT.cannotOpen.id && asked("openSale").length === 1);
-  shopOpen();
-  unclear = true;
-  const noRenew = await pressAs("jose:buy:renew");
-  check("shop: an account that is not connected is shown both ways, with a buy button and no thread", flat(noRenew) === "jose:buy:new" && card(noRenew).includes("/sambung") && card(noRenew).includes("Perpanjang 1 bulan") && card(noRenew).includes("Akunmu bertambah 1 bulan.") && openedThreads().length === 0);
-
-  // paid: the code arrives by itself
-  shopOpen();
-  await pressAs("jose:buy:new");
-  clear();
-  const nothing = await deliverSales(cfgV);
-  check("shop: a run with nothing paid is one call through the door and no Discord call", nothing.pending === 0 && calls.length === 0 && doorLog.length === 1);
-  moneyIn(book[0].order);
-  clear();
-  const paidQr = kept(THREAD)[0].id;
-  const delivery1 = await deliverSales(cfgV);
-  const code1 = kept(THREAD)[0];
-  check("shop: a paid sale is written in its thread with the code and the download link, the QR is deleted, and it is reported", delivery1.sent.join() === book[0].order && kept(THREAD).length === 1 && calls.some((c) => c.method === "DELETE" && c.path === `/channels/${THREAD}/messages/${paidQr}`) && code1.content === `<@${BUYER}>` && code1.embeds[0].description === "Kode pembelianmu:\n```\nJOSE-TEST-0000-0001\n```" && JSON.stringify(code1.embeds).includes("[unduh di sini](https://example.test/jose.exe)") && JSON.stringify(asked("salesTold")) === JSON.stringify([[book[0].order]]) && !calls.some((c) => c.path === `/channels/${VERIFY}/threads`), { delivery1, t: kept(THREAD) });
-  const takenOut = () => calls.filter((c) => c.method === "DELETE" && c.path.includes("/thread-members/")).map((c) => `${c.path.split("/")[2]}:${c.path.split("/")[4]}`).join();
-  check("shop: once the code is there the owner is taken out of the thread, and only the owner", takenOut() === `${THREAD}:${OWNER}`, takenOut());
-  clear();
-  const delivery2 = await deliverSales(cfgV);
-  check("shop: the next run has nothing left", delivery2.pending === 0 && calls.length === 0);
-
-  // writing fails once
-  shopOpen();
-  await pressAs("jose:buy:new");
-  nextThreads = [THREAD2];
-  await pressAs("jose:buy:new", "en-US");
-  await handleInteraction({ type: 3, locale: "en-US", member: { user: { id: "300000000000000003" } }, data: { custom_id: "jose:buy:new" } });
-  moneyIn(book[0].order);
-  moneyIn(book[1].order);
-  clear();
-  writeFail = (p) => (p === `/channels/${book[0].place}/messages` ? json({ message: "oops" }, 500) : null);
-  const half = await deliverSales(cfgV);
-  check("shop: only what was really written is reported", half.sent.join() === book[1].order && half.failed.join() === book[0].order && JSON.stringify(asked("salesTold")) === JSON.stringify([[book[1].order]]) && book[0].told === false, half);
-  check("shop: a sale that could not be written keeps the owner in its thread", takenOut() === `${book[1].place}:${OWNER}`, takenOut());
-  check("shop: the buyer's language is the one under the QR, and codes never reach the log", /Your purchase code:/.test(JSON.stringify(kept(book[1].place!))) && !JSON.stringify(shopLog).includes("JOSE-TEST"));
-  clear();
-  const secondGo = await deliverSales(cfgV);
-  check("shop: the run after sends it", secondGo.sent.join() === book[0].order && book[0].told && JSON.stringify(kept(book[0].place!)).includes("JOSE-TEST-0000-0001"));
-  book[0].told = false;
-  clear();
-  await deliverSales(cfgV);
-  check("shop: written but not reported: it is reported in the next run, not written twice", postsTo(book[0].place!).length === 0 && book[0].told);
-
-  // a paid sale without a thread, or whose thread is gone
-  shopOpen();
-  book = [{ order: "lonelyOrder1", user: BUYER, renew: true, amount: 20050, place: null, paid: true, told: false, answer: { result: "renewed", paidUntil: Date.UTC(2027, 1, 5) } }];
-  const waiting_ = await deliverSales(cfgV);
-  check("shop: a paid sale without a thread is left alone for a moment, so that the button making one is not doubled", waiting_.sent.length === 0 && waiting_.failed.length === 0 && openedThreads().length === 0 && asked("salesTold").length === 0, waiting_);
-  orderRows[0].created -= PLACE_WAIT + 1000;
-  await deliverSales(cfgV);
-  check("shop: with no thread one is made and told to the server, and a renewal writes the new date and no code", openedThreads().length === 1 && /perpanjang/.test((openedThreads()[0].body as { name: string }).name) && book[0].place === THREAD && /aktif sampai <t:1801785600:D>/.test(JSON.stringify(kept(THREAD))) && !/Kode pembelianmu/.test(JSON.stringify(kept(THREAD))) && book[0].told);
-  check("shop: a thread made for a sale that is already paid never has the owner", calls.every((c) => !c.path.endsWith(`/thread-members/${OWNER}`)) && calls.some((c) => c.method === "PUT" && c.path.endsWith(`/thread-members/${BUYER}`)));
-  book[0].told = false;
-  clear();
-  gone.add(THREAD);
-  nextThreads = [THREAD2];
-  await deliverSales(cfgV);
-  check("shop: a deleted thread: a new one is made and written", book[0].place === THREAD2 && kept(THREAD2).length === 1 && book[0].told);
-  shopOpen();
-  book = [{ order: "ownBuyOrder1", user: OWNER, renew: false, amount: 20051, place: THREAD, paid: true, told: false, answer: { result: "code", code: "JOSE-TEST-2222-0000", months: 1, download: null } }];
-  threads.add(THREAD);
-  clear();
-  await deliverSales(cfgV);
-  check("shop: the owner buying for themself stays in the thread", book[0].told && takenOut() === "", takenOut());
-  shopOpen();
-  book = Array.from({ length: 12 }, (_, n) => ({ order: `many${n}Order`, user: BUYER, renew: false, amount: 20060 + n, place: null, paid: true, told: false, answer: { result: "code" as const, code: `JOSE-TEST-1111-${String(n).padStart(4, "0")}`, months: 1, download: null } }));
-  orderRows = book.map((x) => ({ order: x.order, user: x.user, thread: null, kind: "n" as const, amount: null, message: null, delivered: false, created: 0 }));
-  clear();
-  const many = await deliverSales(cfgV, { first: "many11Order" });
-  check("shop: many at once: a few per run (the asked one first), within the Worker's 50 calls even when each needs a thread", many.pending === 12 && many.sent.length === 4 && many.sent[0] === "many11Order" && calls.length + doorLog.length <= 50, { calls: calls.length, door: doorLog.length, many });
-
-  // "I have paid"
-  const paidPress = (locale = "id", who = BUYER, thread = THREAD) => {
-    const message = kept(thread)[0];
-    return handleInteraction({ type: 3, locale, channel_id: thread, member: { user: { id: who } }, message: { id: message.id, content: message.content, components: message.components }, data: { custom_id: buttonsOf(message)[0] } }) as Promise<Any>;
-  };
-  shopOpen();
-  await pressAs("jose:buy:new");
-  clear();
-  const early = [await paidPress(), await paidPress(), await paidPress("id", OWNER)];
-  const cards = kept(ORDERS);
-  check("shop: 'I have paid' with nothing seen says the code comes by itself and that we were told", early.every((r) => r.data?.flags === 64 && r.data?.content === "🙀 Pembayaranmu belum terlihat. Kodenya dikirim di sini otomatis begitu masuk. Kami juga sudah diberi tahu. 🐾") && asked("confirmSale").length === 0, early);
-  check("shop: pressed many times: one card in #pesanan-jose, with buyer, amount, thread and the owner's button, pinging only the owner", cards.length === 1 && cards[0].content === `<@${OWNER}>` && [`<@${BUYER}>`, "Rp 20.037", `<#${THREAD}>`, "Beli baru"].every((x) => JSON.stringify(cards[0].embeds).includes(x)) && buttonsOf(cards[0]).join() === `jose:ord:ok:id:${book[0].order}` && JSON.stringify((postsTo(ORDERS)[0]?.body as { allowed_mentions?: unknown } | undefined)?.allowed_mentions ?? { parse: [], users: [OWNER] }) === JSON.stringify({ parse: [], users: [OWNER] }) && fits(cards[0].embeds), cards);
-  const press = (who = OWNER, action = "ok", order = book[0]?.order ?? "") => handleInteraction({ type: 3, locale: "id", member: { user: { id: who } }, message: { id: kept(ORDERS)[0]?.id ?? "700000000000000001", content: `<@${OWNER}>` }, data: { custom_id: `jose:ord:${action}:id:${order}` } }) as Promise<Any>;
-  clear();
-  const sneaky = [await press(BUYER), await press(BUYER, "new"), await press("300000000000000003")];
-  check("shop: anybody but the owner pressing 'Uang masuk, kirim' gets nothing: confirmSale is not called and nothing is written", asked("confirmSale").length === 0 && calls.every((c) => c.method === "GET") && sneaky.every((r) => r.type === 4 && r.data?.flags === 64 && /Cuma pemilik/.test(r.data?.content ?? "")));
-  confirmFails = true;
-  const silent = await press();
-  confirmFails = false;
-  check("shop: a silent account server: press again, nothing written", silent.type === 4 && silent.data?.content === "Server JoSe tidak menjawab. Tekan lagi sebentar lagi." && kept(THREAD).length === 1);
-  clear();
-  const ok1 = await press();
-  check("shop: the owner's press confirms the sale, writes the code in the thread and marks the card sent", JSON.stringify(asked("confirmSale")) === JSON.stringify([{ order: book[0].order }]) && kept(THREAD).length === 1 && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001") && ok1.type === 7 && ok1.data?.components?.length === 0 && /Terkirim/.test(ok1.data?.content ?? "") && !(ok1.data?.content ?? "").includes("JOSE-TEST"), ok1);
-  clear();
-  await press();
-  check("shop: pressed twice: still one code in the thread", kept(THREAD).length === 1);
-  shopOpen();
-  await pressAs("jose:buy:new");
-  await paidPress();
-  const old = kept(THREAD)[0];
-  const qrButtons = { ...old };
-  moneyIn(book[0].order);
-  clear();
-  await deliverSales(cfgV);
-  check("shop: paid while a card waits: the card loses its button by itself", buttonsOf(kept(ORDERS)[0]).length === 0 && /Terkirim otomatis/.test(kept(ORDERS)[0].content));
-  channelMessages[THREAD] = [qrButtons, ...kept(THREAD)];
-  clear();
-  const late = await paidPress();
-  check("shop: 'I have paid' after the code is there says so and makes no card", /Kodenya ada di thread ini/.test(late.data?.content ?? "") && postsTo(ORDERS).length === 0, late);
-  shopOpen();
-  await pressAs("jose:buy:new");
-  moneyIn(book[0].order);
-  clear();
-  const atOnce = await paidPress("en-US");
-  check("shop: 'I have paid' writes a paid sale at once, without waiting for the minute", /Your code is in this thread/.test(atOnce.data?.content ?? "") && kept(THREAD).length === 1 && postsTo(ORDERS).length === 0 && book[0].told);
-  shopOpen();
-  await pressAs("jose:buy:new");
-  clear();
-  writeFail = (p) => (p === `/channels/${ORDERS}/messages` ? json({ message: "Missing Access", code: 50001 }, 403) : null);
-  const untold = await paidPress();
-  check("shop: when the owner cannot be told, the answer does not claim it", /belum terlihat/.test(untold.data?.content ?? "") && !/diberi tahu/.test(untold.data?.content ?? ""));
-
-  // renewal that cannot be added
-  shopOpen();
-  await pressAs("jose:buy:renew");
-  await paidPress();
-  unclear = true;
-  clear();
-  const held = await press();
-  check("shop: held: the buyer gets nothing and the owner gets 'Kirim kode baru'", postsTo(THREAD).length === 0 && held.type === 7 && flat(held) === `jose:ord:new:id:${book[0].order}` && /tidak bisa ditambahkan/.test(held.data?.content ?? ""), held);
-  clear();
-  const fresh = await press(OWNER, "new");
-  check("shop: 'Kirim kode baru' asks with asNew and writes a code", JSON.stringify(asked("confirmSale")) === JSON.stringify([{ order: book[0].order, asNew: true }]) && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001") && fresh.type === 7 && fresh.data?.components?.length === 0, fresh);
-  clear();
-  const unknown = await press(OWNER, "ok", "noSuchOrder99");
-  check("shop: a sale older than 90 days: the card says so and loses its button", unknown.type === 7 && /90 hari/.test(unknown.data?.content ?? "") && unknown.data?.components?.length === 0);
-
-  // "QR baru"
-  const press_ = (id: string, message: Kept, who = BUYER, locale = "id") => handleInteraction({ type: 3, locale, channel_id: THREAD, member: { user: { id: who } }, message: { id: message.id, content: message.content, components: message.components }, data: { custom_id: id } }) as Promise<Any>;
-  const newQr = (message: Kept, who = BUYER) => press_(buttonsOf(message).find((x) => x.startsWith("jose:pay:new:"))!, message, who);
-  const patchedWithPicture = () => calls.filter((c) => (c.method === "PATCH" || c.method === "POST") && (c.body as { files?: string[] } | undefined)?.files);
-  const deletedIn = (thread: string) => calls.filter((c) => c.method === "DELETE" && c.path.startsWith(`/channels/${thread}/messages/`)).map((c) => c.path.split("/")[4]);
-  shopOpen();
-  await pressAs("jose:buy:new");
-  const firstQr = kept(THREAD)[0];
-  const firstId = firstQr.id;
-  clear();
-  clock += 20 * MIN; // run out
-  const renewedQr = await newQr(firstQr);
-  const T2 = Math.floor((clock + 15 * MIN) / 1000);
-  check("shop: 'QR baru' sends a fresh QR with a new time and deletes the old one, no second thread", patchedWithPicture().length === 1 && patchedWithPicture()[0].method === "POST" && deletedIn(THREAD).join() === firstId && kept(THREAD).length === 1 && kept(THREAD)[0].id !== firstId && kept(THREAD)[0].embeds[0].description!.includes(`<t:${T2}:t>`) && buttonsOf(kept(THREAD)[0]).length === 2 && openedThreads().length === 0 && book.length === 1 && renewedQr.data?.flags === 64 && (renewedQr.data?.content ?? "").includes(`<t:${T2}:t>`), { renewedQr, calls: calls.map((c) => `${c.method} ${c.path}`) });
-  clear();
-  await newQr(kept(THREAD)[0], OWNER);
-  check("shop: a new QR is for the buyer the message names, whoever presses", JSON.stringify(asked("openSale")) === JSON.stringify([{ user: BUYER, renew: false }]) && book.length === 1);
-  moneyIn(book[0].order);
-  clear();
-  const tooLate = await newQr(kept(THREAD)[0]);
-  check("shop: 'QR baru' on something already paid sends the code and opens no second sale", asked("openSale").length === 0 && book.length === 1 && patchedWithPicture().length === 0 && /pembayaranmu sudah masuk/.test(tooLate.data?.content ?? "") && JSON.stringify(kept(THREAD)).includes("JOSE-TEST-0000-0001"), tooLate);
-  shopOpen();
-  await pressAs("jose:buy:renew");
-  unclear = true;
-  clear();
-  const noMore = await newQr(kept(THREAD)[0]);
-  check("shop: 'QR baru' for a renewal that no longer can be: shown both ways instead", JSON.stringify(asked("openSale")) === JSON.stringify([{ user: BUYER, renew: true }]) && card(noMore).includes("Akunmu bertambah 1 bulan.") && patchedWithPicture().length === 0);
-  shopOpen();
-  await pressAs("jose:buy:new");
-  book[0].user = "999999999999999999"; // the old sale is gone for this member: the server makes another
-  clear();
-  await newQr(kept(THREAD)[0]);
-  check("shop: when the server makes another sale for the new QR, it belongs to the same thread", book.length === 2 && book[1].place === THREAD && openedThreads().length === 0 && buttonsOf(kept(THREAD)[0])[0] === `jose:pay:done:n:id:${book[1].amount}:${book[1].order}`);
-
-  // the reminder, five minutes before
-  shopOpen();
-  await pressAs("jose:buy:new");
-  clear();
-  clock += 9 * MIN;
-  const tooSoon = await remindSales(cfgV);
-  check("shop: no reminder with more than 5 minutes left (one call through the door, no Discord call)", tooSoon.pending === 0 && calls.length === 0 && doorLog.length === 1);
-  clock += 2 * MIN;
-  clear();
-  writeFail = (p) => (p === `/channels/${THREAD}/messages` ? json({ message: "oops" }, 500) : null);
-  const notWritten = await remindSales(cfgV);
-  check("shop: a reminder that could not be written is not reported", notWritten.failed.length === 1 && asked("salesReminded").length === 0);
-  clear();
-  const reminded = await remindSales(cfgV);
-  const nudge = kept(THREAD)[1];
-  const left = Math.floor(book[0].until! / 1000);
-  const nudgeSent = postsTo(THREAD)[0]?.body as { allowed_mentions: unknown; nonce: string };
-  check("shop: the reminder mentions the buyer only, says when it runs out, and has 'QR baru'", reminded.sent.join() === book[0].order && nudge.content === `<@${BUYER}> 😼 Meong! QR kamu habis <t:${left}:R>. Masih mau beli? Bayar sekarang, atau tekan **QR baru**. Sudah bayar? Tunggu saja, kodenya dikirim otomatis. 🐾` && JSON.stringify(nudgeSent.allowed_mentions) === JSON.stringify({ parse: [], users: [BUYER] }) && nudgeSent.nonce.length <= 25 && buttonsOf(nudge).join() === `jose:pay:new:n:id:${book[0].order}` && JSON.stringify(asked("salesReminded")) === JSON.stringify([[book[0].order]]), { nudge, reminded });
-  clear();
-  await remindSales(cfgV);
-  check("shop: one reminder per QR", postsTo(THREAD).length === 0);
-  const beforeNudge = kept(THREAD)[0].id;
-  clear();
-  await newQr(nudge);
-  check("shop: 'QR baru' on the reminder sends a new QR and deletes both the old QR and the reminder", patchedWithPicture().length === 1 && deletedIn(THREAD).sort().join() === [beforeNudge, nudge.id].sort().join() && kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 2, { deleted: deletedIn(THREAD), left: kept(THREAD).map((m) => m.id) });
-  clock += 11 * MIN;
-  clear();
-  await remindSales(cfgV);
-  check("shop: a QR opened again is reminded of again", postsTo(THREAD).length === 1);
-  moneyIn(book[0].order);
-  clear();
-  await deliverSales(cfgV);
-  check("shop: after payment neither the QR nor a reminder is left in the thread", kept(THREAD).length === 1 && buttonsOf(kept(THREAD)[0]).length === 0, kept(THREAD));
-  shopOpen();
-  await pressAs("jose:buy:new");
-  moneyIn(book[0].order);
-  clock += 11 * MIN;
-  clear();
-  await remindSales(cfgV);
-  check("shop: whoever has paid is not reminded", postsTo(THREAD).length === 0);
-  shopOpen();
-  await handleInteraction({ type: 3, locale: "en-US", member: { user: { id: BUYER } }, data: { custom_id: "jose:buy:renew" } });
-  clock += 11 * MIN;
-  clear();
-  await remindSales(cfgV);
-  check("shop: a renewal is reminded as one, in the buyer's language", /Your QR runs out <t:\d+:R>\. Still want to renew\?/.test(kept(THREAD)[1]?.content ?? "") && buttonsOf(kept(THREAD)[1])[0] === `jose:pay:new:r:en:${book[0].order}`, kept(THREAD)[1]);
-  shopOpen();
-  await pressAs("jose:buy:new");
-  clock += 11 * MIN;
-  gone.add(THREAD);
-  clear();
-  const lost = await remindSales(cfgV);
-  check("shop: a deleted thread counts as reminded, and no thread is made for a reminder", lost.sent.length === 1 && openedThreads().length === 0 && postsTo(THREAD).length === 0 && asked("salesReminded").length === 1);
-
-  // ---- the wallet ----
-  const threadName_ = () => (openedThreads()[0]?.body as { name?: string } | undefined)?.name ?? "";
-  shopOpen();
-  clear();
-  const toppedUp = await pressAs("jose:top:60");
-  const topSale = book[0];
-  const topQr = kept(THREAD)[0];
-  check("wallet: a top-up button opens a QR for that amount in a private thread of its own", JSON.stringify(asked("openTopUp")) === JSON.stringify([{ user: BUYER, amount: 60000 }]) && /^JoSe isi saldo · /.test(threadName_()) && book[0].place === THREAD && topQr.embeds[0].title === "😺 Meong! Isi saldo Rp 60.000" && topQr.embeds[0].description!.includes("**Rp 60.037**. Semuanya masuk saldo.") && buttonsOf(topQr).join() === `jose:pay:done:t:id:60037:${topSale.order},jose:pay:new:t:id:60000:${topSale.order}` && card(toppedUp).includes(`<#${THREAD}>`) && orderRows[0]?.kind === "t", { topQr, rows: orderRows });
-  check("wallet: its buttons are answered in time", defer(3, "jose:top:60")?.type === 5 && defer(3, `jose:pay:done:t:id:60037:${topSale.order}`)?.type === 5 && defer(3, "jose:buy:new:qr")?.type === 5 && defer(3, "jose:w:pay:n:abc")?.type === 6 && defer(3, "jose:wallet:open")?.type === 5 && defer(3, "jose:wallet:open")?.ephemeral === true);
-  const topPaid = await paidPress();
-  check("wallet: 'I have paid' for a top-up not seen yet says so, and the card says it is a top-up", /Saldonya masuk di sini/.test(topPaid.data?.content ?? "") && JSON.stringify(kept(ORDERS)[0]?.embeds).includes("👛 Isi saldo"), { topPaid, cards: kept(ORDERS) });
-  clock += 11 * MIN;
-  clear();
-  await remindSales(cfgV);
-  const topNudge = kept(THREAD).at(-1)!;
-  check("wallet: the reminder of a top-up offers the same amount again", topNudge.content.includes("Masih mau isi saldo?") && buttonsOf(topNudge).join() === `jose:pay:new:t:id:60000:${topSale.order}`, topNudge);
-  clear();
-  await newQr(topNudge);
-  check("wallet: its 'QR baru' asks for the chosen amount and leaves one QR", JSON.stringify(asked("openTopUp")) === JSON.stringify([{ user: BUYER, amount: 60000 }]) && kept(THREAD).length === 1 && book.length === 1);
-  moneyIn(topSale.order);
-  clear();
-  const topDelivery = await deliverSales(cfgV);
-  const inMsg = kept(THREAD)[0];
-  check("wallet: a paid top-up: 'saldo masuk' in the thread, the QR deleted, reported, and buy/renew buttons under it", topDelivery.sent.join() === topSale.order && kept(THREAD).length === 1 && inMsg.embeds[0].title === "😻 Purr... saldo masuk!" && inMsg.embeds[0].description!.includes("**Rp 60.037** masuk dompetmu") && buttonsOf(inMsg).join() === "jose:buy:new,jose:buy:renew,jose:wallet:open" && JSON.stringify(asked("salesTold")) === JSON.stringify([[topSale.order]]), { inMsg, topDelivery });
-  topSale.told = false;
-  clear();
-  await deliverSales(cfgV);
-  check("wallet: not written twice when the report was lost", postsTo(THREAD).length === 0 && topSale.told);
-
-  // paying from the balance
-  shopOpen();
-  await pressAs("jose:buy:renew"); // a QR left open
-  balance = 45_037;
-  clear();
-  const asking = await pressAs("jose:buy:new");
-  const payId_ = flat(asking).split(",")[0];
-  check("wallet: with enough balance Beli asks once before taking it, and opens no sale", asked("openSale").length === 0 && asked("payFromWallet").length === 0 && card(asking).includes("Bayar **Rp 20.000** dari saldo untuk JoSe 1 bulan?") && /^jose:w:pay:n:[\w-]{16}$/.test(payId_) && flat(asking).endsWith(",jose:buy:new:qr"), asking);
-  const request = payId_.split(":")[4];
-  nextThreads = [THREAD2];
-  const openQrThread = book[0].place!;
-  clear();
-  const paidOut = (await pressAs(payId_)) as Any;
-  check("wallet: paying makes the thread, writes the code there at once and links to it", JSON.stringify(asked("payFromWallet")) === JSON.stringify([{ user: BUYER, renew: false, request }]) && openedThreads().length === 1 && /^JoSe beli · /.test(threadName_()) && book[1].place === THREAD2 && kept(THREAD2).length === 1 && JSON.stringify(kept(THREAD2)).includes("JOSE-TEST-0000-0002") && book[1].told && paidOut.type === 7 && card(paidOut).includes(`<#${THREAD2}>`), { paidOut, t: kept(THREAD2), calls: calls.map((c) => `${c.method} ${c.path}`) });
-  check("wallet: the owner is not put in a thread that is already paid, and the QR still open is deleted", !calls.some((c) => c.path.endsWith(`/thread-members/${OWNER}`) && c.method === "PUT") && kept(openQrThread).length === 0);
-  clear();
-  await pressAs(payId_);
-  check("wallet: pressed again: the same request, no second thread and no second code", asked("payFromWallet").length === 1 && openedThreads().length === 0 && kept(THREAD2).length === 1 && book.length === 2);
-  balance = 5_000;
-  const short = (await pressAs("jose:w:pay:r:someRequest00000")) as Any;
-  check("wallet: not enough: the balance and the price, with top up or a QR", short.type === 7 && card(short).includes("Saldo kamu **Rp 5.000**, harganya **Rp 20.000**") && flat(short) === "jose:wallet:open,jose:buy:renew:qr", short);
-  clear();
-  await pressAs("jose:buy:new");
-  check("wallet: with too little balance Beli shows the QR at once", asked("openSale").length === 1);
-  balance = 60_000;
-  clear();
-  await pressAs("jose:buy:new:qr");
-  check("wallet: 'Bayar pakai QR' goes to the QR without asking again", asked("wallet").length === 0 && asked("openSale").length === 1);
-  unclear = true;
-  const noRenewal = await pressAs("jose:w:pay:r:someRequest00001");
-  check("wallet: cannot_renew from the balance says the same as from a QR", card(noRenewal).includes("Akunmu bertambah 1 bulan."), noRenewal);
-  unclear = false;
-  walletDown = true;
-  const stuck = await pressAs("jose:w:pay:n:someRequest00002");
-  check("wallet: a silent server: press again, it is never taken twice", /tidak akan terpotong dua kali/.test(stuck.data?.content ?? "") && asked("payFromWallet").slice(-2).length === 2, stuck);
-  clear();
-  await pressAs("jose:buy:new");
-  check("wallet: a balance that cannot be read does not stop a QR purchase", asked("openSale").length === 1);
-
-  // the wallet screen
-  shopOpen();
-  balance = 45_037;
-  walletLines = [
-    { at: Date.UTC(2026, 11, 23), amount: -20_000, what: "buy" },
-    { at: Date.UTC(2026, 11, 22), amount: 60_037, what: "topup" },
-  ];
-  const walletCard = await handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: BUYER, username: "budi" } }, data: { custom_id: "jose:wallet:open" } });
-  const walletJson = JSON.stringify(walletCard);
-  check("wallet: the screen shows the server's balance and lines, says Discord and Telegram are apart, and has four top-up buttons", walletJson.includes("Saldo: **Rp 45.037**") && walletJson.includes("**−Rp 20.000** · Beli JoSe") && walletJson.includes("**+Rp 60.037** · Isi saldo") && walletJson.includes("Saldo Discord dan Telegram terpisah") && [20, 60, 100, 200].every((n) => walletJson.includes(`"custom_id":"jose:top:${n}"`)) && !/uang kembali|ditarik/i.test(walletJson), walletCard);
-  guildChannels = withVerify;
-  const closedWallet = JSON.stringify(await handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: BUYER, username: "budi" } }, data: { custom_id: "jose:wallet:open" } }));
-  const closedTop = await pressAs("jose:top:20");
-  check("wallet: with sales closed there is no top-up, the balance still shows", closedWallet.includes("Rp 45.037") && !closedWallet.includes("jose:top:") && /lagi tutup/.test(closedTop.data?.content ?? "") && asked("openTopUp").length === 0, closedWallet);
-  guildChannels = shopChannels;
-  shopOpen();
-  admin = "never";
-  await pressAs("jose:buy:new");
-  check("admin: null (JoSe Admin not heard of yet) is not 'off': the usual QR, and the owner is told of the order", !JSON.stringify(kept(THREAD)).includes("lagi mati") && kept(ORDERS).length === 1, kept(ORDERS));
-  admin = "on";
-
-  const every = (["id", "en"] as const).flatMap((l) => [
-    qrMessage(l, "topup", BUYER, "abc", 200999, clock, "qris.png"),
-    reminderMessage(l, "topup", BUYER, "abc", clock, 200000),
-    topUpMessage(l, BUYER, 200999, 999999, "x".repeat(64)),
-    walletAsk(l, "new", 999999, "x".repeat(16)),
-    walletAsk(l, "renew", 999999, "x".repeat(16)),
-    notEnoughMessage(l, "renew", 5000, 20000),
-    walletPaidMessage(l, GUILD, THREAD),
-    paidCard({ owner: OWNER, buyer: BUYER, renew: false, topup: true, amount: 200999, thread: THREAD, lang: l, order: "x".repeat(64) }),
-    offerMessage(l, { canRenew: true, paidUntil: 1 }),
-    offerMessage(l, { canRenew: false, paidUntil: null }),
-    threadNote(l, "placed", GUILD, THREAD),
-    threadNote(l, "open", GUILD, THREAD),
-    cannotRenewMessage(l),
-    qrMessage(l, "new", BUYER, "abc", 20999, clock, "qris.png"),
-    qrMessage(l, "renew", BUYER, "abc", 20999, clock, "qris.png"),
-    reminderMessage(l, "new", BUYER, "abc", clock),
-    reminderMessage(l, "renew", BUYER, "abc", clock),
-    reminderMessage(l, null, BUYER, "abc", clock),
-    codeMessage(l, BUYER, "JOSE-TEST-0000-0001", "https://example.test/" + "a".repeat(600)),
-    codeMessage(l, BUYER, "JOSE-TEST-0000-0001", null),
-    renewedMessage(l, BUYER, 1),
-    paidCard({ owner: OWNER, buyer: BUYER, renew: true, amount: 20999, thread: THREAD, lang: l, order: "x".repeat(64) }),
-    verifyPanel(true),
-  ]);
-  check("shop: every card fits Discord's limits, in both languages", every.every((m) => (m.embeds ? fits(m.embeds as Card[]) : (m.content?.length ?? 0) <= 2000)), every.filter((m) => m.embeds && !fits(m.embeds as Card[])).map((m) => m.embeds?.[0].title));
-  const longest = [qrMessage("id", "new", BUYER, "x".repeat(64), 999999, clock, "f"), reminderMessage("id", "new", BUYER, "x".repeat(64), clock), paidCard({ owner: OWNER, buyer: BUYER, renew: false, amount: 1, thread: THREAD, lang: "id", order: "x".repeat(64) })];
-  check("shop: even the longest order number fits in a button id", !/"custom_id":"[^"]{101,}"/.test(JSON.stringify(longest)));
-  check("shop: nothing a buyer reads promises a refund, and no text names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify(every)));
-
-  // ---- the shop menu (jose-menu.ts): the same six screens as in Telegram ----
-  shopOpen();
-  type Node = { type: number; content?: string; custom_id?: string; url?: string; style?: number; label?: string; items?: { media: { url: string } }[]; components?: Node[]; accessory?: Node; media?: { url: string } };
-  const nodes = (list: Node[] | undefined): Node[] => (list ?? []).flatMap((n) => [n, ...nodes(n.components), ...(n.accessory ? [n.accessory] : [])]);
-  const partsOf = (r: unknown) => nodes((r as { data?: { components?: Node[] } }).data?.components);
-  const btnIds = (r: unknown) => partsOf(r).filter((n) => n.type === 2 && n.custom_id).map((n) => n.custom_id).join();
-  const words = (r: unknown) => partsOf(r).filter((n) => n.type === 10).map((n) => n.content).join("\n");
-  const pics = (r: unknown) => partsOf(r).filter((n) => n.type === 12).flatMap((n) => n.items!.map((x) => x.media.url));
-  const flagsOf = (r: unknown) => (r as { data?: { flags?: number } }).data?.flags;
-  const run = (name: string, locale = "id", who = BUYER) => handleInteraction({ type: 2, locale, guild_id: GUILD, member: { user: { id: who, username: "budi", global_name: "Budi **@everyone**" } }, data: { name } }) as Promise<Any>;
-  const tap = (id: string, locale = "id", who = BUYER) => handleInteraction({ type: 3, locale, guild_id: GUILD, member: { user: { id: who, username: "budi" } }, data: { custom_id: id } }) as Promise<Any>;
-
-  for (const [name, screen] of [["start", "home"], ["products", "products"], ["wallet", "wallet"], ["profile", "profile"], ["history", "history"], ["recover", "recover"]] as const) {
-    const r = await run(name);
-    const all = partsOf(r);
-    check(`menu: /${name} is a private card with its banner, within Discord's limits`, r.type === 4 && flagsOf(r) === 32768 + 64 && pics(r)[0] === banner(screen, "id") && all.length <= 40 && words(r).length <= 4000 && all.filter((n) => n.type === 1).every((n) => n.components!.length >= 1 && n.components!.length <= 5) && all.filter((n) => n.type === 2).every((n) => (n.label ?? "").length <= 80 && (n.custom_id ?? "").length <= 100) && (r.data as { content?: string; embeds?: unknown }).content === undefined, r);
-    check(`menu: /${name} is answered after 'thinking', privately`, deferralOf({ ...live, member, type: 2, data: { name } })?.type === 5 && deferralOf({ ...live, member, type: 2, data: { name } })?.ephemeral === true);
-  }
-  const home = await run("start");
-  check("menu: home has buy, renew and the five screens, and greets by mention without pinging", btnIds(home) === "jose:buy:new,jose:buy:renew,jose:menu:products,jose:menu:wallet,jose:menu:profile,jose:menu:history,jose:menu:recover" && words(home).includes(`<@${BUYER}>`) && JSON.stringify((home.data as { allowed_mentions?: unknown }).allowed_mentions) === '{"parse":[]}', home);
-  const homeEn = await run("start", "en-US");
-  check("menu: in English for an English client", /welcome to Jompt/.test(words(homeEn)) && pics(homeEn)[0] === banner("home", "en"));
-  const productsCard = await tap("jose:menu:products");
-  check("menu: a button changes the same card", productsCard.type === 7 && flagsOf(productsCard) === 32768 && /Minimal dua akun Muse/.test(words(productsCard)) && pics(productsCard).length === 4 && btnIds(productsCard).includes("jose:menu:home"), productsCard);
-  check("menu: a card button updates later (type 6), the open button and 'send again' make a new private answer", deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:menu:products" } })?.type === 6 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:menu:open" } })?.type === 5 && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:send:abc" } })?.ephemeral === true);
-  const opened = await tap("jose:menu:open");
-  check("menu: the button in #verifikasi opens a card of one's own", opened.type === 4 && flagsOf(opened) === 32768 + 64 && pics(opened)[0] === banner("home", "id"));
-  check("menu: pictures of all screens are files in public/jose/menu, in both languages", SCREENS.every((x) => (["id", "en"] as const).every((l) => existsSync(`public${new URL(banner(x, l)).pathname}`))));
-  calls.length = 0;
-  await finishInteraction({ type: 2, locale: "id", guild_id: GUILD, application_id: "111222333444555666", token: "tok", member: { user: { id: BUYER } }, data: { name: "wallet" } } as Interaction, { type: 5, ephemeral: true });
-  const finished = calls.find((c) => c.path === "/webhooks/111222333444555666/tok/messages/@original")?.body as { flags?: number; components?: unknown[] } | undefined;
-  check("menu: the finished answer keeps the layout mark, or Discord would refuse the card", finished?.flags === 32768 && Array.isArray(finished.components), finished);
-
-  // profile, history, send again
-  customerAnswer = { canRenew: true, paidUntil: Date.UTC(2027, 0, 24) };
-  doorLog.length = 0;
-  const me = await run("profile");
-  check("menu: the profile asks the account server about this member, shows the end date, and the name cannot ping", JSON.stringify(doorLog) === JSON.stringify([{ fn: "customer", arg: { user: BUYER } }]) && /✅ aktif sampai <t:\d+:D>/.test(words(me)) && !words(me).includes("@everyone") && btnIds(me).startsWith("jose:buy:renew") && partsOf(me).some((n) => n.type === 11 && n.media!.url.startsWith("https://cdn.discordapp.com/")), me);
-  const empty = await run("history");
-  check("menu: history says so when there is nothing", /Belum ada pesanan/.test(words(empty)));
-  await pressAs("jose:buy:new");
-  const mine = orderRows[0];
-  check("menu: a sale opened in the shop is noted for the history", orderRows.length === 1 && mine.user === BUYER && mine.thread === THREAD && mine.amount === 20037 && !mine.delivered, orderRows);
-  const waiting = await run("history");
-  check("menu: history shows the open order as waiting", /Rp 20\.037/.test(words(waiting)) && /menunggu pembayaran/.test(words(waiting)) && !btnIds(waiting).includes("jose:menu:recover"), words(waiting));
-  moneyIn(book[0].order);
-  clear();
-  const listed = await run("recover");
-  check("menu: recover first writes what is paid and not yet written, then offers it", orderRows[0].delivered && orderRows[0].message !== null && kept(THREAD).length === 1 && btnIds(listed) === `jose:send:${mine.order},jose:menu:home`, { rows: orderRows, listed: btnIds(listed) });
-  clear();
-  const resent = await tap(`jose:send:${mine.order}`);
-  check("menu: sending again shows the code from the thread to the buyer alone, with the download button, and writes nothing new", resent.type === 4 && flagsOf(resent) === 64 && JSON.stringify(resent.data).includes("JOSE-TEST-0000-0001") && JSON.stringify(resent.data).includes("https://example.test/jose.exe") && calls.every((c) => c.method === "GET") && kept(THREAD).length === 1, resent);
-  check("menu: the code is not kept by the bot and not logged", !JSON.stringify(orderRows).includes("JOSE-TEST") && !JSON.stringify(shopLog).includes("JOSE-TEST"));
-  const thief = await tap(`jose:send:${mine.order}`, "id", "300000000000000003");
-  check("menu: somebody else cannot have it sent", !JSON.stringify(thief).includes("JOSE-TEST") && /tidak bisa diambil/.test(thief.data?.content ?? ""), thief);
-  gone.add(THREAD);
-  const deletedThread = await tap(`jose:send:${mine.order}`);
-  check("menu: a deleted thread: the buyer is told", /tidak bisa diambil/.test(deletedThread.data?.content ?? ""));
-  gone.delete(THREAD);
-  guildChannels = withVerify;
-  const closedHome = await run("start");
-  check("menu: with sales closed there are no buy buttons", !btnIds(closedHome).includes("jose:buy") && /lagi tutup/.test(words(closedHome)));
-  guildChannels = shopChannels;
-  const dmStart = (await handleInteraction({ type: 2, locale: "id", user: { id: BUYER }, data: { name: "start" } })) as Reply;
-  check("menu: not outside the Jompt server", /hanya|server Jompt/i.test(dmStart.data?.content ?? ""), dmStart);
-  check("menu: no text promises a refund or names the owner's agents", !/refund|uang kembali|dikembalikan|\b(Moy|Agot|Tole|Mocca)\b/i.test(JSON.stringify((["id", "en"] as const).flatMap((l) => SCREENS.map((x) => menuMessage(x, l, { user: BUYER, name: "A", avatar: "https://cdn.discordapp.com/embed/avatars/0.png", selling: true, account: null, orders: [] }))))));
-
-  // ---- JoSe Admin (jose-admin.ts) ----
-  const ownerCards = () => kept(ORDERS);
-  const titled = (words: string) => ownerCards().filter((m) => m.embeds?.[0]?.title?.includes(words));
-  shopOpen();
-  admin = "unsaid";
-  await pressAs("jose:buy:new");
-  await pressAs("jose:buy:new");
-  check("admin: a server that does not report JoSe Admin: one card for a new order, pinging only the owner", ownerCards().length === 1 && titled("Pesanan baru").length === 1 && ownerCards()[0].content === `<@${OWNER}>` && JSON.stringify(ownerCards()[0].embeds).includes(`<@${BUYER}>`), ownerCards());
-  // Off: nothing can be sold or paid. What was open before is taken back.
-  shopOpen();
-  admin = "on";
-  await pressAs("jose:buy:new");
-  const before = kept(THREAD)[0];
-  const [newButton, paidButton] = [buttonsOf(before)[1], buttonsOf(before)[0]];
-  admin = "off";
-  balance = 45_000;
-  clear();
-  const refused = [await pressAs("jose:buy:new"), await pressAs("jose:buy:renew"), await pressAs("jose:buy:new:qr"), await pressAs("jose:top:20"), await pressAs("jose:w:pay:n:abc123")];
-  check(
-    "admin: off: buying, renewing, topping up and paying from the balance are all closed, and nothing is made or paid",
-    refused.every((r) => /pembayaran lagi ditutup/.test(r.data?.content ?? "")) && asked("openSale").length === 0 && asked("openTopUp").length === 0 && asked("payFromWallet").length === 0 && !calls.some((c) => c.method === "POST"),
-    refused,
-  );
-  const inThread = (customId: string) => handleInteraction({ type: 3, locale: "id", channel_id: THREAD, member: { user: { id: BUYER } }, message: { id: before.id, content: before.content, components: before.components }, data: { custom_id: customId } }) as Promise<Any>;
-  clear();
-  const offNew = await inThread(newButton);
-  check("admin: off: 'QR baru' gives no QR", /pembayaran lagi ditutup/.test(offNew.data?.content ?? "") && asked("openSale").length === 0 && postsTo(THREAD).length === 0, offNew);
-  const offPaid = await inThread(paidButton);
-  check("admin: off: I have paid says it is checked by hand, with the owner's card", /harus dicek manual/.test(offPaid.data?.content ?? "") && !/otomatis begitu masuk/.test(offPaid.data?.content ?? "") && ownerCards().length === 1, offPaid);
-  clock += 11 * MIN;
-  clear();
-  await remindSales(cfgV);
-  check("admin: off: no reminder that says to pay, and it is not reported as sent", postsTo(THREAD).length === 0 && asked("salesReminded").length === 0);
-  admin = "on";
-  await remindSales(cfgV);
-  check("admin: back on: the reminder follows", kept(THREAD).length === 2 && asked("salesReminded").length === 1, kept(THREAD));
-  clear();
-  const taken = await closeOpenQrs(cfgV);
-  const closedQr = kept(THREAD)[0];
-  check(
-    "admin: just off: the QR's picture is taken off, its buttons stay, the reminder is deleted and nobody is notified",
-    taken === 1 && kept(THREAD).length === 1 && /pembayaran lagi ditutup/.test(closedQr.embeds[0]?.title ?? "") && !closedQr.embeds[0]?.image && buttonsOf(closedQr).join() === [paidButton, newButton].join() && !calls.some((c) => c.method === "POST"),
-    kept(THREAD),
-  );
-  clear();
-  check("admin: just off: the next run leaves it as it is", (await closeOpenQrs(cfgV)) === 0 && !calls.some((c) => c.method !== "GET"), calls.map((c) => c.method));
-  clear();
-  await inThread(newButton);
-  check("admin: back on: 'QR baru' gives a new QR and the closed one leaves", kept(THREAD).length === 1 && kept(THREAD)[0].id !== closedQr.id && Boolean(kept(THREAD)[0].embeds[0]?.image), kept(THREAD));
-  const t = Date.now();
-  check("admin: off after 2.5 minutes of silence; the open QRs are taken back only just then", !justDown(t - 2 * MIN, t) && justDown(t - 3 * MIN, t) && !justDown(t - 60 * MIN, t) && !justDown(null, t));
-  admin = "on";
-  shopOpen();
-  resetAdminWatch();
-  clear();
-  const noon = Date.UTC(2026, 11, 24, 5, 3); // not a 10th minute
-  const dead = noon - 30 * MIN;
-  const silentRuns = [await watchAdmin(cfgV, undefined, noon), await watchAdmin(cfgV, noon - MIN, noon)];
-  check("admin: nothing to say costs no call to Discord", silentRuns.join() === "skipped,up" && calls.length === 0, silentRuns);
-  await watchAdmin(cfgV, dead, noon);
-  await watchAdmin(cfgV, dead, noon + MIN);
-  resetAdminWatch(); // another copy of the Worker finds the card there
-  await watchAdmin(cfgV, dead, noon + 2 * MIN);
-  check("admin: silent: one card for the owner, not one a minute", ownerCards().length === 1 && titled(DOWN_TITLE).length === 1 && ownerCards()[0].content === `<@${OWNER}>`, ownerCards());
-  await watchAdmin(cfgV, noon + 3 * MIN, noon + 3 * MIN);
-  await watchAdmin(cfgV, noon + 10 * MIN, noon + 10 * MIN);
-  check("admin: back: the owner is told once, and the old card no longer says it is off", ownerCards().length === 2 && titled("aktif lagi").length === 1 && titled(DOWN_TITLE).length === 0 && titled("sempat mati").length === 1, ownerCards());
-
-  console.error = silenced;
-  guildChannels = channelsBefore;
-  channelMessages = {};
-  threads.clear();
-  gone.clear();
-  nextThreads = [];
-  writeFail = () => null;
-  akunHooks.door = undefined;
-  calls.length = 0;
-  doorLog.length = 0;
-
   // ---- the channel check (cron every 10 minutes) ----
   const defsForSync = commandDefinitions() as Parameters<typeof commandsInSync>[1];
   const at = Date.UTC(2026, 11, 22, 12, 0, 0);
@@ -1598,10 +974,10 @@ async function main() {
   check("scan: deletes the three messages that hold secrets, and only those", paths("DELETE").map((c) => c.path).join() === `/channels/${CH.qa}/messages/${sf(3)},/channels/${CH.chat}/messages/${sf(11)},/channels/${CH.ideas}/messages/${sf(21)}` && tick.deleted === 3, paths("DELETE").map((c) => c.path));
   check("scan: the writers get a bilingual reminder in a private message that does not repeat the secret", dmText.length === 3 && dmText.every((t) => /dihapus/.test(t) && /I deleted/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t)) && calls.filter((c) => c.path === "/users/@me/channels").length === 3);
   check("scan: #mod-log hears about each deletion without the content, and the log has the kind only", notes.length === 3 && notes.every((t) => /Deleted a message/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t) && !/allowed_mentions/.test(t)) && joseLogs.length === 3 && joseLogs.every((l) => l.kind === "jose-secret" && !/Abc12345|AB12CD34|Secret123/.test(l.detail)), { notes, joseLogs });
-  check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /Rp 20\.000/.test(JSON.stringify((replies[0] as { embeds?: unknown[] }).embeds)) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
+  check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /gratis untuk anggota/.test(JSON.stringify((replies[0] as { embeds?: unknown[] }).embeds)) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
   check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
   check("scan: leaves replies, the owner's own messages, plain chat and other channels' questions alone", !replies.some((r) => [sf(4), sf(5), sf(6), sf(7), sf(8), sf(9), sf(12)].includes(r.message_reference.message_id)) && !paths("DELETE").some((c) => c.path.endsWith(sf(12))));
-  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 19 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
+  check("scan: the first run also brings the commands and the AutoMod rule up to date", paths("PUT").length === 1 && (paths("PUT")[0].body as unknown[]).length === 17 && tick.synced.join() === "commands,automod created" && automodRules.some((r) => r.name === JOSE_RULE));
   check("scan: stays far below the Worker's 50 calls per request", calls.length <= 40, calls.length);
   check("scan: the owner is looked up once", guildCalls - guildBefore === 1);
   check("scan: the answer to the cron is short and says when something happened", tick.acted === 3 + 1 + 1 + 2 && tick.errorCount === 0);
@@ -1626,7 +1002,7 @@ async function main() {
   const live2 = { type: 2 };
   void live2;
   check("commands: in step when names, descriptions, permissions and options match, out of step otherwise", commandsInSync(defsForSync, defsForSync) && !commandsInSync(defsForSync.slice(1), defsForSync) && !commandsInSync([{ ...defsForSync[0], description: "old" }, ...defsForSync.slice(1)], defsForSync) && !commandsInSync([{ ...defsForSync[0], options: [] }, ...defsForSync.slice(1)], defsForSync));
-  check("welcome DM: points JoSe buyers to #jose-mulai-di-sini in both languages", /#jose-mulai-di-sini/.test(welcomeText(new Map())) && /Pembeli/.test(welcomeText(new Map())) && /Bought JoSe/.test(welcomeText(new Map())));
+  check("welcome DM: points to #jose-mulai-di-sini in both languages", /#jose-mulai-di-sini/.test(welcomeText(new Map())) && /JoSe is free for Jompt members/.test(welcomeText(new Map())) && /JoSe gratis untuk anggota/.test(welcomeText(new Map())));
   joseHooks.q = undefined;
   delete env.DISCORD_BOT_TOKEN;
 

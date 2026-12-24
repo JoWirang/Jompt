@@ -1,4 +1,4 @@
-// The JoSe buyer area of the server, interaction side:
+// The JoSe area of the server, interaction side:
 //   /rilis   only the server owner. A form (version, what is new in Indonesian and English, download link) turns
 //            into a private preview with Send and Cancel buttons. Send posts the announcement in #jose-pengumuman.
 //   /tanya   answers a question about JoSe from the FAQ text, or says it does not know (and calls the owner when
@@ -10,7 +10,7 @@ import { record } from "./audit";
 import { field, modal, safeLink } from "./community";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
 import { menuComponent, menuDeferral } from "./jose-menu";
-import { shopComponent, shopDeferral } from "./jose-shop";
+import { freeComponent, freeDeferral } from "./jose-get";
 import { COLOR } from "./look";
 import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
@@ -58,7 +58,7 @@ export function announcementBody(version: string, newsId: string, newsEn: string
       title: `😸 Meong! JoSe ${version} sudah tersedia`,
       description: bullets(newsId) + (link ? `\n\n⬇️ **Unduh:** ${link}` : ""),
       color: BLUE,
-      footer: { text: "🇮🇩 Admin tidak pernah meminta kata sandi atau kode pembelian." },
+      footer: { text: "🇮🇩 Admin tidak pernah meminta kata sandi atau kode JoSe." },
     },
   ];
   if (newsEn.trim()) {
@@ -66,7 +66,7 @@ export function announcementBody(version: string, newsId: string, newsEn: string
       title: `😸 Meow! JoSe ${version} is out`,
       description: bullets(newsEn) + (link ? `\n\n⬇️ **Download:** ${link}` : ""),
       color: BLUE,
-      footer: { text: "🇬🇧 Admins never ask for passwords or purchase codes." },
+      footer: { text: "🇬🇧 Admins never ask for passwords or JoSe codes." },
     });
   }
   return { embeds };
@@ -205,7 +205,7 @@ export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown |
 
 export async function joseComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const m = /^jose:rilis:(send|cancel):(\d{1,9})$/.exec(i.data?.custom_id ?? "");
-  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await menuComponent(i, lang)) ?? (await shopComponent(i, lang)) ?? verifyComponent(i, lang));
+  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await menuComponent(i, lang)) ?? (await freeComponent(i, lang)) ?? verifyComponent(i, lang));
 }
 
 export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | null> {
@@ -215,6 +215,6 @@ export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | n
 // The deferral that fits each of these (see defer.ts): /rilis answers with a form at once, so it is not deferred.
 export const joseDeferral = {
   command: (name: string, i: Interaction) => (name === "tanya" ? { type: 5 as const, ephemeral: !isJoseName(i.channel?.name) } : null),
-  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : (menuDeferral(id) ?? shopDeferral.component(id) ?? verifyDeferral.component(id))),
+  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : (menuDeferral(id) ?? freeDeferral(id) ?? verifyDeferral.component(id))),
   modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : verifyDeferral.modal(id)),
 };

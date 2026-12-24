@@ -114,13 +114,13 @@ export async function ensureAutomod(cfg: BotConfig, ownInvite: string, modLog: s
 }
 
 // ---- the JoSe rule ----
-// A fifth rule, kept apart from the four above because it only applies to the JoSe buyer channels: every other
+// A fifth rule, kept apart from the four above because it only applies to the JoSe channels: every other
 // channel is "exempt", so a member asking "password: how do I reset it" in #help is left alone. It blocks messages
 // that look like a password, a purchase code or a login, and shows the sender a short bilingual note. It does NOT
 // send an alert to the mod-log, because the alert would copy the secret there. It is made and kept in step by the
 // scan job (jose-scan.ts), because new channels change the exempt list.
 export const JOSE_RULE = `${RULE_PREFIX}JoSe secrets`;
-export const JOSE_BLOCK_NOTE = "🔒 Jangan kirim kata sandi / kode pembelian. Admin tak pernah minta. Never send passwords or purchase codes. Admins never ask.";
+export const JOSE_BLOCK_NOTE = "🔒 Jangan kirim kata sandi / kode JoSe. Admin tak pernah minta. Never send passwords or JoSe codes. Admins never ask.";
 const MAX_EXEMPT = 50;
 
 interface GuildChannelLite {

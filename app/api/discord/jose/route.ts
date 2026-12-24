@@ -7,7 +7,7 @@ import { NO_STORE } from "@/lib/security";
 
 export const runtime = "nodejs";
 
-// POST /api/discord/jose — the JoSe buyer channels: delete messages that look like passwords or purchase codes,
+// POST /api/discord/jose — the JoSe channels: delete messages that look like passwords or JoSe codes,
 // answer questions from the FAQ, keep the slash commands and the AutoMod rule current. Called by the cron
 // trigger (worker.ts) every 10 minutes with the admin secret; { "at": <ms> } is the time the trigger was due, so
 // the 10-minute windows neither overlap nor leave a gap.

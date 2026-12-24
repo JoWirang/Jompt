@@ -32,10 +32,10 @@ export function welcomeText(config: Map<string, string>, verifyChannel?: string)
     "",
     `🤝 Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
     "",
-    "💻 **Bought JoSe? / Pembeli JoSe?**",
+    "🎁 **JoSe is free for Jompt members / JoSe gratis untuk anggota**",
     verifyChannel
-      ? `Press **Saya pembeli JoSe** in <#${verifyChannel}> and paste the short code from JoSe (Settings, Buyer role, Connect), then start in **#jose-mulai-di-sini**. · Tekan **Saya pembeli JoSe** di <#${verifyChannel}> dan tempel kode pendek dari JoSe (Pengaturan, Role Pembeli, Sambungkan), lalu mulai dari **#jose-mulai-di-sini**.`
-      : "Once you have the **Pembeli** role, start in **#jose-mulai-di-sini**. · Setelah peranmu **Pembeli** aktif, mulai dari **#jose-mulai-di-sini**.",
+      ? `Press **Get JoSe for free** in <#${verifyChannel}> and your code appears there, only for you. Then start in **#jose-mulai-di-sini**. · Tekan **Dapatkan JoSe gratis** di <#${verifyChannel}>, kodemu muncul di situ. Lalu mulai dari **#jose-mulai-di-sini**.`
+      : "Type **/start** in the server to get your code, then start in **#jose-mulai-di-sini**. · Ketik **/start** di server untuk ambil kodemu, lalu mulai dari **#jose-mulai-di-sini**.",
     "-# *purr* See you around. 🐾",
   ].join("\n");
 }

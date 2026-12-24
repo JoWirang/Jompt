@@ -1,4 +1,4 @@
-// The questions buyers of JoSe ask most, answered from the FAQ text that is pinned in the server (no AI: a
+// The questions people ask about JoSe most, answered from the FAQ text that is pinned in the server (no AI: a
 // keyword match picks the entry, and the answer is the FAQ text word for word). When nothing fits well enough,
 // the match is null and the bot says it does not know instead of guessing. Pure functions, no I/O.
 import { closeEnough, stem, tokens } from "@/lib/helper/text";
@@ -30,15 +30,15 @@ export const JOSE_FAQ: JoseFaqEntry[] = [
   },
   {
     id: "price",
-    id_text: "**Berapa harganya, dan bayarnya bagaimana?**\nRp 20.000 per bulan per akun JoSe, dijual atas nama Jompt. Tekan **Saya ingin beli JoSe** di #verifikasi, scan QR dari bot, uangnya masuk, kodenya datang sendiri. QR-nya berlaku 15 menit, dan bisa diminta lagi. Jumlah di QR sedikit lebih besar, supaya kami tahu itu pembayaranmu. Kamu perpanjang sendiri tiap bulan. Tidak ada pemotongan otomatis.",
-    en_text: "**How much is it, and how do I pay?**\nRp 20,000 per month per JoSe account, sold in the name of Jompt. Press **Buy JoSe** in #verifikasi, scan the QR from the bot, and once the money arrives your code comes by itself. The QR is good for 15 minutes, and you can ask for a new one. The amount on the QR is slightly higher so that we know the payment is yours. You renew it yourself every month. Nothing is charged automatically.",
+    id_text: "**Berapa harganya?**\nJoSe gratis untuk anggota Jompt, tanpa masa habis. Tekan **Dapatkan JoSe gratis** di #verifikasi (di Telegram: kirim /start ke bot), dan kodemu muncul di situ. Satu kode untuk satu orang dan satu laptop.",
+    en_text: "**How much is it?**\nJoSe is free for Jompt members, and it does not run out. Press **Get JoSe for free** in #verifikasi (on Telegram: send /start to the bot) and your code appears there. One code is for one person and one laptop.",
     phrases: [
       "berapa harga", "harga berapa", "harga jose", "price of jose", "jose price", "how much", "cara bayar", "bayar pakai apa", "bayar lewat mana", "bayar lewat apa",
       "metode pembayaran", "payment method", "how to pay", "how do pay", "per bulan", "per month", "rp 20 000", "20 000", "20k", "auto debit", "autodebit",
       "dipotong otomatis", "potong otomatis", "otomatis dipotong", "charged automatically", "automatic payment", "automatically charged", "bayar bulanan",
-      "tiap bulan", "setiap bulan", "every month", "perpanjang sendiri", "cara perpanjang", "how to renew", "bayar jose",
+      "tiap bulan", "setiap bulan", "every month", "perpanjang sendiri", "cara perpanjang", "how to renew", "bayar jose", "jose gratis", "free jose", "jose free", "cara dapat jose", "dapat kode", "minta jose", "how to get jose", "get jose", "get code",
     ],
-    strong: ["harga", "price", "pricing", "bayar", "pay", "payment", "mayar", "perpanjang", "renew", "renewal", "perpanjangan", "biaya", "tarif", "20k", "autodebit"],
+    strong: ["harga", "price", "pricing", "gratis", "free", "bayar", "pay", "payment", "mayar", "perpanjang", "renew", "renewal", "perpanjangan", "biaya", "tarif", "20k", "autodebit"],
     medium: ["bulanan", "monthly", "berapa"],
   },
   {
@@ -65,8 +65,8 @@ export const JOSE_FAQ: JoseFaqEntry[] = [
   },
   {
     id: "forgot",
-    id_text: "**Lupa kata sandi JoSe?**\nDi halaman login, klik \"Baru beli, atau lupa kata sandi?\", lalu pakai kode pembelian yang sama seperti saat kamu membeli.",
-    en_text: "**Forgot your JoSe password?**\nOn the login page, click \"Baru beli, atau lupa kata sandi?\", then use the same purchase code you used when you bought.",
+    id_text: "**Lupa kata sandi JoSe?**\nDi layar masuk, tekan **Punya kode, atau lupa kata sandi?**, lalu pakai kode JoSe yang sama. Lupa kodenya? Tekan **Dapatkan JoSe gratis** lagi, kodenya tetap sama.",
+    en_text: "**Forgot your JoSe password?**\nOn the login screen, press **Have a code, or forgot your password?** and use the same JoSe code. Lost the code? Press **Get JoSe for free** again, it is still the same one.",
     phrases: [
       "lupa kata sandi", "lupa sandi", "lupa password", "forgot password", "forgot my password", "forgot jose password", "reset password", "reset kata sandi", "ganti password",
       "ganti kata sandi", "ubah password", "ubah kata sandi", "change password", "lupa pw", "baru beli", "password lupa", "password hilang", "kata sandi hilang",
@@ -78,8 +78,8 @@ export const JOSE_FAQ: JoseFaqEntry[] = [
   },
   {
     id: "lapse",
-    id_text: "**Langgananku habis, bagaimana?**\nJoSe akan terkunci. Setelah kamu membayar lagi, JoSe terbuka kembali. Agent, chat, dan pengaturanmu tetap ada.",
-    en_text: "**My subscription ran out. What happens?**\nJoSe locks. Once you pay again, JoSe opens again. Your agents, chats, and settings are still there.",
+    id_text: "**JoSe-ku terkunci atau langgananku habis, bagaimana?**\nJoSe sekarang gratis, jadi tidak ada yang perlu dibayar. Akun yang bulannya sudah habis terbuka lagi sendiri, dengan agent, chat, dan pengaturan yang sama. Masih terkunci? Tanya di {tanya}.",
+    en_text: "**JoSe is locked or my subscription ran out. What now?**\nJoSe is free now, so there is nothing to pay. Accounts whose month ran out open again by themselves, with the same agents, chats and settings. Still locked? Ask in {tanya}.",
     phrases: [
       "langganan habis", "langganan berakhir", "langganan expired", "langganan kadaluarsa", "subscription expired", "subscription ran out", "subscription ended", "subscription lapsed",
       "habis langganan", "masa aktif habis", "masa aktif", "jose terkunci", "jose locked", "terkunci", "buka kunci", "kunci jose", "telat bayar", "terlambat bayar", "lupa bayar",
@@ -116,8 +116,8 @@ export const JOSE_FAQ: JoseFaqEntry[] = [
   },
   {
     id: "warning",
-    id_text: "⚠️ **Jangan kirim ke siapa pun, admin juga**\nKata sandi, kode pembelian, login Muse, dan foto layar berisi chat pribadi. Admin tidak akan pernah memintanya, di channel maupun lewat pesan pribadi. Yang memintanya adalah penipu.",
-    en_text: "⚠️ **Never send to anyone, admins included**\nPasswords, purchase codes, Muse logins, and screenshots that show private chats. Admins will never ask for them, in a channel or in a private message. Whoever asks is a scammer.",
+    id_text: "⚠️ **Jangan kirim ke siapa pun, admin juga**\nKata sandi, kode JoSe, login Muse, dan foto layar berisi chat pribadi. Admin tidak akan pernah memintanya, di channel maupun lewat pesan pribadi. Yang memintanya adalah penipu.",
+    en_text: "⚠️ **Never send to anyone, admins included**\nPasswords, JoSe codes, Muse logins, and screenshots that show private chats. Admins will never ask for them, in a channel or in a private message. Whoever asks is a scammer.",
     phrases: [
       "kirim password", "kirim kata sandi", "send password", "send my password", "boleh kirim", "minta password", "minta kata sandi", "admin minta", "admin meminta", "admin ask",
       "ask for my password", "asked for my password", "penipu", "scam", "scammer", "penipuan", "aman kirim", "is it safe to send", "safe to send", "share password", "bagikan password",

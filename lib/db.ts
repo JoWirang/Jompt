@@ -112,7 +112,8 @@ const SCHEMA = [
     id serial primary key, owner_id text not null, version text not null, body jsonb not null,
     status text not null default 'draft', message_id text, created_at timestamptz not null default now()
   )`,
-  // The Telegram shop (lib/telegram-bot/store.ts): updates already taken, and per order what a reply needs.
+  // Telegram updates already taken (lib/telegram-bot/store.ts). The order tables below are what is left of the shop
+  // that sold JoSe before it became free: nothing writes them any more, and past orders stay.
   `create table if not exists telegram_updates (id bigint primary key, at timestamptz not null default now())`,
   `create table if not exists telegram_orders (
     order_id text primary key, user_id text not null, lang text not null default 'id', name text not null default '',
@@ -124,7 +125,6 @@ const SCHEMA = [
   `alter table telegram_orders add column if not exists download text`,
   // The "your QR runs out" message, so that it leaves the chat with its QR.
   `alter table telegram_orders add column if not exists reminder_message bigint`,
-  // The Discord shop's index of orders (lib/discord-bot/jose-orders.ts) for /history, /profile and /recover. No code here.
   `create table if not exists discord_orders (
     order_id text primary key, user_id text not null, thread_id text, kind text not null default 'n', amount integer,
     message_id text, delivered_at timestamptz, created_at timestamptz not null default now()
