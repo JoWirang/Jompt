@@ -2,10 +2,12 @@
 // account server makes the sale, the amount and the picture; this only shows and sends. Nothing here ever runs for a
 // group: handle.ts sends only private chats this way.
 import "server-only";
+import { botConfig } from "@/lib/discord-bot/api";
+import { adminDown, newOrderCard } from "@/lib/discord-bot/jose-admin";
 import type { Lang } from "@/lib/discord-bot/text";
 import { telegramDoor, type TelegramSale } from "./akun";
 import { isBlocked, tg, type TgMessage, type TgUser } from "./api";
-import { notSeenCard } from "./cards";
+import { cardName, notSeenCard } from "./cards";
 import { deliverTelegram } from "./deliver";
 import { sendAgain, showScreen } from "./menu";
 import { COMMANDS, SCREENS, type Screen } from "./menu-ui";
@@ -64,7 +66,7 @@ function withPicture(sale: TelegramSale, field: string, fields: Record<string, s
 
 // Sends the QR, or with `replace` puts it into that message. Returns the message that holds it now.
 async function showQr(chat: number, lang: Lang, kind: "n" | "r", sale: TelegramSale, replace?: number): Promise<number> {
-  const caption = qrText(lang, kind, sale.amount, sale.until);
+  const caption = qrText(lang, kind, sale.amount, sale.until, adminDown(sale.adminSeen));
   const reply_markup = JSON.stringify(qrKeyboard(lang, kind, sale.order));
   if (replace) {
     try {
@@ -80,13 +82,15 @@ async function showQr(chat: number, lang: Lang, kind: "n" | "r", sale: TelegramS
   return sent.message_id;
 }
 
-async function remember(chat: number, user: TgUser, lang: Lang, kind: "n" | "r", sale: TelegramSale, qrMessage: number): Promise<void> {
+// True when this is an order the bot had not seen before.
+async function remember(chat: number, user: TgUser, lang: Lang, kind: "n" | "r", sale: TelegramSale, qrMessage: number): Promise<boolean> {
   const before = await stored(sale.order);
   await tgStore()
     .save({ order: sale.order, user: String(user.id), lang, name: nameOf(user), kind, amount: sale.amount, qrMessage })
     .catch((err) => console.error("JoSe Telegram order could not be saved", why(err)));
   // One set of buttons stays: those of the QR that was just shown.
   if (before?.qrMessage && before.qrMessage !== qrMessage) await tg("editMessageReplyMarkup", { chat_id: chat, message_id: before.qrMessage }).catch(() => undefined);
+  return !before;
 }
 
 async function sell(press: Press, lang: Lang, kind: "n" | "r", replace?: number): Promise<void> {
@@ -100,7 +104,8 @@ async function sell(press: Press, lang: Lang, kind: "n" | "r", replace?: number)
     if (!sale) return void (await say(chat, cannotOpenText(lang)));
     if (sale.result === "cannot_renew") return void (await say(chat, cannotRenewText(lang), buyKeyboard(lang)));
     const shown = await showQr(chat, lang, kind, sale, replace);
-    await remember(chat, press.from, lang, kind, sale, shown);
+    const fresh = await remember(chat, press.from, lang, kind, sale, shown);
+    if (fresh && sale.adminSeen === undefined) await newOrderCard(botConfig(), { order: sale.order, buyer: `${cardName(nameOf(press.from))} (Telegram)`, amount: sale.amount, renew: kind === "r" });
   } catch (err) {
     console.error("JoSe Telegram QR could not be sent", why(err));
     if (!isBlocked(err)) await say(chat, cannotOpenText(lang));
@@ -111,18 +116,19 @@ async function sell(press: Press, lang: Lang, kind: "n" | "r", replace?: number)
 
 // ---- paying ----
 
-// Sends what is paid, this order first. True when nothing more is to be said about this order.
-async function paidAlready(chat: number, lang: Lang, order: string): Promise<boolean> {
+// Sends what is paid, this order first. `said`: nothing more is to be said about this order. `manual`: JoSe Admin is off.
+async function paidAlready(chat: number, lang: Lang, order: string): Promise<{ said: boolean; manual: boolean }> {
   const out = await deliverTelegram({ first: order }).catch((err) => {
     console.error("JoSe Telegram sales could not be checked", why(err));
     return null;
   });
-  if (out?.sent.includes(order)) return true; // the code is the answer
+  const manual = adminDown(out?.adminSeen);
+  if (out?.sent.includes(order)) return { said: true, manual }; // the code is the answer
   if (out?.busy.includes(order) || out?.failed.includes(order)) {
     await say(chat, followsText(lang));
-    return true;
+    return { said: true, manual };
   }
-  return false;
+  return { said: false, manual };
 }
 
 async function newQr(press: Press, lang: Lang, kind: "n" | "r", order: string): Promise<void> {
@@ -131,7 +137,7 @@ async function newQr(press: Press, lang: Lang, kind: "n" | "r", order: string): 
   if (info && info.user !== String(press.from.id)) return;
   if (info?.delivered) return void (await say(chat, seenText(lang)));
   // Paid meanwhile: the code goes out instead of a new QR.
-  if (await paidAlready(chat, lang, order)) return;
+  if ((await paidAlready(chat, lang, order)).said) return;
   // On the QR itself the picture is replaced; under the reminder a new one is sent.
   await sell(press, lang, kind, press.message.photo ? press.message.message_id : undefined);
 }
@@ -141,10 +147,11 @@ async function iHavePaid(press: Press, lang: Lang, kind: "n" | "r", order: strin
   const info = await stored(order);
   if (info && info.user !== String(press.from.id)) return;
   if (info?.delivered) return void (await say(chat, seenText(lang)));
-  if (await paidAlready(chat, lang, order)) return;
+  const { said, manual } = await paidAlready(chat, lang, order);
+  if (said) return;
   // Only an order the bot knows to be theirs makes a card for the owner.
   const told = info ? await notSeenCard({ name: info.name, kind: info.kind, order, amount: info.amount, lang: info.lang }) : false;
-  await say(chat, notSeenText(lang, kind, told));
+  await say(chat, notSeenText(lang, kind, told, manual));
 }
 
 // ---- what comes in ----

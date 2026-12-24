@@ -14,6 +14,7 @@
 // the owner is.
 import "server-only";
 import { botConfig, discord, type BotConfig } from "./api";
+import { adminDown, newOrderCard } from "./jose-admin";
 import { joseDoor, type BotDiscord, type OpenSale } from "./jose-akun";
 import { memberOf, notHere } from "./jose-connect";
 import { addMember, deliverSales, historyOf, isDelivery, newThread, ORDER_BUTTON, orderOn, PAY_BUTTON, stripPayButtons, type Delivery, type Stored } from "./jose-deliver";
@@ -82,7 +83,7 @@ const noted = (order: string, user: string, thread: string, kind: Kind, amount: 
 // The QR message: a new one in the thread, or (with `replace`) put where a QR or a reminder was.
 async function sendQr(cfg: BotConfig, thread: string, lang: Lang, kind: Kind, buyer: string, sale: OpenSale, replace?: string): Promise<void> {
   const file = "qris.png";
-  const message = qrMessage(lang, kind, buyer, sale.order, sale.amount, sale.until, file);
+  const message = qrMessage(lang, kind, buyer, sale.order, sale.amount, sale.until, file, adminDown(sale.adminSeen));
   const form = new FormData();
   form.set("payload_json", JSON.stringify({ ...message, attachments: [{ id: 0, filename: file }] }));
   form.set("files[0]", new Blob([new Uint8Array(sale.picture)], { type: "image/png" }), file);
@@ -91,7 +92,7 @@ async function sendQr(cfg: BotConfig, thread: string, lang: Lang, kind: Kind, bu
 
 // Members whose QR is being made right now (in this Worker instance), so that a double press makes one.
 const opening = new Set<string>();
-const busy = (lang: Lang) => T(lang, "⏳ QR-mu sedang dibuat, tunggu sebentar.", "⏳ Your QR is being made, one moment.");
+const busy = (lang: Lang) => T(lang, "🐾 QR-mu sedang dibuat, tunggu sebentar.", "🐾 Your QR is being made, one moment.");
 
 // "Beli 1 bulan" / "Perpanjang": the thread with the QR. Again within 3 days: the same thread, with a new QR message.
 async function buy(i: Interaction, lang: Lang, kind: Kind) {
@@ -122,26 +123,29 @@ async function buy(i: Interaction, lang: Lang, kind: Kind) {
     await noted(sale.order, user, thread, kind, sale.amount);
     // Only the newest QR keeps its buttons.
     await stripPayButtons(cfg, thread, history);
+    if (sale.place === null && sale.adminSeen === undefined) await newOrderCard(cfg, { order: sale.order, buyer: `<@${user}>`, amount: sale.amount, renew: kind === "renew" });
     return show(threadNote(lang, made ? "placed" : "open", cfg.guildId, thread));
   } finally {
     opening.delete(user);
   }
 }
 
-const seenText = (lang: Lang, renew: boolean) => (renew ? T(lang, "✅ Pembayaranmu sudah masuk. Lihat kabarnya di thread ini.", "✅ We have your payment. See the news in this thread.") : T(lang, "✅ Pembayaranmu sudah masuk. Kodenya ada di thread ini.", "✅ We have your payment. Your code is in this thread."));
+const seenText = (lang: Lang, renew: boolean) => (renew ? T(lang, "😸 Meong, pembayaranmu sudah masuk. Lihat kabarnya di thread ini.", "😸 Meow, we have your payment. See the news in this thread.") : T(lang, "😸 Meong, pembayaranmu sudah masuk. Kodenya ada di thread ini.", "😸 Meow, we have your payment. Your code is in this thread."));
 
-// Writes what is paid before anything else is done about `order`. The answer when it is paid for, otherwise null.
-async function alreadyPaid(cfg: BotConfig, thread: string, lang: Lang, renew: boolean, order: string): Promise<string | null> {
+// Writes what is paid before anything else is done about `order`. `said`: the answer when it is paid for, otherwise
+// null. `manual`: JoSe Admin is off.
+async function alreadyPaid(cfg: BotConfig, thread: string, lang: Lang, renew: boolean, order: string): Promise<{ said: string | null; manual: boolean }> {
   let delivery: Delivery | null = null;
   try {
     delivery = await deliverSales(cfg, { first: order });
   } catch (err) {
     console.error("JoSe account server did not answer", err instanceof Error ? err.name : "error");
   }
-  if (delivery?.sent.includes(order)) return seenText(lang, renew);
+  const manual = adminDown(delivery?.adminSeen);
+  if (delivery?.sent.includes(order)) return { said: seenText(lang, renew), manual };
   // Paid, but the message did not get through: the next run writes it.
-  if (delivery?.failed.includes(order)) return T(lang, "✅ Pembayaranmu sudah masuk. Kabarnya menyusul di thread ini sebentar lagi.", "✅ We have your payment. It follows in this thread in a moment.");
-  return (await historyOf(cfg, thread))?.some(isDelivery) ? seenText(lang, renew) : null;
+  if (delivery?.failed.includes(order)) return { said: T(lang, "😸 Meong, pembayaranmu sudah masuk. Kabarnya menyusul di thread ini sebentar lagi.", "😸 Meow, we have your payment. It follows in this thread in a moment."), manual };
+  return { said: (await historyOf(cfg, thread))?.some(isDelivery) ? seenText(lang, renew) : null, manual };
 }
 
 // The buyer is whom the QR message or the reminder names, whoever presses.
@@ -161,7 +165,7 @@ async function freshQr(i: Interaction, lang: Lang, kind: Kind, threadLang: Lang,
   opening.add(buyer);
   try {
     // Asking for a QR for something already paid would start a second sale.
-    const paidFor = await alreadyPaid(cfg, thread, lang, kind === "renew", order);
+    const paidFor = (await alreadyPaid(cfg, thread, lang, kind === "renew", order)).said;
     if (paidFor) return say(paidFor);
     const sale = await openSale(door, { user: buyer, renew: kind === "renew" });
     if (!sale) return say(SHOP_TEXT.cannotOpen[lang]);
@@ -171,7 +175,8 @@ async function freshQr(i: Interaction, lang: Lang, kind: Kind, threadLang: Lang,
     await sendQr(cfg, thread, threadLang, kind, buyer, sale, pressed);
     await noted(sale.order, buyer, thread, kind, sale.amount);
     await stripPayButtons(cfg, thread, (await historyOf(cfg, thread)) ?? [], pressed);
-    return say(T(lang, `✅ QR baru sudah siap, berlaku sampai <t:${unix(sale.until)}:t>.`, `✅ Your new QR is ready, good until <t:${unix(sale.until)}:t>.`));
+    if (sale.place === null && sale.adminSeen === undefined) await newOrderCard(cfg, { order: sale.order, buyer: `<@${buyer}>`, amount: sale.amount, renew: kind === "renew" });
+    return say(T(lang, `😺 Meong! QR baru sudah siap, berlaku sampai <t:${unix(sale.until)}:t>.`, `😺 Meow! Your new QR is ready, good until <t:${unix(sale.until)}:t>.`));
   } finally {
     opening.delete(buyer);
   }
@@ -205,10 +210,10 @@ async function paid(i: Interaction, lang: Lang, renew: boolean, threadLang: Lang
   const presser = memberOf(i, cfg);
   const thread = i.channel_id;
   if (!cfg || !presser || !isSnowflake(thread)) return say(notHere(lang));
-  const paidFor = await alreadyPaid(cfg, thread, lang, renew, order);
-  if (paidFor) return say(paidFor);
+  const { said, manual } = await alreadyPaid(cfg, thread, lang, renew, order);
+  if (said) return say(said);
   const told = await tellOwner(cfg, { buyer: buyerOf(i, presser), renew, amount, thread, lang: threadLang, order });
-  return say(notSeenText(lang, renew, told));
+  return say(notSeenText(lang, renew, told, manual));
 }
 
 const isSnowflake = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);

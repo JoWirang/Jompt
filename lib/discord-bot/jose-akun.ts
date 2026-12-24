@@ -33,11 +33,11 @@ export interface BotDiscord {
   /** The thread the bot made for that sale. */
   placeSale(where: { order: string; place: string }): Promise<{ ok: boolean }>;
   /** Paid and not yet written to the buyer: at most 20. The same answer comes again until salesTold is called. */
-  salesToTell(): Promise<{ sales: PaidSale[] }>;
+  salesToTell(): Promise<{ sales: PaidSale[]; adminSeen?: number | null }>;
   /** Written where the buyer sees it. */
   salesTold(orders: string[]): Promise<{ ok: true }>;
   /** Unpaid and the QR runs out within 5 minutes: at most 20. The same answer comes again until salesReminded. */
-  salesEnding(): Promise<{ sales: { order: string; user: string; place: string; until: number }[] }>;
+  salesEnding(): Promise<{ sales: { order: string; user: string; place: string; until: number }[]; adminSeen?: number | null }>;
   /** The reminder is in the thread. A QR that is opened again later is reminded of again. */
   salesReminded(orders: string[]): Promise<{ ok: true }>;
   /** ONLY after the owner pressed that they saw the money come in. */
@@ -52,6 +52,7 @@ export interface OpenSale {
   picture: Uint8Array; // a PNG, ready to send
   until: number; // milliseconds: how long the QR is shown as good. A payment after that is still recognised.
   place: string | null; // the thread id, null when there is none yet
+  adminSeen?: number | null; // when JoSe Admin, which reads the payments, was last heard from (jose-admin.ts)
 }
 
 export interface PaidSale {

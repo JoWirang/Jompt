@@ -80,6 +80,18 @@ on. **Kirim ulang** reads the delivery message in the buyer's own thread and sho
 
 The shop's texts speak as its cat (a face at the start, "🐾 Jompt Cat" at the end), in both bots.
 
+### Is JoSe Admin running? (`jose-admin.ts`)
+
+Payments are only read while JoSe Admin runs on the owner's computer. The account server is asked to say when it last
+heard from it: `adminSeen` (milliseconds, `null` for never) on the answers of `openSale`, `salesToTell` and
+`salesEnding`, on both doors.
+
+- **While the server does not send it**: each new order (both shops) puts one card in `#pesanan-jose` that mentions the
+  owner, so that JoSe Admin can be started.
+- **Once it does**: silent for more than 10 minutes means off. The owner gets one card, and one more when it is back.
+  Buyers are told on the QR, in the reminder and after **Saya sudah bayar** that the check is done by hand. The
+  per-order card stops.
+
 ### Selling JoSe (`jose-shop.ts`, `jose-deliver.ts`)
 
 Sales are automatic. The account server makes the sale, its amount and the QR picture, and sees the money coming in
@@ -191,6 +203,7 @@ The same JoSe is also sold in Telegram, see [telegram-bot.md](telegram-bot.md). 
 | `lib/discord-bot/jose-shop.ts` | Selling JoSe: the offer, the private thread with the QR, "I have paid", the owner's button. |
 | `lib/discord-bot/jose-deliver.ts` + `app/api/discord/sales/route.ts` | The every-minute run that writes paid sales in their threads. |
 | `lib/discord-bot/jose-ui.ts` | The shop's cards and texts. |
+| `lib/discord-bot/jose-admin.ts` | The owner's alerts about JoSe Admin, for both shops. |
 | `lib/discord-bot/jose-menu-ui.ts`, `jose-menu.ts`, `jose-orders.ts` | The shop menu and the list of orders. |
 | `lib/discord-bot/jose-guild.ts` | The server owner and the channel list, for the JoSe files. |
 | `lib/discord-bot/jose-roles.ts` + `app/api/discord/roles/route.ts` | The 10-minute run that gives and takes the role Pembeli. |

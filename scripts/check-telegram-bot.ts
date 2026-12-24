@@ -167,6 +167,9 @@ let ending: { order: string; user: string; until: number }[] = [];
 let canRenew = true;
 let openError: string | null = null;
 let confirmAnswer: "done" | "held" | "unknown" = "done";
+// What the server says about JoSe Admin: heard just now, not for an hour, or nothing (a server that does not report it).
+let admin: "on" | "off" | "unsaid" = "on";
+const said = (): { adminSeen?: number } => (admin === "unsaid" ? {} : { adminSeen: admin === "on" ? Date.now() : Date.now() - 3_600_000 });
 const UNTIL = Date.UTC(2026, 11, 24, 3, 15); // 10.15 WIB
 const orderId = (user: string, renew: boolean) => `ord${user}${renew ? "r" : "n"}abcdef`.slice(0, 16);
 const door: BotTelegram = {
@@ -178,11 +181,11 @@ const door: BotTelegram = {
     doorLog.push({ method: "openSale", arg: wish });
     if (openError) throw new Error(openError);
     if (wish.renew && !canRenew) return { result: "cannot_renew" };
-    return { result: "open", order: orderId(wish.user, wish.renew), amount: 20000, qris: "000201", picture: new Uint8Array(PNG), until: UNTIL };
+    return { result: "open", order: orderId(wish.user, wish.renew), amount: 20000, qris: "000201", picture: new Uint8Array(PNG), until: UNTIL, ...said() };
   },
   async salesToTell() {
     doorLog.push({ method: "salesToTell", arg: null });
-    return { sales: toTell.slice(0, 20) };
+    return { sales: toTell.slice(0, 20), ...said() };
   },
   async salesTold(orders) {
     doorLog.push({ method: "salesTold", arg: orders });
@@ -191,7 +194,7 @@ const door: BotTelegram = {
   },
   async salesEnding() {
     doorLog.push({ method: "salesEnding", arg: null });
-    return { sales: ending };
+    return { sales: ending, ...said() };
   },
   async salesReminded(orders) {
     doorLog.push({ method: "salesReminded", arg: orders });
@@ -591,6 +594,43 @@ async function main() {
   delete env.TELEGRAM_GROUP;
   check("without a group name it is skipped", (await announceTelegram(news)) === "skipped");
   env.TELEGRAM_GROUP = "josebyjompt";
+
+  // ---- JoSe Admin ----
+  const titles = () => cards.map((c) => c.embeds?.[0]?.title ?? "");
+  admin = "unsaid";
+  cards = [];
+  rows.clear();
+  reset();
+  await handleUpdate(press(61, "buy:id:n"));
+  await handleUpdate(press(61, "buy:id:n"));
+  check(
+    "a server that does not report JoSe Admin: the owner is told of a new order, once",
+    cards.length === 1 && /Pesanan baru: pastikan JoSe Admin nyala/.test(titles()[0]) && cards[0].content === `<@${OWNER}>` && cards[0].embeds![0].fields!.some((f) => f.value === "Budi (Telegram)") && cards[0].embeds![0].fields!.some((f) => f.value === "Rp 20.000"),
+    cards,
+  );
+  admin = "on";
+  cards = [];
+  rows.clear();
+  reset();
+  await handleUpdate(press(62, "buy:id:n"));
+  check("JoSe Admin running: the usual QR, and no card for the owner", !String(did("sendPhoto")[0].p.caption).includes("lagi mati") && String(did("sendPhoto")[0].p.caption).includes("dikirim di sini, otomatis") && cards.length === 0, did("sendPhoto")[0]?.p.caption);
+  admin = "off";
+  rows.clear();
+  reset();
+  await handleUpdate(press(63, "buy:id:n"));
+  const offCaption = String(did("sendPhoto")[0].p.caption);
+  check("JoSe Admin off: the QR says checking is off and to press I have paid", offCaption.includes("Pengecekan otomatis lagi mati") && offCaption.includes("sesudah dicek") && !offCaption.includes("otomatis. Berlaku") && !offCaption.includes("nungguin") && offCaption.length <= 1024 && cards.length === 0, offCaption);
+  reset();
+  await handleUpdate(press(63, `paid:id:n:${orderId("63", false)}`));
+  check("and I have paid says it is checked by hand, with the owner's card", sentText()[0].includes("harus dicek manual") && !sentText()[0].includes("otomatis begitu masuk") && cards.length === 1, sentText());
+  ending = [{ order: orderId("63", false), user: "63", until: UNTIL }];
+  reset();
+  await remindTelegram();
+  check("and the reminder does not tell them just to wait", String(did("sendMessage")[0].p.text).includes("Tekan <b>Saya sudah bayar</b>") && !String(did("sendMessage")[0].p.text).includes("Tunggu saja"), did("sendMessage")[0]?.p.text);
+  admin = "on";
+  ending = [];
+  cards = [];
+  rows.clear();
 
   // ---- the token stays out of logs and errors ----
   printed.length = 0;

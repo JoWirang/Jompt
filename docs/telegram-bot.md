@@ -39,6 +39,9 @@ group.
 Only the server owner can press it. A buyer who blocked the bot after paying also makes a card; the code goes out by
 itself once they unblock.
 
+The owner is also told about JoSe Admin in that channel, and buyers on the QR while it is off: see "Is JoSe Admin
+running?" in [discord-bot.md](discord-bot.md).
+
 ## Settings (Cloudflare > Workers > jompt > Settings > Variables and Secrets)
 
 | Name | Kind | What it does |

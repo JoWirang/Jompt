@@ -12,6 +12,7 @@ export interface TelegramSale {
   qris: string;
   picture: Uint8Array; // PNG 520 x 520, ready to send
   until: number; // milliseconds. A payment after that is still recognised.
+  adminSeen?: number | null; // when JoSe Admin, which reads the payments, was last heard from (jose-admin.ts)
 }
 
 export interface TelegramPaidSale {
@@ -26,10 +27,10 @@ export interface BotTelegram {
    *  Throws "no_qris" or "busy". */
   openSale(wish: { user: string; renew: boolean }): Promise<TelegramSale | { result: "cannot_renew" }>;
   /** Paid and not yet sent: at most 20. The same answer comes again until salesTold is called. */
-  salesToTell(): Promise<{ sales: TelegramPaidSale[] }>;
+  salesToTell(): Promise<{ sales: TelegramPaidSale[]; adminSeen?: number | null }>;
   salesTold(orders: string[]): Promise<{ ok: true }>;
   /** Unpaid and the QR runs out within 5 minutes. The same answer comes again until salesReminded. */
-  salesEnding(): Promise<{ sales: { order: string; user: string; until: number }[] }>;
+  salesEnding(): Promise<{ sales: { order: string; user: string; until: number }[]; adminSeen?: number | null }>;
   salesReminded(orders: string[]): Promise<{ ok: true }>;
   /** ONLY after the owner pressed that they saw the money come in. */
   confirmSale(sale: { order: string; asNew?: boolean }): Promise<{ result: "done" | "held" | "unknown" }>;

@@ -4,6 +4,7 @@
 // really went out.
 import "server-only";
 import { botConfig } from "@/lib/discord-bot/api";
+import { adminDown } from "@/lib/discord-bot/jose-admin";
 import { closeCards } from "@/lib/discord-bot/jose-deliver";
 import { telegramDoor, type TelegramPaidSale } from "./akun";
 import { botToken, isBlocked, TelegramError, tg } from "./api";
@@ -20,6 +21,7 @@ export interface TgDelivery {
   failed: string[];
   blocked: string[]; // the buyer blocked the bot
   busy: string[]; // another run is sending it right now
+  adminSeen?: number | null; // from the account server (jose-admin.ts)
 }
 const nothing = (): TgDelivery => ({ pending: 0, sent: [], failed: [], blocked: [], busy: [] });
 const why = (err: unknown) => (err instanceof Error ? err.message : "error");
@@ -60,8 +62,8 @@ async function send(sale: TelegramPaidSale, info: TgOrder | undefined): Promise<
 export async function deliverTelegram(opts: { first?: string; keepCard?: string } = {}): Promise<TgDelivery> {
   const door = telegramDoor();
   if (!door || !botToken()) return nothing();
-  const { sales } = await door.salesToTell();
-  const out = { ...nothing(), pending: sales.length };
+  const { sales, adminSeen } = await door.salesToTell();
+  const out: TgDelivery = { ...nothing(), pending: sales.length, adminSeen };
   const due = sales.filter((s) => s.order === opts.first || (later.get(s.order) ?? 0) <= Date.now());
   out.blocked = sales.filter((s) => !due.includes(s)).map((s) => s.order);
   if (!due.length) return out;
@@ -121,7 +123,7 @@ export async function deliverTelegram(opts: { first?: string; keepCard?: string 
 export async function remindTelegram(): Promise<TgDelivery> {
   const door = telegramDoor();
   if (!door || !botToken()) return nothing();
-  const { sales } = await door.salesEnding();
+  const { sales, adminSeen } = await door.salesEnding();
   const out = { ...nothing(), pending: sales.length };
   if (!sales.length) return out;
   const orders = await tgStore()
@@ -133,7 +135,7 @@ export async function remindTelegram(): Promise<TgDelivery> {
     const kind = info?.kind ?? "n";
     try {
       // Without knowing what is being bought there is no button: a new QR needs to know it.
-      await tg("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind), parse_mode: "HTML", ...(info ? { reply_markup: reminderKeyboard(lang, kind, sale.order) } : {}) });
+      await tg("sendMessage", { chat_id: sale.user, text: reminderText(lang, kind, adminDown(adminSeen)), parse_mode: "HTML", ...(info ? { reply_markup: reminderKeyboard(lang, kind, sale.order) } : {}) });
       out.sent.push(sale.order);
     } catch (err) {
       if (isBlocked(err)) out.sent.push(sale.order);
