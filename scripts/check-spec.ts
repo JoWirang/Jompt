@@ -255,6 +255,13 @@ for (const [text, siteType, want] of [
   const own = prepareSpec(gojo, shown);
   if (own.brief.palette.mode !== "template" || own.brief.palette.tokens.bg !== "#F5F2EB") fail("reference look", "with no colour wish the template's colours are not used");
   if (prepareSpec({ ...gojo, colors: "Match my topic" }, shown).brief.palette.mode !== "mood") fail("reference look", "“Match my topic” does not pick a topic palette");
+  // Custom colours still win, including casual Indonesian where "sama" means "and".
+  for (const colors of ["merah sama hitam", "hitam sama emas", "merah dan hitam", "#ff0000 sama #000000"]) {
+    if (prepareSpec({ ...gojo, colors }, shown).brief.palette.mode !== "owner") fail("custom colours", `“${colors}” is ignored`);
+  }
+  for (const colors of ["sama seperti template", "samain aja", "keep the same"]) {
+    if (prepareSpec({ ...gojo, colors }, shown).brief.palette.mode !== "template") fail("custom colours", `“${colors}” does not keep the template's colours`);
+  }
 
   const plan = parseBlueprint(
     JSON.stringify({

@@ -195,9 +195,10 @@ export function planPalette(opts: {
   const chosenName = colors.trim().toLowerCase().startsWith(PALETTE_PREFIX.trim().toLowerCase()) ? colors.trim().slice(PALETTE_PREFIX.trim().length).replace(/^:/, "").trim() : "";
   const chosen = opts.mood ?? (chosenName ? moodByName(archetype, chosenName) : null);
   const wantsTopic = !chosen && colors.trim().toLowerCase() === MATCH_TOPIC_COLORS.toLowerCase();
-  // With no colour wish the site looks like the template the owner picked.
+  // With no colour wish the site looks like the template the owner picked. "sama" also means
+  // "and" in casual Indonesian ("merah sama hitam"), so a named or hex colour wins over these words.
   const wantsTemplate =
-    !chosen && !wantsTopic && (!colors.trim() || colors.trim() === KEEP_TEMPLATE_COLORS || (/\b(template|keep|same|sama)\b/i.test(colors) && !/#[0-9a-f]{3,6}/i.test(colors)));
+    !chosen && !wantsTopic && (!colors.trim() || colors.trim() === KEEP_TEMPLATE_COLORS || (/\b(template|keep|same|sama|samain|samakan)\b/i.test(colors) && !parseOwnerColours(colors)));
   const owner = !chosen && !wantsTopic && !wantsTemplate ? parseOwnerColours(colors) : null;
   const reference = opts.reference ?? null;
   const templateTokens = reference?.tokens ?? template;
