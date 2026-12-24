@@ -6,7 +6,7 @@ import { NO_STORE } from "@/lib/security";
 
 export const runtime = "nodejs";
 
-// POST /api/discord/welcome — DM whoever joined in the last 10 minutes. Called by the cron trigger (worker.ts)
+// POST /api/discord/welcome — greet and DM whoever joined in the last minute. Called by the cron trigger (worker.ts)
 // with the admin secret; { "at": <ms> } is the time the trigger was due, so windows neither overlap nor gap.
 export async function POST(req: Request) {
   const denied = await adminGate(req);

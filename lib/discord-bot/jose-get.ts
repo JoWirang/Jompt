@@ -5,6 +5,7 @@ import "server-only";
 import { botConfig, type BotConfig, type MessageBody } from "./api";
 import { giveRole, isUserId, joseDoor, rolesOf } from "./jose-akun";
 import { askCode, blockedText, codeLines, codeTitle, DONE, downloadLabel, failedText, getLabel } from "./jose-free";
+import { greetNewcomer } from "./greet";
 import { FOOTER } from "./look";
 import { reply } from "./search";
 import type { Lang } from "./text";
@@ -41,7 +42,7 @@ export function codeMessage(lang: Lang, code: string, used: boolean, download: s
 async function openRooms(cfg: BotConfig, user: string, has: string[]): Promise<void> {
   try {
     const { verified } = await rolesOf(cfg);
-    if (verified && !has.includes(verified)) await giveRole(cfg, user, verified);
+    if (verified && !has.includes(verified) && (await giveRole(cfg, user, verified))) await greetNewcomer(cfg, user);
   } catch (err) {
     console.error("Roles could not be read", err instanceof Error ? err.message : err);
   }

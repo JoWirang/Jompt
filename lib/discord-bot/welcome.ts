@@ -1,14 +1,16 @@
-// The welcome DM. Without a permanent connection the bot is not told about joins, so a cron trigger asks for
-// the member list every 10 minutes and writes to whoever joined in that window. Needs the Server Members
-// Intent. The database is only touched when somebody new is there, so it is not kept awake for nothing.
+// Welcoming whoever joins: a greeting in #verifikasi and a DM. Without a permanent connection the bot is not told
+// about joins, so a cron trigger asks for the member list every minute and welcomes whoever joined in that minute.
+// Needs the Server Members Intent. The database is only touched when somebody new is there, so it is not kept awake
+// for nothing.
 import "server-only";
 import { DISCORD_BONUS } from "@/lib/prd/config";
 import { SITE } from "@/lib/site";
 import { discord, sendDm, type BotConfig } from "./api";
+import { greetJoined } from "./greet";
 import { slug, VERIFY_CHANNEL } from "./names";
 import { loadConfig, type Q } from "./store";
 
-export const WELCOME_WINDOW_MS = 10 * 60 * 1000;
+export const WELCOME_WINDOW_MS = 60 * 1000; // how often the job runs (worker.ts)
 const PER_RUN = 10;
 
 // verifyChannel: the id of #verifikasi when the server has that channel (then it is the first place to go).
@@ -61,6 +63,7 @@ export async function welcomeNewMembers(cfg: BotConfig, until: number, q?: Q): P
   } catch {
     /* the usual text is fine */
   }
+  if (verifyChannel) await greetJoined(cfg, verifyChannel, fresh.map((m) => m.user.id));
   const text = welcomeText(await loadConfig(q), verifyChannel);
   let sent = 0;
   for (const m of fresh) {

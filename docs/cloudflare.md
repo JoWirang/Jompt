@@ -19,9 +19,10 @@ only host.
 
 `cf:build` runs `next build` through OpenNext, then
 `scripts/cloudflare-assets.mjs`, which copies the data the server reads
-(prompt records, the card index, a search index and every
-`sites/<gallery>/<slug>/index.html`) into the Worker's static assets under
-`/_files/`. Workers have no file system, so `lib/files.ts` reads those files
+(prompt records, the card index, a search index and the
+`sites/<gallery>/<slug>/index.html` of every rebuilt template) into the Worker's static assets under
+`/_files/`. To stay under the asset file limit, files no page shows are left out: previews of
+templates that are not rebuilt, and thumbnails of templates that have a screenshot of the real site. Workers have no file system, so `lib/files.ts` reads those files
 through the `ASSETS` binding on Cloudflare and from disk everywhere else.
 
 The Worker's entry point is `worker.ts` (`main` in `wrangler.jsonc`): it re-exports the OpenNext worker from

@@ -5,6 +5,7 @@
 // The code is never repeated in an answer, a log or the mod-log. Every answer is private.
 import "server-only";
 import { botConfig, discord, type BotConfig } from "./api";
+import { greetNewcomer } from "./greet";
 import { giveRole, isUserId, joseDoor, rolesOf } from "./jose-akun";
 import { looksLikePurchaseCode } from "./jose-secrets";
 import { JOSE, slug } from "./names";
@@ -36,19 +37,23 @@ async function startHere(cfg: BotConfig, lang: Lang): Promise<string> {
 }
 
 // The role that opens the Jompt rooms, for somebody who does not use JoSe (the last verification button).
-export async function openJomptRooms(cfg: BotConfig, user: string, lang: Lang): Promise<string> {
+// had: the member's roles as they were, so that only somebody new to the Jompt rooms is greeted.
+export async function openJomptRooms(cfg: BotConfig, user: string, lang: Lang, had: string[] = []): Promise<string> {
   let role: string | null = null;
   try {
     role = (await rolesOf(cfg)).verified;
   } catch (err) {
     console.error("Roles could not be read", err instanceof Error ? err.message : err);
   }
-  if (role && (await giveRole(cfg, user, role))) return T(lang, "😺 Meong! Selamat datang, ruang Jompt sudah terbuka.", "😺 Meow! Welcome, the Jompt rooms are open.");
+  if (role && (await giveRole(cfg, user, role))) {
+    if (!had.includes(role)) await greetNewcomer(cfg, user);
+    return T(lang, "😺 Meong! Selamat datang, ruang Jompt sudah terbuka.", "😺 Meow! Welcome, the Jompt rooms are open.");
+  }
   return T(lang, "😿 Maaf, bot belum bisa memberi perannya, jadi ruangnya belum terbuka. Coba tekan tombolnya lagi sebentar lagi, atau tanya admin.", "😿 Sorry, the bot could not give the role yet, so the rooms are not open. Try the button again in a moment, or ask an admin.");
 }
 
 // The whole answer to somebody who typed a code. The roles are given here too.
-export async function connectWithCode(cfg: BotConfig, user: string, typed: string, lang: Lang): Promise<string> {
+export async function connectWithCode(cfg: BotConfig, user: string, typed: string, lang: Lang, had: string[] = []): Promise<string> {
   const code = typed.trim().slice(0, 40);
   const wrong = T(lang, "😿 Kode ini salah atau sudah kedaluwarsa. Buka JoSe, Pengaturan, Sambungkan, lalu ambil kode baru.", "😿 This code is wrong or too old. Open JoSe, Settings, Connect, and get a new one.");
   if (!code) return wrong;
@@ -81,6 +86,7 @@ export async function connectWithCode(cfg: BotConfig, user: string, typed: strin
   }
   const verifiedOk = ids.verified ? await giveRole(cfg, user, ids.verified) : false;
   if (!ids.verified) console.error("The role that opens the Jompt rooms was not found");
+  if (verifiedOk && !had.includes(ids.verified!)) await greetNewcomer(cfg, user);
 
   if (!result.active) {
     return verifiedOk
@@ -108,5 +114,5 @@ export async function connectCommand(i: Interaction, lang: Lang) {
   const user = memberOf(i, cfg);
   if (!user || !cfg) return say(notHere(lang));
   const raw = optionValue(i, "kode") ?? optionValue(i, "code") ?? i.data?.options?.[0]?.value;
-  return say(await connectWithCode(cfg, user, typeof raw === "string" ? raw : "", lang));
+  return say(await connectWithCode(cfg, user, typeof raw === "string" ? raw : "", lang, i.member?.roles ?? []));
 }

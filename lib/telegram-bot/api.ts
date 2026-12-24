@@ -56,6 +56,7 @@ export interface TgMessage {
   text?: string;
   caption?: string;
   photo?: unknown[];
+  new_chat_members?: TgUser[];
 }
 
 export interface TgUpdate {

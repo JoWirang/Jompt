@@ -31,7 +31,7 @@ language (English or Indonesian); the public panels and posts are in English.
 | Weekly build challenge | Every new ISO week a theme is posted in `#weekly-challenge`. The showcase post with the most 🔥 from the week before wins the Arlene role and 3 bonus tokens. |
 | Points and ranks | 1 per message (5 a day at most), 2 per reaction received (10 per message at most), 10 per showcase. 50 points = Lasagna Cat, 150 = Nermal (members with the Kitten role). Roles are only added, never removed. |
 | Token events | `/event tokens slots [hours] [title]` posts a **Claim tokens** button. A claim needs the Kitten role, a Discord account at least 7 days old and a connected Jompt account; one claim per member per event. |
-| Welcome DM | Within 10 minutes of joining: how to get tokens, short rules, where to go. |
+| Welcome | Within a minute of joining: a greeting in `#verifikasi` (one at a time) and a DM (how to get tokens, short rules, where to go). Another greeting in `#general` when the member opens the Jompt rooms (`greet.ts`). |
 | Referrals | A newcomer (joined in the last 14 days, account 7+ days old) presses **A friend invited me** and picks who. Once both have connected Discord on the site, the inviter gets +1 token, at most 5 a month. |
 | Monthly badge | The most voted showcase of the month gets the **Best Showcase** role until the next month. |
 | Fulfilled requests | Pressing **Done** announces the request in `#announcements` and DMs the member who asked. |
@@ -90,7 +90,7 @@ when moving between screens. The bot speaks as its cat (a face at the start, "�
 | `/sambung code` (alias `/connect`) | A JoSe user opens JoSe (Settings, Connect), gets a code such as `D92Z-BSWJ` (one use, 15 minutes) and types it here. Everyone in the server may use it; the answer is always private. The code goes to the account server through the inner door, together with the user id of the signed interaction (never one from an option). Account on: the role JoSe is given at once. Switched off: no role. Wrong or old code, too many tries, and "server cannot be reached" each have their own answer in Indonesian and English. If giving the role fails the member hears it follows within 10 minutes. The typed code is never repeated or logged. |
 | Verification channel | When a channel called `verifikasi` exists (emoji in front is fine), the 10-minute run keeps one card there (one read per run; edited in place when the text changes, never posted twice). **Dapatkan JoSe gratis** shows the code. **Sambungkan JoSe** opens a box for the short code and then does exactly what `/sambung` does (`connectWithCode` in `jose-connect.ts`). **Buka ruang Jompt** only gives the role that opens the Jompt rooms. **Menu** opens the menu. That role is **Kitten**, because the +3 bonus, token events, ranks and the bot itself already need it (`VERIFIED_ROLE` in `names.ts`; `JOSE_MEMBER_ROLE_ID` overrides it with an id). A pasted JoSe code (`JOSE-…`) is never passed to the account server; the answer says which code to use. When Discord refuses a role the answer says so and never claims a room is open. Nothing happens in a server without that channel. |
 | The role by itself | Every 10 minutes (`/api/discord/roles`) the bot asks the account server whose role is not as it should be (at most 20), gives or takes the role (whoever is given JoSe is given Kitten too; taking JoSe leaves Kitten), and reports what worked. A run with nothing to do is one call through the door and nothing else. Member left the server (Discord 10007): reported done. 403 (role order or permission): the run stops and reports nothing, the error is logged. 429 or 5xx: not reported, the next run tries again. People who got the role by hand are never touched. |
-| Welcome DM | Points to the free button in `#verifikasi` and to `#jose-mulai-di-sini`. |
+| Welcome | The greetings and the DM point to the free button (`welcome.ts`, `greet.ts`). |
 
 **The door to the account server.** The JoSe account server is the Worker `jose-akun` in the same Cloudflare account. The site reaches it through the service binding `JOSE_AKUN` (`wrangler.jsonc`, entrypoint `BotDiscord`), an inner door the internet cannot reach: no address, no key, no HTTP route to add. The methods the bot uses (`freeCode`, `connectMember`, `roleChanges`, `rolesDone`) are typed in `lib/discord-bot/jose-akun.ts` and `jose-free.ts`. The bot never receives an email address and never asks a member for one. The server remembers who has which code and role, so the bot has no table for this. Needed in Discord: the bot's role has *Manage Roles* and sits **above** `JoSe`.
 
@@ -116,7 +116,7 @@ JoSe is also given out in Telegram, see [telegram-bot.md](telegram-bot.md).
 
 ## Limits of running without a server
 
-- **The welcome DM can take up to 10 minutes.** Being told of a join at once needs Discord's Gateway, a permanent
+- **The welcome can take about a minute.** Being told of a join at once needs Discord's Gateway, a permanent
   connection; the bot asks for the member list instead. Members with closed DMs get none (the welcome panel says
   the same things).
 - **Activity points are counted twice a day** from the last 100 messages of each community channel, not live.
@@ -137,7 +137,7 @@ JoSe is also given out in Telegram, see [telegram-bot.md](telegram-bot.md).
 | `lib/discord-bot/search.ts` | Template search answers. |
 | `lib/discord-bot/store.ts` | SQL for the community tables (`discord_*`, created automatically). |
 | `lib/discord-bot/jobs.ts` | Points, rank roles, referrals, weekly challenge, monthly badge. |
-| `lib/discord-bot/welcome.ts` + `app/api/discord/welcome/route.ts` | Welcome DM. |
+| `lib/discord-bot/welcome.ts`, `greet.ts` + `app/api/discord/welcome/route.ts` | The welcome: greetings and DM. |
 | `lib/discord-bot/staff.ts`, `audit.ts` | `/stats`, `/reel`, the action log. |
 | `lib/discord-bot/provision.ts` | Finds the channels and roles, creates the missing channels, posts the panels. |
 | `lib/discord-bot/drops.ts` | New-template notice. |
@@ -156,7 +156,7 @@ JoSe is also given out in Telegram, see [telegram-bot.md](telegram-bot.md).
 | `lib/discord-bot/names.ts` | Channel names without emoji (`slug`), the JoSe channel names. |
 | `lib/discord-bot/setup.ts` + `app/api/discord/setup/route.ts` | Setup actions (admin secret). |
 | `app/api/discord/tick/route.ts` | Runs the notice and the jobs (admin secret). Called by the cron triggers. |
-| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), every 10 minutes (the Telegram webhook and texts, the role JoSe, welcome DM, then the JoSe channels). |
+| `worker.ts` | OpenNext's worker plus the `scheduled` handler. UTC crons: `0 3,15` (notice, points, ranks, referrals), `20 3,15` (weekly, monthly), every minute (the welcome; every 10th minute also the Telegram webhook and texts, the role JoSe, then the JoSe channels). |
 | `scripts/check-discord-bot.ts` | `npm run discord-bot:check`: offline checks with a fake Discord. |
 
 ## Settings (Cloudflare > Workers > jompt > Settings > Variables and Secrets)

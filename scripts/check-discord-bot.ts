@@ -10,7 +10,7 @@ import { accountAgeDays, isoWeek, issueDraft, issueText, isStaff, safeLink, wort
 import { deferralOf, deferredAnswer, finishInteraction, isSearch } from "../lib/discord-bot/defer";
 import { instagramLink } from "../lib/discord-bot/staff";
 import type { Q } from "../lib/discord-bot/store";
-import { welcomeText } from "../lib/discord-bot/welcome";
+import { welcomeNewMembers, welcomeText } from "../lib/discord-bot/welcome";
 import { awardsFrom } from "../lib/discord-bot/jobs";
 import { missingPermissions, slug as slugOf } from "../lib/discord-bot/provision";
 import { ensureAutomod, ensureJoseRule, joseExempt, joseRuleBody, JOSE_BLOCK_NOTE, JOSE_RULE, ruleBody, ruleSpecs } from "../lib/discord-bot/automod";
@@ -54,6 +54,7 @@ let knownCommands: unknown[] = [];
 let guildCalls = 0;
 let denyDelete = false;
 let guildRoles: { id: string; name: string }[] = [];
+let guildMembers: unknown[] = [];
 // The shop: which channels keep their posts (threads and #pesanan-jose) and what fails.
 const threads = new Set<string>(); // channels whose posts are kept and can be read back
 const gone = new Set<string>(); // deleted threads
@@ -126,6 +127,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   }
   if (path === "/users/@me/channels") return json({ id: "999000999000999000" });
   if (/^\/guilds\/\d+\/channels$/.test(path)) return json(guildChannels);
+  if (/^\/guilds\/\d+\/members$/.test(path)) return json(guildMembers);
   if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE") return denyDelete ? json({ message: "Missing Permissions", code: 50013 }, 403) : new Response(null, { status: 204 });
   if (/\/channels\/\d+\/messages$/.test(path)) return (init.method ?? "GET") === "GET" ? json(channelMessages[path.split("/")[2]] ?? []) : json({ id: "42" });
   if (/^\/guilds\/\d+$/.test(path)) {
@@ -751,6 +753,46 @@ async function main() {
     const r = await pressFree(old);
     check(`free: an old payment button (${old}) says JoSe is free now and offers the code, without asking the server`, /sekarang gratis/.test(r.data?.content ?? "") && r.data?.flags === 64 && buttonsOf(r)[0].custom_id === "jose:free" && doorLog.length === 0, r);
   }
+
+  // ---- the greeting in #general ----
+  const GENERAL_CH = guildChannels.find((c) => /general/.test(c.name))!.id;
+  const hellos = () => postsTo(GENERAL_CH).map((c) => c.body as { content: string; allowed_mentions: { parse: string[]; users: string[] } });
+  const NEWCOMER = "600000000000000001";
+  const newcomer = (customId: string, roles: string[] = [], user = NEWCOMER) => handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: user }, roles }, data: { custom_id: customId } }) as Promise<Any>;
+  calls.length = 0;
+  await newcomer("jose:v:free");
+  check("greeting: somebody new to the Jompt rooms is greeted once in #general, in both languages, pinging only them, with no code", hellos().length === 1 && hellos()[0].content.includes(`<@${NEWCOMER}>`) && /Miaw, selamat datang/.test(hellos()[0].content) && /Glad you are here/.test(hellos()[0].content) && !hellos()[0].content.includes("JOSE-") && JSON.stringify(hellos()[0].allowed_mentions) === JSON.stringify({ parse: [], users: [NEWCOMER] }), calls);
+  calls.length = 0;
+  await newcomer("jose:v:free");
+  await newcomer("jose:v:other", [KITTEN], "600000000000000002");
+  check("greeting: not twice for a double press, and not for somebody who already has the rooms", hellos().length === 0, hellos());
+  calls.length = 0;
+  await newcomer("jose:v:other", [], "600000000000000003");
+  check("greeting: 'Just join' greets too", hellos().length === 1 && hellos()[0].content.includes("<@600000000000000003>"), calls);
+
+  // ---- somebody joins ----
+  const JOIN_CH = "400000000000000020";
+  const beforeChannels = guildChannels;
+  guildChannels = [...beforeChannels, { id: JOIN_CH, name: "✅・verifikasi", type: 0 }];
+  const minuteEnd = Date.parse("2026-12-24T12:01:00Z");
+  const joined = (id: string, secondsBefore: number, bot = false) => ({ user: { id, bot }, joined_at: new Date(minuteEnd - secondsBefore * 1000).toISOString() });
+  guildMembers = [joined("700000000000000001", 30), joined("700000000000000002", 90), joined("700000000000000003", 10, true)];
+  channelMessages = { [JOIN_CH]: [{ id: "900000000000000001", author: { bot: true }, content: "😻 Miaw, selamat datang <@1>!" }, { id: "900000000000000002", author: { bot: true }, content: "" }] };
+  calls.length = 0;
+  const run = await welcomeNewMembers({ token: "t.o.k", applicationId: "111222333444555666", guildId: GUILD }, minuteEnd, (async () => []) as never);
+  const hi = postsTo(JOIN_CH).map((c) => c.body as { content: string; allowed_mentions: { users: string[] } });
+  check(
+    "join: whoever joined in the last minute (no bots) is greeted in #verifikasi before taking any role, pinged, and gets the DM",
+    run.joined === 1 && run.sent === 1 && hi.length === 1 && hi[0].content.includes("<@700000000000000001>") && !hi[0].content.includes("700000000000000002") && JSON.stringify(hi[0].allowed_mentions.users) === '["700000000000000001"]' && roleCalls().length === 0,
+    calls,
+  );
+  check("join: the greeting before is removed, the message with the buttons stays", calls.filter((c) => c.method === "DELETE").map((c) => c.path).join() === `/channels/${JOIN_CH}/messages/900000000000000001`, calls);
+  guildMembers = [];
+  calls.length = 0;
+  await welcomeNewMembers({ token: "t.o.k", applicationId: "111222333444555666", guildId: GUILD }, minuteEnd, (async () => []) as never);
+  check("join: nobody new, one look and nothing else", calls.length === 1, calls);
+  guildChannels = beforeChannels;
+  channelMessages = {};
 
   // ---- the menu ----
   type MenuCard = { type: number; data?: { flags?: number; components?: { type: number; components: unknown[] }[] } };
