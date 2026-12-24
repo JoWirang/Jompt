@@ -5,6 +5,7 @@ import { discord, MESSAGE_FLAGS, type MessageBody } from "./api";
 import { handleInteraction } from "./commands";
 import { isStaff } from "./community";
 import { joseDeferral } from "./jose";
+import { menuScreenOf } from "./jose-menu";
 import { canonicalCommand } from "./names";
 import type { Interaction } from "./types";
 
@@ -21,6 +22,7 @@ export function deferralOf(i: Interaction): Deferral | null {
   if (i.type === 2) {
     if (name === "token" || name === "rank") return mine;
     if (name === "tanya" || name === "rilis") return joseDeferral.command(name, i);
+    if (menuScreenOf(name)) return mine; // the shop menu reads the database, Discord and the JoSe server
     if (name === "sambung") return mine; // the door to the JoSe server and the role are Discord and network calls
     // Admin commands: anyone else gets the refusal at once. An event is the only public answer.
     if ((name === "stats" || name === "reel") && isStaff(i, null)) return mine;
@@ -52,10 +54,13 @@ export async function finishInteraction(i: Interaction, d: Deferral): Promise<vo
   try {
     const res = (await handleInteraction(i)) as { type: number; data?: MessageBody };
     const body: MessageBody = { ...res.data };
+    // The "only you" mark was set when deferring; a card of layout components has to say so again.
+    const layout = (body.flags ?? 0) & MESSAGE_FLAGS.COMPONENTS_V2;
     delete body.flags;
+    if (layout) body.flags = layout;
     const base = `/webhooks/${i.application_id}/${i.token}`;
     // A button that was to update its message, but the answer is a private note (e.g. "mods only").
-    if (d.type === 6 && res.type !== 7) await discord("POST", base, "", { ...body, flags: MESSAGE_FLAGS.EPHEMERAL });
+    if (d.type === 6 && res.type !== 7) await discord("POST", base, "", { ...body, flags: MESSAGE_FLAGS.EPHEMERAL | layout });
     else await discord("PATCH", `${base}/messages/@original`, "", body);
   } catch (err) {
     console.error("Discord follow-up failed", err instanceof Error ? err.message : err);

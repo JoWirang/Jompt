@@ -9,6 +9,7 @@ import "server-only";
 import { botConfig, discord, type BotConfig, type Embed, type MessageBody } from "./api";
 import { field, modal } from "./community";
 import { connectWithCode, memberOf, notHere, openJomptRooms } from "./jose-connect";
+import { OPEN_MENU } from "./jose-menu-ui";
 import { salesState } from "./jose-shop";
 import { WANT_BUTTON } from "./jose-ui";
 import { COLOR } from "./look";
@@ -33,7 +34,7 @@ export function verifyPanel(sales = false): MessageBody & { content: string; emb
     embeds: [
       {
         title: "🐾 Selamat datang di Jompt!",
-        description: "Pilih dulu, supaya ruangnya terbuka.\n*Welcome! Pick one first so the rooms open.*",
+        description: "😺 Meong! Pilih dulu, supaya ruangnya terbuka.\n*Meow! Welcome, pick one first so the rooms open.*",
         color: COLOR,
         thumbnail: { url: `${SITE.url}/apple-icon.png` },
         fields: [
@@ -51,6 +52,8 @@ export function verifyPanel(sales = false): MessageBody & { content: string; emb
           { type: 2, style: 1, label: "🛒 Saya pembeli JoSe · I bought JoSe", custom_id: BUYER_BUTTON },
           ...(sales ? [{ type: 2, style: 3, label: "🛍️ Saya ingin beli JoSe · Buy JoSe", custom_id: WANT_BUTTON }] : []),
           { type: 2, style: 2, label: "👋 Saya bukan pembeli · I did not buy it", custom_id: OTHER_BUTTON },
+          // The shop menu: commands cannot be typed in this channel.
+          ...(sales ? [{ type: 2, style: 2, label: "🏪 Menu toko · Shop menu", custom_id: OPEN_MENU }] : []),
         ],
       },
     ],

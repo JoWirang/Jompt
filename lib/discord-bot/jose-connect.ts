@@ -44,7 +44,7 @@ export async function openJomptRooms(cfg: BotConfig, user: string, lang: Lang): 
   } catch (err) {
     console.error("Roles could not be read", err instanceof Error ? err.message : err);
   }
-  if (role && (await giveRole(cfg, user, role))) return T(lang, "😺 Selamat datang! Ruang Jompt sudah terbuka.", "😺 Welcome! The Jompt rooms are open.");
+  if (role && (await giveRole(cfg, user, role))) return T(lang, "😺 Meong! Selamat datang, ruang Jompt sudah terbuka.", "😺 Meow! Welcome, the Jompt rooms are open.");
   return T(lang, "😿 Maaf, bot belum bisa memberi perannya, jadi ruangnya belum terbuka. Coba tekan tombolnya lagi sebentar lagi, atau tanya admin.", "😿 Sorry, the bot could not give the role yet, so the rooms are not open. Try the button again in a moment, or ask an admin.");
 }
 
@@ -55,7 +55,7 @@ export async function connectWithCode(cfg: BotConfig, user: string, typed: strin
   if (!code) return wrong;
   // The long purchase code is a secret and not what is asked for: it never reaches the account server.
   if (looksLikePurchaseCode(code)) {
-    return T(lang, "🔒 Itu kode pembelian. Yang dipakai di sini kode pendek dari JoSe: Pengaturan, Role Pembeli, Sambungkan.", "🔒 That is a purchase code. What is used here is the short code from JoSe: Settings, Buyer role, Connect.");
+    return T(lang, "🙀 Meong, itu kode pembelian. Yang dipakai di sini kode pendek dari JoSe: Pengaturan, Role Pembeli, Sambungkan.", "🙀 Meow, that is a purchase code. What is used here is the short code from JoSe: Settings, Buyer role, Connect.");
   }
 
   const door = joseDoor();
@@ -70,7 +70,7 @@ export async function connectWithCode(cfg: BotConfig, user: string, typed: strin
   if (result.result === "wrong_code") return wrong;
   if (result.result === "slow_down") {
     const minutes = Math.max(1, Math.ceil((Number(result.waitMs) || 0) / 60000));
-    return T(lang, `⏳ Terlalu banyak percobaan. Coba lagi ${minutes} menit lagi.`, `⏳ Too many tries. Try again in ${minutes} minutes.`);
+    return T(lang, `😾 Terlalu banyak percobaan. Coba lagi ${minutes} menit lagi.`, `😾 Too many tries. Try again in ${minutes} minutes.`);
   }
 
   // Connected. Give what the subscription allows; when Discord refuses, say so and never claim a room is open.
@@ -98,8 +98,8 @@ export async function connectWithCode(cfg: BotConfig, user: string, typed: strin
       /* the next scheduled run reports it; giving the role again changes nothing */
     }
   }
-  if (buyerOk && verifiedOk) return T(lang, "✅ Berhasil. Role Pembeli sudah kamu dapat, ruang pembeli sekarang terbuka.", "✅ Done. You now have the buyer role and the rooms for buyers are open.") + (await startHere(cfg, lang));
-  if (buyerOk) return T(lang, "⚠️ Kodenya benar dan role Pembeli sudah kamu dapat, tapi bot belum bisa membuka ruang Jompt. Coba lagi sebentar lagi atau tanya admin.", "⚠️ The code is right and you have the buyer role, but the bot could not open the Jompt rooms yet. Try again in a moment or ask an admin.") + (await startHere(cfg, lang));
+  if (buyerOk && verifiedOk) return T(lang, "😻 Berhasil! Role Pembeli sudah kamu dapat, ruang pembeli sekarang terbuka.", "😻 Done! You now have the buyer role and the rooms for buyers are open.") + (await startHere(cfg, lang));
+  if (buyerOk) return T(lang, "😼 Kodenya benar dan role Pembeli sudah kamu dapat, tapi bot belum bisa membuka ruang Jompt. Coba lagi sebentar lagi atau tanya admin.", "😼 The code is right and you have the buyer role, but the bot could not open the Jompt rooms yet. Try again in a moment or ask an admin.") + (await startHere(cfg, lang));
   if (verifiedOk) return T(lang, "😺 Akunmu tersambung dan ruang Jompt sudah terbuka. Role Pembeli menyusul paling lama 10 menit.", "😺 Your account is connected and the Jompt rooms are open. The buyer role follows within 10 minutes.");
   return T(lang, "😺 Akunmu tersambung. Role Pembeli menyusul paling lama 10 menit. Kalau ruang Jompt belum terbuka, coba lagi nanti atau tanya admin.", "😺 Your account is connected. The buyer role follows within 10 minutes. If the Jompt rooms are not open, try again later or ask an admin.");
 }

@@ -10,6 +10,8 @@ import { eventCommand, hubComponent, isStaff, modalSubmit, rankReply, tokensRepl
 import { announceReel, statsText } from "./staff";
 import { joseCommand, joseComponent, joseModal } from "./jose";
 import { connectCommand } from "./jose-connect";
+import { menuCommand, menuScreenOf } from "./jose-menu";
+import { MENU_COMMANDS } from "./jose-menu-ui";
 import { canonicalCommand, COMMAND_ALIASES } from "./names";
 import { WEEKLY_BONUS_TOKENS } from "./jobs";
 import { card } from "./look";
@@ -152,6 +154,8 @@ export function commandDefinitions() {
         },
       ],
     },
+    // The shop menu, the same six as in Telegram.
+    ...MENU_COMMANDS.map((c) => ({ name: c.name, type: 1, description: c.en, description_localizations: { id: c.id }, contexts: [0] })),
     connectDefinition("sambung", "kode", { "en-US": "code", "en-GB": "code" }),
     connectDefinition("connect", "code", { id: "kode" }),
   ];
@@ -295,6 +299,7 @@ export async function handleInteraction(i: Interaction): Promise<unknown> {
       if (name === "stats" || name === "reel") return await staffCommand(i, lang);
       if (name === "rilis" || name === "tanya") return (await joseCommand(i, lang)) ?? reply({ content: s.unknown }, true);
       if (name === "sambung") return await connectCommand(i, lang);
+      if (menuScreenOf(name)) return (await menuCommand(i, lang)) ?? reply({ content: s.unknown }, true);
       return reply({ content: s.unknown }, true);
     }
     if (i.type === 3) return (await joseComponent(i, lang)) ?? (await hubComponent(i, lang)) ?? (await componentReply(i, lang));

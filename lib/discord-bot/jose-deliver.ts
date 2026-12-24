@@ -6,6 +6,7 @@ import "server-only";
 import { discord, DiscordApiError, type BotConfig } from "./api";
 import { joseDoor, type BotDiscord, type PaidSale } from "./jose-akun";
 import { guildChannels, ownerOf, textChannel } from "./jose-guild";
+import { orderIndex, type WrittenOrder } from "./jose-orders";
 import { codeMessage, DONE, reminderMessage, renewedMark, renewedMessage, type Kind } from "./jose-ui";
 import { ORDERS_CHANNEL, VERIFY_CHANNEL } from "./names";
 import type { Lang } from "./text";
@@ -95,8 +96,8 @@ export async function newThread(cfg: BotConfig, door: BotDiscord, o: { order: st
   return { id: thread.id, joined };
 }
 
-// Writes one paid sale in its thread, once: not again when it is already there.
-async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale, owner: string | null): Promise<void> {
+// Writes one paid sale in its thread, once: not again when it is already there. Says where it now stands.
+async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale, owner: string | null): Promise<WrittenOrder> {
   const answer = sale.answer;
   let thread = sale.place;
   let history = thread ? await historyOf(cfg, thread) : null;
@@ -110,9 +111,10 @@ async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale, owner: str
   const lang = history.map(payInfo).find(Boolean)?.lang ?? "id";
   const message = answer.result === "code" ? codeMessage(lang, sale.user, answer.code, answer.download) : renewedMessage(lang, sale.user, answer.paidUntil);
   const mark = answer.result === "code" ? answer.code : renewedMark(answer.paidUntil);
-  if (!history.some((m) => m.author?.bot && JSON.stringify([m.content, m.embeds]).includes(mark))) {
+  let written: string | null = history.find((m) => m.author?.bot && JSON.stringify([m.content, m.embeds]).includes(mark))?.id ?? null;
+  if (!written) {
     // The nonce makes Discord drop a second copy when two runs are side by side.
-    await discord("POST", `/channels/${thread}/messages`, cfg.token, { ...message, nonce: `o${sale.order}`.slice(0, 25), enforce_nonce: true });
+    written = (await discord<{ id?: string } | undefined>("POST", `/channels/${thread}/messages`, cfg.token, { ...message, nonce: `o${sale.order}`.slice(0, 25), enforce_nonce: true }))?.id ?? null;
   }
   // The QR has served: its buttons go.
   await stripPayButtons(cfg, thread, history);
@@ -120,6 +122,7 @@ async function tell(cfg: BotConfig, door: BotDiscord, sale: PaidSale, owner: str
   if (!made && owner && owner !== sale.user) {
     await discord("DELETE", `/channels/${thread}/thread-members/${owner}`, cfg.token).catch((err) => console.error("JoSe owner could not be taken out of a thread", err instanceof Error ? err.message : err));
   }
+  return { order: sale.order, user: sale.user, thread, kind: answer.result === "renewed" ? "r" : "n", message: answer.result === "code" ? written : null };
 }
 
 // The owner's cards of sales that have now been delivered lose their button.
@@ -153,10 +156,11 @@ export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepC
   const queue = [...sales.slice(turn), ...sales.slice(0, turn)].sort((a, b) => Number(b.order === opts.first) - Number(a.order === opts.first)).slice(0, PER_RUN);
   const sent: string[] = [];
   const failed: string[] = [];
+  const written: WrittenOrder[] = [];
   const owner = queue.length ? await ownerOf(cfg) : null;
   for (const sale of queue) {
     try {
-      await tell(cfg, door, sale, owner);
+      written.push(await tell(cfg, door, sale, owner));
       sent.push(sale.order);
     } catch (err) {
       failed.push(sale.order);
@@ -164,6 +168,10 @@ export async function deliverSales(cfg: BotConfig, opts: { first?: string; keepC
     }
   }
   if (sent.length > 0) {
+    // One write for all of them: a run has few calls to spend.
+    await orderIndex()
+      .written(written)
+      .catch((err) => console.error("JoSe orders could not be noted", err instanceof Error ? err.message : err));
     // Not reported: it is written again in the next run, which sees it is there and reports it then.
     await door.salesTold(sent).catch((err) => console.error("JoSe sales could not be reported as written", err instanceof Error ? err.name : "error"));
     await closeCards(cfg, sent.filter((order) => order !== opts.keepCard)).catch((err) => console.error("JoSe order cards could not be updated", err instanceof Error ? err.message : err));

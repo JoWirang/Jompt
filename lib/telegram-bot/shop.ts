@@ -1,4 +1,4 @@
-// What a buyer does in the private chat with the bot: the start screen, buying, a new QR and "I have paid". The
+// What a buyer does in the private chat with the bot: the menu (menu.ts), buying, a new QR and "I have paid". The
 // account server makes the sale, the amount and the picture; this only shows and sends. Nothing here ever runs for a
 // group: handle.ts sends only private chats this way.
 import "server-only";
@@ -7,11 +7,10 @@ import { telegramDoor, type TelegramSale } from "./akun";
 import { isBlocked, tg, type TgMessage, type TgUser } from "./api";
 import { notSeenCard } from "./cards";
 import { deliverTelegram } from "./deliver";
+import { sendAgain, showScreen } from "./menu";
+import { COMMANDS, SCREENS, type Screen } from "./menu-ui";
 import { tgStore, type TgOrder } from "./store";
-import {
-  busyText, buyKeyboard, cannotOpenText, cannotRenewText, closedText, followsText, langFor, notSeenText, photoUrl, qrKeyboard, qrText,
-  seenText, selling, startKeyboard, startText,
-} from "./ui";
+import { busyText, buyKeyboard, cannotOpenText, cannotRenewText, closedText, followsText, langFor, notSeenText, qrKeyboard, qrText, seenText, selling } from "./ui";
 
 const why = (err: unknown) => (err instanceof Error ? err.message.slice(0, 200) : "error");
 
@@ -36,29 +35,6 @@ const stored = async (order: string): Promise<TgOrder | undefined> =>
         return new Map<string, TgOrder>();
       })
   ).get(order);
-
-// ---- the start screen ----
-
-export async function showStart(chat: number, lang: Lang): Promise<void> {
-  try {
-    await tg("sendPhoto", { chat_id: chat, photo: photoUrl(lang), caption: startText(lang), parse_mode: "HTML", reply_markup: startKeyboard(lang) });
-  } catch (err) {
-    if (isBlocked(err)) return;
-    console.error("JoSe Telegram start picture could not be sent", why(err));
-    await say(chat, startText(lang), startKeyboard(lang));
-  }
-}
-
-// English / Indonesia: the same message in the other language.
-async function switchLang(press: Press, lang: Lang): Promise<void> {
-  const { chat, message_id, photo } = press.message;
-  try {
-    if (photo) await tg("editMessageMedia", { chat_id: chat.id, message_id, media: { type: "photo", media: photoUrl(lang), caption: startText(lang), parse_mode: "HTML" }, reply_markup: startKeyboard(lang) });
-    else await tg("editMessageText", { chat_id: chat.id, message_id, text: startText(lang), parse_mode: "HTML", reply_markup: startKeyboard(lang) });
-  } catch {
-    await showStart(chat.id, lang);
-  }
-}
 
 // ---- buying ----
 
@@ -173,24 +149,36 @@ async function iHavePaid(press: Press, lang: Lang, kind: "n" | "r", order: strin
 
 // ---- what comes in ----
 
+const COMMAND = /^\/([a-z]+)(?:@\w+)?(?=\s|$)/i;
+
 export async function privateMessage(message: TgMessage): Promise<void> {
   if (!message.from || message.from.is_bot) return;
-  await showStart(message.chat.id, langFor(message.from.language_code));
+  // A menu command opens its screen; /start and anything else opens the first.
+  const typed = COMMAND.exec(message.text ?? "")?.[1]?.toLowerCase();
+  const screen = COMMANDS.find((c) => c.command === typed)?.screen ?? "home";
+  await showScreen(message.chat.id, screen, langFor(message.from.language_code), message.from);
 }
 
-const LANG = /^lang:(id|en)$/;
+const GO = /^go:(id|en):([a-z]+)$/;
+const LANG = /^lang:(id|en)$/; // the language button of start messages sent before the menu
+const SEND = /^send:(id|en):([\w-]{1,64})$/;
 const BUY = /^buy:(id|en):(n|r)$/;
 const AGAIN = /^(qr|paid):(id|en):(n|r):([\w-]{1,64})$/;
 
 export async function privatePress(press: Press): Promise<void> {
+  const going = GO.exec(press.data);
   const switching = LANG.exec(press.data);
+  const sending = SEND.exec(press.data);
   const buying = BUY.exec(press.data);
   const again = AGAIN.exec(press.data);
-  const lang = (switching?.[1] ?? buying?.[1] ?? again?.[2] ?? langFor(press.from.language_code)) as Lang;
+  const lang = (going?.[1] ?? switching?.[1] ?? sending?.[1] ?? buying?.[1] ?? again?.[2] ?? langFor(press.from.language_code)) as Lang;
   const busy = (buying || again?.[1] === "qr") && opening.has(String(press.from.id));
   // First of all, so that the button stops spinning.
   await tg("answerCallbackQuery", { callback_query_id: press.id, ...(busy ? { text: busyText(lang) } : {}) }).catch(() => undefined);
-  if (switching) return switchLang(press, lang);
+  const chat = press.message.chat.id;
+  const screen = going && SCREENS.includes(going[2] as Screen) ? (going[2] as Screen) : switching ? "home" : null;
+  if (screen) return showScreen(chat, screen, lang, press.from, press.message);
+  if (sending) return sendAgain(chat, lang, press.from, sending[2]);
   if (buying) return sell(press, lang, buying[2] as "n" | "r");
   if (again) return (again[1] === "qr" ? newQr : iHavePaid)(press, lang, again[3] as "n" | "r", again[4]);
 }

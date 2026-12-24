@@ -63,7 +63,7 @@ export async function notSeenCard(c: Card & { amount: number | null; lang: Lang 
       () => ({
         embeds: [
           {
-            title: "⏳ Telegram: pembeli bilang sudah bayar, uangnya belum terbaca",
+            title: "🙀 Telegram: pembeli bilang sudah bayar, uangnya belum terbaca",
             color: WAIT,
             fields: fields(c, c.amount),
             footer: { text: "Kalau JoSe Admin membaca pembayarannya, kodenya terkirim sendiri. Tekan Uang masuk, kirim hanya kalau kamu sendiri sudah melihat uang sejumlah itu masuk." },
@@ -85,7 +85,7 @@ export async function blockedCard(c: Card): Promise<boolean> {
     () => ({
       embeds: [
         {
-          title: "⚠️ Telegram: sudah dibayar, tapi kodenya belum sampai",
+          title: "😿 Telegram: sudah dibayar, tapi kodenya belum sampai",
           description: "Pembeli memblokir bot, atau akunnya sudah dihapus.",
           color: WAIT,
           fields: fields(c, null),
