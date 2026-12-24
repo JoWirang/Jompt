@@ -7,7 +7,7 @@ closes the bot.
 
 ## What a buyer does
 
-1. Opens the bot and presses **Mulai**: picture, price, **Beli 1 bulan**, **Perpanjang 1 bulan**, **Grup JoSe**,
+1. Opens the bot and presses **Mulai**: picture, price, **Beli 1 bulan**, **Perpanjang 1 bulan**, **Grup Jompt**,
    **English**.
 2. **Beli** sends the QR at once, with the amount filled in, good for 15 minutes. Under it: **Saya sudah bayar** and
    **QR baru** (replaces the picture in the same message).
@@ -34,7 +34,7 @@ itself once they unblock.
 | Name | Kind | What it does |
 | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Secret | The bot's token from @BotFather. Without it everything Telegram is off. |
-| `TELEGRAM_GROUP` | variable in `wrangler.jsonc` | The public group, `josebyjompt` or its `https://t.me/` link. Without it there is no **Grup JoSe** button and no news. |
+| `TELEGRAM_GROUP` | variable in `wrangler.jsonc` | The public group, `josebyjompt` or its `https://t.me/` link. Without it there is no **Grup Jompt** button and no news. |
 | `TELEGRAM_JUAL` | Secret | `tidak` takes the buy buttons away. Paid orders still get their codes. Delete it to sell again. |
 
 Type the token yourself, in the dashboard or with `npx wrangler secret put TELEGRAM_BOT_TOKEN --name jompt`. Never put
@@ -47,7 +47,7 @@ The bot also needs the service binding `JOSE_TELEGRAM` (service `jose-akun`, ent
 
 1. @BotFather: `/newbot`, name **JoSe**, a username ending in `bot`. Then `/setuserpic` with the JoSe logo.
 2. Store the token as above.
-3. Make the public group **JoSe by Jompt**, add the bot as admin with **Delete messages** only, set `TELEGRAM_GROUP`.
+3. Make the public group (it is **Jompt**, t.me/Jompts), add the bot as admin with **Delete messages** only, set `TELEGRAM_GROUP`.
 4. Within 10 minutes of the token being stored the cron sets the webhook by itself (its secret header is made from
    the token, so there is nothing else to set).
 5. In the group type `/pasang` and pin the message it posts.
