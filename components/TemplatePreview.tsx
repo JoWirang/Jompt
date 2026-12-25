@@ -56,7 +56,7 @@ export default function TemplatePreview({
   siteSrc: string | null;
   liveUrl: string | null;
   // source "gallery": the original is a screen on a gallery (an Awwwards entry), not a real site.
-  original: { url: string; shot: boolean; embed: boolean | null; source?: "site" | "gallery"; sourceName?: string } | null;
+  original: { url: string; shot: string | null; embed: boolean | null; source?: "site" | "gallery"; sourceName?: string } | null;
 }) {
   const t = useT();
   // The real site first when it can be shown: a screenshot exists, or the site is known to allow framing.

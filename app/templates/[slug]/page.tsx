@@ -39,10 +39,6 @@ export async function generateStaticParams() {
   return all.items.map((r) => ({ slug: r.slug }));
 }
 
-async function hasOriginalShot(slug: string) {
-  return Boolean((originalStatus as Record<string, { shot: boolean }>)[slug]?.shot);
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const r = await store.getBySlug(slug);
@@ -51,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = `Free prompt to recreate the ${r.title} website 1:1${r.siteType ? ` (${r.siteType})` : ""}, with a live preview. ${r.category}, ${r.style} style.`;
   const url = `/templates/${r.slug}`;
   // Screenshot of the template when we have one, else the site-wide card.
-  const images = [{ url: (await hasOriginalShot(r.slug)) ? `/originals/${encodeURIComponent(r.slug)}.webp` : "/opengraph-image.png" }];
+  const images = [{ url: (await store.screenshotOf(r.slug)) ?? "/opengraph-image.png" }];
   return {
     title,
     description,
@@ -102,6 +98,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
   const realUrl = realSiteUrl(record.sourceUrl);
   const originalUrl = isGenerated ? null : realUrl;
   const originalInfo = (originalStatus as Record<string, { shot: boolean; embed: boolean }>)[record.slug];
+  const shot = await store.screenshotOf(record.slug);
   // Source is a gallery page (e.g. awwwards.com/sites/<name>), not a real site: show its screenshot once there is one.
   // A page on the gallery itself (not just its home page) can still be opened, with or without a screenshot.
   const galleryPage = !isGenerated && !realUrl && galleryPageUrl(record.sourceUrl);
@@ -109,9 +106,9 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
   const originalForRebuilt = !isGenerated
     ? null
     : realUrl
-      ? { url: realUrl, shot: Boolean(originalInfo?.shot), embed: originalInfo ? Boolean(originalInfo.embed) : null }
-      : originalInfo?.shot && galleryPageUrl(record.sourceUrl)
-        ? { url: record.sourceUrl, shot: true, embed: false, source: "gallery" as const, sourceName: record.sourceGallery }
+      ? { url: realUrl, shot, embed: originalInfo ? Boolean(originalInfo.embed) : null }
+      : shot && galleryPageUrl(record.sourceUrl)
+        ? { url: record.sourceUrl, shot, embed: false, source: "gallery" as const, sourceName: record.sourceGallery }
         : null;
 
   return (
@@ -192,7 +189,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
             slug={record.slug}
             url={originalUrl}
             title={record.title}
-            shot={Boolean(originalInfo?.shot)}
+            shot={shot}
             embed={originalInfo ? Boolean(originalInfo.embed) : null}
           />
         ) : galleryPage ? (
@@ -200,7 +197,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
             slug={record.slug}
             url={record.sourceUrl}
             title={record.title}
-            shot={Boolean(originalInfo?.shot)}
+            shot={shot}
             embed={false}
             source="gallery"
             sourceName={record.sourceGallery}

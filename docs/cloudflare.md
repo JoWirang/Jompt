@@ -22,12 +22,31 @@ only host.
 (prompt records, the card index, a search index and the
 `sites/<gallery>/<slug>/index.html` of every rebuilt template) into the Worker's static assets under
 `/_files/`. To stay under the asset file limit, files no page shows are left out: previews of
-templates that are not rebuilt, and thumbnails of templates that have a screenshot of the real site. Workers have no file system, so `lib/files.ts` reads those files
+templates that are not rebuilt, thumbnails of templates that have a screenshot of the real site, and the screenshots
+themselves (served by a second Worker, below). Workers have no file system, so `lib/files.ts` reads those files
 through the `ASSETS` binding on Cloudflare and from disk everywhere else.
 
 The Worker's entry point is `worker.ts` (`main` in `wrangler.jsonc`): it re-exports the OpenNext worker from
 `.open-next/worker.js` and adds a `scheduled` handler for the cron trigger (`0 3,15 * * *`), which announces new
 templates on Discord. See `docs/discord-bot.md`.
+
+## Screenshots (the image Worker)
+
+The screenshots of real sites (`public/originals`, written by the capture workflow) stay in git, but visitors load
+them from a second Worker, `jompt-img`, at https://img.jompt.my.id/originals/<slug>.webp. It has no code, only static
+files (`wrangler.img.jsonc`). `data/screenshots.json` holds the address; an empty `host` serves them from the site's
+own Worker again, which only fits while the site stays under 20,000 files.
+
+- `scripts/deploy-images.mjs` runs inside `npm run cf:build` on Workers Builds of `main` and deploys that Worker with
+  the build token (it needs `Workers Scripts: Edit` and, for the domain, `Workers Routes: Edit`, which Cloudflare's
+  default build token has). Only new or changed files are sent. A failed deploy fails the build, so the previous
+  version of the site stays live.
+- A deploy from a laptop does not send the pictures by itself: run `IMAGES_DEPLOY=1 node scripts/deploy-images.mjs`
+  first (after `npx wrangler login`).
+- Pages ask for `...webp?v=<hash of the file>`, so a retaken screenshot shows at once. `/originals/...` on
+  jompt.my.id redirects to the image Worker, so older links keep working.
+- Cost: none. Requests for static files are free and do not count toward the 100,000 requests a day of the free
+  plan, and there is no metered product to run up a bill. The limit to watch is 20,000 pictures.
 
 ## Limits and rules
 
