@@ -31,8 +31,8 @@ duplicate the second time).
 | Check | Result |
 |---|---|
 | header (`title`, `sourceUrl`), slug, URL shape | reject |
-| same real site already in the catalog as a normal record (host + path, `www` and `/en` ignored), or the same file name on another page of that host | remake: the old record is replaced in place (id, slug, price, preview kept; title, tags, prompt, labels, `updatedAt` new); listed under "Replaced" in the report |
-| same remake but the old record has a bespoke live rebuild (`previewSite`), or the prompt is unchanged | duplicate: removed, old record kept; the rebuilt case is listed under "Not replaced" |
+| same real site already in the catalog as a normal record (host + path, `www` and `/en` ignored), or the same file name on another page of that host | remake: the old record is replaced in place (id, slug, price kept; title, tags, prompt, labels, `updatedAt` new; an old live rebuild is taken off the record, its files stay); listed under "Replaced" in the report |
+| same remake with an unchanged prompt, or a bare gallery home page as `sourceUrl` | duplicate: removed, old record kept |
 | same real site in `sites/manifest.json` aliases, or earlier in the batch | duplicate: removed, not an error |
 | length 2,500 to 120,000 characters, at least 3 markdown headings | reject |
 | English: 5% or more common Indonesian words, or under 10% common English words | reject (`foreignCopy: true` makes it a warning) |

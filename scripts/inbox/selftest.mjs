@@ -52,7 +52,7 @@ function makeRoot() {
     preview: null, promptExcerpt: "x", prompt: goodPrompt("Existing Brand"), previewSite: null, sanitised: true, updatedAt: "2026-12-01", ...extra,
   });
   const items = [existing("already-here", "https://www.alreadyhere.com/", { price: 0, priceIDR: 25000 }), existing("taken-slug", "https://taken.example.org/"),
-    existing("built-one", "https://builtsite.example.com/", { previewSite: "sites/built-one" }),
+    existing("built-one", "https://builtsite.example.com/", { previewSite: { kind: "generic" }, rebuiltRank: 3 }),
     existing("moved-one", "https://movedsite.example.com/old-page"),
     existing("same-prompt", "https://sameprompt.example.com/", { prompt: goodPrompt("Same Brand") })];
   writeFileSync(path.join(root, "data", "prompts", "shards", "awwwards.json"), JSON.stringify({ gallery: "awwwards", count: items.length, items }));
@@ -122,7 +122,7 @@ const allItems = manifest.shards.flatMap((s) => JSON.parse(readFileSync(path.joi
 const bySlug = Object.fromEntries(allItems.map((r) => [r.slug, r]));
 
 ok("good files are accepted", () => {
-  assert.deepEqual(res.accepted.map((a) => a.slug).sort(), ["alba-botanicals", "already-here", "fake-mail-ok", "moved-one", "taken-slug", "taken-slug-cssda", "twin-a"]);
+  assert.deepEqual(res.accepted.map((a) => a.slug).sort(), ["alba-botanicals", "already-here", "built-one", "fake-mail-ok", "moved-one", "taken-slug", "taken-slug-cssda", "twin-a"]);
 });
 ok("record fields", () => {
   const r = bySlug["alba-botanicals"];
@@ -174,10 +174,13 @@ ok("a remake replaces by site, whatever its file name is", () => {
   assert.equal(bySlug["taken-slug"].title, "Taken Remade");
   assert.ok(res.replaced.some((d) => d.slug === "taken-slug" && d.urlChanged === false));
 });
-ok("a bespoke rebuilt template is not overwritten", () => {
-  assert.notEqual(bySlug["built-one"].title, "Built Remake");
-  assert.ok(res.kept.some((d) => d.slug === "built-one"));
-  assert.ok(res.duplicates.some((d) => d.path === "lapa/remake-built.md" && d.note === "rebuilt-kept"));
+ok("a rebuilt template is overwritten too and drops its old live preview", () => {
+  const r = bySlug["built-one"];
+  assert.equal(r.title, "Built Remake");
+  assert.equal(r.id, "dps-built-one");
+  assert.equal(r.previewSite, null);
+  assert.equal(r.rebuiltRank, undefined);
+  assert.ok(res.replaced.some((d) => d.slug === "built-one" && d.previewDropped === true));
 });
 ok("a remake with the same prompt changes nothing", () => {
   assert.notEqual(bySlug["same-prompt"].title, "Same Remake");

@@ -143,7 +143,7 @@ async function run() {
   const batch = found.slice(0, maxFiles);
   const deferred = found.slice(maxFiles).map((f) => f.path);
 
-  const result = { date: today, accepted: [], duplicates: [], rejected: [], deferred, ignored: ignored.map((i) => ({ path: i.path, reason: i.reason })), warnings: [], lowConfidence: [], renamed: [], replaced: [], kept: [] };
+  const result = { date: today, accepted: [], duplicates: [], rejected: [], deferred, ignored: ignored.map((i) => ({ path: i.path, reason: i.reason })), warnings: [], lowConfidence: [], renamed: [], replaced: [] };
   const pending = []; // records to add
   const updates = []; // { old, rec } remakes that replace an existing record in place
   const batchKeys = new Map();
@@ -180,9 +180,11 @@ async function run() {
 
     // Same site already in the catalog or earlier in this batch: skipped, not an error.
     // A second file for a site that is already in the catalog is a REMAKE: it replaces the old
-    // record in place (id, slug, price and preview stay, so URLs and screenshots stay valid).
-    // Not replaced: a site twice in this batch, a manifest-only alias, a bespoke rebuilt template
-    // (its preview was built from the old prompt) and a file whose prompt did not change.
+    // record in place (id, slug and price stay, so URLs and screenshots stay valid). Every template
+    // is replaced, rebuilt ones included: their live preview was built from the old prompt, so the
+    // record drops it and the page shows the real site (the files in sites/ are left in place).
+    // Not replaced: a site twice in this batch, a manifest-only alias, a bare gallery home page
+    // (not one real site) and a file whose prompt did not change.
     const inBatch = batchKeys.get(src.key);
     if (inBatch) { result.duplicates.push({ path: f.path, of: inBatch }); continue; }
     let existingSlug = cat.byKey.get(src.key);
@@ -190,7 +192,7 @@ async function run() {
     if (!existingSlug && cat.bySlug.has(f.name) && urlKey(cat.bySlug.get(f.name).sourceUrl)?.host === src.host) existingSlug = f.name;
     const old = existingSlug ? cat.bySlug.get(existingSlug) : null;
     if (existingSlug && !old) { result.duplicates.push({ path: f.path, of: existingSlug }); continue; }
-    if (old?.previewSite) { result.duplicates.push({ path: f.path, of: old.slug, note: "rebuilt-kept" }); result.kept.push({ path: f.path, slug: old.slug, why: "bespoke rebuilt template, its preview is built from the old prompt" }); continue; }
+    if (old && isGalleryHost(src.host) && src.key === src.host) { result.duplicates.push({ path: f.path, of: old.slug }); continue; }
     if (old && old.prompt.trim() === body.trim()) { result.duplicates.push({ path: f.path, of: old.slug, note: "same-prompt" }); continue; }
 
     df ??= documentFrequency(cat.records);
@@ -240,11 +242,14 @@ async function run() {
       const rec = {
         ...old, title, author, category, siteType, tags: keepTags, style, sourceUrl: meta.sourceUrl.trim(),
         promptExcerpt: makeExcerpt(body), prompt: body, sanitised: true, updatedAt: today,
+        preview: null, previewSite: null,
       };
+      const hadPreview = old.rebuiltRank != null;
+      delete rec.rebuiltRank;
       const urlChanged = urlKey(old.sourceUrl)?.key !== src.key;
       updates.push({ old, rec, urlChanged });
       result.accepted.push({ path: f.path, slug, id: old.id, gallery: old.gallery, siteType, replaced: true });
-      result.replaced.push({ path: f.path, slug, oldTitle: old.title, title, urlChanged });
+      result.replaced.push({ path: f.path, slug, oldTitle: old.title, title, urlChanged, previewDropped: hadPreview });
       for (const w of warnings) result.warnings.push({ slug, ...w });
       continue;
     }
@@ -372,12 +377,7 @@ function renderReport(r, applied) {
   }
   if (r.replaced.length) {
     L.push("## Replaced (remake of a site already in the catalog)", "", "Same slug, id and address; text, title, tags and labels were replaced.", "");
-    for (const d of r.replaced.slice(0, 200)) L.push(`- ${code(d.slug)}: ${code(d.oldTitle)} -> ${code(d.title)}${d.urlChanged ? " (new real-site address, screenshot will be retaken)" : ""}`);
-    L.push("");
-  }
-  if (r.kept.length) {
-    L.push("## Not replaced", "");
-    for (const d of r.kept) L.push(`- ${code(d.path)} would replace ${code(d.slug)}, but it is a ${d.why}. Tell Jo if it should still be replaced.`);
+    for (const d of r.replaced.slice(0, 200)) L.push(`- ${code(d.slug)}: ${code(d.oldTitle)} -> ${code(d.title)}${d.urlChanged ? " (new real-site address, screenshot will be retaken)" : ""}${d.previewDropped ? " (old live preview removed, the page shows the original site)" : ""}`);
     L.push("");
   }
   if (r.duplicates.length) {
