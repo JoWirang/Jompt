@@ -12,6 +12,8 @@ import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-g
 import { menuComponent, menuDeferral } from "./jose-menu";
 import { freeComponent, freeDeferral } from "./jose-get";
 import { RELEASE_BUTTON, releaseEnglishReply } from "./jose-release";
+import { SWITCH, switchComponent } from "./jose-switch";
+import { ENGLISH_BUTTON, englishComponent } from "./english";
 import { COLOR } from "./look";
 import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
@@ -20,6 +22,7 @@ import { optionValue, userIdOf } from "./search";
 import { plain, type Lang } from "./text";
 import type { Interaction } from "./types";
 import { announceTelegram } from "@/lib/telegram-bot/announce";
+import { tgStore } from "@/lib/telegram-bot/store";
 import * as db from "./store";
 
 const BLUE = 0x4f8cff;
@@ -52,7 +55,8 @@ export function bullets(text: string): string {
     .join("\n");
 }
 
-// The message that goes in the channel: one embed in Indonesian and one in English (the English one only when it was written).
+// The words of an announcement: one embed in Indonesian and one in English (only when it was written). The channel
+// gets the Indonesian one, with an "English" button for the other (channelBody); Telegram gets both.
 export function announcementBody(version: string, newsId: string, newsEn: string, link: string | null): MessageBody {
   const embeds: Embed[] = [
     {
@@ -71,6 +75,20 @@ export function announcementBody(version: string, newsId: string, newsEn: string
     });
   }
   return { embeds };
+}
+
+export function channelBody(body: MessageBody, draft: number): MessageBody {
+  const [indonesian, english] = body.embeds ?? [];
+  return { embeds: indonesian ? [indonesian] : [], components: english ? [{ type: 1, components: [{ type: 2, style: 2, label: "English", custom_id: `jose:news:${draft}` }] }] : [] };
+}
+
+export const NEWS_BUTTON = /^jose:news:(\d{1,9})$/;
+
+// "English" under a /rilis announcement: the English card, to whoever pressed it.
+async function newsEnglish(draft: number) {
+  const body = await db.joseDraftBody(draft, joseHooks.q).catch(() => null);
+  const english = body?.embeds?.[1] as Embed | undefined;
+  return say(english ? { embeds: [english] } : { content: "Could not load this right now. Try again in a moment." }, true);
 }
 
 const SEND_BUTTON = (id: number, lang: Lang) => ({
@@ -124,8 +142,8 @@ async function rilisSubmit(i: Interaction, lang: Lang) {
   return say(
     {
       content: T(lang, `👀 **Pratinjau**: belum terkirim. Tekan **Kirim** untuk memasangnya di ${where}. Berlaku 24 jam.${warnings}`, `👀 **Preview**: not sent yet. Press **Send** to post it in ${where}. Valid for 24 hours.${warnings}`),
-      embeds: body.embeds,
-      components: [SEND_BUTTON(draft, lang)],
+      embeds: channelBody(body, draft).embeds,
+      components: [...(channelBody(body, draft).components ?? []), SEND_BUTTON(draft, lang)],
     },
     true,
   );
@@ -148,11 +166,13 @@ async function rilisPress(action: "send" | "cancel", id: number, i: Interaction,
   try {
     const channel = await findChannel(cfg, JOSE.announce);
     if (!channel) throw new Error("channel not found");
-    const sent = await postMessage(cfg.token, channel.id, draft.body as MessageBody);
+    const sent = await postMessage(cfg.token, channel.id, channelBody(draft.body as MessageBody, id));
     await db.finishJoseDraft(id, "sent", sent.id, joseHooks.q);
     await record("jose-rilis", uid, `JoSe ${draft.version}`, `📣 <@${uid}> announced JoSe ${draft.version} in <#${channel.id}>`, joseHooks.q).catch(() => undefined);
     // The same news for the Telegram group, when there is one. Its failure does not undo the Discord post.
     const telegram = await announceTelegram(draft.body as MessageBody);
+    // So that the bot's own news of this version does not follow it into the group.
+    if (telegram === "sent") await tgStore().newsSent(draft.version).catch(() => undefined);
     const also = telegram === "sent" ? T(lang, " Grup Telegram juga.", " The Telegram group too.") : telegram === "failed" ? T(lang, " Tapi ke grup Telegram gagal, kirim sendiri di sana.", " Sending to the Telegram group failed, post it there yourself.") : "";
     return done(T(lang, `✅ Terkirim ke <#${channel.id}>.`, `✅ Sent to <#${channel.id}>.`) + also);
   } catch (err) {
@@ -205,10 +225,14 @@ export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown |
 }
 
 export async function joseComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
+  const news = NEWS_BUTTON.exec(i.data?.custom_id ?? "")?.[1];
+  if (news) return newsEnglish(Number(news));
+  const hello = await englishComponent(i);
+  if (hello) return hello;
   const english = RELEASE_BUTTON.exec(i.data?.custom_id ?? "")?.[1];
   if (english) return releaseEnglishReply(english);
   const m = /^jose:rilis:(send|cancel):(\d{1,9})$/.exec(i.data?.custom_id ?? "");
-  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await menuComponent(i, lang)) ?? (await freeComponent(i, lang)) ?? verifyComponent(i, lang));
+  return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await switchComponent(i)) ?? (await menuComponent(i, lang)) ?? (await freeComponent(i, lang)) ?? verifyComponent(i, lang));
 }
 
 export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | null> {
@@ -218,6 +242,6 @@ export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | n
 // The deferral that fits each of these (see defer.ts): /rilis answers with a form at once, so it is not deferred.
 export const joseDeferral = {
   command: (name: string, i: Interaction) => (name === "tanya" ? { type: 5 as const, ephemeral: !isJoseName(i.channel?.name) } : null),
-  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : RELEASE_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : (menuDeferral(id) ?? freeDeferral(id) ?? verifyDeferral.component(id))),
+  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : RELEASE_BUTTON.test(id) || NEWS_BUTTON.test(id) || ENGLISH_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : SWITCH.test(id) ? { type: 6 as const, ephemeral: false } : (menuDeferral(id) ?? freeDeferral(id) ?? verifyDeferral.component(id))),
   modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : verifyDeferral.modal(id)),
 };

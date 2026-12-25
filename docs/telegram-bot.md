@@ -27,14 +27,27 @@ stand in old chats give the code or show the first screen.
 The bot is admin there with **Delete messages** only (it also needs to be admin to look up members). It greets
 whoever joins, with the button to the private chat, removes
 messages that hold a JoSe code, answers `/jose`, `/beli` and `/start` with one button to the private chat, and posts
-the message to pin when an admin types `/pasang`. New version news sent with `/rilis` in Discord is also posted in
-the group. A code never goes to a group.
+the message to pin when an admin types `/pasang`. News sent with `/rilis` in Discord is also posted in the group.
+A code never goes to a group.
+
+## News of a new version
+
+Every 10 minutes (`/api/telegram/release`, `release.ts`), **only while `JOSE_RELEASE_TELEGRAM` is `on`**: the bot asks
+the account server whether a version has not been told in Telegram yet (counted apart from Discord), posts it once in
+the group in Indonesian with **Unduh JoSe**, **English** and **Dapatkan JoSe gratis**, and only then calls
+`releaseTold`. **English** opens the private chat (`/start rilis-en-1-2-1`), which answers in English. A bot cannot
+read a group's history, so the version is noted in table `telegram_news` before it is sent and never sent twice. A
+refusal from Telegram is tried again by the next run; a send that got no answer is not. Both kinds of trouble that
+need the owner are told once by private message in Discord. A version the owner sent with `/rilis` is noted too.
+`POST /api/discord/setup {"actions":["telegram-release-preview"]}` answers with the words the group would get, and
+sends nothing.
 
 ## Settings (Cloudflare > Workers > jompt > Settings > Variables and Secrets)
 
 | Name | Kind | What it does |
 | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Secret | The bot's token from @BotFather. Without it everything Telegram is off. |
+| `JOSE_RELEASE_TELEGRAM` | variable in `wrangler.jsonc` | `on` lets the bot announce new JoSe versions in the group by itself. |
 | `TELEGRAM_GROUP` | variable in `wrangler.jsonc` | The public group, `josebyjompt` or its `https://t.me/` link. Without it there is no **Grup Jompt** button, no news, and no code (membership cannot be checked). |
 
 Type the token yourself, in the dashboard or with `npx wrangler secret put TELEGRAM_BOT_TOKEN --name jompt`. Never put
@@ -63,10 +76,11 @@ The bot also needs the service binding `JOSE_TELEGRAM` (service `jose-akun`, ent
 | `lib/telegram-bot/code.ts` | The membership check and the code. |
 | `lib/telegram-bot/menu-ui.ts`, `menu.ts` | The menu screens. |
 | `lib/telegram-bot/group.ts` | The group rules. |
+| `lib/telegram-bot/release.ts` | News of a new version (`app/api/telegram/release/route.ts`). |
 | `lib/telegram-bot/ui.ts` | Every text and button. |
 | `lib/telegram-bot/setup.ts` | The webhook, the commands, the description. A description the owner wrote is left alone. |
 | `lib/telegram-bot/akun.ts` | The door to the account server. |
-| `lib/telegram-bot/store.ts` | Table `telegram_updates`: which updates were taken. |
+| `lib/telegram-bot/store.ts` | Tables `telegram_updates` (updates taken) and `telegram_news` (version news sent). |
 
 ## Checks
 

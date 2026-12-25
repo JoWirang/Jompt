@@ -122,14 +122,13 @@ const tells = (m: Posted, version: string): boolean =>
 
 // Something only the owner can fix (a permission, a channel or role that is gone). Told once, in a private message:
 // the earlier one is looked for there, so nothing needs to be stored.
-async function tellOwnerOnce(cfg: BotConfig, version: string, why: string): Promise<void> {
+export async function tellOwnerOnce(cfg: BotConfig, head: string, why: string): Promise<void> {
   const owner = await ownerOf(cfg);
   if (!owner) return;
   const dm = await discord<{ id: string }>("POST", "/users/@me/channels", cfg.token, { recipient_id: owner });
-  const head = `⚠️ Pengumuman JoSe ${version} belum terkirim.`;
   const before = await discord<Posted[]>("GET", `/channels/${dm.id}/messages?limit=20`, cfg.token);
   if (before.some((m) => m.author?.bot && m.content?.startsWith(head))) return;
-  await discord("POST", `/channels/${dm.id}/messages`, cfg.token, { content: `${head} ${why} Setelah itu beres, bot mengirimnya sendiri.`, allowed_mentions: { parse: [] } });
+  await discord("POST", `/channels/${dm.id}/messages`, cfg.token, { content: `${head} ${why}`, allowed_mentions: { parse: [] } });
 }
 
 class Blocked extends Error {}
@@ -184,7 +183,7 @@ export async function releaseRun(cfg: BotConfig, door: BotDiscord | null = joseD
     const refused = err instanceof DiscordApiError && [400, 403, 404].includes(err.status);
     if (err instanceof Blocked || refused) {
       const why = err instanceof Blocked ? err.message : `Discord menolak (${(err as DiscordApiError).status}). Cek izin bot di #${JOSE.announce}: lihat channel, kirim pesan, baca riwayat.`;
-      await tellOwnerOnce(cfg, release.version, why).catch((e) => fail("owner notice", e));
+      await tellOwnerOnce(cfg, `⚠️ Pengumuman JoSe ${release.version} belum terkirim.`, `${why} Setelah itu beres, bot mengirimnya sendiri.`).catch((e) => fail("owner notice", e));
     }
     return out;
   }

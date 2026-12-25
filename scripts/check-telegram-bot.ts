@@ -6,10 +6,12 @@
 import { POST } from "../app/api/telegram/route";
 import { announcementBody } from "../lib/discord-bot/jose";
 import type { FreeCode } from "../lib/discord-bot/jose-free";
+import type { Release } from "../lib/discord-bot/jose-release";
 import { telegramAkunHooks, type BotTelegram } from "../lib/telegram-bot/akun";
 import { tg, type TgUpdate } from "../lib/telegram-bot/api";
 import { announceTelegram } from "../lib/telegram-bot/announce";
 import { handleUpdate } from "../lib/telegram-bot/handle";
+import { telegramReleasePreview, telegramReleaseRun } from "../lib/telegram-bot/release";
 import { setupTelegram, webhookSecret, webhookUrl } from "../lib/telegram-bot/setup";
 import { telegramStoreHooks, type TelegramStore } from "../lib/telegram-bot/store";
 
@@ -75,6 +77,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
 
 // ---- the list of updates in memory ----
 const updates = new Set<number>();
+const noted = new Map<string, boolean>(); // version news: sent or not
 const memory: TelegramStore = {
   async firstSight(id) {
     if (updates.has(id)) return false;
@@ -82,6 +85,17 @@ const memory: TelegramStore = {
     return true;
   },
   async cleanUp() {},
+  async claimNews(version) {
+    if (noted.has(version)) return noted.get(version) ? "sent" : "unsure";
+    noted.set(version, false);
+    return "mine";
+  },
+  async newsSent(version) {
+    noted.set(version, true);
+  },
+  async freeNews(version) {
+    if (!noted.get(version)) noted.delete(version);
+  },
 };
 telegramStoreHooks.store = memory;
 
@@ -91,7 +105,24 @@ let used = false;
 let download: string | null = "https://example.test/jose";
 let answer: "code" | "blocked" | "closed" | "error" = "code";
 const codes = new Map<string, string>();
+// News of a new version. Never the real server: releaseTold would mark it there.
+let waiting: Release | null = null;
+let toldFails = false;
+let newsLog: { fn: string; version?: string }[] = [];
+const release = (version: string): Release => ({ version, download: "https://example.test/download/", notes: { id: ["Rapat antar agent lebih cepat.", "Kirim <file> lebih dari satu."], en: ["Agent meetings are faster.", "You can send <more> than one file."] } });
 const door: BotTelegram = {
+  async releaseToTell() {
+    newsLog.push({ fn: "releaseToTell" });
+    return waiting;
+  },
+  async releaseTold({ version }) {
+    newsLog.push({ fn: "releaseTold", version });
+    if (toldFails) throw new Error("no");
+  },
+  async releaseNotes({ version }) {
+    newsLog.push({ fn: "releaseNotes", version });
+    return version.startsWith("1.") ? release(version) : null;
+  },
   async freeCode(member): Promise<FreeCode> {
     doorLog.push(member);
     if (answer === "error") throw new Error(`server broke for ${member.user}`);
@@ -392,6 +423,86 @@ async function main() {
   delete env.TELEGRAM_GROUP;
   check("without a group name it is skipped", (await announceTelegram(news)) === "skipped");
   env.TELEGRAM_GROUP = "josebyjompt";
+
+  // ---- the bot's own news of a new version ----
+  const startNews = (next: Release | null) => {
+    reset();
+    newsLog = [];
+    waiting = next;
+  };
+  const told = () => newsLog.filter((l) => l.fn === "releaseTold").map((l) => l.version);
+  delete env.JOSE_RELEASE_TELEGRAM;
+  startNews(release("1.2.1"));
+  const off = await telegramReleaseRun();
+  check("news: switched off (the default): no door call, nothing sent", off.status === "off" && newsLog.length === 0 && tgCalls.length === 0, off);
+  env.JOSE_RELEASE_TELEGRAM = "on";
+  startNews(null);
+  const none = await telegramReleaseRun();
+  check("news: nothing new: one door call and nothing else", none.status === "nothing" && newsLog.length === 1 && tgCalls.length === 0 && noted.size === 0, none);
+
+  startNews(release("1.2.1"));
+  const newsFirst = await telegramReleaseRun();
+  const post = did("sendMessage")[0];
+  keep();
+  check(
+    "news: a new version goes to the group once, in Indonesian only, with notes escaped, then is reported",
+    newsFirst.status === "sent" && newsFirst.sent === 1 && did("sendMessage").length === 1 && post.p.chat_id === "@josebyjompt" && said(post).startsWith("<b>JoSe 1.2.1 sudah ada</b>") && said(post).includes("• Kirim &lt;file&gt; lebih dari satu.") && !/What's new|is here/.test(said(post)) && told().join() === "1.2.1",
+    { newsFirst, post },
+  );
+  const [down, englishButton, get] = buttons(post);
+  check(
+    "news: buttons for the download, English in the private chat, and the free code",
+    buttons(post).length === 3 && down.url === "https://example.test/download/" && englishButton.text === "English" && englishButton.url === "https://t.me/JoSeTestBot?start=rilis-en-1-2-1" && get.url === "https://t.me/JoSeTestBot?start=jose",
+    buttons(post),
+  );
+
+  startNews(release("1.2.1"));
+  const again = await telegramReleaseRun();
+  check("news: already sent and the server asks again: not sent twice, only reported", again.status === "already" && tgCalls.length === 0 && told().join() === "1.2.1", again);
+
+  toldFails = true;
+  startNews(release("1.3.0"));
+  const untold = await telegramReleaseRun();
+  toldFails = false;
+  const sentOnce = did("sendMessage").length;
+  startNews(release("1.3.0"));
+  const retold = await telegramReleaseRun();
+  check("news: when the report fails, the next run reports without sending again", untold.status === "failed" && sentOnce === 1 && retold.status === "already" && tgCalls.length === 0 && told().join() === "1.3.0", { untold, retold });
+
+  tgFail = (method) => (method === "sendMessage" ? { code: 403, description: "Forbidden: bot was kicked" } : null);
+  startNews(release("1.4.0"));
+  const turnedAway = await telegramReleaseRun();
+  const notTold = told().length === 0;
+  tgFail = () => null;
+  startNews(release("1.4.0"));
+  const retried = await telegramReleaseRun();
+  check("news: a refusal is not reported, and the next run sends it", turnedAway.status === "failed" && notTold && retried.status === "sent" && did("sendMessage").length === 1, { turnedAway, retried });
+
+  tgFail = (method) => (method === "sendMessage" ? "throw" : null);
+  startNews(release("1.5.0"));
+  const silent = await telegramReleaseRun();
+  tgFail = () => null;
+  startNews(release("1.5.0"));
+  const unsure = await telegramReleaseRun();
+  check("news: a send with no answer is never repeated, nor reported", silent.status === "failed" && unsure.status === "unsure" && did("sendMessage").length === 0 && told().length === 0, { silent, unsure });
+
+  startNews(null);
+  await handleUpdate(privateText(71, "/start rilis-en-1-2-1"));
+  const inEnglish = did("sendMessage")[0];
+  keep();
+  check(
+    "news: English opens in the private chat, in English only, with Download JoSe and the free code",
+    sent().length === 1 && inEnglish.p.chat_id === 71 && said(inEnglish).startsWith("<b>JoSe 1.2.1 is here</b>") && !/Yang baru|sudah ada/.test(said(inEnglish)) && buttons(inEnglish)[0].url === "https://example.test/download/" && buttons(inEnglish)[1].callback_data === "code:en" && newsLog[0]?.version === "1.2.1" && doorLog.length === 0,
+    inEnglish,
+  );
+  startNews(null);
+  await handleUpdate(privateText(71, "/start rilis-en-9-9-9"));
+  check("news: a version the server does not know gets a short sorry", said(did("sendMessage")[0]).includes("Could not load this right now") && doorLog.length === 0, tgCalls);
+
+  startNews(release("1.6.0"));
+  const preview = await telegramReleasePreview();
+  check("news: the preview shows the words and sends nothing, marks nothing", preview.waiting === "1.6.0" && String(preview.text).includes("JoSe 1.6.0 sudah ada") && tgCalls.length === 0 && told().length === 0 && !noted.has("1.6.0"), preview);
+  delete env.JOSE_RELEASE_TELEGRAM;
 
   // ---- nothing of the shop is left ----
   const left = everythingSaid.filter((t) => SALES.test(t));

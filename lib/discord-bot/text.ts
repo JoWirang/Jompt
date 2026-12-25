@@ -1,14 +1,13 @@
 // Most of what the Discord bot says (it talks like the house cat), in Indonesian and English. The language follows the Discord app of the
-// person who typed the command (interaction.locale, e.g. "id" or "en-US"); anything unknown is Indonesian,
-// because that is the server's main language. Forms and community answers keep their wording next to their code (community.ts, jobs.ts).
+// person who typed the command (interaction.locale): "id" is Indonesian, anything else is English. What everyone
+// sees in a channel is Indonesian, with an "English" button (speak.ts). Forms and community answers keep their wording next to their code (community.ts, jobs.ts).
 import { DISCORD_BONUS, MIN_ACCOUNT_DAYS, PRD_FREE_TOKENS } from "@/lib/prd/config";
 import { SITE } from "@/lib/site";
 
 export type Lang = "id" | "en";
 
 export function langOf(locale: unknown): Lang {
-  if (typeof locale === "string" && /^en\b/i.test(locale)) return "en";
-  return "id";
+  return typeof locale === "string" && /^id\b/i.test(locale) ? "id" : "en";
 }
 
 // Text a visitor typed, made safe to show back inside a Discord message: no markdown, no mentions, no line breaks.

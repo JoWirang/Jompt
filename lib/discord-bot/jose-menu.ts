@@ -4,9 +4,10 @@ import "server-only";
 import { botConfig, MESSAGE_FLAGS } from "./api";
 import { memberOf, notHere } from "./jose-connect";
 import { freeReply } from "./jose-get";
-import { MENU_COMMANDS, menuMessage, OPEN_MENU, SCREENS, type Screen } from "./jose-menu-ui";
+import { MENU_COMMANDS, menuMessage, SCREENS, type Screen } from "./jose-menu-ui";
 import { canonicalCommand } from "./names";
 import { reply } from "./search";
+import { chosenLang } from "./speak";
 import type { Lang } from "./text";
 import type { Interaction } from "./types";
 
@@ -35,20 +36,21 @@ export async function menuCommand(i: Interaction, lang: Lang): Promise<unknown |
   return screen ? show(i, lang, screen, false) : null;
 }
 
-const SCREEN_BUTTON = /^jose:menu:([a-z]+)$/;
+const SCREEN_BUTTON = /^jose:menu:([a-z]+)(?::(?:id|en))?$/;
+const OPEN_BUTTON = /^jose:menu:open(:id|:en)?$/;
 
 // Cards of the old menu may still ask for screens that are gone (wallet, history, recover): they get the first one.
 export async function menuComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
   const id = i.data?.custom_id ?? "";
-  if (id === OPEN_MENU) return show(i, lang, "home", false);
-  if (id === "jose:wallet:open") return show(i, lang, "home", false);
+  const spoken = chosenLang(id) ?? lang;
+  if (OPEN_BUTTON.test(id) || id === "jose:wallet:open") return show(i, spoken, "home", false);
   const asked = SCREEN_BUTTON.exec(id)?.[1];
   if (!asked) return null;
-  return show(i, lang, SCREENS.find((s) => s === asked) ?? "home", true);
+  return show(i, spoken, SCREENS.find((s) => s === asked) ?? "home", true);
 }
 
 // The deferral that fits each of these (see defer.ts). The cards need no network; the command is deferred with the rest.
 export const menuDeferral = (id: string): { type: 5 | 6; ephemeral: boolean } | null => {
-  if (id === OPEN_MENU || id === "jose:wallet:open") return { type: 5, ephemeral: true };
+  if (OPEN_BUTTON.test(id) || id === "jose:wallet:open") return { type: 5, ephemeral: true };
   return SCREEN_BUTTON.test(id) ? { type: 6, ephemeral: false } : null;
 };

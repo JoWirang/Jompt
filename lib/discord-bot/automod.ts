@@ -120,7 +120,7 @@ export async function ensureAutomod(cfg: BotConfig, ownInvite: string, modLog: s
 // send an alert to the mod-log, because the alert would copy the secret there. It is made and kept in step by the
 // scan job (jose-scan.ts), because new channels change the exempt list.
 export const JOSE_RULE = `${RULE_PREFIX}JoSe secrets`;
-export const JOSE_BLOCK_NOTE = "🔒 Jangan kirim kata sandi / kode JoSe. Admin tak pernah minta. Never send passwords or JoSe codes. Admins never ask.";
+export const JOSE_BLOCK_NOTE = "🔒 Jangan kirim kata sandi atau kode JoSe di sini. Admin tidak pernah memintanya."; // shown to the sender only
 const MAX_EXEMPT = 50;
 
 interface GuildChannelLite {

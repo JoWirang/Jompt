@@ -3,8 +3,10 @@
 // user id as a string of digits. The bot keeps no code; asking again gives the same one.
 import "server-only";
 import type { FreeDoor } from "@/lib/discord-bot/jose-free";
+import type { ReleaseDoor } from "@/lib/discord-bot/jose-release";
 
-export type BotTelegram = FreeDoor;
+// The news of a new version (release.ts) is counted for Telegram apart from Discord.
+export type BotTelegram = FreeDoor & ReleaseDoor;
 
 const CF_CONTEXT = Symbol.for("__cloudflare-context__");
 

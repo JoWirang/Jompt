@@ -50,8 +50,13 @@ function realHost(url) {
     return null;
   }
 }
+// Screenshot of the real site. When the image Worker serves them (data/screenshots.json) the index keeps only
+// the file's version, which lib/store.ts turns into the address: shorter, and a retaken picture gets a new one.
+const { host: shotHost } = JSON.parse(readFileSync(path.join(process.cwd(), "data", "screenshots.json"), "utf-8"));
 function origFor(slug) {
-  return existsSync(path.join(process.cwd(), "public", "originals", `${slug}.webp`)) ? `/originals/${slug}.webp` : null;
+  const file = path.join(process.cwd(), "public", "originals", `${slug}.webp`);
+  if (!existsSync(file)) return null;
+  return shotHost ? createHash("md5").update(readFileSync(file)).digest("hex").slice(0, 8) : `/originals/${slug}.webp`;
 }
 
 const manifest = JSON.parse(await fs.readFile(path.join(DATA_DIR, "index.json"), "utf-8"));

@@ -14,7 +14,8 @@ import { note } from "./audit";
 import { ensureJoseRule, joseExempt } from "./automod";
 import { guessLang, looksLikeQuestion } from "./jose-faq";
 import { ensureVerifyPanel } from "./jose-verify";
-import { detectSecret, purchaseCodePattern, type SecretKind } from "./jose-secrets";
+import { detectSecret, purchaseCodePattern, secretReminder, type SecretKind } from "./jose-secrets";
+import { englishButton } from "./greet";
 import { faqReply, ownerOf, textChannel, unknownText, type GuildChannel } from "./jose";
 import { JOSE, slug } from "./names";
 import * as db from "./store";
@@ -67,10 +68,6 @@ export function commandsInSync(existing: CommandLite[], wanted: CommandLite[]): 
     return Boolean(e) && e!.description === w.description && String(e!.default_member_permissions ?? "") === String(w.default_member_permissions ?? "") && (e!.options ?? []).map((o) => o.name).join() === (w.options ?? []).map((o) => o.name).join();
   });
 }
-
-const reminder = (where: string) =>
-  `🙀 Meong! Pesanmu di **#${where}** dihapus karena kelihatannya berisi kata sandi, kode JoSe, atau data login. Jangan kirim itu ke siapa pun di Discord. Admin tidak akan pernah memintanya. Kalau itu data asli, anggap sudah bocor dan kabari admin lewat #${JOSE.qa} (jangan tulis datanya di sana).\n\n` +
-  `🙀 Meow! I deleted your message in **#${where}** because it looked like it held a password, a JoSe code, or login details. Never send those to anyone on Discord. Admins will never ask for them. If it was real, treat it as leaked and tell an admin in #${JOSE.qa} (without writing the data there).`;
 
 const KIND_NAME: Record<SecretKind, string> = { password: "a password", "purchase-code": "a JoSe code", token: "a key or token", login: "a login" };
 
@@ -182,7 +179,7 @@ export async function joseTick(cfg: BotConfig, at: number, opts: { commands: Com
         continue;
       }
       try {
-        await sendDm(token, who, { content: reminder(where) });
+        await sendDm(token, who, { content: secretReminder(where), components: [englishButton(`secret:${where}`)] });
       } catch {
         /* their DMs are closed: the deletion is the message */
       }

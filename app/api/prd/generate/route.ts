@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   if (!record) return NextResponse.json({ error: "Template not found." }, { status: 404, headers: NO_STORE });
   // The picture of the real site goes into the Build prompt, so a builder can look at what it is matching.
   const shot = await store.screenshotOf(record.slug);
-  const screenshot = shot ? `${SITE.url}${shot}` : null;
+  const screenshot = shot ? new URL(shot, SITE.url).href : null;
 
   // Taking the token and recording the attempt is one step. From here on, the token is
   // always settled (Spec saved) or refunded; if this request dies in between, the stale

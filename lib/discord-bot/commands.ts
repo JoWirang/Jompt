@@ -284,7 +284,7 @@ async function staffCommand(i: Interaction, lang: Lang) {
 
 export async function handleInteraction(i: Interaction): Promise<unknown> {
   if (i.type === 1) return { type: 1 }; // PING
-  const lang = langOf(i.locale ?? i.guild_locale);
+  const lang = langOf(i.locale);
   const s = strings(lang);
   const uid = userIdOf(i);
   try {

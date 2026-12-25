@@ -124,6 +124,8 @@ const SCHEMA = [
   // Telegram updates already taken (lib/telegram-bot/store.ts). The order tables below are what is left of the shop
   // that sold JoSe before it became free: nothing writes them any more, and past orders stay.
   `create table if not exists telegram_updates (id bigint primary key, at timestamptz not null default now())`,
+  // JoSe version news sent to the Telegram group (lib/telegram-bot/release.ts).
+  `create table if not exists telegram_news (version text primary key, sent boolean not null default false, at timestamptz not null default now())`,
   `create table if not exists telegram_orders (
     order_id text primary key, user_id text not null, lang text not null default 'id', name text not null default '',
     kind text not null default 'n', amount integer, qr_message bigint, sending_at timestamptz, delivered_at timestamptz,
