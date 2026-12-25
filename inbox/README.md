@@ -169,8 +169,8 @@ address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and la
   also found when the file name differs, but keep the slug the same anyway.
 - Give the remake a new fictional `title` if you like; it replaces the old title.
 - If the prompt text is identical to the old one, nothing changes (reported as a duplicate).
-- A template with a bespoke live rebuild (the "Live preview" tag) is NOT overwritten; it is listed under
-  "Not replaced" in `inbox/REPORT.md`. Tell Jo if you really want it replaced.
+- EVERY template is overwritten, the ones with a "Live preview" tag too. Their old live preview was built from
+  the old prompt, so the page then shows the original site instead.
 - `inbox/REPORT.md` lists every replaced template under "Replaced".
 - A different site that happens to have the same slug still gets a renamed slug (`-awwwards`, `-2`); a different
   site never overwrites another one.
@@ -216,7 +216,7 @@ GitHub account, and the old one was flagged most likely because of many frequent
   and tell Jo.
 - Commit as `JoWirang` (see section 1 for the user name and `@users.noreply.github.com` address), never as a real email.
 - Also stop and tell Jo when: the token is rejected (401), `total` in
-  https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 6,400 or more (hard limit 6,500),
+  https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 9,900 or more (hard limit 10,000),
   or you run out of new sites.
 
 ## 9. A complete example
