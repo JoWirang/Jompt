@@ -22,6 +22,7 @@ import { optionValue, userIdOf } from "./search";
 import { plain, type Lang } from "./text";
 import type { Interaction } from "./types";
 import { announceTelegram } from "@/lib/telegram-bot/announce";
+import { tgStore } from "@/lib/telegram-bot/store";
 import * as db from "./store";
 
 const BLUE = 0x4f8cff;
@@ -170,6 +171,8 @@ async function rilisPress(action: "send" | "cancel", id: number, i: Interaction,
     await record("jose-rilis", uid, `JoSe ${draft.version}`, `📣 <@${uid}> announced JoSe ${draft.version} in <#${channel.id}>`, joseHooks.q).catch(() => undefined);
     // The same news for the Telegram group, when there is one. Its failure does not undo the Discord post.
     const telegram = await announceTelegram(draft.body as MessageBody);
+    // So that the bot's own news of this version does not follow it into the group.
+    if (telegram === "sent") await tgStore().newsSent(draft.version).catch(() => undefined);
     const also = telegram === "sent" ? T(lang, " Grup Telegram juga.", " The Telegram group too.") : telegram === "failed" ? T(lang, " Tapi ke grup Telegram gagal, kirim sendiri di sana.", " Sending to the Telegram group failed, post it there yourself.") : "";
     return done(T(lang, `✅ Terkirim ke <#${channel.id}>.`, `✅ Sent to <#${channel.id}>.`) + also);
   } catch (err) {

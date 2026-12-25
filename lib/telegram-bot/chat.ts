@@ -6,6 +6,7 @@ import { tg, type TgMessage, type TgUser } from "./api";
 import { giveCode } from "./code";
 import { showScreen } from "./menu";
 import { COMMANDS, SCREENS } from "./menu-ui";
+import { askedVersion, sendEnglishNews } from "./release";
 import { langFor } from "./ui";
 
 export interface Press {
@@ -23,6 +24,9 @@ export async function privateMessage(message: TgMessage): Promise<void> {
   if (!message.from || message.from.is_bot) return;
   const lang = langFor(message.from.language_code);
   const text = message.text ?? "";
+  // "English" under a version news in the group.
+  const version = askedVersion(text);
+  if (version) return sendEnglishNews(message.chat.id, version);
   const typed = COMMAND.exec(text)?.[1]?.toLowerCase();
   // A menu command opens its screen; /start and anything else opens the first.
   const screen = START_CODE.test(text) || typed === "jose" ? "code" : (COMMANDS.find((c) => c.command === typed)?.screen ?? "home");

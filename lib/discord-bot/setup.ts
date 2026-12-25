@@ -5,21 +5,22 @@ import { botConfig, discord, postMessage, putGuildCommands, type BotConfig } fro
 import { ensureAutomod, ruleBody, ruleSpecs } from "./automod";
 import { commandDefinitions, panelMessage } from "./commands";
 import { releasePreview } from "./jose-release";
+import { telegramReleasePreview } from "@/lib/telegram-bot/release";
 import { postPanels, provision } from "./provision";
 import { getConfig } from "./store";
 import { langOf } from "./text";
 
-export type SetupAction = "check" | "commands" | "automod" | "provision" | "panels" | "panel" | "release-preview";
+export type SetupAction = "check" | "commands" | "automod" | "provision" | "panels" | "panel" | "release-preview" | "telegram-release-preview";
 export interface SetupRequest {
   actions?: unknown;
   channelId?: unknown;
   lang?: unknown;
   dryRun?: unknown;
   force?: unknown;
-  version?: unknown; // for "release-preview": a version already out, instead of the one waiting
+  version?: unknown; // for the two release previews: a version already out, instead of the one waiting
 }
 
-const ACTIONS: SetupAction[] = ["check", "commands", "provision", "automod", "panels", "panel", "release-preview"];
+const ACTIONS: SetupAction[] = ["check", "commands", "provision", "automod", "panels", "panel", "release-preview", "telegram-release-preview"];
 const isId = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);
 const msg = (e: unknown) => (e instanceof Error ? e.message : "failed");
 
@@ -81,6 +82,9 @@ export async function runSetup(req: SetupRequest): Promise<Record<string, unknow
       } else if (action === "release-preview") {
         const version = typeof req.version === "string" && req.version.length <= 20 ? req.version : undefined;
         out[action] = dryRun ? { wouldSend: "a sample announcement to the owner" } : await releasePreview(cfg, version);
+      } else if (action === "telegram-release-preview") {
+        // Sends nothing: the answer holds the words the group would get.
+        out[action] = await telegramReleasePreview(typeof req.version === "string" && req.version.length <= 20 ? req.version : undefined);
       } else if (action === "automod") {
         const envLog = (process.env.DISCORD_MODLOG_CHANNEL_ID ?? "").trim();
         const modLog = isId(envLog) ? envLog : await getConfig("channel:mod-log").catch(() => null);

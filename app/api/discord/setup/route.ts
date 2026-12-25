@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 // POST /api/discord/setup — one-time and repeatable server setup done through the bot: register the slash
 // commands, create or update the AutoMod rules, post the "Start here" panel, check the settings.
-// Body: { "actions": ["check" | "commands" | "automod" | "panel" | "release-preview"], "channelId"?: "<welcome channel id>",
+// Body: { "actions": ["check" | "commands" | "automod" | "panel" | "release-preview" | "telegram-release-preview"], "channelId"?: "<welcome channel id>",
 // "lang"?: "id" | "en", "dryRun"?: true }. Protected by the admin secret. See docs/discord-bot.md.
 export async function POST(req: Request) {
   const denied = await adminGate(req);

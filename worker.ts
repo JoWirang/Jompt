@@ -49,6 +49,8 @@ const CRONS: Record<string, Job[]> = {
     { path: "roles", body: () => ({}), quiet: ['"changes":0', '"errorCount":0'], everyMinutes: 10 },
     // A new JoSe version, announced once (off until JOSE_RELEASE_NEWS is "on").
     { path: "release", body: () => ({}), quiet: ['"sent":0', '"errorCount":0'], everyMinutes: 10 },
+    // The same news for the Telegram group (off until JOSE_RELEASE_TELEGRAM is "on").
+    { path: "/api/telegram/release", body: () => ({}), quiet: ['"sent":0', '"errorCount":0'], everyMinutes: 10 },
     // The JoSe channels: delete passwords and codes, answer FAQ questions, keep the message in #verifikasi.
     { path: "jose", body: (at) => ({ at }), quiet: ['"acted":0', '"errorCount":0'], everyMinutes: 10 },
   ],
