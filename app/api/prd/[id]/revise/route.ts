@@ -67,7 +67,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const t0 = Date.now();
   try {
     const shot = await store.screenshotOf(record.slug);
-    const template = templateInfo(record, shot ? `${SITE.url}${shot}` : null);
+    const template = templateInfo(record, shot ? new URL(shot, SITE.url).href : null);
     const result = await reviseAiPrd({ instruction, previous: doc.data }, template, { signal: req.signal });
     const newId = await saveDocument(user.id, { ...result, tier: doc.tier, engine: "ai", input: doc.data.input, rootId: doc.rootId });
     await settleCharge(charge).catch((e) => console.error("Settle failed", e));

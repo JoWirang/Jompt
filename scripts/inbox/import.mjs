@@ -20,11 +20,10 @@ import {
 const ROOT = process.cwd();
 const DATA = path.join(ROOT, "data", "prompts");
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-// Each catalog record costs about two Cloudflare static assets (its record file and its
-// screenshot) and the free plan allows 20,000 per deploy. On 10 Dec 2026, 2,879 records made
-// 11,274 assets, so about 6,500 records is the most that fits; the build gate (cf:build) is the
-// real check, this stops a runaway batch early.
-const MAX_CATALOG = 6500;
+// Each catalog record costs about one Cloudflare static asset (its record file; screenshots are
+// served from R2) and the free plan allows 20,000 per deploy. The owner set 10,000 records; the
+// build gate (cf:build) is the real check of the asset limit, this stops a runaway batch early.
+const MAX_CATALOG = 10000;
 const KNOWN_KEYS = new Set(["title", "sourceUrl", "siteType", "category", "style", "tags", "author", "foreignCopy"]);
 
 const argv = process.argv.slice(2);

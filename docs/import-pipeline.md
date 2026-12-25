@@ -54,8 +54,8 @@ New shards are written append-only (`shards/<gallery>-N.json`, 100 records each)
 
 - `MAX_PER_RUN` (ci.sh, default 1000) and the workflow's `timeout-minutes`: a bigger inbox is imported in several runs;
   the workflow starts itself again while files remain.
-- `MAX_CATALOG` (import.mjs, 6,500 records): each record costs about 2 Cloudflare static files (record + screenshot)
-  and the free plan allows 20,000 per deploy; 2,879 records used 11,274 on 10 Dec 2026. `cf:build` enforces the real limit.
+- `MAX_CATALOG` (import.mjs, 10,000 records): each record costs about 1 Cloudflare static file (screenshots are served
+  from R2, see cloudflare.md) and the free plan allows 20,000 per deploy. `cf:build` enforces the real limit.
 - Card index: `thumb` is only stored for rebuilt templates, which shrank `cards.generated.json` from 1.8 MB to 1.1 MB and
   pays for the extra rows (CPU per request on the free plan is tight, see cloudflare.md).
 

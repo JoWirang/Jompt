@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import screenshots from "./data/screenshots.json";
 
 // Keys are matched against route names with picomatch (`contains` mode), so
 // literal "[param]" segments would be read as character classes and never
@@ -19,6 +20,13 @@ const nextConfig: NextConfig = {
     "/api/auth/**": ["./sites/**/*", "./public/**/*", "./data/**/*"],
     // Nothing reads the prompt write-ups or bookkeeping files in sites/.
     "/**": ["./sites/**/*.md", "./sites/*.json", "./sites/*.md", "./public/thumbs/**/*.webp"],
+  },
+  // Screenshots of real sites are served from R2 (data/screenshots.json). Addresses from
+  // before the move (saved Specs, shared links) are sent there. `next dev` keeps the local files.
+  async redirects() {
+    return screenshots.host && process.env.NODE_ENV === "production"
+      ? [{ source: "/originals/:file", destination: `${screenshots.host}/originals/:file`, permanent: false }]
+      : [];
   },
   // Card screenshots are requested as /thumbs/...webp?v=<hash of the site's
   // HTML>, so a URL never changes content and can be cached for good.

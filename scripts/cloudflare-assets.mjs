@@ -8,8 +8,10 @@
 // Only what a visitor can see is uploaded (a deploy may hold 20,000 asset files):
 // live previews of rebuilt templates, since no other template page shows one, and
 // card thumbnails of templates without a screenshot of the real site, since a card
-// shows that screenshot first. The files stay in the repository, so a template that
-// is rebuilt, or loses its screenshot, gets its file back on the next build.
+// shows that screenshot first. Screenshots of real sites are served from R2 instead
+// (data/screenshots.json, scripts/upload-screenshots.mjs), so none of them is uploaded
+// here. The files stay in the repository, so a template that is rebuilt, or loses its
+// screenshot, gets its file back on the next build.
 // It also writes the _headers file that gives card thumbnails a long cache.
 import { existsSync, promises as fs } from "fs";
 import path from "path";
@@ -83,6 +85,9 @@ if (existsSync(THUMBS)) {
   }
 }
 
+const { host: shotHost } = JSON.parse(await fs.readFile(path.join(ROOT, "data", "screenshots.json"), "utf-8"));
+if (shotHost) await fs.rm(path.join(ASSETS, "originals"), { recursive: true, force: true });
+
 await fs.writeFile(
   path.join(ASSETS, "_headers"),
   "/thumbs/*\n  Cache-Control: public, max-age=31536000, immutable\n",
@@ -97,7 +102,7 @@ async function count(dir) {
 }
 await count(ASSETS);
 console.log(
-  `cloudflare assets: ${records} records, ${sites} sites, ${thumbsSkipped} unused thumbnails left out, ${files} asset files in total (limit 20000)`,
+  `cloudflare assets: ${records} records, ${sites} sites, ${thumbsSkipped} unused thumbnails left out, screenshots ${shotHost ? "served from R2" : "included"}, ${files} asset files in total (limit 20000)`,
 );
 if (files > 20000) {
   console.error("Too many static asset files for Cloudflare Workers (20000 per deploy).");

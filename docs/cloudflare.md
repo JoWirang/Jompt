@@ -22,12 +22,29 @@ only host.
 (prompt records, the card index, a search index and the
 `sites/<gallery>/<slug>/index.html` of every rebuilt template) into the Worker's static assets under
 `/_files/`. To stay under the asset file limit, files no page shows are left out: previews of
-templates that are not rebuilt, and thumbnails of templates that have a screenshot of the real site. Workers have no file system, so `lib/files.ts` reads those files
+templates that are not rebuilt, thumbnails of templates that have a screenshot of the real site, and the screenshots
+themselves (served from R2, below). Workers have no file system, so `lib/files.ts` reads those files
 through the `ASSETS` binding on Cloudflare and from disk everywhere else.
 
 The Worker's entry point is `worker.ts` (`main` in `wrangler.jsonc`): it re-exports the OpenNext worker from
 `.open-next/worker.js` and adds a `scheduled` handler for the cron trigger (`0 3,15 * * *`), which announces new
 templates on Discord. See `docs/discord-bot.md`.
+
+## Screenshots (R2)
+
+The screenshots of real sites (`public/originals`, written by the capture workflow) stay in git, but visitors load
+them from the R2 bucket `jompt-screenshots` at https://img.jompt.my.id/originals/<slug>.webp (custom domain of the
+bucket, set up in the dashboard or API, not in `wrangler.jsonc`). `data/screenshots.json` holds the address and the
+bucket; an empty `host` serves them from the Worker again.
+
+- `scripts/upload-screenshots.mjs` runs inside `npm run cf:build` on Workers Builds and sends the new or changed files
+  to R2 (and removes the ones that left the repository), using the build token (it needs `Workers R2 Storage: Edit`,
+  which Cloudflare's default build token has). A failed upload fails the build, so the previous version stays live.
+- A deploy from a laptop does not upload by itself: run
+  `SCREENSHOTS_UPLOAD=1 CLOUDFLARE_API_TOKEN=... node scripts/upload-screenshots.mjs` first.
+- Pages ask for `...webp?v=<hash of the file>`, so a retaken screenshot shows at once. `/originals/...` on
+  jompt.my.id redirects to R2, so older links keep working.
+- R2 free tier: 10 GB stored, 1 million writes and 10 million reads a month. The catalog uses well under 1 GB.
 
 ## Limits and rules
 
