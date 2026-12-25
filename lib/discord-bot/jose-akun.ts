@@ -4,6 +4,7 @@
 import "server-only";
 import { discord, type BotConfig } from "./api";
 import type { FreeDoor } from "./jose-free";
+import type { ReleaseDoor } from "./jose-release";
 import { slug, VERIFIED_ROLE } from "./names";
 
 export interface RoleChange {
@@ -11,7 +12,7 @@ export interface RoleChange {
   role: boolean; // true: give the role, false: take it
 }
 
-export interface BotDiscord extends FreeDoor {
+export interface BotDiscord extends FreeDoor, ReleaseDoor {
   connectMember(typed: { code: string; user: string }): Promise<
     | { result: "connected"; active: boolean; paidUntil: number | null } // paidUntil is null now that JoSe is free
     | { result: "wrong_code" } // unknown, used or too old

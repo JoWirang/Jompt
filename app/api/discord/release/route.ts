@@ -1,0 +1,22 @@
+import { NextResponse } from "next/server";
+import { adminGate } from "@/lib/discord-bot/admin";
+import { botConfig } from "@/lib/discord-bot/api";
+import { releaseRun } from "@/lib/discord-bot/jose-release";
+import { NO_STORE } from "@/lib/security";
+
+export const runtime = "nodejs";
+
+// POST /api/discord/release — announces a new JoSe version once, when the JoSe account server has one to tell (see
+// lib/discord-bot/jose-release.ts). Called by the cron trigger (worker.ts) every 10 minutes with the admin secret.
+export async function POST(req: Request) {
+  const denied = await adminGate(req);
+  if (denied) return denied;
+  const cfg = botConfig();
+  if (!cfg) return NextResponse.json({ status: "skipped" }, { headers: NO_STORE });
+  try {
+    return NextResponse.json(await releaseRun(cfg), { headers: NO_STORE });
+  } catch (err) {
+    console.error("Discord release run failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: err instanceof Error ? err.message : "failed" }, { status: 500, headers: NO_STORE });
+  }
+}

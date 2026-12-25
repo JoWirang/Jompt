@@ -11,6 +11,7 @@ import { field, modal, safeLink } from "./community";
 import { guildChannels, ownerOf, textChannel, type GuildChannel } from "./jose-guild";
 import { menuComponent, menuDeferral } from "./jose-menu";
 import { freeComponent, freeDeferral } from "./jose-get";
+import { RELEASE_BUTTON, releaseEnglishReply } from "./jose-release";
 import { COLOR } from "./look";
 import { verifyComponent, verifyDeferral, verifyModal } from "./jose-verify";
 import { answerFor, guessLang, matchJoseFaq, type JoseLang } from "./jose-faq";
@@ -204,6 +205,8 @@ export async function joseCommand(i: Interaction, lang: Lang): Promise<unknown |
 }
 
 export async function joseComponent(i: Interaction, lang: Lang): Promise<unknown | null> {
+  const english = RELEASE_BUTTON.exec(i.data?.custom_id ?? "")?.[1];
+  if (english) return releaseEnglishReply(english);
   const m = /^jose:rilis:(send|cancel):(\d{1,9})$/.exec(i.data?.custom_id ?? "");
   return m ? rilisPress(m[1] as "send" | "cancel", Number(m[2]), i, lang) : ((await menuComponent(i, lang)) ?? (await freeComponent(i, lang)) ?? verifyComponent(i, lang));
 }
@@ -215,6 +218,6 @@ export async function joseModal(i: Interaction, lang: Lang): Promise<unknown | n
 // The deferral that fits each of these (see defer.ts): /rilis answers with a form at once, so it is not deferred.
 export const joseDeferral = {
   command: (name: string, i: Interaction) => (name === "tanya" ? { type: 5 as const, ephemeral: !isJoseName(i.channel?.name) } : null),
-  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : (menuDeferral(id) ?? freeDeferral(id) ?? verifyDeferral.component(id))),
+  component: (id: string) => (/^jose:rilis:(send|cancel):\d{1,9}$/.test(id) ? { type: 6 as const, ephemeral: false } : RELEASE_BUTTON.test(id) ? { type: 5 as const, ephemeral: true } : (menuDeferral(id) ?? freeDeferral(id) ?? verifyDeferral.component(id))),
   modal: (id: string) => (id === "jose:m:rilis" ? { type: 5 as const, ephemeral: true } : verifyDeferral.modal(id)),
 };

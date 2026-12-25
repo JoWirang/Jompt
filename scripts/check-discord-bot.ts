@@ -22,6 +22,7 @@ import { isJoseName } from "../lib/discord-bot/names";
 import { akunHooks, type BotDiscord, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { menuScreenOf } from "../lib/discord-bot/jose-menu";
 import { roleSync } from "../lib/discord-bot/jose-roles";
+import { permissionsIn, releasePreview, releaseRun, type Release } from "../lib/discord-bot/jose-release";
 import { ensureVerifyPanel, verifyPanel } from "../lib/discord-bot/jose-verify";
 import { banner, menuMessage, SCREENS } from "../lib/discord-bot/jose-menu-ui";
 import { runSetup } from "../lib/discord-bot/setup";
@@ -128,6 +129,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
   if (path === "/users/@me/channels") return json({ id: "999000999000999000" });
   if (/^\/guilds\/\d+\/channels$/.test(path)) return json(guildChannels);
   if (/^\/guilds\/\d+\/members$/.test(path)) return json(guildMembers);
+  if (/^\/guilds\/\d+\/members\/\d+$/.test(path) && (init.method ?? "GET") === "GET") return json({ roles: [] });
   if (/^\/channels\/\d+\/messages\/\d+$/.test(path) && init.method === "DELETE") return denyDelete ? json({ message: "Missing Permissions", code: 50013 }, 403) : new Response(null, { status: 204 });
   if (/\/channels\/\d+\/messages$/.test(path)) return (init.method ?? "GET") === "GET" ? json(channelMessages[path.split("/")[2]] ?? []) : json({ id: "42" });
   if (/^\/guilds\/\d+$/.test(path)) {
@@ -571,7 +573,25 @@ async function main() {
   let used = false;
   let download: string | null = "https://example.test/jose";
   const codes = new Map<string, string>();
+  // News of a new version, as the account server keeps it. Never the real server: releaseTold would mark it there.
+  let waiting: Release | null | Error = null;
+  let published: Release[] = [];
+  let toldFails = false;
   const stand: BotDiscord = {
+    async releaseToTell() {
+      doorLog.push({ fn: "releaseToTell", arg: null });
+      if (waiting instanceof Error) throw waiting;
+      return waiting;
+    },
+    async releaseTold(told) {
+      doorLog.push({ fn: "releaseTold", arg: told });
+      if (toldFails) throw new Error("door closed");
+      waiting = null;
+    },
+    async releaseNotes(asked) {
+      doorLog.push({ fn: "releaseNotes", arg: asked });
+      return published.find((r) => r.version === asked.version) ?? null;
+    },
     async connectMember(typed) {
       doorLog.push({ fn: "connectMember", arg: typed });
       if (connectAnswer instanceof Error) throw connectAnswer;
@@ -981,6 +1001,134 @@ async function main() {
   const run11 = await roleSync(cfgRoles);
   check("roles: when the JoSe role is given but Kitten fails, the change is not reported, so the next run tries again", reported().length === 0 && run11.given === 0 && run11.retry === 1, run11);
   roleAnswer = () => new Response(null, { status: 204 });
+
+  // ---- a new JoSe version, announced by itself ----
+  const V = (version: string): Release => ({ version, download: "https://example.test/download/", notes: { id: ["Rapat antar agent lebih cepat.", "Kirim file bisa lebih dari satu."], en: ["Agent meetings are faster.", "You can send more than one file."] } });
+  const channelsWere = guildChannels;
+  const VCH = "400000000000000030";
+  guildChannels = [{ id: CH.news, name: "📣・jose-pengumuman", type: 0 }, { id: VCH, name: "✅・verifikasi", type: 0 }];
+  channelMessages = {};
+  const DM = "999000999000999000";
+  const startRun = (answer: Release | null | Error) => {
+    calls.length = 0;
+    doorLog.length = 0;
+    waiting = answer;
+  };
+  const announced = () => postsTo(CH.news).map((c) => c.body as { content: string; nonce?: string; enforce_nonce?: boolean; allowed_mentions: { parse: string[]; roles?: string[]; users?: string[] }; components: { components: { style: number; label: string; url?: string; custom_id?: string }[] }[] });
+  const told = () => doorLog.filter((d) => d.fn === "releaseTold").map((d) => d.arg);
+  const keepLog = console.error;
+  console.error = () => undefined;
+
+  delete env.JOSE_RELEASE_NEWS;
+  startRun(V("1.2.1"));
+  const relOff = await releaseRun(cfgRoles);
+  env.JOSE_RELEASE_NEWS = "off";
+  await releaseRun(cfgRoles);
+  check("release: switched off (the default): no door call, no Discord call, so nothing is sent or marked as told", relOff.status === "off" && doorLog.length === 0 && calls.length === 0 && JSON.stringify(relOff).includes('"sent":0') && JSON.stringify(relOff).includes('"errorCount":0'), relOff);
+  env.JOSE_RELEASE_NEWS = "on";
+  startRun(null);
+  const relNone = await releaseRun(cfgRoles);
+  check("release: nothing new: one door call and nothing else", relNone.status === "nothing" && doorLog.length === 1 && calls.length === 0);
+
+  startRun(V("1.2.1"));
+  const relSent = await releaseRun(cfgRoles);
+  const post = announced()[0];
+  check("release: a new version is posted once in #jose-pengumuman, then reported with that version", relSent.status === "sent" && relSent.sent === 1 && announced().length === 1 && JSON.stringify(told()) === '[{"version":"1.2.1"}]' && doorLog.map((d) => d.fn).join() === "releaseToTell,releaseTold", { relSent, doorLog });
+  check(
+    "release: the message is Indonesian only, as agreed, pointing to #verifikasi",
+    post.content ===
+      `<@&${ROLE}>\n**JoSe 1.2.1 sudah ada**\n\n**Yang baru**\n• Rapat antar agent lebih cepat.\n• Kirim file bisa lebih dari satu.\n\n**Cara memperbarui**\n1. Unduh file setup-nya, lalu buka.\n2. Ikuti sampai selesai. JoSe yang sedang terbuka ditutup sendiri.\n\nLogin Muse, chat, dan pengaturan kamu tetap ada. Kalau Windows menampilkan "Windows protected your PC", klik **More info**, lalu **Run anyway**.\nBelum punya JoSe? Ambil kodenya gratis di <#${VCH}>.`,
+    post.content,
+  );
+  check("release: it pings the role JoSe and nobody else (never everyone), and carries the version as a nonce", JSON.stringify(post.allowed_mentions) === JSON.stringify({ parse: [], roles: [ROLE] }) && post.nonce === "jose-1.2.1" && post.enforce_nonce === true && !/@everyone|@here/.test(post.content));
+  const relButtons = post.components[0].components;
+  check("release: two buttons, the download link and English with the version in its id", relButtons.length === 2 && relButtons[0].style === 5 && relButtons[0].label === "Unduh JoSe" && relButtons[0].url === "https://example.test/download/" && relButtons[1].label === "English" && relButtons[1].custom_id === "jose:rilis:en:1.2.1", relButtons);
+
+  channelMessages = { [CH.news]: [{ id: "1", author: { bot: true }, content: post.content }] };
+  startRun(V("1.2.1"));
+  const relAgain = await releaseRun(cfgRoles);
+  check("release: already in the channel (the report failed before): not posted twice, only reported", relAgain.status === "already" && announced().length === 0 && told().length === 1, { relAgain });
+  channelMessages = { [CH.news]: [{ id: "1", author: { bot: true }, content: "", embeds: [{ title: "😸 Meong! JoSe 1.2.1 sudah tersedia" }] }] };
+  startRun(V("1.2.1"));
+  await releaseRun(cfgRoles);
+  check("release: a version the owner announced with /rilis is not posted again", announced().length === 0 && told().length === 1);
+  channelMessages = { [CH.news]: [{ id: "1", author: { bot: true }, content: "**JoSe 1.2.10 sudah ada**" }, { id: "2", author: { bot: false }, content: "**JoSe 1.2.1 sudah ada**" }] };
+  startRun(V("1.2.1"));
+  await releaseRun(cfgRoles);
+  check("release: another version's heading, or a member typing it, does not count", announced().length === 1);
+  channelMessages = {};
+
+  toldFails = true;
+  startRun(V("1.3.0"));
+  const relUntold = await releaseRun(cfgRoles);
+  channelMessages = { [CH.news]: [{ id: "1", author: { bot: true }, content: announced()[0].content }] };
+  toldFails = false;
+  startRun(V("1.3.0"));
+  const relRetold = await releaseRun(cfgRoles);
+  check("release: sent but releaseTold fails: the next run does not send again, and reports", relUntold.sent === 1 && relUntold.errorCount === 1 && announced().length === 0 && relRetold.status === "already" && told().length === 1, { relUntold, relRetold });
+  channelMessages = {};
+
+  writeFail = (path) => (path === `/channels/${CH.news}/messages` ? json({ message: "oops" }, 500) : null);
+  startRun(V("1.4.0"));
+  const rel500 = await releaseRun(cfgRoles);
+  check("release: a failed send is not reported as told (the next run tries again), and the owner is not bothered about a passing fault", rel500.status === "failed" && told().length === 0 && postsTo(DM).length === 0, rel500);
+  writeFail = (path) => (path === `/channels/${CH.news}/messages` ? json({ message: "Missing Permissions", code: 50013 }, 403) : null);
+  startRun(V("1.4.0"));
+  const rel403 = await releaseRun(cfgRoles);
+  const warned = postsTo(DM).map((c) => (c.body as { content: string }).content);
+  check("release: refused by Discord (403): not told, and the owner hears it in a private message", told().length === 0 && rel403.status === "failed" && warned.length === 1 && /JoSe 1\.4\.0 belum terkirim/.test(warned[0]) && calls.some((c) => c.path === "/users/@me/channels" && (c.body as { recipient_id: string }).recipient_id === OWNER), { warned, rel403 });
+  channelMessages = { [DM]: [{ id: "5", author: { bot: true }, content: warned[0] }] };
+  startRun(V("1.4.0"));
+  await releaseRun(cfgRoles);
+  check("release: once, not every run", postsTo(DM).length === 0 && told().length === 0);
+  writeFail = () => null;
+  startRun(V("1.4.0"));
+  const relLater = await releaseRun(cfgRoles);
+  check("release: once the fault is gone the next run sends it", relLater.status === "sent" && told().length === 1);
+  channelMessages = {};
+
+  guildRoles = [{ id: KITTEN, name: "🐱 Kitten" }];
+  startRun(V("1.5.0"));
+  const relNoRole = await releaseRun(cfgRoles);
+  guildRoles = roleless;
+  guildChannels = [];
+  startRun(V("1.5.0"));
+  const relNoChannel = await releaseRun(cfgRoles);
+  guildChannels = [{ id: CH.news, name: "📣・jose-pengumuman", type: 0 }, { id: VCH, name: "✅・verifikasi", type: 0 }];
+  check("release: without the role or the channel nothing is sent or reported, and the owner is told", relNoRole.status === "failed" && relNoChannel.status === "failed" && told().length === 0 && postsTo(DM).length === 1);
+  startRun({ ...V("1.6.0"), notes: { id: ["x"], en: [] } });
+  const relBad = await releaseRun(cfgRoles);
+  startRun(new Error("door down"));
+  const relDown = await releaseRun(cfgRoles);
+  check("release: an answer that is not as agreed, or a door that is down, sends nothing", relBad.status === "failed" && relDown.status === "failed" && calls.length === 0);
+  delete env.JOSE_RELEASE_NEWS;
+
+  published = [V("1.2.1"), V("1.3.0")];
+  calls.length = 0;
+  const en = (await handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: BUYER } }, data: { custom_id: "jose:rilis:en:1.2.1" } })) as Any & { data?: { components?: { components: { label: string; url?: string }[] }[] } };
+  check(
+    "release: English shows the same news in English to that member only, for an older version too",
+    en.type === 4 && en.data?.flags === 64 && (en.data?.content ?? "").startsWith("**JoSe 1.2.1 is here**\n\n**What's new**\n• Agent meetings are faster.") && /Get your free code in <#400000000000000030>\./.test(en.data?.content ?? "") && !/sudah ada|Yang baru/.test(en.data?.content ?? "") && en.data?.components?.[0].components[0].label === "Download JoSe" && en.data?.components?.[0].components[0].url === "https://example.test/download/",
+    en,
+  );
+  const gone121 = (await handleInteraction({ type: 3, locale: "id", user: { id: BUYER }, data: { custom_id: "jose:rilis:en:9.9.9" } })) as Any;
+  check("release: notes that cannot be loaded say so", gone121.data?.content === "Could not load this right now. Try again in a moment." && gone121.data?.flags === 64);
+  check("release: the English button is answered after 'thinking', privately", deferralOf({ ...live, type: 3, data: { custom_id: "jose:rilis:en:1.2.1" } })?.type === 5 && deferralOf({ ...live, type: 3, data: { custom_id: "jose:rilis:en:1.2.1" } })?.ephemeral === true);
+
+  // the sample for the owner
+  calls.length = 0;
+  doorLog.length = 0;
+  waiting = V("1.3.0");
+  const preview = await releasePreview(cfgRoles);
+  const sampleText = (postsTo(DM)[0]?.body as { content: string }).content;
+  check("release preview: the waiting version goes to the owner alone; nothing in the channel, nothing marked as told", preview.sample === "sent to the owner" && preview.version === "1.3.0" && postsTo(CH.news).length === 0 && told().length === 0 && /Contoh, belum dikirim/.test(sampleText) && /JoSe 1\.3\.0 sudah ada/.test(sampleText) && !sampleText.includes("<@&"), { preview, sampleText });
+  const bit = (n: number) => String(BigInt(1) << BigInt(n));
+  const perms = permissionsIn("G", "me", ["r1"], [{ id: "G", permissions: String(BigInt(1) << BigInt(10)) }, { id: "r1", permissions: "0" }], [{ id: "G", deny: bit(10) }, { id: "r1", allow: String((BigInt(1) << BigInt(10)) | (BigInt(1) << BigInt(11))) }, { id: "me", allow: bit(17) }]);
+  check("release preview: what the bot may do in the channel follows its roles and the channel's exceptions", perms.view && perms.send && perms.pingRoles && !perms.history, perms);
+  console.error = keepLog;
+  guildChannels = channelsWere;
+  channelMessages = {};
+  writeFail = () => null;
   // ---- the channel check (cron every 10 minutes) ----
   const defsForSync = commandDefinitions() as Parameters<typeof commandsInSync>[1];
   const at = Date.UTC(2026, 11, 22, 12, 0, 0);

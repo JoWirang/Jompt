@@ -4,20 +4,22 @@ import { discordInvite } from "@/lib/prd/config";
 import { botConfig, discord, postMessage, putGuildCommands, type BotConfig } from "./api";
 import { ensureAutomod, ruleBody, ruleSpecs } from "./automod";
 import { commandDefinitions, panelMessage } from "./commands";
+import { releasePreview } from "./jose-release";
 import { postPanels, provision } from "./provision";
 import { getConfig } from "./store";
 import { langOf } from "./text";
 
-export type SetupAction = "check" | "commands" | "automod" | "provision" | "panels" | "panel";
+export type SetupAction = "check" | "commands" | "automod" | "provision" | "panels" | "panel" | "release-preview";
 export interface SetupRequest {
   actions?: unknown;
   channelId?: unknown;
   lang?: unknown;
   dryRun?: unknown;
   force?: unknown;
+  version?: unknown; // for "release-preview": a version already out, instead of the one waiting
 }
 
-const ACTIONS: SetupAction[] = ["check", "commands", "provision", "automod", "panels", "panel"];
+const ACTIONS: SetupAction[] = ["check", "commands", "provision", "automod", "panels", "panel", "release-preview"];
 const isId = (v: unknown): v is string => typeof v === "string" && /^\d{15,21}$/.test(v);
 const msg = (e: unknown) => (e instanceof Error ? e.message : "failed");
 
@@ -76,6 +78,9 @@ export async function runSetup(req: SetupRequest): Promise<Record<string, unknow
         out.provision = await provision(cfg, { dryRun });
       } else if (action === "panels") {
         out.panels = await postPanels({ dryRun, force: req.force === true });
+      } else if (action === "release-preview") {
+        const version = typeof req.version === "string" && req.version.length <= 20 ? req.version : undefined;
+        out[action] = dryRun ? { wouldSend: "a sample announcement to the owner" } : await releasePreview(cfg, version);
       } else if (action === "automod") {
         const envLog = (process.env.DISCORD_MODLOG_CHANNEL_ID ?? "").trim();
         const modLog = isId(envLog) ? envLog : await getConfig("channel:mod-log").catch(() => null);
