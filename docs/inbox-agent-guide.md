@@ -216,7 +216,7 @@ GitHub account, and the old one was flagged most likely because of many frequent
   and tell Jo.
 - Commit as `JoWirang` (see section 1 for the user name and `@users.noreply.github.com` address), never as a real email.
 - Also stop and tell Jo when: the token is rejected (401), `total` in
-  https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 6,400 or more (hard limit 6,500),
+  https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 9,900 or more (hard limit 10,000),
   or you run out of new sites.
 
 ## 9. A complete example

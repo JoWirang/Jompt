@@ -33,7 +33,7 @@ export default function OriginalSitePreview({
   slug: string;
   url: string;
   title: string;
-  shot: boolean;
+  shot: string | null; // address of the screenshot, null when there is none
   embed: boolean | null; // null = not checked ahead of time
   // Standalone use (no Jompt rebuild exists): say so and point to the ones that do.
   showLiveHint?: boolean;
@@ -48,7 +48,7 @@ export default function OriginalSitePreview({
   const [view, setView] = useState<"shot" | "live">("live");
   const [liveFailed, setLiveFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const hasShot = shot && !shotFailed;
+  const hasShot = Boolean(shot) && !shotFailed;
   const host = (() => {
     try {
       return new URL(url).hostname.replace(/^www\./, "");
@@ -162,7 +162,7 @@ export default function OriginalSitePreview({
         <div className={fromGallery ? "bg-[#F4F4F5]" : "h-[75dvh] max-h-[640px] min-h-[360px] overflow-y-auto overscroll-contain bg-[#F4F4F5] md:h-[640px]"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/originals/${encodeURIComponent(slug)}.webp`}
+            src={shot ?? undefined}
             alt={t("o.shotAlt", { title })}
             loading="lazy"
             onError={() => setShotFailed(true)}

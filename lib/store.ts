@@ -11,6 +11,7 @@ import { createHash } from "crypto";
 import { existsSync, readFileSync, promises as fs } from "fs";
 import path from "path";
 import { onCloudflare, readDataFile } from "./files";
+import screenshots from "../data/screenshots.json";
 
 // JSON-shard store (seed stage). One shard per gallery, max 100 records/shard.
 // Server-side only — client pages fetch /api/prompts and never load all records.
@@ -170,12 +171,19 @@ function matches(r: PromptRecord, q: string): boolean {
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 }
 
+// The address of the real site's screenshot. The generated index holds only the file's version when the
+// pictures are served by the image Worker; a path ("/originals/...", `next dev`) is used as it is.
+function origUrl(e: IndexEntry): string | null {
+  if (!e.orig) return null;
+  return e.orig.startsWith("/") ? e.orig : `${screenshots.host}/originals/${encodeURIComponent(e.slug)}.webp?v=${e.orig}`;
+}
+
 function toCardOnly(e: IndexEntry): PromptCardRecord {
   return {
     id: e.id, slug: e.slug, title: e.title, gallery: e.gallery, category: e.category,
     siteType: e.siteType ?? null, style: e.style, sourceGallery: e.sourceGallery, preview: e.preview, thumb: e.thumb,
     shot: e.shot ?? null,
-    built: e.built ?? false, orig: e.orig ?? null, host: e.host ?? null,
+    built: e.built ?? false, orig: origUrl(e), host: e.host ?? null,
   };
 }
 
@@ -240,7 +248,8 @@ export const jsonStore: PromptStore = {
     return (await loadShard(entry.shard)).find((r) => r.slug === slug) ?? null;
   },
   async screenshotOf(slug: string) {
-    return (await loadIndex()).find((e) => e.slug === slug)?.orig ?? null;
+    const entry = (await loadIndex()).find((e) => e.slug === slug);
+    return entry ? origUrl(entry) : null;
   },
   async getCategories() {
     const m = await loadManifest();
