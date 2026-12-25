@@ -89,7 +89,7 @@ export interface Placement {
   prose?: boolean; // written as sentences: to be rewritten, not quoted
 }
 
-const secText = (s: Sec) => [s.title, s.purpose, s.headline, s.copy, s.cta, ...(s.extra ?? [])].filter(Boolean).join(" ");
+const secText = (s: Sec) => [s.title, s.purpose, s.headline, s.copy, s.cta, s.opens, ...(s.extra ?? [])].filter(Boolean).join(" ");
 
 export function placements(kit: SpecKit): Placement[] {
   const b = kit.brief;
@@ -460,6 +460,10 @@ export function mergePage(plan: PagePlan, parsed: ParsedSec[] | null, notes: str
       copy,
       cta: x.f.cta ? unq(x.f.cta) : s.cta,
       extra: extra.length ? extra : undefined,
+      // Where a button leads is a setting of the site, whoever wrote the words. The build note belongs to
+      // the standard words: it stays while they do, and through a revision.
+      opens: s.opens,
+      note: keepWeight || (headline === s.headline && copy === s.copy) ? s.note : undefined,
       layout: s.layout,
       look: s.look,
     };

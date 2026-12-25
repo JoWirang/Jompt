@@ -258,13 +258,11 @@ const FORMAT_LABEL: Record<SiteFormat, K> = { auto: "f.aiPick", "one-page": "f.f
 export default function PrdForm({
   templateSlug,
   tokens,
-  siteType = null,
   initialDescription = "",
   revisions = 0,
 }: {
   templateSlug: string;
   tokens: number;
-  siteType?: string | null;
   initialDescription?: string;
   revisions?: number; // free revisions each Spec gets (0 = none to mention)
 }) {
@@ -330,7 +328,7 @@ export default function PrdForm({
   }, [f, facts, format, builder, pages, features, languageChoice, storeKey]);
 
   // What the words typed so far suggest. Pure functions, so this costs the server nothing.
-  const sug = useMemo(() => suggestFor(`${f.businessName} ${f.description} ${f.goal}`, siteType), [f.businessName, f.description, f.goal, siteType]);
+  const sug = useMemo(() => suggestFor(`${f.businessName} ${f.description} ${f.goal}`), [f.businessName, f.description, f.goal]);
   // Palettes that suit what was typed (the same ranking the Spec writers use), best first.
   const moodRow = useMemo(
     () => (f.description.trim().length >= 15 ? rankMoods(sug.archetype, f.tone, `${f.businessName} ${f.description} ${f.goal}`, f.businessName.trim()).ranked.slice(0, 3) : []),

@@ -5,8 +5,9 @@
 import { ALSO_NEED, FAQS, KIND_GOAL, TECH } from "./depth";
 import { planPalette, round1, type PalettePlan, type Tokens } from "./palette";
 import type { ReferenceLook } from "./reference";
+import { lookFromPrompt } from "./prompt-look";
 import { ARCHETYPES, ctaLabel, defaultsFor, detectArchetype, detectSecondary, isBilingual, pick, siteLang, textOf, type Archetype, type ArchetypeId, type SpecLang } from "./suggest";
-import { EXAMPLE_TAG, crossNeeds, needStates, readiness, reconcile, type NeedState, type Plan, type Readiness } from "./subject";
+import { exampleOf, EXAMPLE_TAG, crossNeeds, needStates, readiness, reconcile, type NeedState, type Plan, type Readiness } from "./subject";
 import type { PrdInput, PrdTemplateInfo } from "./types";
 
 export interface Brief {
@@ -179,7 +180,7 @@ export interface KindHint {
 export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint = {}): Brief {
   const lang = siteLang(raw.language);
   const text = textOf([raw.businessName, raw.description, raw.goal]);
-  const archetype = ARCHETYPES.find((a) => a.id === (hint.kind ?? detectArchetype(text, t.siteType))) ?? ARCHETYPES[ARCHETYPES.length - 1];
+  const archetype = ARCHETYPES.find((a) => a.id === (hint.kind ?? detectArchetype(text))) ?? ARCHETYPES[ARCHETYPES.length - 1];
   const detected = hint.second === undefined ? detectSecondary(text, archetype.id) : hint.second;
   const secId = detected === archetype.id ? null : detected;
   const secondary = secId ? (ARCHETYPES.find((a) => a.id === secId) ?? null) : null;
@@ -203,7 +204,10 @@ export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint =
   const cross = crossNeeds(input, archetype.id, secId);
   const thin = ready.grade === "thin";
 
-  const palette = planPalette({ colors: input.colors, tone: input.tone, archetype, template: templateTokens(t), reference: hint.ref, lang: "en", text, seed: input.businessName });
+  // What the plan read wins; else the preview palette, else what the template's prompt states.
+  const stated = lookFromPrompt(t.prompt);
+  const template = templateTokens(t) ?? stated.tokens ?? null;
+  const palette = planPalette({ colors: input.colors, tone: input.tone, archetype, template, reference: hint.ref, fonts: stated, lang: "en", text, seed: input.businessName });
   const cta = ctaLabel(input.goal, archetype, lang);
   const audience = input.audience || hint.audience || pick(archetype.audiences[0], "en");
 
@@ -212,11 +216,11 @@ export function analyseBrief(raw: PrdInput, t: PrdTemplateInfo, hint: KindHint =
   if (!input.goal) questions.push({ q: "What is the one thing a visitor should do first?", assumed: `"${ctaLabel("", archetype, "en")}" is used as the main action.` });
   if (!input.audience) questions.push({ q: "Who is the main visitor, and how do they usually find you?", assumed: pick(archetype.audiences[0], "en") + "." });
   for (const m of ready.missing.slice(0, 3)) {
-    const sample = pick(m.need.example, "en").split("\n");
+    const sample = exampleOf(m.need, "en").split("\n");
     questions.push({ q: pick(m.need.ask, "en"), assumed: `A sample marked “${EXAMPLE_TAG}” is used until you answer: ${sample.slice(0, 2).join(" / ")}${sample.length > 2 ? " …" : ""}` });
   }
   for (const c of cross.filter((x) => !x.have).slice(0, 1)) {
-    const sample = pick(c.need.example, "en").split("\n");
+    const sample = exampleOf(c.need, "en").split("\n");
     questions.push({ q: `You also mentioned ${pick(secondary!.label, "en").toLowerCase()}. ${pick(c.need.ask, "en")}`, assumed: `A sample marked “${EXAMPLE_TAG}” is used until you answer: ${sample.slice(0, 2).join(" / ")}${sample.length > 2 ? " …" : ""}` });
   }
   if (!input.colors) {

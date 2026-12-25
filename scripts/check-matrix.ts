@@ -11,7 +11,7 @@ import { EXAMPLE_TAG } from "../lib/prd/subject";
 import { detectArchetype, detectSecondary, suggestFor, type ArchetypeId } from "../lib/prd/suggest";
 import { assembleParts, instantAnswer, parsePart, partsPrompts, placements, planParts } from "../lib/prd/ai-parts";
 import { prepareSpec, writeTemplatePrd } from "../lib/prd/template-writer";
-import { cleanPrdInput, type PrdInput, type PrdTemplateInfo } from "../lib/prd/types";
+import { cleanPrdInput, PRD_FEATURES, PRD_PAGE_OPTIONS, type PrdInput, type PrdTemplateInfo } from "../lib/prd/types";
 
 const tpl: PrdTemplateInfo = {
   slug: "sample", title: "Sample Reference", category: "Misc", siteType: "Misc", style: "Bold",
@@ -78,7 +78,7 @@ const ROWS: Row[] = [
 const base = { templateSlug: "sample", audience: "", goal: "", colors: "", tone: "", content: "", extra: "", language: "English" };
 const make = (row: Row, rich: boolean): PrdInput => {
   const text = `${row.name} ${rich ? row.rich : row.thin}`;
-  const sug = suggestFor(text, null);
+  const sug = suggestFor(text);
   const c = cleanPrdInput({ ...base, businessName: row.name, description: rich ? row.rich : row.thin, pages: sug.pages, features: sug.features, facts: rich ? row.facts : {}, ...(rich ? { audience: "Customers who find us online and nearby", goal: "Get in touch" } : {}) });
   if (typeof c === "string") throw new Error(`${row.name}: ${c}`);
   return c as PrdInput;
@@ -96,7 +96,7 @@ for (const row of ROWS) {
   for (const rich of [false, true]) {
     const tag = `${row.kind}${rich ? "+rich" : "+thin"}`;
     const input = make(row, rich);
-    const kind = detectArchetype(`${input.businessName} ${input.description} ${input.goal}`, null);
+    const kind = detectArchetype(`${input.businessName} ${input.description} ${input.goal}`);
     if (kind !== row.kind) fail(tag, `read as ${kind}, expected ${row.kind}`);
     const b = analyseBrief(input, tpl);
     const md = writeTemplatePrd(input, tpl).markdown;
@@ -183,8 +183,8 @@ for (const row of ROWS) {
 // ---- a mixed site, an unknown subject, an Indonesian one ----
 {
   const text = "Roti Manis a bakery in Medan that also teaches baking classes for beginners and sells cakes online";
-  const input = cleanPrdInput({ ...base, businessName: "Roti Manis", description: "A bakery in Medan that also teaches baking classes for beginners and sells cakes online.", pages: suggestFor(text, null).pages, features: suggestFor(text, null).features }) as PrdInput;
-  const kind = detectArchetype(text, null);
+  const input = cleanPrdInput({ ...base, businessName: "Roti Manis", description: "A bakery in Medan that also teaches baking classes for beginners and sells cakes online.", pages: suggestFor(text).pages, features: suggestFor(text).features }) as PrdInput;
+  const kind = detectArchetype(text);
   const sec = detectSecondary(text, kind);
   const b = analyseBrief(input, tpl);
   const md = writeTemplatePrd(input, tpl).markdown;
@@ -193,7 +193,7 @@ for (const row of ROWS) {
   if (!b.secondary || !/Mixed site/.test(md)) fail("mixed", "the Spec does not say it is a mixed site");
   if (b.secondary && !b.input.pages.some((p) => !b.archetype.pages.includes(p))) fail("mixed", "no page was added for the second side");
   // The second side's facts reach the Spec too.
-  const withFacts = cleanPrdInput({ ...base, businessName: "Roti Manis", description: "A bakery in Medan that also teaches baking classes for beginners and sells cakes online.", pages: suggestFor(text, null).pages, features: suggestFor(text, null).features, facts: { programmes: "Baking basics — 4 weeks — Rp 450.000\nCake decorating — 2 days — Rp 300.000", teachers: "Chef Lina — pastry, 12 years" } }) as PrdInput;
+  const withFacts = cleanPrdInput({ ...base, businessName: "Roti Manis", description: "A bakery in Medan that also teaches baking classes for beginners and sells cakes online.", pages: suggestFor(text).pages, features: suggestFor(text).features, facts: { programmes: "Baking basics — 4 weeks — Rp 450.000\nCake decorating — 2 days — Rp 300.000", teachers: "Chef Lina — pastry, 12 years" } }) as PrdInput;
   const md2 = writeTemplatePrd(withFacts, tpl).markdown;
   if (!md2.includes("Baking basics — 4 weeks")) fail("mixed+facts", "the second side's programmes are not in the Spec");
   if (!md2.includes("Chef Lina")) fail("mixed+facts", "the second side's teachers are not in the Spec");
@@ -209,11 +209,49 @@ for (const row of ROWS) {
   table.push(`unknown    read as ${b.archetype.id}, score ${b.ready.score}  pages: ${b.input.pages.join(", ")}`);
 }
 {
-  const input = cleanPrdInput({ ...base, businessName: "Warung Bu Tini", description: "Warung makan rumahan di Yogyakarta yang menjual nasi gudeg dan es teh. Buka setiap hari dari pagi.", language: "Indonesian (Bahasa Indonesia)", pages: suggestFor("warung makan", null).pages, features: suggestFor("warung makan", null).features }) as PrdInput;
+  const input = cleanPrdInput({ ...base, businessName: "Warung Bu Tini", description: "Warung makan rumahan di Yogyakarta yang menjual nasi gudeg dan es teh. Buka setiap hari dari pagi.", language: "Indonesian (Bahasa Indonesia)", pages: suggestFor("warung makan").pages, features: suggestFor("warung makan").features }) as PrdInput;
   const md = writeTemplatePrd(input, tpl).markdown;
   if (!/Beranda|Kirim pesan|Hubungi/.test(md)) fail("indonesian", "no Indonesian copy");
   if (write) writeFileSync("/tmp/matrix/indonesian.md", md);
   table.push(`indonesian ${analyseBrief(input, tpl).archetype.id}`);
+}
+
+// ---- no order to a builder may end up as words on the page ----
+// Without AI the headline, text, buttons and lines of a section are built as they stand, so every one
+// of them has to read as something a visitor would see. Every kind, every page, both languages.
+const ORDER = new RegExp(
+  [
+    String.raw`\bthe owner\b|\bowner's\b|\b(?:to confirm|to add|to write)\b`,
+    String.raw`\b(?:one|two|three|four|five|six|eight)(?: or (?:two|three|four))?(?: to (?:three|four|five|six|eight))?(?: short| real| suggested)? (?:cards?|blocks?|rows?|sentences?|paragraphs?|quotes?|columns?)\b`,
+    String.raw`\bper (?:card|row|column|session|option|programme|feature|plan|type)\b|\bcards? with\b`,
+    String.raw`\b(?:embedded|lightbox|lazy|lazily|grid|sticky|placeholder|loaded on click|accent colour|in plain words|in a few lines)\b`,
+    String.raw`(?:^|[.!?] )(?:show the|show a|embed|display|hide|mark|include|describe|sematkan|tampilkan|jelaskan|tambahkan)\b`,
+    String.raw`\b(?:menyusul|pemilik sendiri|suara pemilik|dari pemilik|perlu dikonfirmasi|perlu ditulis|satu kartu|satu blok|satu kalimat|dua atau tiga|tiga sampai|kartu dengan|tersemat|dimuat)\b`,
+  ].join("|"),
+  "i",
+);
+{
+  const orders = new Set<string>();
+  let read = 0;
+  const pages = [...PRD_PAGE_OPTIONS.filter((p) => p !== "Home"), "Press"];
+  for (const row of ROWS)
+    for (const language of ["English", "Indonesian (Bahasa Indonesia)"])
+      for (let at = 0; at < pages.length; at += 8)
+        for (const format of ["multi-page", "one-page"]) {
+          const c = cleanPrdInput({ ...base, businessName: row.name, description: row.thin, language, format, pages: ["Home", ...pages.slice(at, at + 8)], ownPages: true, features: [...PRD_FEATURES], ownFeatures: true });
+          if (typeof c === "string") throw new Error(`${row.name}: ${c}`);
+          for (const plan of prepareSpec(c as PrdInput, tpl).plans)
+            for (const sec of plan.sections)
+              for (const line of [sec.headline, sec.copy, sec.cta, ...(sec.extra ?? [])]) {
+                if (!line) continue;
+                read += 1;
+                if (ORDER.test(line)) orders.add(`${row.kind} / ${plan.page} / ${sec.title}: ${line}`);
+              }
+        }
+  for (const x of [...orders].slice(0, 40)) fail("page words", x);
+  if (orders.size > 40) fail("page words", `…and ${orders.size - 40} more`);
+  if (read < 1000) fail("page words", `only ${read} lines were read`);
+  console.log(`page words: ${read} lines read, ${orders.size} read as an order to the builder`);
 }
 
 console.log(table.join("\n"));

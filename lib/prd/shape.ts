@@ -102,7 +102,7 @@ const HOMES: Record<string, RegExp> = {
   features: /feature|product|what it does/i,
 };
 
-const textOfSec = (s: Sec) => norm([s.title, s.purpose, s.headline, s.copy, s.cta, ...(s.extra ?? [])].filter(Boolean).join(" "));
+const textOfSec = (s: Sec) => norm([s.title, s.purpose, s.headline, s.copy, s.cta, s.opens, ...(s.extra ?? [])].filter(Boolean).join(" "));
 const anchorOf = (v: string) => norm(v).slice(0, 28);
 
 // Every line of every fact the owner gave must be somewhere on the site. Lines that fell off while the
@@ -177,7 +177,7 @@ export function carryPrevious(plans: PagePlan[], previous: PagePlan[]): PagePlan
       sections: p.sections.map((s) => {
         const was = old.sections.find((x) => norm(x.title) === norm(s.title));
         if (!was) return s;
-        return { ...s, headline: was.headline, copy: was.copy, cta: was.cta, extra: was.extra, layout: was.layout, look: s.look ?? was.look, purpose: s.purpose || was.purpose };
+        return { ...s, headline: was.headline, copy: was.copy, cta: was.cta, extra: was.extra, opens: was.opens, note: was.note, layout: was.layout, look: s.look ?? was.look, purpose: s.purpose || was.purpose };
       }),
     };
   });

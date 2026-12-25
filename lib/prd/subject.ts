@@ -18,14 +18,15 @@ export interface Need {
   key: string; // stored in PrdInput.facts
   ask: L; // the question
   ph: L; // an example of a real answer, shown in the empty field
-  example: L; // content the Spec uses until the owner replaces it (lists: one item per line)
+  example: L; // what stands in until the owner answers, as told to the AI writer (lists: one item per line)
+  show?: L; // the words a visitor would read instead, when `example` only describes them
   weight: number;
   long?: boolean; // several lines expected
   list?: boolean; // the answer is a list, one item per line
   seen?: RegExp; // the owner's other text already answers it
 }
 
-const need = (key: string, ask: L, ph: L, example: L, weight: number, o: Partial<Pick<Need, "long" | "list" | "seen">> = {}): Need => ({ key, ask, ph, example, weight, ...o });
+const need = (key: string, ask: L, ph: L, example: L, weight: number, o: Partial<Pick<Need, "long" | "list" | "seen" | "show">> = {}): Need => ({ key, ask, ph, example, weight, ...o });
 
 const URL_RE = /https?:\/\/[^\s)"']+|\bwww\.[^\s)"']+|\b[a-z0-9-]+\.(?:com|id|co\.id|net|org|io|app|gg|tv|me|dev|link|store)\b(?:\/[^\s)"']*)?/i;
 const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/;
@@ -44,7 +45,7 @@ const CONTACT = need(
   ["WhatsApp +62 8xx… or hello@yourname.com", "WhatsApp +62 8xx… atau halo@namaanda.com"],
   ["Contact details in the footer and on the Contact page (example: hello@yourdomain.com).", "Detail kontak di footer dan halaman Kontak (contoh: halo@domainanda.com)."],
   8,
-  { seen: new RegExp(`${EMAIL_RE.source}|${PHONE_RE.source}|${HANDLE_RE.source}|whatsapp|\\bwa\\b|telegram|discord`, "i") },
+  { show: ["hello@yourdomain.com", "halo@domainanda.com"], seen: new RegExp(`${EMAIL_RE.source}|${PHONE_RE.source}|${HANDLE_RE.source}|whatsapp|\\bwa\\b|telegram|discord`, "i") },
 );
 const ASSETS = need(
   "assets",
@@ -90,6 +91,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["In the browser and on Android, free to play", "Di browser dan Android, gratis dimainkan"],
       ["Playable in a web browser (platforms and price to be confirmed).", "Bisa dimainkan di browser web (platform dan harga menyusul)."],
       8,
+      { show: ["Play it in your web browser.", "Mainkan di browser web."] },
     ),
     need(
       "community",
@@ -126,7 +128,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Rina — host and editor\nMochi — the mascot", "Rina — pembawa acara dan editor\nMochi — maskot"],
       ["Host or character 1 — one line about them\nHost or character 2 — one line about them", "Pengisi atau karakter 1 — satu kalimat tentang mereka\nPengisi atau karakter 2 — satu kalimat tentang mereka"],
       10,
-      { long: true, list: true },
+      { long: true, list: true, show: ["The host — presents the videos\nThe sidekick — joins in on the fun", "Pembawa acara — memandu setiap video\nRekan setia — ikut meramaikan"] },
     ),
     need(
       "cadence",
@@ -134,6 +136,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Every Friday", "Setiap Jumat"],
       ["New videos on a regular schedule (confirm the real one).", "Video baru sesuai jadwal rutin (pastikan jadwal sebenarnya)."],
       6,
+      { show: ["New videos on a regular schedule.", "Video baru sesuai jadwal rutin."] },
     ),
     CONTACT,
     ASSETS,
@@ -145,7 +148,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Es kopi susu — 18k\nNasi goreng — 25k", "Es kopi susu — 18rb\nNasi goreng — 25rb"],
       ["Signature item — price to add\nBest seller — price to add\nSomething light — price to add\nA drink — price to add", "Menu andalan — harga menyusul\nMenu terlaris — harga menyusul\nPilihan ringan — harga menyusul\nMinuman — harga menyusul"],
       18,
-      { long: true, list: true, seen: /\b(?:rp|idr)\s?\d|\d+\s?(?:k|rb|ribu)\b/i },
+      { long: true, list: true, seen: /\b(?:rp|idr)\s?\d|\d+\s?(?:k|rb|ribu)\b/i, show: ["House special — price on request\nBest seller — price on request\nSomething light — price on request\nCold drink — price on request", "Menu andalan — tanya harga\nMenu terlaris — tanya harga\nCamilan ringan — tanya harga\nMinuman dingin — tanya harga"] },
     ),
     need(
       "hours",
@@ -153,7 +156,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Daily 08:00–22:00", "Setiap hari 08.00–22.00"],
       ["Opening hours shown in the header area and footer (hours to confirm).", "Jam buka tampil di area header dan footer (jam menyusul)."],
       10,
-      { seen: HOURS_RE },
+      { seen: HOURS_RE, show: ["Every day, 09:00–21:00", "Setiap hari, 09.00–21.00"] },
     ),
     need(
       "address",
@@ -161,7 +164,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Jl. Braga 12, Bandung — https://maps.app.goo.gl/…", "Jl. Braga 12, Bandung — https://maps.app.goo.gl/…"],
       ["Address and a Get directions button (address to add).", "Alamat dan tombol Petunjuk arah (alamat menyusul)."],
       10,
-      { seen: ADDRESS_RE },
+      { seen: ADDRESS_RE, show: ["12 Example Street, Your City", "Jl. Contoh No. 12, Kota Anda"] },
     ),
     need(
       "order",
@@ -169,6 +172,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["WhatsApp +62…, GoFood, or just walk in", "WhatsApp +62…, GoFood, atau langsung datang"],
       ["A WhatsApp order button with a pre-filled message (number to add).", "Tombol pesan WhatsApp dengan pesan terisi (nomor menyusul)."],
       10,
+      { show: ["Order by WhatsApp or at the counter.", "Pesan lewat WhatsApp atau langsung di kasir."] },
     ),
     CONTACT,
     ASSETS,
@@ -180,7 +184,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Canvas tote — 85k\nCeramic mug — 60k", "Tote bag kanvas — 85rb\nMug keramik — 60rb"],
       ["Best-selling product — price to add\nNew arrival — price to add\nGift idea — price to add", "Produk terlaris — harga menyusul\nProduk baru — harga menyusul\nIde hadiah — harga menyusul"],
       18,
-      { long: true, list: true, seen: /\b(?:rp|idr)\s?\d|\d+\s?(?:k|rb|ribu)\b/i },
+      { long: true, list: true, seen: /\b(?:rp|idr)\s?\d|\d+\s?(?:k|rb|ribu)\b/i, show: ["Best seller — price on request\nNew arrival — price on request\nGift pick — price on request", "Produk terlaris — tanya harga\nProduk baru — tanya harga\nPilihan hadiah — tanya harga"] },
     ),
     GENERAL_LINK(
       "Where do people buy today (marketplace, Instagram, WhatsApp)? Paste the link.",
@@ -197,6 +201,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["JNE and J&T, bank transfer or e-wallet, returns if damaged", "JNE dan J&T, transfer bank atau e-wallet, retur jika rusak"],
       ["A short delivery, payment and returns page (details to confirm).", "Halaman singkat pengiriman, pembayaran, dan retur (detail menyusul)."],
       10,
+      { show: ["We confirm delivery time, payment options and returns before you pay.", "Waktu kirim, cara bayar, dan retur kami pastikan sebelum Anda membayar."] },
     ),
     need(
       "difference",
@@ -204,6 +209,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Hand-printed on organic cotton in Yogyakarta", "Dicetak tangan di katun organik di Yogyakarta"],
       ["One line on what makes the products special (to confirm).", "Satu kalimat tentang keistimewaan produk (menyusul)."],
       6,
+      { show: ["Each item is checked before it is sent to you.", "Setiap barang diperiksa sebelum dikirim ke Anda."] },
     ),
     CONTACT,
     ASSETS,
@@ -215,7 +221,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Kopi Senja rebrand — logo and packaging, sales up", "Rebrand Kopi Senja — logo dan kemasan, penjualan naik"],
       ["Project 1 — the brief, what I did, the result\nProject 2 — the brief, what I did, the result\nProject 3 — the brief, what I did, the result", "Proyek 1 — brief, yang saya kerjakan, hasilnya\nProyek 2 — brief, yang saya kerjakan, hasilnya\nProyek 3 — brief, yang saya kerjakan, hasilnya"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["A recent project — what was needed and how it turned out\nA second project — the challenge and the solution\nA third project — from first sketch to delivery", "Proyek terbaru — kebutuhannya dan hasil akhirnya\nProyek kedua — tantangan dan solusinya\nProyek ketiga — dari sketsa awal sampai selesai"] },
     ),
     need(
       "services",
@@ -223,7 +229,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Brand identity, packaging, social media design", "Identitas merek, kemasan, desain media sosial"],
       ["Service 1\nService 2\nService 3", "Layanan 1\nLayanan 2\nLayanan 3"],
       10,
-      { long: true, list: true },
+      { long: true, list: true, show: ["One-off projects\nOngoing work\nAdvice and review", "Proyek sekali jalan\nKerja sama rutin\nKonsultasi dan ulasan"] },
     ),
     need(
       "availability",
@@ -231,6 +237,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Booking from January, projects from Rp 5 million", "Menerima proyek mulai Januari, proyek mulai Rp 5 juta"],
       ["A note that you are open for new projects (timing and budget to confirm).", "Catatan bahwa Anda menerima proyek baru (waktu dan anggaran menyusul)."],
       6,
+      { show: ["Open to new projects. Tell me your timing and budget.", "Menerima proyek baru. Ceritakan jadwal dan anggaran Anda."] },
     ),
     GENERAL_LINK(
       "Where can people see more of your work (Behance, Instagram, Drive)?",
@@ -251,7 +258,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Bookkeeping — small shops\nTax filing — freelancers", "Pembukuan — toko kecil\nLapor pajak — freelancer"],
       ["Service 1 — the problem it solves and for whom\nService 2 — the problem it solves and for whom\nService 3 — the problem it solves and for whom", "Layanan 1 — masalah yang diselesaikan dan untuk siapa\nLayanan 2 — masalah yang diselesaikan dan untuk siapa\nLayanan 3 — masalah yang diselesaikan dan untuk siapa"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Advice — when you need a clear answer\nHands-on work — we handle it for you\nRegular support — help that continues", "Konsultasi — saat Anda butuh jawaban jelas\nPengerjaan — kami yang menangani\nPendampingan rutin — bantuan yang berlanjut"] },
     ),
     need(
       "clients",
@@ -259,6 +266,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Family-run shops; cut month-end closing from 5 days to 2", "Toko keluarga; mempercepat tutup buku dari 5 hari jadi 2"],
       ["A short 'who we help' line and one example result (to confirm and get permission for).", "Satu kalimat 'siapa yang kami bantu' dan satu contoh hasil (perlu dikonfirmasi dan diminta izinnya)."],
       10,
+      { show: ["We work with people and small businesses who want things done properly.", "Kami membantu perorangan dan usaha kecil yang ingin semuanya dikerjakan dengan benar."] },
     ),
     need(
       "people",
@@ -266,7 +274,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Dewi Lestari — founder", "Dewi Lestari — pendiri"],
       ["Name — role and one line\nName — role and one line", "Nama — peran dan satu kalimat\nNama — peran dan satu kalimat"],
       8,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Team lead — your first point of contact\nSpecialist — does the detailed work", "Ketua tim — kontak pertama Anda\nSpesialis — mengerjakan detailnya"] },
     ),
     GENERAL_LINK(
       "How can a new client start (call, form, calendar link)?",
@@ -287,7 +295,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Haircut — from 50k\nColouring — from 200k", "Potong rambut — mulai 50rb\nPewarnaan — mulai 200rb"],
       ["Most asked service — price to add\nSecond service — price to add\nThird service — price to add", "Layanan paling dicari — harga menyusul\nLayanan kedua — harga menyusul\nLayanan ketiga — harga menyusul"],
       18,
-      { long: true, list: true, seen: /\b(?:rp|idr)\s?\d|\d+\s?(?:k|rb|ribu)\b/i },
+      { long: true, list: true, seen: /\b(?:rp|idr)\s?\d|\d+\s?(?:k|rb|ribu)\b/i, show: ["Our most popular service — price on request\nQuick service — price on request\nFull service — price on request", "Layanan paling dicari — tanya harga\nLayanan cepat — tanya harga\nLayanan lengkap — tanya harga"] },
     ),
     need(
       "hours",
@@ -295,7 +303,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Mon–Sat 09:00–18:00", "Sen–Sab 09.00–18.00"],
       ["Opening hours in the header area and footer (hours to confirm).", "Jam buka di area header dan footer (jam menyusul)."],
       10,
-      { seen: HOURS_RE },
+      { seen: HOURS_RE, show: ["Monday to Saturday, 09:00–18:00", "Senin sampai Sabtu, 09.00–18.00"] },
     ),
     need(
       "address",
@@ -303,7 +311,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Jl. Merdeka 5, Surabaya — https://maps.app.goo.gl/…", "Jl. Merdeka 5, Surabaya — https://maps.app.goo.gl/…"],
       ["Address and a Get directions button (address to add).", "Alamat dan tombol Petunjuk arah (alamat menyusul)."],
       10,
-      { seen: ADDRESS_RE },
+      { seen: ADDRESS_RE, show: ["12 Example Street, Your City", "Jl. Contoh No. 12, Kota Anda"] },
     ),
     need(
       "booking",
@@ -311,6 +319,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["WhatsApp +62…, or walk in", "WhatsApp +62…, atau langsung datang"],
       ["A WhatsApp booking button with a pre-filled message (number to add).", "Tombol pesan WhatsApp dengan pesan terisi (nomor menyusul)."],
       10,
+      { show: ["Book by WhatsApp or just walk in.", "Pesan lewat WhatsApp atau langsung datang."] },
     ),
     CONTACT,
     ASSETS,
@@ -322,7 +331,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Dental check-up — adults and children\nBraces consultation — teenagers", "Pemeriksaan gigi — dewasa dan anak\nKonsultasi behel — remaja"],
       ["Service 1 — who it is for\nService 2 — who it is for\nService 3 — who it is for", "Layanan 1 — untuk siapa\nLayanan 2 — untuk siapa\nLayanan 3 — untuk siapa"],
       16,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Check-up — for a routine visit\nConsultation — talk through a concern\nFollow-up — for returning visitors", "Pemeriksaan — untuk kunjungan rutin\nKonsultasi — bicarakan keluhan Anda\nKontrol ulang — untuk yang pernah datang"] },
     ),
     need(
       "people",
@@ -330,7 +339,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Dr. Ayu Pratama — general dentist", "drg. Ayu Pratama — dokter gigi umum"],
       ["Name — role (qualification to confirm)\nName — role (qualification to confirm)", "Nama — peran (kualifikasi menyusul)\nNama — peran (kualifikasi menyusul)"],
       12,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Practitioner — looks after your visit\nAssistant — helps you prepare and book", "Praktisi — menangani kunjungan Anda\nAsisten — membantu persiapan dan janji temu"] },
     ),
     need(
       "visit",
@@ -338,7 +347,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Mon–Sat 09:00–17:00, Jl. Sehat 8, Medan", "Sen–Sab 09.00–17.00, Jl. Sehat 8, Medan"],
       ["Opening hours, address and a map (details to add).", "Jam buka, alamat, dan peta (detail menyusul)."],
       10,
-      { seen: new RegExp(`${HOURS_RE.source}|${ADDRESS_RE.source}`, "i") },
+      { seen: new RegExp(`${HOURS_RE.source}|${ADDRESS_RE.source}`, "i"), show: ["Monday to Saturday, 09:00–17:00, 12 Example Street", "Senin sampai Sabtu, 09.00–17.00, Jl. Contoh No. 12"] },
     ),
     need(
       "booking",
@@ -346,6 +355,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["WhatsApp +62…, or a booking link", "WhatsApp +62…, atau tautan reservasi"],
       ["A Book a visit button that opens WhatsApp or a booking link you set once.", "Tombol Buat janji yang membuka WhatsApp atau tautan reservasi yang Anda atur sekali."],
       10,
+      { show: ["Book by WhatsApp and we will confirm your time.", "Buat janji lewat WhatsApp dan kami konfirmasi waktunya."] },
     ),
     CONTACT,
     ASSETS,
@@ -357,6 +367,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Helps small shops send invoices in under a minute", "Membantu toko kecil mengirim tagihan dalam kurang dari semenit"],
       ["One sentence in the form: helps [who] do [task] in less time.", "Satu kalimat berbentuk: membantu [siapa] melakukan [tugas] lebih cepat."],
       16,
+      { show: ["It takes the busywork out of a task you repeat every week.", "Mengurangi kerja berulang dari tugas yang Anda lakukan setiap minggu."] },
     ),
     need(
       "features",
@@ -364,7 +375,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Create an invoice from a template\nSend it by WhatsApp\nSee who has paid", "Buat tagihan dari templat\nKirim lewat WhatsApp\nLihat siapa yang sudah membayar"],
       ["Main feature — the task it removes\nSecond feature — what it connects to\nThird feature — what you see afterwards", "Fitur utama — tugas yang dihilangkan\nFitur kedua — apa yang terhubung\nFitur ketiga — apa yang terlihat sesudahnya"],
       14,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Quick setup — start without a long form\nOne clear view — see what needs attention\nEasy sharing — send results to your team", "Penyiapan cepat — mulai tanpa formulir panjang\nSatu tampilan jelas — lihat yang perlu ditangani\nMudah dibagikan — kirim hasilnya ke tim"] },
     ),
     GENERAL_LINK(
       "Where do people sign up or try it (app link, waitlist form)?",
@@ -381,6 +392,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Free for 10 invoices a month, Pro 99k", "Gratis 10 tagihan per bulan, Pro 99rb"],
       ["A waitlist form until pricing is set.", "Formulir daftar tunggu sampai harga ditetapkan."],
       8,
+      { show: ["Pricing is coming soon. Join the list and we will tell you first.", "Harga segera diumumkan. Daftar dan Anda kami kabari lebih dulu."] },
     ),
     CONTACT,
     ASSETS,
@@ -392,7 +404,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["English for kids — ages 6–10, 3 months, 350k/month", "Bahasa Inggris anak — usia 6–10, 3 bulan, 350rb/bulan"],
       ["Programme 1 — level, length and price to add\nProgramme 2 — level, length and price to add", "Program 1 — tingkat, durasi, dan harga menyusul\nProgram 2 — tingkat, durasi, dan harga menyusul"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Beginner class — for a first start\nIntermediate class — build on the basics\nExam preparation — focused practice", "Kelas pemula — untuk yang baru mulai\nKelas lanjutan — memperkuat dasar\nPersiapan ujian — latihan terarah"] },
     ),
     need(
       "teachers",
@@ -400,7 +412,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Pak Budi — maths, 10 years", "Pak Budi — matematika, 10 tahun"],
       ["Name — subject and one line\nName — subject and one line", "Nama — mata pelajaran dan satu kalimat\nNama — mata pelajaran dan satu kalimat"],
       10,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Lead teacher — teaches the core classes\nAssistant teacher — helps small groups", "Pengajar utama — mengampu kelas inti\nAsisten pengajar — mendampingi kelompok kecil"] },
     ),
     need(
       "schedule",
@@ -408,6 +420,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Weekdays 15:00–18:00; first class free", "Hari kerja 15.00–18.00; kelas pertama gratis"],
       ["A schedule block and a trial-class button (details to confirm).", "Blok jadwal dan tombol kelas percobaan (detail menyusul)."],
       8,
+      { show: ["Classes run on weekday afternoons. Ask us about a trial class.", "Kelas berlangsung sore hari kerja. Tanyakan soal kelas percobaan."] },
     ),
     GENERAL_LINK(
       "Where should people sign up or ask (form, WhatsApp, link)?",
@@ -428,7 +441,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Garden villa — from 650k/night", "Villa taman — mulai 650rb/malam"],
       ["Room or package 1 — from price to add\nRoom or package 2 — from price to add", "Kamar atau paket 1 — harga mulai dari menyusul\nKamar atau paket 2 — harga mulai dari menyusul"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["A stay for two — price on request\nA family package — price on request", "Menginap berdua — tanya harga\nPaket keluarga — tanya harga"] },
     ),
     need(
       "where",
@@ -436,7 +449,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Ubud, 45 minutes from the airport", "Ubud, 45 menit dari bandara"],
       ["Address, a map and a short how-to-get-here note (to add).", "Alamat, peta, dan catatan singkat cara menuju lokasi (menyusul)."],
       10,
-      { seen: ADDRESS_RE },
+      { seen: ADDRESS_RE, show: ["12 Example Street, Your City. Ask us for the easiest route.", "Jl. Contoh No. 12, Kota Anda. Tanyakan rute termudah kepada kami."] },
     ),
     need(
       "includes",
@@ -444,6 +457,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Breakfast and airport pick-up", "Sarapan dan jemput bandara"],
       ["An 'included' list for each offer (items to confirm).", "Daftar 'sudah termasuk' untuk tiap penawaran (item menyusul)."],
       8,
+      { show: ["Ask us what is included with each option.", "Tanyakan apa saja yang termasuk di tiap pilihan."] },
     ),
     need(
       "booking",
@@ -451,6 +465,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["WhatsApp +62… with dates", "WhatsApp +62… dengan tanggal"],
       ["A WhatsApp enquiry button with dates pre-filled (number to add).", "Tombol tanya via WhatsApp dengan tanggal terisi (nomor menyusul)."],
       10,
+      { show: ["Send your dates by WhatsApp and we will confirm.", "Kirim tanggal Anda lewat WhatsApp dan kami konfirmasi."] },
     ),
     CONTACT,
     ASSETS,
@@ -462,7 +477,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Rumah Asri — Bekasi, 120 m², 2024", "Rumah Asri — Bekasi, 120 m², 2024"],
       ["Project 1 — location, size, year to add\nProject 2 — location, size, year to add\nProject 3 — location, size, year to add", "Proyek 1 — lokasi, luas, tahun menyusul\nProyek 2 — lokasi, luas, tahun menyusul\nProyek 3 — lokasi, luas, tahun menyusul"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["A family home — design and build\nA renovation — more room and more light\nA small commercial space — fit-out", "Rumah keluarga — desain dan bangun\nRenovasi — ruang lebih lega dan terang\nRuang usaha kecil — penataan interior"] },
     ),
     need(
       "process",
@@ -470,6 +485,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Survey, design, permit, build, handover", "Survei, desain, izin, bangun, serah terima"],
       ["Four to five stages with what the client decides at each one (to confirm).", "Empat sampai lima tahap dengan keputusan klien di setiap tahap (menyusul)."],
       8,
+      { show: ["Survey, design, agreement, building and handover.", "Survei, desain, kesepakatan, pembangunan, dan serah terima."] },
     ),
     need(
       "area",
@@ -477,6 +493,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Houses and renovations around Jabodetabek", "Rumah dan renovasi di sekitar Jabodetabek"],
       ["A line on service area and project size (to confirm).", "Satu kalimat tentang area layanan dan ukuran proyek (menyusul)."],
       8,
+      { show: ["We take on homes and small commercial spaces. Ask if we cover your area.", "Kami mengerjakan rumah dan ruang usaha kecil. Tanyakan apakah wilayah Anda terjangkau."] },
     ),
     GENERAL_LINK(
       "How should clients request a site visit (form, WhatsApp, link)?",
@@ -497,6 +514,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Sat 14 Feb, 10:00, Taman Menteng", "Sab 14 Feb, 10.00, Taman Menteng"],
       ["An 'Next event' card with date, place and register button (details to add).", "Kartu 'Acara berikutnya' dengan tanggal, tempat, dan tombol daftar (detail menyusul)."],
       18,
+      { show: ["Monthly meetup — date and place to be announced", "Temu bulanan — tanggal dan tempat segera diumumkan"] },
     ),
     GENERAL_LINK(
       "How do people join (link, form, group chat)?",
@@ -513,6 +531,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["We run on Saturdays to make morning runs friendlier", "Kami berlari setiap Sabtu agar lari pagi lebih ramah"],
       ["A two-sentence 'why we exist' note in the group's own voice (to write).", "Dua kalimat 'mengapa kami ada' dengan suara kelompok sendiri (perlu ditulis)."],
       8,
+      { show: ["We meet to share what we love. Newcomers are welcome.", "Kami berkumpul untuk berbagi hal yang kami sukai. Pendatang baru disambut."] },
     ),
     need(
       "past",
@@ -520,6 +539,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["12 photos from the January meetup", "12 foto dari pertemuan Januari"],
       ["A small photo grid from a freely licensed source, until your own photos arrive.", "Kisi foto kecil dari sumber berlisensi bebas, sampai foto Anda sendiri ada."],
       6,
+      { show: ["Photos from our last meetup", "Foto dari pertemuan terakhir kami"] },
     ),
     CONTACT,
     ASSETS,
@@ -531,7 +551,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Little Readers — weekly reading classes for 40 children\nClean Water — wells for two villages", "Si Kecil Membaca — kelas baca mingguan untuk 40 anak\nAir Bersih — sumur untuk dua desa"],
       ["Programme 1 — who it helps and what it does\nProgramme 2 — who it helps and what it does\nProgramme 3 — who it helps and what it does", "Program 1 — siapa yang dibantu dan apa yang dilakukan\nProgram 2 — siapa yang dibantu dan apa yang dilakukan\nProgram 3 — siapa yang dibantu dan apa yang dilakukan"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Learning support — help for children who need it\nCommunity care — practical help for families\nVolunteer days — join in and help", "Bantuan belajar — untuk anak yang membutuhkan\nKepedulian warga — bantuan nyata untuk keluarga\nHari relawan — ikut turun membantu"] },
     ),
     GENERAL_LINK(
       "Where do people donate (payment link, campaign page, bank transfer page)?",
@@ -548,6 +568,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Since 2021: 120 children reading at grade level (from our own reports)", "Sejak 2021: 120 anak membaca sesuai tingkat kelas (dari laporan kami sendiri)"],
       ["One documented result with its source and date (to confirm; never an estimate).", "Satu hasil terdokumentasi lengkap dengan sumber dan tanggalnya (menyusul; jangan perkiraan)."],
       10,
+      { show: ["Our results will be published here as we document them.", "Hasil kegiatan akan kami tampilkan di sini begitu tercatat."] },
     ),
     need(
       "legal",
@@ -555,6 +576,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Registered foundation, decree no. … (Kemenkumham)", "Yayasan terdaftar, SK no. … (Kemenkumham)"],
       ["A short transparency note about status and registration (details to confirm).", "Catatan transparansi singkat tentang status dan pendaftaran (detail menyusul)."],
       8,
+      { show: ["Registration details and reports will be published here.", "Data pendaftaran dan laporan akan ditampilkan di sini."] },
     ),
     need(
       "volunteer",
@@ -562,6 +584,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Fill in a short form; we meet new volunteers monthly", "Isi formulir singkat; kami bertemu relawan baru setiap bulan"],
       ["A short 'get involved' block with a form or message link (to confirm).", "Blok singkat 'ikut terlibat' dengan formulir atau tautan pesan (menyusul)."],
       6,
+      { show: ["Join one of our activities. Send us a message and we will tell you how.", "Ikut salah satu kegiatan kami. Kirim pesan dan kami jelaskan caranya."] },
     ),
     CONTACT,
     ASSETS,
@@ -573,7 +596,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Sat 14 March 2027, 09:00–17:00, Balai Kota, Bandung", "Sabtu 14 Maret 2027, 09.00–17.00, Balai Kota, Bandung"],
       ["Date, time and venue in the hero and in a sticky info bar (details to add).", "Tanggal, waktu, dan tempat di hero dan di bilah info yang menempel (detail menyusul)."],
       16,
-      { seen: DATE_RE },
+      { seen: DATE_RE, show: ["Date and venue to be announced.", "Tanggal dan tempat segera diumumkan."] },
     ),
     GENERAL_LINK(
       "Where do people get tickets or register (ticket platform, form, WhatsApp)?",
@@ -590,7 +613,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["09:00 — Doors open\n10:00 — Opening talk\n13:00 — Workshops", "09.00 — Pintu dibuka\n10.00 — Pembukaan\n13.00 — Lokakarya"],
       ["Opening — time to add\nMain session — time to add\nWorkshop or performance — time to add\nClosing — time to add", "Pembukaan — jam menyusul\nSesi utama — jam menyusul\nLokakarya atau pertunjukan — jam menyusul\nPenutup — jam menyusul"],
       14,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Opening — time to be announced\nMain session — time to be announced\nWorkshop or performance — time to be announced\nClosing — time to be announced", "Pembukaan — jam segera diumumkan\nSesi utama — jam segera diumumkan\nLokakarya atau pertunjukan — jam segera diumumkan\nPenutup — jam segera diumumkan"] },
     ),
     need(
       "speakers",
@@ -598,7 +621,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Dr. Sari Wulandari — keynote\nBand Senja — closing set", "Dr. Sari Wulandari — keynote\nBand Senja — penampilan penutup"],
       ["Name — role and one line\nName — role and one line\nName — role and one line", "Nama — peran dan satu kalimat\nNama — peran dan satu kalimat\nNama — peran dan satu kalimat"],
       10,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Guest speaker — to be announced\nHost — to be announced\nPerformer — to be announced", "Pembicara tamu — segera diumumkan\nPembawa acara — segera diumumkan\nPengisi acara — segera diumumkan"] },
     ),
     need(
       "price",
@@ -606,7 +629,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Early bird 150k, regular 200k, students free", "Early bird 150rb, reguler 200rb, pelajar gratis"],
       ["Two ticket cards with what each includes (names and prices to add).", "Dua kartu tiket dengan apa yang termasuk (nama dan harga menyusul)."],
       8,
-      { seen: PRICE_RE },
+      { seen: PRICE_RE, show: ["Regular ticket — price to be announced\nEarly ticket — price to be announced", "Tiket reguler — harga segera diumumkan\nTiket early bird — harga segera diumumkan"] },
     ),
     CONTACT,
     ASSETS,
@@ -618,7 +641,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Rumah Asri — house, Bekasi, 120 m², Rp 1.2 billion", "Rumah Asri — rumah, Bekasi, 120 m², Rp 1,2 miliar"],
       ["Listing 1 — type, area, size and price to add\nListing 2 — type, area, size and price to add\nListing 3 — type, area, size and price to add", "Properti 1 — jenis, area, luas, dan harga menyusul\nProperti 2 — jenis, area, luas, dan harga menyusul\nProperti 3 — jenis, area, luas, dan harga menyusul"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["A family house — price on request\nA city apartment — price on request\nA plot of land — price on request", "Rumah keluarga — tanya harga\nApartemen di kota — tanya harga\nSebidang tanah — tanya harga"] },
     ),
     GENERAL_LINK(
       "How should people ask about a listing or book a viewing (WhatsApp link, form)?",
@@ -635,6 +658,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Houses and apartments in South Jakarta and Depok", "Rumah dan apartemen di Jakarta Selatan dan Depok"],
       ["A line on the areas and property types covered (to confirm).", "Satu kalimat tentang area dan jenis properti yang ditangani (menyusul)."],
       8,
+      { show: ["Houses, apartments and land. Ask us about your area.", "Rumah, apartemen, dan tanah. Tanyakan wilayah Anda kepada kami."] },
     ),
     need(
       "people",
@@ -642,7 +666,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Budi Santoso — senior agent, 8 years", "Budi Santoso — agen senior, 8 tahun"],
       ["Name — role (licence or experience to confirm)\nName — role (licence or experience to confirm)", "Nama — peran (lisensi atau pengalaman menyusul)\nNama — peran (lisensi atau pengalaman menyusul)"],
       8,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Agent — your contact for viewings", "Agen — kontak Anda untuk jadwal melihat"] },
     ),
     need(
       "process",
@@ -650,6 +674,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Viewing, offer, legal check, signing, handover; fee is 2% paid by the seller", "Kunjungan, penawaran, pengecekan legal, penandatanganan, serah terima; biaya 2% dibayar penjual"],
       ["Four to five steps and a fees note (to confirm).", "Empat sampai lima langkah dan catatan biaya (menyusul)."],
       6,
+      { show: ["Viewing, offer, paperwork, signing and handover. Ask us about fees.", "Melihat, menawar, mengurus dokumen, tanda tangan, dan serah terima. Tanyakan soal biaya."] },
     ),
     CONTACT,
     ASSETS,
@@ -661,7 +686,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Handmade candles\nGift sets\nCustom orders", "Lilin buatan tangan\nSet hadiah\nPesanan khusus"],
       ["Offer 1 — one line\nOffer 2 — one line\nOffer 3 — one line", "Penawaran 1 — satu kalimat\nPenawaran 2 — satu kalimat\nPenawaran 3 — satu kalimat"],
       18,
-      { long: true, list: true },
+      { long: true, list: true, show: ["Our main offer\nA smaller option\nCustom requests", "Penawaran utama kami\nPilihan yang lebih ringkas\nPermintaan khusus"] },
     ),
     GENERAL_LINK(
       "What is the one link the main button should open?",
@@ -678,6 +703,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Open since 2019, 300 orders shipped", "Berdiri sejak 2019, 300 pesanan terkirim"],
       ["One true fact in the intro (to confirm).", "Satu fakta yang benar di bagian pengantar (menyusul)."],
       8,
+      { show: ["We will add real results here as we document them.", "Hasil nyata akan kami tambahkan di sini begitu tercatat."] },
     ),
     need(
       "different",
@@ -685,6 +711,7 @@ export const NEEDS: Record<ArchetypeId, Need[]> = {
       ["Everything is made to order in small batches", "Semuanya dibuat sesuai pesanan dalam jumlah kecil"],
       ["A one-line difference statement (to write).", "Satu kalimat pembeda (perlu ditulis)."],
       6,
+      { show: ["We keep things simple and clear.", "Kami membuat semuanya sederhana dan jelas."] },
     ),
     CONTACT,
     ASSETS,
@@ -1008,7 +1035,8 @@ export function reconcile(r: FactsInput & { pages: string[]; features: string[] 
 // ---------------------------------------------------------------- helpers for the writers
 
 export const EXAMPLE_TAG = "Example — replace";
-export const exampleOf = (n: Need, lang: SpecLang): string => pick(n.example, lang);
+// The sample a visitor reads: never a description of what should be there.
+export const exampleOf = (n: Need, lang: SpecLang): string => pick(n.show ?? n.example, lang);
 export const askOf = (n: Need, lang: SpecLang): string => pick(n.ask, lang);
 
 // The needs of a kind as a map, so a writer can ask for one by key.

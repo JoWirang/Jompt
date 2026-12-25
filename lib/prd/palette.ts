@@ -35,6 +35,7 @@ export interface PalettePlan {
   accentText: string; // accent darkened enough to be used for links and small text
   heading: string;
   body: string;
+  borrowedFonts: boolean; // the headline face is the template's own
   headingKind: "sans" | "serif" | "display";
   moodName: string;
   why: string;
@@ -55,7 +56,7 @@ export function rgbToHex([r, g, b]: RGB): string {
   return `#${c(r)}${c(g)}${c(b)}`.toUpperCase();
 }
 
-function luminance([r, g, b]: RGB): number {
+export function luminance([r, g, b]: RGB): number {
   const f = (v: number) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -185,6 +186,7 @@ export function planPalette(opts: {
   archetype: Archetype;
   template: Tokens | null;
   reference?: ReferenceLook | null; // the template's look as the planner read it from its prompt
+  fonts?: { heading?: string; body?: string }; // typefaces the template's prompt names, for when the planner gave none
   lang: SpecLang;
   text?: string;
   seed?: string;
@@ -203,7 +205,8 @@ export function planPalette(opts: {
   const reference = opts.reference ?? null;
   const templateTokens = reference?.tokens ?? template;
   const ranking = rankMoods(archetype, tone, opts.text ?? "", opts.seed ?? "");
-  const noCue = archetype.id === "general" && !ranking.cue;
+  // (Unless the topic was asked for: then a topic palette it is, even on a weak cue.)
+  const noCue = !wantsTopic && archetype.id === "general" && !ranking.cue;
   const mood: Mood | null = chosen ?? (noCue ? null : ranking.ranked[0]);
 
   let mode: PalettePlan["mode"];
@@ -255,7 +258,8 @@ export function planPalette(opts: {
   }
 
   // The template's typefaces stay, whatever the colours, unless the owner picked a topic palette.
-  const borrowed = !chosen && !wantsTopic ? reference : null;
+  const borrowed =
+    !chosen && !wantsTopic ? { heading: reference?.heading ?? opts.fonts?.heading, body: reference?.body ?? opts.fonts?.body } : null;
   if (borrowed?.heading) heading = borrowed.heading;
   if (borrowed?.body) body = borrowed.body;
   // Otherwise the tone nudges the headline font.
@@ -283,6 +287,7 @@ export function planPalette(opts: {
     accentText: done.accentText,
     heading,
     body,
+    borrowedFonts: Boolean(borrowed?.heading && heading === borrowed.heading),
     headingKind: fontKind(heading),
     moodName,
     why,

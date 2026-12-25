@@ -173,13 +173,14 @@ if (picked.alternatives.some((x) => x.name === picked.moodName)) fail("palette p
 console.log(`palettes: ${palettes} checked for contrast`);
 
 // ---- kind of site: an online game is a product, a game store is a shop, a gaming channel is a channel ----
-for (const [text, siteType, want] of [
-  ["MC Gogo . An online game that like a chess game but using hero with different gameplay", "Finance", "game"],
-  ["Pixel Quest . A mobile puzzle game for kids", null, "game"],
-  ["Tokoku . A game store that sells video games and consoles", null, "shop"],
-  ["Faljo . YouTube channel with funny videos about gaming", null, "creator"],
+for (const [text, want] of [
+  ["MC Gogo . An online game that like a chess game but using hero with different gameplay", "game"],
+  ["Pixel Quest . A mobile puzzle game for kids", "game"],
+  ["Tokoku . A game store that sells video games and consoles", "shop"],
+  ["Faljo . YouTube channel with funny videos about gaming", "creator"],
+  ["Zed . Kami membantu orang lain mewujudkan idenya", "general"],
 ] as const) {
-  const got = detectArchetype(text, siteType);
+  const got = detectArchetype(text);
   if (got !== want) fail("kind of site", `"${text.slice(0, 40)}…" was ${got}, expected ${want}`);
 }
 // ---- subject logic: the Spec must fit what is being built, and ask for what is missing ----
@@ -262,6 +263,20 @@ for (const [text, siteType, want] of [
   for (const colors of ["sama seperti template", "samain aja", "keep the same"]) {
     if (prepareSpec({ ...gojo, colors }, shown).brief.palette.mode !== "template") fail("custom colours", `“${colors}” does not keep the template's colours`);
   }
+
+  // A template without a preview palette keeps the colours and typefaces its prompt states.
+  const stated = [
+    "## §1 Palette and type",
+    "- Page navy `#0e151d`: the dominant page background.",
+    "- White `#fff`: primary text.",
+    "- Signal yellow `#ffff1f`: the single accent.",
+    "- Signal red `#f10f0b`: a tiny mark only, never for body text, buttons or backgrounds.",
+    "Type: headlines in Space Grotesk, body copy in Helvetica.",
+  ].join("\n");
+  const read = prepareSpec(gojo, { ...tpl, palette: null, prompt: stated }).brief.palette;
+  const got = `${read.mode} ${read.tokens.bg} ${read.tokens.ink} ${read.tokens.accent} ${read.heading} ${read.body}`;
+  if (got !== "template #0E151D #FFFFFF #FFFF1F Space Grotesk Inter") fail("prompt look", `read as: ${got}`);
+  if (/template/i.test(prepareSpec(gojo, { ...tpl, palette: null }).brief.palette.moodName)) fail("prompt look", "a prompt that states no colours must not invent the template's");
 
   const plan = parseBlueprint(
     JSON.stringify({

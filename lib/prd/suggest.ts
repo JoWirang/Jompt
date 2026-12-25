@@ -50,7 +50,6 @@ export interface Archetype {
   id: ArchetypeId;
   label: L;
   words: string[]; // English and Indonesian words that point at this kind of site
-  siteTypes: string[]; // template site types that suggest it when the text says nothing
   pages: string[];
   features: string[];
   goals: L[]; // "main thing visitors should do" ideas
@@ -73,7 +72,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "creator",
     label: ["Creator or channel", "Kreator atau kanal"],
     words: ["youtube", "channel", "kanal", "creator", "kreator", "konten", "content", "vlog", "vlogger", "podcast", "streamer", "streaming", "tiktok", "influencer", "character", "characters", "karakter", "animation", "animasi", "cartoon", "kartun", "series", "serial", "episode", "episodes", "gamer", "youtuber", "subscribers"],
-    siteTypes: ["Music, Film & Entertainment", "Art, Culture & Media"],
     pages: ["Home", "About", "Videos", "Contact"],
     features: ["Video / YouTube embed", "Social media links", "Newsletter signup", "Contact form"],
     goals: [
@@ -98,7 +96,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "food",
     label: ["Food and drink", "Makanan dan minuman"],
     words: ["coffee", "cafe", "kopi", "kedai", "restaurant", "restoran", "food", "makanan", "bakery", "roti", "kue", "catering", "warung", "kuliner", "dessert", "tea", "teh", "minuman", "drink", "drinks", "bar", "bistro", "pizza", "burger", "noodle", "mie", "seafood", "bakso", "nasi"],
-    siteTypes: ["Food & Drink"],
     pages: ["Home", "Menu", "About", "Gallery", "Contact"],
     features: ["Maps / locations", "WhatsApp chat button", "Testimonials / reviews", "Contact form"],
     goals: [
@@ -123,7 +120,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "shop",
     label: ["Shop or products", "Toko atau produk"],
     words: ["shop", "store", "toko", "ecommerce", "e-commerce", "retail", "marketplace", "jualan", "produk", "product", "products", "olshop", "fashion", "clothing", "pakaian", "baju", "butik", "boutique", "sepatu", "shoes", "jewelry", "perhiasan", "gift", "hadiah", "merch", "merchandise", "handmade", "kerajinan", "sell", "sells", "selling", "menjual", "jual", "toys", "mainan", "skincare", "kosmetik", "cosmetics", "makeup", "beauty", "kecantikan"],
-    siteTypes: ["Shopping & Retail", "Fashion & Beauty"],
     pages: ["Home", "Products", "About", "FAQ", "Contact"],
     features: ["Online shop", "Search", "Testimonials / reviews", "WhatsApp chat button"],
     goals: [
@@ -147,7 +143,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "portfolio",
     label: ["Portfolio", "Portofolio"],
     words: ["portfolio", "portofolio", "freelance", "freelancer", "photographer", "fotografer", "designer", "desainer", "illustrator", "ilustrator", "videographer", "artist", "seniman", "resume", "cv", "photography", "fotografi", "developer", "copywriter", "animator"],
-    siteTypes: ["Portfolio"],
     pages: ["Home", "Portfolio", "About", "Contact"],
     features: ["Portfolio / gallery", "Contact form", "Social media links", "Testimonials / reviews"],
     goals: [
@@ -171,7 +166,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "pro",
     label: ["Professional services", "Jasa profesional"],
     words: ["agency", "agensi", "studio", "consulting", "konsultan", "consultant", "marketing", "branding", "law", "hukum", "lawyer", "pengacara", "accountant", "akuntan", "finance", "keuangan", "insurance", "asuransi", "b2b", "company", "perusahaan", "jasa", "service", "services", "bisnis", "business", "umkm", "notaris", "bank", "invest", "fintech"],
-    siteTypes: ["Business & Services", "Agency & Studio", "Finance"],
     pages: ["Home", "Services", "About", "Contact"],
     features: ["Contact form", "Testimonials / reviews", "Booking / appointments"],
     goals: [
@@ -195,7 +189,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "local",
     label: ["Local service", "Layanan lokal"],
     words: ["salon", "barber", "barbershop", "bengkel", "workshop", "laundry", "repair", "servis", "cleaning", "kebersihan", "spa", "massage", "pijat", "wedding", "florist", "bunga", "tailor", "jahit", "rental", "sewa", "carwash", "cuci", "photobooth", "studio foto", "kursus mengemudi", "locksmith"],
-    siteTypes: ["Automotive"],
     pages: ["Home", "Services", "Pricing", "Gallery", "Contact"],
     features: ["Booking / appointments", "WhatsApp chat button", "Maps / locations", "Testimonials / reviews"],
     goals: [
@@ -219,7 +212,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "health",
     label: ["Health and wellness", "Kesehatan dan kebugaran"],
     words: ["health", "kesehatan", "clinic", "klinik", "fitness", "gym", "yoga", "wellness", "dokter", "doctor", "dental", "dentist", "gigi", "nutrition", "gizi", "therapy", "terapi", "pilates", "mental", "psikolog", "psychologist", "sehat", "healthy", "herbal", "jamu"],
-    siteTypes: ["Health & Wellness"],
     pages: ["Home", "Services", "About", "FAQ", "Contact"],
     features: ["Booking / appointments", "Testimonials / reviews", "Maps / locations", "WhatsApp chat button"],
     goals: [
@@ -243,7 +235,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "saas",
     label: ["App or software", "Aplikasi atau software"],
     words: ["saas", "software", "app", "apps", "aplikasi", "platform", "startup", "tool", "tools", "dashboard", "ai", "api", "mobile", "android", "ios", "tech", "teknologi", "website builder", "automation", "otomasi"],
-    siteTypes: ["Tech & SaaS", "Mobile App"],
     pages: ["Home", "Pricing", "About", "FAQ", "Contact"],
     features: ["Pricing table", "User accounts / login", "App download links", "Newsletter signup"],
     goals: [
@@ -268,7 +259,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "education",
     label: ["Education or courses", "Pendidikan atau kursus"],
     words: ["school", "sekolah", "course", "courses", "kursus", "education", "pendidikan", "bimbel", "kampus", "university", "belajar", "learning", "academy", "akademi", "training", "pelatihan", "class", "kelas", "tutor", "les", "mentor", "bootcamp", "teach", "teaches", "teaching", "lessons", "mengajar", "pelajaran"],
-    siteTypes: ["Education"],
     pages: ["Home", "Services", "About", "FAQ", "Contact"],
     features: ["Pricing table", "Testimonials / reviews", "WhatsApp chat button", "Newsletter signup"],
     goals: [
@@ -292,7 +282,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "travel",
     label: ["Travel and stays", "Wisata dan penginapan"],
     words: ["travel", "wisata", "hotel", "villa", "tour", "tours", "resort", "trip", "liburan", "homestay", "penginapan", "hostel", "camping", "pemandu", "guide", "tourism", "pariwisata"],
-    siteTypes: ["Travel & Hotels"],
     pages: ["Home", "Services", "Gallery", "About", "Contact"],
     features: ["Booking / appointments", "Maps / locations", "Testimonials / reviews", "WhatsApp chat button"],
     goals: [
@@ -316,7 +305,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "property",
     label: ["Architecture, interiors or construction", "Arsitektur, interior, atau konstruksi"],
     words: ["architect", "arsitek", "interior", "rumah", "contractor", "kontraktor", "renovation", "renovasi", "furniture", "furnitur", "construction", "konstruksi", "builder", "pembangunan", "desain interior"],
-    siteTypes: ["Real Estate & Architecture"],
     pages: ["Home", "Portfolio", "Services", "About", "Contact"],
     features: ["Portfolio / gallery", "Contact form", "Maps / locations", "WhatsApp chat button"],
     goals: [
@@ -339,7 +327,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "community",
     label: ["Community or club", "Komunitas atau klub"],
     words: ["community", "komunitas", "club", "klub", "organisasi", "organization", "church", "gereja", "masjid", "undangan", "meetup", "kelompok", "pesantren", "fans", "supporters", "alumni"],
-    siteTypes: [],
     pages: ["Home", "About", "Events", "Gallery", "Contact"],
     features: ["Newsletter signup", "Social media links", "Maps / locations", "Contact form"],
     goals: [
@@ -363,7 +350,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "realestate",
     label: ["Real estate or rentals", "Properti atau sewa"],
     words: ["real estate", "realestate", "properti", "property", "property agent", "estate agent", "makelar", "broker properti", "agen properti", "realtor", "listing", "listings", "for sale", "dijual", "for rent", "disewakan", "rumah dijual", "rumah disewakan", "apartment", "apartemen", "kost", "kos", "kontrakan", "perumahan", "housing", "tanah", "ruko"],
-    siteTypes: [],
     pages: ["Home", "Listings", "About", "FAQ", "Contact"],
     features: ["Property listings", "Maps / locations", "WhatsApp chat button", "Contact form"],
     goals: [
@@ -387,7 +373,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "nonprofit",
     label: ["Nonprofit or foundation", "Yayasan atau organisasi nirlaba"],
     words: ["nonprofit", "non-profit", "yayasan", "foundation", "charity", "donasi", "donation", "donations", "donate", "volunteer", "relawan", "ngo", "lsm", "panti", "zakat", "infaq", "sedekah", "wakaf", "fundraising", "galang dana", "social enterprise"],
-    siteTypes: [],
     pages: ["Home", "About", "Programs", "Donate", "Gallery", "Contact"],
     features: ["Donations", "Newsletter signup", "Social media links", "Contact form"],
     goals: [
@@ -411,7 +396,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "events",
     label: ["Event or conference", "Acara atau konferensi"],
     words: ["event", "events", "acara", "conference", "konferensi", "festival", "concert", "konser", "seminar", "webinar", "exhibition", "pameran", "expo", "wedding", "pernikahan", "wedding organizer", "gala", "summit", "hackathon", "marathon", "fun run", "lomba", "ticket", "tickets", "tiket"],
-    siteTypes: [],
     pages: ["Home", "Schedule", "Tickets", "Gallery", "FAQ", "Contact"],
     features: ["Event registration / tickets", "Maps / locations", "Newsletter signup", "Social media links"],
     goals: [
@@ -435,7 +419,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "game",
     label: ["Game or interactive product", "Game atau produk interaktif"],
     words: ["game", "gameplay", "multiplayer", "puzzle", "chess", "catur", "permainan", "gim", "esport", "esports", "rpg", "moba", "strategy", "strategi", "heroes", "pahlawan", "pemain", "leaderboard", "arcade", "roblox", "minecraft"],
-    siteTypes: ["Games & Sports"],
     pages: ["Home", "How to play", "Characters", "Videos", "Community", "About"],
     features: ["Video / YouTube embed", "Social media links", "Newsletter signup", "Contact form"],
     goals: [
@@ -460,7 +443,6 @@ export const ARCHETYPES: Archetype[] = [
     id: "general",
     label: ["General site", "Situs umum"],
     words: [],
-    siteTypes: [],
     pages: ["Home", "About", "Services", "Contact"],
     features: ["Contact form"],
     goals: [
@@ -679,14 +661,10 @@ function scoreKinds(text: string): { id: ArchetypeId; score: number; at: number 
   return out.sort((x, y) => y.score - x.score || x.at - y.at);
 }
 
-export function detectArchetype(text: string, siteType?: string | null): ArchetypeId {
-  const top = scoreKinds(text)[0];
-  if (top) return top.id;
-  if (siteType) {
-    const hit = ARCHETYPES.find((a) => a.siteTypes.includes(siteType));
-    if (hit) return hit.id;
-  }
-  return "general";
+// Only the owner's words decide. The chosen template is a look, not a subject: a furniture shop may
+// well pick a template from a software company.
+export function detectArchetype(text: string): ArchetypeId {
+  return scoreKinds(text)[0]?.id ?? "general";
 }
 
 // A second kind the text clearly also describes ("a bakery that also teaches baking classes"):
@@ -881,8 +859,8 @@ export interface Suggestion {
   tones: string[];
 }
 
-export function suggestFor(text: string, siteType?: string | null): Suggestion {
-  const archetype = archetypeOf(detectArchetype(text, siteType));
+export function suggestFor(text: string): Suggestion {
+  const archetype = archetypeOf(detectArchetype(text));
   const sec = detectSecondary(text, archetype.id);
   const secondary = sec ? archetypeOf(sec) : null;
   const { pages, features } = defaultsFor(archetype, secondary);

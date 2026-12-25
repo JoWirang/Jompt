@@ -79,7 +79,7 @@ export default async function NewPrdPage({ searchParams }: { searchParams: Promi
             </Link>
           </div>
         ) : (
-          <PrdForm templateSlug={record.slug} tokens={balance?.total ?? 0} siteType={record.siteType ?? null} initialDescription={ideaText} revisions={paidEngine() === "ai" ? maxRevisions() : 0} />
+          <PrdForm templateSlug={record.slug} tokens={balance?.total ?? 0} initialDescription={ideaText} revisions={paidEngine() === "ai" ? maxRevisions() : 0} />
         )}
       </div>
     </div>

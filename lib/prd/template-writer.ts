@@ -58,7 +58,9 @@ export interface Sec {
   headline?: string;
   copy?: string;
   cta?: string;
-  extra?: string[];
+  extra?: string[]; // lines a visitor reads: items, form labels, questions
+  opens?: string; // where a button of this section leads (for the builder, not page text)
+  note?: string; // how to build this section (for the builder, not page text)
   layout: string;
   look?: string; // how the plan wants this section composed
 }
@@ -229,29 +231,27 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   };
   const SPECIAL_PAGE: Partial<Record<typeof arch.id, string>> = { community: "Events", nonprofit: "Programs", events: "Schedule", realestate: "Listings", game: "How to play", creator: "Videos", food: "Menu", shop: "Products", portfolio: "Portfolio", property: "Portfolio", pro: "Services", local: "Services", health: "Services", education: "Services", travel: "Services" };
   const SERVICE_KEY: Partial<Record<typeof arch.id, string>> = { portfolio: "services", pro: "services", local: "services", health: "services", education: "programmes", travel: "offers", general: "offer", saas: "features" };
-  const linkOrExample = (key: string, label: string): string => {
-    const o = one(key);
-    return real(key) ? `${label} opens ${o.text}.` : `${label} opens a link the owner sets in one place. ${EXAMPLE_TAG}: ${o.text}`;
-  };
+  const linkOrExample = (key: string, label: string): string =>
+    real(key) ? `${label} opens ${one(key).text}.` : `${label} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`;
 
   const homeSecs = (): Sec[] => {
     const out: Sec[] = [
-      { title: "Hero", purpose: "Say who this is for and make the main action obvious.", headline: fill(L_(home.hero.h)), copy: fill(L_(home.hero.sub)), cta: b.cta, extra: [linkNote(`Main button “${b.cta}”`), `Secondary link: “${T("See how it works", "Lihat caranya")}” scrolls to the next section.`], layout: "hero" },
+      { title: "Hero", purpose: "Say who this is for and make the main action obvious.", headline: fill(L_(home.hero.h)), copy: fill(L_(home.hero.sub)), cta: b.cta, extra: [`Secondary link: “${T("See how it works", "Lihat caranya")}”`], opens: linkNote(`Main button “${b.cta}”`), note: "The secondary link scrolls to the next section.", layout: "hero" },
       { title: "Introduction", purpose: "Explain the offer in two or three sentences.", headline: fill(L_(home.intro.h)), copy: fill(L_(home.intro.d)), layout: "intro" },
       {
-        title: "Three reasons to stay", purpose: "Give three scannable reasons, each one concrete.", headline: undefined,
+        title: "Three reasons to stay", purpose: "Give three scannable reasons, each one concrete.", headline: T(`Why ${name}`, `Mengapa ${name}`),
         extra: home.values.map((v, i) => `Card ${i + 1} — **${fill(L_(v.t))}**: ${fill(L_(v.d))}`), layout: "cards",
       },
-      { title: pick(home.special.title, "en"), purpose: `${pick(home.special.purpose, "en")}`, headline: fill(L_(home.special.h)), copy: fill(L_(home.special.d)), extra: [...(SPECIAL_KEY[arch.id] ? lines(SPECIAL_KEY[arch.id]!, arch.id === "game" ? "Step" : "Item", 4) : []), ...(hasPage(SPECIAL_PAGE[arch.id] ?? "About") ? [`Link: “${T("See all", "Lihat semua")}” to the ${SPECIAL_PAGE[arch.id] ?? "About"} page.`] : [])], layout: "grid" },
+      { title: pick(home.special.title, "en"), purpose: `${pick(home.special.purpose, "en")}`, headline: fill(L_(home.special.h)), copy: fill(L_(home.special.d)), extra: [...(SPECIAL_KEY[arch.id] ? lines(SPECIAL_KEY[arch.id]!, arch.id === "game" ? "Step" : "Item", 4) : []), ...(hasPage(SPECIAL_PAGE[arch.id] ?? "About") ? [`Link: “${T("See all", "Lihat semua")}” to the ${SPECIAL_PAGE[arch.id] ?? "About"} page.`] : [])], note: home.special.note, layout: "grid" },
     ];
     if (arch.id === "game" && hasPage("Characters"))
-      out.push({ title: "Heroes preview", purpose: "Show the cast so a visitor sees what makes the game different.", headline: T("The heroes at a glance", "Para pahlawan sekilas"), copy: T("Three hero cards with art, name and one line each, and a link to all of them.", "Tiga kartu pahlawan dengan gambar, nama, dan satu kalimat, serta tautan ke semuanya."), extra: [...lines("heroes", "Card", 3), `Link: “${T("See all heroes", "Lihat semua pahlawan")}” to the Characters page.`], layout: "cards" });
+      out.push({ title: "Heroes preview", purpose: "Show the cast so a visitor sees what makes the game different.", headline: T("The heroes at a glance", "Para pahlawan sekilas"), copy: T("Each one plays differently. Meet three of them here.", "Setiap pahlawan bermain berbeda. Kenalan dengan tiga di antaranya."), extra: [...lines("heroes", "Card", 3), `Link: “${T("See all heroes", "Lihat semua pahlawan")}” to the Characters page.`], note: "Three hero cards with art, name and one line each.", layout: "cards" });
     // The game's rules already appear above, so a second three-step strip would only repeat them.
     if (!(arch.id === "game" && hasPage("How to play")))
       out.push({ title: "How it works", purpose: "Lower the effort of the first step.", headline: fill(L_(home.steps.h)), extra: home.steps.items.map((s, i) => `Step ${i + 1} — **${fill(L_(s.t))}**: ${fill(L_(s.d))}`), layout: "steps" });
-    if (has("Testimonials / reviews")) out.push({ title: "Social proof", purpose: "Show that real people have used it. Hide the block until at least three real quotes exist.", headline: fill(L_(home.proof.h)), copy: fill(L_(home.proof.d)), layout: "proof" });
+    if (has("Testimonials / reviews")) out.push({ title: "Social proof", purpose: "Show that real people have used it.", headline: fill(L_(home.proof.h)), copy: fill(L_(home.proof.d)), note: home.proof.note ?? "Show only real quotes, with permission; hide the block until at least three exist.", layout: "proof" });
     if (arch.id === "game" && hasPage("Community"))
-      out.push({ title: "Community strip", purpose: "Show that other people play too and give them a place to meet.", headline: T("You do not have to play alone", "Tidak harus bermain sendirian"), copy: T("A short invitation with the group link and one line on what happens there.", "Ajakan singkat dengan tautan grup dan satu kalimat tentang apa yang terjadi di sana."), cta: T("Join the community", "Gabung komunitas"), extra: [linkOrExample("community", "Button")], layout: "cta" });
+      out.push({ title: "Community strip", purpose: "Show that other people play too and give them a place to meet.", headline: T("You do not have to play alone", "Tidak harus bermain sendirian"), copy: T("Share your matches, ask for tips and find someone to play with.", "Bagikan pertandingan, minta tips, dan cari teman bermain."), cta: T("Join the community", "Gabung komunitas"), opens: linkOrExample("community", "Button"), layout: "cta" });
     if (has("Contact form") && !hasPage("Contact")) out.push(contactForm());
     out.push({ title: "Closing call to action", purpose: "Offer the main action once more, in different words.", headline: fill(L_(home.closing.h)), copy: fill(L_(home.closing.d)), cta: ctaClose, layout: "cta" });
     return out;
@@ -259,7 +259,13 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
 
   const aboutSecs = (): Sec[] => [
     { title: "Hero", purpose: "Set the tone for the story.", headline: T(`About ${name}`, `Tentang ${name}`), copy: T(`The story behind ${name}, who is involved and what you can expect.`, `Cerita di balik ${name}, siapa saja yang terlibat, dan apa yang bisa Anda harapkan.`), layout: "hero" },
-    { title: "Story", purpose: "Tell the story in the owner's own voice (two or three short paragraphs).", headline: arch.id === "game" ? T("Why we made it", "Mengapa kami membuatnya") : T("The story so far", "Cerita sejauh ini"), copy: arch.id === "game" ? T("Two or three short paragraphs in the maker's own voice: how the idea started, what makes the game different and where it goes next.", "Dua atau tiga paragraf singkat dengan suara pembuatnya: bagaimana idenya bermula, apa yang membuat game ini berbeda, dan ke mana arahnya.") : T("Two or three short paragraphs in the owner's own voice: why this exists, what it stands for and what a visitor can expect.", "Dua atau tiga paragraf singkat dengan suara pemilik sendiri: mengapa ini ada, apa yang dipegang, dan apa yang bisa diharapkan pengunjung."), layout: "text" },
+    {
+      title: "Story", purpose: "Tell the story in the owner's own voice.", headline: arch.id === "game" ? T("Why we made it", "Mengapa kami membuatnya") : T("The story so far", "Cerita sejauh ini"),
+      copy: (arch.id === "game"
+        ? T(`We wanted a game that is quick to learn and still has room to grow in. This is how ${name} started and where it is going.`, `Kami ingin game yang cepat dipelajari tetapi tetap punya ruang untuk berkembang. Begini awal ${name} dan ke mana arahnya.`)
+        : T(`${name} started with a simple idea. This is what we do, why we do it and what you can expect from us.`, `${name} berawal dari ide sederhana. Inilah yang kami kerjakan, alasannya, dan apa yang bisa Anda harapkan dari kami.`)) + tag(false),
+      note: "Room for two or three short paragraphs in the owner's own voice.", layout: "text",
+    },
     arch.id === "game"
       ? {
           title: "What we want from the game", purpose: "Say what the makers are aiming for. Draft only: edit so each line is true.", headline: T("What we are aiming for", "Yang ingin kami capai"),
@@ -270,28 +276,28 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
           ], layout: "cards",
         }
       : {
-      title: "Principles", purpose: "Three short principles that make the voice concrete. Draft only: edit so each one is true.", headline: T("What we care about", "Yang kami pedulikan"),
-      extra: [
-        `**${T("Clear", "Jelas")}** — ${T("we say plainly what we offer and what it involves.", "kami menyampaikan apa adanya apa yang kami tawarkan dan apa yang terlibat.")}`,
-        `**${T("Careful", "Teliti")}** — ${T("we do things properly and say so when something needs more time.", "kami mengerjakan dengan benar dan berkata jujur bila butuh waktu lebih.")}`,
-        `**${T("Close", "Dekat")}** — ${T("you can reach a real person when you need to.", "Anda bisa menghubungi orang sungguhan saat membutuhkan.")}`,
-      ], layout: "cards",
-    },
+          title: "Principles", purpose: "Three short principles that make the voice concrete. Draft only: edit so each one is true.", headline: T("What we care about", "Yang kami pedulikan"),
+          extra: [
+            `**${T("Clear", "Jelas")}** — ${T("we say plainly what we offer and what it involves.", "kami menyampaikan apa adanya apa yang kami tawarkan dan apa yang terlibat.")}`,
+            `**${T("Careful", "Teliti")}** — ${T("we do things properly and say so when something needs more time.", "kami mengerjakan dengan benar dan berkata jujur bila butuh waktu lebih.")}`,
+            `**${T("Close", "Dekat")}** — ${T("you can reach a real person when you need to.", "Anda bisa menghubungi orang sungguhan saat membutuhkan.")}`,
+          ], layout: "cards",
+        },
     arch.id === "creator"
-      ? { title: "The characters", purpose: "Introduce each character without inventing biographies the owner has not written.", headline: T("Meet the characters", "Kenali karakternya"), copy: T("One card per character: artwork, name and one line in the owner's words.", "Satu kartu per karakter: gambar, nama, dan satu kalimat dari pemiliknya."), layout: "cards" }
-      : { title: "The people", purpose: "Put faces to the name to build trust.", headline: T(`The people behind ${name}`, `Orang-orang di balik ${name}`), copy: T("A photo, a name, a role and one line for each person.", "Foto, nama, peran, dan satu kalimat untuk tiap orang."), layout: "cards" },
+      ? { title: "The characters", purpose: "Introduce each character without inventing biographies the owner has not written.", headline: T("Meet the characters", "Kenali karakternya"), copy: T("The faces you will meet in the videos.", "Wajah-wajah yang akan Anda temui di video."), note: "One card per character: artwork, name and one line in the owner's words; no invented biographies.", layout: "cards" }
+      : { title: "The people", purpose: "Put faces to the name to build trust.", headline: T(`The people behind ${name}`, `Orang-orang di balik ${name}`), copy: T("The people you will deal with, and what each one does.", "Orang-orang yang akan Anda temui, dan apa yang mereka kerjakan."), note: "One card per person: photo, name, role and one line.", layout: "cards" },
     { title: "Closing call to action", purpose: "Send interested visitors to the main action.", headline: T("Want to know more?", "Ingin tahu lebih banyak?"), copy: T("Get in touch or take the next step. Questions are always welcome.", "Hubungi kami atau ambil langkah berikutnya. Pertanyaan selalu diterima."), cta: ctaClose, layout: "cta" },
   ];
 
   const servicesSecs = (): Sec[] => [
     { title: "Hero", purpose: "Frame the services by what they do for the visitor.", headline: T("What we offer", "Yang kami tawarkan"), copy: T("A clear look at each service, who it is for and how to get started.", "Gambaran jelas tiap layanan, untuk siapa, dan cara memulainya."), layout: "hero" },
-    { title: "Service list", purpose: "One block per service with enough detail to decide.", headline: T("Our services", "Layanan kami"), copy: T("Each block: name, who it is for, what is included, a price or 'from' price and a button.", "Tiap blok berisi nama, untuk siapa, apa yang termasuk, harga atau harga mulai dari, dan tombol."), extra: [...lines(SERVICE_KEY[arch.id] ?? "", "Block", 5), ...(b.secondary && SERVICE_KEY[b.secondary.id] && SERVICE_KEY[b.secondary.id] !== SERVICE_KEY[arch.id] ? lines(SERVICE_KEY[b.secondary.id]!, "Block", 4) : [])], layout: "cards" },
+    { title: "Service list", purpose: "One block per service with enough detail to decide.", headline: T("Our services", "Layanan kami"), copy: T("Find the one that fits and see what it includes.", "Temukan yang cocok dan lihat apa saja yang termasuk."), extra: [...lines(SERVICE_KEY[arch.id] ?? "", "Block", 5), ...(b.secondary && SERVICE_KEY[b.secondary.id] && SERVICE_KEY[b.secondary.id] !== SERVICE_KEY[arch.id] ? lines(SERVICE_KEY[b.secondary.id]!, "Block", 4) : [])], note: "One block per service: name, who it is for, what is included, a price or “from” price (only if the owner gave one) and a button.", layout: "cards" },
     {
       title: "Process", purpose: "Show what happens after the visitor says yes.", headline: T("What happens next", "Apa yang terjadi selanjutnya"),
       extra: [
-        `Step 1 — **${T("Tell us what you need", "Ceritakan kebutuhan Anda")}**: ${T("a short message or form.", "pesan atau formulir singkat.")}`,
-        `Step 2 — **${T("Get a clear plan", "Terima rencana yang jelas")}**: ${T("what is included, how long it takes and the cost.", "apa yang termasuk, berapa lama, dan biayanya.")}`,
-        `Step 3 — **${T("We get to work", "Kami mulai bekerja")}**: ${T("with updates at agreed points.", "dengan kabar di titik yang disepakati.")}`,
+        `Step 1 — **${T("Tell us what you need", "Ceritakan kebutuhan Anda")}**: ${T("Send a short message or fill in the form.", "Kirim pesan singkat atau isi formulir.")}`,
+        `Step 2 — **${T("Get a clear plan", "Terima rencana yang jelas")}**: ${T("We reply with what is included, how long it takes and the cost.", "Kami balas dengan apa yang termasuk, lama pengerjaan, dan biayanya.")}`,
+        `Step 3 — **${T("We get to work", "Kami mulai bekerja")}**: ${T("We keep you updated at agreed points.", "Kami memberi kabar di titik yang disepakati.")}`,
       ], layout: "steps",
     },
     { title: "Closing call to action", purpose: "Offer the main action after the details.", headline: T("Not sure which one fits?", "Belum yakin mana yang cocok?"), copy: T("Tell us what you need and we will suggest a starting point.", "Ceritakan kebutuhan Anda dan kami sarankan titik awalnya."), cta: ctaClose, layout: "cta" },
@@ -299,33 +305,33 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
 
   const productsSecs = (): Sec[] => [
     { title: "Hero", purpose: "Introduce the collection.", headline: T("The collection", "Koleksi kami"), copy: T("Everything in one place, with clear photos and prices.", "Semuanya di satu tempat, dengan foto dan harga yang jelas."), layout: "hero" },
-    { title: "Product grid", purpose: "Browse quickly.", headline: T("All products", "Semua produk"), copy: T("Cards with photo, name, price and a quick view. Show a sold-out label instead of hiding items.", "Kartu dengan foto, nama, harga, dan tampilan cepat. Tampilkan label habis, jangan sembunyikan item."), extra: [...lines("products", "Product", 6), has("Search") ? "Search box and category filters above the grid." : "Category filters above the grid."], layout: "grid" },
-    { title: "Featured", purpose: "Highlight one item or a set.", headline: T("Staff favourites", "Pilihan kami"), copy: T("One or two products with a short note on why they are worth a look.", "Satu atau dua produk dengan catatan singkat mengapa layak dilihat."), layout: "intro" },
-    { title: "Delivery and returns", purpose: "Remove the biggest doubts before checkout.", headline: T("Delivery and returns", "Pengiriman dan retur"), copy: T("How long delivery takes, which couriers are used, how to pay and how returns work, in plain words.", "Berapa lama pengiriman, kurir yang dipakai, cara membayar, dan cara retur, dengan bahasa sederhana."), extra: arch.id === "shop" && S.delivery ? [`Delivery and payment: “${one("delivery").text}”${tag(real("delivery"))}`] : undefined, layout: "text" },
+    { title: "Product grid", purpose: "Browse quickly.", headline: T("All products", "Semua produk"), copy: T("Tap a product to see its photos, price and details.", "Ketuk produk untuk melihat foto, harga, dan detailnya."), extra: lines("products", "Product", 6), note: `Cards with photo, name, price and a quick view; show a sold-out label instead of hiding items. ${has("Search") ? "Search box and category filters above the grid." : "Category filters above the grid."}`, layout: "grid" },
+    { title: "Featured", purpose: "Highlight one item or a set.", headline: T("Our picks", "Pilihan kami"), copy: T("A couple of products worth a closer look.", "Beberapa produk yang layak dilihat lebih dekat."), note: "One or two products, each with a short line on why.", layout: "intro" },
+    { title: "Delivery and returns", purpose: "Remove the biggest doubts before checkout.", headline: T("Delivery and returns", "Pengiriman dan retur"), copy: T("What to know about delivery, payment and returns.", "Yang perlu diketahui soal pengiriman, pembayaran, dan retur."), extra: arch.id === "shop" && S.delivery ? [`Delivery and payment: “${one("delivery").text}”${tag(real("delivery"))}`] : undefined, note: "Delivery time, couriers, payment methods and the return rule, using only what the owner gave; mark the rest as samples in the code.", layout: "text" },
     { title: "Closing call to action", purpose: "Offer help before the visitor leaves.", headline: T("Questions before you buy?", "Ada pertanyaan sebelum membeli?"), copy: T("Message us and we will help you choose.", "Kirim pesan dan kami bantu memilih."), cta: ctaClose, layout: "cta" },
   ];
 
   const portfolioSecs = (): Sec[] => [
     { title: "Hero", purpose: "Set the quality bar.", headline: T("Selected work", "Karya pilihan"), copy: T("A few projects I am proud of, with the problem and the result for each.", "Beberapa proyek yang saya banggakan, masing-masing dengan masalah dan hasilnya."), layout: "hero" },
-    { title: "Project grid", purpose: "Browse the work as large images.", headline: T("Projects", "Proyek"), copy: T("Large images in a consistent crop with title and one line. Filter by type if there are more than eight.", "Gambar besar dengan potongan konsisten, judul, dan satu baris. Beri filter jenis bila lebih dari delapan."), extra: lines(arch.id === "property" ? "projects" : "work", "Project", 6), layout: "grid" },
-    { title: "Project page", purpose: "Tell one project in detail.", headline: T("Case study layout", "Susunan studi kasus"), extra: [T("The problem", "Masalahnya"), T("What I did", "Yang saya kerjakan"), T("The result", "Hasilnya"), T("Credits and tools", "Kredit dan alat")].map((x) => `Block: ${x}`), layout: "text" },
-    ...(has("Testimonials / reviews") ? [{ title: "Client words", purpose: "Back the work with a voice from outside.", headline: T("What clients say", "Klien bercerita"), copy: T("Two or three real quotes with name and role, shown with permission.", "Dua atau tiga kutipan nyata dengan nama dan peran, ditampilkan dengan izin."), layout: "proof" }] : []),
+    { title: "Project grid", purpose: "Browse the work as large images.", headline: T("Projects", "Proyek"), copy: T("Open any project to see the story behind it.", "Buka proyek mana pun untuk melihat ceritanya."), extra: lines(arch.id === "property" ? "projects" : "work", "Project", 6), note: "Large images in a consistent crop with title and one line; add a type filter if there are more than eight.", layout: "grid" },
+    { title: "Project page", purpose: "Tell one project in detail.", headline: T("One project, start to finish", "Satu proyek, dari awal sampai selesai"), extra: [T("The problem", "Masalahnya"), T("What I did", "Yang saya kerjakan"), T("The result", "Hasilnya"), T("Credits and tools", "Kredit dan alat")].map((x) => `Block: ${x}`), note: "Layout of each project's own page, with these blocks in order.", layout: "text" },
+    ...(has("Testimonials / reviews") ? [{ title: "Client words", purpose: "Back the work with a voice from outside.", headline: T("What clients say", "Klien bercerita"), copy: T("What it was like to work together, in their words.", "Bagaimana rasanya bekerja sama, menurut mereka."), note: "Two or three real quotes with name and role, shown with permission; hide the block until then.", layout: "proof" }] : []),
     { title: "Closing call to action", purpose: "Invite the visitor to start.", headline: T("Have a project in mind?", "Punya proyek dalam pikiran?"), copy: T("Tell me about it. I reply with next steps.", "Ceritakan pada saya. Saya balas dengan langkah berikutnya."), cta: ctaClose, layout: "cta" },
   ];
 
   const pricingSecs = (): Sec[] => [
     { title: "Hero", purpose: "Set expectations for how pricing works.", headline: T("Clear pricing", "Harga yang jelas"), copy: T("What each option includes, so you can choose without guessing.", "Apa yang termasuk di tiap pilihan, jadi Anda bisa memilih tanpa menebak."), layout: "hero" },
-    { title: "Plans", purpose: "Compare two to four options. Names and prices come from the owner.", headline: T("Choose a plan", "Pilih paket"), extra: ["One card per option with name, price, what is included and a button.", "Highlight the recommended option with the accent colour and a label."], layout: "pricing" },
-    { title: "Comparison", purpose: "Let careful buyers compare details.", headline: T("Compare the details", "Bandingkan detailnya"), copy: T("A table with one row per feature and one column per plan.", "Tabel dengan satu baris per fitur dan satu kolom per paket."), layout: "pricing" },
-    { title: "Pricing questions", purpose: "Answer the money questions before they are asked.", headline: T("Questions about pricing", "Pertanyaan soal harga"), copy: T("What happens after the trial, how to change plans, how payment and refunds work.", "Apa yang terjadi setelah masa coba, cara pindah paket, serta cara pembayaran dan pengembalian dana."), layout: "faq" },
+    { title: "Plans", purpose: "Compare two to four options. Names and prices come from the owner.", headline: T("Choose a plan", "Pilih paket"), copy: T("Pick the option that fits what you need.", "Pilih yang sesuai dengan kebutuhan Anda."), note: "One card per option with name, price, what is included and a button; highlight the recommended option with the accent colour and a label.", layout: "pricing" },
+    { title: "Comparison", purpose: "Let careful buyers compare details.", headline: T("Compare the details", "Bandingkan detailnya"), copy: T("See the options side by side.", "Lihat semua pilihan berdampingan."), note: "A table with one row per feature and one column per plan.", layout: "pricing" },
+    { title: "Pricing questions", purpose: "Answer the money questions before they are asked.", headline: T("Questions about pricing", "Pertanyaan soal harga"), copy: T("How paying, changing your plan and refunds work.", "Cara bayar, ganti paket, dan pengembalian dana."), note: "Short answers that use only what the owner gave.", layout: "faq" },
     { title: "Closing call to action", purpose: "Convert once the doubts are answered.", headline: T("Ready when you are", "Siap kapan pun Anda siap"), cta: b.cta, layout: "cta" },
   ];
 
   const blogSecs = (): Sec[] => [
     { title: "Hero", purpose: "Introduce what the blog covers.", headline: T("Notes and news", "Catatan dan kabar"), copy: T("Short articles about what we do and what we have learned.", "Artikel singkat tentang apa yang kami kerjakan dan pelajari."), layout: "hero" },
-    { title: "Article list", purpose: "Browse posts.", headline: T("Latest articles", "Artikel terbaru"), copy: T("Cards with cover, title, date and a two-line excerpt; load more after twelve.", "Kartu dengan sampul, judul, tanggal, dan kutipan dua baris; muat lagi setelah dua belas."), layout: "grid" },
-    { title: "Article page", purpose: "Make reading comfortable.", headline: T("Reading layout", "Tampilan membaca"), copy: T("A narrow reading column (about 70 characters), a table of contents for long posts and a related-posts strip.", "Kolom baca sempit (sekitar 70 karakter), daftar isi untuk tulisan panjang, dan deretan tulisan terkait."), layout: "text" },
-    ...(has("Newsletter signup") ? [{ title: "Newsletter", purpose: "Keep readers coming back.", headline: T("Get new posts by email", "Dapatkan tulisan baru lewat email"), copy: T("One field, one button and a promise not to spam.", "Satu kolom, satu tombol, dan janji tidak mengirim spam."), cta: T("Subscribe", "Berlangganan"), layout: "cta" }] : []),
+    { title: "Article list", purpose: "Browse posts.", headline: T("Latest articles", "Artikel terbaru"), copy: T("Start with the newest, or browse the rest.", "Mulai dari yang terbaru, atau jelajahi yang lain."), note: "Cards with cover, title, date and a two-line excerpt; load more after twelve.", layout: "grid" },
+    { title: "Article page", purpose: "Make reading comfortable.", headline: T("A first article", "Artikel pertama"), copy: T("A short opening paragraph that shows how a post reads here.", "Paragraf pembuka singkat yang menunjukkan tampilan sebuah tulisan.") + tag(false), note: "Layout of an article page: narrow reading column (about 70 characters), a table of contents for long posts and a related-posts strip.", layout: "text" },
+    ...(has("Newsletter signup") ? [{ title: "Newsletter", purpose: "Keep readers coming back.", headline: T("Get new posts by email", "Dapatkan tulisan baru lewat email"), copy: T("New posts in your inbox, and nothing else.", "Tulisan baru di kotak masuk Anda, tanpa yang lain."), cta: T("Subscribe", "Berlangganan"), note: "One email field and one button.", layout: "cta" }] : []),
   ];
 
   const contactForm = (): Sec => ({
@@ -344,12 +350,13 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
       { title: "Intro", purpose: "Say how and how fast you reply.", headline: T("Get in touch", "Hubungi kami"), copy: T("Send a message and we will get back to you. For quick questions, messaging is usually fastest.", "Kirim pesan dan kami akan membalas. Untuk pertanyaan cepat, kirim pesan biasanya paling cepat."), layout: "hero" },
     ];
     if (has("Contact form") || !has("WhatsApp chat button")) secs.push(contactForm());
-    secs.push({ title: "Direct details", purpose: "Offer the quick routes.", headline: T("Prefer to message directly?", "Lebih suka kirim pesan langsung?"), copy: T("Show the WhatsApp number, email and social links the owner provides, each as a tap-to-open link.", "Tampilkan nomor WhatsApp, email, dan tautan sosial dari pemilik, masing-masing sebagai tautan sekali ketuk."), extra: [real("contact") ? `Contact: ${one("contact").text}` : `Contact: ${one("contact").text} *(${EXAMPLE_TAG})*`], layout: "list" });
+    secs.push({ title: "Direct details", purpose: "Offer the quick routes.", headline: T("Prefer to message directly?", "Lebih suka kirim pesan langsung?"), copy: T("Pick whatever is easiest for you.", "Pilih cara yang paling mudah untuk Anda."), extra: [`Contact: ${one("contact").text}${tag(real("contact"))}`], note: "Show only the WhatsApp number, email and social links the owner gave, each as a tap-to-open link.", layout: "list" });
     if (has("Maps / locations") || ["food", "local", "health", "travel"].includes(arch.id))
       secs.push({
         title: "Location and hours", purpose: "Help people find and visit.", headline: T("Find us", "Temukan kami"),
-        copy: T("Address, opening hours and an embedded map with a 'Get directions' button.", "Alamat, jam buka, dan peta tertanam dengan tombol 'Petunjuk arah'."),
+        copy: T("Where to find us and when we are open.", "Lokasi kami dan jam buka."),
         extra: [S.address ? `Address: ${one("address").text}${tag(real("address"))}` : "", S.hours ? `Opening hours: ${one("hours").text}${tag(real("hours"))}` : "", S.where ? `Where: ${one("where").text}${tag(real("where"))}` : ""].filter(Boolean),
+        note: "Address and opening hours as text, an embedded map and a “Get directions” button.",
         layout: "list",
       });
     return secs;
@@ -358,124 +365,124 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const faqSecs = (): Sec[] => [
     { title: "Hero", purpose: "Invite questions.", headline: T("Questions, answered", "Pertanyaan yang sering ditanyakan"), copy: T("The things people ask us most.", "Hal-hal yang paling sering ditanyakan."), layout: "hero" },
     {
-      title: "Questions", purpose: "Draft questions that people really ask about this kind of site; the owner writes the answers (under 50 words each).", headline: undefined,
-      extra: FAQS[arch.id].map((q) => `Question: “${L_(q)}”`), layout: "faq",
+      title: "Questions", purpose: "Draft questions that people really ask about this kind of site; the owner writes the answers (under 50 words each).", headline: T("Common questions", "Pertanyaan umum"),
+      extra: FAQS[arch.id].map((q) => `Question: “${L_(q)}”`), note: "Give each question a short answer that uses only the facts in this brief; where a fact is unknown, say it is still being confirmed and invite a message. Never make up prices, times or rules.", layout: "faq",
     },
     { title: "Still unsure", purpose: "Catch the unanswered.", headline: T("Did not find your answer?", "Belum menemukan jawabannya?"), copy: T("Send us your question and we will reply.", "Kirim pertanyaan Anda dan kami akan membalas."), cta: T("Ask a question", "Ajukan pertanyaan"), layout: "cta" },
   ];
 
   const careersSecs = (): Sec[] => [
-    { title: "Hero", purpose: "Explain why people join.", headline: T(`Work with ${name}`, `Bekerja bersama ${name}`), copy: T("A short note on the team, the way we work and what we look for.", "Catatan singkat tentang tim, cara kerja kami, dan yang kami cari."), layout: "hero" },
-    { title: "Open roles", purpose: "List the roles that are open.", headline: T("Open roles", "Posisi terbuka"), copy: T("Title, type, location and a link to the full description. Show a friendly note when no role is open.", "Judul, jenis, lokasi, dan tautan ke deskripsi lengkap. Tampilkan catatan ramah bila belum ada posisi."), layout: "list" },
+    { title: "Hero", purpose: "Explain why people join.", headline: T(`Work with ${name}`, `Bekerja bersama ${name}`), copy: T("How we work, what we look for and how to apply.", "Cara kami bekerja, yang kami cari, dan cara melamar."), layout: "hero" },
+    { title: "Open roles", purpose: "List the roles that are open.", headline: T("Open roles", "Posisi terbuka"), copy: T("See what is open right now.", "Lihat posisi yang sedang dibuka."), note: "Each role: title, type, location and a link to the full description; show a friendly message when no role is open.", layout: "list" },
     { title: "How to apply", purpose: "Make applying easy.", headline: T("How to apply", "Cara melamar"), copy: T("Send a short message and a link to your work or CV.", "Kirim pesan singkat dan tautan ke karya atau CV Anda."), cta: T("Apply", "Lamar"), layout: "cta" },
   ];
 
   const menuSecs = (): Sec[] => [
     { title: "Hero", purpose: "Whet the appetite.", headline: T("The menu", "Menu kami"), copy: T("Everything we serve, with prices.", "Semua yang kami sajikan, lengkap dengan harga."), layout: "hero" },
-    { title: "Menu list", purpose: "Browse by category.", headline: T("Choose a category", "Pilih kategori"), copy: T("Sticky category tabs. Each item: photo, name, one line, price and dietary tags.", "Tab kategori yang menempel. Tiap item: foto, nama, satu baris, harga, dan tanda diet."), extra: lines("menu", "Menu item", 8), layout: "list" },
-    { title: "Notes", purpose: "Cover allergens and ordering.", headline: T("Good to know", "Perlu diketahui"), copy: T("Allergen note, how to order and any opening-hours limits for certain items.", "Catatan alergen, cara memesan, dan batas jam untuk menu tertentu."), layout: "text" },
+    { title: "Menu list", purpose: "Browse by category.", headline: T("Choose a category", "Pilih kategori"), copy: T("Browse by category and pick what you like.", "Jelajahi per kategori dan pilih yang Anda suka."), extra: lines("menu", "Menu item", 8), note: "Sticky category tabs; each item has a photo, name, one line, price and dietary tags (only tags the owner gave).", layout: "list" },
+    { title: "Notes", purpose: "Cover allergens and ordering.", headline: T("Good to know", "Perlu diketahui"), copy: T("Have an allergy or a special request? Tell us before you order.", "Punya alergi atau permintaan khusus? Beri tahu kami sebelum memesan."), note: "Add how to order and any time limits for certain items, only as the owner gave them.", layout: "text" },
     { title: "Closing call to action", purpose: "Turn browsing into an order or a visit.", headline: T("Hungry yet?", "Sudah lapar?"), cta: ctaClose, layout: "cta" },
   ];
 
   const gallerySecs = (): Sec[] => [
     { title: "Hero", purpose: "Introduce the pictures.", headline: T("Gallery", "Galeri"), copy: T("A look around, one photo at a time.", "Melihat-lihat, satu foto demi satu foto."), layout: "hero" },
-    { title: "Photo grid", purpose: "Browse photos and open them larger.", headline: undefined, copy: T("A grid with a lightbox, captions and keyboard arrows. Load images lazily.", "Grid dengan lightbox, keterangan, dan panah keyboard. Muat gambar secara lazy."), layout: "grid" },
+    { title: "Photo grid", purpose: "Browse photos and open them larger.", headline: T("Take a look around", "Lihat-lihat"), copy: T("Tap a photo to see it larger.", "Ketuk foto untuk memperbesar."), note: "A grid with a lightbox, captions and keyboard arrows; load images lazily.", layout: "grid" },
   ];
 
   const teamSecs = (): Sec[] => [
     { title: "Hero", purpose: "Introduce the people.", headline: T("The people", "Orang-orangnya"), copy: T("Who you will meet and what each person does.", "Siapa yang akan Anda temui dan apa yang dikerjakan masing-masing."), layout: "hero" },
-    { title: "Team cards", purpose: "Show each person.", headline: undefined, copy: T("Photo, name, role and one line each. Optional link to a profile.", "Foto, nama, peran, dan satu kalimat. Tautan profil bersifat opsional."), layout: "cards" },
+    { title: "Team cards", purpose: "Show each person.", headline: T("Meet the team", "Kenali tim kami"), copy: T("The faces behind the work.", "Wajah-wajah di balik setiap pekerjaan."), note: "Cards with photo, name, role and one line each; a profile link is optional.", layout: "cards" },
   ];
 
   const videosSecs = (): Sec[] => {
     const game = arch.id === "game";
     return [
       { title: "Hero", purpose: "Send people straight to the videos.", headline: game ? T("Watch it played", "Tonton permainannya") : T("All videos", "Semua video"), copy: game ? T("Trailers, tutorials and match replays in one place.", "Trailer, tutorial, dan rekaman pertandingan di satu tempat.") : T("Pick a series or start with the newest.", "Pilih serial atau mulai dari yang terbaru."), layout: "hero" },
-      { title: game ? "Trailer" : "Latest video", purpose: game ? "Let a visitor see the game in motion before they play." : "Play without leaving the page.", headline: game ? T("The one-minute trailer", "Trailer satu menit") : T("Newest upload", "Unggahan terbaru"), copy: game ? T("An embedded player (loaded on click, with a thumbnail first) for the trailer or the clearest gameplay clip.", "Pemutar tersemat (dimuat saat diklik, thumbnail lebih dulu) untuk trailer atau klip gameplay yang paling jelas.") : T("An embedded player (loaded on click, with a thumbnail first) for the newest video.", "Pemutar tersemat (dimuat saat diklik, thumbnail lebih dulu) untuk video terbaru."), extra: game ? [`${EXAMPLE_TAG}: use the trailer or the best match recording once it exists.`] : undefined, layout: "showcase" },
-      { title: game ? "Tutorials and replays" : "Series", purpose: game ? "Help new players learn by watching." : "Help new viewers choose where to start.", headline: game ? T("Learn by watching", "Belajar sambil menonton") : T("Browse by series", "Jelajahi per serial"), copy: game ? T("One card per tutorial or replay with a cover, a one-line description and a link.", "Satu kartu per tutorial atau rekaman dengan sampul, deskripsi satu baris, dan tautan.") : T("One card per series or playlist with a cover, a one-line description and a link to YouTube.", "Satu kartu per serial atau playlist dengan sampul, deskripsi satu baris, dan tautan ke YouTube."), extra: arch.id === "creator" ? lines("featured", "Series", 4) : undefined, layout: "grid" },
+      { title: game ? "Trailer" : "Latest video", purpose: game ? "Let a visitor see the game in motion before they play." : "Play without leaving the page.", headline: game ? T("Watch the trailer", "Tonton trailernya") : T("Newest upload", "Unggahan terbaru"), copy: game ? T("See how a match plays out.", "Lihat bagaimana satu pertandingan berjalan.") : T("Press play on the most recent one.", "Putar video yang paling baru."), note: game ? "Embedded player, loaded on click with a thumbnail first; use the trailer or the clearest match recording." : "Embedded player for the newest video, loaded on click with a thumbnail first.", layout: "showcase" },
+      { title: game ? "Tutorials and replays" : "Series", purpose: game ? "Help new players learn by watching." : "Help new viewers choose where to start.", headline: game ? T("Learn by watching", "Belajar sambil menonton") : T("Browse by series", "Jelajahi per serial"), copy: game ? T("Pick one and learn as you watch.", "Pilih satu dan belajar sambil menonton.") : T("Choose a series and start from the first episode.", "Pilih serial dan mulai dari episode pertama."), extra: arch.id === "creator" ? lines("featured", "Series", 4) : undefined, note: game ? "One card per tutorial or replay with a cover, a one-line description and a link." : "One card per series or playlist with a cover, a one-line description and a link to YouTube.", layout: "grid" },
       { title: "Subscribe", purpose: "Turn a watch into a follow.", headline: T("Never miss the next one", "Jangan lewatkan yang berikutnya"), cta: T("Subscribe", "Subscribe"), layout: "cta" },
     ];
   };
 
   const eventsSecs = (): Sec[] => [
     { title: "Hero", purpose: "Show what is happening.", headline: T("Events", "Acara"), copy: T("What is coming up and what we did before.", "Apa yang akan datang dan apa yang telah kami lakukan."), layout: "hero" },
-    { title: "Upcoming events", purpose: "Give a clear next step.", headline: T("The next gatherings", "Pertemuan berikutnya"), copy: T("Date, place, short description and a register button; sold-out and past states are marked.", "Tanggal, tempat, deskripsi singkat, dan tombol daftar; status penuh dan lewat diberi tanda."), cta: T("Register", "Daftar"), extra: arch.id === "community" ? lines("next", "Event", 3) : undefined, layout: "list" },
+    { title: "Upcoming events", purpose: "Give a clear next step.", headline: T("The next gatherings", "Pertemuan berikutnya"), copy: T("Find a date that suits you and save your place.", "Cari tanggal yang cocok dan amankan tempat Anda."), cta: T("Register", "Daftar"), extra: arch.id === "community" ? lines("next", "Event", 3) : undefined, note: "Each event: date, place, a short description and a register button; mark sold-out and past events.", layout: "list" },
     { title: "Past events", purpose: "Show the community in action.", headline: T("Looking back", "Menengok ke belakang"), copy: T("Photos from earlier events.", "Foto dari acara sebelumnya."), extra: arch.id === "community" ? lines("past", "Past event", 4) : undefined, layout: "grid" },
   ];
 
   const howToPlaySecs = (): Sec[] => [
-    { title: "Hero", purpose: "Tell a new visitor they can learn the game in a minute.", headline: T(`Learn ${name} in a minute`, `Pelajari ${name} dalam semenit`), copy: T("The basic rules in a few short steps, then straight into a match.", "Aturan dasarnya dalam beberapa langkah singkat, lalu langsung bermain."), cta: b.cta, extra: [linkNote(`Button “${b.cta}”`)], layout: "hero" },
-    { title: "The rules", purpose: "Explain the game in three to five steps a first-time player can follow.", headline: T("How a match works", "Cara kerja satu pertandingan"), copy: T("One numbered step per rule, each with a small picture or looping clip.", "Satu langkah bernomor per aturan, masing-masing dengan gambar kecil atau klip berulang."), extra: lines("rules", "Step", 6), layout: "steps" },
-    { title: "Watch a match", purpose: "Show one real match so the rules click.", headline: T("See a match in action", "Lihat pertandingan berjalan"), copy: T("A short gameplay clip (loaded on click) or an animated board that walks through one turn.", "Klip gameplay singkat (dimuat saat diklik) atau papan animasi yang menunjukkan satu giliran."), extra: [`${EXAMPLE_TAG}: use the best recording of a real match once it exists.`], layout: "showcase" },
+    { title: "Hero", purpose: "Tell a new visitor they can learn the game in a minute.", headline: T(`Learn ${name} in a minute`, `Pelajari ${name} dalam semenit`), copy: T("The basic rules in a few short steps, then straight into a match.", "Aturan dasarnya dalam beberapa langkah singkat, lalu langsung bermain."), cta: b.cta, opens: linkNote(`Button “${b.cta}”`), layout: "hero" },
+    { title: "The rules", purpose: "Explain the game in three to five steps a first-time player can follow.", headline: T("How a match works", "Cara kerja satu pertandingan"), copy: T("Follow these steps once and you are ready to play.", "Ikuti langkah ini sekali dan Anda siap bermain."), extra: lines("rules", "Step", 6), note: "One numbered step per rule, each with a small picture or looping clip.", layout: "steps" },
+    { title: "Watch a match", purpose: "Show one real match so the rules click.", headline: T("See a match in action", "Lihat pertandingan berjalan"), copy: T("Watch one turn from start to finish.", "Tonton satu giliran dari awal sampai akhir."), note: "A short gameplay clip (loaded on click) or an animated board; use a recording of a real match once it exists.", layout: "showcase" },
     { title: "First-match tips", purpose: "Lower the fear of losing the first game.", headline: T("Your first match", "Pertandingan pertama Anda"), extra: [
       `Tip 1: “${T("Start with a hero that is easy to read, then try the others.", "Mulai dengan pahlawan yang mudah dipahami, lalu coba yang lain.")}” *(${EXAMPLE_TAG})*`,
       `Tip 2: “${T("Watch how the other side's heroes move before you commit.", "Perhatikan gerak pahlawan lawan sebelum Anda memutuskan.")}” *(${EXAMPLE_TAG})*`,
       `Tip 3: “${T("Lose a few matches. Every hero takes a couple of tries.", "Kalah beberapa kali itu wajar. Setiap pahlawan butuh beberapa kali percobaan.")}” *(${EXAMPLE_TAG})*`,
     ], layout: "cards" },
-    { title: "Where to play", purpose: "End on the action, with the platform stated.", headline: T("Ready to play?", "Siap bermain?"), copy: `${one("platform").text}${real("platform") ? "" : ` (${EXAMPLE_TAG})`}`, cta: ctaClose, extra: [linkNote(`Button “${ctaClose}”`)], layout: "cta" },
+    { title: "Where to play", purpose: "End on the action, with the platform stated.", headline: T("Ready to play?", "Siap bermain?"), copy: `${one("platform").text}${tag(real("platform"))}`, cta: ctaClose, opens: linkNote(`Button “${ctaClose}”`), layout: "cta" },
   ];
 
   const charactersSecs = (): Sec[] => [
     { title: "Hero", purpose: "Introduce the cast.", headline: T("Meet the heroes", "Kenali para pahlawan"), copy: T("Every hero plays differently. Find the one that suits you.", "Setiap pahlawan bermain berbeda. Temukan yang cocok untuk Anda."), layout: "hero" },
-    { title: "Hero cards", purpose: "One card per hero, with what makes it different.", headline: undefined, copy: T("Artwork, name, a one-line strength and a difficulty tag (easy, medium, hard). Open a card for the full moves.", "Gambar, nama, satu kalimat kekuatan, dan tanda tingkat kesulitan (mudah, sedang, sulit). Buka kartu untuk melihat semua gerakan."), extra: lines("heroes", "Hero", 8), layout: "cards" },
-    { title: "Which hero suits you", purpose: "Help a first-time player choose.", headline: T("Not sure who to pick?", "Bingung memilih?"), copy: T("A short guide: if you like fast play, try the quick heroes; if you like planning, try the slow, strong ones.", "Panduan singkat: jika suka bermain cepat, coba pahlawan yang gesit; jika suka merencanakan, coba yang lambat tapi kuat."), extra: [`${EXAMPLE_TAG}: match the guide to the real heroes once they are listed.`], layout: "list" },
+    { title: "Hero cards", purpose: "One card per hero, with what makes it different.", headline: T("The roster", "Daftar pahlawan"), copy: T("Open a card to see how each one moves.", "Buka kartu untuk melihat cara tiap pahlawan bergerak."), extra: lines("heroes", "Hero", 8), note: "Each card: artwork, name, a one-line strength and a difficulty tag (easy, medium, hard).", layout: "cards" },
+    { title: "Which hero suits you", purpose: "Help a first-time player choose.", headline: T("Not sure who to pick?", "Bingung memilih?"), copy: T("If you like fast play, try the quick heroes. If you like planning, try the slow, strong ones.", "Suka bermain cepat? Coba pahlawan yang gesit. Suka menyusun rencana? Coba yang lambat tapi kuat.") + tag(false), note: "Match this guide to the real heroes once they are listed.", layout: "list" },
     { title: "Closing call to action", purpose: "Send the visitor into a match.", headline: T("Found your hero?", "Sudah menemukan pahlawan Anda?"), cta: ctaClose, layout: "cta" },
   ];
 
   const communitySecs = (): Sec[] => [
     { title: "Hero", purpose: "Welcome people to the players.", headline: T("Play with others", "Main bersama yang lain"), copy: T("Find other players, share your best matches and ask for tips.", "Temukan pemain lain, bagikan pertandingan terbaik, dan minta tips."), layout: "hero" },
-    { title: "Where to join", purpose: "Give one clear place to join.", headline: T("Join the group", "Gabung ke grup"), copy: T("One button to the main community space and a line on what happens there.", "Satu tombol ke ruang komunitas utama dan satu kalimat tentang apa yang terjadi di sana."), cta: T("Join the community", "Gabung komunitas"), extra: [linkOrExample("community", "Button")], layout: "cta" },
-    { title: "Player showcase", purpose: "Show that people really play.", headline: T("Matches worth watching", "Pertandingan yang layak ditonton"), copy: T("A grid of screenshots or clips sent in by players, shown only with their permission.", "Kotak tangkapan layar atau klip kiriman pemain, ditampilkan hanya dengan izin mereka."), layout: "grid" },
-    { title: "Community rules", purpose: "Set the tone so newcomers feel safe.", headline: T("Keep it friendly", "Tetap ramah"), copy: T("Three short house rules: be kind, no cheating, no spoilers for others' matches.", "Tiga aturan singkat: bersikap baik, tidak curang, tidak membocorkan pertandingan orang lain."), extra: [`${EXAMPLE_TAG}: the owner confirms the real rules.`], layout: "text" },
+    { title: "Where to join", purpose: "Give one clear place to join.", headline: T("Join the group", "Gabung ke grup"), copy: T("One tap takes you to where players meet.", "Sekali ketuk menuju tempat para pemain berkumpul."), cta: T("Join the community", "Gabung komunitas"), opens: linkOrExample("community", "Button"), layout: "cta" },
+    { title: "Player showcase", purpose: "Show that people really play.", headline: T("Matches worth watching", "Pertandingan yang layak ditonton"), copy: T("Screenshots and clips shared by players.", "Tangkapan layar dan klip kiriman para pemain."), note: "A grid of screenshots or clips, each shown only with the player's permission.", layout: "grid" },
+    { title: "Community rules", purpose: "Set the tone so newcomers feel safe.", headline: T("Keep it friendly", "Tetap ramah"), copy: T("Be kind, play fair and do not spoil other people's matches.", "Bersikap baik, bermain jujur, dan jangan bocorkan pertandingan orang lain.") + tag(false), note: "The owner confirms the real rules.", layout: "text" },
   ];
 
   const updatesSecs = (): Sec[] => [
     { title: "Hero", purpose: "Show the game is alive.", headline: T("What is new", "Apa yang baru"), copy: T("News, new heroes and changes to the game.", "Kabar, pahlawan baru, dan perubahan pada game."), layout: "hero" },
-    { title: "Latest posts", purpose: "List the newest updates.", headline: T("Latest updates", "Pembaruan terbaru"), copy: T("Cards with date, title and a two-line summary; newest first.", "Kartu dengan tanggal, judul, dan ringkasan dua baris; yang terbaru di atas."), extra: [`${EXAMPLE_TAG}: the first post can announce the site itself.`], layout: "grid" },
+    { title: "Latest posts", purpose: "List the newest updates.", headline: T("Latest updates", "Pembaruan terbaru"), copy: T("The newest changes come first.", "Perubahan terbaru ada di paling atas."), extra: [`Post 1: “${T("Our new website is here", "Situs baru kami sudah hadir")}”${tag(false)}`], note: "Cards with date, title and a two-line summary, newest first.", layout: "grid" },
     ...(has("Newsletter signup") ? [{ title: "Newsletter", purpose: "Let players hear about updates.", headline: T("Get updates by email", "Dapatkan kabar lewat email"), cta: T("Subscribe", "Berlangganan"), layout: "cta" }] : []),
   ];
 
   const listingsSecs = (): Sec[] => [
-    { title: "Hero", purpose: "Let a visitor start browsing at once.", headline: T("Find your next place", "Temukan tempat berikutnya"), copy: T("Homes and rentals you can see today, with clear prices and photos.", "Rumah dan sewaan yang bisa dilihat hari ini, dengan harga dan foto yang jelas."), layout: "hero" },
-    { title: "Filters", purpose: "Narrow the list to what fits.", headline: T("Narrow it down", "Persempit pilihan"), copy: T("Area, type (house, apartment, land, shop), for sale or for rent, price range and bedrooms. Filters work on a phone and keep their state in the address.", "Area, jenis (rumah, apartemen, tanah, ruko), dijual atau disewakan, rentang harga, dan kamar tidur. Filter berfungsi di ponsel dan tersimpan di alamat halaman."), layout: "form" },
-    { title: "Listing cards", purpose: "Show enough to decide whether to open a listing.", headline: undefined, copy: T("One card per property: main photo, price (per month for rentals), area, bedrooms, size and a status tag (available, reserved, sold). Sold listings stay visible but dimmed.", "Satu kartu per properti: foto utama, harga (per bulan untuk sewa), area, kamar tidur, luas, dan label status (tersedia, dipesan, terjual). Listing terjual tetap tampil tetapi diredupkan."), extra: lines("listings", "Listing", 6), layout: "grid" },
-    { title: "Listing detail", purpose: "Answer every question a serious buyer has on one page.", headline: T("Everything about one property", "Semua tentang satu properti"), extra: [T("Photo gallery with a lightbox", "Galeri foto dengan lightbox"), T("Price, size, bedrooms, bathrooms, certificate and year", "Harga, luas, kamar tidur, kamar mandi, sertifikat, dan tahun"), T("Map with the area (not the exact door for privacy)", "Peta area (bukan pintu persis, demi privasi)"), T("Agent contact and a “Book a viewing” button that names the property", "Kontak agen dan tombol “Jadwalkan kunjungan” yang menyebut nama properti")].map((x) => `Block: ${x}`), layout: "text" },
-    { title: "Closing call to action", purpose: "Catch visitors who did not find a match.", headline: T("Did not find it?", "Belum menemukan yang cocok?"), copy: T("Tell us what you are looking for and we will message you when it comes up.", "Ceritakan yang Anda cari dan kami kabari saat ada yang cocok."), cta: ctaClose, layout: "cta" },
+    { title: "Hero", purpose: "Let a visitor start browsing at once.", headline: T("Find your next place", "Temukan tempat berikutnya"), copy: T("Homes and rentals with clear prices and photos.", "Rumah dan sewaan dengan harga dan foto yang jelas."), layout: "hero" },
+    { title: "Filters", purpose: "Narrow the list to what fits.", headline: T("Narrow it down", "Persempit pilihan"), copy: T("Filter by area, type, price and bedrooms.", "Saring berdasarkan area, jenis, harga, dan kamar tidur."), note: "Area, type (house, apartment, land, shop), for sale or rent, price range and bedrooms; filters work on a phone and keep their state in the address.", layout: "form" },
+    { title: "Listing cards", purpose: "Show enough to decide whether to open a listing.", headline: T("Available properties", "Properti yang tersedia"), copy: T("Open a property to see every detail.", "Buka properti untuk melihat semua detailnya."), extra: lines("listings", "Listing", 6), note: "One card per property: main photo, price (per month for rentals), area, bedrooms, size and a status tag (available, reserved, sold); sold ones stay visible but dimmed.", layout: "grid" },
+    { title: "Listing detail", purpose: "Answer every question a serious buyer has on one page.", headline: T("Know it before you visit", "Kenali sebelum berkunjung"), copy: T("Photos, price, size, location and how to book a viewing.", "Foto, harga, luas, lokasi, dan cara menjadwalkan kunjungan."), note: "Layout of each property's own page: photo gallery with a lightbox; price, size, bedrooms, bathrooms, certificate and year; a map of the area (not the exact door, for privacy); agent contact and a “Book a viewing” button that names the property.", layout: "text" },
+    { title: "Closing call to action", purpose: "Catch visitors who did not find a match.", headline: T("Did not find it?", "Belum menemukan yang cocok?"), copy: T("Tell us what you are looking for and we will see what we have.", "Ceritakan yang Anda cari dan kami lihat apa yang tersedia."), cta: ctaClose, layout: "cta" },
   ];
 
   const donateSecs = (): Sec[] => [
-    { title: "Hero", purpose: "Say what a gift does, in one sentence.", headline: T("Your gift, at work", "Donasi Anda, bekerja nyata"), copy: T("Choose an amount and see what it does. Every gift is acknowledged and every rupiah is reported.", "Pilih jumlah dan lihat dampaknya. Setiap donasi dikonfirmasi dan setiap rupiah dilaporkan."), cta: b.cta, layout: "hero" },
-    { title: "Amounts", purpose: "Make giving a quick choice with a clear result for each amount.", headline: T("Choose an amount", "Pilih jumlah donasi"), copy: T("Three suggested amounts plus “another amount”, each with one line on what it pays for. A one-time or monthly switch.", "Tiga jumlah yang disarankan plus “jumlah lain”, masing-masing dengan satu kalimat tentang untuk apa dananya. Pilihan sekali atau bulanan."), extra: [`Amount 1: “Rp 50.000” — “${T("one meal for a family for a week", "makanan untuk satu keluarga selama seminggu")}” *(${EXAMPLE_TAG})*`, `Amount 2: “Rp 150.000” — “${T("school supplies for one child for a term", "perlengkapan sekolah untuk satu anak selama satu semester")}” *(${EXAMPLE_TAG})*`, `Amount 3: “Rp 500.000” — “${T("a health check for ten people", "pemeriksaan kesehatan untuk sepuluh orang")}” *(${EXAMPLE_TAG}: set the real figures)*`], layout: "pricing" },
-    { title: "Ways to give", purpose: "Show every way to give and what happens next, so no one gives up halfway.", headline: T("How to give", "Cara berdonasi"), copy: T("Bank transfer (account name exactly as registered), QRIS and a payment link if used. After giving, a thank-you page says how the receipt is sent.", "Transfer bank (nama rekening persis seperti terdaftar), QRIS, dan tautan pembayaran bila ada. Setelah berdonasi, halaman terima kasih menjelaskan cara bukti donasi dikirim."), extra: [linkOrExample("link", "Button")], layout: "list" },
-    { title: "Where it goes", purpose: "Answer the first donor question: where does my money go?", headline: T("Where your money goes", "Ke mana dana Anda pergi"), copy: T("A simple split (for example programmes, operations, reserve) with percentages, and a link to the latest report.", "Pembagian sederhana (misalnya program, operasional, cadangan) dengan persentase, dan tautan ke laporan terbaru."), extra: [`${EXAMPLE_TAG}: the owner supplies the real split and the report link.`], layout: "cards" },
-    { title: "Volunteer instead", purpose: "Give a route to people who prefer time to money.", headline: T("Prefer to give time?", "Lebih suka menyumbang waktu?"), copy: real("volunteer") ? one("volunteer").text : `${one("volunteer").text} (${EXAMPLE_TAG})`, cta: T("Volunteer", "Jadi relawan"), layout: "cta" },
+    { title: "Hero", purpose: "Say what a gift does, in one sentence.", headline: T("Your gift, at work", "Donasi Anda, bekerja nyata"), copy: T("Choose an amount and see what it supports.", "Pilih jumlah dan lihat apa yang didukungnya."), cta: b.cta, layout: "hero" },
+    { title: "Amounts", purpose: "Make giving a quick choice with a clear result for each amount.", headline: T("Choose an amount", "Pilih jumlah donasi"), copy: T("Give once or every month, in any amount you like.", "Berdonasi sekali atau rutin, dengan jumlah berapa pun."), extra: [`Amount 1: “Rp 50.000” — “${T("one meal for a family for a week", "makanan untuk satu keluarga selama seminggu")}” *(${EXAMPLE_TAG})*`, `Amount 2: “Rp 150.000” — “${T("school supplies for one child for a term", "perlengkapan sekolah untuk satu anak selama satu semester")}” *(${EXAMPLE_TAG})*`, `Amount 3: “Rp 500.000” — “${T("a health check for ten people", "pemeriksaan kesehatan untuk sepuluh orang")}” *(${EXAMPLE_TAG})*`], note: "Three suggested amounts plus “another amount”, each with one line on what it pays for, and a one-time or monthly switch; the owner sets the real figures.", layout: "pricing" },
+    { title: "Ways to give", purpose: "Show every way to give and what happens next, so no one gives up halfway.", headline: T("How to give", "Cara berdonasi"), copy: T("Choose whichever way is easiest for you.", "Pilih cara yang paling mudah untuk Anda."), opens: linkOrExample("link", "Button"), note: "Bank transfer (account name exactly as registered), QRIS and a payment link if used; a thank-you page says how the receipt is sent.", layout: "list" },
+    { title: "Where it goes", purpose: "Answer the first donor question: where does my money go?", headline: T("Where your money goes", "Ke mana dana Anda pergi"), copy: T("A clear look at how donations are used.", "Gambaran jelas tentang penggunaan donasi."), note: "A simple split (for example programmes, operations, reserve) with percentages and a link to the latest report; the owner supplies the real figures.", layout: "cards" },
+    { title: "Volunteer instead", purpose: "Give a route to people who prefer time to money.", headline: T("Prefer to give time?", "Lebih suka menyumbang waktu?"), copy: `${one("volunteer").text}${tag(real("volunteer"))}`, cta: T("Volunteer", "Jadi relawan"), layout: "cta" },
   ];
 
   const programsSecs = (): Sec[] => [
-    { title: "Hero", purpose: "Show the work, not the organisation.", headline: T("What we do", "Yang kami kerjakan"), copy: T("Each programme in plain words: who it helps, what changes and how to take part.", "Setiap program dengan bahasa sederhana: siapa yang dibantu, apa yang berubah, dan cara terlibat."), layout: "hero" },
-    { title: "Programme cards", purpose: "One block per programme with a goal and progress.", headline: undefined, copy: T("Each card: photo, name, who it helps, the goal and how far along it is, and a “Support this” button.", "Setiap kartu: foto, nama, siapa yang dibantu, target dan kemajuannya, serta tombol “Dukung program ini”."), extra: lines("programs", "Programme", 5), layout: "cards" },
-    { title: "A story", purpose: "Make one person's change concrete (with their consent).", headline: T("One story", "Satu kisah"), copy: T("A short story with a photo, told in the person's own words, only with written consent.", "Kisah singkat dengan foto, dengan kata-kata orang itu sendiri, hanya dengan persetujuan tertulis."), extra: [`${EXAMPLE_TAG}: the owner chooses a real story.`], layout: "showcase" },
+    { title: "Hero", purpose: "Show the work, not the organisation.", headline: T("What we do", "Yang kami kerjakan"), copy: T("Who each programme helps, what changes and how to take part.", "Siapa yang dibantu tiap program, apa yang berubah, dan cara terlibat."), layout: "hero" },
+    { title: "Programme cards", purpose: "One block per programme with a goal and progress.", headline: T("Our programmes", "Program kami"), copy: T("Pick a programme and see how you can support it.", "Pilih program dan lihat cara mendukungnya."), extra: lines("programs", "Programme", 5), note: "Each card: photo, name, who it helps, the goal and progress (only real figures) and a “Support this” button.", layout: "cards" },
+    { title: "A story", purpose: "Make one person's change concrete (with their consent).", headline: T("One story", "Satu kisah"), copy: T("What changed for one person, told in their own words.", "Apa yang berubah bagi seseorang, dengan kata-katanya sendiri."), note: "A real story with a photo, chosen by the owner and published only with written consent.", layout: "showcase" },
     { title: "Closing call to action", purpose: "Turn interest into support.", headline: T("Help it continue", "Bantu agar terus berjalan"), cta: ctaClose, layout: "cta" },
   ];
 
   const scheduleSecs = (): Sec[] => [
-    { title: "Hero", purpose: "Say when and where in the first line.", headline: T("The programme", "Rangkaian acara"), copy: `${one("when").text}${real("when") ? "" : ` (${EXAMPLE_TAG})`}`, cta: b.cta, extra: [linkNote(`Button “${b.cta}”`)], layout: "hero" },
-    { title: "Timetable", purpose: "Show what happens and when, grouped by day.", headline: T("Who, what and when", "Siapa, apa, dan kapan"), copy: T("One row per session: time, title, room and speaker. Day tabs; “Add to calendar” per session.", "Satu baris per sesi: waktu, judul, ruangan, dan pembicara. Tab per hari; “Tambahkan ke kalender” per sesi."), extra: lines("schedule", "Session", 8), layout: "list" },
-    { title: "Venue and travel", purpose: "Remove the practical worries.", headline: T("Getting there", "Menuju lokasi"), copy: T("Address, map, public transport, parking and the nearest hotels.", "Alamat, peta, transportasi umum, parkir, dan hotel terdekat."), extra: [`${EXAMPLE_TAG}: the owner supplies the venue details.`], layout: "text" },
+    { title: "Hero", purpose: "Say when and where in the first line.", headline: T("The programme", "Rangkaian acara"), copy: `${one("when").text}${tag(real("when"))}`, cta: b.cta, opens: linkNote(`Button “${b.cta}”`), layout: "hero" },
+    { title: "Timetable", purpose: "Show what happens and when, grouped by day.", headline: T("Who, what and when", "Siapa, apa, dan kapan"), copy: T("Plan your day session by session.", "Rencanakan hari Anda sesi demi sesi."), extra: lines("schedule", "Session", 8), note: "One row per session: time, title, room and speaker; day tabs and “Add to calendar” per session.", layout: "list" },
+    { title: "Venue and travel", purpose: "Remove the practical worries.", headline: T("Getting there", "Menuju lokasi"), copy: T("How to get there and where to stay.", "Cara menuju ke sana dan tempat menginap."), note: "Address, map, public transport, parking and nearby hotels; the owner supplies the venue details.", layout: "text" },
     { title: "Closing call to action", purpose: "Send people to the tickets.", headline: T("Be there", "Jangan lewatkan"), cta: ctaClose, layout: "cta" },
   ];
 
   const ticketsSecs = (): Sec[] => [
-    { title: "Hero", purpose: "Make the choice and the deadline clear.", headline: T("Get your ticket", "Dapatkan tiket Anda"), copy: T("Pick a ticket type. Early prices end on a set date.", "Pilih jenis tiket. Harga awal berakhir pada tanggal tertentu."), layout: "hero" },
-    { title: "Ticket types", purpose: "Let visitors compare ticket types at a glance.", headline: T("Choose a ticket", "Pilih tiket"), copy: T("One card per type: name, price, what is included, how many are left and a buy button. Sold-out types stay visible.", "Satu kartu per jenis: nama, harga, yang termasuk, sisa jumlah, dan tombol beli. Jenis yang habis tetap tampil."), extra: lines("price", "Ticket", 4), layout: "pricing" },
-    { title: "Before you buy", purpose: "Answer the questions that stop a purchase.", headline: T("Good to know", "Perlu diketahui"), copy: T("Refund and transfer rules, age limits, what is not allowed inside and how the ticket reaches you.", "Aturan refund dan pengalihan, batas usia, hal yang tidak boleh dibawa, dan cara tiket sampai ke Anda."), extra: [`${EXAMPLE_TAG}: the owner confirms the real rules.`], layout: "faq" },
+    { title: "Hero", purpose: "Make the choice and the deadline clear.", headline: T("Get your ticket", "Dapatkan tiket Anda"), copy: T("Pick the ticket that suits you.", "Pilih tiket yang cocok untuk Anda."), layout: "hero" },
+    { title: "Ticket types", purpose: "Let visitors compare ticket types at a glance.", headline: T("Choose a ticket", "Pilih tiket"), copy: T("Compare what each ticket includes.", "Bandingkan apa yang termasuk di tiap tiket."), extra: lines("price", "Ticket", 4), note: "One card per type: name, price, what is included, places left (only real figures) and a buy button; sold-out types stay visible.", layout: "pricing" },
+    { title: "Before you buy", purpose: "Answer the questions that stop a purchase.", headline: T("Good to know", "Perlu diketahui"), copy: T("Refunds, entry rules and how your ticket arrives.", "Pengembalian dana, aturan masuk, dan cara tiket sampai ke Anda."), note: "Refund and transfer rules, age limits, what is not allowed inside and ticket delivery; the owner confirms the real rules.", layout: "faq" },
     { title: "Closing call to action", purpose: "Offer the main action once more.", headline: T("Ready?", "Siap?"), cta: ctaClose, layout: "cta" },
   ];
 
   // Any page the writer has no special layout for: a clear, honest outline rather than a wrong one.
   const customSecs = (p: string): Sec[] => [
-    { title: "Hero", purpose: `Introduce the ${p} page.`, headline: p, copy: T(`A short line on what ${p} is about.`, `Satu kalimat tentang isi halaman ${p}.`), layout: "hero" },
-    { title: "Content", purpose: `The owner decides what ${p} holds.`, headline: p, extra: [`${EXAMPLE_TAG}: the owner defines this page; keep it to one idea and one button.`], layout: "text" },
+    { title: "Hero", purpose: `Introduce the ${p} page.`, headline: p, copy: T(`More about ${p} at ${name}.`, `Selengkapnya tentang ${p} di ${name}.`), layout: "hero" },
+    { title: "Content", purpose: `The owner decides what ${p} holds.`, headline: p, copy: T(`This is where ${name} shares more about ${p}.`, `Di sini ${name} bercerita lebih banyak tentang ${p}.`) + tag(false), note: "The owner defines this page; keep it to one idea and one button.", layout: "text" },
     { title: "Closing call to action", purpose: "Send visitors on to the main action.", headline: T("Ready?", "Siap?"), cta: ctaClose, layout: "cta" },
   ];
 
@@ -650,6 +657,8 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
     : "";
 
   // ---------- section 5: pages ----------
+  // What the builder has to do, kept apart from the words a visitor reads.
+  const buildOf = (s: Sec) => [s.opens, s.note].filter(Boolean).join(" ");
   const renderSec = (s: Sec, i: number) =>
     [
       `${i + 1}. **${s.title}**`,
@@ -658,6 +667,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
       s.copy ? `   - **Copy:** “${s.copy}”` : "",
       s.cta ? `   - **Button:** “${s.cta}”` : "",
       ...(s.extra ?? []).map((e) => `   - ${e}`),
+      buildOf(s) ? `   - **Build:** ${buildOf(s)}` : "",
       s.look ? `   - **Layout:** ${s.look}` : `   - **Template layout:** ${layout(s.layout)}`,
     ]
       .filter(Boolean)
@@ -716,7 +726,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const checksMd = p.checks.map((c) => `${c.label}: ${round1(c.ratio)}:1 ${c.pass ? "✓" : "(below target, adjust before launch)"}`).join("; ");
   const style = t.style || "Modern";
   const likeTemplate = p.mode === "template";
-  const borrowedFonts = Boolean(ref?.heading && p.heading === ref.heading);
+  const borrowedFonts = p.borrowedFonts;
   const fontNote = p.headingKind === "serif" ? "a serif for headlines gives warmth and authority" : p.headingKind === "display" ? "a rounded display face gives personality" : "a clean sans keeps it modern and readable";
 
   const altsMd = p.alternatives.length
@@ -838,6 +848,7 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
             s.copy && noNotes(s.copy) ? `Text: “${noNotes(s.copy)}”` : "",
             s.cta ? `Button: “${s.cta}”` : "",
             ...extrasFor(s),
+            buildOf(s) ? `Build: ${noNotes(buildOf(s))}` : "",
             `Layout: ${noNotes(s.look || GENERIC[s.layout] || s.layout)}`,
           ].filter(Boolean);
           return `${i + 1}. ${s.title}\n${rows.map((r) => `   ${r}`).join("\n")}`;
@@ -889,7 +900,7 @@ QUALITY
 Mobile first and no horizontal scroll at 320 px. Semantic HTML, one h1 per page, visible focus, labelled form fields with accessible errors, alt text, AA contrast. Lazy-load images below the fold and reserve their size. Unique title and meta description per page, canonical URLs, Open Graph tags, sitemap and favicon. Privacy-friendly analytics for the main button, contact taps and form events; never record what visitors type. With Tailwind CSS v4, keep your own element resets (h1–h6, p, a) inside @layer base: outside a layer they silently override the spacing and colour utilities.
 ${input.content ? `\nThe owner already has: ${input.content}\n` : ""}${input.extra ? `\nAlso: ${input.extra}\n` : ""}
 HOW TO WORK
-Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Before you finish, look at every page at 360 px and 1280 px wide: compare the header, hero and section rhythm with REFERENCE LOOK, and check that the space between headings, text and buttons is really there.
+Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Lines that start with “Build:” are instructions for you: follow them and never print them on the page. Before you finish, look at every page at 360 px and 1280 px wide: compare the header, hero and section rhythm with REFERENCE LOOK, and check that the space between headings, text and buttons is really there.
 Deliver complete, production-quality code with every page, the shared components and working interactions.`;
 
   // The instant text of every numbered section. The parallel AI writer swaps in its own text
@@ -946,7 +957,7 @@ ${b_("sitemap")}
 
 ## 5. Pages and sections
 
-All visitor-facing draft copy is in ${input.language}. Draft copy is a starting point: edit it so every statement is true for ${name}. Header and footer are defined once and shared by all pages.
+All visitor-facing draft copy is in ${input.language}. Draft copy is a starting point: edit it so every statement is true for ${name}. Header and footer are defined once and shared by all pages. Lines marked Build are for whoever builds the page, not page text.
 
 ### Shared on every page
 
