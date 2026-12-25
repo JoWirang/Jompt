@@ -102,3 +102,9 @@ export const AUTOMOD_PATTERNS: string[] = [
 export function automodPatterns(code: RegExp | null = purchaseCodePattern()): string[] {
   return code && code.source.length <= 250 ? [...AUTOMOD_PATTERNS, code.source] : [...AUTOMOD_PATTERNS];
 }
+
+// The private reminder after a message was deleted (jose-scan.ts), in Indonesian; english.ts says it in English.
+export const secretReminder = (where: string, lang: "id" | "en" = "id"): string =>
+  lang === "id"
+    ? `🙀 Meong! Pesanmu di **#${where}** dihapus karena kelihatannya berisi kata sandi, kode JoSe, atau data login. Jangan kirim itu ke siapa pun di Discord. Admin tidak akan pernah memintanya. Kalau itu data asli, anggap sudah bocor dan kabari admin lewat #jose-tanya-jawab (jangan tulis datanya di sana).`
+    : `🙀 Meow! I deleted your message in **#${where}** because it looked like it held a password, a JoSe code, or login details. Never send those to anyone on Discord. Admins will never ask for them. If it was real, treat it as leaked and tell an admin in #jose-tanya-jawab (without writing the data there).`;

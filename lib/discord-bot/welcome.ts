@@ -6,39 +6,48 @@ import "server-only";
 import { DISCORD_BONUS } from "@/lib/prd/config";
 import { SITE } from "@/lib/site";
 import { discord, sendDm, type BotConfig } from "./api";
-import { greetJoined } from "./greet";
+import { englishButton, greetJoined } from "./greet";
 import { slug, VERIFY_CHANNEL } from "./names";
 import { loadConfig, type Q } from "./store";
+import type { Lang } from "./text";
 
 export const WELCOME_WINDOW_MS = 60 * 1000; // how often the job runs (worker.ts)
 const PER_RUN = 10;
 
-// verifyChannel: the id of #verifikasi when the server has that channel (then it is the first place to go).
-export function welcomeText(config: Map<string, string>, verifyChannel?: string): string {
+// verifyChannel: the id of #verifikasi when the server has that channel (then it is the first place to go). The DM is
+// Indonesian with an "English" button: at join Discord does not say which language the newcomer uses.
+export function welcomeText(config: Map<string, string>, verifyChannel?: string, lang: Lang = "id"): string {
   const ch = (name: string) => (config.get(`channel:${name}`) ? `<#${config.get(`channel:${name}`)}>` : `#${name}`);
+  const T = (id: string, en: string) => (lang === "id" ? id : en);
   return [
-    "### 🐱 Meow, welcome to Jompt!",
-    "I'm the house cat. Here is what you need.",
+    T("### 🐱 Meong, selamat datang di Jompt!", "### 🐱 Meow, welcome to Jompt!"),
+    T("Aku kucing rumahnya. Ini yang perlu kamu tahu.", "I'm the house cat. Here is what you need."),
     "",
-    "🎟️ **Free Spec tokens**",
-    `Sign in at <${SITE.url}/account> and press **Connect Discord** (+${DISCORD_BONUS}). Watch ${ch("announcements")} for token events.`,
+    T("🎟️ **Token Spec gratis**", "🎟️ **Free Spec tokens**"),
+    T(
+      `Masuk di <${SITE.url}/account> lalu tekan **Connect Discord** (+${DISCORD_BONUS}). Pantau ${ch("announcements")} untuk event token.`,
+      `Sign in at <${SITE.url}/account> and press **Connect Discord** (+${DISCORD_BONUS}). Watch ${ch("announcements")} for token events.`,
+    ),
     "",
-    "📜 **Rules, short**",
-    `Be kind. No spam, scam links or adult content. Details in ${ch("rules")}.`,
+    T("📜 **Aturan, singkatnya**", "📜 **Rules, short**"),
+    T(`Saling baik. Tanpa spam, link penipuan, atau konten dewasa. Lengkapnya di ${ch("rules")}.`, `Be kind. No spam, scam links or adult content. Details in ${ch("rules")}.`),
     "",
-    "🧭 **Where to go**",
-    verifyChannel ? `- <#${verifyChannel}>: pick who you are, then the rooms open` : `- ${ch("get-role")}: become a Kitten`,
-    `- ${ch("prompt-lab")}: find templates`,
-    `- ${ch("showcase")}: show your build`,
-    `- ${ch("help")}: ask anything`,
+    T("🧭 **Mau ke mana**", "🧭 **Where to go**"),
+    verifyChannel ? T(`- <#${verifyChannel}>: pilih dulu, lalu ruangnya terbuka`, `- <#${verifyChannel}>: pick who you are, then the rooms open`) : T(`- ${ch("get-role")}: jadi Kitten`, `- ${ch("get-role")}: become a Kitten`),
+    T(`- ${ch("prompt-lab")}: cari template`, `- ${ch("prompt-lab")}: find templates`),
+    T(`- ${ch("showcase")}: pamerkan buatanmu`, `- ${ch("showcase")}: show your build`),
+    T(`- ${ch("help")}: tanya apa saja`, `- ${ch("help")}: ask anything`),
     "",
-    `🤝 Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`,
+    T(`🤝 Diundang teman? Tekan **A friend invited me** di ${ch("welcome")}.`, `🤝 Invited by a friend? Press **A friend invited me** in ${ch("welcome")}.`),
     "",
-    "🎁 **JoSe is free for Jompt members / JoSe gratis untuk anggota**",
+    T("🎁 **JoSe gratis untuk anggota Jompt**", "🎁 **JoSe is free for Jompt members**"),
     verifyChannel
-      ? `Press **Get JoSe for free** in <#${verifyChannel}> and your code appears there, only for you. Then start in **#jose-mulai-di-sini**. · Tekan **Dapatkan JoSe gratis** di <#${verifyChannel}>, kodemu muncul di situ. Lalu mulai dari **#jose-mulai-di-sini**.`
-      : "Type **/start** in the server to get your code, then start in **#jose-mulai-di-sini**. · Ketik **/start** di server untuk ambil kodemu, lalu mulai dari **#jose-mulai-di-sini**.",
-    "-# *purr* See you around. 🐾",
+      ? T(
+          `Tekan **Dapatkan JoSe gratis** di <#${verifyChannel}>, kodemu muncul di situ, cuma kamu yang lihat. Lalu mulai dari **#jose-mulai-di-sini**.`,
+          `Open <#${verifyChannel}>, press **English**, then **Get JoSe free**: your code appears there, only for you. Then start in **#jose-mulai-di-sini**.`,
+        )
+      : T("Ketik **/start** di server untuk ambil kodemu, lalu mulai dari **#jose-mulai-di-sini**.", "Type **/start** in the server to get your code, then start in **#jose-mulai-di-sini**."),
+    T("-# *purr* Sampai ketemu. 🐾", "-# *purr* See you around. 🐾"),
   ].join("\n");
 }
 
@@ -68,7 +77,7 @@ export async function welcomeNewMembers(cfg: BotConfig, until: number, q?: Q): P
   let sent = 0;
   for (const m of fresh) {
     try {
-      await sendDm(cfg.token, m.user.id, { content: text });
+      await sendDm(cfg.token, m.user.id, { content: text, components: [englishButton("dm")] });
       sent++;
     } catch {
       /* their DMs are closed: the welcome panel says the same */

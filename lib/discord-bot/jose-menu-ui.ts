@@ -4,6 +4,7 @@
 import { MESSAGE_FLAGS, type MessageBody } from "./api";
 import { freeLead, freeTitle, getLabel, madeBy, needsText, PHOTOS, pressText } from "./jose-free";
 import { COLOR } from "./look";
+import { otherLang, switchLabel } from "./speak";
 import type { Lang } from "./text";
 import { plain } from "./text";
 import { SITE } from "@/lib/site";
@@ -41,9 +42,11 @@ const row = (...buttons: unknown[]) => ({ type: 1, components: buttons });
 const button = (style: number, label: string, custom_id: string) => ({ type: 2, style, label, custom_id });
 const link = (label: string, url: string) => ({ type: 2, style: 5, label, url });
 
-const go = (screen: Screen, label: string) => button(2, label, `jose:menu:${screen}`);
-const back = () => go("home", "🐾 Menu");
-const get = (lang: Lang) => button(3, getLabel(lang), FREE);
+// The buttons keep the language of the card; the last one on each card shows the same card in the other one.
+const go = (screen: Screen, lang: Lang, label: string) => button(2, label, `jose:menu:${screen}:${lang}`);
+const back = (lang: Lang) => go("home", lang, "🐾 Menu");
+const get = (lang: Lang) => button(3, getLabel(lang), `${FREE}:${lang}`);
+const swap = (screen: Screen, lang: Lang) => go(screen, otherLang(lang), switchLabel(otherLang(lang)));
 
 function home(lang: Lang, d: MenuData): unknown[] {
   return [
@@ -52,7 +55,7 @@ function home(lang: Lang, d: MenuData): unknown[] {
     ),
     line(),
     row(get(lang)),
-    row(go("products", T(lang, "🛍 Tentang JoSe", "🛍 About JoSe")), go("profile", T(lang, "👤 Profil", "👤 Profile"))),
+    row(go("products", lang, T(lang, "🛍 Tentang JoSe", "🛍 About JoSe")), go("profile", lang, T(lang, "👤 Profil", "👤 Profile")), swap("home", lang)),
   ];
 }
 
@@ -63,7 +66,7 @@ function products(lang: Lang): unknown[] {
     text(`> ${needsText(lang).replace(/\n/g, "\n> ")}\n-# ${madeBy(lang)}`),
     line(),
     row(get(lang)),
-    row(link("🌐 jompt.my.id", SITE.url), back()),
+    row(link("🌐 jompt.my.id", SITE.url), back(lang), swap("products", lang)),
   ];
 }
 
@@ -82,7 +85,7 @@ function profile(lang: Lang, d: MenuData): unknown[] {
       ),
     ),
     line(),
-    row(get(lang), back()),
+    row(get(lang), back(lang), swap("profile", lang)),
   ];
 }
 

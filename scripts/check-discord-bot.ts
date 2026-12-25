@@ -11,13 +11,14 @@ import { deferralOf, deferredAnswer, finishInteraction, isSearch } from "../lib/
 import { instagramLink } from "../lib/discord-bot/staff";
 import type { Q } from "../lib/discord-bot/store";
 import { welcomeNewMembers, welcomeText } from "../lib/discord-bot/welcome";
+import { greetingText, joinText } from "../lib/discord-bot/greet";
 import { awardsFrom } from "../lib/discord-bot/jobs";
 import { missingPermissions, slug as slugOf } from "../lib/discord-bot/provision";
 import { ensureAutomod, ensureJoseRule, joseExempt, joseRuleBody, JOSE_BLOCK_NOTE, JOSE_RULE, ruleBody, ruleSpecs } from "../lib/discord-bot/automod";
 import { announcementBody, bullets, joseHooks } from "../lib/discord-bot/jose";
 import { answerFor, guessLang, JOSE_FAQ, looksLikeQuestion, matchJoseFaq } from "../lib/discord-bot/jose-faq";
 import { commandsInSync, joseTick, snowflakeAt } from "../lib/discord-bot/jose-scan";
-import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern } from "../lib/discord-bot/jose-secrets";
+import { AUTOMOD_PATTERNS, automodPatterns, detectSecret, purchaseCodePattern, secretReminder } from "../lib/discord-bot/jose-secrets";
 import { isJoseName } from "../lib/discord-bot/names";
 import { akunHooks, type BotDiscord, type RoleChange } from "../lib/discord-bot/jose-akun";
 import { menuScreenOf } from "../lib/discord-bot/jose-menu";
@@ -216,7 +217,7 @@ async function main() {
   check("unknown button ids are refused politely", bad.data?.flags === 64 && /belum kenal/.test(bad.data?.content ?? ""));
   const unk = (await handleInteraction(cmd("nope"))) as Reply;
   check("unknown command is refused politely", unk.data?.flags === 64);
-  check("langOf", langOf("en-US") === "en" && langOf("en-GB") === "en" && langOf("id") === "id" && langOf("ja") === "id" && langOf(undefined) === "id");
+  check("langOf: Indonesian for id, English for everything else", langOf("id") === "id" && langOf("en-US") === "en" && langOf("en-GB") === "en" && langOf("ja") === "en" && langOf(undefined) === "en");
 
   // ---- DM button needs the bot token ----
   calls.length = 0;
@@ -453,6 +454,7 @@ async function main() {
   const joseLogs: { kind: string; id: string; detail: string }[] = [];
   let draftSeq = 0;
   joseHooks.q = (async (text: string, params: unknown[] = []) => {
+    if (/^select body from discord_jose_drafts/.test(text)) return DRAFT_TABLE.has(Number(params[0])) ? [{ body: DRAFT_TABLE.get(Number(params[0]))!.body }] : [];
     if (/^insert into discord_jose_drafts/.test(text)) {
       DRAFT_TABLE.set(++draftSeq, { owner: String(params[0]), version: String(params[1]), body: JSON.parse(String(params[2])), status: "draft", message: null });
       return [{ id: draftSeq }];
@@ -492,9 +494,10 @@ async function main() {
 
   calls.length = 0;
   const pv = await rilisForm(OWNER, { version: "v1.2.0", news_id: "- Agent bisa rapat\n- Kirim file lebih cepat", news_en: "- Agents can hold meetings\n- Faster file sending", link: "https://example.com/jose-1.2.0.exe" });
-  const pvButtons = pv.data?.components?.[0]?.components.map((c) => c.custom_id);
-  check("/rilis: the form becomes a private preview of the real message with Send and Cancel", pv.type === 4 && pv.data?.flags === 64 && /Pratinjau/.test(pv.data?.content ?? "") && pv.data?.embeds?.length === 2 && JSON.stringify(pvButtons) === '["jose:rilis:send:1","jose:rilis:cancel:1"]' && DRAFT_TABLE.get(1)?.status === "draft", pv);
-  check("/rilis: Indonesian and English, a tidy title, bullets, the link, and the safety line", pv.data?.embeds?.[0].title === "😸 Meong! JoSe 1.2.0 sudah tersedia" && pv.data?.embeds?.[1].title === "😸 Meow! JoSe 1.2.0 is out" && pv.data?.embeds?.[0].description === "• Agent bisa rapat\n• Kirim file lebih cepat\n\n⬇️ **Unduh:** https://example.com/jose-1.2.0.exe" && /Download:\*\* https:\/\/example\.com/.test(pv.data?.embeds?.[1].description ?? "") && /kata sandi/.test(pv.data?.embeds?.[0].footer?.text ?? "") && /passwords/.test(pv.data?.embeds?.[1].footer?.text ?? ""));
+  const pvButtons = pv.data?.components?.flatMap((r) => r.components.map((c) => c.custom_id));
+  check("/rilis: the form becomes a private preview of the real message with Send and Cancel", pv.type === 4 && pv.data?.flags === 64 && /Pratinjau/.test(pv.data?.content ?? "") && pv.data?.embeds?.length === 1 && JSON.stringify(pvButtons) === '["jose:news:1","jose:rilis:send:1","jose:rilis:cancel:1"]' && DRAFT_TABLE.get(1)?.status === "draft", pv);
+  const enCard = ((await rilisPress(BUYER, "jose:news:1")) as Any).data;
+  check("/rilis: the preview is Indonesian with a tidy title, bullets, the link and the safety line; English sits behind its button, for anyone", pv.data?.embeds?.[0].title === "😸 Meong! JoSe 1.2.0 sudah tersedia" && pv.data?.embeds?.[0].description === "• Agent bisa rapat\n• Kirim file lebih cepat\n\n⬇️ **Unduh:** https://example.com/jose-1.2.0.exe" && /kata sandi/.test(pv.data?.embeds?.[0].footer?.text ?? "") && !/Meow|Download:/.test(JSON.stringify(pv.data?.embeds)) && enCard?.flags === 64 && enCard?.embeds?.length === 1 && enCard.embeds[0].title === "😸 Meow! JoSe 1.2.0 is out" && /Download:\*\* https:\/\/example\.com/.test(enCard.embeds[0].description ?? "") && /passwords/.test(enCard.embeds[0].footer?.text ?? ""), enCard);
   check("/rilis: nothing is posted before Send", postsTo(CH.news).length === 0);
 
   const badLink = await rilisForm(OWNER, { version: "1.2.1", news_id: "x", link: "http://example.com/a" });
@@ -508,7 +511,7 @@ async function main() {
   check("Send: only the owner can press it", sendByOther.type === 4 && sendByOther.data?.flags === 64 && DRAFT_TABLE.get(1)?.status === "draft" && postsTo(CH.news).length === 0);
   const sent = await rilisPress(OWNER, "jose:rilis:send:1");
   const posted = postsTo(CH.news);
-  check("Send: posts the announcement once in #jose-pengumuman, without pinging anyone, and replaces the preview", sent.type === 7 && /Terkirim/.test(sent.data?.content ?? "") && sent.data?.components?.length === 0 && posted.length === 1 && (posted[0].body as { embeds: unknown[]; allowed_mentions: { parse: string[] } }).embeds.length === 2 && (posted[0].body as { allowed_mentions: { parse: string[] } }).allowed_mentions.parse.length === 0 && DRAFT_TABLE.get(1)?.status === "sent" && DRAFT_TABLE.get(1)?.message === "42" && joseLogs.some((l) => l.kind === "jose-rilis" && l.id === OWNER), { sent, posted: posted.length });
+  check("Send: posts the announcement once in #jose-pengumuman, without pinging anyone, and replaces the preview", sent.type === 7 && /Terkirim/.test(sent.data?.content ?? "") && sent.data?.components?.length === 0 && posted.length === 1 && (posted[0].body as { embeds: unknown[]; allowed_mentions: { parse: string[] } }).embeds.length === 1 && /"custom_id":"jose:news:1"/.test(JSON.stringify(posted[0].body)) && (posted[0].body as { allowed_mentions: { parse: string[] } }).allowed_mentions.parse.length === 0 && DRAFT_TABLE.get(1)?.status === "sent" && DRAFT_TABLE.get(1)?.message === "42" && joseLogs.some((l) => l.kind === "jose-rilis" && l.id === OWNER), { sent, posted: posted.length });
   const again = await rilisPress(OWNER, "jose:rilis:send:1");
   check("Send: pressing it twice posts once", /sudah dikirim/.test(again.data?.content ?? "") && postsTo(CH.news).length === 1);
   const cancelled = await rilisPress(OWNER, "jose:rilis:cancel:2");
@@ -706,7 +709,7 @@ async function main() {
   check("free: the button in #verifikasi asks freeCode with the member's id and shows the code to that member only", JSON.stringify(freeCalls()) === JSON.stringify([{ user: BUYER }]) && g1.type === 4 && g1.data?.flags === 64 && (cardOf(g1).description ?? "").includes(`\`${code}\``) && g1.data?.allowed_mentions?.parse?.length === 0, g1);
   check(
     "free: the card has the three steps, one code per person and laptop, the banner and a download button",
-    /Ini kode JoSe kamu:/.test(cardOf(g1).description ?? "") && /1\. Unduh JoSe, lalu pasang\./.test(cardOf(g1).description ?? "") && /\*\*Punya kode, atau lupa kata sandi\?\*\*/.test(cardOf(g1).description ?? "") && /Tidak ada masa habisnya/.test(cardOf(g1).description ?? "") && (cardOf(g1).description ?? "").length <= 4096 && /recover-id\.jpg/.test(cardOf(g1).image?.url ?? "") && buttonsOf(g1).length === 1 && buttonsOf(g1)[0].url === "https://example.test/jose" && buttonsOf(g1)[0].label === "⬇️ Unduh JoSe",
+    /Ini kode JoSe kamu:/.test(cardOf(g1).description ?? "") && /1\. Unduh JoSe, lalu pasang\./.test(cardOf(g1).description ?? "") && /\*\*Punya kode, atau lupa kata sandi\?\*\*/.test(cardOf(g1).description ?? "") && /Tidak ada masa habisnya/.test(cardOf(g1).description ?? "") && (cardOf(g1).description ?? "").length <= 4096 && /recover-id\.jpg/.test(cardOf(g1).image?.url ?? "") && buttonsOf(g1).length === 2 && buttonsOf(g1)[0].url === "https://example.test/jose" && buttonsOf(g1)[0].label === "⬇️ Unduh JoSe" && buttonsOf(g1)[1].label === "English" && buttonsOf(g1)[1].custom_id === "jose:t:en:free:1",
     g1,
   );
   check("free: getting the code opens the Jompt rooms (Kitten), and nothing else", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}`, roleCalls());
@@ -726,8 +729,8 @@ async function main() {
 
   // not a member: no call to the server at all
   doorLog.length = 0;
-  calls.length = 0;
   const notYet = await pressFree("jose:v:free", "id", [], true);
+  calls.length = 0;
   const fdm = (await handleInteraction({ type: 3, locale: "id", user: { id: BUYER }, data: { custom_id: "jose:v:free" } })) as Any;
   const away = (await handleInteraction(asMember({ type: 3, guild_id: "123123123123123123", data: { custom_id: "jose:free" } }))) as Any;
   const noGuild = (await handleInteraction({ type: 3, locale: "id", member: { user: { id: BUYER } }, data: { custom_id: "jose:free" } })) as Any;
@@ -741,7 +744,7 @@ async function main() {
   used = false;
   download = null;
   const n = await pressFree("jose:free");
-  check("free: no download link: no button, and where to look", buttonsOf(n).length === 0 && n.data?.components === undefined && /diumumkan di server ini/.test(cardOf(n).description ?? ""), n);
+  check("free: no download link: only the language button, and where to look", buttonsOf(n).length === 1 && buttonsOf(n)[0].custom_id === "jose:t:en:free:0" && /diumumkan di server ini/.test(cardOf(n).description ?? ""), n);
   download = "https://example.test/jose";
   const quietError = console.error;
   const freeLog: unknown[][] = [];
@@ -781,7 +784,7 @@ async function main() {
   const newcomer = (customId: string, roles: string[] = [], user = NEWCOMER) => handleInteraction({ type: 3, locale: "id", guild_id: GUILD, member: { user: { id: user }, roles }, data: { custom_id: customId } }) as Promise<Any>;
   calls.length = 0;
   await newcomer("jose:v:free");
-  check("greeting: somebody new to the Jompt rooms is greeted once in #general, in both languages, pinging only them, with no code", hellos().length === 1 && hellos()[0].content.includes(`<@${NEWCOMER}>`) && /Miaw, selamat datang/.test(hellos()[0].content) && /Glad you are here/.test(hellos()[0].content) && !hellos()[0].content.includes("JOSE-") && JSON.stringify(hellos()[0].allowed_mentions) === JSON.stringify({ parse: [], users: [NEWCOMER] }), calls);
+  check("greeting: somebody new to the Jompt rooms is greeted once in #general, in Indonesian with an English button, pinging only them, with no code", hellos().length === 1 && hellos()[0].content.includes(`<@${NEWCOMER}>`) && /Miaw, selamat datang/.test(hellos()[0].content) && !/Welcome|Glad you are here/.test(hellos()[0].content) && /"custom_id":"jose:hi:gen"/.test(JSON.stringify(hellos()[0])) && !hellos()[0].content.includes("JOSE-") && JSON.stringify(hellos()[0].allowed_mentions) === JSON.stringify({ parse: [], users: [NEWCOMER] }), calls);
   calls.length = 0;
   await newcomer("jose:v:free");
   await newcomer("jose:v:other", [KITTEN], "600000000000000002");
@@ -829,11 +832,11 @@ async function main() {
   doorLog.length = 0;
   calls.length = 0;
   const home = await menu({ type: 2, data: { name: "start" } });
-  check("menu: /start is a private card with its banner, that JoSe is free for members, and the code button; nothing is asked of the server or Discord", home.type === 4 && home.data?.flags === PRIVATE_CARD && /home-id\.jpg/.test(inside(home)) && /JoSe gratis untuk anggota Jompt\./.test(inside(home)) && /tidak terkait dengan Meta atau Muse/.test(inside(home)) && cardIds(home) === "jose:free,jose:menu:products,jose:menu:profile" && cardFits(home) && doorLog.length === 0 && calls.length === 0, home);
+  check("menu: /start is a private card with its banner, that JoSe is free for members, and the code button; nothing is asked of the server or Discord", home.type === 4 && home.data?.flags === PRIVATE_CARD && /home-id\.jpg/.test(inside(home)) && /JoSe gratis untuk anggota Jompt\./.test(inside(home)) && /tidak terkait dengan Meta atau Muse/.test(inside(home)) && cardIds(home) === "jose:free:id,jose:menu:products:id,jose:menu:profile:id,jose:menu:home:en" && cardFits(home) && doorLog.length === 0 && calls.length === 0, home);
   const products = await menu({ type: 2, data: { name: "products" } }, "en-US");
-  check("menu: /products shows the app, what it needs and the code button", /products-en\.jpg/.test(inside(products)) && /obrolan-en\.webp/.test(inside(products)) && /At least two Muse accounts/.test(inside(products)) && cardIds(products) === "jose:free,jose:menu:home" && cardFits(products), products);
+  check("menu: /products shows the app, what it needs and the code button", /products-en\.jpg/.test(inside(products)) && /obrolan-en\.webp/.test(inside(products)) && /At least two Muse accounts/.test(inside(products)) && cardIds(products) === "jose:free:en,jose:menu:home:en,jose:menu:products:id" && cardFits(products), products);
   const profile = await menu({ type: 2, data: { name: "profile" } });
-  check("menu: /profile shows the name, the id and the code button", /profile-id\.jpg/.test(inside(profile)) && inside(profile).includes(BUYER) && cardIds(profile) === "jose:free,jose:menu:home" && cardFits(profile), profile);
+  check("menu: /profile shows the name, the id and the code button", /profile-id\.jpg/.test(inside(profile)) && inside(profile).includes(BUYER) && cardIds(profile) === "jose:free:id,jose:menu:home:id,jose:menu:profile:en" && cardFits(profile), profile);
   const moved = await menu({ type: 3, data: { custom_id: "jose:menu:products" } });
   check("menu: a button on a card changes that card", moved.type === 7 && /products-id\.jpg/.test(inside(moved)) && deferralOf({ ...live, member, type: 3, data: { custom_id: "jose:menu:products" } })?.type === 6);
   for (const old of ["jose:menu:wallet", "jose:menu:history", "jose:menu:recover"]) {
@@ -886,7 +889,7 @@ async function main() {
   calls.length = 0;
   doorLog.length = 0;
   const other = await pressAs("jose:v:other");
-  check("verify: 'Just join' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && other.data?.flags === 64);
+  check("verify: 'Just join' gives the Jompt role only, without asking the account server", roleCalls().length === 1 && roleCalls()[0].method === "PUT" && roleCalls()[0].path === `/guilds/${GUILD}/members/${BUYER}/roles/${KITTEN}` && doorLog.length === 0 && /Ruang Jompt sudah terbuka/.test(other.data?.content ?? "") && (other.data?.content ?? "").startsWith("Halo! Selamat datang di Jompt.\n") && other.data?.flags === 64, other);
   roleAnswer = () => json({ message: "Missing Permissions", code: 50013 }, 403);
   const other403 = await pressAs("jose:v:other");
   roleAnswer = () => new Response(null, { status: 204 });
@@ -908,10 +911,10 @@ async function main() {
     (embeds ?? []).every((e) => (e.title ?? "").length <= 256 && (e.description ?? "").length <= 4096 && (e.fields ?? []).length <= 25 && (e.fields ?? []).every((f) => f.name.length >= 1 && f.name.length <= 256 && f.value.length >= 1 && f.value.length <= 1024) && (e.footer?.text ?? "").length <= 2048) &&
     (embeds ?? []).reduce((n, e) => n + (e.title ?? "").length + (e.description ?? "").length + (e.footer?.text ?? "").length + (e.fields ?? []).reduce((m, f) => m + f.name.length + f.value.length, 0), 0) <= 6000;
   const madeBody = postsTo(VERIFY)[0]?.body as { content: string; embeds: Card[]; components: { components: { custom_id: string; label: string }[] }[]; allowed_mentions: { parse: string[] } };
-  check("verify panel: made once as a card with the code, connect, join and menu buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && JSON.stringify(madeBody.embeds) === JSON.stringify(verifyPanel().embeds) && fits(madeBody.embeds) && madeBody.embeds[0].fields?.length === 3 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:free,jose:v:buyer,jose:v:other,jose:menu:open" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0, madeBody);
+  check("verify panel: made once as a card with the code, connect, join and menu buttons (labels fit Discord's 80), pinging nobody", made === "created" && postsTo(VERIFY).length === 1 && JSON.stringify(madeBody.embeds) === JSON.stringify(verifyPanel().embeds) && fits(madeBody.embeds) && madeBody.embeds[0].fields?.length === 3 && madeBody.components[0].components.map((b) => b.custom_id).join() === "jose:v:free,jose:v:buyer,jose:v:other,jose:menu:open,jose:v:show:en" && madeBody.components[0].components.every((b) => b.label.length <= 80) && madeBody.allowed_mentions.parse.length === 0, madeBody);
   const panelText = JSON.stringify(verifyPanel());
   said.push(panelText, JSON.stringify(verifyPanel(false)));
-  check("verify panel: it names the buttons in Indonesian and English and none of the owner's agents", /Dapatkan JoSe gratis/.test(panelText) && /Sambungkan JoSe · Connect JoSe/.test(panelText) && /Pengaturan, \*\*Sambungkan\*\*/.test(panelText) && /Settings, \*\*Connect\*\*/.test(panelText) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(panelText), panelText);
+  check("verify panel: Indonesian only, with an English button, and none of the owner's agents", /Dapatkan JoSe gratis/.test(panelText) && /Pengaturan, \*\*Sambungkan\*\*/.test(panelText) && !/Connect JoSe|Get JoSe|Welcome|Meow|Settings/.test(panelText) && /"label":"English"/.test(panelText) && !/\b(Moy|Agot|Tole|Mocca)\b/.test(panelText), panelText);
   check("verify panel: without the door there is no code button, and the others are counted again", verifyPanel(false).components.length === 1 && !JSON.stringify(verifyPanel(false)).includes("jose:v:free") && /tombol pertama/.test(JSON.stringify(verifyPanel(false))));
   // As Discord sends it back: the same card with properties of its own added.
   const stored = (free: boolean) => ({ id: "7", author: { bot: true }, content: "", embeds: verifyPanel(free).embeds.map((e) => ({ ...e, type: "rich", thumbnail: { ...e.thumbnail, proxy_url: "https://media.example/x", width: 180 } })), components: verifyPanel(free).components });
@@ -931,7 +934,85 @@ async function main() {
   console.error = keepE;
   const welcomed = welcomeText(new Map(), "555");
   said.push(welcomed, welcomeText(new Map()));
-  check("welcome DM: with #verifikasi it points there first (the free button), without it the old list stays", welcomed.includes("<#555>") && /Get JoSe for free/.test(welcomed) && /Dapatkan JoSe gratis/.test(welcomed) && !/get-role/.test(welcomed) && /get-role/.test(welcomeText(new Map())) && /\/start/.test(welcomeText(new Map())) && welcomed.length < 2000, welcomed);
+  check("welcome DM: Indonesian only; with #verifikasi it points there first (the free button), without it the old list stays", welcomed.includes("<#555>") && /Dapatkan JoSe gratis/.test(welcomed) && !/Get JoSe|Welcome|Meow|house cat/.test(welcomed) && !/get-role/.test(welcomed) && /get-role/.test(welcomeText(new Map())) && /\/start/.test(welcomeText(new Map())) && welcomed.length < 2000 && welcomeText(new Map(), "555", "en").includes("Get JoSe free") && !/Dapatkan|Selamat/.test(welcomeText(new Map(), "555", "en")) && welcomeText(new Map(), "555", "en").length < 2000, welcomed);
+
+  // ---- one language at a time ----
+  akunHooks.door = stand;
+  freeAnswer = "code";
+  connectAnswer = { result: "connected", active: true, paidUntil: null };
+  roleAnswer = () => new Response(null, { status: 204 });
+  guildRoles = roleless;
+  type Said = { type: number; data?: { flags?: number; content?: string; custom_id?: string; title?: string; embeds?: { title?: string; description?: string; fields?: { name: string; value: string }[]; footer?: { text: string } }[]; components?: unknown[]; allowed_mentions?: { parse: string[]; users?: string[] } } };
+  const press = (customId: string, locale: string | undefined, member: Record<string, unknown> = {}, extra: Partial<Interaction> = {}) =>
+    handleInteraction({ type: 3, locale, guild_id: GUILD, member: { user: { id: "600000000000000050" }, nick: "Rani", roles: [], ...member }, data: { custom_id: customId }, ...extra }) as Promise<Said>;
+  const idsIn = (r: Said) => [...JSON.stringify(r.data?.components ?? []).matchAll(/"custom_id":"([^"]+)"/g)].map((m) => m[1]);
+  // Words of both languages in one message (button names of Discord, Windows and ours aside).
+  const mixed = (r: unknown) => {
+    const words = JSON.stringify(r)
+      .replace(/"(custom_id|url|label)":"(\\.|[^"\\])*"/g, "")
+      .replace(/\*\*[^*]+\*\*|\\"[^"\\]+\\"/g, "")
+      .replace(/https?:\/\/[^\s")>]+/g, "")
+      .replace(/#[a-z-]+/g, "");
+    return /\b(kamu|untuk|tekan|yang|selamat|kodemu|ruang|dengan)\b/i.test(words) && /\b(you|your|the|press|welcome|with|rooms)\b/i.test(words);
+  };
+  const spoken: unknown[] = [];
+  const heard = (r: Said) => (spoken.push(r.data), r);
+
+  const halo = heard(await press("jose:v:other", "id"));
+  const hiUs = heard(await press("jose:v:other", "en-US", { user: { id: "600000000000000051" } }));
+  const hiJa = heard(await press("jose:v:other", "ja", { user: { id: "600000000000000052" } }));
+  const hiNone = heard(await press("jose:v:other", undefined, { user: { id: "600000000000000053" } }));
+  check("language: a newcomer whose Discord is Indonesian is greeted in Indonesian", halo.data?.content === "Halo, Rani! Selamat datang di Jompt.\n😺 Meong! Ruang Jompt sudah terbuka." && halo.data?.flags === 64, halo);
+  check("language: any other language, or none, gets English, and nothing is undefined", [hiUs, hiJa, hiNone].every((r) => r.data?.content === "Hi Rani! Welcome to Jompt.\n😺 Meow! The Jompt rooms are open." && !/undefined|null/.test(JSON.stringify(r))), hiNone);
+  const old = heard(await press("jose:v:other", "id", { roles: [KITTEN] }));
+  check("language: no greeting for somebody who already has the rooms", old.data?.content === "😺 Meong! Ruang Jompt sudah terbuka.", old);
+  const odd = heard(await press("jose:v:other", "en-US", { user: { id: "600000000000000054" }, nick: "**Boss**_ <@1> @everyone" }));
+  check("language: a name is shown as written and pings nobody", (odd.data?.content ?? "").startsWith("Hi \\*\\*Boss\\*\\*\\_ \\<\\@1\\> \\@everyone! Welcome to Jompt.") && odd.data?.allowed_mentions?.parse.length === 0 && !odd.data?.allowed_mentions?.users, odd);
+  check("language: the answer has one button to the other language", idsIn(halo).join() === "jose:t:en:in:1" && /"label":"English"/.test(JSON.stringify(halo)) && idsIn(hiUs).join() === "jose:t:id:in:1" && /"label":"Bahasa Indonesia"/.test(JSON.stringify(hiUs)));
+  const swapped = heard(await press("jose:t:en:in:1", "id"));
+  const swappedBack = heard(await press("jose:t:id:in:1", "id"));
+  check("language: the button changes the same message, both ways, greeting included", swapped.type === 7 && swapped.data?.content === "Hi Rani! Welcome to Jompt.\n😺 Meow! The Jompt rooms are open." && idsIn(swapped).join() === "jose:t:id:in:1" && swappedBack.type === 7 && swappedBack.data?.content === halo.data?.content && deferralOf({ ...live, type: 3, data: { custom_id: "jose:t:en:in:1" } })?.type === 6, swapped);
+
+  // the English copy of the message in #verifikasi
+  const copy = heard(await press("jose:v:show:en", "id"));
+  check(
+    "language: English under the channel message shows the same message in English to that member only, greeted, its buttons staying English",
+    copy.type === 4 && copy.data?.flags === 64 && copy.data?.content === "Hi Rani! Welcome to Jompt." && copy.data?.embeds?.[0].title === "🐾 Welcome to Jompt!" && idsIn(copy).join() === "jose:v:free:en,jose:v:buyer:en,jose:v:other:en,jose:menu:open:en,jose:v:swap:id:1" && deferralOf({ ...live, type: 3, data: { custom_id: "jose:v:show:en" } })?.ephemeral === true,
+    copy,
+  );
+  const copyId = heard(await press("jose:v:swap:id:1", "en-US"));
+  check("language: and its own button turns that copy into Indonesian", copyId.type === 7 && copyId.data?.content === "Halo, Rani! Selamat datang di Jompt." && copyId.data?.embeds?.[0].title === "🐾 Selamat datang di Jompt!" && idsIn(copyId).join() === "jose:v:free:id,jose:v:buyer:id,jose:v:other:id,jose:menu:open:id,jose:v:swap:en:1", copyId);
+
+  // after choosing English, the next steps are English, whatever the Discord language
+  const freeEn = heard(await press("jose:v:free:en", "id", { user: { id: "600000000000000055" } }));
+  check("language: a chosen language carries on: the code", /Here is your JoSe code:/.test(freeEn.data?.embeds?.[0].description ?? "") && freeEn.data?.content === "Hi Rani! Welcome to Jompt." && idsIn(freeEn).includes("jose:t:id:free:1"), freeEn);
+  const freeId = heard(await press("jose:t:id:free:1", "id", { user: { id: "600000000000000055" }, roles: [KITTEN] }));
+  check("language: the code card switches in place, with the same code", freeId.type === 7 && freeId.data?.content === "Halo, Rani! Selamat datang di Jompt." && /Ini kode JoSe kamu:/.test(freeId.data?.embeds?.[0].description ?? "") && (freeEn.data?.embeds?.[0].description ?? "").includes(codes.get("600000000000000055")!) && (freeId.data?.embeds?.[0].description ?? "").includes(codes.get("600000000000000055")!) && freeId.data?.flags === undefined, freeId);
+  const boxEn = await press("jose:v:buyer:en", "id");
+  const sentEn = heard((await handleInteraction({ type: 5, locale: "id", guild_id: GUILD, member: { user: { id: "600000000000000056" }, nick: "Rani", roles: [] }, data: { custom_id: "jose:v:code:en", components: [{ components: [{ custom_id: "kode", value: CODE_TYPED }] }] } })) as Said);
+  check("language: a chosen language carries on: the box and its answer", boxEn.type === 9 && boxEn.data?.title === "Connect JoSe" && boxEn.data?.custom_id === "jose:v:code:en" && /^Hi Rani! Welcome to Jompt\.\n😻 Done!/.test(sentEn.data?.content ?? "") && idsIn(sentEn).join() === "jose:t:id:ok:1", sentEn);
+  const sentId = heard(await press("jose:t:id:ok:1", "en-US", { roles: [KITTEN] }));
+  check("language: the answer about a code switches too", sentId.type === 7 && /Berhasil! Role JoSe/.test(sentId.data?.content ?? ""), sentId);
+  const menuEn = (await press("jose:menu:open:en", "id")) as Said;
+  check("language: a chosen language carries on: the menu, which can switch back", /home-en\.jpg/.test(JSON.stringify(menuEn)) && idsIn(menuEn).join() === "jose:free:en,jose:menu:products:en,jose:menu:profile:en,jose:menu:home:id", menuEn);
+  const junk = await press("jose:t:en:nonsense:1", "id");
+  check("language: an unknown answer to switch is refused politely", junk.type === 4 && junk.data?.flags === 64);
+
+  // the English button under what everybody reads
+  const under = (customId: string, content: string, extra: Partial<Interaction> = {}) => handleInteraction({ type: 3, locale: "id", user: { id: "600000000000000050" }, message: { content }, data: { custom_id: customId }, ...extra }) as Promise<Said>;
+  const joinId = joinText(["700000000000000001", "700000000000000009"]);
+  const joinEn = heard(await under("jose:hi:join", joinId));
+  check("language: the hello in #verifikasi is Indonesian; English shows it in English, for the same people, pinging nobody", !/Welcome|welcome/.test(joinId) && joinEn.data?.flags === 64 && joinEn.data?.content === joinText(["700000000000000001", "700000000000000009"], "en") && !/selamat/i.test(joinEn.data?.content ?? "") && joinEn.data?.allowed_mentions?.parse.length === 0 && !joinEn.data?.allowed_mentions?.users, joinEn);
+  const genEn = heard(await under("jose:hi:gen", greetingText("700000000000000001", {})));
+  check("language: the hello in #general likewise", /Meow, welcome <@700000000000000001>!/.test(genEn.data?.content ?? "") && genEn.data?.flags === 64, genEn);
+  const dmEn = heard(await under("jose:hi:dm", welcomeText(new Map())));
+  check("language: the welcome DM likewise", /welcome to Jompt!/.test(dmEn.data?.content ?? "") && !/Selamat|Tekan/.test(dmEn.data?.content ?? "") && (dmEn.data?.content ?? "").length <= 2000, dmEn);
+  const secretEn = heard(await under("jose:hi:secret:jose-ngobrol", secretReminder("jose-ngobrol")));
+  check("language: the reminder after a deleted secret likewise", /I deleted your message in \*\*#jose-ngobrol\*\*/.test(secretEn.data?.content ?? ""), secretEn);
+  check("language: the English buttons are answered after 'thinking', privately", ["jose:hi:join", "jose:hi:gen", "jose:hi:dm", "jose:hi:secret:jose-ngobrol", "jose:news:3"].every((id) => deferralOf({ ...live, type: 3, data: { custom_id: id } })?.ephemeral === true));
+  spoken.push(verifyPanel().embeds, verifyPanel(true, "en").embeds, joinId, greetingText("1", {}), welcomeText(new Map()), secretReminder("jose-ngobrol"));
+  const twoTongues = spoken.filter(mixed);
+  check("language: no message holds two languages", spoken.length >= 20 && twoTongues.length === 0, { said: spoken.length, both: twoTongues.slice(0, 2) });
 
   // ---- nothing of the shop is left ----
   const SALES = /\b(beli|bayar|buy|harga|price|langganan|subscription|saldo|wallet|top ?up|pembeli|buyer)\b|Rp ?\d/i;
@@ -1162,7 +1243,7 @@ async function main() {
   check("scan: reads the three channels, only the last 10 minutes, newest 50", ["qa", "chat", "ideas"].every((k) => calls.some((c) => c.method === "GET" && c.path === `/channels/${CH[k as keyof typeof CH]}/messages` && c.query === `?limit=50&after=${snowflakeAt(at - 10 * 60_000)}`)) && !calls.some((c) => c.path.includes(CH.news) || c.path.includes(CH.general)) && /^\d+$/.test(snowflakeAt(at)));
   check("scan: counts what it looked at (bots, system messages, old messages and empty ones do not count)", tick.scanned === 9, tick);
   check("scan: deletes the three messages that hold secrets, and only those", paths("DELETE").map((c) => c.path).join() === `/channels/${CH.qa}/messages/${sf(3)},/channels/${CH.chat}/messages/${sf(11)},/channels/${CH.ideas}/messages/${sf(21)}` && tick.deleted === 3, paths("DELETE").map((c) => c.path));
-  check("scan: the writers get a bilingual reminder in a private message that does not repeat the secret", dmText.length === 3 && dmText.every((t) => /dihapus/.test(t) && /I deleted/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t)) && calls.filter((c) => c.path === "/users/@me/channels").length === 3);
+  check("scan: the writers get a reminder in Indonesian with an English button, in a private message that does not repeat the secret", dmText.length === 3 && dmText.every((t) => /dihapus/.test(t) && !/I deleted/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t)) && calls.filter((c) => c.path === "/users/@me/channels" || c.path === "/channels/999000999000999000/messages").filter((c) => /"custom_id":"jose:hi:secret:jose-/.test(JSON.stringify(c.body))).length === 3 && calls.filter((c) => c.path === "/users/@me/channels").length === 3);
   check("scan: #mod-log hears about each deletion without the content, and the log has the kind only", notes.length === 3 && notes.every((t) => /Deleted a message/.test(t) && !/Abc12345|AB12CD34|Secret123/.test(t) && !/allowed_mentions/.test(t)) && joseLogs.length === 3 && joseLogs.every((l) => l.kind === "jose-secret" && !/Abc12345|AB12CD34|Secret123/.test(l.detail)), { notes, joseLogs });
   check("scan: answers the price question as a reply, without pinging the asker", replies.length === 2 && replies[0].message_reference.message_id === sf(1) && /gratis untuk anggota/.test(JSON.stringify((replies[0] as { embeds?: unknown[] }).embeds)) && replies[0].allowed_mentions.parse.length === 0 && replies[0].allowed_mentions.replied_user === false && replies[0].allowed_mentions.users === undefined, replies);
   check("scan: an unknown question is not guessed: it says so and calls the owner (only the owner)", /tidak mau menebak/.test(replies[1].content) && replies[1].content.includes(`<@${OWNER}>`) && JSON.stringify(replies[1].allowed_mentions.users) === JSON.stringify([OWNER]) && replies[1].message_reference.message_id === sf(2) && tick.answered === 1 && tick.asked === 1);
@@ -1192,7 +1273,7 @@ async function main() {
   const live2 = { type: 2 };
   void live2;
   check("commands: in step when names, descriptions, permissions and options match, out of step otherwise", commandsInSync(defsForSync, defsForSync) && !commandsInSync(defsForSync.slice(1), defsForSync) && !commandsInSync([{ ...defsForSync[0], description: "old" }, ...defsForSync.slice(1)], defsForSync) && !commandsInSync([{ ...defsForSync[0], options: [] }, ...defsForSync.slice(1)], defsForSync));
-  check("welcome DM: points to #jose-mulai-di-sini in both languages", /#jose-mulai-di-sini/.test(welcomeText(new Map())) && /JoSe is free for Jompt members/.test(welcomeText(new Map())) && /JoSe gratis untuk anggota/.test(welcomeText(new Map())));
+  check("welcome DM: points to #jose-mulai-di-sini in either language", ["id", "en"].every((l) => /#jose-mulai-di-sini/.test(welcomeText(new Map(), undefined, l as "id" | "en"))) && /JoSe is free for Jompt members/.test(welcomeText(new Map(), undefined, "en")) && /JoSe gratis untuk anggota Jompt/.test(welcomeText(new Map())));
   joseHooks.q = undefined;
   delete env.DISCORD_BOT_TOKEN;
 

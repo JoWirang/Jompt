@@ -283,6 +283,10 @@ export async function addJoseDraft(ownerId: string, version: string, body: unkno
   const [r] = await q<{ id: number }>(`insert into discord_jose_drafts (owner_id, version, body) values ($1, $2, $3::jsonb) returning id`, [ownerId, version, JSON.stringify(body)]);
   return r.id;
 }
+export async function joseDraftBody(id: number, q: Q = real): Promise<{ embeds?: unknown[] } | null> {
+  const [r] = await q<{ body: { embeds?: unknown[] } }>(`select body from discord_jose_drafts where id = $1::int`, [id]);
+  return r?.body ?? null;
+}
 // One statement: only the first press on Send gets the draft (status draft -> sending), so a double press posts once.
 // A draft older than a day is not sent.
 export async function claimJoseDraft(id: number, ownerId: string, q: Q = real): Promise<{ version: string; body: { embeds?: unknown[] } } | null> {
