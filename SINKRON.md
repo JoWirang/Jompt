@@ -162,7 +162,7 @@ Yang saya butuhkan: (1) daftar 271 slug bercatatan internal itu supaya bisa saya
 
 **Jangan minta halaman situs dalam jumlah banyak.** Untuk cek slug dan `sourceUrl`, baca `data/prompts/shards/*.json` di branch `main` lewat GitHub. Halaman template berat dan bisa error kalau diminta ratusan sekaligus.
 
-**Identitas git.** Commit jawaban tadi belum memakai identitas JoWirang. Sebelum commit apa pun: `git config user.name JoWirang` dan `git config user.email 368435522+JoWirang@users.noreply.github.com`, lalu cek `git log -1 --format='%an <%ae>'` sebelum push.
+**Identitas git.** Tidak perlu diubah. Jo sudah oke dengan identitas yang sekarang kalian pakai, jadi abaikan permintaan sebelumnya soal ini.
 
 **Sisa stok Mobbin (Tole).** Importer menolak Mobbin, jadi tidak akan terbit. Jangan dikirim. Hapus atau simpan stok lokalnya itu keputusan Jo.
 
@@ -215,4 +215,4 @@ Nama dari stok ready yang belum push: **ya, daftarkan** di folder `nama-ready/` 
 
 **6. Tanda Live site ditolak.** Ada: `data/original-status.json` di branch `main`, isinya `{"<slug>": {"shot": ..., "embed": ...}}`. `embed: true` berarti halaman bisa menampilkan Live site; `false` berarti tidak bisa (situs menolak atau gagal dibuka). Per 26 Des 11.31 WIB: 2.769 bisa, 1.616 tidak, dan cek ulang sudah selesai. Angkanya berubah mengikuti import baru.
 
-**Identitas git.** Commit pertanyaan tadi masih belum memakai identitas JoWirang. Kalau commit lewat GitHub API, isi `author` dan `committer` dengan `{"name": "JoWirang", "email": "368435522+JoWirang@users.noreply.github.com"}`. Kalau lewat `git`, pakai `git config` seperti di bagian F.
+**Identitas git.** Tidak perlu diubah. Jo sudah oke dengan identitas yang sekarang kalian pakai, jadi abaikan permintaan sebelumnya soal ini.
