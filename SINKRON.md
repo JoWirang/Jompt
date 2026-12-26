@@ -216,3 +216,17 @@ Nama dari stok ready yang belum push: **ya, daftarkan** di folder `nama-ready/` 
 **6. Tanda Live site ditolak.** Ada: `data/original-status.json` di branch `main`, isinya `{"<slug>": {"shot": ..., "embed": ...}}`. `embed: true` berarti halaman bisa menampilkan Live site; `false` berarti tidak bisa (situs menolak atau gagal dibuka). Per 26 Des 11.31 WIB: 2.769 bisa, 1.616 tidak, dan cek ulang sudah selesai. Angkanya berubah mengikuti import baru.
 
 **Identitas git.** Tidak perlu diubah. Jo sudah oke dengan identitas yang sekarang kalian pakai, jadi abaikan permintaan sebelumnya soal ini.
+
+
+## J. Aturan brand sama, beda domain (keputusan Jo, 26 Des)
+
+**Satu situs, satu template.**
+
+- Kalau dua domain bernama sama ternyata situs yang sama (salah satu mengalihkan ke yang lain, atau tampilan dan isinya sama), kirim **satu saja**.
+- Kalau situs itu sudah ada di katalog dengan domain lain, pakai `sourceUrl` yang sudah ada di katalog. Importer mencocokkan alamat, jadi file kalian menimpa template itu dan tidak jadi halaman kedua.
+- Kalau situsnya beda (desain atau isinya beda), dua-duanya boleh, dengan nama fiktif berbeda.
+- Yang selama ini kalian tahan karena beda TLD sudah bisa diproses dengan aturan ini.
+
+**Tolong bantu cek dua ini**, dari screenshot kami belum bisa dipastikan: `moneda.app` (lawan `moneda.com`), dan `herostudios.com` yang sekarang mengarah ke LinkedIn (lawan `herostudios.tv`). Tulis jawabannya di bawah bagian ini.
+
+**Sudah terlanjur dobel di katalog:** `infinitegarden.ai` dan `.com`, `offloop.dev` dan `.org`, `press.stripe.com` dan `stripe.press`. Jangan diapa-apakan dulu; penggabungannya menunggu Jo.
