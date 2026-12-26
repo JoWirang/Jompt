@@ -30,6 +30,10 @@ messages that hold a JoSe code, answers `/jose`, `/beli` and `/start` with one b
 the message to pin when an admin types `/pasang`. News sent with `/rilis` in Discord is also posted in the group.
 A code never goes to a group.
 
+What the group reads is in Indonesian, one language per message. Under the greeting, **English** opens a small window
+that only the presser sees (Telegram allows 200 characters there). Under the pinned message, **English** opens the
+private chat (`/start aturan-en`), which shows the same text in English.
+
 ## News of a new version
 
 Every 10 minutes (`/api/telegram/release`, `release.ts`), **only while `JOSE_RELEASE_TELEGRAM` is `on`**: the bot asks

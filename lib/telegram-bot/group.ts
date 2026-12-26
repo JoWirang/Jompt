@@ -5,7 +5,7 @@
 import "server-only";
 import { detectSecret, looksLikePurchaseCode } from "@/lib/discord-bot/jose-secrets";
 import { esc, tg, type TgMessage, type TgUser } from "./api";
-import { greetingText, groupKeyboard, groupName, groupText, langFor, pinnedKeyboard, pinnedText } from "./ui";
+import { GREETING_EN, greetingInEnglish, greetingKeyboard, greetingText, groupKeyboard, groupName, groupText, langFor, pinnedKeyboard, pinnedText } from "./ui";
 
 const why = (err: unknown) => (err instanceof Error ? err.message.slice(0, 200) : "error");
 
@@ -35,7 +35,14 @@ async function greet(chat: TgMessage["chat"], members: TgUser[]): Promise<void> 
   const people = members.filter((u) => !u.is_bot).slice(0, 10);
   if (!people.length) return;
   const names = people.map((u) => `<a href="tg://user?id=${u.id}">${esc((u.first_name || "teman").slice(0, 40))}</a>`).join(", ");
-  await tg("sendMessage", { chat_id: chat.id, text: greetingText(names), parse_mode: "HTML", link_preview_options: { is_disabled: true }, reply_markup: pinnedKeyboard(await botUsername()) });
+  await tg("sendMessage", { chat_id: chat.id, text: greetingText(names), parse_mode: "HTML", link_preview_options: { is_disabled: true }, reply_markup: greetingKeyboard(await botUsername()) });
+}
+
+// A button pressed in a group: "English" under a greeting opens a window that only the presser sees. Any other press
+// is just closed.
+export async function groupPress(press: { id: string; from: TgUser; data?: string }): Promise<void> {
+  const answer = press.data === GREETING_EN ? { text: greetingInEnglish(press.from.first_name || "friend"), show_alert: true } : {};
+  await tg("answerCallbackQuery", { callback_query_id: press.id, ...answer });
 }
 
 export async function groupMessage(message: TgMessage): Promise<void> {

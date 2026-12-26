@@ -52,33 +52,31 @@ export const againKeyboard = (lang: Lang) => keyboard([getButton(lang)]);
 export const groupText = (lang: Lang) => `😺 <b>${freeTitle(lang)}</b>\n${T(lang, "Ambil kodemu lewat chat pribadi dengan bot.", "Get your code in a private chat with the bot.")}`;
 export const groupKeyboard = (lang: Lang, bot: string) => keyboard([{ text: getLabel(lang), style: "success", url: getLink(bot) }]);
 
+// What the group reads is Indonesian only, with an "English" button under it.
+
 // When somebody joins the group. names: the newcomers, already escaped and linked.
 export const greetingText = (names: string) =>
-  [
-    `😻 <b>Miaw, selamat datang,</b> ${names}<b>!</b>`,
-    "Senang kamu gabung di Jompt. Kenalan dulu di sini, ya. JoSe gratis untuk anggota, ambil lewat tombol di bawah.",
-    "",
-    "🇬🇧 <b>Welcome!</b> Glad you are here. Say hi, and get JoSe free with the button below.",
-    "",
-    `<i>${FOOTER}</i>`,
-  ].join("\n");
+  [`😻 <b>Miaw, selamat datang,</b> ${names}<b>!</b>`, "Senang kamu gabung di Jompt. Kenalan dulu di sini, ya. JoSe gratis untuk anggota, ambil lewat tombol di bawah.", "", `<i>${FOOTER}</i>`].join("\n");
+// "English" under a greeting. A group cannot show one person another text, but it can open a small window for whoever
+// pressed (200 characters at most, no formatting): handle.ts does that.
+export const GREETING_EN = "hi:en";
+export const greetingInEnglish = (name: string) => `😻 Hi ${name.slice(0, 40)}! Welcome to Jompt. Say hi to everyone. JoSe is free for members: get it with the button under the greeting.`;
+export const greetingKeyboard = (bot: string) => keyboard([{ text: "🎁 Dapatkan JoSe gratis", style: "success", url: getLink(bot) }], [{ text: "English", callback_data: GREETING_EN }]);
 
-// Posted once by /pasang, for the owner to pin. One message for both languages: the group is mixed.
-export function pinnedText(): string {
+// Posted by /pasang, for the owner to pin. "English" under it opens the private chat, which shows the same in English.
+export function pinnedText(lang: Lang = "id"): string {
   return [
     "🐾 <b>JoSe by Jompt</b>",
-    `😺 <b>${freeTitle("id")}</b> ${freeLead("id")}`,
-    "Ambil kodemu lewat bot (tombol di bawah), bukan lewat chat pribadi dengan orang lain.",
+    `😺 <b>${freeTitle(lang)}</b> ${freeLead(lang)}`,
+    T(lang, "Ambil kodemu lewat bot (tombol di bawah), bukan lewat chat pribadi dengan orang lain.", "Get your code from the bot (button below), not from people in private messages."),
     `Discord: ${invite()}`,
     "",
-    "⚠️ Admin tidak pernah menghubungi duluan dan tidak pernah meminta kode, kata sandi, atau uang.",
-    "Jangan membagikan kode JoSe, kata sandi, atau nomor kartu. Jangan berjualan di sini.",
+    T(lang, "⚠️ Admin tidak pernah menghubungi duluan dan tidak pernah meminta kode, kata sandi, atau uang.", "⚠️ Admins never message you first and never ask for codes, passwords or money."),
+    T(lang, "Jangan membagikan kode JoSe, kata sandi, atau nomor kartu. Jangan berjualan di sini.", "Do not share JoSe codes, passwords or card numbers, and do not sell anything here."),
     "",
-    `🇬🇧 <b>${freeTitle("en")}</b> ${freeLead("en")} Get your code from the bot (button below), not from people in private messages.`,
-    "Admins never message you first and never ask for codes, passwords or money. Do not share JoSe codes, passwords or card numbers, and do not sell anything here.",
-    "",
-    `<i>${madeBy("id")}</i>`,
-    `<i>${madeBy("en")}</i>`,
+    `<i>${madeBy(lang)}</i>`,
   ].join("\n");
 }
-export const pinnedKeyboard = (bot: string) => keyboard([{ text: "🎁 Dapatkan JoSe gratis · Get JoSe free", style: "success", url: getLink(bot) }]);
+// What that "English" opens the private chat with: "/start aturan-en".
+export const PINNED_EN_START = "aturan-en";
+export const pinnedKeyboard = (bot: string) => keyboard([{ text: "🎁 Dapatkan JoSe gratis", style: "success", url: getLink(bot) }], [{ text: "English", url: `https://t.me/${bot}?start=${PINNED_EN_START}` }]);

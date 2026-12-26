@@ -2,7 +2,7 @@
 // sends one again when it did not hear the answer. Private chats go to the menu and the code, groups to the group rules.
 import "server-only";
 import { tg, type TgUpdate } from "./api";
-import { groupMessage } from "./group";
+import { groupMessage, groupPress } from "./group";
 import { privateMessage, privatePress } from "./chat";
 import { tgStore } from "./store";
 
@@ -34,7 +34,7 @@ export async function handleUpdate(update: TgUpdate): Promise<void> {
     if (press) {
       const message = press.message;
       // Codes only ever go to a private chat.
-      if (!message || message.chat.type !== "private" || !press.data) return void (await tg("answerCallbackQuery", { callback_query_id: press.id }));
+      if (!message || message.chat.type !== "private" || !press.data) return await groupPress(press);
       return await privatePress({ id: press.id, from: press.from, message, data: press.data });
     }
     const message = update.message;

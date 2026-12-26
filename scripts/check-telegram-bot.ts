@@ -369,7 +369,11 @@ async function main() {
   reset();
   await handleUpdate(inGroup("/pasang", 80));
   const pinned = sent()[0];
-  check("group /pasang by an admin posts the message to pin, with the bot button and Discord", /Admin tidak pernah menghubungi duluan/.test(said(pinned)) && said(pinned).includes("https://discord.gg/") && buttons(pinned)[0].url === "https://t.me/JoSeTestBot?start=jose" && said(pinned).includes("JoSe is free for Jompt members."), pinned);
+  check(
+    "group /pasang by an admin posts the message to pin, in Indonesian only, with the bot button, Discord and English",
+    /Admin tidak pernah menghubungi duluan/.test(said(pinned)) && said(pinned).includes("https://discord.gg/") && !/Admins never|is free for|🇬🇧/.test(said(pinned)) && labels(pinned) === "🎁 Dapatkan JoSe gratis|English" && buttons(pinned)[0].url === "https://t.me/JoSeTestBot?start=jose" && buttons(pinned)[1].url === "https://t.me/JoSeTestBot?start=aturan-en",
+    pinned,
+  );
   keep();
   reset();
   await handleUpdate(inGroup("/pasang", 81, { sender_chat: { id: -100 } }));
@@ -407,8 +411,8 @@ async function main() {
   await handleUpdate(joins([{ id: 91, first_name: "Kai <b>", language_code: "en" }, { id: 92, first_name: "Nova" }, { id: 93, is_bot: true, first_name: "Robo" }]));
   const hello = sent()[0];
   check(
-    "a join is greeted once, by name (escaped), in both languages, with the button to the private chat and no code; bots are not greeted",
-    sent().length === 1 && said(hello).includes('<a href="tg://user?id=91">Kai &lt;b&gt;</a>') && said(hello).includes("Nova") && !said(hello).includes("Robo") && /selamat datang/.test(said(hello)) && /Welcome!/.test(said(hello)) && buttons(hello)[0].url === "https://t.me/JoSeTestBot?start=jose" && !said(hello).includes("JOSE-") && doorLog.length === 0,
+    "a join is greeted once, by name (escaped), in Indonesian only, with the button to the private chat, English, and no code; bots are not greeted",
+    sent().length === 1 && said(hello).includes('<a href="tg://user?id=91">Kai &lt;b&gt;</a>') && said(hello).includes("Nova") && !said(hello).includes("Robo") && /selamat datang/.test(said(hello)) && !/Welcome|Glad you|🇬🇧/.test(said(hello)) && labels(hello) === "🎁 Dapatkan JoSe gratis|English" && buttons(hello)[0].url === "https://t.me/JoSeTestBot?start=jose" && buttons(hello)[1].callback_data === "hi:en" && !said(hello).includes("JOSE-") && doorLog.length === 0,
     hello,
   );
   reset();
@@ -423,6 +427,28 @@ async function main() {
   delete env.TELEGRAM_GROUP;
   check("without a group name it is skipped", (await announceTelegram(news)) === "skipped");
   env.TELEGRAM_GROUP = "josebyjompt";
+
+  // ---- "English" in the group ----
+  reset();
+  await handleUpdate(press(96, "hi:en", { type: "supergroup", lang: "id", photo: false }));
+  const popup = did("answerCallbackQuery")[0];
+  check(
+    "English under a greeting: a window for the presser alone, in English, short enough, and nothing posted",
+    tgCalls.length === 1 && popup.p.show_alert === true && String(popup.p.text).startsWith("😻 Hi Budi! Welcome to Jompt.") && String(popup.p.text).length <= 200 && !/selamat|gratis/i.test(String(popup.p.text)) && sent().length === 0,
+    tgCalls,
+  );
+  reset();
+  await handleUpdate(press(96, "code:id", { type: "supergroup", photo: false }));
+  check("any other press in a group is only closed, and gives no code", tgCalls.length === 1 && did("answerCallbackQuery")[0].p.text === undefined && doorLog.length === 0, tgCalls);
+  reset();
+  await handleUpdate(privateText(96, "/start aturan-en"));
+  const rules = did("sendMessage")[0];
+  keep();
+  check(
+    "English under the pinned message: the same in English only, in the private chat, with the free code button",
+    sent().length === 1 && rules.p.chat_id === 96 && said(rules).includes("Admins never message you first") && !/Admin tidak|gratis untuk/.test(said(rules)) && buttons(rules)[0].callback_data === "code:en" && doorLog.length === 0,
+    rules,
+  );
 
   // ---- the bot's own news of a new version ----
   const startNews = (next: Release | null) => {
