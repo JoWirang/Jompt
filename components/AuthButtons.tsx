@@ -73,6 +73,7 @@ export default function AuthButtons({ signedIn }: { signedIn: boolean | null }) 
     return (
       <Link
         href="/account"
+        prefetch={false}
         className="hidden min-h-10 items-center rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-85 sm:inline-flex"
       >
         {t("a.title")}

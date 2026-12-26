@@ -55,10 +55,18 @@ own Worker again, which only fits while the site stays under 20,000 files.
   one request is beyond a Worker's limits).
 - Pages built at build time are served from static assets
   (`open-next.config.ts`); other pages render on each request.
+- Template pages are all built at build time (`prerenderSlugs` in `lib/store.ts`):
+  drawing one on request takes about four times the CPU, and crawlers that walk the
+  catalog ran the Worker into its limit (error 1102). Each built page is one more
+  asset file, so the number is capped to what the 20,000 files leave; any beyond that
+  render on request. `scripts/slim-prerender-manifest.mjs` trims the list of built
+  pages before it is bundled into the Worker.
+- Next's `<Link>` loads every page whose link is on screen. Cards use `QuietLink`
+  (`components/PromptCard.tsx`, loads on mouse-over) and links to pages drawn on
+  request have `prefetch={false}`; do the same for new lists of links.
 - Free plan limits that matter: 20,000 static asset files per deploy (the
   build script fails above that and prints the count), about 10 ms CPU per
-  request (`/templates` uses ~8 ms, so keep request-time work small), 64 MiB
-  Worker size.
+  request (keep request-time work small), 3 MiB Worker size after gzip.
 - Any server code that reads a repo file at request time must use
   `readDataFile` from `lib/files.ts`, and the file must be copied into the
   assets by `scripts/cloudflare-assets.mjs`. A plain `fs` read works locally

@@ -101,8 +101,12 @@ async function count(dir) {
   }
 }
 await count(ASSETS);
+// The pages built ahead of time (.open-next/cache) join the assets at deploy time, so they count too.
+const built = files;
+const CACHE = path.join(ROOT, ".open-next", "cache");
+if (existsSync(CACHE)) await count(CACHE);
 console.log(
-  `cloudflare assets: ${records} records, ${sites} sites, ${thumbsSkipped} unused thumbnails left out, screenshots ${shotHost ? "served by the image Worker" : "included"}, ${files} asset files in total (limit 20000)`,
+  `cloudflare assets: ${records} records, ${sites} sites, ${thumbsSkipped} unused thumbnails left out, screenshots ${shotHost ? "served by the image Worker" : "included"}, ${files - built} prebuilt pages, ${files} asset files in total (limit 20000)`,
 );
 if (files > 20000) {
   console.error("Too many static asset files for Cloudflare Workers (20000 per deploy).");

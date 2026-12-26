@@ -60,6 +60,7 @@ export default function Footer() {
                     </a>
                   ) : (
                     <Link
+                      prefetch={false}
                       className="inline-block py-1.5 text-sm text-neutral-500 transition-colors duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:text-[#171717] coarse:py-2.5"
                       href={l.href}
                     >

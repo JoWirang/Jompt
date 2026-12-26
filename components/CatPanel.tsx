@@ -714,6 +714,7 @@ export default function CatPanel({
         <li key={`d${d.id}`}>
           <Link
             href={`/prd/${d.id}`}
+            prefetch={false}
             className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#EBEBEB] bg-white px-3 py-2.5 transition-colors hover:border-[hsl(0,0%,79%)]"
           >
             <span className="flex min-w-0 items-start gap-2.5">
@@ -812,6 +813,7 @@ export default function CatPanel({
                           <li key={c.slug} className={isLast ? "pop-in" : undefined} style={isLast ? { animationDelay: `${120 + ci * 70}ms` } : undefined}>
                             <Link
                               href={`/templates/${c.slug}`}
+                              prefetch={false}
                               onClick={closeOnPhone}
                               aria-label={t("bot.card.open", { title: c.title })}
                               className="flex min-h-14 items-center gap-3 rounded-xl border border-[#EBEBEB] bg-white p-2 transition-colors hover:border-[hsl(0,0%,79%)]"

@@ -178,6 +178,11 @@ function origUrl(e: IndexEntry): string | null {
   return e.orig.startsWith("/") ? e.orig : `${screenshots.host}/originals/${encodeURIComponent(e.slug)}.webp?v=${e.orig}`;
 }
 
+// The default order: rebuilt templates first, then the most recently changed.
+function newestFirst(a: IndexEntry, b: IndexEntry): number {
+  return b.rebuiltRank - a.rebuiltRank || b.updatedAt.localeCompare(a.updatedAt);
+}
+
 function toCardOnly(e: IndexEntry): PromptCardRecord {
   return {
     id: e.id, slug: e.slug, title: e.title, gallery: e.gallery, category: e.category,
@@ -227,13 +232,7 @@ export const jsonStore: PromptStore = {
       const keys = new Map(items.map((r) => [r.id, seededKey(r.id, seed)]));
       items.sort((a, b) => keys.get(a.id)! - keys.get(b.id)!);
     } else if (query.sort === "az") items.sort((a, b) => a.title.localeCompare(b.title, "en"));
-    else {
-      items.sort((a, b) => {
-        const rankDiff = b.rebuiltRank - a.rebuiltRank;
-        if (rankDiff !== 0) return rankDiff;
-        return b.updatedAt.localeCompare(a.updatedAt); // newest (default)
-      });
-    }
+    else items.sort(newestFirst); // newest (default)
     const total = items.length;
     const totalPages = Math.max(1, Math.ceil(total / perPage));
     const start = (page - 1) * perPage;
@@ -265,6 +264,21 @@ export const jsonStore: PromptStore = {
     return m.total;
   },
 };
+
+// The template pages built ahead of time (generateStaticParams in app/templates/[slug]). A built page is
+// sent as it is, for a small part of the CPU that drawing it on request takes (the free Workers plan allows
+// 10 ms a request). Each one is one more static asset file and a deploy holds 20,000, so it gets the room
+// the other files leave: one record per template, and OTHER_ASSETS for previews, thumbnails, scripts and
+// pictures. Newest first; any left over are drawn when asked for. scripts/cloudflare-assets.mjs checks the
+// real total.
+const ASSET_BUDGET = 19_500;
+const OTHER_ASSETS = 2_500;
+
+export async function prerenderSlugs(): Promise<string[]> {
+  const index = await loadIndex();
+  const room = Math.max(0, ASSET_BUDGET - OTHER_ASSETS - index.length);
+  return index.filter(isListed).sort(newestFirst).slice(0, room).map((e) => e.slug);
+}
 
 // For the cat helper (lib/helper/find.ts): every listed template with the words it can be found
 // by (slug, title, category, gallery, site type, style and tags, never the prompt text), so

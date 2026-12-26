@@ -150,7 +150,7 @@ export default function Header({ accounts, soon = false }: { accounts: boolean; 
           </a>
           {accounts && !(soon && !signedIn) ? (
             signedIn ? (
-              <Link href="/account" className={`${row} font-medium sm:hidden`} onClick={() => setOpen(false)}>
+              <Link href="/account" prefetch={false} className={`${row} font-medium sm:hidden`} onClick={() => setOpen(false)}>
                 {t("a.title")}
               </Link>
             ) : (

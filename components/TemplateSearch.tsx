@@ -188,6 +188,7 @@ export default function TemplateSearch({ pool, specEnabled, specSoon }: { pool: 
           {t("ts.specLead")}{" "}
           <Link
             href="/prd/new"
+            prefetch={false}
             className="inline-flex min-h-8 items-center font-medium text-[#171717] underline underline-offset-4 transition-opacity duration-150 hover:opacity-70 coarse:min-h-10"
           >
             {t("ts.specSoon")} →

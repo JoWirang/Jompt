@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasSitePreview, relatedCards, store } from "@/lib/store";
+import { hasSitePreview, prerenderSlugs, relatedCards, store } from "@/lib/store";
 import PromptCard from "@/components/PromptCard";
 import ListLink from "@/components/ListLink";
 import CopyButton from "@/components/CopyButton";
@@ -35,8 +35,7 @@ function galleryPageUrl(url: string): boolean {
 }
 
 export async function generateStaticParams() {
-  const all = await store.list({ perPage: 100 });
-  return all.items.map((r) => ({ slug: r.slug }));
+  return (await prerenderSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -126,6 +125,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
         <Link
           href={record.siteType ? `/templates?type=${encodeURIComponent(record.siteType)}` : `/templates?category=${encodeURIComponent(record.category)}`}
           className="hover:text-[#171717]"
+          prefetch={false}
         >
           {record.siteType ? <Opt group="type" value={record.siteType} /> : record.category}
         </Link>{" "}
@@ -165,6 +165,8 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
               <Link
                 href={`/prd/new?template=${encodeURIComponent(record.slug)}`}
                 rel="nofollow"
+                // Its page is drawn on request and sends a signed-out visitor on to /login: load it on click only.
+                prefetch={false}
                 className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[#EBEBEB] bg-white px-4 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] sm:flex-none"
               >
                 <Tx k="d.makeSpecShort" />

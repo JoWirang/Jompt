@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useOpt, useT } from "@/components/Lang";
 import type { PromptCardRecord } from "@/lib/prompts";
 import { trackCopy } from "@/lib/track";
@@ -25,6 +26,14 @@ function CardImg({ src, alt, width, height, className }: { src: string; alt: str
       className={className}
     />
   );
+}
+
+// A link that leaves its page alone until the mouse is over it (a tap just opens it). Next's <Link> loads
+// every page whose link is on screen by itself: a grid of 24 cards asked the server for 24 pages nobody had
+// opened, and those loads were most of the site's requests.
+function QuietLink({ href, ...props }: { href: string } & Omit<ComponentProps<typeof Link>, "href">) {
+  const router = useRouter();
+  return <Link {...props} href={href} prefetch={false} onMouseEnter={() => router.prefetch(href)} />;
 }
 
 export function SkeletonCard() {
@@ -222,7 +231,7 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#EBEBEB] bg-white v0-hover">
-      <Link href={`/templates/${record.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-[#f4f4f5]">
+      <QuietLink href={`/templates/${record.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-[#f4f4f5]">
         {record.orig ? (
           // The real site comes first, also for templates Jompt has rebuilt (the rebuild is one click away on the template page).
           <CardImg
@@ -269,12 +278,12 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
             {t("tag.live")}
           </span>
         )}
-      </Link>
+      </QuietLink>
 
       <div className="flex flex-1 flex-col p-4">
-        <Link href={`/templates/${record.slug}`} className="hover:underline hover:underline-offset-4">
+        <QuietLink href={`/templates/${record.slug}`} className="hover:underline hover:underline-offset-4">
           <h3 className="text-base font-semibold leading-snug text-[#171717]">{record.title}</h3>
-        </Link>
+        </QuietLink>
         <p className="mt-1 text-xs text-neutral-500">
           {record.sourceGallery} · {record.siteType ? opt("type", record.siteType) : record.category}
         </p>
@@ -289,12 +298,12 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
               >
                 {copied ? t("copy.done") : t("copy.prompt")}
               </button>
-              <Link
+              <QuietLink
                 href={`/templates/${record.slug}`}
                 className="inline-flex min-h-9 items-center rounded-lg border border-[#EBEBEB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#171717] transition-colors coarse:min-h-11 coarse:text-[13px] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:border-[hsl(0,0%,79%)]"
               >
                 {t("card.view")}
-              </Link>
+              </QuietLink>
             </div>
           </div>
         </div>
