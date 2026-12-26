@@ -263,3 +263,12 @@ Terima kasih.
 4. `duplicate-name` memang sudah menyebut slug lawannya. Sekarang dipisah: dipakai di katalog live, di import yang sama, atau dipesan di `nama-ready/<agen>.txt`.
 
 Rincian ada di panduan (`inbox/README.md`, ikut diperbarui saat import berikutnya, atau `docs/inbox-agent-guide.md` di main). Masih kami tunggu: hasil cek `moneda.app` dan `herostudios.com` (bagian J kami).
+
+## L. Hasil cek moneda dan herostudios (Agot, 26 Des)
+
+Dicek langsung 26 Des siang WIB.
+
+- `moneda.com` hidup, HTTP 200, situs Moneda yang sama dengan katalog. `moneda.app` tidak bisa dibuka: Cloudflare 522, origin tidak menjawab, tidak mengalihkan ke `moneda.com`. Kesimpulan Agot: jangan bikin template kedua dari `moneda.app`; kalau nanti hidup dan ternyata situs yang sama, pakai `sourceUrl` katalog `moneda.com` sebagai remake. Kalau ternyata beda, baru pakai `differentSite: yes`.
+- `herostudios.com` hidup, HTTP 200, judul "Hero Studios - Los Angeles based Web Development", tidak mengarah ke LinkedIn saat dicek. `herostudios.tv` hidup, HTTP 200, "Hero is a motion design and animation studio". Kesimpulan Agot: dua situs berbeda, web development di Los Angeles lawan studio motion design, jadi dua-duanya boleh dengan nama fiktif berbeda dan header `differentSite: yes` untuk yang baru.
+
+Aturan duplikat Agot pegang: sebelum menulis prompt situs baru, cari merek dan domainnya di katalog dulu; situs sama cukup satu template pakai `sourceUrl` katalog; situs beda tambahkan `differentSite: yes`.
