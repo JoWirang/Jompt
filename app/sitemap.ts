@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { store } from "@/lib/store";
+import { listedCards } from "@/lib/store";
 
 // Built once at deploy time, so it costs no CPU on Workers.
 export const dynamic = "force-static";
@@ -13,16 +13,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: p === "" || p === "/templates" ? "daily" : "monthly",
     priority: p === "" ? 1 : p === "/templates" ? 0.9 : 0.3,
   }));
+  // lastModified is the day the template's text last changed (the importer sets it,
+  // also when a remake replaces an old one), so crawlers know which pages to read again.
   const seen = new Set<string>();
-  for (let page = 1; page < 500; page++) {
-    const res = await store.list({ page, perPage: 100, sort: "az" });
-    if (!res.items.length) break;
-    for (const r of res.items) {
-      if (seen.has(r.slug)) continue;
-      seen.add(r.slug);
-      urls.push({ url: `${BASE}/templates/${r.slug}`, changeFrequency: "monthly", priority: 0.6 });
-    }
-    if (res.items.length < 100) break;
+  for (const { card, updatedAt } of await listedCards()) {
+    if (seen.has(card.slug)) continue;
+    seen.add(card.slug);
+    urls.push({ url: `${BASE}/templates/${card.slug}`, lastModified: updatedAt, changeFrequency: "monthly", priority: 0.6 });
   }
   return urls;
 }
