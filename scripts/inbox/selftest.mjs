@@ -256,6 +256,39 @@ ok("the lists for the agents are built from the catalog", () => {
   assert.match(readFileSync(path.join(root, "SINKRON-daftar-prompt.txt"), "utf-8"), /^lapa\/name-reuse \(agot\)$/m);
 });
 
+// One real site, one template: a shared name on another domain is held until the agent says the sites differ.
+put(root, "lapa/twin-dot-io.md", file(fine({ title: "Harbor Fern", sourceUrl: "https://alreadyhere.io/" }), goodPrompt("Harbor Fern")));
+put(root, "lapa/shared-host-one.md", file(fine({ title: "Quill Orchard", sourceUrl: "https://zzqx-one.vercel.app/" }), goodPrompt("Quill Orchard")));
+put(root, "lapa/shared-host-two.md", file(fine({ title: "Cedar Signal", sourceUrl: "https://zzqx-two.vercel.app/" }), goodPrompt("Cedar Signal")));
+run(root, ["--inbox", "inbox", "--apply", "--today", "2026-12-13"]);
+ok("a second domain with a known name is held, two sites on one shared host are not", () => {
+  const r = resultOf(root);
+  assert.deepEqual(r.accepted.map((a) => a.slug), ["shared-host-one", "shared-host-two"]);
+  assert.deepEqual(r.rejected.map((x) => x.reasons[0].code), ["same-name-other-domain"]);
+  assert.match(r.rejected[0].reasons[0].msg, /already-here/);
+});
+run(root, ["--finish", "import-result.json", "--inbox", "inbox"]);
+mkdirSync(path.join(root, "nama-ready"), { recursive: true });
+writeFileSync(path.join(root, "nama-ready", "tole.txt"), "Lantern Moss | another-site\n");
+put(root, "lapa/twin-dot-io.md", file(fine({ title: "Lantern Moss", sourceUrl: "https://alreadyhere.io/", differentSite: "yes" }), goodPrompt("Lantern Moss")));
+run(root, ["--inbox", "inbox", "--apply", "--today", "2026-12-13"]);
+ok("differentSite: yes imports it with a warning, and a reserved name is pointed out", () => {
+  const r = resultOf(root);
+  assert.deepEqual(r.accepted.map((a) => a.slug), ["twin-dot-io"]);
+  assert.ok(r.warnings.some((w) => w.code === "same-name-other-domain"));
+  assert.match(r.warnings.find((w) => w.code === "duplicate-name").msg, /ready stock for another-site \(nama-ready\/tole\.txt\)/);
+});
+run(root, ["--finish", "import-result.json", "--inbox", "inbox"]);
+writeFileSync(path.join(root, "data", "merged.json"), JSON.stringify([{ keep: "already-here", removed: "gone-twin", urls: ["https://alreadyhere.com/", "https://gonetwin.net/"] }]));
+put(root, "lapa/from-old-domain.md", file(fine({ title: "Copper Tide", sourceUrl: "https://gonetwin.net/" }), goodPrompt("Copper Tide")));
+put(root, "lapa/gone-twin.md", file(fine({ title: "Velvet Anchor", sourceUrl: "https://zzqx-three.com/" }), goodPrompt("Velvet Anchor")));
+run(root, ["--inbox", "inbox", "--apply", "--today", "2026-12-14"]);
+ok("a merged address remakes the template that stayed, and a retired slug is not reused", () => {
+  const r = resultOf(root);
+  assert.deepEqual(r.replaced.map((a) => a.slug), ["already-here"]);
+  assert.ok(r.renamed.some((x) => x.slug === "gone-twin-lapa"), JSON.stringify(r.renamed));
+});
+
 // --- git flow (scripts/inbox/ci.sh) --------------------------------------------
 
 console.log("git flow");

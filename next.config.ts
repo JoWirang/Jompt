@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import screenshots from "./data/screenshots.json";
+import merged from "./data/merged.json";
 
 // Keys are matched against route names with picomatch (`contains` mode), so
 // literal "[param]" segments would be read as character classes and never
@@ -23,10 +24,15 @@ const nextConfig: NextConfig = {
   },
   // Screenshots of real sites are served by a second Worker (data/screenshots.json). Addresses from
   // before the move (saved Specs, shared links) are sent there. `next dev` keeps the local files.
+  // Two templates of one real site were merged (data/merged.json): the old page sends visitors
+  // and search engines to the one that stayed.
   async redirects() {
-    return screenshots.host && process.env.NODE_ENV === "production"
-      ? [{ source: "/originals/:file", destination: `${screenshots.host}/originals/:file`, permanent: false }]
-      : [];
+    return [
+      ...merged.map((m) => ({ source: `/templates/${m.removed}`, destination: `/templates/${m.keep}`, permanent: true })),
+      ...(screenshots.host && process.env.NODE_ENV === "production"
+        ? [{ source: "/originals/:file", destination: `${screenshots.host}/originals/:file`, permanent: false }]
+        : []),
+    ];
   },
   // Card screenshots are requested as /thumbs/...webp?v=<hash of the site's
   // HTML>, so a URL never changes content and can be cached for good.

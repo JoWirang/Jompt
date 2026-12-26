@@ -166,6 +166,18 @@ export function brandLabel(host) {
   return parts.length >= 2 ? parts[parts.length - 2] : host;
 }
 
+// Shared hosting: the part in front of it is what tells two sites apart.
+const SHARED_HOSTS = /^(framer\.(website|app|ai|media)|webflow\.io|vercel\.app|netlify\.app|github\.io|myshopify\.com|wixsite\.com|squarespace\.com|super\.site|notion\.site|pages\.dev|web\.app|readymag\.website|cargo\.site)$/;
+
+// The domain of a host and the name it goes by: "press.stripe.com" -> stripe.com, "stripe".
+export function siteName(host) {
+  const parts = host.split(".");
+  const n = parts.length >= 3 && TWO_LEVEL.has(parts[parts.length - 2]) ? 3 : 2;
+  let domain = parts.slice(-n).join(".");
+  if (SHARED_HOSTS.test(domain) && parts.length > n) domain = parts.slice(-n - 1).join(".");
+  return { domain, label: domain.split(".")[0] };
+}
+
 // The fictional brand in a title: "Cinderpeak Studio — Brand and Web Design" -> "Cinderpeak Studio".
 export function brandName(title) {
   return String(title ?? "").trim().split(/\s+[—–|-]\s+|:\s+/)[0].trim();

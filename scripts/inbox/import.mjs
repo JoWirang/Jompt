@@ -13,7 +13,7 @@ import { existsSync, lstatSync, promises as fs } from "node:fs";
 import path from "node:path";
 import {
   GALLERIES, STYLES, AUTHORS, LIMITS, REMOVED_GALLERIES, MOBBIN_REMOVED_MSG, isRemovedHost,
-  parseInboxFile, parseList, urlKey, aliasKey, isGalleryHost, validSlug, idForSlug, brandName, workingNotes,
+  parseInboxFile, parseList, urlKey, aliasKey, isGalleryHost, validSlug, idForSlug, brandName, workingNotes, siteName,
   checkPrompt, tokenSet, makeExcerpt, guessStyle, classifySiteType, mapSiteTypeText, shardName,
 } from "./lib.mjs";
 
@@ -24,7 +24,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 // served by a second Worker) and the free plan allows 20,000 per deploy. The owner set 10,000 records; the
 // build gate (cf:build) is the real check of the asset limit, this stops a runaway batch early.
 const MAX_CATALOG = 10000;
-const KNOWN_KEYS = new Set(["title", "sourceUrl", "siteType", "category", "style", "tags", "author", "foreignCopy"]);
+const KNOWN_KEYS = new Set(["title", "sourceUrl", "siteType", "category", "style", "tags", "author", "foreignCopy", "differentSite"]);
 
 const argv = process.argv.slice(2);
 const opt = (name, def) => {
@@ -83,6 +83,17 @@ async function loadCatalog() {
     const k = urlKey(r.sourceUrl)?.key;
     if (k && !byKey.has(k)) byKey.set(k, r.slug);
   }
+  // Templates merged because they were one real site: every address of that site leads to the one
+  // that stayed, and the slugs taken away stay taken (they redirect).
+  const mergedFile = path.join(DATA, "..", "merged.json");
+  const merged = existsSync(mergedFile) ? await readJson(mergedFile) : [];
+  const retired = new Set(merged.map((m) => m.removed));
+  for (const m of merged) {
+    for (const u of m.urls) {
+      const k = urlKey(u)?.key;
+      if (k && bySlug.has(m.keep) && !byKey.has(k)) byKey.set(k, m.keep);
+    }
+  }
   const sitesManifest = path.join(ROOT, "sites", "manifest.json");
   if (existsSync(sitesManifest)) {
     for (const s of (await readJson(sitesManifest)).sites ?? []) {
@@ -100,7 +111,7 @@ async function loadCatalog() {
     categoryByType[t] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
   }
   const model = JSON.parse(await fs.readFile(path.join(HERE, "site-type-model.json"), "utf-8").catch(() => "{}"));
-  return { manifest, records, bySlug, byKey, shardOf, siteTypes, categoryByType, model };
+  return { manifest, records, bySlug, byKey, retired, shardOf, siteTypes, categoryByType, model };
 }
 
 function documentFrequency(records) {
@@ -153,6 +164,27 @@ async function run() {
   const nameKey = (t) => brandName(t).toLowerCase();
   const holdName = (t, slug) => nameHolders.set(nameKey(t), (nameHolders.get(nameKey(t)) ?? new Set()).add(slug));
   for (const r of cat.records) if (!String(r.id).startsWith("fp-")) holdName(r.title, r.slug);
+  // Names the agents have reserved but not pushed yet: nama-ready/<agent>.txt, "name | slug" lines.
+  const reserved = new Map(); // fictional name (lower case) -> [{ file, slug }]
+  const readyDir = path.join(inboxDir, "..", "nama-ready");
+  if (existsSync(readyDir)) {
+    for (const file of (await fs.readdir(readyDir)).filter((n) => n.endsWith(".txt")).sort()) {
+      if (!lstatSync(path.join(readyDir, file)).isFile()) continue;
+      for (const line of (await fs.readFile(path.join(readyDir, file), "utf-8")).split("\n")) {
+        const [name, slug] = line.split("|").map((x) => x.trim());
+        if (name && slug) reserved.set(name.toLowerCase(), [...(reserved.get(name.toLowerCase()) ?? []), { file, slug }]);
+      }
+    }
+  }
+  // site name -> the sites that carry it, for two domains with one name (brand.com, brand.io)
+  const siteHolders = new Map();
+  const holdSite = (url, slug) => {
+    const host = urlKey(url)?.host;
+    if (!host || isGalleryHost(host)) return;
+    const { domain, label } = siteName(host);
+    siteHolders.set(label, [...(siteHolders.get(label) ?? []), { domain, host, slug, url }]);
+  };
+  for (const r of cat.records) holdSite(r.sourceUrl, r.slug);
 
   const reject = (f, reasons) => result.rejected.push({ path: f.path, reasons });
 
@@ -196,6 +228,7 @@ async function run() {
     if (!existingSlug && cat.bySlug.has(f.name) && urlKey(cat.bySlug.get(f.name).sourceUrl)?.host === src.host) existingSlug = f.name;
     const old = existingSlug ? cat.bySlug.get(existingSlug) : null;
     if (existingSlug && !old) { result.duplicates.push({ path: f.path, of: existingSlug }); continue; }
+    if (old && batchSlugs.has(old.slug)) { result.duplicates.push({ path: f.path, of: old.slug }); continue; }
     if (old && isGalleryHost(src.host) && src.key === src.host) { result.duplicates.push({ path: f.path, of: old.slug }); continue; }
     if (old && old.prompt.trim() === body.trim()) { result.duplicates.push({ path: f.path, of: old.slug, note: "same-prompt" }); continue; }
 
@@ -204,11 +237,26 @@ async function run() {
     if (checks.errors.length) { reject(f, checks.errors); continue; }
     warnings.push(...checks.warnings);
 
+    // A new template whose site shares its name with another domain is often the same site twice, so
+    // it is held until the agent says the two really differ.
+    if (!old && !isGalleryHost(src.host)) {
+      const { domain, label } = siteName(src.host);
+      const twins = (siteHolders.get(label) ?? []).filter((t) => t.domain !== domain);
+      if (twins.length) {
+        const list = twins.slice(0, 3).map((t) => `${t.slug} (${t.host})`).join(", ");
+        if (!/^(true|yes|1)$/i.test(meta.differentSite ?? "")) {
+          reject(f, [{ code: "same-name-other-domain", msg: `${src.host} has the same name as ${list}. If it is the same site, do not add a second template: set sourceUrl to ${twins[0].url} so your file replaces that one. If the sites really differ, add the header line differentSite: yes and push again.` }]);
+          continue;
+        }
+        warnings.push({ code: "same-name-other-domain", msg: `Imported as a different site (differentSite: yes), but the name is shared with ${list}. Check that they are not one site.` });
+      }
+    }
+
     if (isGalleryHost(src.host)) warnings.push({ code: "gallery-url", msg: "sourceUrl is a gallery page, not the real site, so no screenshot of the original can be taken." });
 
     // Slug: unique across the whole catalog (the template URL has no gallery in it).
     let slug = old ? old.slug : f.name;
-    const taken = (s) => cat.bySlug.has(s) || batchSlugs.has(s) || existsSync(path.join(ROOT, "public", "originals", `${s}.webp`));
+    const taken = (s) => cat.bySlug.has(s) || cat.retired.has(s) || batchSlugs.has(s) || existsSync(path.join(ROOT, "public", "originals", `${s}.webp`));
     if (!old && taken(slug)) {
       const base = slug;
       for (const cand of [`${base}-${f.gallery}`, ...Array.from({ length: 20 }, (_, i) => `${base}-${i + 2}`)]) {
@@ -220,8 +268,15 @@ async function run() {
 
     if (old) nameHolders.get(nameKey(old.title))?.delete(slug);
     const others = [...(nameHolders.get(nameKey(title)) ?? [])].filter((s) => s !== slug);
-    if (others.length) warnings.push({ code: "duplicate-name", msg: `The fictional name "${brandName(title)}" is already used by ${others.slice(0, 3).join(", ")}. Pick an unused one (SINKRON-nama-terpakai.txt).` });
+    const held = (reserved.get(nameKey(title)) ?? []).filter((x) => x.slug !== slug && x.slug !== f.name);
+    const clashes = [
+      [others.filter((s) => !batchSlugs.has(s)), (list) => `used in the live catalog by ${list}`],
+      [others.filter((s) => batchSlugs.has(s)), (list) => `used in this same import by ${list}`],
+      [held.map((x) => `${x.slug} (nama-ready/${x.file})`), (list) => `reserved as ready stock for ${list}`],
+    ].filter(([list]) => list.length).map(([list, say]) => say(list.slice(0, 3).join(", ")));
+    if (clashes.length) warnings.push({ code: "duplicate-name", msg: `The fictional name "${brandName(title)}" is ${clashes.join("; ")}. Pick an unused one (SINKRON-nama-terpakai.txt).` });
     holdName(title, slug);
+    if (!old) holdSite(meta.sourceUrl.trim(), slug);
     const marks = workingNotes(body);
     if (marks.notes || marks.indonesian) warnings.push({ code: "working-notes", msg: "The prompt still has working notes or Indonesian text. It is published as it is, so remake it without them." });
 

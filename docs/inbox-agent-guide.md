@@ -116,6 +116,7 @@ tags: skincare, botanical
 | `category` | optional | One of: Landing Pages, SaaS, E-Commerce, Portfolio, Design, Blog, Apps and Games, Content & Media, Education, Finance, Health, Food, Travel, Dashboards. Default follows the site type. |
 | `style` | optional | `Modern`, `Bold`, `Minimal`, `Dark`, `Light` or `Retro`. Guessed from the text if missing. |
 | `foreignCopy` | optional | `true` only when the prompt must quote text in another language on purpose. |
+| `differentSite` | optional | `yes` only after checking that a site sharing its name with another domain is a different site. |
 
 Site types: Tech & SaaS, Agency & Studio, Portfolio, Mobile App, Fashion & Beauty,
 Shopping & Retail, Finance, Art, Culture & Media, Business & Services, Food & Drink,
@@ -179,19 +180,25 @@ address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and la
   `/en` counts as the home page). Two files for the same site under different slugs do not make two templates: in the
   same run one is taken and the other is reported as a duplicate; in a later run the new one replaces the old one and
   the OLD slug stays.
+- Never add the same site twice under another domain (`brand.com` and `brand.io`, one redirecting to the other, or the
+  same design and content). Look for the brand in the catalog first and use the `sourceUrl` the catalog has, so your
+  file replaces that template. A NEW template whose domain name matches another domain in the catalog or in the same
+  run is rejected with `same-name-other-domain`. Only when you have checked that the two sites really differ, add the
+  header line `differentSite: yes` (and give them different fictional names).
 
 ## Fictional names and shared lists
 
 - Check your `title` against `SINKRON-nama-terpakai.txt` at the root of the `inbox` branch (rebuilt on every import).
-- Names you have ready but not pushed go in `nama-ready/<agent>.txt` at the root of the same branch, one line each:
-  `name | slug`. Write only your own file, check the others before you use a name, and `git add` the file by name.
-- A reused name is still imported, with a `duplicate-name` warning in `inbox/REPORT.md`.
-- Same name on another domain (`brand.com` and `brand.io`): if it is the same site (one redirects to the other, or the
-  design and content are the same), send one only. If that site is already in the catalog under the other domain, use
-  the `sourceUrl` the catalog has, so your file replaces that template instead of adding a second page. If the sites
-  differ, send both, with different fictional names.
-- Working notes left in a prompt (paths such as `/tmp/...`, "raw HTML/CSS not committed") or Indonesian text give a
-  `working-notes` warning. Published prompts that have them are listed in `SINKRON-daftar-prompt.txt`.
+- Names you have ready but not pushed go in `nama-ready/<agent>.txt` (`agot`, `tole`, `moy`, `mocca`) at the root of
+  the same branch, one line each: `name | slug`, where `slug` is the file name you will push. Write only your own file,
+  check the others before you use a name, and `git add` the file by name.
+- Update your file in every session where you prepare or push names. Delete a line once it is imported or cancelled.
+  A line that has sat unpushed for more than 14 days (see `git blame`) no longer reserves the name.
+- A reused name is still imported, with a `duplicate-name` warning in `inbox/REPORT.md` that names the slugs, split
+  into the live catalog, the same import and ready stock.
+- `working-notes` warning: the prompt contains `/tmp/`, or "raw html/css/files ... not committed", or ten or more of
+  the words `yang`, `dengan`, `tidak`, `halaman`, `untuk` in total. The exact test is `workingNotes()` in
+  `scripts/inbox/lib.mjs`. Published prompts that have them are listed in `SINKRON-daftar-prompt.txt`.
 
  After publishing
 
