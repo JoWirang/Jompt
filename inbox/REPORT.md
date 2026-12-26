@@ -1,54 +1,259 @@
 # Inbox import report (2026-12-26)
 
-- Imported: **40**
-- Replaced (remakes that overwrote the old template of the same site): **40**
+- Imported: **198**
+- Replaced (remakes that overwrote the old template of the same site): **198**
 - Duplicates (already in the catalog or twice in the inbox, removed): **0**
-- Rejected (fix and push again, see below): **0**
-- Catalog size: 4408 -> 4408
+- Rejected (fix and push again, see below): **2**
+- Catalog size: 4403 -> 4403
 
-Imported per gallery: awwwards 7, cssda 12, godly 4, landbook 3, lapa 8, onepagelove 3, siteinspire 3
+Imported per gallery: awwwards 34, cssda 58, godly 14, landbook 26, lapa 32, onepagelove 17, siteinspire 17
+
+## Rejected
+
+Each file was moved to `inbox/_rejected/<gallery>/<slug>.md` with a `.reasons.txt` next to it. Fix it and push it to `inbox/<gallery>/<slug>.md` again.
+
+- `awwwards/aimees-papercraft-world.md`
+  - `brand-in-prompt`: The prompt still contains the original name "papercraft". Replace it with the fictional brand.
+- `cssda/numa.md`
+  - `bad-title`: Title must be 2-80 characters.
 
 ## Replaced (remake of a site already in the catalog)
 
 Same slug, id and address; text, title, tags and labels were replaced.
 
-- `new-genre-studio`: `Papertrail` -> `Cinderpeak Studio — Brand and Web Design` (old live preview removed, the page shows the original site)
-- `nitex`: `Bramble & Oak Systems` -> `Stitchline — Fashion Supply at Real-Time Speed` (old live preview removed, the page shows the original site)
-- `nk-studio`: `Folio System` -> `Atelier Brume — Twenty Years Inspired by People`
-- `no-art`: `Velora Plus` -> `Untitled Frequency — Secret Lineups, Loud Rooms`
-- `noomo-storytelling`: `Draftline` -> `Thistledown Quill — The Craft of Digital Fables` (old live preview removed, the page shows the original site)
-- `normal-is-boring`: `Threadline` -> `Casa Ladera — Homes That Refuse the Ordinary`
-- `northmere-capital`: `Northmere Capital` -> `Quiet Ledger — Deal Managers Investing One Company at a Time`
-- `nas-studios`: `VoxelForge Collective` -> `Loopframe Studio — Short Videos That Travel Far` (old live preview removed, the page shows the original site)
-- `nassau-county-tourism`: `Passage Co` -> `Saltmeadow Shores — A Coastal County Visitor Guide`
-- `nato-innovation-fund`: `Metrik` -> `Horizon Deeptech Fund — Capital for Shared Resilience` (old live preview removed, the page shows the original site)
-- `netchex-payroll`: `PulseGrid Works` -> `Payhaven Ledger — Payroll and Tax, Run in Minutes` (old live preview removed, the page shows the original site)
-- `neuroform`: `Synapse Forge` -> `Vantrelle — A Breathing Shell for Thin Air` (old live preview removed, the page shows the original site)
-- `nexalume-api`: `Nexalume` -> `Lumen Relay — One API for Image, Video and Audio Generation`
-- `niko-vassilis`: `Niko Vassilis` -> `Dorian Marlow — One Hand Back, Full Court Forward`
-- `nobl-io`: `Camber Design Nine` -> `Vervet Partners — Organisational Change, Made Together`
-- `noho`: `Kanso Objects Digital` -> `Talvion Chairworks — Flexible, Playful Furniture for Modern Rooms`
-- `nooks-ai`: `KinetixOps North` -> `Callvera — Revenue Agents for Human Sellers`
-- `noor-ashford-breathwork`: `Noor Ashford` -> `Sabeline Row — Breath, Sound and Slow Healing`
-- `northlight-studio`: `Northlight` -> `Veloraine Studio`
-- `mythology`: `Iris Lindholm One` -> `Fableworks — An Independent Studio for Big, Strange Brand Work`
-- `nat-nin`: `Loom & Field House` -> `Maison Verrelle — The Art of Giving in Leather`
-- `newtab`: `Folio System Works` -> `Pinkpage Studio — A Visual Design Studio in One Screen`
-- `no-ideas`: `Type & Grid Works` -> `Second Thought — A Studio With Nothing to Prove`
-- `myfondue`: `Solstice Roasters Craft` -> `Velvet Pot Atelier — Build Your Own Melted-Cheese Evening`
-- `neycher`: `Nori Pantry Nine` -> `Petalline — Gentle Intimate Care for Every Stage`
-- `nickvelten-nl`: `Cinder Press Plus` -> `Marlow Fenwick — Builder and Investor`
-- `mycelium-muse`: `Mycelium Muse` -> `Understory Wall — A Room of Framed Works`
-- `natroceutics`: `Ridgeline 96` -> `Phytova Collective — Nature-Led Therapeutics, Without Compromise` (old live preview removed, the page shows the original site)
-- `neocraft-lab`: `Neocraft Lab — Wearable Tech Accessories Store` -> `Chromefossil Lab — Algorithmic Printed Jewellery and Accessories`
-- `nivedha-nirmal`: `Studio Vesper East` -> `Ishara Venn — Multidisciplinary Designer for Brands, Spaces and Stories` (old live preview removed, the page shows the original site)
-- `nocturne-studio`: `Nocturne Studio` -> `Selvane — Design-Led Creative Company, Day and Night`
-- `northbank-studio`: `Northbank Studio` -> `Vermilion Yard Studio — Brand, Web and Development`
-- `northlens`: `Northlens` -> `Signalharbor — Web Intelligence for Safer Teams`
-- `northline-digital`: `Northline Digital` -> `Pressline Works`
-- `near`: `Strata Treasury 69` -> `Omnivault — One Confidential Account for Every Market`
-- `new-industrials`: `Fieldnotes 84` -> `Ironfield Review — Design for the Builders of Heavy Things`
-- `noizio`: `PulsePlay House` -> `Soundroom Drift — Ambient Mixer for Focus and Sleep`
-- `muesli`: `Studio Curriculum Plus` -> `Marginalia — Talk With What You Read`
-- `naranjo-etxeberria`: `Mateo Cruz Systems` -> `Grille Works — Graphic Design in Constant Change` (old live preview removed, the page shows the original site)
-- `neuarmy-com`: `Kanso Objects 39` -> `Bannerfield Studio — Work` (old live preview removed, the page shows the original site)
+- `21hrs-on-the-moon`: `Alder Systems` -> `One Night on Selene — Lunar Surface Atlas` (old live preview removed, the page shows the original site)
+- `2xa-studio`: `Atelier Nord Studio` -> `Vector & Void — Computational Design Studio` (old live preview removed, the page shows the original site)
+- `ai-in-design-report-2026`: `VantageGrid` -> `The Machine-Readable Design Census 2027` (old live preview removed, the page shows the original site)
+- `aircenter`: `Northbound` -> `Velora Heights — Premium Workspace Towers` (old live preview removed, the page shows the original site)
+- `alethia`: `Kestrel Works One` -> `Verdia Carbon Intelligence` (old live preview removed, the page shows the original site)
+- `art-here-richard-mille`: `Clearway` -> `Vespera Prize — Beneath the Dome of Shadows` (old live preview removed, the page shows the original site)
+- `ashley-brooke-cs`: `Studio Vesper` -> `Kestrel & Vale — Creative Studio for Campaigns and Film` (old live preview removed, the page shows the original site)
+- `balmoral-running`: `Kopi Senja Works` -> `Northmere Running — Cold Season Garments` (old live preview removed, the page shows the original site)
+- `bleibtgleich-26`: `Iris Lindholm` -> `Varra Studio — Interface Designer and Creative Developer` (old live preview removed, the page shows the original site)
+- `breakthrough-energy`: `MetricFlow` -> `Voltfield — Clean Energy Innovation Platform` (old live preview removed, the page shows the original site)
+- `busy-bee-honey`: `Loom & Field` -> `Amber Hollow` (old live preview removed, the page shows the original site)
+- `caeli-energie`: `Bramble Labs Group` -> `Verdara — Low-Carbon Cooling Without the Outdoor Box` (old live preview removed, the page shows the original site)
+- `nrg`: `Harbor Craft Collective` -> `Amperra Business Energy`
+- `oimachi`: `KinetixOps Prime` -> `Kestrel & Field — Brand Identities, Websites and Independent Products` (old live preview removed, the page shows the original site)
+- `oryzo-ai`: `LatticeCore` -> `Corkmind — The Absurdly Intelligent Coaster`
+- `outfit`: `Rivulet Ceramics` -> `Offregister — Graphic Apparel With a Grid Problem`
+- `pantheon-media-group`: `Signal Press` -> `Obsidian Reel Collective`
+- `pensatori-irrazionali`: `Kestrel Works` -> `Theorem Atelier`
+- `pieterkoopt`: `Beacon Labs Systems` -> `Marlowe Canvas — Selling a Painting With Its Story Intact`
+- `pippa-layered-typeface`: `Pippa — A Layered Display Face` -> `Patchwork Letters — A Layered Typeface Stitched Like Cloth`
+- `ponpon-mania`: `Lumen Craft Group` -> `Velvet Ewe Parade`
+- `pxpush`: `PX Rule & Space Prime` -> `Dept Nine` (old live preview removed, the page shows the original site)
+- `quiet-cubes`: `Rivulet Ceramics Works` -> `Hushhaven`
+- `radaville`: `Chronicle Nine` -> `Velden Studio — Interiors, Direction and Brand Worlds` (old live preview removed, the page shows the original site)
+- `radian`: `Lumen Craft Studio` -> `Tarnwick Moto — Electric Trail Machine, Built for the Rough`
+- `razorpay-sprint-26`: `Halcyon Co Digital` -> `CobaltLaunch` (old live preview removed, the page shows the original site)
+- `realevate`: `Solstice Works` -> `Marenna`
+- `revelatio-studio`: `Folio System Collective` -> `Umbra Outline Studio` (old live preview removed, the page shows the original site)
+- `revo-esim`: `Nori Pantry Group` -> `Pinkroute Roaming`
+- `rory-vale`: `Rory Vale` -> `Needlework Studio Vinyl Portfolio`
+- `rpa-comunicacion`: `Type & Grid` -> `Vela Norte — Brand Events That Stay With People` (old live preview removed, the page shows the original site)
+- `sakazuki`: `Ridgeline Works` -> `Chawan Circle — Unlocking Hidden Craft`
+- `seventeen`: `Atelier Nord Works` -> `Halflight — A Creative Agency in Black, White and Warm Grey` (old live preview removed, the page shows the original site)
+- `shed`: `Klara Holm West` -> `Caldervane Atelier — Brands Built Through Place` (old live preview removed, the page shows the original site)
+- `1minus1`: `NightRun House` -> `OffByOne Studio`
+- `accentra`: `Vectora Collective` -> `Dotfield Studio`
+- `agr-studio`: `Alder Grove Studio` -> `Northline Studio — B2B Brand and Web Studio`
+- `alexis-sejourne`: `Tessa Mercer` -> `Milo Varenne` (old live preview removed, the page shows the original site)
+- `altgage`: `Beacon Wealth` -> `Fernway Home Loans` (old live preview removed, the page shows the original site)
+- `amoscimpean`: `Oakhaven Studio Works` -> `Maren Holt — Independent Design Practice` (old live preview removed, the page shows the original site)
+- `apex-countertops`: `Lumen Craft Plus` -> `Summit Stoneworks — Countertop Fabrication & Installation` (old live preview removed, the page shows the original site)
+- `aurelia-dawn-foundation`: `Aurelia Dawn Foundation` -> `Verdant Dawn Foundation — Women's Education Grants`
+- `azure-haven-lounge`: `Azure Haven — Lounge Ship` -> `Azure Haven Lounge — Private Charter Lounge Ship`
+- `bandit-insights`: `Bandit Insights` -> `Tallyfern Plain-Language Website Analytics`
+- `beaukelsey`: `Aurelia Lab Plus` -> `Hi, I'm Milo — a password-gated product-design portfolio entrance`
+- `belka-strelka`: `Cinder Works Plus` -> `Pippa & Sable — The Long Way to the Moon`
+- `br-lk`: `OpenDesk Learn North` -> `Northgate Formation — Company Registration Abroad`
+- `brand2game`: `PulsePlay` -> `LoopPlay — Match-Three Branded Game Demo`
+- `brocoders`: `BriefcaseOps Collective` -> `Northforge Systems — Application Modernisation Studio`
+- `northobject-com`: `Solstice Works Lab` -> `Hinata Commons — One Wish, Many Everyday Forms`
+- `northpeak-cloud`: `Northpeak Cloud` -> `Spendhaven Ledger — Infrastructure Finance Platform`
+- `nospr`: `Currents Media Studio` -> `Ostravane Philharmonic — Concert Hall and Orchestra`
+- `notestock`: `Notestock` -> `Inkstock Atlas — A Card Grid for Curious Notes`
+- `novapharm`: `Vespera Co` -> `Brighthaven Remedies — Bringing Care Closer`
+- `numra-systems`: `Numra Systems — Software That Runs After Launch` -> `Vostrel Systems — Software Built, Tailored and Run After Launch`
+- `ogud-urbanex-shift`: `Beacon Learning` -> `Roomshift Atlas — Thirty Years of City Rental, Reimagined`
+- `ohako`: `Broadsheet Press` -> `Crateprint — Your Music Taste in Sixteen Types`
+- `orbit-atelier`: `Orbit Atelier` -> `Tern and Volume — Brand, Digital and Motion Studio`
+- `orbit-nine`: `Orbit Nine — Cosmic Voyage Studio` -> `Year 2041 — A Builder Voyage, Freelance Web Developer Portfolio`
+- `overlord-ai`: `NightRun 34` -> `Questlantern Companion — A Live Guidebook Beside Your Game`
+- `paidwell`: `Paidwell` -> `Settlora`
+- `patricia-faure`: `Haven Supply Plus` -> `Mireille Voss — Fine Art Photography` (old live preview removed, the page shows the original site)
+- `pawprint-futures-report`: `Pawprint Futures - A Design Trends Report` -> `Tideglass Atlas — A Sensory Design Report`
+- `peakfuel-institute`: `Peakfuel Institute — Fuel the Science of Sport` -> `Peakform Institute — Hydration and Sport Science`
+- `pixeldeck`: `Pixeldeck — Free Mac Arcade Console` -> `Quartervault`
+- `pixhaven`: `Pixhaven` -> `Qorvia — The Private Image Toolkit That Runs on Your Device`
+- `plastic-ocean`: `Atlas Courses` -> `Brineledger — Nothing Vanishes, It Only Scatters` (old live preview removed, the page shows the original site)
+- `primal-instinct`: `Nori Pantry Craft` -> `Veldt Signal — Where Old Stone Meets New Signal`
+- `prism-avatar-studio`: `Prism Avatar Studio` -> `Neonharbour — Avatars, a Sunlit Novel and a Trading Game`
+- `prism-relay`: `Prism Relay` -> `Lumenpost — Agent Messaging for Everyday Chat Apps`
+- `pro-trim`: `Framehouse West` -> `Clearcoat Atelier` (old live preview removed, the page shows the original site)
+- `promptforge`: `Promptforge` -> `RemixMint`
+- `pulse-canvas`: `Pulse Canvas` -> `Signal Garden Studio`
+- `quartz-os`: `Quartz OS` -> `Lumen Pane OS`
+- `quillon`: `Quillon` -> `Pennon`
+- `railhead-studio`: `Railhead Studio` -> `Platform Amber`
+- `ranklight-console`: `Ranklight Console` -> `Plainrank Console`
+- `rauk-vaghr`: `Craft Cohort Press` -> `Emberveil Archive`
+- `reseau-teria`: `Velora Systems` -> `Centimark — Centimetre Positioning, Live`
+- `restless-press`: `The Restless Press` -> `Unquiet Hours Press Literary Home`
+- `ribbit`: `Folio System Craft` -> `Lilypad Leap — A Curious Motion Agency`
+- `riddle-society`: `Riddle Society` -> `Grailveil — Sealed Drops, Live Bids and Reborn Customs`
+- `rind-headless`: `Rind Components` -> `Pell Headless Components`
+- `rinkbound-tours`: `Rinkbound Tours — Hockey Trips for Schools and Teams` -> `Glaceline Rink Journeys — Ice-Team Tours for Schools and Clubs`
+- `risen-studio`: `Risen Studio` -> `Aurifield — Digital Studio for Memorable Websites`
+- `risk`: `Tessa Mercer Lab` -> `Emberreel — Moving Image Studio`
+- `rivermouth-clubhouse`: `Rivermouth Clubhouse` -> `Slackwater House — A Quiet Residence by the Water`
+- `robbert-lokhorst`: `Studio Vesper Collective` -> `Talvren Alvari — Front-End Developer Portfolio`
+- `rodina-hotels`: `Meridian Hotel Alliance` -> `Severine Alliance — Hotels, Wellness Clubs and Restaurants`
+- `rooks-team`: `OpenDesk Learn` -> `Kestrel Works — Web Development for Design Studios`
+- `sablewood-studio`: `Sablewood Studio` -> `Orrery Reel — Motion Design and Kinetic Objects`
+- `second-nature-studio`: `Second Nature Studio` -> `Second Signal Studio — Senior Product Team, Priced Up Front`
+- `099-supply`: `Morrow Objects Studio` -> `042 Supply Archive`
+- `bojka-studio`: `Index Weekly Digital` -> `Lanternmark Studio — Perfect Visibility for Brands`
+- `bongusta`: `Morrow Objects North` -> `Polder Stripe — Colourful Textiles for Bath, Bed and Home`
+- `break-maiden`: `Rule & Space One` -> `Vesper & Vine — Branding, Packaging and Illustration Studio`
+- `bryn-taylor`: `Haven Supply House` -> `Ellis Rowan — Freelance Product and Website Designer`
+- `panic`: `Axis Collective Plus` -> `Chromatic Fable Studio`
+- `pryzm`: `Atelier Nord Prime` -> `Halofield Studio`
+- `reboot`: `OpenDesk Learn Co` -> `SecondSignal Studio`
+- `redis`: `Module Nine North` -> `Garnet and Grain`
+- `rerun`: `KinetixOps House` -> `Replayfield — Robotics Data Foundations`
+- `resident`: `Cairn Provisions Craft` -> `Vesper Row — Furniture and Lighting, Quietly Composed`
+- `robot`: `Vespera 58` -> `Vantara Motion — Autonomous Machines for Now, Not Someday`
+- `serro`: `Driftless Group` -> `Northloop Relay — A Dedicated Agent for Every Technical Programme` (old live preview removed, the page shows the original site)
+- `set-space`: `VantageGrid Press` -> `Scoutledger — Every Scouted Place, Kept in One Private Library` (old live preview removed, the page shows the original site)
+- `bluewave`: `Ridgeline Studio` -> `Tidefield Energy — Solar and Storage on Working Land`
+- `brentano`: `Pebble Craft Group` -> `Maren & Moor — Natural Care Products and Herbal Teas`
+- `brucira`: `Folio Essays Lab` -> `Kavora — Design and Development Agency`
+- `candidpro`: `Ridgeline 28` -> `LumaAlign Clear Aligners`
+- `cash-app-families`: `ArcadeNine Group` -> `Fernpay Families — Money App and Card for Kids and Teens`
+- `flatfair`: `Metrik Co` -> `Keyhaven — Rental Deposits, Simplified`
+- `fuzerx`: `KinetixOps Collective` -> `LumenCare Pharmacy Platform for Modern Care Teams`
+- `notarize`: `Kestrel Works 33` -> `Sealpoint — Online Notary, Anywhere and Anytime`
+- `nuraform`: `OrbitDesk Prime` -> `Quillprompt`
+- `olaf`: `Hearth & Mill Craft` -> `Northbound Friends — Clothing for Shared Days`
+- `overflow`: `VergeCloud East` -> `Storycurrent — Interactive User Flows for Design Teams`
+- `p448`: `Bramble & Oak Craft` -> `Sartoria Stride — Handcrafted Sneakers With a Distressed Sole`
+- `paloceras`: `Sable Goods Collective` -> `Sculpted Sight Atelier`
+- `pattaraphan`: `Arunika Prime` -> `Blush Meridian Atelier — Jewellery That Feels Good on Your Skin`
+- `port-tanger`: `Pebble Craft Co` -> `Saffron Quay Eyewear` (old live preview removed, the page shows the original site)
+- `prismic-io`: `LatticeCore Nine` -> `Fieldpage — Prompt New Pages, Ship New Journeys` (old live preview removed, the page shows the original site)
+- `pylon`: `Traceline Digital` -> `RelayNest — Agentic Support Desk`
+- `ramon-gilabert`: `Maren Lind Works` -> `Elian Voss — Interaction Designer`
+- `recurrr-com`: `BeaconStack North` -> `Loopletter`
+- `redsbaby-com-au`: `Kanso Objects 38` -> `Wrennest`
+- `remarkable`: `Alba Botanicals Digital` -> `Marginquiet — Paper Tablets for Focused Work`
+- `risekombucha-com`: `Loom & Field Group` -> `Fizzwell Ferments — Sparkling Fermented Tea, Bottled Bright`
+- `rouje`: `Cairn Provisions Two` -> `Maison Velourine Parisian Fashion Store`
+- `rouvenat`: `Morrow Objects Lab` -> `Atelier Cendre Circular Jewellery Storefront`
+- `schwankhalle-de`: `Meridian Studio 33` -> `Tidehall — Winter Greetings from the Swaying Hall`
+- `seneca`: `Pebble Craft East` -> `Harlan Rowe — Versatile Clothing for Home, Office and World` (old live preview removed, the page shows the original site)
+- `not-real`: `Camber Design House` -> `Fableframe — Independent Design-Driven Creative House` (old live preview removed, the page shows the original site)
+- `nudge`: `OrbitDesk One` -> `Quillstep Care` (old live preview removed, the page shows the original site)
+- `null-studio`: `Index Weekly Press` -> `Blankfield Works` (old live preview removed, the page shows the original site)
+- `oddit`: `Fieldnotes Nine` -> `Tweakline — Conversion Audits for Fast-Moving Stores`
+- `off-menu`: `Rule & Space House` -> `Second Course — Brand Strategy and Design Studio`
+- `paperpillar`: `Fieldnotes Collective` -> `Foxglove Pixel Atelier` (old live preview removed, the page shows the original site)
+- `parable`: `Threadline Plus` -> `Fablefield Capital — Stories That Build Companies` (old live preview removed, the page shows the original site)
+- `patrick-david`: `Dispatch Press West` -> `Maroon Atlas Studio — Design, Create, Astonish`
+- `paul-macgregor`: `Forma Studio Craft` -> `Quillframe — Selected Work of a Digital Designer`
+- `paytext`: `PayText` -> `Kitepay — Send Money by Chat`
+- `pebble-house`: `Pebble House` -> `Curio Cove`
+- `people-made-machines`: `Ridgeline 92` -> `Harbourline Judgement — Senior AI Engineers for Production Systems`
+- `persona-vault`: `Persona Vault — Your Identity, Money and World in One Place` -> `Halocanvas`
+- `phillip-lee`: `Aurelia Lab Digital` -> `Silas Fenmore`
+- `pienso`: `RelayFlow Nine` -> `Lexora Field — Language Models Your Experts Can Shape`
+- `pikkas`: `Foundry School Works` -> `Cloverfield Early Years`
+- `pipe`: `LatticeCore Studio` -> `Ledgerline — Embedded Finance for Platforms`
+- `practical-ui`: `Kern & Measure Works` -> `Clearform Interface Logic Guide`
+- `qatchup`: `Alder Systems 70` -> `ListenLoop — User Feedback Widget`
+- `quatrecentquatre`: `Type & Grid House` -> `Fourfold Studio`
+- `racepoint`: `Module Nine Studio` -> `Meridian Earned` (old live preview removed, the page shows the original site)
+- `react-email`: `Solstice Works 13` -> `Postforge` (old live preview removed, the page shows the original site)
+- `readily`: `Stackline 19` -> `ClearClause` (old live preview removed, the page shows the original site)
+- `regeneration`: `Currents Media West` -> `Silverreel Archive` (old live preview removed, the page shows the original site)
+- `rendezvous-barbers`: `Kanso Objects Two` -> `Taperline Barbers — Five Shops, One Chair at a Time`
+- `restate`: `Clearway 32` -> `Duravane Durable Runtime Landing`
+- `riera`: `Vectora Craft` -> `Verdara Landscape Studio`
+- `ruby`: `Lumen Craft Craft` -> `Vireo — A Programmer Best Friend Since 1995`
+- `sarah-oh`: `Kestrel Studio Collective` -> `Mira Vale — Motion and 3D Illustration Portfolio`
+- `scrap-reel-studio`: `Scrap Reel Studio` -> `Tumblemill Reel Studio — Films With Backbone`
+- `sebastian-curi`: `Klara Holm Systems` -> `Pigment Parade — Illustrator Portfolio in Stacked Pages`
+- `sharplink`: `SignalBoard` -> `Quaystone Reserve`
+- `olivier-guillard`: `Monolith Atelier 68` -> `Caspar Veldman — Designer and Developer for Quiet Interfaces`
+- `onlook`: `PulsePlay 35` -> `Gatewatch Menu Bar`
+- `orman-clark`: `Tomasz Novak Plus` -> `Tobias Wren — Designer, Tags Still On`
+- `peekinsights-co`: `Nori Pantry 69` -> `Lantern Metrics`
+- `people-and-blogs`: `Folio Essays Studio` -> `The Friday Letterbox — Weekly Interviews With Personal Site Makers`
+- `pinn`: `Forma Lab One` -> `Quillwork Studio`
+- `pixel-pushers`: `LatticeCore 77` -> `Tumblehill Assembly`
+- `printable-mockups`: `Traceline 70` -> `Paperframe Studio — Drag, Print and Sketch Wireframes`
+- `project-turntable`: `Bramble Labs 95` -> `Platter Parade`
+- `rain-drops-justabayet-com`: `Arjun Mehta Systems` -> `Pluvia Orb — Seven Frames in the Rain` (old live preview removed, the page shows the original site)
+- `refined`: `Kern & Measure Studio` -> `Northforge Studio` (old live preview removed, the page shows the original site)
+- `ritual`: `Chronicle Nine Collective` -> `Kindredform — Brand Systems and Digital Experiences`
+- `rog-ie`: `Henrik Solberg Studio` -> `Milo Hart — Designer, Artist and Developer`
+- `sarah-matt-wedding`: `Solstice Works 73` -> `Wren and Theo — A Winding-Road Wedding` (old live preview removed, the page shows the original site)
+- `select26`: `Ridgeline 802` -> `Pixelledger Forum — A Curated Day of Builder Talks` (old live preview removed, the page shows the original site)
+- `sf-tech-week`: `Civic Academy North` -> `Fogline Builders Week` (old live preview removed, the page shows the original site)
+- `shelf`: `BriefcaseOps 79` -> `Tuckaway — Everything You Saved, Finally Findable`
+- `nr2154`: `Cinder Press 47` -> `Osker Braddock — Strategic Creative Studio`
+- `oath-biome`: `Lumen Craft 43` -> `Sowline Soil`
+- `offf-barcelona`: `Sightline Nine` -> `Cartwheel Assembly — Three Days of Design in Motion`
+- `office-benganz`: `Elena Vance 73` -> `Marginlight Office — Editorial Design for Culture and Brands`
+- `olivia-plender`: `Nolan Reyes 94` -> `Maren Holloway — Works in Print, Sound and the Classroom`
+- `our-place`: `Nori Pantry House` -> `Embertable — Cookware for Gathered Tables`
+- `outline`: `Note & Type One` -> `Quietframe Studio — Brand Identity, Naming and Print`
+- `pear-no`: `Axis Collective Two` -> `Northvane`
+- `plot-twisters`: `PulsePlay Works` -> `Storyfold Collective — Personal Storytelling as Play`
+- `pluto-pillow`: `Sable Goods Studio` -> `Snoozewell — A Pillow Custom-Built Just for You`
+- `pure-sunfarms`: `Beacon Labs 391` -> `Glasmere Glasshouse`
+- `rafael-de-cardenas`: `Papertrail Craft` -> `Odette Larkspur Ltd`
+- `robertas`: `Solstice Works 37` -> `Forno Fiamma — Wood-Fired Pizza Restaurants`
+- `sakara-life`: `Loom & Field Digital` -> `Verdelle — Plant-Based Nutrition, Delivered Fresh`
+- `sam-thies`: `Sora Takahashi Lab` -> `Zinnia Ashvale — Visual Stories in Still and Motion`
+- `samuel-medvedowsky`: `Kestrel Studio 28` -> `Theron Vasker — Interface Designer and Craft Specialist`
+- `scullion-architects`: `Camille Laurent North` -> `Quarryline Architecture — Creative Construction, Quietly Confident`
+
+## Site type was guessed with low confidence
+
+Add `siteType:` to the header to set it yourself.
+
+- `21hrs-on-the-moon` -> Music, Film & Entertainment
+- `bluewave` -> Real Estate & Architecture
+
+## Warnings (imported anyway)
+
+- `21hrs-on-the-moon` `unknown-site-type`: siteType "other" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `2xa-studio` `unknown-site-type`: siteType "agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `ai-in-design-report-2026` `unknown-site-type`: siteType "Editorial" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
+- `art-here-richard-mille` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `ashley-brooke-cs` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `accentra` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `alexis-sejourne` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `amoscimpean` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `apex-countertops` `unknown-site-type`: siteType "Architecture & Interiors" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Real Estate & Architecture".
+- `aurelia-dawn-foundation` `unknown-site-type`: siteType "Nonprofit & Community" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Business & Services".
+- `azure-haven-lounge` `phone`: A phone number was found; use a fictional one.
+- `azure-haven-lounge` `unknown-site-type`: siteType "Travel & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
+- `belka-strelka` `unknown-site-type`: siteType "Media & Publishing" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
+- `second-nature-studio` `duplicate-name`: The fictional name "Second Signal Studio" is used in the live catalog by second-signal-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `099-supply` `unknown-site-type`: siteType "E-commerce & Retail" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `bojka-studio` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `bongusta` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `bryn-taylor` `duplicate-name`: The fictional name "Ellis Rowan" is used in the live catalog by widmanski, ellis-rowan. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `bluewave` `unknown-site-type`: siteType "Other" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `candidpro` `unknown-site-type`: siteType "Product" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `flatfair` `duplicate-name`: The fictional name "Keyhaven" is reserved as ready stock for stytch (nama-ready/mocca.txt). Pick an unused one (SINKRON-nama-terpakai.txt).
+- `flatfair` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `fuzerx` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Music, Film & Entertainment, Fashion & Beauty, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `ramon-gilabert` `duplicate-name`: The fictional name "Elian Voss" is used in the live catalog by elian-voss. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `rendezvous-barbers` `phone`: A phone number was found; use a fictional one.
+- `ruby` `duplicate-name`: The fictional name "Vireo" is used in the live catalog by vireo-dual-time. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `sarah-oh` `duplicate-name`: The fictional name "Mira Vale" is used in the live catalog by designarchive, mira-vale, mira-vale-portfolio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `refined` `duplicate-name`: The fictional name "Northforge Studio" is used in the live catalog by evolve. Pick an unused one (SINKRON-nama-terpakai.txt).

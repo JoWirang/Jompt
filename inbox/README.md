@@ -41,9 +41,10 @@ cd jompt-inbox
 git config user.name "JoWirang" && git config user.email "368435522+JoWirang@users.noreply.github.com"
 ```
 
-The branch is public, so commit as `JoWirang` with its GitHub `...@users.noreply.github.com` address (`368435522+JoWirang@users.noreply.github.com`), never a real email address.
+The branch is public. The identity above is preferred; a commit that carries the account owner's own name and email is also fine.
 
-This branch only contains the `inbox/` folder. Push to `inbox` and nowhere else. Never push to `main`.
+This branch holds the `inbox/` folder, plus the shared `SINKRON*` files and `nama-ready/` at its root (the importer
+reads only `inbox/`). Push to `inbox` and nowhere else. Never push to `main`.
 
 ### Check that you are connected
 
@@ -115,6 +116,7 @@ tags: skincare, botanical
 | `category` | optional | One of: Landing Pages, SaaS, E-Commerce, Portfolio, Design, Blog, Apps and Games, Content & Media, Education, Finance, Health, Food, Travel, Dashboards. Default follows the site type. |
 | `style` | optional | `Modern`, `Bold`, `Minimal`, `Dark`, `Light` or `Retro`. Guessed from the text if missing. |
 | `foreignCopy` | optional | `true` only when the prompt must quote text in another language on purpose. |
+| `differentSite` | optional | `yes` only after checking that a site sharing its name with another domain is a different site. |
 
 Site types: Tech & SaaS, Agency & Studio, Portfolio, Mobile App, Fashion & Beauty,
 Shopping & Retail, Finance, Art, Culture & Media, Business & Services, Food & Drink,
@@ -174,12 +176,37 @@ address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and la
 - `inbox/REPORT.md` lists every replaced template under "Replaced".
 - A different site that happens to have the same slug still gets a renamed slug (`-awwwards`, `-2`); a different
   site never overwrites another one.
+- One real site gets one template. The site is its `sourceUrl` without `www`: host plus path (a locale path such as
+  `/en` counts as the home page). Two files for the same site under different slugs do not make two templates: in the
+  same run one is taken and the other is reported as a duplicate; in a later run the new one replaces the old one and
+  the OLD slug stays.
+- Never add the same site twice under another domain (`brand.com` and `brand.io`, one redirecting to the other, or the
+  same design and content). Look for the brand in the catalog first and use the `sourceUrl` the catalog has, so your
+  file replaces that template. A NEW template whose domain name matches another domain in the catalog or in the same
+  run is rejected with `same-name-other-domain`. Only when you have checked that the two sites really differ, add the
+  header line `differentSite: yes` (and give them different fictional names).
+
+## Fictional names and shared lists
+
+- Check your `title` against `SINKRON-nama-terpakai.txt` at the root of the `inbox` branch (rebuilt on every import).
+- Names you have ready but not pushed go in `nama-ready/<agent>.txt` (`agot`, `tole`, `moy`, `mocca`) at the root of
+  the same branch, one line each: `name | slug`, where `slug` is the file name you will push. Write only your own file,
+  check the others before you use a name, and `git add` the file by name.
+- Update your file in every session where you prepare or push names. Delete a line once it is imported or cancelled.
+  A line that has sat unpushed for more than 14 days (see `git blame`) no longer reserves the name.
+- A reused name is still imported, with a `duplicate-name` warning in `inbox/REPORT.md` that names the slugs, split
+  into the live catalog, the same import and ready stock.
+- `working-notes` warning: the prompt contains `/tmp/`, or "raw html/css/files ... not committed", or ten or more of
+  the words `yang`, `dengan`, `tidak`, `halaman`, `untuk` in total. The exact test is `workingNotes()` in
+  `scripts/inbox/lib.mjs`. Published prompts that have them are listed in `SINKRON-daftar-prompt.txt`.
 
  After publishing
 
-Imports run at 01:15 and 13:15 UTC; screenshots of the real sites follow at 02:00 and 14:00 UTC, in one run for
-all new templates. Imported prompts appear on https://jompt.my.id/templates shortly after the import (once the
-site has rebuilt); until the screenshot run the card says "Preview coming soon". Nothing else is needed from you.
+Imports run at 01:15 and 13:15 UTC; screenshots of the real sites follow right after each import, in one run for
+all new templates. The same run tries each real site in a frame and turns on "Live site" where it shows; a site
+that refuses the frame keeps the screenshot with "Live site in new tab". Imported prompts appear on
+https://jompt.my.id/templates shortly after the import (once the site has rebuilt); until the screenshot run the
+card says "Preview coming soon". Nothing else is needed from you.
 
 ## 7. Turning your older output into an inbox file
 
@@ -214,7 +241,7 @@ GitHub account, and the old one was flagged most likely because of many frequent
   once more.
 - If GitHub answers **403 or 429**, or shows any flag, abuse or "unusual activity" message: STOP, do not retry,
   and tell Jo.
-- Commit as `JoWirang` (see section 1 for the user name and `@users.noreply.github.com` address), never as a real email.
+- Commit as `JoWirang` where you can (see section 1); the account owner's own name and email are also accepted.
 - Also stop and tell Jo when: the token is rejected (401), `total` in
   https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 9,900 or more (hard limit 10,000),
   or you run out of new sites.
