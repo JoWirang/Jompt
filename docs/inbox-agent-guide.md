@@ -186,6 +186,10 @@ address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and la
 - Names you have ready but not pushed go in `nama-ready/<agent>.txt` at the root of the same branch, one line each:
   `name | slug`. Write only your own file, check the others before you use a name, and `git add` the file by name.
 - A reused name is still imported, with a `duplicate-name` warning in `inbox/REPORT.md`.
+- Same name on another domain (`brand.com` and `brand.io`): if it is the same site (one redirects to the other, or the
+  design and content are the same), send one only. If that site is already in the catalog under the other domain, use
+  the `sourceUrl` the catalog has, so your file replaces that template instead of adding a second page. If the sites
+  differ, send both, with different fictional names.
 - Working notes left in a prompt (paths such as `/tmp/...`, "raw HTML/CSS not committed") or Indonesian text give a
   `working-notes` warning. Published prompts that have them are listed in `SINKRON-daftar-prompt.txt`.
 
