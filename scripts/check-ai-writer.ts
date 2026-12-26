@@ -35,7 +35,7 @@ const GOOD = writeTemplatePrd(input, tpl).markdown;
 const kit = prepareSpec(input, tpl);
 const PARTS = planParts(kit, input);
 
-type Behaviour = "stream" | "json" | "hang" | "stall" | "error" | "length" | "leak" | "garbage" | "slow" | "badsample" | "dupes" | "dropfacts" | "notes";
+type Behaviour = "stream" | "json" | "hang" | "stall" | "error" | "length" | "leak" | "garbage" | "slow" | "badsample" | "dupes" | "dropfacts" | "notes" | "thinks";
 const plan: Record<string, Behaviour> = {};
 const delta = (c: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -46,6 +46,7 @@ let answering = { kit, parts: PARTS };
 let planAnswer = "";
 let change: (a: string, partId: string) => string = (a) => a;
 const asked: string[] = []; // the user message of every part request
+const efforts: string[] = []; // "model:reasoning_effort" of every part request
 const ART = "Artline: " + "warm paper, oversized serif headlines, one photo per band. ".repeat(12);
 
 // What a model that wrote its part would send: the instant text, marked so a test can tell it from a fallback.
@@ -72,11 +73,12 @@ const server = createServer((req, res: ServerResponse) => {
   let body = "";
   req.on("data", (c) => (body += c));
   req.on("end", async () => {
-    const { model, stream, messages } = JSON.parse(body) as { model: string; stream?: boolean; messages: { role: string; content: string }[] };
+    const { model, stream, messages, reasoning_effort: effort = "" } = JSON.parse(body) as { model: string; stream?: boolean; reasoning_effort?: string; messages: { role: string; content: string }[] };
     const partId = messages[1]?.content.match(/YOUR TASK — part “([\w-]+)”/)?.[1] ?? "";
     const planning = messages[0]?.content === ARCHITECT_SYSTEM;
     if (partId) {
       seenParts.push(`${model}/${partId}`);
+      efforts.push(`${model}:${effort}`);
       asked.push(messages[1].content);
     }
     const how = plan[`${model}/${planning ? "plan" : partId}`] ?? plan[model];
@@ -87,6 +89,12 @@ const server = createServer((req, res: ServerResponse) => {
       return res.end(JSON.stringify({ error: { message: `Invalid key ${req.headers.authorization} (Bearer ${KEY}) for https://abc-def-123.trycloudflare.com/v1/chat/completions via ${process.env.PRD_AI_BASE_URL}` } }));
     }
     if (how === "error") { res.writeHead(502, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: { message: "bad gateway" } })); }
+    // A model that spends the whole limit on thinking unless it is told not to think.
+    if (how === "thinks" && effort !== "none") {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: "hmm ".repeat(200) }, finish_reason: "length" }] })}\n\n`);
+      return res.end("data: [DONE]\n\n");
+    }
     const out = how === "garbage" ? "Sorry, I am not able to write that." : text;
     if (how === "json" || !stream) { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ choices: [{ message: { content: out }, finish_reason: "stop" }] })); }
     res.writeHead(200, { "content-type": "text/event-stream" });
@@ -197,6 +205,16 @@ async function main() {
       return null;
     },
   }, P);
+  efforts.length = 0;
+  await run("parts: a model that only thinks is asked again without thinking", { "deepseek-x": "thinks" }, {
+    ok: true, maxSec: 3,
+    check: (md) => (aiBodies(md) === 10 ? null : `expected every part from the model, found ${aiBodies(md)} sections`),
+  }, P);
+  if (efforts.filter((e) => e === "deepseek-x:low").length !== PARTS.length || efforts.filter((e) => e === "deepseek-x:none").length !== PARTS.length)
+    fail("thinking", `expected one "low" and one "none" request per part, got ${efforts.join(" ")}`);
+  efforts.length = 0;
+  await run("parts: other models are sent no reasoning setting", { a: "stream" }, { ok: true, maxSec: 3 }, P);
+  if (efforts.some((e) => e !== "a:")) fail("thinking", `a reasoning setting was sent: ${efforts.join(" ")}`);
   // A Spec needs at least three parts (and 60 %) written by the model; one more failure than that is not delivered.
   const need = Math.max(3, Math.ceil(PARTS.length * 0.6));
   const dead = Object.fromEntries(PARTS.slice(0, PARTS.length - need + 1).map((p) => [`a/${p.id}`, "error" as Behaviour]));

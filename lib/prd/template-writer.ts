@@ -862,7 +862,7 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
   const builder = BUILDERS.find((x) => x.id === input.builder) ?? BUILDERS[0];
   const cleanArt = (art?: string) => (art ? art.replace(/```+/g, "").trim() : "");
   const sampleTag = lang === "id" ? "contoh" : "sample";
-  const referenceLook = `${t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Ignore any cookie banner in it.\n` : ""}The notes below describe the reference website, which belongs to another business. Reproduce its header, hero composition, layout, type scale, picture placement and motion as closely as you can, with this business's words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners and video players. Where the notes disagree with the colours and fonts above, the ones above win.
+  const referenceLook = `${t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Where these notes or the art direction disagree with it about composition, such as where the headline sits on the hero picture, follow the screenshot. Ignore any cookie banner in it.\n` : ""}The notes below describe the reference website, which belongs to another business. Reproduce its header, hero composition, layout, type scale, picture placement and motion as closely as you can, with this business's words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners and video players. Where the notes disagree with the colours and fonts above, the ones above win.
 
 ${digest}`;
 

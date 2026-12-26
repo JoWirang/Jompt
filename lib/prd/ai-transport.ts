@@ -72,6 +72,24 @@ export function chat(a: ChatArgs): Promise<string> {
 // a long Spec can take more than a minute, and a proxy or tunnel in front of the
 // provider drops a request that stays silent that long, so data must keep flowing.
 async function viaOpenAiCompatible(a: ChatArgs): Promise<string> {
+  // A model that thinks first can spend the whole answer limit on thinking and never write the
+  // answer. DeepSeek thinks hard unless told otherwise, and a cut-off answer is asked for once
+  // more without thinking.
+  const set = process.env.PRD_AI_REASONING;
+  let effort = set || (/deepseek/i.test(a.model) ? "low" : "");
+  let answer = await send(a, effort);
+  if (answer.refused && !set && effort) answer = await send(a, (effort = ""));
+  if (answer.cut && effort !== "none") {
+    console.log(`AI retry: ${a.label ? `${a.label} ` : ""}${a.model} ran past the answer limit; asking again without thinking`);
+    answer = await send(a, "none");
+  }
+  if (answer.refused) throw new Error(answer.refused);
+  if (answer.cut) throw new Error("The answer was cut off. Raise PRD_AI_MAX_TOKENS.");
+  return answer.text;
+}
+
+// One request. "refused" is a provider that would not take the reasoning setting.
+async function send(a: ChatArgs, effort: string): Promise<{ text: string; cut: boolean; refused?: string }> {
   const { model, system, wd } = a;
   const user = userText(a);
   const tag = a.label ? `${a.label} ` : "";
@@ -85,7 +103,7 @@ async function viaOpenAiCompatible(a: ChatArgs): Promise<string> {
       model,
       max_tokens: a.maxTokens ?? (Number(process.env.PRD_AI_MAX_TOKENS) || 16000),
       stream,
-      ...(process.env.PRD_AI_REASONING ? { reasoning_effort: process.env.PRD_AI_REASONING } : {}),
+      ...(effort ? { reasoning_effort: effort } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -101,7 +119,9 @@ async function viaOpenAiCompatible(a: ChatArgs): Promise<string> {
   const errText = (e: Chunk["error"]) => (typeof e === "string" ? e : e?.message) ?? "unknown";
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as Chunk;
-    throw new Error(`AI provider error ${res.status}: ${errText(data.error)}`);
+    const why = `AI provider error ${res.status}: ${errText(data.error)}`;
+    if (res.status === 400 && /reason|thinking|effort/i.test(errText(data.error))) return { text: "", cut: false, refused: why };
+    throw new Error(why);
   }
 
   let text = "";
@@ -170,8 +190,7 @@ async function viaOpenAiCompatible(a: ChatArgs): Promise<string> {
     `AI timing: ${tag}${model} stream=${stream} headers=${sec(timing.headers)} firstRead=${sec(timing.firstRead)} firstWord=${sec(timing.firstWord)} total=${sec(Date.now() - t0)} reads=${timing.reads} thinkingChars=${timing.thinking} answerChars=${text.length}`,
   );
   console.log(`AI usage: ${tag}${model} in=${usage?.prompt_tokens ?? `~${Math.round((system.length + user.length) / 3.7)}`} out=${usage?.completion_tokens ?? `~${Math.round(text.length / 3.5)}`}`);
-  if (finish === "length") throw new Error("The answer was cut off. Raise PRD_AI_MAX_TOKENS.");
-  return text.trim();
+  return { text: text.trim(), cut: finish === "length" };
 }
 
 async function viaClaude(a: ChatArgs): Promise<string> {

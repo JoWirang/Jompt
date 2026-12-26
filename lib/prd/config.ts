@@ -18,9 +18,10 @@
 //   PRD_AI_IDLE_SEC=45       give up on a model whose answer stalls for this long
 //   PRD_AI_PARALLEL=0        ask for the whole Spec in one request instead of writing it in parts at the same time
 //   PRD_AI_PARALLEL_MAX=5    most requests at once when writing in parts
-//   PRD_AI_PART_MAX_TOKENS=8000  answer limit of one part
+//   PRD_AI_PART_MAX_TOKENS=16000  answer limit of one part, thinking included
 //   PRD_AI_STREAM=0          ask for the whole answer at once instead of streaming it
-//   PRD_AI_REASONING=low     send reasoning_effort to models that think first (off by default)
+//   PRD_AI_REASONING=low     reasoning_effort sent to every model. Unset: "low" for DeepSeek models, nothing for
+//                            others. An answer that is still cut off is asked for once more with "none".
 //   NEXT_PUBLIC_SPEC_BUY=1   sell token packs (needs NEXT_PUBLIC_SPEC_LIVE=1 and the payment keys). Without it
 //                            Spec is free: every account gets PRD_FREE_TOKENS, plus a Discord bonus, and nothing
 //                            can be bought. Build variable, like NEXT_PUBLIC_SPEC_LIVE.

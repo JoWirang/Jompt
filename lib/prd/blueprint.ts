@@ -63,6 +63,63 @@ const NOT_LOOK = /content|copy|verbatim|text|footer|header|navigation|site ?map|
 const NOT_ADVICE = /^(?:you are\b|your task\b|replicate\b|recreate\b|rebuild\b|build\b|reproduce\b|one `?index)|\bverbatim\b|not tested|unverified|only desktop|was (?:only )?(?:checked|observed|opened)|were not|could not/i;
 // Lines about things a new site must not copy: cookie banners, and motion nobody saw.
 const NOISE = /cookie|consent (?:banner|dialog)|not yet (?:verified|observed)|^[-*]\s*reload\b|^\|.*\b(?:not present|does not exist|reload)\b|^(?:[-*]\s*)?(?:site name|(?:homepage )?tab title|url|language)\s*:/i;
+// The prompts were written from an inspection of the site, and carry its notes: what was not clicked,
+// recorded or measured, how sure the writer was, what the raw HTML held. A builder needs none of it.
+const UNSEEN = /\bnot (?:yet )?(?:verified|observed|tested)\b|\bnot yet\b|does not exist|not present|terminal blocked|\braw (?:\S+ )?count\b|\braw html\b|iframe count/i;
+const AUDIT = /\bverified:\s*\d|\bobserved live\b|taken only from screenshots|\brows? \(\d+V\b|\bnot (?:been )?(?:recorded|verified|measured|observed|clicked|played|tested|committed)\b|\bno motion is verified\b|visual estimates?|evidence priority|rendered capture|rendered timings|stylesheet values|\braw (?:html|css)\b|check folder|\bpage list\b|\bin the report\b|viewport size|images? (?:\w+ )*(?:pending|already decoded)|pending images|no prompt (?:box|form)/i;
+// "(not clicked)", "(visual estimates)" and the like, on their own.
+const ASIDE = /\s*\([^()]*(?:not (?:yet )?(?:recorded|verified|measured|observed|clicked)|visual estimates?|raw html|stylesheet values|verified by)[^()]*\)/gi;
+// The site's own kind of business, which is not part of its look. ("Type:" also heads typography notes.)
+const ABOUT_THEM = /^(?:[-*]\s*)?(?:site type|industry|type(?![^:]*:.*\b(?:serif|sans|font|head|body|weight|mono)))\s*:/i;
+
+const cellsOf = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+
+// A table without the columns that only record the inspection, and without the rows that saw nothing.
+function tidyTable(rows: string[]): string[] {
+  const cells = rows.map(cellsOf);
+  const isRule = (row: string[]) => row.every((c) => /^:?-+:?$/.test(c));
+  const headed = cells.length > 1 && isRule(cells[1]);
+  const drop = headed ? cells[0].map((c) => /^(?:status|verified.*|.*\bsource)$/i.test(c)) : [];
+  const out: string[] = [];
+  for (const [i, row] of cells.entries()) {
+    if (!(headed && i < 2) && row.some((c, at) => !drop[at] && UNSEEN.test(c))) continue;
+    const kept = row.filter((_, at) => !drop[at]).map((c) => (/^(?:not (?:recorded|verified|measured)|not timed)\.?$/i.test(c) ? "-" : c));
+    out.push(`| ${kept.join(" | ")} |`);
+  }
+  // Nothing under the header: no table.
+  return out.length > (headed ? 2 : 0) ? out : [];
+}
+
+// Takes the inspection notes out of a block: audit sentences, and what only records them in tables.
+function withoutAudit(text: string): string {
+  const out: string[] = [];
+  let table: string[] = [];
+  const closeTable = () => {
+    if (table.length) out.push(...tidyTable(table));
+    table = [];
+  };
+  // A blank line inside a table does not end it.
+  for (const raw of text.replace(/\|[ \t]*\n(?:[ \t]*\n)+(?=[ \t]*\|(?![^\n]*\n[ \t]*\|[ \t:|-]+\|[ \t]*$))/gm, "|\n").split("\n")) {
+    const line = raw.replace(ASIDE, "");
+    if (line.trim().startsWith("|")) {
+      table.push(line);
+      continue;
+    }
+    closeTable();
+    if (ABOUT_THEM.test(line.trim())) continue;
+    const kept = line
+      .split(/(?<=[.!?;])\s+/)
+      .filter((clause) => !AUDIT.test(clause))
+      .join(" ")
+      .replace(/;\s*$/, ".");
+    // Nothing left but a bullet: drop the line.
+    if (kept !== line && /^\s*(?:[-*]|\d+\.)?\s*$/.test(kept)) continue;
+    out.push(kept.replace(/Prompt box \/ main elements:\s*/i, ""));
+  }
+  closeTable();
+  return out.join("\n");
+}
+
 // Where a list of sections moves on to the other pages ("/about (redirects to …)"): the home page shows the look.
 const OTHER_PAGES = /\n\/[a-z0-9][a-z0-9/_-]*(?=[ :(])[\s\S]*$/i;
 // "§6. ", "2) " or "B. " in front of a heading. (Only real numbering: a heading in capitals keeps its letters.)
@@ -90,7 +147,10 @@ export function designDigest(prompt: string, title: string, max = 7000): string 
   const properNoun = first.length >= 4 && /^\p{Lu}/u.test(first) && !new RegExp(`(?<![\\p{L}])${first.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")}(?![\\p{L}])`, "u").test(prompt);
   const names = [title.trim(), properNoun ? first : ""].filter((n) => n.length >= 3);
   const clean = (s: string) => {
-    let out = s
+    let out = withoutAudit(s)
+      // The reference's own headings are its copy, however short.
+      .replace(/["“][^"”\n]{1,40}["”](?=\s*\(H[1-6]\))/g, "A titled section")
+      .replace(/\b(H[1-6]) ["“][^"”\n]{1,40}["”]/g, "$1")
       .replace(/```[\s\S]*?```/g, "")
       .replace(/`{3,}/g, "")
       .replace(/^.*(?:https?:\/\/|Observation date).*$/gim, "")
@@ -114,6 +174,7 @@ export function designDigest(prompt: string, title: string, max = 7000): string 
       )
       .join("\n");
     for (const n of names) out = out.split(n).join("[brand]").split(n.toUpperCase()).join("[BRAND]");
+    out = out.replace(/(several short (?:names|lines)) +(?=[.,;])/g, "$1");
     return dropAiTells(out).replace(/\n{3,}/g, "\n\n");
   };
   const picked: { at: number; text: string }[] = [];
@@ -127,7 +188,7 @@ export function designDigest(prompt: string, title: string, max = 7000): string 
     const body = clean(homeOnly.length >= 60 ? homeOnly : b.body).trim();
     // Some prompts carry the same table twice (measured, then translated).
     const key = norm(b.head).slice(0, 12);
-    if (body.length < 20 || (b.rank >= 4 && seen.has(key))) continue;
+    if (body.length < 20 || /^\[[^\]]*\]$/.test(body) || (b.rank >= 4 && seen.has(key))) continue;
     seen.add(key);
     const cut = body.length > room ? `${body.slice(0, body.lastIndexOf("\n", room) > room * 0.5 ? body.lastIndexOf("\n", room) : room).trim()} …` : body;
     picked.push({ at: b.at, text: `[${clean(b.head)}]\n${cut}` });

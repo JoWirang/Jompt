@@ -24,7 +24,7 @@ Rules
 - Read the owner's answers closely. Every page, section, feature and detail they ask for must appear. Their words beat every default.
 - Sections: what this visitor needs, in the order they need it. The home page has 5 to 8, other pages 2 to 6. Start each page with a hero and end a page that asks for action with a section titled "Closing call to action". Give the others concrete English titles ("Today's roast board", not "Features").
 - purpose: one short sentence, under 100 characters, in English.
-- look: one or two sentences in English, under 220 characters, saying how the section is composed: grid, alignment, type size, how pictures are cropped or placed, colour use, motion. Compose it the way the reference composes its matching part, above all the header area and the hero (full-bleed, split or centred; where the headline sits and how large it is). Do not tone the reference down and do not invent devices it does not have. Never mention the reference, its brand or its subject, and give no hex values.
+- look: one or two sentences in English, under 220 characters, saying how the section is composed: grid, alignment, type size, how pictures are cropped or placed, colour use, motion. Compose it the way the reference composes its matching part, above all the header area and the hero (full-bleed, split or centred; where the headline sits and how large it is). When the reference opens on a full-screen video or photo, the headline sits on top of that picture, not above or below it, unless the notes say the two are apart. Pictures show this business: the reference's own products, places and people never appear. Do not tone the reference down and do not invent devices it does not have. Never mention the reference, its brand or its subject, and give no hex values.
 - ${NO_AI_TELLS}
 - palette: the reference's own colours, as hex: its measured colour tokens when the notes list them, else your most faithful reading of its description. background = page, ink = main text, accent = buttons.
 - fonts: Google Fonts family names: the reference's typefaces when Google Fonts has them, else the closest ones.
@@ -111,7 +111,7 @@ export async function planSite(kit: SpecKit, input: PrdInput, t: PrdTemplateInfo
     const wd = watchdog({ totalMs: left, firstMs: Math.min(to.firstByteMs, 30_000, left), idleMs: Math.min(to.idleMs, 30_000), outer: opts.signal });
     const t0 = Date.now();
     try {
-      const raw = await chat({ model, system: ARCHITECT_SYSTEM, user, wd, maxTokens: Number(process.env.PRD_AI_PART_MAX_TOKENS) || 8000, label: "plan" });
+      const raw = await chat({ model, system: ARCHITECT_SYSTEM, user, wd, maxTokens: Number(process.env.PRD_AI_PART_MAX_TOKENS) || 16000, label: "plan" });
       const plan = parseBlueprint(raw, rules, kit.brief.archetype.id, opts.change?.instruction ?? "");
       console.log(`AI plan by ${model} in ${secs(Date.now() - t0)}s: ${plan.pages.length} page(s), ${plan.pages.reduce((a, p) => a + p.sections.length, 0)} sections`);
       return plan;

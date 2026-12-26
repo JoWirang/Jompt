@@ -227,7 +227,7 @@ it into parts that are written at the same time, which brings it to roughly the 
 - **When a part fails** on every model, its sections come from the instant writer. The Spec is delivered when at least
   three parts (and at least 60 %) were written by the AI; otherwise it fails like any AI failure (token refunded).
 - **Settings.** `PRD_AI_PARALLEL=0` (one request for the whole Spec), `PRD_AI_PARALLEL_MAX` (requests at once, default 5),
-  `PRD_AI_PART_MAX_TOKENS` (answer limit of one part, default 8000). A part waits at most 40 s for its first word.
+  `PRD_AI_PART_MAX_TOKENS` (answer limit of one part or of the plan, thinking included, default 16000). A part waits at most 40 s for its first word.
 - **Logs.** `AI part: <id> written by <model> in <s>s` (with what fell back), `AI part failed: <id> <model> after <s>s: ...`,
   then `AI Spec written in <n>/<m> parts in <s>s`. The timing and usage lines carry the part id.
 - **Tests.** `npm run ai:check` (fake server: parts really run at the same time, a failed or unreadable part falls back,
@@ -254,5 +254,6 @@ it into parts that are written at the same time, which brings it to roughly the 
 - **Reading a slow Spec.** Each answer logs `AI timing:` with the seconds to the first data, to the first answer text, the
   total, how many network reads the answer came in, and how many characters of "thinking" a model sent first. A long
   answer that arrives in 1-3 reads means something between the Worker and the model buffers the stream (a quick tunnel
-  can do this): set `PRD_AI_STREAM=0`. Long "thinking" before the first word: set `PRD_AI_REASONING=low`.
+  can do this): set `PRD_AI_STREAM=0`. Long "thinking" before the first word: set `PRD_AI_REASONING=low` (DeepSeek models already get "low"
+  when it is unset). An answer cut off at the limit is asked for once more with thinking off.
 - **Checks.** `npm run ai:check` runs the writer against a fake server that streams, hangs, stalls, errors and cuts off.

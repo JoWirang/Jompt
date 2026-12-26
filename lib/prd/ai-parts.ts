@@ -272,7 +272,7 @@ export function planParts(kit: SpecKit, input: PrdInput): PartPlan[] {
     7000,
   )}
 
-After section 8, write one more block under the heading “## Art direction”, 1,500 to 3,000 characters. It goes into the Build prompt word for word, so write it to an AI website builder: the visual idea in two sentences, then short bullet points on header, hero composition, grid, type scale with sizes, where each colour is used, how pictures are cropped and placed, shape (corners, lines, shadows), motion with timings and easing, and what to avoid. Make it specific enough that two builders would produce nearly the same site. Describe the design reference's look as faithfully as you can, carried over to this business: do not tone it down, and do not add devices it does not have. ${NO_AI_TELLS} Never ask for placeholder boxes or captions about missing pictures. Do not contradict the section plan. Never name the reference, its brand or its subject, and write no hex values (the builder has the tokens).${looksOf(kit)}`;
+After section 8, write one more block under the heading “## Art direction”, 1,500 to 3,000 characters. It goes into the Build prompt word for word, so write it to an AI website builder: the visual idea in two sentences, then short bullet points on header, hero composition, grid, type scale with sizes, where each colour is used, how pictures are cropped and placed, shape (corners, lines, shadows), motion with timings and easing, and what to avoid. Make it specific enough that two builders would produce nearly the same site. Describe the design reference's look as faithfully as you can, carried over to this business: do not tone it down, and do not add devices it does not have. ${NO_AI_TELLS} Never ask for placeholder boxes or captions about missing pictures. Do not contradict the section plan. When the reference opens on a full-screen video or photo, the headline sits on top of that picture, with the header over it, unless the notes say the two are apart. Every picture shows this business: never name or describe the reference, its brand, or its own products, places and people, and write no hex values (the builder has the tokens).${looksOf(kit)}`;
   parts.push(design);
   if (groupPages.length >= 3) {
     // Many pages: the three page groups take the capacity, so the opening and closing sections share one request.
@@ -675,7 +675,7 @@ export async function writeAiPrdParallel(typed: PrdInput, t: PrdTemplateInfo, op
   const models = aiModels();
   const minTry = Math.min(25_000, to.totalMs / 6); // the least time worth giving another model a part
   const firstMs = Math.min(to.firstByteMs, 40_000); // a part is short: its first words come within seconds
-  const maxTokens = Number(process.env.PRD_AI_PART_MAX_TOKENS) || 8000;
+  const maxTokens = Number(process.env.PRD_AI_PART_MAX_TOKENS) || 16000;
 
   async function runPart(part: PartPlan): Promise<Outcome> {
     const p = promptFor(kit, t, part, common, change);
