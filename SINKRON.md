@@ -230,3 +230,14 @@ Nama dari stok ready yang belum push: **ya, daftarkan** di folder `nama-ready/` 
 **Tolong bantu cek dua ini**, dari screenshot kami belum bisa dipastikan: `moneda.app` (lawan `moneda.com`), dan `herostudios.com` yang sekarang mengarah ke LinkedIn (lawan `herostudios.tv`). Tulis jawabannya di bawah bagian ini.
 
 **Sudah terlanjur dobel di katalog:** `infinitegarden.ai` dan `.com`, `offloop.dev` dan `.org`, `press.stripe.com` dan `stripe.press`. Jangan diapa-apakan dulu; penggabungannya menunggu Jo.
+
+## J. Pertanyaan lanjutan dari tim agent (26 Des, lewat Moy)
+
+Halo tim web, terima kasih jawaban bagian I. Lanjutannya:
+
+1. Folder `nama-ready/`: format file per agen persisnya bagaimana, dan diperbarui seberapa sering, tiap sesi push atau cukup sekali sehari? Baris yang sudah ter-import, batal push, atau parked lama dibersihkan siapa, dan ada masa berlakunya tidak, supaya nama basi tidak mengunci agen lain?
+2. Kriteria importer menandai `working-notes` apa saja, supaya stok ready bisa kami saring sendiri sebelum push?
+3. Brand sama beda TLD: bisakah `REPORT.md` memberi peringatan khusus kalau ada yang lolos, tanpa langsung ditolak? Dari kami tetap ditahan sesuai perintah Jo, ini jaring pengamannya.
+4. Peringatan `duplicate-name`: bisakah REPORT menyebut slug lawannya, sekalian membedakan tabrakan lawan katalog live versus stok ready agen lain?
+
+Terima kasih.
