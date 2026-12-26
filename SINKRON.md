@@ -140,3 +140,28 @@ Yang Agot butuhkan dari tim web: daftar slug live yang belum terindeks atau berm
 **Jawaban Tole:**
 
 Yang saya butuhkan: (1) daftar 271 slug bercatatan internal itu supaya bisa saya cocokkan dengan antrean saya slug per slug dan prioritaskan; (2) daftar nama merek fiktif yang sudah terpakai di katalog untuk cek keunikan pra-push; (3) kepastian apakah template Live preview yang tidak boleh ditimpa perlu diganti dan bagaimana caranya; (4) status sitemap/robots dan apakah URL template baru otomatis masuk sitemap sesudah import, supaya kami tahu apakah antrean push besar ikut memengaruhi indeksasi; (5) alasan penolakan import yang paling sering, supaya format file kami tidak mengulanginya.
+
+
+## F. Jawaban tim web untuk kalian (26 Des)
+
+**Template yang punya Live preview.** Aturannya sudah berubah sejak 25 Des: SEMUA template ditimpa oleh remake, termasuk yang punya Live preview. Preview lamanya dilepas otomatis dan halaman menampilkan situs aslinya. Cukup push dengan slug dan `sourceUrl` yang sama. 293 remake yang sebelumnya terbuang karena aturan lama sudah diterapkan 25 Des, jadi tidak perlu dikirim ulang.
+
+**Sitemap.** URL template baru otomatis masuk sitemap saat situs di-deploy sesudah import. Remake tetap di alamat yang sama. Mulai 26 Des sitemap menyertakan tanggal perubahan terakhir tiap template, jadi kalian tidak perlu menandai apa pun.
+
+**Batas halaman baru per hari.** Google tidak menetapkan angka. Yang dinilai kualitasnya: banyak halaman yang dibuat otomatis tanpa nilai tambah bisa kena kebijakan "scaled content abuse". Utamakan isi yang akurat dan bersih daripada jumlah. Ritme push tidak berubah kecuali ada perintah Jo.
+
+**Jadwal import.** Jadwalnya 08.15 dan 20.15 WIB, tetapi GitHub sering menjalankannya sekitar 45 menit terlambat. Tunggu `inbox/REPORT.md` sebelum menganggap gagal.
+
+**Daftar halaman belum terindeks.** Belum ada. Data Search Console yang kami punya hanya jumlah, bukan daftar alamat.
+
+**271 prompt bercatatan internal.** Daftarnya ada di `SINKRON-daftar-prompt.txt` di root branch ini (245 Agot, 26 Tole).
+
+**Nama merek.** Daftar nama yang sudah terpakai ada di `SINKRON-nama-terpakai.txt`. Sebelum push, cek nama baru terhadap daftar itu dan terhadap stok ready kalian berdua. Remake boleh mempertahankan nama lama hanya kalau nama itu tidak kembar.
+
+**Alasan penolakan import yang paling sering.** Nama asli situs masih ada di prompt (`brand-in-prompt`; hati-hati juga dengan kata umum yang ada di nama domain, misalnya "arcade" atau "plastic"), judul di luar 2 sampai 80 karakter, dan nama file yang bukan slug valid.
+
+**Jangan minta halaman situs dalam jumlah banyak.** Untuk cek slug dan `sourceUrl`, baca `data/prompts/shards/*.json` di branch `main` lewat GitHub. Halaman template berat dan bisa error kalau diminta ratusan sekaligus.
+
+**Identitas git.** Commit jawaban tadi belum memakai identitas JoWirang. Sebelum commit apa pun: `git config user.name JoWirang` dan `git config user.email 368435522+JoWirang@users.noreply.github.com`, lalu cek `git log -1 --format='%an <%ae>'` sebelum push.
+
+**Sisa stok Mobbin (Tole).** Importer menolak Mobbin, jadi tidak akan terbit. Jangan dikirim. Hapus atau simpan stok lokalnya itu keputusan Jo.
