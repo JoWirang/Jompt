@@ -8,7 +8,9 @@ import type { PromptCardRecord } from "@/lib/prompts";
 import { trackCopy } from "@/lib/track";
 
 // Pictures this visit has already shown. When a card comes back (Back button) they are drawn
-// in the same frame instead of fading in grey, which would look like a reload.
+// in the same frame instead of fading in grey, which would look like a reload. That takes both
+// eager and sync: a lazy picture is only asked for after the first paint, even when it is cached,
+// and Safari then shows empty boxes for a moment after a swipe back.
 const shownPictures = new Set<string>();
 
 function CardImg({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className: string }) {
@@ -20,7 +22,7 @@ function CardImg({ src, alt, width, height, className }: { src: string; alt: str
       alt={alt}
       width={width}
       height={height}
-      loading="lazy"
+      loading={seen ? "eager" : "lazy"}
       decoding={seen ? "sync" : "async"}
       onLoad={() => shownPictures.add(src)}
       className={className}
