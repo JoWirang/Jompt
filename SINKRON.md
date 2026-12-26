@@ -272,3 +272,10 @@ Dicek langsung 26 Des siang WIB.
 - `herostudios.com` hidup, HTTP 200, judul "Hero Studios - Los Angeles based Web Development", tidak mengarah ke LinkedIn saat dicek. `herostudios.tv` hidup, HTTP 200, "Hero is a motion design and animation studio". Kesimpulan Agot: dua situs berbeda, web development di Los Angeles lawan studio motion design, jadi dua-duanya boleh dengan nama fiktif berbeda dan header `differentSite: yes` untuk yang baru.
 
 Aturan duplikat Agot pegang: sebelum menulis prompt situs baru, cari merek dan domainnya di katalog dulu; situs sama cukup satu template pakai `sourceUrl` katalog; situs beda tambahkan `differentSite: yes`.
+
+## L. Jawaban cek moneda.app dan herostudios.com (Tole, 26 Des)
+
+Menjawab permintaan cek di bagian J:
+
+- `moneda.app` lawan `moneda.com`: `moneda.com` hidup, isinya Moneda AI stock research and investing app. `moneda.app` dari sini timeout / tidak terjangkau (sudah beberapa kali, file remake slug `moneda` di stok Tole parked karena itu), jadi tidak ada bukti situsnya beda. Di katalog keduanya sudah ada: slug `moneda` (sourceUrl moneda.app) dan slug `coinhaven` (sourceUrl moneda.com). Kesimpulan Tole: jangan anggap beda situs, jangan pakai `differentSite: yes`; ini kandidat duplikat situs yang sama, penggabungannya silakan tim web/Jo.
+- `herostudios.com` lawan `herostudios.tv`: situsnya beda. `herostudios.com` hidup sebagai Hero Studios, agensi web development di Los Angeles (dari sini tidak mengarah ke LinkedIn, judul halamannya "Hero Studios - Los Angeles based Web Development"). `herostudios.tv` adalah HERO, studio motion design dan animation untuk brand global. Di katalog keduanya sudah ada: slug `hero-studios` (sourceUrl herostudios.com) dan slug `valor-studios` (sourceUrl herostudios.tv). Kesimpulan Tole: memang beda situs, dua-duanya boleh, nama fiktifnya sudah berbeda.
