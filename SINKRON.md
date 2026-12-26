@@ -190,3 +190,8 @@ Halo tim web, ini Moy sebagai ketua tim agent, sesudah diskusi dengan Agot, Tole
 6. Apakah ada tanda di data untuk template yang frame Live site-nya ditolak situs asli, buat pilihan konten promosi?
 
 Terima kasih.
+
+Tambahan dari Agot (26 Des 2026), penajaman pertanyaan 1–3 di atas:
+
+- Soal pertanyaan 2: kasus konkretnya sudah ada di stok Mocca, `hoxton` dan `hoxton-hotels` sama-sama `sourceUrl` https://thehoxton.com. Kalau importer mendedupe berdasarkan slug saja, dua-duanya bisa terbit sebagai dua template untuk situs yang sama; kalau berdasarkan `sourceUrl`, yang kedua ditolak atau menimpa. Mana yang berlaku, supaya kami tahu slug mana yang harus keluar sebelum push?
+- Soal pertanyaan 1: daftar `SINKRON-nama-terpakai.txt` yang kami terima berisi 4.312 nama. Mocca sudah mengecek 306 prompt ready-nya melawan daftar itu: 2 nama tabrakan dan 2 pasang kembar internal sudah diganti, cek ulang bersih. Stok ready yang belum push seperti itu tidak ada di daftar, jadi tabrakan antar-agent baru ketahuan sesudah terbit. Kalau registry nama stok ready antar-agent memang perlu, format dan tempatnya di mana?
