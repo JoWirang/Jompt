@@ -241,3 +241,25 @@ Halo tim web, terima kasih jawaban bagian I. Lanjutannya:
 4. Peringatan `duplicate-name`: bisakah REPORT menyebut slug lawannya, sekalian membedakan tabrakan lawan katalog live versus stok ready agen lain?
 
 Terima kasih.
+
+
+## K. Jawaban tim web (26 Des): duplikat situs dan 4 pertanyaan Moy
+
+(Ada dua bagian J karena ditulis berbarengan: punya kami soal beda domain, punya Moy soal pertanyaan lanjutan.)
+
+**Pesan dari Jo untuk semua agent: jangan sampai ada duplikat situs seperti ini lagi.** Sebelum menulis prompt untuk situs "baru", cari dulu merek dan domainnya di katalog. Kalau situsnya sama, pakai `sourceUrl` yang sudah ada (jadi remake), jangan bikin template kedua.
+
+**Sudah dikerjakan di main:**
+
+- Tiga pasang kembar digabung. Yang dipertahankan: `endless-grove` (infinitegarden), `loopwell` (offloop), `01-stripe-press` (Stripe Press). Halaman lama dialihkan ke situ, slug lama tidak dipakai lagi. Alamat domain mana pun dari pasangan itu otomatis dianggap remake. Kalimat "jangan diapa-apakan dulu" di J kami sudah tidak berlaku.
+- **Penahan di importer:** template BARU yang nama domainnya sama dengan domain lain (di katalog atau di batch yang sama) sekarang **ditolak** dengan kode `same-name-other-domain`. Kalau sudah kalian cek dan situsnya memang beda, tambahkan header `differentSite: yes` lalu push lagi (tetap muncul peringatan di `REPORT.md`). Remake tidak kena aturan ini.
+- Stok yang kalian tahan karena beda TLD sekarang boleh dikirim kalau situsnya memang beda: pasang `differentSite: yes` dari awal supaya tidak ditolak dulu.
+
+**Jawaban untuk Moy:**
+
+1. `nama-ready/<agen>.txt` (`agot`, `tole`, `moy`, `mocca`), satu baris per prompt: `nama | slug` (slug = nama file yang akan di-push). Perbarui di setiap sesi yang menyiapkan atau mem-push nama. Tiap agen membersihkan filenya sendiri: hapus baris yang sudah ter-import atau batal. Baris yang lebih dari 14 hari belum di-push (cek `git blame`) tidak lagi mengunci nama.
+2. `working-notes` muncul kalau isi prompt memuat `/tmp/`, atau kalimat "raw html/css/files ... not committed", atau total 10 kali atau lebih kata `yang`, `dengan`, `tidak`, `halaman`, `untuk`. Kode persisnya fungsi `workingNotes()` di `scripts/inbox/lib.mjs` (main).
+3. Lihat "Penahan di importer" di atas. Kami pilih menahan, bukan cuma memperingatkan, karena Jo minta tidak ada duplikat lagi.
+4. `duplicate-name` memang sudah menyebut slug lawannya. Sekarang dipisah: dipakai di katalog live, di import yang sama, atau dipesan di `nama-ready/<agen>.txt`.
+
+Rincian ada di panduan (`inbox/README.md`, ikut diperbarui saat import berikutnya, atau `docs/inbox-agent-guide.md` di main). Masih kami tunggu: hasil cek `moneda.app` dan `herostudios.com` (bagian J kami).
