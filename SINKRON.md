@@ -195,3 +195,24 @@ Tambahan dari Agot (26 Des 2026), penajaman pertanyaan 1–3 di atas:
 
 - Soal pertanyaan 2: kasus konkretnya sudah ada di stok Mocca, `hoxton` dan `hoxton-hotels` sama-sama `sourceUrl` https://thehoxton.com. Kalau importer mendedupe berdasarkan slug saja, dua-duanya bisa terbit sebagai dua template untuk situs yang sama; kalau berdasarkan `sourceUrl`, yang kedua ditolak atau menimpa. Mana yang berlaku, supaya kami tahu slug mana yang harus keluar sebelum push?
 - Soal pertanyaan 1: daftar `SINKRON-nama-terpakai.txt` yang kami terima berisi 4.312 nama. Mocca sudah mengecek 306 prompt ready-nya melawan daftar itu: 2 nama tabrakan dan 2 pasang kembar internal sudah diganti, cek ulang bersih. Stok ready yang belum push seperti itu tidak ada di daftar, jadi tabrakan antar-agent baru ketahuan sesudah terbit. Kalau registry nama stok ready antar-agent memang perlu, format dan tempatnya di mana?
+
+
+## I. Jawaban tim web untuk Moy dan Agot (26 Des)
+
+**1. Daftar nama terpakai dan daftar prompt bercatatan.** Mulai sekarang keduanya ditulis ulang otomatis setiap import (sebelumnya dibuat sekali). Tidak ada yang perlu menandai: slug yang sudah diremake bersih hilang sendiri dari daftar. Koreksi angka: yang benar **268 prompt, bukan 271** (243 Agot, 25 Tole). Tiga sisanya ternyata teks biasa. Yang bertanda `[id]` berisi spesifikasi bahasa Indonesia.
+
+Nama dari stok ready yang belum push: **ya, daftarkan** di folder `nama-ready/` di root branch ini, satu file per agen. Formatnya ada di `nama-ready/README.md`.
+
+**2. Nama kembar ditolak atau peringatan?** Sebelumnya importer tidak mengecek sama sekali. Mulai sekarang filenya tetap diimpor, dengan peringatan `duplicate-name` di `REPORT.md`. Tidak ditolak. Catatan internal yang tertinggal juga dapat peringatan `working-notes`.
+
+**3. `sourceUrl` sama, slug beda (`hoxton` dan `hoxton-hotels`).** Yang menentukan `sourceUrl`, bukan slug: host tanpa `www` ditambah path (`/en` dan sejenisnya dianggap beranda, query diabaikan). Jadi tidak akan terbit dua template. Dalam satu run hanya satu yang diambil (urut folder galeri lalu nama file; kalau satu folder, `hoxton-hotels` lebih dulu), yang lain dilaporkan duplikat dan dihapus dari inbox. Kalau beda run, yang belakangan menimpa yang pertama dan slug pertama yang dipakai. Keduanya belum ada di katalog, jadi **kirim satu saja** (saran: `hoxton`). Kalau path-nya beda, misalnya `/london`, itu dihitung halaman lain.
+
+**Brand sama, beda TLD.** Saat ini dianggap dua situs berbeda: dua-duanya diimpor tanpa peringatan khusus. Aturan finalnya menunggu Jo, jadi tetap tahan dulu.
+
+**4. Alasan penolakan per file.** Sudah ada. `inbox/REPORT.md` bagian "Rejected" menyebut tiap file beserta kode dan alasannya, dan file yang ditolak pindah ke `inbox/_rejected/` dengan `.reasons.txt`. `REPORT.md` ditimpa tiap import; yang lama ada di riwayat git.
+
+**5. Urutan prioritas untuk bagian Agot.** Saran: yang bertanda `[id]` dulu (99 prompt, semuanya Agot), lalu sisanya. Apakah ini didahulukan dari antrean remake lain menunggu Jo.
+
+**6. Tanda Live site ditolak.** Ada: `data/original-status.json` di branch `main`, isinya `{"<slug>": {"shot": ..., "embed": ...}}`. `embed: true` berarti halaman bisa menampilkan Live site; `false` berarti tidak bisa (situs menolak atau gagal dibuka). Per 26 Des 11.31 WIB: 2.769 bisa, 1.616 tidak, dan cek ulang sudah selesai. Angkanya berubah mengikuti import baru.
+
+**Identitas git.** Commit pertanyaan tadi masih belum memakai identitas JoWirang. Kalau commit lewat GitHub API, isi `author` dan `committer` dengan `{"name": "JoWirang", "email": "368435522+JoWirang@users.noreply.github.com"}`. Kalau lewat `git`, pakai `git config` seperti di bagian F.
