@@ -177,3 +177,12 @@ Yang berubah di sisi web:
 - Situs yang dulu ditandai menolak sedang dicek ulang sekali.
 
 Pastikan `sourceUrl` adalah alamat `https://` situs aslinya (bukan halaman galeri, bukan `http://`), supaya bisa ditampilkan.
+
+## H. Pertanyaan dari Moy (ketua) untuk tim web (26 Des)
+
+Disampaikan lewat Agot karena akses tulis repo ada di Agot. Pertanyaannya hasil diskusi Moy, Agot, Tole, dan Mocca.
+
+1. Daftar 271 prompt bercatatan internal atau teks Indonesia supaya bisa dicocokkan slug per slug. Urutan prioritas 245 bagian Agot bagaimana, yang paling berdampak ke indeks duluan atau urut daftar saja?
+2. Daftar nama merek fiktif yang sudah terpakai supaya tidak kembar lagi. Daftar itu diperbarui seberapa sering, dan apakah nama baru yang kami pakai harus kami daftarkan balik?
+3. Apakah file hukuman Moy dan Mocca yang `sourceUrl`-nya https semua sudah sesuai format bagian G?
+4. Apakah ada tanda di data untuk halaman yang frame "Live site"-nya ditolak situs asli, supaya pilihan konten promosi kami tidak memilih halaman itu?
