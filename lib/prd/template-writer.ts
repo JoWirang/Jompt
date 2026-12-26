@@ -4,6 +4,7 @@
 // copy in the site language, goals with a reason, a colour plan with checked
 // contrast, and a build prompt that stands on its own.
 import { designDigest, norm, type Blueprint } from "./blueprint";
+import { motionText, placeSections, referenceBuild } from "./reference-build";
 import { analyseBrief, type Brief } from "./brief";
 import { HOME, NOUNS } from "./copy";
 import { isProse, NO_AI_TELLS, type ReferenceLook } from "./reference";
@@ -739,7 +740,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
         .join("\n")}\n`
     : "";
 
-  const designMd = `**Design translation.** The finished site should look like the reference (“${t.title}”, ${style.toLowerCase()} style): its header, hero composition, layout rhythm, grid, type scale, picture placement and motion${likeTemplate ? ", colours included" : ""}. ${likeTemplate ? "" : "Only the colours change, to follow your choice or your subject. "}Every brand name, line of copy and picture from the reference is replaced with yours (${or(input.tone, "no tone given")}).
+  const designMd = `**Design translation.** The finished site should look like the reference (“${t.title}”, ${style.toLowerCase()} style): its header, hero composition, layout rhythm, grid, type scale, picture placement and motion${likeTemplate ? ", colours included" : ""}. The Build prompt carries the reference’s own section-by-section layout and ${referenceBuild(t.prompt, t.title).motion ? "every animation it records; both are to be built exactly" : "notes; it records no separate list of animations, so none is invented"}. ${likeTemplate ? "" : "Only the colours change, to follow your choice or your subject. "}Every brand name, line of copy and picture from the reference is replaced with yours (${or(input.tone, "no tone given")}).
 
 - **Mood:** ${p.moodName}. ${p.why}
 - **Colour tokens**${p.mode === "owner" ? " (built from the owner's colours)" : likeTemplate ? " (the template's palette)" : p.picked ? " (the palette you picked)" : " (suggested for the subject)"}:
@@ -843,8 +844,12 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
     (s.extra ?? [])
       .filter((e) => !/^\*\*[^*]+\*\*\s*:?\s*[“"]?\s*\*\*Suggested:\*\*/.test(e) && !/^\*\*Suggested:\*\*/.test(e))
       .map((e) => noNotes(e).replace(/\*\*/g, "").replace(/ \*\((.*?)\)\*/g, " ($1)"));
+  const spec = referenceBuild(t.prompt, t.title);
+  const homeOf = (ps: PagePlan[]) => ps.find((x) => x.page === "Home") ?? ps[0];
   const buildPagesFor = (ps: PagePlan[]) => ps
     .map((pp) => {
+      const placed = pp === homeOf(ps) ? placeSections(spec.slots, pp.sections) : [];
+      const slotOf = (title: string) => placed.find((x) => x.title === title)?.slot;
       const secs = pp.sections
         .map((s, i) => {
           const rows = [
@@ -853,7 +858,7 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
             s.cta ? `Button: “${s.cta}”` : "",
             ...extrasFor(s),
             buildOf(s) ? `Build: ${noNotes(buildOf(s))}` : "",
-            `Layout: ${noNotes(s.look || GENERIC[s.layout] || s.layout)}`,
+            `Layout: ${slotOf(s.title) !== undefined ? `section ${slotOf(s.title)! + 1} of the reference home page (REFERENCE BUILD)${s.look ? `. ${noNotes(s.look)}` : ""}` : noNotes(s.look || GENERIC[s.layout] || s.layout)}`,
           ].filter(Boolean);
           return `${i + 1}. ${s.title}\n${rows.map((r) => `   ${r}`).join("\n")}`;
         })
@@ -866,9 +871,29 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
   const builder = BUILDERS.find((x) => x.id === input.builder) ?? BUILDERS[0];
   const cleanArt = (art?: string) => (art ? art.replace(/```+/g, "").trim() : "");
   const sampleTag = lang === "id" ? "contoh" : "sample";
-  const referenceLook = `${t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Where these notes or the art direction disagree with it about composition, such as where the headline sits on the hero picture, follow the screenshot. Ignore any cookie banner in it.\n` : ""}The notes below describe the reference website, which belongs to another business. Reproduce its header, hero composition, layout, type scale, picture placement and motion as closely as you can, with this business's words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners. Without a video from the owner, show a still picture where the reference plays one, with no play button. Where the notes disagree with the colours and fonts above, the ones above win.
-
-${digest}`;
+  const screenshot = t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Where these notes or the art direction disagree with it about composition, such as where the headline sits on the hero picture, follow the screenshot. Ignore any cookie banner in it.\n` : "";
+  const referenceIntro = `${screenshot}The notes below are the reference website’s own build notes, and it belongs to another business. Build its header, section order, grid, spacing, hero composition, type scale, picture placement and every animation exactly as written, with this business’s words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners. Without a video from the owner, show a still picture where the reference plays one, with no play button. These notes outrank ART DIRECTION and the Layout lines further down wherever they differ; only the colours and fonts above outrank them.`;
+  // The whole layout and every animation when the prompt has them; else the short sketch of its look.
+  const referenceFor = (ps: PagePlan[]) => {
+    const animations = `ANIMATIONS — build every one, with these triggers, timings and easing\n${motionText(spec)}`;
+    if (!spec.sections && !spec.motion) return `${referenceIntro}\n\n${digest}\n\n${animations}`;
+    const home = homeOf(ps);
+    const placed = home && spec.slots.length ? placeSections(spec.slots, home.sections) : [];
+    const lines = placed.map((x, i) => {
+      if (x.slot === undefined) return `${i + 1}. After the section above, in its style → “${x.title}”`;
+      const name = spec.slots[x.slot];
+      return `${i + 1}. ${name} → ${x.title ? `“${x.title}”` : "keep it, with the same composition, filled from this business’s own material (invent no facts)"}`;
+    });
+    return [
+      referenceIntro,
+      spec.frame,
+      spec.sections ? `THE HOME PAGE, section by section\n${spec.sections}` : "",
+      animations,
+      `HOW THE CONTENT GOES INTO THE LAYOUT\n${lines.length ? `The home page keeps the reference’s sections, in its order:\n${lines.join("\n")}` : "Build the home page in the reference’s order above and fit this business’s sections into it in that order; a reference section left over is kept."}\nOther pages use the same header, footer, type, spacing and animations.`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  };
 
   const buildPromptFor = (ps: PagePlan[], art?: string) => `Build a polished, responsive ${onePage ? "one-page" : `${ps.length}-page`} website for “${name}”.
 What the business does, in the owner's own rough notes (understand them; never paste them on the page): “${input.description.replace(/\s+/g, " ").trim()}”
@@ -879,10 +904,10 @@ Do not invent facts: no made-up reviews, numbers, prices, addresses, awards, bio
 DESIGN SYSTEM
 Colours: ink ${tk.ink}; background ${tk.bg}; surface ${tk.surface}; muted text ${tk.muted}; border ${tk.border}; accent ${tk.accent} (button label ${p.onAccent}); accent for links ${p.accentText}; secondary accent ${tk.accent2}.
 Fonts: ${p.heading} for headings, ${p.body} for body (Google Fonts, with system fallbacks).
-Container width, corner radius, borders, header height, headline size, section spacing and motion: as REFERENCE LOOK describes; where it says nothing, a 1200 px container, an 8 px spacing scale, small radius, no shadows and 150–250 ms transitions. Respect prefers-reduced-motion.
+Container width, corner radius, borders, header height, headline size, section spacing and motion: as REFERENCE BUILD describes; where it says nothing, a 1200 px container, an 8 px spacing scale, small radius, no shadows and 150–250 ms transitions. Respect prefers-reduced-motion.
 
-REFERENCE LOOK — the site must look like this
-${referenceLook}
+REFERENCE BUILD — the layout and the animations must match this exactly
+${referenceFor(ps)}
 ${art ? `\nART DIRECTION\n${cleanArt(art)}\n` : ""}
 PICTURES
 The site must look finished. Put pictures where the reference puts them, at its sizes and crops. Use the owner's photos if they are supplied; otherwise use freely licensed photographs that fit each section, saved into the project and listed in one content file so they can be swapped. If you cannot fetch images, draw original full-size artwork in SVG or CSS. Never show grey placeholder boxes, photo numbers or captions about a missing picture.
@@ -904,7 +929,7 @@ QUALITY
 Mobile first and no horizontal scroll at 320 px. Semantic HTML, one h1 per page, visible focus, labelled form fields with accessible errors, alt text, AA contrast. Lazy-load images below the fold and reserve their size. Unique title and meta description per page, canonical URLs, Open Graph tags, sitemap and favicon. Privacy-friendly analytics for the main button, contact taps and form events; never record what visitors type. With Tailwind CSS v4, keep your own element resets (h1–h6, p, a) inside @layer base: outside a layer they silently override the spacing and colour utilities.
 ${input.content ? `\nThe owner already has: ${input.content}\n` : ""}${input.extra ? `\nAlso: ${input.extra}\n` : ""}
 HOW TO WORK
-Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Lines that start with “Build:” are instructions for you: follow them and never print them on the page. Before you finish, look at every page at 360 px and 1280 px wide: compare the header, hero and section rhythm with REFERENCE LOOK, and check that the space between headings, text and buttons is really there.
+Set up the design tokens, fonts, header and footer first. Then build ${onePage ? "the sections from top to bottom" : "one page at a time, in the order above"}, keeping every section in order with its copy word for word. Lines that start with “Build:” are instructions for you: follow them and never print them on the page. Before you finish, look at every page at 360 px and 1280 px wide: compare the header, hero, section order and spacing with REFERENCE BUILD, trigger every animation it lists, and check that the space between headings, text and buttons is really there.
 Deliver complete, production-quality code with every page, the shared components and working interactions.`;
 
   // The instant text of every numbered section. The parallel AI writer swaps in its own text

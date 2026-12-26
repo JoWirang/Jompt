@@ -62,13 +62,14 @@ const NOT_LOOK = /content|copy|verbatim|text|footer|header|navigation|site ?map|
 // Sentences that tell a builder to copy the template, or only report how it was inspected.
 const NOT_ADVICE = /^(?:you are\b|your task\b|replicate\b|recreate\b|rebuild\b|build\b|reproduce\b|one `?index)|\bverbatim\b|not tested|unverified|only desktop|was (?:only )?(?:checked|observed|opened)|were not|could not/i;
 // Lines about things a new site must not copy: cookie banners, and motion nobody saw.
-const NOISE = /cookie|consent (?:banner|dialog)|not yet (?:verified|observed)|^[-*]\s*reload\b|^\|.*\b(?:not present|does not exist|reload)\b|^(?:[-*]\s*)?(?:site name|(?:homepage )?tab title|url|language)\s*:/i;
+const NOISE_SENTENCE = /cookie|consent (?:banner|dialog)|not yet (?:verified|observed)/i;
+const NOISE_LINE = /^(?:§8A\b|summary of\b|status key\b)|^[-*]\s*reload\b|^[-*]\s*(?:annotation:.*)?(?:cookie|consent)\b|^\|.*\b(?:not present|does not exist|reload|pending\b.{0,60}\bdecoded|scroll (?:position|restoration))\b|^(?:[-*]\s*)?(?:site name|(?:homepage )?tab title|url|language)\s*:/i;
 // The prompts were written from an inspection of the site, and carry its notes: what was not clicked,
 // recorded or measured, how sure the writer was, what the raw HTML held. A builder needs none of it.
 const UNSEEN = /\bnot (?:yet )?(?:verified|observed|tested)\b|\bnot yet\b|does not exist|not present|terminal blocked|\braw (?:\S+ )?count\b|\braw html\b|iframe count/i;
 const AUDIT = /\bverified:\s*\d|\bobserved live\b|taken only from screenshots|\brows? \(\d+V\b|\bnot (?:been )?(?:recorded|verified|measured|observed|clicked|played|tested|committed)\b|\bno motion is verified\b|visual estimates?|evidence priority|rendered capture|rendered timings|stylesheet values|\braw (?:html|css)\b|check folder|\bpage list\b|\bin the report\b|viewport size|images? (?:\w+ )*(?:pending|already decoded)|pending images|no prompt (?:box|form)/i;
 // "(not clicked)", "(visual estimates)" and the like, on their own.
-const ASIDE = /\s*\([^()]*(?:not (?:yet )?(?:recorded|verified|measured|observed|clicked)|visual estimates?|raw html|stylesheet values|verified by)[^()]*\)/gi;
+const ASIDE = /\s*\([^()]*(?:not (?:yet )?(?:recorded|verified|measured|observed|clicked)|not be confirmed|visual estimates?|raw html|stylesheet values|verified by)[^()]*\)/gi;
 // The site's own kind of business, which is not part of its look. ("Type:" also heads typography notes.)
 const ABOUT_THEM = /^(?:[-*]\s*)?(?:site type|industry|type(?![^:]*:.*\b(?:serif|sans|font|head|body|weight|mono)))\s*:/i;
 
@@ -82,7 +83,13 @@ function tidyTable(rows: string[]): string[] {
   const drop = headed ? cells[0].map((c) => /^(?:status|verified.*|.*\bsource)$/i.test(c)) : [];
   const out: string[] = [];
   for (const [i, row] of cells.entries()) {
-    if (!(headed && i < 2) && row.some((c, at) => !drop[at] && UNSEEN.test(c))) continue;
+    if (!(headed && i < 2)) {
+      if (row.some((c, at) => !drop[at] && UNSEEN.test(c))) continue;
+      // The status column is dropped, but first it says which rows are no movement at all.
+      const status = row.filter((_, at) => drop[at]).join(" ");
+      if (/does not exist|not present/i.test(status)) continue;
+      if (/not yet/i.test(status) && !row.some((c, at) => !drop[at] && /\d\s?m?s\b|seconds?\b|\bease\b|cubic-bezier/i.test(c))) continue;
+    }
     const kept = row.filter((_, at) => !drop[at]).map((c) => (/^(?:not (?:recorded|verified|measured)|not timed)\.?$/i.test(c) ? "-" : c));
     out.push(`| ${kept.join(" | ")} |`);
   }
@@ -121,26 +128,12 @@ function withoutAudit(text: string): string {
 }
 
 // Where a list of sections moves on to the other pages ("/about (redirects to …)"): the home page shows the look.
-const OTHER_PAGES = /\n\/[a-z0-9][a-z0-9/_-]*(?=[ :(])[\s\S]*$/i;
+export const OTHER_PAGES = /\n\/[a-z0-9][a-z0-9/_-]*(?=[ :(])[\s\S]*$/i;
 // "§6. ", "2) " or "B. " in front of a heading. (Only real numbering: a heading in capitals keeps its letters.)
 const NUMBERING = /^(?:§\s*\d+[A-Z]?[.):]?|\d+(?:\.\d+)*[.):]|[A-Z][.)])\s*/;
 
-// The parts of a template prompt that describe its look, with its brand name and long copy removed.
-export function designDigest(prompt: string, title: string, max = 7000): string {
-  const blocks: { rank: number; at: number; head: string; body: string }[] = [];
-  const marks = [...prompt.matchAll(/^(#{1,4})\s+(.*)$/gm)];
-  marks.forEach((m, i) => {
-    const head = m[2].replace(NUMBERING, "").trim();
-    if (NOT_LOOK.test(head)) return;
-    const hit = LOOK_HEADINGS.find(([re]) => re.test(head));
-    if (!hit) return;
-    const from = (m.index ?? 0) + m[0].length;
-    const body = prompt.slice(from, marks[i + 1]?.index ?? prompt.length).replace(/^\s*-{3,}\s*$/gm, "").trim();
-    if (body.length < 20) return;
-    blocks.push({ rank: hit[1], at: i, head, body });
-  });
-  blocks.sort((a, b) => a.rank - b.rank || a.at - b.at);
-
+// Takes a template's brand, long copy and inspection notes out of a piece of its prompt.
+export function cleanerFor(prompt: string, title: string): (s: string) => string {
   // The template's own name must not travel into the owner's site: the full title, and its first word
   // when the text never uses that word as an ordinary word ("Lirenne" from "Lirenne Interiors").
   const first = title.trim().split(/\s+/)[0] ?? "";
@@ -168,15 +161,39 @@ export function designDigest(prompt: string, title: string, max = 7000): string 
     out = out
       .replace(/(?:“…”[,;.]?\s*){2,}/g, "several short lines. ")
       .split("\n")
-      .filter((l) => !NOISE.test(l.trim()))
-      .map((l) =>
-        l.trim().startsWith("|") ? l : l.split(/(?<=[.!?])\s+/).filter((x) => !NOT_ADVICE.test(x.trim().replace(/^[-*]\s+/, ""))).join(" "),
-      )
+      // A table row goes as a whole; a paragraph only loses the sentence concerned.
+      .filter((l) => !NOISE_LINE.test(l.trim()) && !(l.trim().startsWith("|") && NOISE_SENTENCE.test(l)))
+      .map((l) => {
+        if (l.trim().startsWith("|") || !l.trim()) return l;
+        const kept = l.split(/(?<=[.!?;])\s+/).filter((x) => !NOISE_SENTENCE.test(x) && !NOT_ADVICE.test(x.trim().replace(/^[-*]\s+/, ""))).join(" ");
+        return /^\s*(?:[-*]|\d+[.)])?\s*$/.test(kept) ? null : kept;
+      })
+      .filter((l): l is string => l !== null)
       .join("\n");
     for (const n of names) out = out.split(n).join("[brand]").split(n.toUpperCase()).join("[BRAND]");
     out = out.replace(/(several short (?:names|lines)) +(?=[.,;])/g, "$1");
     return dropAiTells(out).replace(/\n{3,}/g, "\n\n");
   };
+  return clean;
+}
+
+// The parts of a template prompt that describe its look, with its brand name and long copy removed.
+export function designDigest(prompt: string, title: string, max = 7000): string {
+  const blocks: { rank: number; at: number; head: string; body: string }[] = [];
+  const marks = [...prompt.matchAll(/^(#{1,4})\s+(.*)$/gm)];
+  marks.forEach((m, i) => {
+    const head = m[2].replace(NUMBERING, "").trim();
+    if (NOT_LOOK.test(head)) return;
+    const hit = LOOK_HEADINGS.find(([re]) => re.test(head));
+    if (!hit) return;
+    const from = (m.index ?? 0) + m[0].length;
+    const body = prompt.slice(from, marks[i + 1]?.index ?? prompt.length).replace(/^\s*-{3,}\s*$/gm, "").trim();
+    if (body.length < 20) return;
+    blocks.push({ rank: hit[1], at: i, head, body });
+  });
+  blocks.sort((a, b) => a.rank - b.rank || a.at - b.at);
+
+  const clean = cleanerFor(prompt, title);
   const picked: { at: number; text: string }[] = [];
   const seen = new Set<string>();
   let used = 0;

@@ -8,6 +8,7 @@ import { chat, secs, watchdog } from "./ai-transport";
 import { ownerBrief } from "./ai-prompt";
 import { NO_AI_TELLS } from "./reference";
 import { designDigest, MAX_SECTIONS, parseBlueprint, type Blueprint } from "./blueprint";
+import { referenceBuild } from "./reference-build";
 import { NEEDS } from "./subject";
 import { ARCHETYPES, pick } from "./suggest";
 import type { SpecData, SpecKit } from "./template-writer";
@@ -22,7 +23,7 @@ Reply with one JSON object only: no prose, no code fence.
 
 Rules
 - Read the owner's answers closely. Every page, section, feature and detail they ask for must appear. Their words beat every default.
-- Sections: what this visitor needs, in the order they need it. The home page has 5 to 8, other pages 2 to 6. Start each page with a hero and end a page that asks for action with a section titled "Closing call to action". Give the others concrete English titles ("Today's roast board", not "Features").
+- Sections: when the reference's home page is listed section by section, the home page copies it: one section per listed part, in the same order, each composed like that part and carrying this business's content (join neighbouring small parts only when there are more than ${MAX_SECTIONS}); only a closing call to action may be added after them, and nothing the owner asked for may be left out, so give it the closest part or put it on another page. Without a list, the home page has 5 to 8 sections in the order this visitor needs them. Other pages have 2 to 6. Start each page with a hero and end a page that asks for action with a section titled "Closing call to action". Give the others concrete English titles ("Today's roast board", not "Features").
 - purpose: one short sentence, under 100 characters, in English.
 - look: one or two sentences in English, under 220 characters, saying how the section is composed: grid, alignment, type size, how pictures are cropped or placed, colour use, motion. Compose it the way the reference composes its matching part, above all the header area and the hero (full-bleed, split or centred; where the headline sits and how large it is). When the reference opens on a full-screen video or photo, the headline sits on top of that picture, not above or below it, unless the notes say the two are apart. Pictures show this business: the reference's own products, places and people never appear. Where the reference plays a video, compose a large still picture; plan a video section or play button only when the owner says they have a video. Do not tone the reference down and do not invent devices it does not have. Never mention the reference, its brand or its subject, and give no hex values.
 - ${NO_AI_TELLS}
@@ -65,7 +66,9 @@ export function architectPrompt(kit: SpecKit, input: PrdInput, t: PrdTemplateInf
   const kinds = ARCHETYPES.map((a) => `${a.id} = ${pick(a.label, "en")}`).join("; ");
   const facts = (NEEDS[b.archetype.id] ?? NEEDS.general).map((n) => `- ${n.key}: ${pick(n.ask, "en")}`).join("\n");
 
-  const out = [`THE OWNER'S ANSWERS\n${brief}`, `DESIGN REFERENCE NOTES (the look to reproduce; they are about another business)\n${notes}`, `Kinds of site: ${kinds}.`];
+  const slots = referenceBuild(t.prompt, t.title).slots;
+  const list = slots.length ? `\n\nTHE REFERENCE'S HOME PAGE, in order (copy this structure)\n${slots.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : "";
+  const out = [`THE OWNER'S ANSWERS\n${brief}`, `DESIGN REFERENCE NOTES (the look to reproduce; they are about another business)\n${notes}${list}`, `Kinds of site: ${kinds}.`];
   if (change) {
     out.push(
       `THE CURRENT PLAN\n${currentPlan(change.previous)}`,

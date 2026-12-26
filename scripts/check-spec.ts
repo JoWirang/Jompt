@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { aiPromptFor, finishSpec } from "../lib/prd/ai-writer";
 import { designDigest, parseBlueprint } from "../lib/prd/blueprint";
+import { motionText, placeSections, referenceBuild } from "../lib/prd/reference-build";
 import { analyseBrief } from "../lib/prd/brief";
 import { planPalette } from "../lib/prd/palette";
 import { dropAiTells } from "../lib/prd/reference";
@@ -292,8 +293,32 @@ for (const [text, want] of [
   if (!planned.plans[0].seoTitle.includes("Flying motorbike transport")) fail("reference look", "the plan's kind of business is not in the title");
   const md = planned.render().markdown;
   const build = md.slice(md.indexOf("## Build prompt"));
-  for (const v of ["REFERENCE LOOK", shown.screenshot, "PICTURES", "DO NOT", "@layer base"]) if (!build.includes(v)) fail("build prompt", `missing: ${v}`);
+  for (const v of ["REFERENCE BUILD", "ANIMATIONS", shown.screenshot, "PICTURES", "DO NOT", "@layer base"]) if (!build.includes(v)) fail("build prompt", `missing: ${v}`);
   if (/eyebrow labels above|labelled panel/i.test(build)) fail("build prompt", "still orders eyebrows or placeholder panels");
+}
+
+// The reference's own sections and animations reach the Build prompt whole.
+{
+  const prompt = [
+    "# Note: no font names are published.",
+    "## §1 Palette and type\n- Deep green ink on cream, plain grotesque type.",
+    "## §2 Header\nA cream header with the wordmark at the left and four links.",
+    "## §3 Seasonal hero\nA full-bleed photo with the headline at the lower left and one underlined link.",
+    "## §4 Trending plants\nFour product cards in a row, each with a square picture, a name and a price.",
+    "## §5 Newsletter band\nA wide band with one email field and a button.",
+    "## §6 Footer\nA deep green footer in four columns.",
+    "## §8A Motion Table\n| # | Movement | Trigger | Behaviour | Duration | Status |\n|---|---|---|---|---|---|\n| 1 | Card cross-fade | Hover | The picture fades to a second view | 0.3s ease | Verified |\n\n| 2 | Parallax | Scroll | None | - | DOES NOT exist |",
+    "## Build\nWrite three files and nothing else.",
+  ].join("\n\n");
+  const ref = referenceBuild(prompt, "Sample Garden");
+  if (ref.slots.join("|") !== "Seasonal hero|Trending plants|Newsletter band") fail("reference build", `slots: ${ref.slots.join("|")}`);
+  for (const v of ["Four product cards in a row", "lower left", "Newsletter band"]) if (!ref.sections.includes(v)) fail("reference build", `section lost: ${v}`);
+  if (!ref.motion.includes("0.3s ease") || /Parallax|Status|three files/.test(ref.motion + ref.sections + ref.frame)) fail("reference build", `motion: ${ref.motion}`);
+  if (!/records no animation/.test(motionText(referenceBuild("## §3 Hero\nA still photo with a large headline on top of it.", "Plain")))) fail("reference build", "a prompt without movement is not said to have none");
+  const placed = placeSections(ref.slots, [{ title: "Hero" }, { title: "Services" }, { title: "Why us" }, { title: "Story" }, { title: "Closing call to action", layout: "cta" }]);
+  if (placed.map((x) => `${x.slot ?? "+"}:${x.title}`).join(" ") !== "0:Hero 1:Services 2:Why us +:Story +:Closing call to action") fail("reference build", `placed: ${JSON.stringify(placed)}`);
+  const short = placeSections(ref.slots, [{ title: "Hero" }, { title: "Closing call to action", layout: "cta" }]);
+  if (short.map((x) => `${x.slot}:${x.title ?? "-"}`).join(" ") !== "0:Hero 1:- 2:Closing call to action") fail("reference build", `placed: ${JSON.stringify(short)}`);
 }
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
