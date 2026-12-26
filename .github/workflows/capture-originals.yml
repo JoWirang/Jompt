@@ -1,13 +1,17 @@
 name: Capture original sites
 
-# Takes a screenshot of the real site of every template without a generated
-# preview and records whether it can be embedded. It runs by itself twice a day
-# (02:00 and 14:00 UTC), takes every template that has no screenshot yet and
-# makes ONE commit per run. It can also be started from the Actions tab. It
-# resumes: already captured templates are skipped.
+# Takes a screenshot of the real site of every template that has none yet and
+# tries the site in the template page's frame, so "Live site" is offered where it
+# really works. It runs right after each inbox import, and by itself twice a day
+# (02:00 and 14:00 UTC), and makes ONE commit per run. It can also be started from
+# the Actions tab. It resumes: already captured templates are skipped. Sites marked
+# as refusing the frame are tried once more in a real browser.
 on:
   schedule:
     - cron: "0 2,14 * * *"
+  workflow_run:
+    workflows: ["Import inbox"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       retry:
@@ -32,6 +36,7 @@ concurrency:
 
 jobs:
   capture:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -55,6 +60,10 @@ jobs:
             ORIGINALS_LIMIT=250 node scripts/capture-originals.mjs $RETRY $ONLY | tee /tmp/run.log
             if grep -q "originals to capture: 0" /tmp/run.log || [ -n "$ONLY" ]; then break; fi
           done
+          for i in $(seq 1 10); do
+            ORIGINALS_LIMIT=250 node scripts/capture-originals.mjs --frames $ONLY | tee /tmp/frames.log
+            if grep -q "sites to recheck: 0" /tmp/frames.log || [ -n "$ONLY" ]; then break; fi
+          done
       # One commit per run, also when the capture above timed out part-way.
       - name: Commit once and push
         if: always()
@@ -62,6 +71,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/originals data/original-status.json data/original-failures.json
+          if [ -f data/original-recheck.json ]; then git add data/original-recheck.json; fi
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git commit -m "Capture original sites"
           git pull --rebase origin main

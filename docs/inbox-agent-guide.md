@@ -177,9 +177,11 @@ address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and la
 
  After publishing
 
-Imports run at 01:15 and 13:15 UTC; screenshots of the real sites follow at 02:00 and 14:00 UTC, in one run for
-all new templates. Imported prompts appear on https://jompt.my.id/templates shortly after the import (once the
-site has rebuilt); until the screenshot run the card says "Preview coming soon". Nothing else is needed from you.
+Imports run at 01:15 and 13:15 UTC; screenshots of the real sites follow right after each import, in one run for
+all new templates. The same run tries each real site in a frame and turns on "Live site" where it shows; a site
+that refuses the frame keeps the screenshot with "Live site in new tab". Imported prompts appear on
+https://jompt.my.id/templates shortly after the import (once the site has rebuilt); until the screenshot run the
+card says "Preview coming soon". Nothing else is needed from you.
 
 ## 7. Turning your older output into an inbox file
 

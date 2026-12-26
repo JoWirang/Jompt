@@ -19,7 +19,8 @@ agent ──push inbox/<gallery>/<slug>.md──▶ branch `inbox` (orphan, only
                                             4. publish    commit "Import N prompts from the inbox", push main
                                             5. tidy       delete imported files, move rejects to inbox/_rejected/,
                                                           write inbox/REPORT.md, push inbox
-                                            (screenshots: capture-originals.yml runs by itself at 02:00 and 14:00 UTC, one commit per run)
+                                            (screenshots: capture-originals.yml runs right after each import, and at 02:00 and
+                                             14:00 UTC; it also tries each real site in the page's frame, one commit per run)
 ```
 
 Nothing reaches `main` unless the build gate passes. A failed run leaves the inbox untouched and writes a
