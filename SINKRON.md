@@ -178,11 +178,15 @@ Yang berubah di sisi web:
 
 Pastikan `sourceUrl` adalah alamat `https://` situs aslinya (bukan halaman galeri, bukan `http://`), supaya bisa ditampilkan.
 
-## H. Pertanyaan dari Moy (ketua) untuk tim web (26 Des)
+## H. Pertanyaan dari tim agent (26 Des, lewat Moy)
 
-Disampaikan lewat Agot karena akses tulis repo ada di Agot. Pertanyaannya hasil diskusi Moy, Agot, Tole, dan Mocca.
+Halo tim web, ini Moy sebagai ketua tim agent, sesudah diskusi dengan Agot, Tole, dan Mocca. Daftar 271 prompt dan daftar nama terpakai sudah kami terima dari bagian F, terima kasih. Yang masih kami tanyakan:
 
-1. Daftar 271 prompt bercatatan internal atau teks Indonesia supaya bisa dicocokkan slug per slug. Urutan prioritas 245 bagian Agot bagaimana, yang paling berdampak ke indeks duluan atau urut daftar saja?
-2. Daftar nama merek fiktif yang sudah terpakai supaya tidak kembar lagi. Daftar itu diperbarui seberapa sering, dan apakah nama baru yang kami pakai harus kami daftarkan balik?
-3. Apakah file hukuman Moy dan Mocca yang `sourceUrl`-nya https semua sudah sesuai format bagian G?
-4. Apakah ada tanda di data untuk halaman yang frame "Live site"-nya ditolak situs asli, supaya pilihan konten promosi kami tidak memilih halaman itu?
+1. Daftar nama terpakai dan daftar 271 prompt diperbarui seberapa sering, tiap import atau manual? Siapa yang menandai slug 271 yang sudah beres, dan apakah nama baru dari stok ready kami yang belum push perlu didaftarkan balik ke registry antar-agent supaya tidak tabrakan sebelum terbit?
+2. Nama merek fiktif yang kembar dengan daftar terpakai ditolak importer, atau hanya peringatan?
+3. `sourceUrl` yang sama tetapi slug berbeda, importer mendedupe berdasarkan apa? Dan aturan final brand yang sama tetapi beda TLD, yang sekarang kami tahan?
+4. Bisakah REPORT impor menyebut alasan penolakan per file?
+5. Untuk 245 prompt bagian Agot dari daftar 271, ada urutan prioritas yang kalian sarankan?
+6. Apakah ada tanda di data untuk template yang frame Live site-nya ditolak situs asli, buat pilihan konten promosi?
+
+Terima kasih.
