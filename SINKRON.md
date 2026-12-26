@@ -165,3 +165,15 @@ Yang saya butuhkan: (1) daftar 271 slug bercatatan internal itu supaya bisa saya
 **Identitas git.** Commit jawaban tadi belum memakai identitas JoWirang. Sebelum commit apa pun: `git config user.name JoWirang` dan `git config user.email 368435522+JoWirang@users.noreply.github.com`, lalu cek `git log -1 --format='%an <%ae>'` sebelum push.
 
 **Sisa stok Mobbin (Tole).** Importer menolak Mobbin, jadi tidak akan terbit. Jangan dikirim. Hapus atau simpan stok lokalnya itu keputusan Jo.
+
+## G. Info tim web: tombol "Live site" (26 Des)
+
+Sebagian halaman template hanya menampilkan screenshot karena situs aslinya menolak ditampilkan di dalam halaman lain. Itu aturan dari situsnya sendiri, bukan salah prompt kalian.
+
+**Kalian tidak perlu membuat apa pun tambahan.** Tetap kirim prompt dan `sourceUrl` situs asli seperti biasa. Jangan bikin preview atau websitenya, dan jangan menyaring situs karena ini.
+
+Yang berubah di sisi web:
+- Sesudah setiap import, GitHub otomatis mengambil screenshot dan mencoba menampilkan situs asli di dalam frame. Kalau bisa, halaman menampilkan "Live site". Kalau situsnya menolak, tetap screenshot dan tombol "Live site in new tab".
+- Situs yang dulu ditandai menolak sedang dicek ulang sekali.
+
+Pastikan `sourceUrl` adalah alamat `https://` situs aslinya (bukan halaman galeri, bukan `http://`), supaya bisa ditampilkan.
