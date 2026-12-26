@@ -27,6 +27,8 @@ export interface SpecKit {
   body: Record<BodyKey, string>;
   ctaClose: string;
   onePage: boolean; // one scrolling page instead of several
+  mainTarget: string; // where the main button leads ("" when that is the owner's to set)
+  samples: { phone: string; email: string; address: string; hours: string }; // the only made-up contact details
   art?: string; // the art direction of an earlier version, kept by a revision
   layoutText: (layoutKey: string) => string;
   render: (over?: { plans?: PagePlan[]; body?: Partial<Record<BodyKey, string>>; art?: string }) => PrdResult;
@@ -151,6 +153,16 @@ function applyBlueprint(raw: PrdInput, bp: Blueprint, revising: boolean): PrdInp
   };
 }
 
+// The section of the plan that holds the form the main button should lead to.
+function formPlace(plans: PagePlan[], booking: boolean, onePage: boolean): string {
+  const forms = plans
+    .flatMap((p) => p.sections.map((s) => ({ p, s, text: `${s.title} ${s.purpose}` })))
+    .filter((x) => x.s.layout === "form" || /\bform\b|formulir/i.test(x.text));
+  const booked = /book|reserv|jadwal|janji temu|appointment|schedule/i;
+  const hit = (booking ? forms.find((x) => booked.test(x.text)) : undefined) ?? forms.find((x) => x.p.page === "Contact") ?? forms[0];
+  return hit ? `the form in “${hit.s.title}”${onePage ? " on this page" : ` on the ${hit.p.page} page (${hit.p.path})`}` : "";
+}
+
 export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOptions = {}): SpecKit {
   const bp = opts.blueprint;
   const previous = opts.previous;
@@ -204,8 +216,6 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const asks = /contact|hubungi|book|pesan|jadwal|konsultasi|consult|quote|penawaran|enquir|inquir|daftar|reserv|appointment|tanya/i;
   // Where the main button leads when the owner gave no address: the site's own form, when it has one.
   const form = booking || (input.features.includes("Contact form") && asks.test(b.cta)) ? (input.format === "one-page" ? `the ${booking ? "booking" : "contact"} form section on this page` : input.pages.includes("Contact") ? `the ${booking ? "booking" : "contact"} form on the Contact page (/contact)` : "") : "";
-  // Said once in the Build prompt, so the builder never has to guess.
-  const mainTarget = link ? `it opens ${link}` : waLink ? `it opens a WhatsApp chat (${waLink})` : form ? `it goes to the ${booking ? "booking" : "contact"} form (the block in PAGES that lists its fields), scrolling to it when it is on the same page` : "";
   const linkNote = (what: string) =>
     link ? `${what} opens ${link}.` : waLink ? `${what} opens a WhatsApp chat (${waLink}).` : form ? `${what} opens ${form}.` : `${what} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`;
 
@@ -342,10 +352,12 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   ];
 
   const contactForm = (): Sec => ({
-    title: "Contact form", purpose: "Let visitors send a message.", headline: T("Send a message", "Kirim pesan"),
+    title: "Contact form", purpose: booking ? "Let visitors ask for a date and time, or send a message, in one form." : "Let visitors send a message.", headline: booking ? T("Book a time", "Pesan jadwal") : T("Send a message", "Kirim pesan"),
     extra: [
-      `${T("Fields", "Kolom")}: “${T("Your name", "Nama Anda")}”, “${T("Email address", "Alamat email")}”, “${T("Your message", "Pesan Anda")}”`,
-      `${T("Submit button", "Tombol kirim")}: “${T("Send message", "Kirim pesan")}”`,
+      booking
+        ? `${T("Fields", "Kolom")}: “${T("Your name", "Nama Anda")}”, “${T("WhatsApp number or email", "Nomor WhatsApp atau email")}”, “${T("What you need", "Kebutuhan Anda")}”, “${T("Date", "Tanggal")}”, “${T("Time", "Jam")}”, “${T("Notes", "Catatan")}”`
+        : `${T("Fields", "Kolom")}: “${T("Your name", "Nama Anda")}”, “${T("Email address", "Alamat email")}”, “${T("Your message", "Pesan Anda")}”`,
+      `${T("Submit button", "Tombol kirim")}: “${booking ? T("Send request", "Kirim permintaan") : T("Send message", "Kirim pesan")}”`,
       `${T("Privacy note", "Catatan privasi")}: “${T("Your details are only used to reply to your message.", "Data Anda hanya dipakai untuk membalas pesan Anda.")}”`,
       `${T("Success", "Berhasil")}: “${T("Thanks, your message has been sent.", "Terima kasih, pesan Anda sudah terkirim.")}”`,
       `${T("Error", "Gagal")}: “${T("Your message could not be sent. Please try again.", "Pesan Anda belum terkirim. Silakan coba lagi.")}”`,
@@ -562,6 +574,17 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   // A revision keeps the text it already has; then nothing the owner told us may be missing.
   const plans = keepFacts(previous ? carryPrevious(shaped, previous.pages) : shaped, [...b.states, ...b.cross]);
 
+  // The main button has one destination, wherever the Spec names it: the form this plan actually has.
+  const formAt = form ? formPlace(plans, booking, onePage) || form : "";
+  if (formAt !== form) for (const s of plans.flatMap((p) => p.sections)) if (s.opens) s.opens = s.opens.replace(form, () => formAt);
+  const mainTarget = link ? `it opens ${link}` : waLink ? `it opens a WhatsApp chat (${waLink})` : formAt ? `it goes to ${formAt}, scrolling to it when it is on the same page` : "";
+  const samples = {
+    phone: "+62 812-0000-0000",
+    email: T("hello@yourdomain.com", "halo@domainanda.com"),
+    address: T("12 Example Street, Your City", "Jl. Contoh No. 12, Kota Anda"),
+    hours: T("Monday to Saturday, 09:00–18:00", "Senin sampai Sabtu, 09.00–18.00"),
+  };
+
   // One page has no other pages to link to: the header scrolls to its sections instead.
   const anchors = onePage ? (plans[0]?.sections ?? []).filter((s) => NAV[s.title] && s.title !== "Home").map((s) => L_(NAV[s.title]!)).slice(0, 5) : [];
   const navLabels = onePage ? (anchors.length >= 2 ? anchors : []) : plans.map((p) => p.label);
@@ -706,7 +729,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   };
   const globalFeatures = [
     { n: "Global navigation", ac: [onePage ? "The header stays usable while scrolling and its links jump to their section." : `The wordmark links to Home; ${navLabels.join(", ")} are reachable from every page.`, "The current page is marked visibly and with aria-current.", "On narrow screens the menu collapses into a button that works by keyboard."] },
-    { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, as a solid button with the same label.", link ? `It opens ${link}, stored once as a setting.` : form ? `It opens ${form}.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
+    { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, as a solid button with the same label.", link ? `It opens ${link}, stored once as a setting.` : formAt ? `It opens ${formAt}.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
     { n: "Responsive layout", ac: ["No horizontal scrolling at 320 px wide.", "Multi-column blocks stack into one column on phones; tap targets are at least 44 × 44 px.", "Text scales with the viewport without breaking the layout."] },
   ];
   // A feature the owner named themselves still gets criteria that can be tested.
@@ -886,8 +909,11 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
       const name = spec.slots[x.slot];
       return `${i + 1}. ${name} → ${x.title ? `“${x.title}”` : "keep it, with the same composition, filled from this business’s own material (invent no facts)"}`;
     });
+    // Some reference notes give no sizes at all; then the screenshot is the only measure.
+    const measured = /\d\s?(?:px|vh|vw|rem)\b|padding|gap\b|spacing|margin|gutter/i.test(`${spec.frame}\n${spec.sections}\n${spec.motion}`);
     return [
       referenceIntro,
+      !measured && t.screenshot ? "These notes record no sizes or spacing: measure them from the screenshot. If you cannot open the link, ask for the screenshot to be attached before you build." : "",
       spec.frame,
       spec.sections ? `THE HOME PAGE, section by section\n${spec.sections}` : "",
       animations,
@@ -1038,6 +1064,8 @@ ${buildPromptFor(ps, art)}
     body,
     ctaClose,
     onePage,
+    mainTarget,
+    samples,
     art: keptArt,
     layoutText: layout,
     render: (over = {}) => {

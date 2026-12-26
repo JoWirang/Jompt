@@ -26,7 +26,7 @@ import { briefForAi } from "./brief";
 import { pick } from "./suggest";
 import { dropAiTells, isProse, NO_AI_TELLS } from "./reference";
 import { prepareSpec, type BodyKey, type PagePlan, type Sec, type SpecData, type SpecKit } from "./template-writer";
-import type { PrdInput, PrdResult, PrdTemplateInfo } from "./types";
+import { BUILDERS, type PrdInput, type PrdResult, type PrdTemplateInfo } from "./types";
 
 export const parallelEnabled = () => process.env.PRD_AI_PARALLEL !== "0" && process.env.PRD_AI_PARALLEL !== "false";
 
@@ -145,6 +145,12 @@ export function planBlock(kit: SpecKit, input: PrdInput): string {
     "SHARED PLAN (the same for every writer; follow it exactly)",
     `Site: “${input.businessName}”, a ${kit.onePage ? "one-page (one scrolling page)" : `${kit.plans.length}-page`} ${L(b.archetype.label).toLowerCase()} website. Visitor-facing copy is in ${input.language}${b.bilingual ? " (bilingual: both versions of headlines, buttons and navigation)" : ""}; everything else is in English.`,
     `Main action: “${b.cta}”, the same label in the header, the hero and the closing block of a page. A button that does something else says what it does and where it leads.`,
+    // The parts are written at the same time: anything two of them could decide differently is decided here.
+    kit.mainTarget ? `Wherever the Spec says where “${b.cta}” leads: ${kit.mainTarget}. No part names another destination.` : "",
+    "Only section 5 lists the fields of a form and the words on its submit button. Everywhere else say “the fields listed in section 5”, without listing or counting them.",
+    `Made-up contact details, only where one is needed and the owner gave none, always marked “Example — replace” and always exactly these: phone and WhatsApp ${kit.samples.phone}; email ${kit.samples.email}; address ${kit.samples.address}; opening hours ${kit.samples.hours}.`,
+    `The site is built with this and no other stack is named: ${(BUILDERS.find((x) => x.id === input.builder) ?? BUILDERS[0]).note}`,
+    "The header holds the wordmark, the navigation and the main button; hours, addresses and contact details go in the footer or their own section.",
     kit.onePage
       ? "Header: a few short links that scroll to the main sections, and the main button. The footer repeats them."
       : `Header navigation, in order: ${kit.plans.map((p) => `“${p.label}”`).join(" · ")}. The footer repeats it.`,
@@ -566,6 +572,22 @@ export function instantAnswer(kit: SpecKit, part: PartPlan): string {
 
 // ---------- putting the parts together ----------
 
+// Writers working side by side make up different phone numbers and emails. Any that the owner never
+// gave becomes the owner's, or the one sample.
+function sameContacts(kit: SpecKit): (text: string) => string {
+  const given = Object.values(kit.brief.input).map((v) => (typeof v === "string" ? v : JSON.stringify(v ?? ""))).join("\n");
+  const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+  const PHONE = /(?<![\d.,])(?:\+?62|0)[ -]?8(?:[ -]?\d){7,11}(?![\d])/g;
+  const digits = (v: string) => v.replace(/\D/g, "").replace(/^0/, "62");
+  const owned = new Set((given.match(PHONE) ?? []).map(digits));
+  const email = given.match(EMAIL)?.[0] ?? kit.samples.email;
+  const phone = given.match(PHONE)?.[0] ?? kit.samples.phone;
+  return (text) =>
+    text
+      .replace(EMAIL, (m) => (given.toLowerCase().includes(m.toLowerCase()) ? m : email))
+      .replace(PHONE, (m, at: number, all: string) => (owned.has(digits(m)) ? m : all.slice(0, at).endsWith("wa.me/") ? digits(phone) : phone));
+}
+
 // Words in a change request that ask for less, or for something to go.
 const CUTS = /hapus|buang|hilang|kurang|persingkat|pendek|ringkas|singkat|sederhana|jangan|tanpa|remove|delete|drop|fewer|short|simpl|less\b|trim|cut\b|without|don'?t/i;
 
@@ -626,7 +648,10 @@ export function assembleParts(kit: SpecKit, parsed: Record<string, ParsedPart | 
     notes.push(`${f.page}: “${f.section}” lost the owner's fact “${f.label}”, instant text used`);
     plans[i] = { ...plans[i], sections: plans[i].sections.map((s, k) => (k === si ? kit.plans[i].sections[si] : s)) };
   }
-  const result = kit.render({ plans, body, art });
+  const same = sameContacts(kit);
+  plans = plans.map((p) => ({ ...p, sections: p.sections.map((s) => ({ ...s, headline: s.headline && same(s.headline), copy: s.copy && same(s.copy), extra: s.extra?.map(same) })) }));
+  for (const k of Object.keys(body) as BodyKey[]) body[k] = same(body[k]!);
+  const result = kit.render({ plans, body, art: art && same(art) });
   // A fact the owner asked to take out must not come back with the next revision.
   const data = result.data as SpecData | undefined;
   if (cuts && data?.input.facts) {

@@ -3,6 +3,7 @@
 //   npx tsx scripts/check-spec.ts            (prints a summary)
 //   npx tsx scripts/check-spec.ts --write    (also writes the Specs to /tmp/specs)
 import { mkdirSync, writeFileSync } from "node:fs";
+import { assembleParts, partsPrompts } from "../lib/prd/ai-parts";
 import { aiPromptFor, finishSpec } from "../lib/prd/ai-writer";
 import { designDigest, parseBlueprint } from "../lib/prd/blueprint";
 import { motionText, placeSections, referenceBuild } from "../lib/prd/reference-build";
@@ -296,7 +297,15 @@ for (const [text, want] of [
   for (const v of ["REFERENCE BUILD", "ANIMATIONS", shown.screenshot, "PICTURES", "DO NOT", "@layer base"]) if (!build.includes(v)) fail("build prompt", `missing: ${v}`);
   if (/eyebrow labels above|labelled panel/i.test(build)) fail("build prompt", "still orders eyebrows or placeholder panels");
   const booked = prepareSpec({ ...gojo, features: ["Booking / appointments"] }, shown).render().markdown;
-  if (!/Main button “[^”]+”, wherever it appears: it goes to the booking form/.test(booked)) fail("build prompt", "the main button has no stated target");
+  if (!/Main button “[^”]+”, wherever it appears: it goes to the form in “Contact form” on the Contact page \(\/contact\)/.test(booked)) fail("build prompt", "the main button has no stated target");
+  if (!/“Tanggal”, “Jam”/.test(booked) && !/“Date”, “Time”/.test(booked)) fail("booking form", "bookings were chosen but the form asks no date and time");
+
+  // Parts written side by side cannot disagree on the button, the forms or the made-up contacts.
+  const asked = partsPrompts({ ...gojo, features: ["Booking / appointments"], extra: "Email asli kami tim@gojo.co" }, shown)[0].user[0];
+  for (const v of ["No part names another destination", "Only section 5 lists the fields", "no other stack is named"]) if (!asked.includes(v)) fail("shared plan", `missing: ${v}`);
+  const invented = "Recipient: halo@gojo.co.id and tim@gojo.co, WhatsApp +62 812-3456-7890, wa.me/6281234567890, 4% of 1,000 visits.";
+  const fixed = assembleParts(prepareSpec({ ...gojo, extra: "Email asli kami tim@gojo.co" }, shown), { back: { bodies: { tech: invented }, pages: new Map(), notes: [] } }).result.markdown;
+  if (!fixed.includes("Recipient: tim@gojo.co and tim@gojo.co, WhatsApp +62 812-0000-0000, wa.me/6281200000000, 4% of 1,000 visits.")) fail("shared plan", `contacts not unified: ${fixed.match(/Recipient:[^\n]*/)?.[0]}`);
 }
 
 // The reference's own sections and animations reach the Build prompt whole.
