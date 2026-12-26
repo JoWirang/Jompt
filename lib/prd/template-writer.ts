@@ -204,6 +204,8 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   const asks = /contact|hubungi|book|pesan|jadwal|konsultasi|consult|quote|penawaran|enquir|inquir|daftar|reserv|appointment|tanya/i;
   // Where the main button leads when the owner gave no address: the site's own form, when it has one.
   const form = booking || (input.features.includes("Contact form") && asks.test(b.cta)) ? (input.format === "one-page" ? `the ${booking ? "booking" : "contact"} form section on this page` : input.pages.includes("Contact") ? `the ${booking ? "booking" : "contact"} form on the Contact page (/contact)` : "") : "";
+  // Said once in the Build prompt, so the builder never has to guess.
+  const mainTarget = link ? `it opens ${link}` : waLink ? `it opens a WhatsApp chat (${waLink})` : form ? `it goes to the ${booking ? "booking" : "contact"} form (the block in PAGES that lists its fields), scrolling to it when it is on the same page` : "";
   const linkNote = (what: string) =>
     link ? `${what} opens ${link}.` : waLink ? `${what} opens a WhatsApp chat (${waLink}).` : form ? `${what} opens ${form}.` : `${what} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`;
 
@@ -872,7 +874,7 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
   const cleanArt = (art?: string) => (art ? art.replace(/```+/g, "").trim() : "");
   const sampleTag = lang === "id" ? "contoh" : "sample";
   const screenshot = t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Where these notes or the art direction disagree with it about composition, such as where the headline sits on the hero picture, follow the screenshot. Ignore any cookie banner in it.\n` : "";
-  const referenceIntro = `${screenshot}The notes below are the reference website’s own build notes, and it belongs to another business. Build its header, section order, grid, spacing, hero composition, type scale, picture placement and every animation exactly as written, with this business’s words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners. Without a video from the owner, show a still picture where the reference plays one, with no play button. These notes outrank ART DIRECTION and the Layout lines further down wherever they differ; only the colours and fonts above outrank them.`;
+  const referenceIntro = `${screenshot}The notes below are the reference website’s own build notes, and it belongs to another business. Build its header, section order, grid, spacing, hero composition, type scale, picture placement and every animation exactly as written, with this business’s words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners. A product, vehicle or place named in these notes is theirs: put this business’s own in its place. Without a video from the owner, show a still picture where the reference plays one, with no play button. These notes outrank ART DIRECTION and the Layout lines further down wherever they differ; only the colours and fonts above outrank them.`;
   // The whole layout and every animation when the prompt has them; else the short sketch of its look.
   const referenceFor = (ps: PagePlan[]) => {
     const animations = `ANIMATIONS — build every one, with these triggers, timings and easing\n${motionText(spec)}`;
@@ -918,7 +920,7 @@ In the lists below, “·” separates items and “—” separates an item's n
 
 SHARED PARTS
 Header: ${shared.header}
-Footer: ${shared.footer}
+Footer: ${shared.footer}${mainTarget ? `\nMain button “${b.cta}”, wherever it appears: ${mainTarget}.` : ""}
 
 ${buildPagesFor(ps)}
 

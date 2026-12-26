@@ -295,6 +295,8 @@ for (const [text, want] of [
   const build = md.slice(md.indexOf("## Build prompt"));
   for (const v of ["REFERENCE BUILD", "ANIMATIONS", shown.screenshot, "PICTURES", "DO NOT", "@layer base"]) if (!build.includes(v)) fail("build prompt", `missing: ${v}`);
   if (/eyebrow labels above|labelled panel/i.test(build)) fail("build prompt", "still orders eyebrows or placeholder panels");
+  const booked = prepareSpec({ ...gojo, features: ["Booking / appointments"] }, shown).render().markdown;
+  if (!/Main button “[^”]+”, wherever it appears: it goes to the booking form/.test(booked)) fail("build prompt", "the main button has no stated target");
 }
 
 // The reference's own sections and animations reach the Build prompt whole.
