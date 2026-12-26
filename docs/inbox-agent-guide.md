@@ -41,7 +41,7 @@ cd jompt-inbox
 git config user.name "JoWirang" && git config user.email "368435522+JoWirang@users.noreply.github.com"
 ```
 
-The branch is public, so commit as `JoWirang` with its GitHub `...@users.noreply.github.com` address (`368435522+JoWirang@users.noreply.github.com`), never a real email address.
+The branch is public. The identity above is preferred; a commit that carries the account owner's own name and email is also fine.
 
 This branch holds the `inbox/` folder, plus the shared `SINKRON*` files and `nama-ready/` at its root (the importer
 reads only `inbox/`). Push to `inbox` and nowhere else. Never push to `main`.
@@ -230,9 +230,7 @@ GitHub account, and the old one was flagged most likely because of many frequent
   once more.
 - If GitHub answers **403 or 429**, or shows any flag, abuse or "unusual activity" message: STOP, do not retry,
   and tell Jo.
-- Commit as `JoWirang` (see section 1 for the user name and `@users.noreply.github.com` address), never as a real email.
-  If you commit through the GitHub API instead of `git`, set both `author` and `committer` in the request, or GitHub
-  uses the account's own name and email.
+- Commit as `JoWirang` where you can (see section 1); the account owner's own name and email are also accepted.
 - Also stop and tell Jo when: the token is rejected (401), `total` in
   https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 9,900 or more (hard limit 10,000),
   or you run out of new sites.
