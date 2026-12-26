@@ -13,7 +13,7 @@ import { existsSync, lstatSync, promises as fs } from "node:fs";
 import path from "node:path";
 import {
   GALLERIES, STYLES, AUTHORS, LIMITS, REMOVED_GALLERIES, MOBBIN_REMOVED_MSG, isRemovedHost,
-  parseInboxFile, parseList, urlKey, aliasKey, isGalleryHost, validSlug, idForSlug,
+  parseInboxFile, parseList, urlKey, aliasKey, isGalleryHost, validSlug, idForSlug, brandName, workingNotes,
   checkPrompt, tokenSet, makeExcerpt, guessStyle, classifySiteType, mapSiteTypeText, shardName,
 } from "./lib.mjs";
 
@@ -148,6 +148,11 @@ async function run() {
   const batchKeys = new Map();
   const batchSlugs = new Set();
   let df = null;
+  // fictional name (lower case) -> slugs that use it, for the "duplicate-name" warning
+  const nameHolders = new Map();
+  const nameKey = (t) => brandName(t).toLowerCase();
+  const holdName = (t, slug) => nameHolders.set(nameKey(t), (nameHolders.get(nameKey(t)) ?? new Set()).add(slug));
+  for (const r of cat.records) if (!String(r.id).startsWith("fp-")) holdName(r.title, r.slug);
 
   const reject = (f, reasons) => result.rejected.push({ path: f.path, reasons });
 
@@ -212,6 +217,13 @@ async function run() {
       if (taken(slug)) { reject(f, [{ code: "slug-taken", msg: `The slug "${base}" is already used and no free variant was found.` }]); continue; }
       result.renamed.push({ path: f.path, slug });
     }
+
+    if (old) nameHolders.get(nameKey(old.title))?.delete(slug);
+    const others = [...(nameHolders.get(nameKey(title)) ?? [])].filter((s) => s !== slug);
+    if (others.length) warnings.push({ code: "duplicate-name", msg: `The fictional name "${brandName(title)}" is already used by ${others.slice(0, 3).join(", ")}. Pick an unused one (SINKRON-nama-terpakai.txt).` });
+    holdName(title, slug);
+    const marks = workingNotes(body);
+    if (marks.notes || marks.indonesian) warnings.push({ code: "working-notes", msg: "The prompt still has working notes or Indonesian text. It is published as it is, so remake it without them." });
 
     // Classification: header values win when valid, else the keyword model.
     let siteType = cat.siteTypes.find((t) => t.toLowerCase() === (meta.siteType ?? "").toLowerCase());

@@ -98,6 +98,8 @@ tidy_inbox() {
   node scripts/inbox/import.mjs --finish "$RESULT" --inbox "$WT/inbox" --report "$REPORT"
   mkdir -p "$WT/inbox"
   cp docs/inbox-agent-guide.md "$WT/inbox/README.md"
+  # reference lists for the agents, rebuilt from the catalog that was just published
+  node scripts/inbox/lists.mjs --out "$WT"
   push_inbox "Inbox: $(count accepted) imported, $(count duplicates) duplicates, $(count rejected) rejected"
 }
 

@@ -240,6 +240,22 @@ ok("a corrected file is imported on the next run and its reject copy is cleared"
 run(root, ["--inbox", "inbox", "--apply"]);
 ok("an empty inbox changes nothing", () => assert.equal(resultOf(root).accepted.length, 0));
 
+put(root, "lapa/name-reuse.md", file(fine({ title: "Alba Botanicals — Second Shop", sourceUrl: "https://another-shop-site.com/" }),
+  goodPrompt("Alba Botanicals", "The /tmp/x folder has been deleted.")));
+run(root, ["--inbox", "inbox", "--apply", "--today", "2026-12-12"]);
+ok("a reused name and leftover notes are warnings, not rejections", () => {
+  const r = resultOf(root);
+  assert.deepEqual(r.accepted.map((a) => a.slug), ["name-reuse"]);
+  const codes = r.warnings.filter((w) => w.slug === "name-reuse").map((w) => w.code);
+  assert.ok(codes.includes("duplicate-name") && codes.includes("working-notes"), codes.join(","));
+});
+ok("the lists for the agents are built from the catalog", () => {
+  const r = spawnSync("node", [path.join(HERE, "lists.mjs"), "--out", root], { cwd: root, encoding: "utf-8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(path.join(root, "SINKRON-nama-terpakai.txt"), "utf-8"), /^Alba Botanicals {2}\[2x\]$/m);
+  assert.match(readFileSync(path.join(root, "SINKRON-daftar-prompt.txt"), "utf-8"), /^lapa\/name-reuse \(agot\)$/m);
+});
+
 // --- git flow (scripts/inbox/ci.sh) --------------------------------------------
 
 console.log("git flow");

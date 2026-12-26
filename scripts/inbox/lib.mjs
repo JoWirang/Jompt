@@ -166,6 +166,20 @@ export function brandLabel(host) {
   return parts.length >= 2 ? parts[parts.length - 2] : host;
 }
 
+// The fictional brand in a title: "Cinderpeak Studio — Brand and Web Design" -> "Cinderpeak Studio".
+export function brandName(title) {
+  return String(title ?? "").trim().split(/\s+[—–|-]\s+|:\s+/)[0].trim();
+}
+
+// An agent's own working notes left inside a prompt, and notes written in Indonesian.
+export function workingNotes(prompt) {
+  const text = String(prompt ?? "");
+  return {
+    notes: /\/tmp\/|raw (html|css|files)[^.\n]{0,40}not committed/i.test(text),
+    indonesian: (text.match(/\b(yang|dengan|tidak|halaman|untuk)\b/gi)?.length ?? 0) >= 10,
+  };
+}
+
 export function validSlug(slug) {
   return /^[a-z0-9][a-z0-9-]{1,58}[a-z0-9]$/.test(slug) && !slug.includes("--");
 }

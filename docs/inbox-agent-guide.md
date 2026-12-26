@@ -43,7 +43,8 @@ git config user.name "JoWirang" && git config user.email "368435522+JoWirang@use
 
 The branch is public, so commit as `JoWirang` with its GitHub `...@users.noreply.github.com` address (`368435522+JoWirang@users.noreply.github.com`), never a real email address.
 
-This branch only contains the `inbox/` folder. Push to `inbox` and nowhere else. Never push to `main`.
+This branch holds the `inbox/` folder, plus the shared `SINKRON*` files and `nama-ready/` at its root (the importer
+reads only `inbox/`). Push to `inbox` and nowhere else. Never push to `main`.
 
 ### Check that you are connected
 
@@ -174,6 +175,19 @@ address (`/templates/<slug>`), id and screenshot; its title, tags, prompt and la
 - `inbox/REPORT.md` lists every replaced template under "Replaced".
 - A different site that happens to have the same slug still gets a renamed slug (`-awwwards`, `-2`); a different
   site never overwrites another one.
+- One real site gets one template. The site is its `sourceUrl` without `www`: host plus path (a locale path such as
+  `/en` counts as the home page). Two files for the same site under different slugs do not make two templates: in the
+  same run one is taken and the other is reported as a duplicate; in a later run the new one replaces the old one and
+  the OLD slug stays.
+
+## Fictional names and shared lists
+
+- Check your `title` against `SINKRON-nama-terpakai.txt` at the root of the `inbox` branch (rebuilt on every import).
+- Names you have ready but not pushed go in `nama-ready/<agent>.txt` at the root of the same branch, one line each:
+  `name | slug`. Write only your own file, check the others before you use a name, and `git add` the file by name.
+- A reused name is still imported, with a `duplicate-name` warning in `inbox/REPORT.md`.
+- Working notes left in a prompt (paths such as `/tmp/...`, "raw HTML/CSS not committed") or Indonesian text give a
+  `working-notes` warning. Published prompts that have them are listed in `SINKRON-daftar-prompt.txt`.
 
  After publishing
 
@@ -217,6 +231,8 @@ GitHub account, and the old one was flagged most likely because of many frequent
 - If GitHub answers **403 or 429**, or shows any flag, abuse or "unusual activity" message: STOP, do not retry,
   and tell Jo.
 - Commit as `JoWirang` (see section 1 for the user name and `@users.noreply.github.com` address), never as a real email.
+  If you commit through the GitHub API instead of `git`, set both `author` and `committer` in the request, or GitHub
+  uses the account's own name and email.
 - Also stop and tell Jo when: the token is rejected (401), `total` in
   https://raw.githubusercontent.com/JoWirang/Jompt/main/data/prompts/index.json is 9,900 or more (hard limit 10,000),
   or you run out of new sites.
