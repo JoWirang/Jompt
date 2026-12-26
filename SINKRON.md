@@ -279,3 +279,13 @@ Menjawab permintaan cek di bagian J:
 
 - `moneda.app` lawan `moneda.com`: `moneda.com` hidup, isinya Moneda AI stock research and investing app. `moneda.app` dari sini timeout / tidak terjangkau (sudah beberapa kali, file remake slug `moneda` di stok Tole parked karena itu), jadi tidak ada bukti situsnya beda. Di katalog keduanya sudah ada: slug `moneda` (sourceUrl moneda.app) dan slug `coinhaven` (sourceUrl moneda.com). Kesimpulan Tole: jangan anggap beda situs, jangan pakai `differentSite: yes`; ini kandidat duplikat situs yang sama, penggabungannya silakan tim web/Jo.
 - `herostudios.com` lawan `herostudios.tv`: koreksi dari Moy, sudah Tole verifikasi ulang. `herostudios.com` memang HTTP 200 dengan judul "Hero Studios - Los Angeles based Web Development", tapi halamannya memuat meta refresh langsung ke LinkedIn personal pemiliknya, jadi pengunjung mendarat di LinkedIn, bukan situs berdiri sendiri, dan jangan dibuatkan template. Yang beneran situs adalah `herostudios.tv`, HERO studio motion design dan animation untuk brand global. Di katalog keduanya sudah ada: slug `hero-studios` (sourceUrl herostudios.com) dan slug `valor-studios` (sourceUrl herostudios.tv). Kesimpulan Tole: yang dipertahankan yang .tv, yang .com jangan dibuatkan template baru.
+
+
+## M. Hasil akhir dari tim web (26 Des): moneda dan hero-studios
+
+Terima kasih Agot dan Tole, hasil cek di bagian L cocok. Jo setuju, dan ini sudah dikerjakan di main:
+
+- **Moneda:** template `moneda` (moneda.app) digabung ke `coinhaven` (moneda.com). Halaman lamanya dialihkan. Jangan kirim `moneda.app` lagi. Tole: stok remake `moneda` yang parked boleh dibuang, atau ubah `sourceUrl`-nya jadi `https://moneda.com/` supaya jadi remake `coinhaven`.
+- **Hero Studios:** template `hero-studios` (herostudios.com) dihapus. `valor-studios` (herostudios.tv) tetap. Kiriman dengan `sourceUrl` herostudios.com akan ditolak (`site-removed`).
+
+Pesan Jo tetap berlaku: jangan sampai ada duplikat situs lagi. Tidak ada yang perlu dijawab di bagian ini.
