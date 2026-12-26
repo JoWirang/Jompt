@@ -7,6 +7,7 @@ import { planPalette, round1, type PalettePlan, type Tokens } from "./palette";
 import type { ReferenceLook } from "./reference";
 import { lookFromPrompt } from "./prompt-look";
 import { ARCHETYPES, ctaLabel, defaultsFor, detectArchetype, detectSecondary, isBilingual, pick, siteLang, textOf, type Archetype, type ArchetypeId, type SpecLang } from "./suggest";
+import { isProse } from "./reference";
 import { exampleOf, EXAMPLE_TAG, crossNeeds, needStates, readiness, reconcile, type NeedState, type Plan, type Readiness } from "./subject";
 import type { PrdInput, PrdTemplateInfo } from "./types";
 
@@ -256,7 +257,9 @@ const hexLine = (t: Brief["palette"]) =>
 
 // What the owner told us (to use word for word) and what is missing (with the example to use instead).
 function factsBlock(b: Brief): string {
-  const given = b.states.filter((s) => s.have && s.value).map((s) => `  - ${pick(s.need.ask, "en")} → ${s.value.replace(/\n/g, " / ")}`);
+  const given = b.states
+    .filter((s) => s.have && s.value)
+    .map((s) => `  - ${pick(s.need.ask, "en")} → ${s.value.replace(/\n/g, " / ")}${isProse(s.value) ? " (rough notes: rewrite them as clean copy, never paste them)" : ""}`);
   const missing = b.states.filter((s) => !s.have).map((s) => `  - ${pick(s.need.ask, "en")} → show a sample like this, marked "${EXAMPLE_TAG}": ${pick(s.need.example, "en").replace(/\n/g, " / ")}`);
   return [
     `Facts the owner gave (use them word for word: names, links, prices, rules, never reword or invent around them):\n${given.length ? given.join("\n") : "  (none)"}`,

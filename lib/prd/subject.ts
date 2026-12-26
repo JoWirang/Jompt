@@ -795,8 +795,12 @@ const splitItems = (v: string): string[] =>
     .filter(Boolean)
     .slice(0, 10);
 
+// Letters and digits only, so line breaks and capitals do not hide a copy.
+const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
 export function needStates(r: FactsInput, kind: ArchetypeId): NeedState[] {
   const text = ownerText(r);
+  const told = bare(r.description ?? "");
   return (NEEDS[kind] ?? NEEDS.general).map((n) => {
     let value = (r.facts?.[n.key] ?? "").trim();
     let have = value.length >= 3;
@@ -809,6 +813,9 @@ export function needStates(r: FactsInput, kind: ArchetypeId): NeedState[] {
     } else if (!have && n.seen?.test(text)) {
       have = true; // the description already covers it, but we have no clean value to quote
     }
+    // A paragraph of the description pasted into a field is still the owner's rough notes: one line, to
+    // be rewritten, never quoted on a page.
+    if (value.length > 110 && /[.!?]\s/.test(value) && told.includes(bare(value))) return { need: n, have, value: value.replace(/\s*\n\s*/g, " "), items: [] };
     return { need: n, have, value: have ? value : "", items: n.list && value ? splitItems(value) : [] };
   });
 }

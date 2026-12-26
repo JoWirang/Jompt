@@ -174,7 +174,7 @@ const PAGE_FORMAT = `### <Page name> (\`<path>\`)
    - **Purpose:** one sentence on what this section does for the visitor.
    - **Headline:** “the real headline”
    - **Copy:** “the real draft text, one or two sentences”
-   - **Button:** “label” (only when the section has a button)
+   - **Button:** “label” (only when the section has a button; the words on the button, not where it leads)
    - **<Label>:** an optional extra line for a list the section needs (questions, plan names, steps, form fields); start it with a bold label like the others.`;
 
 function headingsFor(keys: BodyKey[]): string {
@@ -272,7 +272,7 @@ export function planParts(kit: SpecKit, input: PrdInput): PartPlan[] {
     7000,
   )}
 
-After section 8, write one more block under the heading “## Art direction”, 1,500 to 3,000 characters. It goes into the Build prompt word for word, so write it to an AI website builder: the visual idea in two sentences, then short bullet points on header, hero composition, grid, type scale with sizes, where each colour is used, how pictures are cropped and placed, shape (corners, lines, shadows), motion with timings and easing, and what to avoid. Make it specific enough that two builders would produce nearly the same site. Describe the design reference's look as faithfully as you can, carried over to this business: do not tone it down, and do not add devices it does not have. ${NO_AI_TELLS} Never ask for placeholder boxes or captions about missing pictures. Do not contradict the section plan. When the reference opens on a full-screen video or photo, the headline sits on top of that picture, with the header over it, unless the notes say the two are apart. Every picture shows this business: never name or describe the reference, its brand, or its own products, places and people, and write no hex values (the builder has the tokens).${looksOf(kit)}`;
+After section 8, write one more block under the heading “## Art direction”, 1,500 to 3,000 characters. It goes into the Build prompt word for word, so write it to an AI website builder: the visual idea in two sentences, then short bullet points on header, hero composition, grid, type scale with sizes, where each colour is used, how pictures are cropped and placed, shape (corners, lines, shadows), motion with timings and easing, and what to avoid. Make it specific enough that two builders would produce nearly the same site. Describe the design reference's look as faithfully as you can, carried over to this business: do not tone it down, and do not add devices it does not have. ${NO_AI_TELLS} Never ask for placeholder boxes or captions about missing pictures. Do not contradict the section plan. When the reference opens on a full-screen video or photo, the headline sits on top of that picture, with the header over it, unless the notes say the two are apart. Ask for no play button or video player unless the owner says they have a video. Every picture shows this business: never name or describe the reference, its brand, or its own products, places and people, and write no hex values (the builder has the tokens).${looksOf(kit)}`;
   parts.push(design);
   if (groupPages.length >= 3) {
     // Many pages: the three page groups take the capacity, so the opening and closing sections share one request.
@@ -312,6 +312,12 @@ const unfence = (raw: string) => {
   return (m ? m[1] : raw).trim();
 };
 // Removes one pair of quotation marks around a value, when it has both.
+// “Label” (to /page, …): the label goes on the button, the rest is where it leads.
+const button = (s: string): { label: string; to?: string } => {
+  const m = s.trim().match(/^[“"„«]\s*([^“”"„«»]+?)\s*[”"»]\s*\(([^()]+)\)\s*\.?$/);
+  return m ? { label: m[1], to: m[2].trim() } : { label: unq(s) };
+};
+
 const unq = (s: string) => {
   const v = s.trim();
   return /^[“"„‘«]/.test(v) && /[”"‘»]\.?$/.test(v) ? v.replace(/^[“"„‘«]\s*/, "").replace(/\s*[”"‘»]\.?$/, "").trim() : v;
@@ -453,16 +459,18 @@ export function mergePage(plan: PagePlan, parsed: ParsedSec[] | null, notes: str
         notes.push(`${plan.page}: “${s.title}” lines came back thinner, kept`);
       }
     }
+    const btn = x.f.cta ? button(x.f.cta) : undefined;
     return {
       title: x.title && x.title.length <= 80 ? x.title : s.title,
       purpose: x.f.purpose || s.purpose,
       headline,
       copy,
-      cta: x.f.cta ? unq(x.f.cta) : s.cta,
+      cta: btn?.label ?? s.cta,
       extra: extra.length ? extra : undefined,
       // Where a button leads is a setting of the site, whoever wrote the words. The build note belongs to
       // the standard words: it stays while they do, and through a revision.
-      opens: s.opens,
+      // Unless the writer said where it goes and no real address is set.
+      opens: btn?.to && (!s.opens || s.opens.includes("example.com")) ? `Button “${btn.label}” goes to: ${btn.to}.` : s.opens,
       note: keepWeight || (headline === s.headline && copy === s.copy) ? s.note : undefined,
       layout: s.layout,
       look: s.look,

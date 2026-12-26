@@ -199,8 +199,12 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   // Orders taken on WhatsApp need no other link: the main button opens a chat with the number given.
   const chat = !link && input.features.includes("WhatsApp chat button") ? (S.contact?.value ?? "").match(/(?:\+?62|\b0)8[\d\s-]{7,14}\d/)?.[0] : undefined;
   const waLink = chat ? `https://wa.me/${chat.replace(/\D/g, "").replace(/^0/, "62")}` : "";
+  const booking = input.features.includes("Booking / appointments");
+  const asks = /contact|hubungi|book|pesan|jadwal|konsultasi|consult|quote|penawaran|enquir|inquir|daftar|reserv|appointment|tanya/i;
+  // Where the main button leads when the owner gave no address: the site's own form, when it has one.
+  const form = booking || (input.features.includes("Contact form") && asks.test(b.cta)) ? (input.format === "one-page" ? `the ${booking ? "booking" : "contact"} form section on this page` : input.pages.includes("Contact") ? `the ${booking ? "booking" : "contact"} form on the Contact page (/contact)` : "") : "";
   const linkNote = (what: string) =>
-    link ? `${what} opens ${link}.` : waLink ? `${what} opens a WhatsApp chat (${waLink}).` : `${what} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`;
+    link ? `${what} opens ${link}.` : waLink ? `${what} opens a WhatsApp chat (${waLink}).` : form ? `${what} opens ${form}.` : `${what} opens a link the owner sets in one place. ${EXAMPLE_TAG}: https://example.com.`;
 
   const fill = (s: string) =>
     s
@@ -699,7 +703,7 @@ export function prepareSpec(raw: PrdInput, t: PrdTemplateInfo, opts: PrepareOpti
   };
   const globalFeatures = [
     { n: "Global navigation", ac: [onePage ? "The header stays usable while scrolling and its links jump to their section." : `The wordmark links to Home; ${navLabels.join(", ")} are reachable from every page.`, "The current page is marked visibly and with aria-current.", "On narrow screens the menu collapses into a button that works by keyboard."] },
-    { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, as a solid button with the same label.", link ? `It opens ${link}, stored once as a setting.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
+    { n: `Main action: “${b.cta}”`, ac: ["The button appears in the header, in the hero and in the closing block, as a solid button with the same label.", link ? `It opens ${link}, stored once as a setting.` : form ? `It opens ${form}.` : `It opens a link stored once as a setting (${EXAMPLE_TAG}: https://example.com).`, "Every use is tracked as one named event."] },
     { n: "Responsive layout", ac: ["No horizontal scrolling at 320 px wide.", "Multi-column blocks stack into one column on phones; tap targets are at least 44 × 44 px.", "Text scales with the viewport without breaking the layout."] },
   ];
   // A feature the owner named themselves still gets criteria that can be tested.
@@ -862,7 +866,7 @@ ${b.secondary ? `- **Mixed site:** mainly a ${pick(arch.label, "en").toLowerCase
   const builder = BUILDERS.find((x) => x.id === input.builder) ?? BUILDERS[0];
   const cleanArt = (art?: string) => (art ? art.replace(/```+/g, "").trim() : "");
   const sampleTag = lang === "id" ? "contoh" : "sample";
-  const referenceLook = `${t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Where these notes or the art direction disagree with it about composition, such as where the headline sits on the hero picture, follow the screenshot. Ignore any cookie banner in it.\n` : ""}The notes below describe the reference website, which belongs to another business. Reproduce its header, hero composition, layout, type scale, picture placement and motion as closely as you can, with this business's words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners and video players. Where the notes disagree with the colours and fonts above, the ones above win.
+  const referenceLook = `${t.screenshot ? `Screenshot of the reference: ${t.screenshot}\nIf you can open images, look at it first and match its composition, proportions and colour balance. Where these notes or the art direction disagree with it about composition, such as where the headline sits on the hero picture, follow the screenshot. Ignore any cookie banner in it.\n` : ""}The notes below describe the reference website, which belongs to another business. Reproduce its header, hero composition, layout, type scale, picture placement and motion as closely as you can, with this business's words and pictures. Use the look only: never its name, logo, copy or photos, and leave out cookie banners. Without a video from the owner, show a still picture where the reference plays one, with no play button. Where the notes disagree with the colours and fonts above, the ones above win.
 
 ${digest}`;
 
