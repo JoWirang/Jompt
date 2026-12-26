@@ -25,10 +25,10 @@ const nextConfig: NextConfig = {
   // Screenshots of real sites are served by a second Worker (data/screenshots.json). Addresses from
   // before the move (saved Specs, shared links) are sent there. `next dev` keeps the local files.
   // Two templates of one real site were merged (data/merged.json): the old page sends visitors
-  // and search engines to the one that stayed.
+  // and search engines to the one that stayed. An entry without `keep` was simply removed.
   async redirects() {
     return [
-      ...merged.map((m) => ({ source: `/templates/${m.removed}`, destination: `/templates/${m.keep}`, permanent: true })),
+      ...merged.filter((m) => m.keep).map((m) => ({ source: `/templates/${m.removed}`, destination: `/templates/${m.keep}`, permanent: true })),
       ...(screenshots.host && process.env.NODE_ENV === "production"
         ? [{ source: "/originals/:file", destination: `${screenshots.host}/originals/:file`, permanent: false }]
         : []),

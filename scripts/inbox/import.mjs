@@ -84,14 +84,18 @@ async function loadCatalog() {
     if (k && !byKey.has(k)) byKey.set(k, r.slug);
   }
   // Templates merged because they were one real site: every address of that site leads to the one
-  // that stayed, and the slugs taken away stay taken (they redirect).
+  // that stayed, and the slugs taken away stay taken (they redirect). An entry without `keep` was
+  // removed outright: its addresses are not imported again.
   const mergedFile = path.join(DATA, "..", "merged.json");
   const merged = existsSync(mergedFile) ? await readJson(mergedFile) : [];
   const retired = new Set(merged.map((m) => m.removed));
+  const removedKeys = new Set();
   for (const m of merged) {
     for (const u of m.urls) {
       const k = urlKey(u)?.key;
-      if (k && bySlug.has(m.keep) && !byKey.has(k)) byKey.set(k, m.keep);
+      if (!k) continue;
+      if (!m.keep) removedKeys.add(k);
+      else if (bySlug.has(m.keep) && !byKey.has(k)) byKey.set(k, m.keep);
     }
   }
   const sitesManifest = path.join(ROOT, "sites", "manifest.json");
@@ -111,7 +115,7 @@ async function loadCatalog() {
     categoryByType[t] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
   }
   const model = JSON.parse(await fs.readFile(path.join(HERE, "site-type-model.json"), "utf-8").catch(() => "{}"));
-  return { manifest, records, bySlug, byKey, retired, shardOf, siteTypes, categoryByType, model };
+  return { manifest, records, bySlug, byKey, retired, removedKeys, shardOf, siteTypes, categoryByType, model };
 }
 
 function documentFrequency(records) {
@@ -212,6 +216,7 @@ async function run() {
     const src = urlKey(meta.sourceUrl);
     if (!src) reasons.push({ code: "bad-source-url", msg: `sourceUrl "${meta.sourceUrl.slice(0, 100)}" is not a valid http(s) address.` });
     if (src && isRemovedHost(src.host)) reasons.push({ code: "mobbin-removed", msg: MOBBIN_REMOVED_MSG });
+    if (src && cat.removedKeys.has(src.key)) reasons.push({ code: "site-removed", msg: `${src.host} was removed from Jompt on purpose, so this file was not imported. Do not submit it again.` });
     if (reasons.length) { reject(f, reasons); continue; }
 
     // Same site already in the catalog or earlier in this batch: skipped, not an error.

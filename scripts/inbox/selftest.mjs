@@ -289,6 +289,14 @@ ok("a merged address remakes the template that stayed, and a retired slug is not
   assert.ok(r.renamed.some((x) => x.slug === "gone-twin-lapa"), JSON.stringify(r.renamed));
 });
 
+writeFileSync(path.join(root, "data", "merged.json"), JSON.stringify([{ removed: "closed-shop", urls: ["https://zzqx-closed.com/"] }]));
+put(root, "lapa/closed-shop.md", file(fine({ title: "Marble Heron", sourceUrl: "https://zzqx-closed.com/" }), goodPrompt("Marble Heron")));
+run(root, ["--inbox", "inbox", "--apply", "--today", "2026-12-15"]);
+ok("a site that was removed on purpose is not imported again", () => {
+  const rejected = resultOf(root).rejected.find((x) => x.path === "lapa/closed-shop.md");
+  assert.equal(rejected?.reasons[0].code, "site-removed");
+});
+
 // --- git flow (scripts/inbox/ci.sh) --------------------------------------------
 
 console.log("git flow");
