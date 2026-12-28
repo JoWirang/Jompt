@@ -10,6 +10,7 @@ import { toCardThumb } from "./prompts";
 import { createHash } from "crypto";
 import { existsSync, readFileSync, promises as fs } from "fs";
 import path from "path";
+import { shortName } from "./template-seo";
 import { onCloudflare, readDataFile } from "./files";
 import screenshots from "../data/screenshots.json";
 
@@ -314,6 +315,21 @@ export async function helperEntries(): Promise<HelperEntry[]> {
 // For the Discord drop notice (lib/discord-bot/drops.ts): every listed template, card fields only.
 export async function listedCards(): Promise<{ card: PromptCardRecord; updatedAt: string; rank: number }[]> {
   return (await loadIndex()).filter(isListed).map((e) => ({ card: toCardOnly(e), updatedAt: e.updatedAt, rank: e.rebuiltRank }));
+}
+
+// Whether more than one listed template is called this once the tagline is cut (lib/template-seo.ts).
+let sharedNames: Set<string> | null = null;
+export async function isSharedName(name: string): Promise<boolean> {
+  if (!sharedNames) {
+    const seen = new Set<string>();
+    const shared = new Set<string>();
+    for (const e of (await loadIndex()).filter(isListed)) {
+      const short = shortName(e.title);
+      (seen.has(short) ? shared : seen).add(short);
+    }
+    sharedNames = shared;
+  }
+  return sharedNames.has(name);
 }
 
 // The list pages per site type (/templates/type/<slug>), biggest type first, each in the catalog's

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasSitePreview, prerenderSlugs, relatedCards, store, typeSlug } from "@/lib/store";
+import { hasSitePreview, isSharedName, prerenderSlugs, relatedCards, store, typeSlug } from "@/lib/store";
 import PromptCard from "@/components/PromptCard";
 import ListLink from "@/components/ListLink";
 import CopyButton from "@/components/CopyButton";
@@ -11,6 +11,7 @@ import OriginalSitePreview from "@/components/OriginalSitePreview";
 import originalStatus from "@/data/original-status.json";
 import { prdEnabled, specSoon } from "@/lib/prd/config";
 import { jsonLdText } from "@/lib/json-ld";
+import { shortName, templateSeo } from "@/lib/template-seo";
 
 // Gallery pages are not the real site, so they cannot be shown as "Original site".
 const GALLERY_HOSTS = ["awwwards.com", "godly.website", "land-book.com", "lapa.ninja", "siteinspire.com", "onepagelove.com", "cssdesignawards.com", "mobbin.com"];
@@ -42,8 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const r = await store.getBySlug(slug);
   if (!r) return { title: "Template not found — Jompt", robots: { index: false } };
-  const title = `${r.title} — website prompt | Jompt`;
-  const description = `Free prompt to recreate the ${r.title} website 1:1${r.siteType ? ` (${r.siteType})` : ""}, with a live preview. ${r.category}, ${r.style} style.`;
+  const { title, description } = templateSeo(r, await isSharedName(shortName(r.title)));
   const url = `/templates/${r.slug}`;
   // Screenshot of the template when we have one, else the site-wide card.
   const images = [{ url: (await store.screenshotOf(r.slug)) ?? "/opengraph-image.png" }];
@@ -70,14 +70,15 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
       : null;
   // The preview does not use the prompt text; keep it out of its props.
   const previewRecord = { ...record, prompt: "" };
+  const seo = templateSeo(record, await isSharedName(shortName(record.title)));
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "CreativeWork",
-        name: `${record.title} — website prompt`,
+        name: seo.heading,
         url: `https://jompt.my.id/templates/${record.slug}`,
-        description: `Free prompt to recreate the ${record.title} website 1:1.`,
+        description: seo.description,
         genre: record.siteType ?? record.category,
         isAccessibleForFree: true,
         isPartOf: { "@id": "https://jompt.my.id/#website" },
