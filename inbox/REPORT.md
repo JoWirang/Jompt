@@ -1,54 +1,198 @@
 # Inbox import report (2026-12-28)
 
-- Imported: **40**
-- Replaced (remakes that overwrote the old template of the same site): **40**
+- Imported: **153**
+- Replaced (remakes that overwrote the old template of the same site): **153**
 - Duplicates (already in the catalog or twice in the inbox, removed): **0**
-- Rejected (fix and push again, see below): **0**
+- Rejected (fix and push again, see below): **7**
 - Catalog size: 4403 -> 4403
 
-Imported per gallery: awwwards 5, cssda 9, godly 1, landbook 5, lapa 8, onepagelove 8, siteinspire 4
+Imported per gallery: awwwards 1, cssda 21, godly 30, landbook 29, lapa 31, onepagelove 20, siteinspire 21
+
+## Rejected
+
+Each file was moved to `inbox/_rejected/<gallery>/<slug>.md` with a `.reasons.txt` next to it. Fix it and push it to `inbox/<gallery>/<slug>.md` again.
+
+- `cssda/aviate-foods.md`
+  - `real-email`: The prompt contains what looks like a real email address (hel...'Orchard.com). Use name'brand.example.
+- `godly/06-becane-paris.md`
+  - `real-email`: The prompt contains what looks like a real email address (hel...'Cedar.com). Use name'brand.example.
+- `godly/becklyn.md`
+  - `real-email`: The prompt contains what looks like a real email address (hel...'Threadline.com). Use name'brand.example.
+- `landbook/alone-in-new-york.md`
+  - `real-email`: The prompt contains what looks like a real email address (rep...'gmail.com). Use name'brand.example.
+- `onepagelove/aspen-search.md`
+  - `real-email`: The prompt contains what looks like a real email address (ben...'Velora.com). Use name'brand.example.
+- `onepagelove/avec.md`
+  - `real-email`: The prompt contains what looks like a real email address (hi'...'Ridgeline.ai). Use name'brand.example.
+- `siteinspire/baunfire.md`
+  - `real-email`: The prompt contains what looks like a real email address (hel...'Alder.com). Use name'brand.example.
 
 ## Replaced (remake of a site already in the catalog)
 
 Same slug, id and address; text, title, tags and labels were replaced.
 
-- `vero`: `Form & Reverie` -> `Aurelia Vale Atelier — Your Gown, Sculpted for Good` (old live preview removed, the page shows the original site)
-- `victor-furuya`: `Mateo Cruz` -> `Tomas Reyland — Multidisciplinary Designer` (old live preview removed, the page shows the original site)
-- `we-are-fred`: `Kestrel Studio` -> `Mossbrick Studio — Independent Brand Studio for Places` (old live preview removed, the page shows the original site)
-- `wild-week-athens`: `Folio System Press` -> `Offsite Atlas — Seven Gatherings, One Team`
-- `wildpaw-pet-food`: `Wildpaw` -> `Instinct Pantry — Wild-Origin Food for Cats and Dogs`
-- `verdant-press`: `Verdant Press` -> `Pressmere Kitchen — Cold Press and Plant Milk`
-- `verden-place`: `Verden Place` -> `Vardel Crossing — Architecture for Complex Places`
-- `vitabridge-medical`: `VitaBridge Medical` -> `Hemora Vale Therapeutics`
-- `voss-century-archive`: `Voss Archive — A Century of Interior Design` -> `Centara Century Rooms — A Hundred Years of Interiors`
-- `wick-and-powder`: `Wick & Powder — A Brand Agency Told in Chapters` -> `Flint and Quill — Brand Agency for High-Trust Markets`
-- `window-to-mars`: `Fieldnote Guild` -> `Rust Horizon Atlas`
-- `windsor-knot`: `Civic Press Collective` -> `Waxen Letters, a Royal Scandal` (old live preview removed, the page shows the original site)
-- `wobbly-crew`: `Wobbly Crew` -> `Quiverpop — A Character Playground Born from a Double Take`
-- `workflow-design`: `Ledgerly Prime` -> `Pinpoint Review` (old live preview removed, the page shows the original site)
-- `weav`: `Ledgerly Craft` -> `Answerloom Support Agents`
-- `vinebox`: `Loom & Field Plus` -> `Cellarpost — Monthly Tasting Vials by Post`
-- `vizcom`: `BeaconStack Craft` -> `Renderhaven — Sketch to Render Design Platform`
-- `voidzero`: `Cinder Works Craft` -> `Nullforge — The Web Tooling Company`
-- `wacomet-com`: `Ridgeline 48` -> `Brineveil — Solar Desalination for a Thirsty Planet`
-- `weblium`: `Nori Pantry One` -> `Pagemint — AI Website Builder for Small Business`
-- `vera-solenko`: `Vera Solenko` -> `Ines Valmora — Creative Designer Portfolio`
-- `vessini`: `Vessini` -> `Rook Vale — Songs Before the Light Goes`
-- `vitalspan-ai`: `Vitalspan AI` -> `Ostrelia Health`
-- `voxen-labs`: `Voxen Labs` -> `Sonhaven Labs — Voice Model Evaluation and Curated Audio Data`
-- `weast-coast-games`: `Kanso Objects 18` -> `Bramblewick Tabletop Studio` (old live preview removed, the page shows the original site)
-- `willy-brauner`: `Kestrel Studio One` -> `Tomas Veldmar — Front-End Engineer and Design Systems Index` (old live preview removed, the page shows the original site)
-- `wisp-terminal`: `Wisp Terminal` -> `Tamarack Forge`
-- `wrenwick-capital`: `Wrenwick Capital` -> `Caldermere Partners`
-- `vestris`: `VergeCloud Collective` -> `Deedhaven — Know What Your Home Record Holds`
-- `voice-notes`: `Threadline 15` -> `Stillminutes — Private Meeting Notes That Stay Yours`
-- `vs-goods`: `Verdant Market Co` -> `Glowframe Goods — Plug-and-Play Mockups for Creators`
-- `waxyweb`: `Broadsheet North` -> `Glozzpop Studio — Design So Loud the Rivals Complain`
-- `wist`: `Northstack 97` -> `Brass Finch`
-- `woblo`: `BriefcaseOps 95` -> `Peekstyle — Copy Any Page Style in One Click`
-- `workshop-survival-guide`: `Morrow Objects Works` -> `Sessioncraft Handbook`
-- `yasffiralmeida-com`: `Nolan Reyes Press` -> `Milan Vasko`
-- `venture-climate-alliance`: `Meridian Studio 47` -> `Climatemere Capital Alliance Climate Network`
-- `visual-society`: `Loom & Field Press` -> `Pinkledger — A Menswear Index in Bracketed Rows`
-- `wyss-institute`: `Cinder Works 20` -> `Briarfield Research Centre`
-- `xavier-bourdil-com`: `Sora Takahashi Systems` -> `Aldous Reed`
+- `dont-look-up-game`: `VergeCloud Studio` -> `VergeCloud Studio`
+- `05-casa-momo`: `Rivulet Ceramics Co` -> `Rivulet Ceramics Co`
+- `17-bmw-next-move`: `Northbound 43` -> `Northbound 43`
+- `ballistic-moon`: `Meridian Studio Collective` -> `Meridian Studio Collective`
+- `bates-white`: `Ridgeline Prime` -> `Ridgeline Prime`
+- `big-d-signature-resorts-reside`: `Northbound 75` -> `Northbound 75`
+- `borgo-santandrea`: `Northbound One` -> `Northbound One`
+- `candy-chiu`: `Julian Weber Digital` -> `Julian Weber Digital`
+- `casas-mallorca`: `Pica Collective Nine` -> `Pica Collective Nine`
+- `classic-ford-broncos`: `Northbound Studio` -> `Northbound Studio`
+- `cmcc`: `Ridgeline Digital` -> `Ridgeline Digital`
+- `cosmos-studio`: `SyncHarbor 49` -> `SyncHarbor 49`
+- `craft-irish-whiskey`: `Cinder Works North` -> `Cinder Works North`
+- `draper-and-kramer`: `Beacon Labs Group` -> `Beacon Labs Group`
+- `emile-cohl`: `Vespera East` -> `Vespera East`
+- `etq-amsterdam`: `Cinder Works Two` -> `Cinder Works Two`
+- `explore-washington-park`: `Solstice Works Systems` -> `Solstice Works Systems`
+- `extra-butter-new-york`: `Meridian Studio Two` -> `Meridian Studio Two`
+- `fifa-world-cup-2026-nynj`: `Clearway One` -> `Clearway One`
+- `flexis`: `Clearway Studio` -> `Clearway Studio`
+- `grand-hotel-central`: `Northbound Co` -> `Northbound Co`
+- `zigzag-arcade`: `Zigzag Arcade` -> `Sprite Checkpoint — A Playable Product Designer Portfolio`
+- `anthrogen`: `BriefcaseOps House` -> `BriefcaseOps House`
+- `antimetal`: `Threadline House` -> `Threadline House`
+- `arc-browser`: `Vespera Works` -> `Vespera Works`
+- `atlason`: `Cinder Works Works` -> `Cinder Works Works`
+- `axiom`: `SyncHarbor 68` -> `SyncHarbor 68`
+- `bakkenbaeck`: `Margin Works House` -> `Margin Works House`
+- `basement-studio`: `Vectora Co` -> `Vectora Co`
+- `blue-note-jazz-festival`: `Monograph Digital` -> `Monograph Digital`
+- `cadrian`: `Vespera Lab` -> `Vespera Lab`
+- `cards-against-humanity`: `Hearth & Mill East` -> `Hearth & Mill East`
+- `claudio-guglieri`: `Klara Holm North` -> `Klara Holm North`
+- `comet`: `Beacon Labs North` -> `Beacon Labs North`
+- `composio`: `Northstack One` -> `Northstack One`
+- `crestora`: `ChronoBox 18` -> `ChronoBox 18`
+- `cubitts`: `Kanso Objects East` -> `Kanso Objects East`
+- `daniel-triendl`: `Nolan Reyes Digital` -> `Nolan Reyes Digital`
+- `deimos`: `Stackline Co` -> `Stackline Co`
+- `designcode`: `RelayFlow Plus` -> `RelayFlow Plus`
+- `dia`: `Northstack Lab` -> `Northstack Lab`
+- `ditty`: `Vespera 44` -> `Vespera 44`
+- `docker`: `Metrik North` -> `Metrik North`
+- `doron-supply`: `Morrow Objects 59` -> `Morrow Objects 59`
+- `equals`: `Lumen Craft North` -> `Lumen Craft North`
+- `evervault`: `Northstack East` -> `Northstack East`
+- `exo-ape`: `Axis Collective House` -> `Axis Collective House`
+- `flowie`: `Harbor Craft Prime` -> `Harbor Craft Prime`
+- `frame-io`: `Metrik Press` -> `Metrik Press`
+- `ghost-core`: `SignalOps House` -> `SignalOps House`
+- `grinta`: `Haven Supply One` -> `Haven Supply One`
+- `halden`: `EchoShift Craft` -> `EchoShift Craft`
+- `16-pebble-flow`: `Kopi Senja 72` -> `Kopi Senja 72`
+- `artificial-societies`: `Vela Commons` -> `VergeCloud North` (new real-site address, screenshot will be retaken)
+- `astropay`: `BeaconStack Two` -> `BeaconStack Two`
+- `baked-design`: `Margin Works Digital` -> `Margin Works Digital`
+- `bla-station`: `Index Weekly Group` -> `Index Weekly Group`
+- `branch`: `Bramble Labs 39` -> `Bramble Labs 39`
+- `bricx`: `ClearLedger 45` -> `ClearLedger 45`
+- `capsule-crm`: `VergeCloud One` -> `VergeCloud One`
+- `chill-subs`: `Cinder Press Lab` -> `Cinder Press Lab`
+- `clarasight`: `VantageGrid Collective` -> `VantageGrid Collective`
+- `cofactr`: `BeaconStack One` -> `BeaconStack One`
+- `cognesense`: `LatticeCore Craft` -> `LatticeCore Craft`
+- `cohere`: `Stackline Digital` -> `Stackline Digital`
+- `concourse`: `ClearLedger 50` -> `ClearLedger 50`
+- `contra-labs-creative-intelligence-report`: `Monograph Lab` -> `Monograph Lab`
+- `dayy`: `Halftone Studio Craft` -> `Halftone Studio Craft`
+- `decimals`: `VergeCloud Co` -> `VergeCloud Co`
+- `descript`: `SignalOps Co` -> `SignalOps Co`
+- `diamond-rose-sanctuary`: `Haven Physio Craft` -> `Haven Physio Craft`
+- `dilling`: `Hearth & Mill Systems` -> `Hearth & Mill Systems`
+- `focal-glow`: `Sable & Co Digital` -> `Sable & Co Digital`
+- `fortress-webflow-template`: `Cinder Press 39` -> `Cinder Press 39`
+- `framer`: `Freja Lind Systems` -> `Freja Lind Systems`
+- `freehand`: `MetricFlow Group` -> `MetricFlow Group`
+- `goodside`: `Atelier Nord Systems` -> `Atelier Nord Systems`
+- `hunar-ai`: `PulseGrid Digital` -> `PulseGrid Digital`
+- `your-creative`: `Lexicon Press Craft` -> `Brightform Collective` (old live preview removed, the page shows the original site)
+- `zamp`: `LatticeCore 14` -> `Filingbird` (old live preview removed, the page shows the original site)
+- `zeroheight`: `OrbitDesk Two` -> `Tokenharbor` (old live preview removed, the page shows the original site)
+- `atlantic`: `Kestrel Works West` -> `Kestrel Works West`
+- `autonomous`: `Halcyon Co 80` -> `Halcyon Co 80`
+- `baba-care`: `Northbound 89` -> `Northbound 89`
+- `beauty-in-stem`: `Arunika Craft` -> `Arunika Craft`
+- `bem`: `Ledgerly 73` -> `Ledgerly 73`
+- `bloome-2`: `Morrow Objects House` -> `Morrow Objects House`
+- `bymonolog`: `Halcyon Co Press` -> `Halcyon Co Press`
+- `cantor8`: `Meridian Studio 21` -> `Meridian Studio 21`
+- `chd-art-maker`: `Ridgeline 14` -> `Ridgeline 14`
+- `cora`: `Vespera 88` -> `Vespera 88`
+- `cory-grossman`: `Beacon Labs 96` -> `Beacon Labs 96`
+- `coveo`: `Vespera 30` -> `Vespera 30`
+- `creative-south`: `Camber Design North` -> `Camber Design North`
+- `cyd-stumpel`: `Oakhaven Studio West` -> `Oakhaven Studio West`
+- `daddy-yankee`: `Solstice Roasters 26` -> `Solstice Roasters 26`
+- `dan-mall`: `Cedar & Linen Nine` -> `Cedar & Linen Nine`
+- `david-ukauwa`: `Monolith Atelier Two` -> `Monolith Atelier Two`
+- `desourdy`: `Clearway 34` -> `Clearway 34`
+- `dryft`: `Clearway 66` -> `Clearway 66`
+- `elegant-seagulls`: `Type & Grid Digital` -> `Type & Grid Digital`
+- `frequency-breathwork`: `Lumen Craft 73` -> `Lumen Craft 73`
+- `fun-and-awe`: `Vespera 74` -> `Vespera 74`
+- `further`: `Kestrel Works North` -> `Kestrel Works North`
+- `general-intelligence-company`: `Velora 17` -> `Velora 17`
+- `grove-studio`: `Grove Studio` -> `Grove Studio`
+- `huehaus`: `Ridgeline 54` -> `Ridgeline 54`
+- `humble`: `Ridgeline 94` -> `Ridgeline 94`
+- `huts`: `Vespera 355` -> `Vespera 355`
+- `yellow-fellow`: `Sightline North` -> `Clementine Reelworks` (old live preview removed, the page shows the original site)
+- `zenwood`: `Note & Type House` -> `Northpine Studio` (old live preview removed, the page shows the original site)
+- `zero-studios`: `Atelier Nord Craft` -> `Blankpage Studio` (old live preview removed, the page shows the original site)
+- `april-taylor`: `Meridian Studio 93` -> `Meridian Studio 93`
+- `badgey`: `Mateo Cruz Nine` -> `Mateo Cruz Nine`
+- `beacon`: `Harbor Craft 74` -> `Harbor Craft 74`
+- `belen-jones`: `Clearway 88` -> `Clearway 88`
+- `brikken-co`: `Lina Bergstrom Systems` -> `Lina Bergstrom Systems`
+- `christoph-mandl`: `Tomasz Novak House` -> `Tomasz Novak House`
+- `cibby`: `Harbor Craft 28` -> `Harbor Craft 28`
+- `cursouls`: `Alder Systems 40` -> `Alder Systems 40`
+- `daru-sim`: `Solstice Works 17` -> `Solstice Works 17`
+- `designme`: `Baseline Studio Prime` -> `Baseline Studio Prime`
+- `digital-original`: `Meridian Studio 255` -> `Meridian Studio 255`
+- `duo-case`: `ChronoBox 54` -> `ChronoBox 54`
+- `eight-shot`: `SynthDrive Craft` -> `SynthDrive Craft`
+- `eleveight-studio`: `Folio System 40` -> `Folio System 40`
+- `glyphs-grids`: `Vespera 205` -> `Vespera 205`
+- `hardware-operations`: `Lumen Craft 47` -> `Lumen Craft 47`
+- `heaven-in-color`: `Vespera 895` -> `Vespera 895`
+- `hedroom`: `SignalOps Studio` -> `SignalOps Studio`
+- `housemait`: `Clearway 350` -> `Clearway 350`
+- `ye-olde-blogroll`: `Fieldnotes One` -> `The Alderpath Index — A Hand-Kept Directory of Personal Sites`
+- `area-17`: `Draftline Studio` -> `Draftline Studio`
+- `auralee`: `Lumen Craft 13` -> `Lumen Craft 13`
+- `basic-dept`: `Halcyon Co 48` -> `Halcyon Co 48`
+- `bleed`: `Alder Systems 104` -> `Alder Systems 104`
+- `bode`: `Meridian Studio 990` -> `Meridian Studio 990`
+- `buck-mason`: `Solstice Works 47` -> `Solstice Works 47`
+- `cecilie-bahnsen`: `Lumen Craft 424` -> `Lumen Craft 424`
+- `chairish`: `Kestrel Works 75` -> `Kestrel Works 75`
+- `clearleft`: `Halcyon Co 52` -> `Halcyon Co 52`
+- `collins`: `Julian Weber Lab` -> `Julian Weber Lab`
+- `commune-design`: `Halftone Studio Co` -> `Halftone Studio Co`
+- `design-made-in-germany`: `Maren Lind 86` -> `Maren Lind 86`
+- `dogstudio`: `Baseline Studio Co` -> `Baseline Studio Co`
+- `drexler`: `Terra & Clay Craft` -> `Terra & Clay Craft`
+- `droga5`: `Northbound 776` -> `Northbound 776`
+- `gander`: `Oakhaven Studio Nine` -> `Oakhaven Studio Nine`
+- `giant-ant`: `Kestrel Works 377` -> `Kestrel Works 377`
+- `glossier`: `Alder Systems 749` -> `Alder Systems 749`
+- `golden-wolf`: `Harbor Craft 82` -> `Harbor Craft 82`
+- `goop`: `Vespera 205` -> `Vespera 205`
+- `gubi`: `Velora 463` -> `Velora 463`
+
+## Warnings (imported anyway)
+
+- `huts` `duplicate-name`: The fictional name "Vespera 355" is used in the live catalog by motion. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `digital-original` `duplicate-name`: The fictional name "Meridian Studio 255" is used in the live catalog by tinyshots. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `glyphs-grids` `duplicate-name`: The fictional name "Vespera 205" is used in the live catalog by goop. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `area-17` `duplicate-name`: The fictional name "Draftline Studio" is used in the live catalog by draftline-studio-partner. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `bode` `duplicate-name`: The fictional name "Meridian Studio 990" is used in the live catalog by snohetta. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `buck-mason` `external-urls`: Links to real sites in the prompt: www.solstice.com. Prefer .example addresses.
+- `cecilie-bahnsen` `duplicate-name`: The fictional name "Lumen Craft 424" is used in the live catalog by the-row. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `droga5` `duplicate-name`: The fictional name "Northbound 776" is used in the live catalog by jacquemus. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `goop` `duplicate-name`: The fictional name "Vespera 205" is used in this same import by glyphs-grids. Pick an unused one (SINKRON-nama-terpakai.txt).
