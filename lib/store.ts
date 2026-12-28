@@ -316,6 +316,31 @@ export async function listedCards(): Promise<{ card: PromptCardRecord; updatedAt
   return (await loadIndex()).filter(isListed).map((e) => ({ card: toCardOnly(e), updatedAt: e.updatedAt, rank: e.rebuiltRank }));
 }
 
+// The list pages per site type (/templates/type/<slug>), biggest type first, each in the catalog's
+// filtered order. They give search engines a path of plain links to every template.
+export const TYPE_PAGE_SIZE = 30;
+export function typeSlug(type: string): string {
+  return type.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+export async function browseTypes(): Promise<{ type: string; slug: string; cards: PromptCardRecord[] }[]> {
+  const byType = new Map<string, IndexEntry[]>();
+  for (const e of (await loadIndex()).filter(isListed).sort(newestFirst)) {
+    if (e.siteType) byType.set(e.siteType, [...(byType.get(e.siteType) ?? []), e]);
+  }
+  return [...byType]
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([type, list]) => ({ type, slug: typeSlug(type), cards: list.map(toCardOnly) }));
+}
+
+// The templates changed last, whatever their type.
+export async function newestCards(count: number): Promise<PromptCardRecord[]> {
+  return (await loadIndex())
+    .filter(isListed)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.slug.localeCompare(b.slug))
+    .slice(0, count)
+    .map(toCardOnly);
+}
+
 // "More like this" on a template page: three templates of the same type, taken
 // 1, 7 and 49 places further on in a fixed mixed-up order (wrapping around).
 // Every template is then linked from three others, so a search engine reaches

@@ -133,6 +133,14 @@ const D = {
   "copy.done": ["Copied ✓", "Tersalin ✓"],
 
   // ---- Catalog ----
+  "browse.byType": ["Browse by site type", "Jelajahi per jenis situs"],
+  "browse.newest": ["Newest templates", "Template terbaru"],
+  "browse.heading": ["{type} website prompts", "Prompt website {type}"],
+  "browse.intro": [
+    "{n} free prompts that recreate real websites 1:1. Open one to see the site and copy its prompt.",
+    "{n} prompt gratis untuk membuat ulang website asli 1:1. Buka salah satu untuk melihat situsnya dan menyalin prompt-nya.",
+  ],
+  "browse.all": ["All {type} templates", "Semua template {type}"],
   "cat.title": ["Templates", "Template"],
   "cat.sub": [
     "Find the right starting point for your next project.",

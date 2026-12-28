@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasSitePreview, prerenderSlugs, relatedCards, store } from "@/lib/store";
+import { hasSitePreview, prerenderSlugs, relatedCards, store, typeSlug } from "@/lib/store";
 import PromptCard from "@/components/PromptCard";
 import ListLink from "@/components/ListLink";
 import CopyButton from "@/components/CopyButton";
@@ -87,7 +87,10 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Jompt", item: "https://jompt.my.id/" },
           { "@type": "ListItem", position: 2, name: "Templates", item: "https://jompt.my.id/templates" },
-          { "@type": "ListItem", position: 3, name: record.title },
+          ...(record.siteType
+            ? [{ "@type": "ListItem", position: 3, name: record.siteType, item: `https://jompt.my.id/templates/type/${typeSlug(record.siteType)}` }]
+            : []),
+          { "@type": "ListItem", position: record.siteType ? 4 : 3, name: record.title },
         ],
       },
     ],
@@ -301,6 +304,17 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
               <PromptCard key={r.id} record={r} />
             ))}
           </div>
+          {record.siteType && (
+            <p className="mt-6 text-sm">
+              <Link
+                href={`/templates/type/${typeSlug(record.siteType)}`}
+                prefetch={false}
+                className="inline-block py-1.5 font-medium text-[#171717] underline underline-offset-4 coarse:py-2.5"
+              >
+                <Tx k="browse.all" vars={{ type: <Opt group="type" value={record.siteType} /> }} />
+              </Link>
+            </p>
+          )}
         </section>
       )}
     </div>
