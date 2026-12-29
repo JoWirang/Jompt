@@ -1,198 +1,206 @@
-# Inbox import report (2026-12-28)
+# Inbox import report (2026-12-29)
 
-- Imported: **153**
-- Replaced (remakes that overwrote the old template of the same site): **153**
+- Imported: **120**
+- Replaced (remakes that overwrote the old template of the same site): **120**
 - Duplicates (already in the catalog or twice in the inbox, removed): **0**
-- Rejected (fix and push again, see below): **7**
+- Rejected (fix and push again, see below): **0**
+- Ignored files: **1**
 - Catalog size: 4403 -> 4403
 
-Imported per gallery: awwwards 1, cssda 21, godly 30, landbook 29, lapa 31, onepagelove 20, siteinspire 21
-
-## Rejected
-
-Each file was moved to `inbox/_rejected/<gallery>/<slug>.md` with a `.reasons.txt` next to it. Fix it and push it to `inbox/<gallery>/<slug>.md` again.
-
-- `cssda/aviate-foods.md`
-  - `real-email`: The prompt contains what looks like a real email address (hel...'Orchard.com). Use name'brand.example.
-- `godly/06-becane-paris.md`
-  - `real-email`: The prompt contains what looks like a real email address (hel...'Cedar.com). Use name'brand.example.
-- `godly/becklyn.md`
-  - `real-email`: The prompt contains what looks like a real email address (hel...'Threadline.com). Use name'brand.example.
-- `landbook/alone-in-new-york.md`
-  - `real-email`: The prompt contains what looks like a real email address (rep...'gmail.com). Use name'brand.example.
-- `onepagelove/aspen-search.md`
-  - `real-email`: The prompt contains what looks like a real email address (ben...'Velora.com). Use name'brand.example.
-- `onepagelove/avec.md`
-  - `real-email`: The prompt contains what looks like a real email address (hi'...'Ridgeline.ai). Use name'brand.example.
-- `siteinspire/baunfire.md`
-  - `real-email`: The prompt contains what looks like a real email address (hel...'Alder.com). Use name'brand.example.
+Imported per gallery: awwwards 2, cssda 19, godly 25, landbook 16, lapa 29, onepagelove 20, siteinspire 9
 
 ## Replaced (remake of a site already in the catalog)
 
 Same slug, id and address; text, title, tags and labels were replaced.
 
-- `dont-look-up-game`: `VergeCloud Studio` -> `VergeCloud Studio`
-- `05-casa-momo`: `Rivulet Ceramics Co` -> `Rivulet Ceramics Co`
-- `17-bmw-next-move`: `Northbound 43` -> `Northbound 43`
-- `ballistic-moon`: `Meridian Studio Collective` -> `Meridian Studio Collective`
-- `bates-white`: `Ridgeline Prime` -> `Ridgeline Prime`
-- `big-d-signature-resorts-reside`: `Northbound 75` -> `Northbound 75`
-- `borgo-santandrea`: `Northbound One` -> `Northbound One`
-- `candy-chiu`: `Julian Weber Digital` -> `Julian Weber Digital`
-- `casas-mallorca`: `Pica Collective Nine` -> `Pica Collective Nine`
-- `classic-ford-broncos`: `Northbound Studio` -> `Northbound Studio`
-- `cmcc`: `Ridgeline Digital` -> `Ridgeline Digital`
-- `cosmos-studio`: `SyncHarbor 49` -> `SyncHarbor 49`
-- `craft-irish-whiskey`: `Cinder Works North` -> `Cinder Works North`
-- `draper-and-kramer`: `Beacon Labs Group` -> `Beacon Labs Group`
-- `emile-cohl`: `Vespera East` -> `Vespera East`
-- `etq-amsterdam`: `Cinder Works Two` -> `Cinder Works Two`
-- `explore-washington-park`: `Solstice Works Systems` -> `Solstice Works Systems`
-- `extra-butter-new-york`: `Meridian Studio Two` -> `Meridian Studio Two`
-- `fifa-world-cup-2026-nynj`: `Clearway One` -> `Clearway One`
-- `flexis`: `Clearway Studio` -> `Clearway Studio`
-- `grand-hotel-central`: `Northbound Co` -> `Northbound Co`
-- `zigzag-arcade`: `Zigzag Arcade` -> `Sprite Checkpoint — A Playable Product Designer Portfolio`
-- `anthrogen`: `BriefcaseOps House` -> `BriefcaseOps House`
-- `antimetal`: `Threadline House` -> `Threadline House`
-- `arc-browser`: `Vespera Works` -> `Vespera Works`
-- `atlason`: `Cinder Works Works` -> `Cinder Works Works`
-- `axiom`: `SyncHarbor 68` -> `SyncHarbor 68`
-- `bakkenbaeck`: `Margin Works House` -> `Margin Works House`
-- `basement-studio`: `Vectora Co` -> `Vectora Co`
-- `blue-note-jazz-festival`: `Monograph Digital` -> `Monograph Digital`
-- `cadrian`: `Vespera Lab` -> `Vespera Lab`
-- `cards-against-humanity`: `Hearth & Mill East` -> `Hearth & Mill East`
-- `claudio-guglieri`: `Klara Holm North` -> `Klara Holm North`
-- `comet`: `Beacon Labs North` -> `Beacon Labs North`
-- `composio`: `Northstack One` -> `Northstack One`
-- `crestora`: `ChronoBox 18` -> `ChronoBox 18`
-- `cubitts`: `Kanso Objects East` -> `Kanso Objects East`
-- `daniel-triendl`: `Nolan Reyes Digital` -> `Nolan Reyes Digital`
-- `deimos`: `Stackline Co` -> `Stackline Co`
-- `designcode`: `RelayFlow Plus` -> `RelayFlow Plus`
-- `dia`: `Northstack Lab` -> `Northstack Lab`
-- `ditty`: `Vespera 44` -> `Vespera 44`
-- `docker`: `Metrik North` -> `Metrik North`
-- `doron-supply`: `Morrow Objects 59` -> `Morrow Objects 59`
-- `equals`: `Lumen Craft North` -> `Lumen Craft North`
-- `evervault`: `Northstack East` -> `Northstack East`
-- `exo-ape`: `Axis Collective House` -> `Axis Collective House`
-- `flowie`: `Harbor Craft Prime` -> `Harbor Craft Prime`
-- `frame-io`: `Metrik Press` -> `Metrik Press`
-- `ghost-core`: `SignalOps House` -> `SignalOps House`
-- `grinta`: `Haven Supply One` -> `Haven Supply One`
-- `halden`: `EchoShift Craft` -> `EchoShift Craft`
-- `16-pebble-flow`: `Kopi Senja 72` -> `Kopi Senja 72`
-- `artificial-societies`: `Vela Commons` -> `VergeCloud North` (new real-site address, screenshot will be retaken)
-- `astropay`: `BeaconStack Two` -> `BeaconStack Two`
-- `baked-design`: `Margin Works Digital` -> `Margin Works Digital`
-- `bla-station`: `Index Weekly Group` -> `Index Weekly Group`
-- `branch`: `Bramble Labs 39` -> `Bramble Labs 39`
-- `bricx`: `ClearLedger 45` -> `ClearLedger 45`
-- `capsule-crm`: `VergeCloud One` -> `VergeCloud One`
-- `chill-subs`: `Cinder Press Lab` -> `Cinder Press Lab`
-- `clarasight`: `VantageGrid Collective` -> `VantageGrid Collective`
-- `cofactr`: `BeaconStack One` -> `BeaconStack One`
-- `cognesense`: `LatticeCore Craft` -> `LatticeCore Craft`
-- `cohere`: `Stackline Digital` -> `Stackline Digital`
-- `concourse`: `ClearLedger 50` -> `ClearLedger 50`
-- `contra-labs-creative-intelligence-report`: `Monograph Lab` -> `Monograph Lab`
-- `dayy`: `Halftone Studio Craft` -> `Halftone Studio Craft`
-- `decimals`: `VergeCloud Co` -> `VergeCloud Co`
-- `descript`: `SignalOps Co` -> `SignalOps Co`
-- `diamond-rose-sanctuary`: `Haven Physio Craft` -> `Haven Physio Craft`
-- `dilling`: `Hearth & Mill Systems` -> `Hearth & Mill Systems`
-- `focal-glow`: `Sable & Co Digital` -> `Sable & Co Digital`
-- `fortress-webflow-template`: `Cinder Press 39` -> `Cinder Press 39`
-- `framer`: `Freja Lind Systems` -> `Freja Lind Systems`
-- `freehand`: `MetricFlow Group` -> `MetricFlow Group`
-- `goodside`: `Atelier Nord Systems` -> `Atelier Nord Systems`
-- `hunar-ai`: `PulseGrid Digital` -> `PulseGrid Digital`
-- `your-creative`: `Lexicon Press Craft` -> `Brightform Collective` (old live preview removed, the page shows the original site)
-- `zamp`: `LatticeCore 14` -> `Filingbird` (old live preview removed, the page shows the original site)
-- `zeroheight`: `OrbitDesk Two` -> `Tokenharbor` (old live preview removed, the page shows the original site)
-- `atlantic`: `Kestrel Works West` -> `Kestrel Works West`
-- `autonomous`: `Halcyon Co 80` -> `Halcyon Co 80`
-- `baba-care`: `Northbound 89` -> `Northbound 89`
-- `beauty-in-stem`: `Arunika Craft` -> `Arunika Craft`
-- `bem`: `Ledgerly 73` -> `Ledgerly 73`
-- `bloome-2`: `Morrow Objects House` -> `Morrow Objects House`
-- `bymonolog`: `Halcyon Co Press` -> `Halcyon Co Press`
-- `cantor8`: `Meridian Studio 21` -> `Meridian Studio 21`
-- `chd-art-maker`: `Ridgeline 14` -> `Ridgeline 14`
-- `cora`: `Vespera 88` -> `Vespera 88`
-- `cory-grossman`: `Beacon Labs 96` -> `Beacon Labs 96`
-- `coveo`: `Vespera 30` -> `Vespera 30`
-- `creative-south`: `Camber Design North` -> `Camber Design North`
-- `cyd-stumpel`: `Oakhaven Studio West` -> `Oakhaven Studio West`
-- `daddy-yankee`: `Solstice Roasters 26` -> `Solstice Roasters 26`
-- `dan-mall`: `Cedar & Linen Nine` -> `Cedar & Linen Nine`
-- `david-ukauwa`: `Monolith Atelier Two` -> `Monolith Atelier Two`
-- `desourdy`: `Clearway 34` -> `Clearway 34`
-- `dryft`: `Clearway 66` -> `Clearway 66`
-- `elegant-seagulls`: `Type & Grid Digital` -> `Type & Grid Digital`
-- `frequency-breathwork`: `Lumen Craft 73` -> `Lumen Craft 73`
-- `fun-and-awe`: `Vespera 74` -> `Vespera 74`
-- `further`: `Kestrel Works North` -> `Kestrel Works North`
-- `general-intelligence-company`: `Velora 17` -> `Velora 17`
-- `grove-studio`: `Grove Studio` -> `Grove Studio`
-- `huehaus`: `Ridgeline 54` -> `Ridgeline 54`
-- `humble`: `Ridgeline 94` -> `Ridgeline 94`
-- `huts`: `Vespera 355` -> `Vespera 355`
-- `yellow-fellow`: `Sightline North` -> `Clementine Reelworks` (old live preview removed, the page shows the original site)
-- `zenwood`: `Note & Type House` -> `Northpine Studio` (old live preview removed, the page shows the original site)
-- `zero-studios`: `Atelier Nord Craft` -> `Blankpage Studio` (old live preview removed, the page shows the original site)
-- `april-taylor`: `Meridian Studio 93` -> `Meridian Studio 93`
-- `badgey`: `Mateo Cruz Nine` -> `Mateo Cruz Nine`
-- `beacon`: `Harbor Craft 74` -> `Harbor Craft 74`
-- `belen-jones`: `Clearway 88` -> `Clearway 88`
-- `brikken-co`: `Lina Bergstrom Systems` -> `Lina Bergstrom Systems`
-- `christoph-mandl`: `Tomasz Novak House` -> `Tomasz Novak House`
-- `cibby`: `Harbor Craft 28` -> `Harbor Craft 28`
-- `cursouls`: `Alder Systems 40` -> `Alder Systems 40`
-- `daru-sim`: `Solstice Works 17` -> `Solstice Works 17`
-- `designme`: `Baseline Studio Prime` -> `Baseline Studio Prime`
-- `digital-original`: `Meridian Studio 255` -> `Meridian Studio 255`
-- `duo-case`: `ChronoBox 54` -> `ChronoBox 54`
-- `eight-shot`: `SynthDrive Craft` -> `SynthDrive Craft`
-- `eleveight-studio`: `Folio System 40` -> `Folio System 40`
-- `glyphs-grids`: `Vespera 205` -> `Vespera 205`
-- `hardware-operations`: `Lumen Craft 47` -> `Lumen Craft 47`
-- `heaven-in-color`: `Vespera 895` -> `Vespera 895`
-- `hedroom`: `SignalOps Studio` -> `SignalOps Studio`
-- `housemait`: `Clearway 350` -> `Clearway 350`
-- `ye-olde-blogroll`: `Fieldnotes One` -> `The Alderpath Index — A Hand-Kept Directory of Personal Sites`
-- `area-17`: `Draftline Studio` -> `Draftline Studio`
-- `auralee`: `Lumen Craft 13` -> `Lumen Craft 13`
-- `basic-dept`: `Halcyon Co 48` -> `Halcyon Co 48`
-- `bleed`: `Alder Systems 104` -> `Alder Systems 104`
-- `bode`: `Meridian Studio 990` -> `Meridian Studio 990`
-- `buck-mason`: `Solstice Works 47` -> `Solstice Works 47`
-- `cecilie-bahnsen`: `Lumen Craft 424` -> `Lumen Craft 424`
-- `chairish`: `Kestrel Works 75` -> `Kestrel Works 75`
-- `clearleft`: `Halcyon Co 52` -> `Halcyon Co 52`
-- `collins`: `Julian Weber Lab` -> `Julian Weber Lab`
-- `commune-design`: `Halftone Studio Co` -> `Halftone Studio Co`
-- `design-made-in-germany`: `Maren Lind 86` -> `Maren Lind 86`
-- `dogstudio`: `Baseline Studio Co` -> `Baseline Studio Co`
-- `drexler`: `Terra & Clay Craft` -> `Terra & Clay Craft`
-- `droga5`: `Northbound 776` -> `Northbound 776`
-- `gander`: `Oakhaven Studio Nine` -> `Oakhaven Studio Nine`
-- `giant-ant`: `Kestrel Works 377` -> `Kestrel Works 377`
-- `glossier`: `Alder Systems 749` -> `Alder Systems 749`
-- `golden-wolf`: `Harbor Craft 82` -> `Harbor Craft 82`
-- `goop`: `Vespera 205` -> `Vespera 205`
-- `gubi`: `Velora 463` -> `Velora 463`
+- `adam-bricker`: `Atelier Nord West` -> `Ellis Vane — Cinematographer` (old live preview removed, the page shows the original site)
+- `mecha`: `Driftless Studio` -> `Driftless Studio`
+- `adrian-vale-vol-02`: `Adrian Vale — Vol. 02` -> `Adrian Vale — Portfolio Vol. 02`
+- `aeon-panorama`: `Aeon Panorama` -> `Aeon Panorama`
+- `aldous-mercer`: `Aldous Mercer` -> `Aldous Mercer — Game Translation and Localisation`
+- `avemex-private-jets`: `Vespera Craft` -> `Alto Meridian Charter`
+- `aviate-foods`: `Orchard Roasters` -> `Orchard Roasters`
+- `befree`: `Northbound Group` -> `Alder and Vale Clothing Store`
+- `black-music-project`: `Signal Press 95` -> `Velvet Reel Archive`
+- `brasserie-la-banque`: `Velora 33` -> `The Marble Counter`
+- `cantina-del-sol`: `Bramble Labs Collective` -> `Casa Brasa Verde — Playful Mexican Kitchen`
+- `charette-cosmetics`: `Solstice Works North` -> `Vale Lumière Holding Page`
+- `cielia-kyoto`: `Clearway Works` -> `Auralis Homes — New Condominiums and Houses Portal`
+- `cocks-and-cows`: `Alder Systems Works` -> `Roost & Rye Burgers`
+- `collective-continuum`: `Meridian Studio East` -> `Meridian Commons`
+- `concept-studio`: `Margin Works Studio` -> `Northbeam Atelier`
+- `kaisei-sadatoki`: `Meridian Studio Group` -> `Meridian Studio Group`
+- `karina-sirqueira-portfolio`: `Freja Lind North` -> `Freja Lind North`
+- `la-cage`: `Velora 31` -> `Velora 31`
+- `le-vieux-lausanne`: `Clearway House` -> `Clearway House`
+- `little-cat-lodge`: `Solstice Stay` -> `Solstice Stay`
+- `06-becane-paris`: `Cedar & Linen East` -> `Cedar & Linen East`
+- `afterglo`: `Hearth & Mill Prime` -> `Veloura — A Tender Touch for Everyday Rituals`
+- `ahead`: `Meridian Studio Works` -> `Lumenloop — Your Pocket Coach for Emotional Fitness`
+- `aplos`: `Bramble & Oak Studio` -> `Velora — Functional Zero-Proof Spirits and Cocktails`
+- `arthur-simonini`: `Aurelia Lab Collective` -> `Maren Vale — Composer and Artistic Director`
+- `artworld-2`: `Metrik Plus` -> `Vernissage Vale — Where Paintings Become a Living Economy`
+- `attio`: `Northstack Collective` -> `Northloop — The Revenue System That Works Overnight`
+- `authkit`: `Traceline Press` -> `Keyhaven Identity Platform`
+- `becklyn`: `Threadline East` -> `Threadline East`
+- `block`: `ArcadeNine West` -> `Northbeam Collective — Technology for Wider Access`
+- `blue-hour-creative-studios`: `OrbitQuest Craft` -> `Emberline Atelier — Handcrafted Web and Growth Studio`
+- `bodywave`: `SignalOps Press` -> `Tideform Studio — Systems, Products and Movement`
+- `brightscout`: `Rule & Space 56` -> `Vale Vector B2B Studio`
+- `build-in-amsterdam`: `Alba Botanicals Co` -> `North Canal Flagship Studio`
+- `claude`: `ClearLedger East` -> `Lumen Quill Thinking Partner`
+- `clay-2`: `KinetixOps Press` -> `Fernloop Revenue Systems`
+- `cloudflare`: `KinetixOps Nine` -> `Stratovane Global Edge Platform`
+- `contra`: `Velora Press` -> `Loopfolio — Commission-Free Creative Network`
+- `increase`: `PulseGrid East` -> `PulseGrid East`
+- `joby-aviation`: `Alder Systems House` -> `Alder Systems House`
+- `jonnie-hallman`: `Julian Weber Works` -> `Julian Weber Works`
+- `joshua-baker`: `Forma Studio Collective` -> `Forma Studio Collective`
+- `locomotive`: `Tessa Mercer Works` -> `Tessa Mercer Works`
+- `logan-liffick`: `Bramble Labs 11` -> `Bramble Labs 11`
+- `milkshake`: `Solstice Works Nine` -> `Solstice Works Nine`
+- `alone-in-new-york`: `Forma Studio Nine` -> `Forma Studio Nine`
+- `aqua-voice`: `OrbitDesk Collective` -> `Vela Voice — Dictation That Types What You Meant`
+- `audienceful`: `KinetixOps 43` -> `Letterloop Email Platform`
+- `clarion`: `OrbitDesk Plus` -> `Alderline — The Practice Front Office That Runs Itself`
+- `ideogram`: `Driftless Nine` -> `Driftless Nine`
+- `kindle-energy`: `Quarry Ledger Two` -> `Quarry Ledger Two`
+- `kit-studio`: `Margin Journal Press` -> `Margin Journal Press`
+- `le-labo-fragrances`: `Cedar & Linen Lab` -> `Cedar & Linen Lab`
+- `loti`: `Stackline Prime` -> `Stackline Prime`
+- `love-and-money`: `Daisy & Dividend` -> `Nolan Reyes Plus` (new real-site address, screenshot will be retaken)
+- `lyle-and-scott`: `Kopi Senja 14` -> `Kopi Senja 14`
+- `mill`: `Kanso Objects West` -> `Kanso Objects West`
+- `miro`: `VantageGrid Nine` -> `VantageGrid Nine`
+- `mistral-ai`: `PulseGrid North` -> `PulseGrid North`
+- `moises-app`: `PulsePlay Nine` -> `PulsePlay Nine`
+- `monolog`: `Echoes Studio Works` -> `Echoes Studio Works`
+- `aldergrove-studio`: `Aldergrove Studio` -> `Aldergrove Studio`
+- `analogue`: `Vespera 18` -> `Hartline Studio`
+- `ape-ai`: `Clearway 90` -> `Fernwick Market Guides`
+- `apex-lens-duo`: `Apex Lens Duo` -> `Apex Lens Duo — Automotive Photographers and Directors`
+- `ardia`: `Alder Systems 34` -> `Northlight Browser`
+- `ascend-finance`: `Ascend Finance` -> `Northloop — Cash and Credit for Real Life`
+- `atlas-motion`: `Sable Goods Lab` -> `Kestrel Driveworks`
+- `axis-group`: `Lumen Craft 51` -> `Meridian Counsel — Legal Advisory for New Technology`
+- `beaucoup`: `Velora West` -> `Maison Plenty — Bespoke Web Studio`
+- `berd`: `NightRun Two` -> `Pippa — Less Typing, More Making`
+- `boyd`: `Beacon Labs Plus` -> `Quiet Gallery for Collectors of Lasting Objects`
+- `brand-appart`: `ChronoBox North` -> `Northlight Atelier — Design Partner for Funded Teams`
+- `byotone`: `Alder Systems 36` -> `Ondara Resonance`
+- `caligra`: `Solstice Works 69` -> `Fernholt — A Small Computer for Serious Making`
+- `column`: `Cinder Works 60` -> `Northledger Platform Bank`
+- `componine`: `Vespera 60` -> `Velvet Anvil Studio`
+- `control`: `Solstice Works 77` -> `Loosehand — Freehand Website Builder for Creatives`
+- `cowboy-space`: `Velora 91` -> `Frontier Orbit Works — Orbital Compute`
+- `irys`: `SignalOps 24` -> `SignalOps 24`
+- `johanna-arrieta`: `Forma Studio Works` -> `Forma Studio Works`
+- `kins-agency`: `Pica Collective 99` -> `Pica Collective 99`
+- `limeiq`: `Lumen Craft 124` -> `Lumen Craft 124`
+- `lowercase`: `Beacon Labs 34` -> `Beacon Labs 34`
+- `luma-ai`: `LatticeCore Digital` -> `LatticeCore Digital`
+- `maria-santos`: `Arjun Mehta House` -> `Arjun Mehta House`
+- `massivemusic`: `Reel & Sound Press` -> `Reel & Sound Press`
+- `matter-of-mind`: `Type & Grid Group` -> `Type & Grid Group`
+- `meridian-comms`: `Meridian Communications` -> `Umbraform`
+- `molecular-sound`: `Bramble Labs 93` -> `Bramble Labs 93`
+- `amanda-guo`: `Klara Holm 37` -> `Mara Ellison — Typographic Portfolio with Ink-Bleed Cursor` (old live preview removed, the page shows the original site)
+- `ankord-media`: `Note & Type Co` -> `Harborline Media Studio` (old live preview removed, the page shows the original site)
+- `anyone-events`: `Module Nine Press` -> `Commonroom — Second Look, a Creative Meetup` (old live preview removed, the page shows the original site)
+- `aspen-search`: `Velora 478` -> `Velora 478`
+- `atishay-tuli`: `Vespera 925` -> `Maren Vale — Design Engineer Portfolio`
+- `avec`: `Ridgeline 127` -> `Ridgeline 127`
+- `backgrounds-supply`: `Cinder Works 28` -> `Velora Vault — Backdrop Library Landing Page`
+- `bar`: `Lumen Craft 31` -> `Nocturne Room — A Late-Night Venue Beneath the Restaurant`
+- `britt-taylor`: `Mateo Cruz East` -> `Mara Ellison Studio`
+- `invoicemon`: `Halcyon Co 16` -> `Halcyon Co 16`
+- `jopecuro`: `Beacon Labs 52` -> `Beacon Labs 52`
+- `juggle`: `Lumen Craft 21` -> `Lumen Craft 21`
+- `kevin`: `Ridgeline 877` -> `Ridgeline 877`
+- `khroma`: `Halcyon Co 738` -> `Halcyon Co 738`
+- `laia-e-il-pagliaio`: `Bramble Labs 966` -> `Bramble Labs 966`
+- `materials`: `Beacon Labs 76` -> `Beacon Labs 76`
+- `michael-pumo`: `Bramble Labs Lab` -> `Bramble Labs Lab`
+- `midnight`: `BriefcaseOps 75` -> `BriefcaseOps 75`
+- `monaka-design`: `Halftone Studio Two` -> `Halftone Studio Two`
+- `monocle`: `ChronoBox Craft` -> `ChronoBox Craft`
+- `allied-works`: `Freja Lind West` -> `Hallow Works` (old live preview removed, the page shows the original site)
+- `baunfire`: `Alder Systems 94` -> `Alder Systems 94`
+- `chylak`: `Verdant Market Press` -> `Velmara Leather Goods Storefront`
+- `instrument`: `Ridgeline 142` -> `Ridgeline 142`
+- `kemistry`: `Tomasz Novak North` -> `Tomasz Novak North`
+- `kiss-me-im-polish`: `Lina Bergstrom Studio` -> `Lina Bergstrom Studio`
+- `kodaline`: `Pebble Craft North` -> `Pebble Craft North`
+- `lava`: `Harbor Craft 34` -> `Harbor Craft 34`
+- `lindsey-adelman`: `Bramble Labs 561` -> `Bramble Labs 561`
+
+## Site type was guessed with low confidence
+
+Add `siteType:` to the header to set it yourself.
+
+- `avemex-private-jets` -> Automotive
+- `artworld-2` -> Games & Sports
+- `backgrounds-supply` -> Tech & SaaS
 
 ## Warnings (imported anyway)
 
-- `huts` `duplicate-name`: The fictional name "Vespera 355" is used in the live catalog by motion. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `digital-original` `duplicate-name`: The fictional name "Meridian Studio 255" is used in the live catalog by tinyshots. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `glyphs-grids` `duplicate-name`: The fictional name "Vespera 205" is used in the live catalog by goop. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `area-17` `duplicate-name`: The fictional name "Draftline Studio" is used in the live catalog by draftline-studio-partner. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `bode` `duplicate-name`: The fictional name "Meridian Studio 990" is used in the live catalog by snohetta. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `buck-mason` `external-urls`: Links to real sites in the prompt: www.solstice.com. Prefer .example addresses.
-- `cecilie-bahnsen` `duplicate-name`: The fictional name "Lumen Craft 424" is used in the live catalog by the-row. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `droga5` `duplicate-name`: The fictional name "Northbound 776" is used in the live catalog by jacquemus. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `goop` `duplicate-name`: The fictional name "Vespera 205" is used in this same import by glyphs-grids. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `adam-bricker` `duplicate-name`: The fictional name "Ellis Vane" is used in the live catalog by quentinhocde. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `adam-bricker` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `mecha` `gallery-url`: sourceUrl is a gallery page, not the real site, so no screenshot of the original can be taken.
+- `adrian-vale-vol-02` `phone`: A phone number was found; use a fictional one.
+- `adrian-vale-vol-02` `duplicate-name`: The fictional name "Adrian Vale" is used in the live catalog by gregor-ojstersek, ryry. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `avemex-private-jets` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `befree` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `brasserie-la-banque` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
+- `cantina-del-sol` `phone`: A phone number was found; use a fictional one.
+- `cantina-del-sol` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
+- `cielia-kyoto` `unknown-site-type`: siteType "Real Estate" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Real Estate & Architecture".
+- `concept-studio` `duplicate-name`: The fictional name "Northbeam Atelier" is used in the live catalog by northbeam-atelier. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `afterglo` `duplicate-name`: The fictional name "Veloura" is used in the live catalog by exhibea. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `aplos` `phone`: A phone number was found; use a fictional one.
+- `aplos` `duplicate-name`: The fictional name "Velora" is used in the live catalog by velora-flex-towels, velora-brand-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `aplos` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `arthur-simonini` `phone`: A phone number was found; use a fictional one.
+- `arthur-simonini` `duplicate-name`: The fictional name "Maren Vale" is used in the live catalog by maren-vale-mentor-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `artworld-2` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `attio` `duplicate-name`: The fictional name "Northloop" is used in the live catalog by round, northloop-pipeline, northloop-knowledge-ops. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `attio` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `authkit` `external-urls`: Links to real sites in the prompt: docs.keyhaven.example.. Prefer .example addresses.
+- `authkit` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `block` `duplicate-name`: The fictional name "Northbeam Collective" is used in the live catalog by comm5; reserved as ready stock for comm5 (nama-ready/tole.txt). Pick an unused one (SINKRON-nama-terpakai.txt).
+- `build-in-amsterdam` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `claude` `unknown-site-type`: siteType "landing-page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `clay-2` `unknown-site-type`: siteType "SaaS Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `contra` `duplicate-name`: The fictional name "Loopfolio" is used in the live catalog by loopfolio-link-builder. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `contra` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `alone-in-new-york` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
+- `audienceful` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `clarion` `duplicate-name`: The fictional name "Alderline" is used in the live catalog by alderline-automated-trading. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `clarion` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `aldergrove-studio` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `apex-lens-duo` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
+- `apex-lens-duo` `phone`: A phone number was found; use a fictional one.
+- `apex-lens-duo` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `ardia` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `ascend-finance` `phone`: A phone number was found; use a fictional one.
+- `ascend-finance` `duplicate-name`: The fictional name "Northloop" is used in the live catalog by round, northloop-pipeline, northloop-knowledge-ops; used in this same import by attio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `atlas-motion` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `boyd` `external-urls`: Links to real sites in the prompt: velora.example.. Prefer .example addresses.
+- `boyd` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `brand-appart` `duplicate-name`: The fictional name "Northlight Atelier" is used in the live catalog by republique. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `caligra` `unknown-site-type`: siteType "Product Landing" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `control` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `amanda-guo` `duplicate-name`: The fictional name "Mara Ellison" is used in the live catalog by mara-ellison, quiet-column-product-designer. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `anyone-events` `unknown-site-type`: siteType "Nonprofit & Culture" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
+- `atishay-tuli` `duplicate-name`: The fictional name "Maren Vale" is used in the live catalog by maren-vale-mentor-studio; used in this same import by arthur-simonini. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `backgrounds-supply` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `bar` `phone`: A phone number was found; use a fictional one.
+- `bar` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
+- `kevin` `duplicate-name`: The fictional name "Ridgeline 877" is used in the live catalog by swapsmore. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `allied-works` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `chylak` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `instrument` `duplicate-name`: The fictional name "Ridgeline 142" is used in the live catalog by seedlip. Pick an unused one (SINKRON-nama-terpakai.txt).
+
+## Ignored
+
+- `nama-ready/tole.txt`: Unknown gallery folder "nama-ready". Use one of: awwwards, landbook, godly, lapa, siteinspire, onepagelove, cssda, other.
