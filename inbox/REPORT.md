@@ -1,205 +1,367 @@
 # Inbox import report (2026-12-29)
 
-- Imported: **120**
-- Replaced (remakes that overwrote the old template of the same site): **120**
+- Imported: **300**
+- Replaced (remakes that overwrote the old template of the same site): **300**
 - Duplicates (already in the catalog or twice in the inbox, removed): **0**
 - Rejected (fix and push again, see below): **0**
 - Ignored files: **1**
 - Catalog size: 4403 -> 4403
 
-Imported per gallery: awwwards 2, cssda 19, godly 25, landbook 16, lapa 29, onepagelove 20, siteinspire 9
+Imported per gallery: awwwards 23, cssda 47, godly 48, landbook 37, lapa 61, onepagelove 57, siteinspire 27
 
 ## Replaced (remake of a site already in the catalog)
 
 Same slug, id and address; text, title, tags and labels were replaced.
 
-- `adam-bricker`: `Atelier Nord West` -> `Ellis Vane — Cinematographer` (old live preview removed, the page shows the original site)
-- `mecha`: `Driftless Studio` -> `Driftless Studio`
-- `adrian-vale-vol-02`: `Adrian Vale — Vol. 02` -> `Adrian Vale — Portfolio Vol. 02`
-- `aeon-panorama`: `Aeon Panorama` -> `Aeon Panorama`
-- `aldous-mercer`: `Aldous Mercer` -> `Aldous Mercer — Game Translation and Localisation`
-- `avemex-private-jets`: `Vespera Craft` -> `Alto Meridian Charter`
-- `aviate-foods`: `Orchard Roasters` -> `Orchard Roasters`
-- `befree`: `Northbound Group` -> `Alder and Vale Clothing Store`
-- `black-music-project`: `Signal Press 95` -> `Velvet Reel Archive`
-- `brasserie-la-banque`: `Velora 33` -> `The Marble Counter`
-- `cantina-del-sol`: `Bramble Labs Collective` -> `Casa Brasa Verde — Playful Mexican Kitchen`
-- `charette-cosmetics`: `Solstice Works North` -> `Vale Lumière Holding Page`
-- `cielia-kyoto`: `Clearway Works` -> `Auralis Homes — New Condominiums and Houses Portal`
-- `cocks-and-cows`: `Alder Systems Works` -> `Roost & Rye Burgers`
-- `collective-continuum`: `Meridian Studio East` -> `Meridian Commons`
-- `concept-studio`: `Margin Works Studio` -> `Northbeam Atelier`
-- `kaisei-sadatoki`: `Meridian Studio Group` -> `Meridian Studio Group`
-- `karina-sirqueira-portfolio`: `Freja Lind North` -> `Freja Lind North`
-- `la-cage`: `Velora 31` -> `Velora 31`
-- `le-vieux-lausanne`: `Clearway House` -> `Clearway House`
-- `little-cat-lodge`: `Solstice Stay` -> `Solstice Stay`
-- `06-becane-paris`: `Cedar & Linen East` -> `Cedar & Linen East`
-- `afterglo`: `Hearth & Mill Prime` -> `Veloura — A Tender Touch for Everyday Rituals`
-- `ahead`: `Meridian Studio Works` -> `Lumenloop — Your Pocket Coach for Emotional Fitness`
-- `aplos`: `Bramble & Oak Studio` -> `Velora — Functional Zero-Proof Spirits and Cocktails`
-- `arthur-simonini`: `Aurelia Lab Collective` -> `Maren Vale — Composer and Artistic Director`
-- `artworld-2`: `Metrik Plus` -> `Vernissage Vale — Where Paintings Become a Living Economy`
-- `attio`: `Northstack Collective` -> `Northloop — The Revenue System That Works Overnight`
-- `authkit`: `Traceline Press` -> `Keyhaven Identity Platform`
-- `becklyn`: `Threadline East` -> `Threadline East`
-- `block`: `ArcadeNine West` -> `Northbeam Collective — Technology for Wider Access`
-- `blue-hour-creative-studios`: `OrbitQuest Craft` -> `Emberline Atelier — Handcrafted Web and Growth Studio`
-- `bodywave`: `SignalOps Press` -> `Tideform Studio — Systems, Products and Movement`
-- `brightscout`: `Rule & Space 56` -> `Vale Vector B2B Studio`
-- `build-in-amsterdam`: `Alba Botanicals Co` -> `North Canal Flagship Studio`
-- `claude`: `ClearLedger East` -> `Lumen Quill Thinking Partner`
-- `clay-2`: `KinetixOps Press` -> `Fernloop Revenue Systems`
-- `cloudflare`: `KinetixOps Nine` -> `Stratovane Global Edge Platform`
-- `contra`: `Velora Press` -> `Loopfolio — Commission-Free Creative Network`
-- `increase`: `PulseGrid East` -> `PulseGrid East`
-- `joby-aviation`: `Alder Systems House` -> `Alder Systems House`
-- `jonnie-hallman`: `Julian Weber Works` -> `Julian Weber Works`
-- `joshua-baker`: `Forma Studio Collective` -> `Forma Studio Collective`
-- `locomotive`: `Tessa Mercer Works` -> `Tessa Mercer Works`
-- `logan-liffick`: `Bramble Labs 11` -> `Bramble Labs 11`
-- `milkshake`: `Solstice Works Nine` -> `Solstice Works Nine`
-- `alone-in-new-york`: `Forma Studio Nine` -> `Forma Studio Nine`
-- `aqua-voice`: `OrbitDesk Collective` -> `Vela Voice — Dictation That Types What You Meant`
-- `audienceful`: `KinetixOps 43` -> `Letterloop Email Platform`
-- `clarion`: `OrbitDesk Plus` -> `Alderline — The Practice Front Office That Runs Itself`
-- `ideogram`: `Driftless Nine` -> `Driftless Nine`
-- `kindle-energy`: `Quarry Ledger Two` -> `Quarry Ledger Two`
-- `kit-studio`: `Margin Journal Press` -> `Margin Journal Press`
-- `le-labo-fragrances`: `Cedar & Linen Lab` -> `Cedar & Linen Lab`
-- `loti`: `Stackline Prime` -> `Stackline Prime`
-- `love-and-money`: `Daisy & Dividend` -> `Nolan Reyes Plus` (new real-site address, screenshot will be retaken)
-- `lyle-and-scott`: `Kopi Senja 14` -> `Kopi Senja 14`
-- `mill`: `Kanso Objects West` -> `Kanso Objects West`
-- `miro`: `VantageGrid Nine` -> `VantageGrid Nine`
-- `mistral-ai`: `PulseGrid North` -> `PulseGrid North`
-- `moises-app`: `PulsePlay Nine` -> `PulsePlay Nine`
-- `monolog`: `Echoes Studio Works` -> `Echoes Studio Works`
-- `aldergrove-studio`: `Aldergrove Studio` -> `Aldergrove Studio`
-- `analogue`: `Vespera 18` -> `Hartline Studio`
-- `ape-ai`: `Clearway 90` -> `Fernwick Market Guides`
-- `apex-lens-duo`: `Apex Lens Duo` -> `Apex Lens Duo — Automotive Photographers and Directors`
-- `ardia`: `Alder Systems 34` -> `Northlight Browser`
-- `ascend-finance`: `Ascend Finance` -> `Northloop — Cash and Credit for Real Life`
-- `atlas-motion`: `Sable Goods Lab` -> `Kestrel Driveworks`
-- `axis-group`: `Lumen Craft 51` -> `Meridian Counsel — Legal Advisory for New Technology`
-- `beaucoup`: `Velora West` -> `Maison Plenty — Bespoke Web Studio`
-- `berd`: `NightRun Two` -> `Pippa — Less Typing, More Making`
-- `boyd`: `Beacon Labs Plus` -> `Quiet Gallery for Collectors of Lasting Objects`
-- `brand-appart`: `ChronoBox North` -> `Northlight Atelier — Design Partner for Funded Teams`
-- `byotone`: `Alder Systems 36` -> `Ondara Resonance`
-- `caligra`: `Solstice Works 69` -> `Fernholt — A Small Computer for Serious Making`
-- `column`: `Cinder Works 60` -> `Northledger Platform Bank`
-- `componine`: `Vespera 60` -> `Velvet Anvil Studio`
-- `control`: `Solstice Works 77` -> `Loosehand — Freehand Website Builder for Creatives`
-- `cowboy-space`: `Velora 91` -> `Frontier Orbit Works — Orbital Compute`
-- `irys`: `SignalOps 24` -> `SignalOps 24`
-- `johanna-arrieta`: `Forma Studio Works` -> `Forma Studio Works`
-- `kins-agency`: `Pica Collective 99` -> `Pica Collective 99`
-- `limeiq`: `Lumen Craft 124` -> `Lumen Craft 124`
-- `lowercase`: `Beacon Labs 34` -> `Beacon Labs 34`
-- `luma-ai`: `LatticeCore Digital` -> `LatticeCore Digital`
-- `maria-santos`: `Arjun Mehta House` -> `Arjun Mehta House`
-- `massivemusic`: `Reel & Sound Press` -> `Reel & Sound Press`
-- `matter-of-mind`: `Type & Grid Group` -> `Type & Grid Group`
-- `meridian-comms`: `Meridian Communications` -> `Umbraform`
-- `molecular-sound`: `Bramble Labs 93` -> `Bramble Labs 93`
-- `amanda-guo`: `Klara Holm 37` -> `Mara Ellison — Typographic Portfolio with Ink-Bleed Cursor` (old live preview removed, the page shows the original site)
-- `ankord-media`: `Note & Type Co` -> `Harborline Media Studio` (old live preview removed, the page shows the original site)
-- `anyone-events`: `Module Nine Press` -> `Commonroom — Second Look, a Creative Meetup` (old live preview removed, the page shows the original site)
-- `aspen-search`: `Velora 478` -> `Velora 478`
-- `atishay-tuli`: `Vespera 925` -> `Maren Vale — Design Engineer Portfolio`
-- `avec`: `Ridgeline 127` -> `Ridgeline 127`
-- `backgrounds-supply`: `Cinder Works 28` -> `Velora Vault — Backdrop Library Landing Page`
-- `bar`: `Lumen Craft 31` -> `Nocturne Room — A Late-Night Venue Beneath the Restaurant`
-- `britt-taylor`: `Mateo Cruz East` -> `Mara Ellison Studio`
-- `invoicemon`: `Halcyon Co 16` -> `Halcyon Co 16`
-- `jopecuro`: `Beacon Labs 52` -> `Beacon Labs 52`
-- `juggle`: `Lumen Craft 21` -> `Lumen Craft 21`
-- `kevin`: `Ridgeline 877` -> `Ridgeline 877`
-- `khroma`: `Halcyon Co 738` -> `Halcyon Co 738`
-- `laia-e-il-pagliaio`: `Bramble Labs 966` -> `Bramble Labs 966`
-- `materials`: `Beacon Labs 76` -> `Beacon Labs 76`
-- `michael-pumo`: `Bramble Labs Lab` -> `Bramble Labs Lab`
-- `midnight`: `BriefcaseOps 75` -> `BriefcaseOps 75`
-- `monaka-design`: `Halftone Studio Two` -> `Halftone Studio Two`
-- `monocle`: `ChronoBox Craft` -> `ChronoBox Craft`
-- `allied-works`: `Freja Lind West` -> `Hallow Works` (old live preview removed, the page shows the original site)
-- `baunfire`: `Alder Systems 94` -> `Alder Systems 94`
-- `chylak`: `Verdant Market Press` -> `Velmara Leather Goods Storefront`
-- `instrument`: `Ridgeline 142` -> `Ridgeline 142`
-- `kemistry`: `Tomasz Novak North` -> `Tomasz Novak North`
-- `kiss-me-im-polish`: `Lina Bergstrom Studio` -> `Lina Bergstrom Studio`
-- `kodaline`: `Pebble Craft North` -> `Pebble Craft North`
-- `lava`: `Harbor Craft 34` -> `Harbor Craft 34`
-- `lindsey-adelman`: `Bramble Labs 561` -> `Bramble Labs 561`
+- `crav-burgers`: `Solstice Works Digital` -> `Ember Smash Burger House` (old live preview removed, the page shows the original site)
+- `deepbook`: `VantageGrid Group` -> `TideLedger — Shared Liquidity Markets`
+- `glitch-grit`: `Static Bloom` -> `Flicker and Flint Creative Studio` (old live preview removed, the page shows the original site)
+- `hubtown`: `RelayFlow Collective` -> `Northmere Estates — Building Tomorrow` (old live preview removed, the page shows the original site)
+- `journey-digital`: `Fieldmere — Bold Teams, Clear Direction` -> `Steady Compass — Strategy and Design Studio`
+- `julien-calot`: `Mireille Anton — Teeming Worlds in Paint` -> `Milo Varen — Teeming Worlds`
+- `kononenko`: `Stoneframe Bureau` -> `Velaform Architectural Bureau — Systematic Clarity`
+- `kvs-studio`: `Ember Signal Works` -> `Vantor Works — Product Design and Creative Development`
+- `lacoste-ace-breaker`: `Breakpoint Verdant Club` -> `Court Verde — Smash Wall Challenge`
+- `layrid`: `Hundredfold Atlas — A Personal Archive in Five Chapters` -> `Hundredfold — A Personal Archive of One Hundred Experiments`
+- `ledger-brandbook`: `Vaultline Brand System` -> `Aegis Vault Brand Guidelines Experience`
+- `longbow`: `Featherline — Hand-Built Featherweight Electric Sports Cars` -> `Arcline — Featherweight Electric Sports Cars`
+- `lusano`: `Marquet House — Heirloom Furniture, Made to Keep` -> `Marlow & Fen Heirloom Furniture Gallery`
+- `lxl-creative`: `Cinderloop — Entertainment Campaigns From First Frame to Final Asset` -> `Frame & Field — Entertainment Campaign Studio`
+- `made-with-gsap`: `Tween Pantry — Unique Effects, Ready to Use` -> `Motion Pantry — Handcrafted Interaction Recipes`
+- `max-milkin`: `Reduced to Essence — Creative Frontend Portfolio` -> `Rian Vale — Creative Frontend Portfolio`
+- `meer-mohsin`: `Henrik Solberg` -> `Crimson Static — Dario Vale Portfolio` (old live preview removed, the page shows the original site)
+- `mindmarket`: `Fieldnote Commons — Real People, Clearer Decisions` -> `Northlight People Research`
+- `motorq`: `Threadline Digital` -> `Veyra Mobility — Turn Vehicle Intelligence Into Action`
+- `netties-bees`: `Verdant Market North` -> `Verdant Market North`
+- `spyker-cars`: `SignalOps Lab` -> `SignalOps Lab`
+- `trois-pas-de-cote`: `Index Weekly Plus` -> `Index Weekly Plus`
+- `unimatic`: `Haven Supply` -> `Haven Supply`
+- `cultivate-communications`: `Velora Works` -> `Harbourlight Story Studio`
+- `daniele-buffa`: `Tomasz Novak Lab` -> `Milo Lark — Playful Product Portfolio`
+- `davide-cattaneo`: `Kestrel Studio Nine` -> `Vela Studio — Quiet Communication Portfolio`
+- `designbase-studio`: `Axis Collective West` -> `Northframe Studio`
+- `diane-bonheur`: `Ridgeline 26` -> `Velvet Meadow Botanical Hair and Body Care`
+- `eyewris`: `Alder Systems Collective` -> `Wristloop Readers Storefront`
+- `iventions`: `Bramble Labs Prime` -> `Spotline Live — International Event Agency`
+- `jb-energies`: `Bramble Labs Systems` -> `Solmere Energy Systems`
+- `jeddio`: `Stackline 49` -> `Larkspur Systems`
+- `jovan-savic`: `Meridian Studio Prime` -> `Milo Vane — Product Designer`
+- `junkbranding`: `Type & Grid West` -> `Vermilion Works Studio`
+- `juvias-place`: `Hearth & Mill Digital` -> `Velvet Bean Beauty Storefront`
+- `kasia-siwosz`: `Bramble Labs West` -> `Mara Vale — Strategic Coach`
+- `kirpich-agency`: `Pica Collective Systems` -> `Verdant Reach Online Marketing Studio`
+- `le-bedeau`: `Meridian Studio Craft` -> `Cinder and Chalice — Wine Bar Homepage`
+- `losko`: `Clearway North` -> `Northlight — Art, Architecture and Photography Journal`
+- `madegood-space`: `Wrencombe Renewal — Extensions, Lofts and Whole Houses` -> `Hearthline Homes — Extensions and Whole-House Renewals`
+- `make-design`: `Roomforge — Design, Estimate, Shop for New Homes` -> `Havenframe — Plan, Estimate, Shop`
+- `manulcosta`: `Tamsin Vale — Design Systems That Make Sense` -> `Rhea Calloway — Design Systems Portfolio`
+- `media-dept`: `Northwall — Outdoor Media That Belongs to the Street` -> `Northlight Boards — City Surfaces, Always Awake`
+- `miguel-recio`: `Dario Lume — Identity and Web Design That Delivers Results` -> `Marlo Vance Identity Portfolio`
+- `mohammad-azad`: `Rennick Solace Portfolio` -> `Nadia Vale — Product Designer Portfolio`
+- `nas-studios`: `Loopframe Studio — Short Videos That Travel Far` -> `Lumen Reel — Short Videos That Travel Far`
+- `nato-innovation-fund`: `Horizon Deeptech Fund — Capital for Shared Resilience` -> `Meridian Deep-Tech Capital`
+- `netchex-payroll`: `Payhaven Ledger — Payroll and Tax, Run in Minutes` -> `Ledgerly Payroll and Tax`
+- `neuroform`: `Vantrelle — A Breathing Shell for Thin Air` -> `Stratovell Layered Altitude Shell`
+- `nocturne-collective`: `Nocturne Collective` -> `Northbeam Craft`
+- `northkind-studio`: `Northkind Studio - Human-First Design Studio` -> `Yarrow Studio`
+- `osmo`: `OpenDesk Learn Systems` -> `OpenDesk Learn Systems`
+- `portal-space-systems`: `Alder Systems 30` -> `Alder Systems 30`
+- `potion`: `Clearway 38` -> `Clearway 38`
+- `prettydamnquick`: `Northbound Craft` -> `Northbound Craft`
+- `qin-saba-italy-travel`: `Meadowbrook` -> `Meadowbrook`
+- `retrofete`: `Stillwater Goods House` -> `Stillwater Goods House`
+- `rocketair`: `Lumen Craft Press` -> `Lumen Craft Press`
+- `rogers-obrien`: `Beacon Labs Press` -> `Beacon Labs Press`
+- `rosbankrot`: `Bridgeport Pay Plus` -> `Bridgeport Pay Plus`
+- `rowan-hale`: `Rowan Hale` -> `Harbor Lane Portfolio`
+- `solncetur`: `Beacon Labs Works` -> `Beacon Labs Works`
+- `sublimio`: `Meridian Studio Nine` -> `Meridian Studio Nine`
+- `the-rejuva-center-at-williams`: `Ridgeline 56` -> `Ridgeline 56`
+- `the-spark`: `Harbor Craft Group` -> `Harbor Craft Group`
+- `the-watch`: `Lumen Craft East` -> `Lumen Craft East`
+- `thunderbuns`: `Harbor Craft North` -> `Harbor Craft North`
+- `tokyo-arkade`: `GridRunner Group` -> `GridRunner Group`
+- `type-one-ventures`: `Clearway Plus` -> `Clearway Plus`
+- `vitrine`: `Meridian Studio 91` -> `Meridian Studio 91`
+- `david-heckhoff`: `Aurelia Lab Press` -> `Milo Varen — Interactive 3D Developer Portfolio`
+- `desktop-fm`: `Velora Collective` -> `Parlorwave`
+- `dogo`: `Lumen Craft Two` -> `Pawloop Dog Training App`
+- `duolingo`: `Stackline Group` -> `ParrotPath — Learn a Language by Playing`
+- `eduardo-del-fraile`: `Freja Lind Works` -> `Grey Masonry Design Portfolio`
+- `eight-sleep`: `Velora Studio` -> `Vespera Halo — The Holidays, Well-Rested`
+- `encrypter`: `Alder Systems 92` -> `Northlane Registry — Expired Domain Notice`
+- `flighty`: `Beacon Labs Digital` -> `Northbound Journey Companion`
+- `freedrw`: `Solstice Works Plus` -> `Sketchkeep — Saved, Shared Whiteboard`
+- `grok`: `KinetixOps Group` -> `Northbeam Assistant`
+- `handhold`: `KinetixOps Lab` -> `White-Glove AI Guide for B2B Software`
+- `heart-aerospace`: `Solstice Works One` -> `Aurora Wingworks — Electrifying Regional Flight`
+- `ingamana`: `Rule & Space Digital` -> `Northloop Build Partners`
+- `insight-studio`: `Metrik Studio` -> `Fieldnote Systems Practice`
+- `lasso`: `Loopcart — Own the Checkout, Keep the Customer` -> `Loopwell — Checkout and Payments Platform`
+- `lightspark`: `Clearsettle — The Money API for Platforms, Apps and Agents` -> `Meridian Money API Landing Page`
+- `localcan`: `Meadowgate` -> `Portlane — Shareable Links for Dev Servers`
+- `lovi`: `MetricFlow Works` -> `Veluna — A Cosmetologist in Your Pocket`
+- `macbook-air`: `Northwind Featherbook — Light, Taken Further` -> `Vireo AeroLite — Featherlight Laptop`
+- `macro`: `Playframe — A Video Call Client for Creatives` -> `Kaleido — A Video Client for Creatives`
+- `mad`: `Volt & Vellum Studio` -> `Particle Studio Homepage with Radial Work Menu`
+- `marble`: `Verdant Foundry — Climate Venture Studio` -> `Northlight Climate Venture Builder`
+- `means-methods-lab`: `SyncHarbor Plus` -> `Site Ledger Review — Field Software Checked Plainly`
+- `mintlify`: `OrbitDesk Works` -> `Alderbase — The Knowledge Platform for Agents`
+- `mixpanel`: `PulseGrid Plus` -> `Vireo — Product Intelligence for Fast Teams`
+- `motto`: `OrbitDesk Press` -> `OrbitDesk Press`
+- `mymind`: `Alder Systems West` -> `Keepshelf — A Private Shelf for Everything Worth Keeping`
+- `new-yorker`: `Folio Essays 76` -> `Folio Essays 76`
+- `noa`: `Broadsheet House` -> `Broadsheet House`
+- `nomad-systems`: `Fieldnotes Press` -> `Fieldnotes Press`
+- `notion-ai`: `SignalOps North` -> `SignalOps North`
+- `obscura`: `VergeCloud 21` -> `VergeCloud 21`
+- `octolane`: `SyncHarbor Lab` -> `SyncHarbor Lab`
+- `off-white`: `Cedar & Linen West` -> `Cedar & Linen West`
+- `orvo`: `Broadsheet Collective` -> `Broadsheet Collective`
+- `paste`: `Bramble Labs 21` -> `Bramble Labs 21`
+- `plasma`: `Quarry Ledger North` -> `Quarry Ledger North`
+- `poetic`: `RelayFlow Digital` -> `RelayFlow Digital`
+- `quiver`: `PixelDrift North` -> `PixelDrift North`
+- `rainbowkit`: `RelayFlow One` -> `RelayFlow One`
+- `rauno-freiberg`: `Aurelia Lab East` -> `Aurelia Lab East`
+- `resend`: `Stackline Lab` -> `Stackline Lab`
+- `studio-2`: `Camber Design Lab` -> `Camber Design Lab`
+- `thebrowsercompany`: `Halcyon Co Collective` -> `Halcyon Co Collective`
+- `tilde`: `Dispatch Press Co` -> `Dispatch Press Co`
+- `twitch`: `SignalOps Two` -> `SignalOps Two`
+- `umbrel`: `Vespera Press` -> `Vespera Press`
+- `warp`: `SyncHarbor Group` -> `SyncHarbor Group`
+- `crown-creative`: `Vectora Nine` -> `Hartwell & Vale — Hospitality Branding Studio`
+- `driftime`: `Atelier Nord Lab` -> `Northlight Studio — Impact Agency Homepage`
+- `good-life-meds`: `Northcare Lab` -> `Verdalia Care — Quality Care at Home, 100% Online`
+- `goodman-gallery`: `Sightline Plus` -> `Solace Gallery — Contemporary Art Beyond the Centre`
+- `highnote`: `BeaconStack Systems` -> `Arcline — One Payments Platform Built Around You`
+- `ionic`: `SignalOps 11` -> `Lumenfield — The Mobile SDK for the Web`
+- `kvant`: `SignalOps Digital` -> `Novalume Works — Light, Optics and Laboratory Systems`
+- `lassie`: `BeaconStack 49` -> `Fernbrook — Calm Admin for Busy Clinics`
+- `leedlime`: `Metrik Lab` -> `Veriq Verified Prospect Finder`
+- `levels`: `SignalOps West` -> `Verdant Signal — See What Food Does Inside You`
+- `little-website-co`: `Kern & Measure Collective` -> `Northfield Studio — Design and Technology`
+- `london-film-school`: `Framehouse North` -> `Northlight Cinema Conservatory`
+- `marc-o-polo`: `Vestholm — Quiet Layers for Women and Men` -> `Aldenmere Split-Gateway Fashion Store`
+- `marine-serre`: `Lunette Atelier` -> `Vela Atelier — Regenerated Couture Storefront`
+- `marvel`: `Protohaven — Design Platform for Digital Products` -> `Protohaven Design Platform Landing Page`
+- `melius`: `Canvasmere — The Creative Operating Canvas` -> `Canvasforge — Node Canvas for Creative Teams`
+- `merrell`: `Cairnfoot — Trail Boots, Winter Slip-Ons and Cozy Gifts` -> `Northpeak Trail Co. — Winter Footwear Storefront`
+- `microdose-studio`: `Papertrail Works` -> `Northlight Atelier — Design and Development Partner`
+- `mosey`: `PulseGrid 53` -> `Northpath — Regional Compliance, the Easy Way`
+- `mural`: `SyncHarbor 63` -> `Canvasfield — Visual Workspace for Team Alignment`
+- `off-field`: `Arunika Studio` -> `Arunika Studio`
+- `onoera`: `Harbor Clinic East` -> `Harbor Clinic East`
+- `oura`: `Pebble Craft Prime` -> `Pebble Craft Prime`
+- `panda`: `Atelier Nord Collective` -> `Atelier Nord Collective`
+- `patch`: `Harbor Craft Nine` -> `Harbor Craft Nine`
+- `privy`: `MetricFlow Collective` -> `MetricFlow Collective`
+- `radical-face`: `Sightline Systems` -> `Sightline Systems`
+- `ramp-router`: `Switchyard Gateway` -> `Northstack Co` (new real-site address, screenshot will be retaken)
+- `revenuebase`: `Traceline East` -> `Traceline East`
+- `riotters`: `Margin Journal Digital` -> `Margin Journal Digital`
+- `sonderdays`: `Wildwood Table` -> `Wildwood Table`
+- `supercut`: `Beacon Labs East` -> `Beacon Labs East`
+- `time-fyi`: `VantageGrid Two` -> `VantageGrid Two`
+- `visual-domain`: `Framehouse Studio` -> `Framehouse Studio`
+- `volt`: `Beacon Labs 94` -> `Beacon Labs 94`
+- `wayflyer`: `Kopi Senja 84` -> `Kopi Senja 84`
+- `wealthfront`: `Stackline Two` -> `Stackline Two`
+- `dada-projects`: `Velora 83` -> `Mira Vale Studio — Speculative 3D Motion`
+- `deadwater`: `Halcyon Co 94` -> `Harborline — Bespoke Web Design Studio`
+- `dotconnect`: `Lumen Craft 75` -> `Emberline Ventures`
+- `evil-martians`: `Northbound 95` -> `Crimson Orbit Studio`
+- `garriock`: `Velora 51` -> `Halloway and Co — Design Leadership on Demand`
+- `generous-branding`: `Halftone Studio Systems` -> `Atelier Verve — The Mark at Heart`
+- `gianluca-patti`: `Alder Systems Systems` -> `Paper Octagon — Illustrator Portfolio`
+- `glyphic`: `Alder Systems 86` -> `Helixara — Protein Sequencing by Expansion`
+- `greptile`: `Northbound 91` -> `Verdian — Automate Code Validation`
+- `huge`: `Papertrail House` -> `Vast Studio — Design and Technology Company`
+- `idyllic`: `Kestrel Works 59` -> `Velvet Riot Studio`
+- `innovation-endeavors`: `LatticeCore Lab` -> `Meridian Edge Partners`
+- `integrated-wealthcare`: `Velora 37` -> `Meridian Clinician Wealth`
+- `jetbrains-air`: `Harbor Craft 38` -> `Vela Deck — One Workspace for Software Agents`
+- `juan-mora`: `Cinder Works Digital` -> `Aren Vale Design Portfolio`
+- `juicy`: `Northbound 11` -> `Verdant Cell Battery Companion`
+- `koi`: `Solstice Works 55` -> `Vantrel Sentinel Workstation Guard`
+- `le-off-paris`: `Vespera 26` -> `Velvet Hours — Virelle Drinks Guide`
+- `lift-type`: `Solstice Works 45` -> `Perron Foundry — Fonts With a Pulse`
+- `luffu`: `Lumen Craft 69` -> `Hearthlink Family Care Band and App`
+- `maggie-app`: `Wren Pocket — Free Local Activities for Parents and Little Kids` -> `Puddle Club Pocket Guide for Parents`
+- `magnet-lover`: `Ferro Keepsake Co. — Pocket Merch for Touring Acts` -> `Pocket Encore Keepsake Discs`
+- `makemepulse`: `Noiseworks — A Global Creative Studio` -> `Lumenfield Studio — Global Creative Studio`
+- `memelord`: `Ridgeline 547` -> `GiggleVault — Joke Image Studio`
+- `michael-bernard`: `Northbound 33` -> `Elio Marenne — Emotion-First Designer`
+- `mojo-studio`: `Forma Lab Group` -> `Velvet Anvil Films - Playful Content Agency`
+- `momoney`: `Meridian Studio 79` -> `Vaultpop Interactive Cash Museum`
+- `monologue`: `Alder Systems 98` -> `Murmur — Think Aloud, Write Faster`
+- `mothersauce`: `Bramble Labs 83` -> `Velvet Anvil`
+- `motion`: `Vespera 355` -> `Vespera 355`
+- `moving-parts`: `Halcyon Co Studio` -> `Pipworks — The Super Toy`
+- `mud`: `Beacon Labs 82` -> `Tern Trail Outdoor Dog Care`
+- `mun-rooftop`: `Halcyon Co Plus` -> `Halcyon Co Plus`
+- `mystack`: `Driftless Systems` -> `Driftless Systems`
+- `natroceutics`: `Phytova Collective — Nature-Led Therapeutics, Without Compromise` -> `Verdalis Botanical Therapeutics`
+- `offsite`: `Meridian Studio 99` -> `Meridian Studio 99`
+- `oliver-gareis`: `Tomasz Novak East` -> `Tomasz Novak East`
+- `ona`: `Bramble Labs 47` -> `Bramble Labs 47`
+- `onspec`: `Cinder Works 70` -> `Cinder Works 70`
+- `oratory`: `Clearway 62` -> `Clearway 62`
+- `outseta`: `Bramble Labs 13` -> `Bramble Labs 13`
+- `ploy`: `OrbitDesk Nine` -> `OrbitDesk Nine`
+- `productions`: `Ridgeline 922` -> `Ridgeline 922`
+- `proof-editor`: `OrbitDesk 67` -> `OrbitDesk 67`
+- `replay-ai`: `Threadline 10` -> `Threadline 10`
 
 ## Site type was guessed with low confidence
 
 Add `siteType:` to the header to set it yourself.
 
-- `avemex-private-jets` -> Automotive
-- `artworld-2` -> Games & Sports
-- `backgrounds-supply` -> Tech & SaaS
+- `made-with-gsap` -> Tech & SaaS
+- `diane-bonheur` -> Automotive
+- `losko` -> Agency & Studio
+- `neuroform` -> Automotive
+- `duolingo` -> Tech & SaaS
+- `encrypter` -> Automotive
+- `heart-aerospace` -> Finance
+- `lovi` -> Health & Wellness
+- `macbook-air` -> Fashion & Beauty
+- `means-methods-lab` -> Music, Film & Entertainment
+- `lassie` -> Tech & SaaS
+- `levels` -> Automotive
+- `magnet-lover` -> Automotive
+- `memelord` -> Tech & SaaS
+- `moving-parts` -> Portfolio
+- `locker-land` -> Tech & SaaS
+- `makeover-studio` -> Agency & Studio
+- `mat` -> Tech & SaaS
 
 ## Warnings (imported anyway)
 
-- `adam-bricker` `duplicate-name`: The fictional name "Ellis Vane" is used in the live catalog by quentinhocde. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `adam-bricker` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
-- `mecha` `gallery-url`: sourceUrl is a gallery page, not the real site, so no screenshot of the original can be taken.
-- `adrian-vale-vol-02` `phone`: A phone number was found; use a fictional one.
-- `adrian-vale-vol-02` `duplicate-name`: The fictional name "Adrian Vale" is used in the live catalog by gregor-ojstersek, ryry. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `avemex-private-jets` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `befree` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `brasserie-la-banque` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
-- `cantina-del-sol` `phone`: A phone number was found; use a fictional one.
-- `cantina-del-sol` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
-- `cielia-kyoto` `unknown-site-type`: siteType "Real Estate" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Real Estate & Architecture".
-- `concept-studio` `duplicate-name`: The fictional name "Northbeam Atelier" is used in the live catalog by northbeam-atelier. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `afterglo` `duplicate-name`: The fictional name "Veloura" is used in the live catalog by exhibea. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `aplos` `phone`: A phone number was found; use a fictional one.
-- `aplos` `duplicate-name`: The fictional name "Velora" is used in the live catalog by velora-flex-towels, velora-brand-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `aplos` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `arthur-simonini` `phone`: A phone number was found; use a fictional one.
-- `arthur-simonini` `duplicate-name`: The fictional name "Maren Vale" is used in the live catalog by maren-vale-mentor-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `artworld-2` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `attio` `duplicate-name`: The fictional name "Northloop" is used in the live catalog by round, northloop-pipeline, northloop-knowledge-ops. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `attio` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `authkit` `external-urls`: Links to real sites in the prompt: docs.keyhaven.example.. Prefer .example addresses.
-- `authkit` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `block` `duplicate-name`: The fictional name "Northbeam Collective" is used in the live catalog by comm5; reserved as ready stock for comm5 (nama-ready/tole.txt). Pick an unused one (SINKRON-nama-terpakai.txt).
-- `build-in-amsterdam` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
-- `claude` `unknown-site-type`: siteType "landing-page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `clay-2` `unknown-site-type`: siteType "SaaS Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `contra` `duplicate-name`: The fictional name "Loopfolio" is used in the live catalog by loopfolio-link-builder. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `contra` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `alone-in-new-york` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
-- `audienceful` `unknown-site-type`: siteType "SaaS & Dashboard" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `clarion` `duplicate-name`: The fictional name "Alderline" is used in the live catalog by alderline-automated-trading. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `clarion` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `aldergrove-studio` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
-- `apex-lens-duo` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
-- `apex-lens-duo` `phone`: A phone number was found; use a fictional one.
-- `apex-lens-duo` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
-- `ardia` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `ascend-finance` `phone`: A phone number was found; use a fictional one.
-- `ascend-finance` `duplicate-name`: The fictional name "Northloop" is used in the live catalog by round, northloop-pipeline, northloop-knowledge-ops; used in this same import by attio. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `atlas-motion` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `boyd` `external-urls`: Links to real sites in the prompt: velora.example.. Prefer .example addresses.
-- `boyd` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `brand-appart` `duplicate-name`: The fictional name "Northlight Atelier" is used in the live catalog by republique. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `caligra` `unknown-site-type`: siteType "Product Landing" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `control` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
-- `amanda-guo` `duplicate-name`: The fictional name "Mara Ellison" is used in the live catalog by mara-ellison, quiet-column-product-designer. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `anyone-events` `unknown-site-type`: siteType "Nonprofit & Culture" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
-- `atishay-tuli` `duplicate-name`: The fictional name "Maren Vale" is used in the live catalog by maren-vale-mentor-studio; used in this same import by arthur-simonini. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `backgrounds-supply` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
-- `bar` `phone`: A phone number was found; use a fictional one.
-- `bar` `unknown-site-type`: siteType "Restaurant & Hospitality" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Travel & Hotels".
-- `kevin` `duplicate-name`: The fictional name "Ridgeline 877" is used in the live catalog by swapsmore. Pick an unused one (SINKRON-nama-terpakai.txt).
-- `allied-works` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
-- `chylak` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
-- `instrument` `duplicate-name`: The fictional name "Ridgeline 142" is used in the live catalog by seedlip. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `crav-burgers` `unknown-site-type`: siteType "restaurant" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Food & Drink".
+- `deepbook` `duplicate-name`: The fictional name "TideLedger" is used in the live catalog by tideledger-finance-platform. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `journey-digital` `unknown-site-type`: siteType "agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `julien-calot` `duplicate-name`: The fictional name "Milo Varen" is used in the live catalog by milo-ledger-walk, kinetic-silver-portfolio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `lacoste-ace-breaker` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `ledger-brandbook` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `longbow` `duplicate-name`: The fictional name "Arcline" is used in the live catalog by abvtek. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `longbow` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `lusano` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `made-with-gsap` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `davide-cattaneo` `external-urls`: Links to real sites in the prompt: velastudio.example.. Prefer .example addresses.
+- `diane-bonheur` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `iventions` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `jovan-savic` `duplicate-name`: The fictional name "Milo Vane" is used in the live catalog by filip3d. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `juvias-place` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `kirpich-agency` `phone`: A phone number was found; use a fictional one.
+- `kirpich-agency` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `le-bedeau` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `losko` `duplicate-name`: The fictional name "Northlight" is used in the live catalog by ausdata. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `losko` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `make-design` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `nas-studios` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `nato-innovation-fund` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `netchex-payroll` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `neuroform` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `david-heckhoff` `duplicate-name`: The fictional name "Milo Varen" is used in the live catalog by milo-ledger-walk, kinetic-silver-portfolio; used in this same import by julien-calot. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `desktop-fm` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `dogo` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `duolingo` `unknown-site-type`: siteType "landing-page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `encrypter` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `freedrw` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `handhold` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `heart-aerospace` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `lasso` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `lightspark` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `localcan` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `lovi` `duplicate-name`: The fictional name "Veluna" is used in the live catalog by veluna-finance. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `lovi` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `macbook-air` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `macro` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `marble` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `means-methods-lab` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `mintlify` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `mixpanel` `duplicate-name`: The fictional name "Vireo" is used in the live catalog by ruby, vireo-dual-time. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `mixpanel` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `mymind` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `crown-creative` `duplicate-name`: The fictional name "Hartwell & Vale" is used in the live catalog by aukettswanke-com; reserved as ready stock for aukettswanke-com (nama-ready/tole.txt). Pick an unused one (SINKRON-nama-terpakai.txt).
+- `driftime` `duplicate-name`: The fictional name "Northlight Studio" is used in the live catalog by owlsdepartment. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `good-life-meds` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `highnote` `duplicate-name`: The fictional name "Arcline" is used in the live catalog by abvtek; used in this same import by longbow. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `highnote` `unknown-site-type`: siteType "Fintech" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Finance".
+- `ionic` `duplicate-name`: The fictional name "Lumenfield" is used in the live catalog by lumenfield-constellation-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `ionic` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `lassie` `duplicate-name`: The fictional name "Fernbrook" is used in the live catalog by intraprenoer. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `lassie` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `leedlime` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `levels` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `london-film-school` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `marc-o-polo` `phone`: A phone number was found; use a fictional one.
+- `marc-o-polo` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `marine-serre` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `marvel` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `melius` `duplicate-name`: The fictional name "Canvasforge" is used in the live catalog by canvasforge-ai-design-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `melius` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `merrell` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `microdose-studio` `duplicate-name`: The fictional name "Northlight Atelier" is used in the live catalog by brand-appart, republique. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `microdose-studio` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `mosey` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `mural` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `deadwater` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `glyphic` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `idyllic` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `jetbrains-air` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `le-off-paris` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `lift-type` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `maggie-app` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `magnet-lover` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `memelord` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `mojo-studio` `unknown-site-type`: siteType "Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Agency & Studio".
+- `momoney` `unknown-site-type`: siteType "museum" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Art, Culture & Media".
+- `monologue` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `mothersauce` `duplicate-name`: The fictional name "Velvet Anvil" is used in the live catalog by paper-tiger. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `motion` `duplicate-name`: The fictional name "Vespera 355" is used in the live catalog by huts. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `moving-parts` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `mud` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `natroceutics` `phone`: A phone number was found; use a fictional one.
+- `natroceutics` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `superr` `duplicate-name`: The fictional name "Ridgeline 352" is used in the live catalog by radial. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `david-sizemore` `duplicate-name`: The fictional name "Mara Ellison" is used in the live catalog by amanda-guo, mara-ellison, quiet-column-product-designer. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `designfly` `duplicate-name`: The fictional name "Northloop" is used in the live catalog by attio, ascend-finance, round. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `designfly` `unknown-site-type`: siteType "Portfolio & Agency" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Portfolio".
+- `dropshot` `unknown-site-type`: siteType "SaaS" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Tech & SaaS".
+- `george-wood` `duplicate-name`: The fictional name "Milo Hart" is used in the live catalog by rog-ie. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `hebbia` `duplicate-name`: The fictional name "Quarrylight" is used in the live catalog by co-projects. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `investmentcalculator-io` `duplicate-name`: The fictional name "Northledger" is used in the live catalog by flow. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `is-that-pigeon-a-fed` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `josh-puckett` `duplicate-name`: The fictional name "Maren Vale" is used in the live catalog by arthur-simonini, atishay-tuli, maren-vale-mentor-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `landmark` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `locker-land` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `luis-kantor` `duplicate-name`: The fictional name "Mara Ellison" is used in the live catalog by amanda-guo, mara-ellison, quiet-column-product-designer; used in this same import by david-sizemore. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `madie` `phone`: A phone number was found; use a fictional one.
+- `madie` `unknown-site-type`: siteType "restaurant" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Food & Drink".
+- `magma` `duplicate-name`: The fictional name "Emberline" is used in the live catalog by coffee-tech, randomstudio, emberline-impact-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `magma` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `makeover-studio` `duplicate-name`: The fictional name "Lumenfield" is used in the live catalog by lumenfield-constellation-studio; used in this same import by ionic. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `makeover-studio` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `mat` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `miso` `duplicate-name`: The fictional name "Velaire" is used in the live catalog by aprile; reserved as ready stock for aprile (nama-ready/tole.txt). Pick an unused one (SINKRON-nama-terpakai.txt).
+- `miso` `unknown-site-type`: siteType "Landing Page" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was guessed instead.
+- `nero-lorenzo-bocchi` `external-urls`: Links to real sites in the prompt: studio.example.. Prefer .example addresses.
+- `neuropelvic-surgery` `unknown-site-type`: siteType "Healthcare & Medical" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Health & Wellness".
+- `tinyshots` `duplicate-name`: The fictional name "Meridian Studio 255" is used in the live catalog by digital-original. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `cuyana` `duplicate-name`: The fictional name "Maren Vale" is used in the live catalog by arthur-simonini, atishay-tuli, maren-vale-mentor-studio; used in this same import by josh-puckett. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `cuyana` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `lemaire` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `louis-poulsen` `unknown-site-type`: siteType "E-commerce" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Shopping & Retail".
+- `lusion` `duplicate-name`: The fictional name "Vantrel Studio" is used in the live catalog by vantrel-studio. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `maaemo` `unknown-site-type`: siteType "Restaurant" is not one of: Business & Services, Food & Drink, Shopping & Retail, Agency & Studio, Art, Culture & Media, Portfolio, Games & Sports, Tech & SaaS, Finance, Real Estate & Architecture, Fashion & Beauty, Music, Film & Entertainment, Health & Wellness, Automotive, Travel & Hotels, Education, Mobile App. It was mapped to "Food & Drink".
+- `made-by-field` `duplicate-name`: The fictional name "Northbeam Atelier" is used in the live catalog by concept-studio, northbeam-atelier. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `made-thought` `no-hex`: No hex colour values (#RRGGBB) found; palettes should be given as hex.
+- `naranjo-etxeberria` `duplicate-name`: The fictional name "Vela Norte" is used in the live catalog by rpa-comunicacion. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `norse-projects` `duplicate-name`: The fictional name "Bramble Labs 546" is used in the live catalog by hem, stine-goya, the-mill. Pick an unused one (SINKRON-nama-terpakai.txt).
+- `stine-goya` `duplicate-name`: The fictional name "Bramble Labs 546" is used in the live catalog by hem, the-mill; used in this same import by norse-projects. Pick an unused one (SINKRON-nama-terpakai.txt).
 
 ## Ignored
 
