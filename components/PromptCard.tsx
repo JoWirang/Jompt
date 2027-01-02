@@ -57,7 +57,7 @@ export function SkeletonCard() {
         <div className="tw-bar">
           <Dots />
         </div>
-        <div className="skeleton aspect-[16/10] w-full" />
+        <div className="skeleton aspect-[960/1067] w-full" />
       </div>
       <div className="space-y-2 px-1 pt-3">
         <div className="skeleton h-4 w-3/4 rounded" />
@@ -280,7 +280,7 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
               alt={t("card.altPreview", { title: record.title })}
               width={640}
               height={400}
-              className="h-full w-full object-cover object-top transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
+              className="tcard-shot"
             />
           ) : record.built && record.preview ? (
             <Image
@@ -289,7 +289,7 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
               width={800}
               height={500}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
+              className="tcard-shot"
             />
           ) : record.built ? (
             <LiveHtmlThumb record={record} />
