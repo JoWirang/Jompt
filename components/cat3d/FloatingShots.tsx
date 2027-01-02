@@ -1,7 +1,8 @@
 "use client";
-import type { CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useOpt, useT } from "@/components/Lang";
+import { driftShot } from "@/lib/card-motion";
 import type { PromptCardRecord } from "@/lib/prompts";
 
 // Screenshots of real templates floating around the cat: what the prompts are about, at a glance.
@@ -9,8 +10,13 @@ import type { PromptCardRecord } from "@/lib/prompts";
 export default function FloatingShots({ items }: { items: PromptCardRecord[] }) {
   const t = useT();
   const opt = useOpt();
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stops = Array.from(box.current?.children ?? [], (el) => driftShot(el as HTMLElement));
+    return () => stops.forEach((stop) => stop());
+  }, [items]);
   return (
-    <div className="cat3d-shots">
+    <div ref={box} className="cat3d-shots">
       {items.slice(0, 6).map((r, i) => {
         const type = r.siteType ? opt("type", r.siteType) : r.category;
         return (
@@ -19,7 +25,6 @@ export default function FloatingShots({ items }: { items: PromptCardRecord[] }) 
             href={`/templates/${r.slug}`}
             prefetch={false}
             className={`cat3d-shot cat3d-shot-${i + 1}`}
-            style={{ "--i": i } as CSSProperties}
             data-cat-look
             data-cat-say={t("cat3d.card", { type })}
             data-cat-idea={t("cat3d.idea", { type })}

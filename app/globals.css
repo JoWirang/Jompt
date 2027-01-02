@@ -242,7 +242,7 @@ body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
 /* Template screenshots: peeking in beside the cat on phones, floating on both sides on wide screens. */
 .cat3d-row { position: relative; }
 .cat3d-shots { position: absolute; inset: 0; pointer-events: none; }
-.cat3d-shot { pointer-events: auto; position: absolute; display: block; width: 112px; border: 1px solid #ebebeb; border-radius: 12px; background: #fff; padding: 4px; box-shadow: 0 16px 32px -20px rgba(23, 23, 23, .45); transition: transform 250ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 250ms ease; animation: cat3dSway 7s ease-in-out calc(var(--i) * -1.3s) infinite; }
+.cat3d-shot { pointer-events: auto; position: absolute; display: block; width: 112px; border: 1px solid #ebebeb; border-radius: 12px; background: #fff; padding: 4px; box-shadow: 0 16px 32px -20px rgba(23, 23, 23, .45); transition: transform 250ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 250ms ease; }
 .cat3d-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 8px; }
 .cat3d-shot span { display: none; }
 .cat3d-shot-1 { left: -44px; top: 22px; transform: rotate(-9deg); }
@@ -263,20 +263,12 @@ body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
   .cat3d-shot-4 { right: 22px; top: 20px; transform: perspective(900px) rotateY(-16deg) rotate(4deg); }
   .cat3d-shot-5 { right: -6px; top: 212px; transform: perspective(900px) rotateY(-16deg) rotate(-2deg); }
   .cat3d-shot-6 { right: 40px; top: 402px; transform: perspective(900px) rotateY(-16deg) rotate(2deg); }
-  .cat3d-shot:hover { z-index: 3; transform: perspective(900px) rotateY(0deg) scale(1.12); box-shadow: 0 24px 44px -20px rgba(23, 23, 23, .5); animation-play-state: paused; }
+  .cat3d-shot:hover { z-index: 3; transform: perspective(900px) rotateY(0deg) scale(1.12); box-shadow: 0 24px 44px -20px rgba(23, 23, 23, .5); }
 }
 @media (min-width: 1280px) {
   .cat3d-center { max-width: 640px; }
   .cat3d-shot, .cat3d-shot-3, .cat3d-shot-6 { width: 238px; }
 }
-/* The screenshots drift round in small loops and rock a little, each at its own point of the loop. */
-@keyframes cat3dSway {
-  0%, 100% { translate: 0 0; rotate: 0deg; }
-  25% { translate: 7px -7px; rotate: 1.8deg; }
-  50% { translate: -1px -10px; rotate: -.4deg; }
-  75% { translate: -7px -3px; rotate: -1.8deg; }
-}
-
 /* ---- Templates shown as browser windows (cards and template pages) ---------- */
 .tw { display: block; overflow: hidden; border: 1px solid #ebebeb; border-radius: 16px; background: #fff; box-shadow: 0 16px 32px -24px rgba(23, 23, 23, .45); }
 .tw-bar { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border-bottom: 1px solid #ebebeb; background: #fafafa; }
@@ -285,33 +277,16 @@ body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
 .tw-url { min-width: 0; max-width: 260px; margin-inline: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid #ebebeb; border-radius: 999px; background: #fff; padding: 0 12px; font-size: 11px; line-height: 20px; color: #737373; }
 .tw-tag { flex: none; border-radius: 999px; background: #171717; padding: 0 8px; font-size: 10px; font-weight: 600; line-height: 20px; color: #fff; }
 
-/* A card swings into place, then its window leans with the mouse while the screenshot takes a tour:
-   in close, across, out again and down the page (lib/card-motion.ts switches these on).
+/* A card comes in its own way, then its window leans with the mouse while the screenshot takes a tour
+   of the site. lib/card-motion.ts picks the way and the tour (by chance, different from card to card).
    Only transforms and opacity move, so it stays smooth on phones. */
 .tcard { transition: opacity .45s ease, transform .6s cubic-bezier(.34, 1.45, .64, 1); }
-.tcard.is-waiting { opacity: 0; transform: rotate(-3deg) scale(.92); }
-.tcard:nth-child(even).is-waiting { transform: rotate(3deg) scale(.92); }
+.tcard.is-waiting { opacity: 0; transform: var(--enter, scale(.92)); }
 .tcard-window { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
 @media (hover: hover) { .tcard:hover .tcard-window { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.025); transition-duration: .15s; } }
-@media (hover: none) { .tcard.is-live .tcard-window { transform: scale(1.02); } }
-.tcard-view { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #f4f4f5; container-type: inline-size; }
+@media (hover: none) { .tcard.is-live .tcard-window { transform: rotate(var(--tilt, 0deg)) scale(1.02); } }
+.tcard-view { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #f4f4f5; }
 .tcard-shot { display: block; width: 100%; height: auto; transform-origin: 50% 0; }
-.tcard.is-live .tcard-shot { animation: tcardTour 12s ease-in-out .15s infinite; }
-.tcard.is-live:nth-child(even) .tcard-shot { animation-name: tcardTourB; }
-@keyframes tcardTour {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  15% { transform: translate3d(9%, 0, 0) scale(1.22); }
-  32% { transform: translate3d(-9%, 0, 0) scale(1.22); }
-  47% { transform: translate3d(0, 0, 0) scale(1); }
-  70%, 78% { transform: translate3d(0, min(0px, calc(62.5cqw - 100%)), 0) scale(1); }
-}
-@keyframes tcardTourB {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  22%, 30% { transform: translate3d(0, min(0px, calc(62.5cqw - 100%)), 0) scale(1); }
-  48% { transform: translate3d(-10%, min(0px, calc(31.25cqw - 50%)), 0) scale(1.25); }
-  66% { transform: translate3d(10%, min(0px, calc(31.25cqw - 50%)), 0) scale(1.25); }
-  83% { transform: translate3d(0, 0, 0) scale(1.14); }
-}
 
 /* Template page */
 @media (min-width: 1024px) and (min-height: 720px) { .tpl-side { position: sticky; top: 16px; } }
@@ -321,7 +296,6 @@ body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .tcard:hover .tcard-window, .tcard.is-live .tcard-window { transform: none; }
-  .tcard.is-live .tcard-shot { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
