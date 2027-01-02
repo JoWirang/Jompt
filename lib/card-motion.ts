@@ -1,9 +1,8 @@
-// How a template card moves (styles in globals.css, "Templates shown as browser windows"):
-// it arrives, its screenshot takes a tour of the site while the mouse is on it (on touch screens:
-// while the whole preview is on screen), and the window leans with the mouse. Every movement of the
-// tour starts from the whole preview. Tours and arrivals are drawn by chance, so no two cards next
-// to each other move alike. Only transforms and opacity move, so it stays smooth on phones.
-let arriving: IntersectionObserver | undefined;
+// What moves on a template card (styles in globals.css, "Templates shown as browser windows"): only the
+// screenshot inside it. The frame itself stays still. The screenshot takes a tour of the site while the
+// mouse is on the card (on touch screens: while the whole preview is on screen). Every movement of the
+// tour starts from the whole preview, and tours are drawn by chance, so no two cards next to each other
+// move alike. Only transforms move, so it stays smooth on phones.
 let seen: IntersectionObserver | undefined;
 const settling = new WeakMap<Element, number>();
 
@@ -153,41 +152,12 @@ function play(card: Element, on: boolean) {
   }
 }
 
-// ---- arriving ------------------------------------------------------------------
+// ---- when it plays -------------------------------------------------------------
 
-const nextEntry = pile([
-  "translate(-12px, 14px) rotate(-4deg) scale(.9)",
-  "translate(12px, 14px) rotate(4deg) scale(.9)",
-  "translateY(44px)",
-  "scale(.8)",
-  "scale(1.07)",
-  "perspective(700px) rotateY(34deg) scale(.92)",
-  "perspective(700px) rotateY(-34deg) scale(.92)",
-  "perspective(700px) rotateX(-32deg) scale(.94)",
-]);
-
-// `arrive`: come in when first scrolled to (not for a card this visit has already seen).
-export function moveCard(card: HTMLElement, arrive: boolean): () => void {
+export function moveCard(card: HTMLElement): () => void {
   if (still()) return () => {};
   if (!openings.has(card)) openings.set(card, nextOpening());
-  card.style.setProperty("--tilt", `${(side() * between(0.5, 1.4)).toFixed(2)}deg`);
-  if (arrive && card.getBoundingClientRect().top > window.innerHeight) {
-    card.style.setProperty("--enter", nextEntry());
-    card.classList.add("is-waiting");
-    arriving ??= new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.remove("is-waiting");
-          arriving?.unobserve(e.target);
-        }),
-      { rootMargin: "0px 0px -6% 0px" },
-    );
-    arriving.observe(card);
-  }
   const done = () => {
-    arriving?.unobserve(card);
-    card.classList.remove("is-waiting");
     window.clearTimeout(settling.get(card));
     settling.delete(card);
     play(card, false);
@@ -220,18 +190,11 @@ export function moveCard(card: HTMLElement, arrive: boolean): () => void {
   }
   const enter = () => play(card, true);
   const leave = () => play(card, false);
-  const lean = (e: PointerEvent) => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--rx", `${((0.5 - (e.clientY - r.top) / r.height) * 7).toFixed(2)}deg`);
-    card.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width - 0.5) * 9).toFixed(2)}deg`);
-  };
   card.addEventListener("pointerenter", enter);
   card.addEventListener("pointerleave", leave);
-  card.addEventListener("pointermove", lean, { passive: true });
   return () => {
     card.removeEventListener("pointerenter", enter);
     card.removeEventListener("pointerleave", leave);
-    card.removeEventListener("pointermove", lean);
     done();
   };
 }

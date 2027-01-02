@@ -74,7 +74,7 @@ function MiniSiteThumb({ record }: { record: PromptCardRecord }) {
   const pal = site.palette;
   return (
     <div
-      className="flex h-full w-full flex-col justify-between p-4 transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
+      className="flex h-full w-full flex-col justify-between p-4"
       style={{ background: pal.bg, color: pal.ink }}
     >
       <div className="flex items-center justify-between">
@@ -118,7 +118,7 @@ function NoPreviewThumb({ record }: { record: PromptCardRecord }) {
   const t = useT();
   const opt = useOpt();
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#F4F4F5] px-6 text-center transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#F4F4F5] px-6 text-center">
       <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
         {record.siteType ? opt("type", record.siteType) : record.category}
       </span>
@@ -177,7 +177,7 @@ function LiveHtmlThumb({ record }: { record: PromptCardRecord }) {
       {record.thumb ? (
         <MiniSiteThumb record={record} />
       ) : (
-        <div className="flex h-full w-full flex-col justify-between bg-[#FAFAFA] p-4 transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]">
+        <div className="flex h-full w-full flex-col justify-between bg-[#FAFAFA] p-4">
           <span className="text-[11px] font-medium text-neutral-400">{record.sourceGallery}</span>
           <p className="line-clamp-2 text-sm font-semibold text-[#171717]">{record.title}</p>
           <div className="grid grid-cols-3 gap-1.5">
@@ -217,7 +217,7 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
   const [copied, setCopied] = useState(false);
   const card = useRef<HTMLElement>(null);
   const picture = record.orig ?? record.shot ?? "";
-  useEffect(() => (card.current ? moveCard(card.current, !shownPictures.has(picture)) : undefined), [picture]);
+  useEffect(() => (card.current ? moveCard(card.current) : undefined), [picture]);
 
   const copyPrompt = async (e: React.MouseEvent) => {
     e.preventDefault();

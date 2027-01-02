@@ -61,7 +61,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 
 /* Soft fade-in (enter): 300ms cubic-bezier(.455,.03,.515,.955) */
 .fade-in-soft { animation: fadeInSoft 300ms cubic-bezier(.455, .03, .515, .955); }
-@keyframes fadeInSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInSoft { from { opacity: 0; } to { opacity: 1; } }
 
 /* The home usage card (components/SiteStats.tsx) is one jelly: a black card whose top edge grows into the
    cat's head. Layers: rise (pops up when the card appears) > the reaction to a copy or a new Spec (Web
@@ -209,8 +209,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 /* One white background with fine dots at the top of every page, fading out on the way down. */
 body, header { background-color: #fff; }
 main { background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 420px), radial-gradient(#dcdce1 1px, transparent 1.4px); background-size: 100% 100%, 22px 22px; }
-/* Cards swing in from the side: never let that make a phone page wider than the screen. */
-main { overflow-x: clip; }
 main:has(.cat3d-hero) { background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 200px, #fff 760px), radial-gradient(#dcdce1 1px, transparent 1.4px); }
 /* One cat at a time: the corner one steps back while a bigger one is on screen. */
 body[data-hero-cat] .cat-corner:not([data-open="true"]) { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -279,14 +277,8 @@ body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
 .tw-url { min-width: 0; max-width: 260px; margin-inline: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid #ebebeb; border-radius: 999px; background: #fff; padding: 0 12px; font-size: 11px; line-height: 20px; color: #737373; }
 .tw-tag { flex: none; border-radius: 999px; background: #171717; padding: 0 8px; font-size: 10px; font-weight: 600; line-height: 20px; color: #fff; }
 
-/* A card comes in its own way, then its window leans with the mouse while the screenshot takes a tour
-   of the site. lib/card-motion.ts picks the way and the tour (by chance, different from card to card).
-   Only transforms and opacity move, so it stays smooth on phones. */
-.tcard { transition: opacity .45s ease, transform .6s cubic-bezier(.34, 1.45, .64, 1); }
-.tcard.is-waiting { opacity: 0; transform: var(--enter, scale(.92)); }
-.tcard-window { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
-@media (hover: hover) { .tcard:hover .tcard-window { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.025); transition-duration: .15s; } }
-@media (hover: none) { .tcard.is-live .tcard-window { transform: rotate(var(--tilt, 0deg)) scale(1.02); } }
+/* The frame of a card stays still. Only the screenshot in it moves, on a tour of the site that
+   lib/card-motion.ts picks (by chance, different from card to card). */
 /* The frame is the shape of the screenshots (960 x 1067): at rest, and whenever a movement starts, the
    whole preview is there, nothing cut off. A wider picture sits in the middle of it, also whole. */
 .tcard-view { position: relative; display: flex; flex-direction: column; aspect-ratio: 960 / 1067; overflow: hidden; background: #f4f4f5; }
@@ -297,10 +289,6 @@ body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
 .tpl-bar { position: fixed; z-index: 40; left: 12px; right: 96px; bottom: 16px; transition: transform .3s cubic-bezier(.22, 1, .36, 1), opacity .25s, visibility .3s; }
 .tpl-bar[data-on="false"] { visibility: hidden; opacity: 0; transform: translateY(16px); }
 @media print { .tpl-bar { display: none; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .tcard:hover .tcard-window, .tcard.is-live .tcard-window { transform: none; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
