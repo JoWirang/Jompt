@@ -2,6 +2,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PromptCard, { SkeletonCard } from "@/components/PromptCard";
+import Cat3D from "@/components/cat3d/Cat3D";
 import { useOpt, useT } from "@/components/Lang";
 import type { K } from "@/lib/i18n";
 import type { PromptCardListResult } from "@/lib/prompts";
@@ -88,6 +89,9 @@ function TemplatesCatalog() {
   const toolbar = useRef<HTMLDivElement>(null);
 
   const filtered = Boolean(query || gallery || category || siteType || style || live);
+  // The count, once the cards for the current filters are on screen.
+  const settled = !loading && loaded && loaded.q === query && loaded.type === siteType && loaded.style === style && loaded.gallery === gallery && loaded.live === live;
+  const said = filtered && settled && data ? t(data.total ? "cat3d.count" : "cat3d.nomatch", { n: data.total }) : null;
   const sort: Sort = sortChoice ?? (filtered ? "newest" : "random");
   const activeCount = [gallery, category, siteType, style, live].filter(Boolean).length;
 
@@ -237,9 +241,12 @@ function TemplatesCatalog() {
       <h1 className="text-2xl leading-[32px] font-bold text-[#171717] md:text-[32px] md:leading-[40px]">
         {t("cat.title")}
       </h1>
-      <p className="mt-1 text-sm text-neutral-500">{t("cat.sub")}</p>
+      <p className="mt-1 text-sm text-neutral-500 max-sm:pr-28">{t("cat.sub")}</p>
 
       <div ref={toolbar} className="mt-6 flex flex-wrap items-center gap-2">
+        {/* The cat sits on the search box and says how many match what is picked. */}
+        <div className="relative w-full max-w-[700px] sm:w-[700px]">
+          <Cat3D variant="perch" message={said} />
         <input
           value={q}
           onChange={(e) => onSearch(e.target.value)}
@@ -248,8 +255,10 @@ function TemplatesCatalog() {
           }}
           placeholder={t("cat.search")}
           aria-label={t("cat.searchAria")}
-          className="prompt-box min-h-11 w-full max-w-[700px] rounded-xl border border-[#EBEBEB] bg-white px-4 py-2.5 text-sm text-[#171717] outline-none focus:border-[hsl(0,0%,79%)] sm:w-[700px]"
+          data-cat-type
+          className="prompt-box min-h-11 w-full rounded-xl border border-[#EBEBEB] bg-white px-4 py-2.5 text-sm text-[#171717] outline-none focus:border-[hsl(0,0%,79%)]"
         />
+        </div>
         <div className="relative">
           <button
             type="button"
@@ -385,6 +394,7 @@ function TemplatesCatalog() {
       <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
         <button
           type="button"
+          data-cat-look
           onClick={() => setSiteType("")}
           className={`shrink-0 min-h-9 rounded-full border px-3.5 py-1.5 text-[13px] coarse:min-h-10 ${EASE} ${!siteType ? CHIP_ON : CHIP_OFF}`}
         >
@@ -403,6 +413,7 @@ function TemplatesCatalog() {
           <button
             key={ty}
             type="button"
+            data-cat-look
             onClick={() => setSiteType(siteType === ty ? "" : ty)}
             className={`shrink-0 min-h-9 rounded-full border px-3.5 py-1.5 text-[13px] coarse:min-h-10 ${EASE} ${siteType === ty ? CHIP_ON : CHIP_OFF}`}
           >

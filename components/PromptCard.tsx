@@ -212,6 +212,7 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
       });
     const done = () => {
       trackCopy(`tpl:${record.slug}`);
+      window.dispatchEvent(new Event("jompt:copied"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     };
@@ -232,7 +233,7 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-[#EBEBEB] bg-white v0-hover">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-[#EBEBEB] bg-white v0-hover" data-cat-look>
       <QuietLink href={`/templates/${record.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-[#f4f4f5]">
         {record.orig ? (
           // The real site comes first, also for templates Jompt has rebuilt (the rebuild is one click away on the template page).

@@ -10,18 +10,29 @@ export type BrainOptions = {
   stage: HTMLElement; // the box the cat is drawn in
   say: (line: CatSay) => void;
   // What to say about the words in the search box (null: nothing found or the check failed).
-  suggest: (query: string) => Promise<CatSay>;
+  suggest?: (query: string) => Promise<CatSay>;
+  // What to say after the visitor copied a prompt.
+  copied?: () => CatSay;
+  // Turns a data-cat-idea / data-cat-say value into words (it may be a dictionary key).
+  words?: (value: string) => string;
 };
 
-export type Brain = { poke(): void; stop(): void };
+export type CatMove = "idle" | "hop" | "cheer" | "oops" | "wave" | "happy" | "think" | "work" | "nudge";
+export type Brain = {
+  poke(): void;
+  move(m: CatMove): void; // what the corner cat is going through (a Spec writing, a new message...)
+  tell(line: CatSay): void; // something the page wants said now
+  pause(on: boolean): void; // off screen: draw and say nothing
+  stop(): void;
+};
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const IDLE_AFTER = 3500; // ms without input before the cat looks around by itself
-const FIRST_IDEA = 6000; // ms before it first points something out
+const FIRST_IDEA = 4500; // ms before it first points something out
 const NEXT_IDEA = 11000;
 const MAX_IDEAS = 4; // per visit, so it never nags
 
-export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
+export function startBrain({ view, stage, say, suggest, copied, words = (v) => v }: BrainOptions): Brain {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pose: CatPose = { ...REST };
   const vel = { lift: 0, squash: 0 };
@@ -44,6 +55,9 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
   let last = performance.now();
   let drawn = 0;
   let visible = true;
+  let paused = false;
+  let mood: CatMove = "idle";
+  let shakeUntil = 0;
 
   const speak = (line: CatSay, ms = 0) => {
     clearTimeout(sayTimer);
@@ -89,7 +103,7 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
       active();
       focus = el;
       const text = el.getAttribute("data-cat-say");
-      if (text) speak({ text, href: el.getAttribute("href") ?? undefined });
+      if (text) speak({ text: words(text), href: el.getAttribute("href") ?? undefined });
       happyUntil = performance.now() + 650;
       hop(0.35);
     } else if (focus && !ideaUntil) {
@@ -99,7 +113,7 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
   };
   const onFocus = (e: Event) => {
     const el = e.target;
-    if (el instanceof HTMLInputElement && el.type === "search") {
+    if (el instanceof HTMLInputElement && (el.type === "search" || el.hasAttribute("data-cat-type"))) {
       typing = el;
       active();
       hop(0.4);
@@ -119,7 +133,7 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
     const turn = ++searchTurn;
     clearTimeout(searchTimer);
     speak(null);
-    if (query.length < 3) return;
+    if (!suggest || query.length < 3) return;
     searchTimer = setTimeout(() => {
       void suggest(query).then((line) => {
         if (turn !== searchTurn || !line) return;
@@ -130,6 +144,16 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
     }, 650);
   };
 
+  // A prompt was copied: the cat is pleased and says what to do with it.
+  const onCopied = () => {
+    if (paused) return;
+    active();
+    const line = copied?.();
+    if (line) speak(line, 4500);
+    happyUntil = performance.now() + 1600;
+    hop(1.4);
+  };
+
   const step = (now: number) => {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -137,7 +161,7 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
     const idle = now - lastInput > IDLE_AFTER;
 
     // Nothing happening: point something out.
-    if (idle && !typing && ideas < MAX_IDEAS && now > ideaAt) {
+    if (idle && mood === "idle" && !typing && ideas < MAX_IDEAS && now > ideaAt) {
       const options = Array.from(document.querySelectorAll("[data-cat-idea]")).filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
@@ -146,7 +170,7 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
         focus = options[Math.floor(Math.random() * options.length)];
         ideas++;
         ideaUntil = now + 4200;
-        speak({ text: focus.getAttribute("data-cat-idea")!, href: focus.getAttribute("href") ?? undefined });
+        speak({ text: words(focus.getAttribute("data-cat-idea")!), href: focus.getAttribute("href") ?? undefined });
         happyUntil = now + 700;
         hop(0.8);
       }
@@ -179,6 +203,16 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
     }
 
     const ease = (rate: number) => 1 - Math.exp(-rate * dt);
+    // Moods that last: swaying while it thinks, a wiggle while something waits, a shake when it failed.
+    if (mood === "think") want = { yaw: Math.sin(now / 260) * 0.25, pitch: -0.12 };
+    if (mood === "nudge" && now % 4500 < 600) roll += Math.sin(now / 55) * 0.14;
+    if (now < shakeUntil) want = { yaw: Math.sin(now / 45) * 0.4, pitch: 0.1 };
+    if (mood === "work" && now > pawUntil + 110) {
+      pawSide = -pawSide;
+      pawUntil = now + 130;
+      vel.squash += 0.1;
+    }
+
     pose.yaw += (want.yaw - pose.yaw) * ease(9);
     pose.pitch += (want.pitch - pose.pitch) * ease(9);
     pose.roll += (roll - pose.roll) * ease(6);
@@ -204,10 +238,10 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
       drawn = now;
       view.draw({ ...pose, squash: pose.squash + Math.sin(now / 620) * 0.008 });
     }
-    if (visible && !document.hidden) raf = requestAnimationFrame(step);
+    if (visible && !paused && !document.hidden) raf = requestAnimationFrame(step);
   };
   const wake = () => {
-    if (still || raf || !visible || document.hidden) return;
+    if (still || raf || !visible || paused || document.hidden) return;
     last = performance.now();
     raf = requestAnimationFrame(step);
   };
@@ -235,9 +269,40 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
   document.addEventListener("pointerover", onOver, { passive: true });
   document.addEventListener("focusin", onFocus);
   document.addEventListener("focusout", onBlur);
+  window.addEventListener("jompt:copied", onCopied);
   wake();
 
   return {
+    move: (m) => {
+      if (m === mood) return;
+      mood = m;
+      const now = performance.now();
+      if (m === "hop" || m === "wave") hop(0.9);
+      if (m === "happy" || m === "cheer") {
+        happyUntil = now + (m === "cheer" ? 2000 : 900);
+        hop(m === "cheer" ? 1.5 : 0.7);
+      }
+      if (m === "oops") shakeUntil = now + 700;
+      if (m !== "idle" && m !== "wave") active(); // a hello does not put off what it wants to point out
+    },
+    tell: (line) => {
+      if (paused) return;
+      active();
+      speak(line, 6000);
+      if (line) {
+        happyUntil = performance.now() + 700;
+        hop(0.6);
+      }
+    },
+    pause: (on) => {
+      paused = on;
+      if (on) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        focus = null;
+        speak(null);
+      } else wake();
+    },
     poke: () => {
       active();
       happyUntil = performance.now() + 1100;
@@ -257,6 +322,7 @@ export function startBrain({ view, stage, say, suggest }: BrainOptions): Brain {
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", onBlur);
+      window.removeEventListener("jompt:copied", onCopied);
     },
   };
 }

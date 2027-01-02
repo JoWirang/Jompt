@@ -30,6 +30,7 @@ export default function CopyButton({
         const value = text ?? (targetId ? document.getElementById(targetId)?.textContent : null) ?? "";
         if (await copyText(value)) {
           if (trackSlug) trackCopy(`tpl:${trackSlug}`);
+          window.dispatchEvent(new Event("jompt:copied"));
           setDone(true);
           setTimeout(() => setDone(false), 2000);
         }

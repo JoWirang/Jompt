@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AnimatedCat, { type CatMood } from "@/components/AnimatedCat";
+import Cat3D from "@/components/cat3d/Cat3D";
 import { useT } from "@/components/Lang";
 import type { Notice, Pack } from "@/components/CatPanel";
 import { SPEC_EVENT, type SpecEventDetail } from "@/lib/spec-events";
@@ -41,6 +42,11 @@ export default function CatHelper({
   const [notice, setNotice] = useState<Notice | null>(null);
   const [bubble, setBubble] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  // The corner cat is the 3D one, except on the Spec form (small and out of the way there). It waits
+  // while the home page's big cat is on screen, and the flat cat stands in without WebGL.
+  const [heroCat, setHeroCat] = useState(false);
+  const [three, setThree] = useState(false);
+  const [wanted, setWanted] = useState(false);
   const noticeCount = useRef(0);
   const openRef = useRef(false);
   openRef.current = open;
@@ -81,6 +87,17 @@ export default function CatHelper({
     const onOpen = () => toggleRef.current();
     window.addEventListener("jompt:cat-open", onOpen);
     return () => window.removeEventListener("jompt:cat-open", onOpen);
+  }, []);
+
+  useEffect(() => {
+    const onHero = (e: Event) => setHeroCat((e as CustomEvent<boolean>).detail);
+    window.addEventListener("jompt:hero-cat", onHero);
+    // Give the home page's cat a moment to say it is there before loading a second one.
+    const timer = setTimeout(() => setWanted(true), 900);
+    return () => {
+      window.removeEventListener("jompt:hero-cat", onHero);
+      clearTimeout(timer);
+    };
   }, []);
 
   // A Spec started, finished or failed in this tab (the Spec form says so).
@@ -140,6 +157,9 @@ export default function CatHelper({
 
   // The Spec form keeps a sticky action bar at the bottom on phones: lift the cat above it.
   const onSpecForm = pathname?.startsWith("/prd/new");
+  const use3D = !onSpecForm && wanted;
+  const solid = use3D && three; // the 3D cat is what is shown
+  const onTemplate = pathname?.startsWith("/templates/");
 
   return (
     <>
@@ -147,10 +167,10 @@ export default function CatHelper({
         <CatPanel open={open} onClose={close} specEnabled={specEnabled} specSoon={specSoon} pack={pack} notice={notice} onNoticeHandled={handled} onWriting={onWriting} anchor={anchor} />
       )}
 
-      {bubble && !open && (
+      {bubble && !open && !(solid && onTemplate) && (
         <div
           className={`cat-corner fade-in-soft fixed right-4 z-[55] flex max-w-[min(260px,calc(100vw-6.5rem))] items-start gap-2 rounded-2xl rounded-br-md border border-[#EBEBEB] bg-white py-2.5 pl-3.5 pr-2 text-[13px] leading-snug text-[#171717] shadow-lg print:hidden ${
-            onSpecForm ? "bottom-[8.25rem] md:bottom-[5.5rem]" : "bottom-[5.5rem]"
+            onSpecForm ? "bottom-[8.25rem] md:bottom-[5.5rem]" : solid ? "bottom-[6.25rem] md:bottom-[7.5rem]" : "bottom-[5.5rem]"
           }`}
         >
           <button type="button" onClick={toggle} className="min-h-9 text-left">
@@ -169,6 +189,12 @@ export default function CatHelper({
         </div>
       )}
 
+      {use3D && (
+        <div className="cat-corner cat3d-dock" data-open={open}>
+          <Cat3D variant="corner" mood={mood} paused={heroCat} onAlive={setThree} />
+        </div>
+      )}
+
       <button
         ref={button}
         type="button"
@@ -180,15 +206,19 @@ export default function CatHelper({
         aria-label={t(open ? "bot.close" : "bot.open")}
         aria-expanded={open}
         title={t("bot.title")}
-        className={`cat-corner group fixed right-4 z-[55] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#171717] shadow-lg ring-2 ring-white transition-transform duration-150 hover:scale-105 active:scale-95 print:hidden max-sm:transition-[transform,opacity,visibility] max-sm:duration-300 max-sm:data-[open=true]:pointer-events-none max-sm:data-[open=true]:invisible max-sm:data-[open=true]:scale-50 max-sm:data-[open=true]:opacity-0 ${
-          onSpecForm ? "bottom-[6.25rem] md:bottom-4" : "bottom-4"
+        className={`cat-corner group fixed z-[55] inline-flex items-center justify-center rounded-full print:hidden max-sm:transition-[transform,opacity,visibility] max-sm:duration-300 max-sm:data-[open=true]:pointer-events-none max-sm:data-[open=true]:invisible max-sm:data-[open=true]:scale-50 max-sm:data-[open=true]:opacity-0 ${
+          solid
+            ? "bottom-2 right-2 h-[76px] w-[76px] md:h-24 md:w-24"
+            : `right-4 h-14 w-14 bg-[#171717] shadow-lg ring-2 ring-white transition-transform duration-150 hover:scale-105 active:scale-95 ${onSpecForm ? "bottom-[6.25rem] md:bottom-4" : "bottom-4"}`
         }`}
         data-open={open}
       >
         {/* The cat leans toward the pointer on hover; its moves are in AnimatedCat. */}
-        <span className="block transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6">
-          <AnimatedCat size={34} mood={mood} pulse={cue?.n ?? 0} pop lift={5} />
-        </span>
+        {!solid && (
+          <span className="block transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6">
+            <AnimatedCat size={34} mood={mood} pulse={cue?.n ?? 0} pop lift={5} />
+          </span>
+        )}
         {open && !chunk && (
           <span className="absolute -inset-1 animate-spin rounded-full border-2 border-[#171717] border-t-transparent" aria-hidden="true" />
         )}

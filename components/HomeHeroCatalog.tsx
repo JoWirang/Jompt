@@ -3,7 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import TemplateSearch from "@/components/TemplateSearch";
 import SiteStats from "@/components/SiteStats";
-import HeroCat from "@/components/cat3d/HeroCat";
+import Cat3D from "@/components/cat3d/Cat3D";
 import FloatingShots from "@/components/cat3d/FloatingShots";
 import PromptCard from "@/components/PromptCard";
 import { useT } from "@/components/Lang";
@@ -38,7 +38,6 @@ export default function HomeHeroCatalog({ pool, shots, specEnabled, specSoon }: 
     <>
       {/* Hero: the 3D cat over the search box, real templates floating around it */}
       <section className="cat3d-hero">
-        <div className="cat3d-dots" aria-hidden="true" />
         <div className="cat3d-center">
           <h1 className="text-center text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-[#171717] text-balance md:text-[44px] md:leading-[50px]">
             {t("cat3d.h1")}
@@ -46,7 +45,7 @@ export default function HomeHeroCatalog({ pool, shots, specEnabled, specSoon }: 
           <p className="mx-auto mt-2 max-w-md text-center text-sm text-neutral-500 text-balance md:text-base">{t("cat3d.sub")}</p>
           {/* On phones the screenshots peek in beside the cat; on wide screens they float at the sides. */}
           <div className="cat3d-row">
-            <HeroCat />
+            <Cat3D variant="hero" />
             <FloatingShots items={shots.filter((r) => r.orig || r.shot)} />
           </div>
           <div className="cat3d-search">

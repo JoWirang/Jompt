@@ -164,7 +164,8 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
           )}
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-          <div className="flex w-full items-center gap-2 sm:w-auto">
+          {/* The cat points here when nothing is happening (components/cat3d). */}
+          <div className="flex w-full items-center gap-2 sm:w-auto" data-cat-idea="cat3d.copy">
             {prdEnabled() && (
               <Link
                 href={`/prd/new?template=${encodeURIComponent(record.slug)}`}
@@ -297,7 +298,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
 
       {sameCategory.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-4 text-xl font-semibold text-[#171717]">
+          <h2 className="mb-4 w-fit text-xl font-semibold text-[#171717]" data-cat-idea="cat3d.similar">
             <Tx k="d.more" />
           </h2>
           <div className="fade-in-soft grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
