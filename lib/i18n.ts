@@ -36,6 +36,13 @@ const D = {
 
   // ---- Home ----
   "home.h1": ["Search templates", "Cari template"],
+  "cat3d.h1": ["One prompt, one great website.", "Satu prompt, jadi web sekeren ini."],
+  "cat3d.sub": ["Pick one you like. The cat shows you the way.", "Tunjuk yang kamu suka. Si kucing yang anterin."],
+  "cat3d.chip": ["{type}? Good pick", "{type}? Pilihan bagus"],
+  "cat3d.card": ["{type}. Get this prompt", "{type}. Ambil prompt ini"],
+  "cat3d.idea": ["Have you seen this {type} one?", "Udah lihat yang {type} ini?"],
+  "cat3d.found": ["I found {n} for that", "Ketemu {n} yang cocok"],
+  "cat3d.none": ["Nothing yet. Browse them all", "Belum ada. Lihat semua aja"],
   "home.start": ["Start from a template", "Mulai dari template"],
   "home.viewAll": ["View all →", "Lihat semua →"],
   "home.why": ["Why Jompt", "Mengapa Jompt"],

@@ -157,6 +157,8 @@ export default function TemplateSearch({ pool, specEnabled, specSoon }: { pool: 
             key={chip}
             type="button"
             onClick={() => goSearch(chip)}
+            data-cat-look
+            data-cat-say={t("cat3d.chip", { type: opt("type", chip) })}
             className="min-h-9 rounded-full border border-[#EBEBEB] bg-white px-3.5 py-1.5 text-[13px] text-[#171717] transition-colors coarse:min-h-10 duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:border-[hsl(0,0%,79%)]"
           >
             {opt("type", chip)}

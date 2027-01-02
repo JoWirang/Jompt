@@ -3,6 +3,8 @@ import { useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import TemplateSearch from "@/components/TemplateSearch";
 import SiteStats from "@/components/SiteStats";
+import HeroCat from "@/components/cat3d/HeroCat";
+import FloatingShots from "@/components/cat3d/FloatingShots";
 import PromptCard from "@/components/PromptCard";
 import { useT } from "@/components/Lang";
 import type { PromptCardRecord } from "@/lib/prompts";
@@ -14,7 +16,7 @@ const PER_PAGE = 9;
 // Search box plus "Start from a template": a random mix from the whole
 // catalog. The pool comes with the page and is shuffled in the browser, so
 // visits differ without extra requests. The box and its chips open /templates.
-export default function HomeHeroCatalog({ pool, specEnabled, specSoon }: { pool: PromptCardRecord[]; specEnabled: boolean; specSoon: boolean }) {
+export default function HomeHeroCatalog({ pool, shots, specEnabled, specSoon }: { pool: PromptCardRecord[]; shots: PromptCardRecord[]; specEnabled: boolean; specSoon: boolean }) {
   const t = useT();
   const [items, setItems] = useState<PromptCardRecord[]>(() => pool.slice(0, PER_PAGE));
   // False when the cards are coming back (Back button): they appear as they were, without the fade-in.
@@ -34,15 +36,23 @@ export default function HomeHeroCatalog({ pool, specEnabled, specSoon }: { pool:
 
   return (
     <>
-      {/* Hero + template search */}
-      <section className="pt-6 md:pt-10">
-        <h1 className="text-center text-2xl leading-[32px] font-bold text-[#171717] text-balance md:text-[32px] md:leading-[40px]">
-          {t("home.h1")}
-        </h1>
-        <div className="mt-6">
-          <TemplateSearch pool={pool} specEnabled={specEnabled} specSoon={specSoon} />
+      {/* Hero: the 3D cat over the search box, real templates floating around it */}
+      <section className="cat3d-hero">
+        <div className="cat3d-dots" aria-hidden="true" />
+        <div className="cat3d-center">
+          <h1 className="text-center text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-[#171717] text-balance md:text-[44px] md:leading-[50px]">
+            {t("cat3d.h1")}
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-center text-sm text-neutral-500 text-balance md:text-base">{t("cat3d.sub")}</p>
+          {/* On phones the screenshots peek in beside the cat; on wide screens they float at the sides. */}
+          <div className="cat3d-row">
+            <HeroCat />
+            <FloatingShots items={shots.filter((r) => r.orig || r.shot)} />
+          </div>
+          <div className="cat3d-search">
+            <TemplateSearch pool={pool} specEnabled={specEnabled} specSoon={specSoon} />
+          </div>
         </div>
-        <SiteStats />
       </section>
 
       {/* Template grid */}
@@ -62,6 +72,9 @@ export default function HomeHeroCatalog({ pool, specEnabled, specSoon }: { pool:
           ))}
         </div>
       </section>
+
+      {/* The live counters (they had their own small cat here before) */}
+      <SiteStats />
     </>
   );
 }

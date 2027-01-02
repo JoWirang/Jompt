@@ -312,6 +312,12 @@ export async function helperEntries(): Promise<HelperEntry[]> {
   return helperCache;
 }
 
+// The card records of a hand-picked list, in its order (home page hero).
+export async function cardsBySlug(slugs: string[]): Promise<PromptCardRecord[]> {
+  const by = new Map((await loadIndex()).filter(isListed).map((e) => [e.slug, e]));
+  return slugs.flatMap((s) => (by.has(s) ? [toCardOnly(by.get(s)!)] : []));
+}
+
 // For the Discord drop notice (lib/discord-bot/drops.ts): every listed template, card fields only.
 export async function listedCards(): Promise<{ card: PromptCardRecord; updatedAt: string; rank: number }[]> {
   return (await loadIndex()).filter(isListed).map((e) => ({ card: toCardOnly(e), updatedAt: e.updatedAt, rank: e.rebuiltRank }));

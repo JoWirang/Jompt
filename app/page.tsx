@@ -6,7 +6,8 @@ import HomeRandomCatalog from "@/components/HomeRandomCatalog";
 import ScrollMemory from "@/components/ScrollMemory";
 import { Tx } from "@/components/Lang";
 import type { K } from "@/lib/i18n";
-import { store } from "@/lib/store";
+import { cardsBySlug, store } from "@/lib/store";
+import { HERO_SHOTS } from "@/lib/cat3d/picks";
 import { specLive, specSoon } from "@/lib/prd/config";
 
 export const metadata: Metadata = {
@@ -30,10 +31,11 @@ export default async function Home() {
   const pool = withShot.length >= 24 ? withShot : all;
   const heroPool = pool.slice(0, Math.ceil((pool.length * 2) / 3));
   const explorePool = pool.slice(heroPool.length);
+  const shots = await cardsBySlug(HERO_SHOTS);
 
   return (
     <div className="mx-auto flex max-w-[1264px] 2xl:max-w-[1480px] flex-col gap-10 px-4 py-10 md:gap-[72px] md:px-6 md:py-16">
-      <HomeHeroCatalog pool={heroPool} specEnabled={specLive()} specSoon={specSoon()} />
+      <HomeHeroCatalog pool={heroPool} shots={shots} specEnabled={specLive()} specSoon={specSoon()} />
 
       {/* Why Jompt */}
       <section>

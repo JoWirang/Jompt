@@ -74,6 +74,15 @@ export default function CatHelper({
   const handled = useCallback(() => setNotice(null), []);
   const onWriting = useCallback((w: boolean) => setWriting(w), []);
 
+  // The big 3D cat on the home page opens the same chat.
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
+  useEffect(() => {
+    const onOpen = () => toggleRef.current();
+    window.addEventListener("jompt:cat-open", onOpen);
+    return () => window.removeEventListener("jompt:cat-open", onOpen);
+  }, []);
+
   // A Spec started, finished or failed in this tab (the Spec form says so).
   useEffect(() => {
     if (!specEnabled) return;
@@ -140,7 +149,7 @@ export default function CatHelper({
 
       {bubble && !open && (
         <div
-          className={`fade-in-soft fixed right-4 z-[55] flex max-w-[min(260px,calc(100vw-6.5rem))] items-start gap-2 rounded-2xl rounded-br-md border border-[#EBEBEB] bg-white py-2.5 pl-3.5 pr-2 text-[13px] leading-snug text-[#171717] shadow-lg print:hidden ${
+          className={`cat-corner fade-in-soft fixed right-4 z-[55] flex max-w-[min(260px,calc(100vw-6.5rem))] items-start gap-2 rounded-2xl rounded-br-md border border-[#EBEBEB] bg-white py-2.5 pl-3.5 pr-2 text-[13px] leading-snug text-[#171717] shadow-lg print:hidden ${
             onSpecForm ? "bottom-[8.25rem] md:bottom-[5.5rem]" : "bottom-[5.5rem]"
           }`}
         >
@@ -171,7 +180,7 @@ export default function CatHelper({
         aria-label={t(open ? "bot.close" : "bot.open")}
         aria-expanded={open}
         title={t("bot.title")}
-        className={`group fixed right-4 z-[55] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#171717] shadow-lg ring-2 ring-white transition-transform duration-150 hover:scale-105 active:scale-95 print:hidden max-sm:transition-[transform,opacity,visibility] max-sm:duration-300 max-sm:data-[open=true]:pointer-events-none max-sm:data-[open=true]:invisible max-sm:data-[open=true]:scale-50 max-sm:data-[open=true]:opacity-0 ${
+        className={`cat-corner group fixed right-4 z-[55] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#171717] shadow-lg ring-2 ring-white transition-transform duration-150 hover:scale-105 active:scale-95 print:hidden max-sm:transition-[transform,opacity,visibility] max-sm:duration-300 max-sm:data-[open=true]:pointer-events-none max-sm:data-[open=true]:invisible max-sm:data-[open=true]:scale-50 max-sm:data-[open=true]:opacity-0 ${
           onSpecForm ? "bottom-[6.25rem] md:bottom-4" : "bottom-4"
         }`}
         data-open={open}
