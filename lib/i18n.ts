@@ -36,7 +36,7 @@ const D = {
 
   // ---- Home ----
   "home.h1": ["Search templates", "Cari template"],
-  "cat3d.h1": ["One prompt, one great website.", "Satu prompt, jadi web sekeren ini."],
+  "cat3d.h1": ["One prompt, one result.", "Satu prompt, satu hasil."],
   "cat3d.sub": ["Pick one you like. The cat shows you the way.", "Tunjuk yang kamu suka. Si kucing yang anterin."],
   "cat3d.chip": ["{type}? Good pick", "{type}? Pilihan bagus"],
   "cat3d.card": ["{type}. Get this prompt", "{type}. Ambil prompt ini"],
