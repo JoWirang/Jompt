@@ -12,10 +12,13 @@ export type CatPose = {
   happy: number; // 0 .. 1: closed eyes curve up
   squash: number; // breathing and hops: + = flatter and wider
   lift: number; // hop height, model units
-  paw: number; // -1 .. 1: which paw taps (left or right)
+  paw: number; // -1 .. 1: which paw taps (left or right); past 1 it is raised to wave
+  x: number; // step to the side, model units
+  spin: number; // the whole cat turning round, radians
+  wink: number; // -1 .. 1: closes only the left (-) or right (+) eye
 };
 
-export const REST: CatPose = { yaw: 0, pitch: 0, roll: 0, eyeX: 0, eyeY: 0, blink: 0, happy: 0, squash: 0, lift: 0, paw: 0 };
+export const REST: CatPose = { yaw: 0, pitch: 0, roll: 0, eyeX: 0, eyeY: 0, blink: 0, happy: 0, squash: 0, lift: 0, paw: 0, x: 0, spin: 0, wink: 0 };
 
 type Part = { name: string; kind: "fur" | "eye" | "nose" | "paw"; offset: number[]; center: number[]; half: number; count: number; pos: WebGLBuffer; nor: WebGLBuffer; idx: WebGLBuffer };
 
@@ -217,7 +220,9 @@ export function createCatView(canvas: HTMLCanvasElement): CatView | null {
 
     // Head: squash about the chin, then turn about a point low in the head.
     const chin = -0.88, neck = -0.25;
-    const head = [move(0, p.lift, 0), move(0, chin, 0), scale(1 + p.squash * 0.6, 1 - p.squash, 1 + p.squash * 0.4), move(0, neck - chin, 0), rotZ(p.roll), rotY(p.yaw), rotX(p.pitch), move(0, -neck, 0)].reduce(mul);
+    // A step to the side or a full turn takes the paws along.
+    const world = mul(move(p.x, 0, 0), rotY(p.spin));
+    const head = [world, move(0, p.lift, 0), move(0, chin, 0), scale(1 + p.squash * 0.6, 1 - p.squash, 1 + p.squash * 0.4), move(0, neck - chin, 0), rotZ(p.roll), rotY(p.yaw), rotX(p.pitch), move(0, -neck, 0)].reduce(mul);
 
     for (const part of parts) {
       let model = head;
@@ -228,7 +233,8 @@ export function createCatView(canvas: HTMLCanvasElement): CatView | null {
       if (part.kind === "paw") {
         const side = part.name === "pawL" ? -1 : 1;
         const tap = Math.max(0, p.paw * side);
-        model = [move(p.yaw * 0.06, tap * 0.16, tap * 0.08), move(part.offset[0], part.offset[1], part.offset[2])].reduce(mul);
+        const out = Math.max(0, tap - 1) * 0.16 * side; // a raised paw swings outwards
+        model = [world, move(p.yaw * 0.06 + out, tap * 0.16, tap * 0.08), move(part.offset[0], part.offset[1], part.offset[2])].reduce(mul);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, part.pos);
       gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
@@ -238,8 +244,9 @@ export function createCatView(canvas: HTMLCanvasElement): CatView | null {
       gl.uniformMatrix4fv(u.model, false, model);
       gl.uniform3f(u.center, part.center[0], part.center[1], part.center[2]);
       gl.uniform1f(u.half, part.half);
+      const wink = part.name === "eyeL" ? -p.wink : part.name === "eyeR" ? p.wink : 0;
       gl.uniform1f(u.blink, p.blink);
-      gl.uniform1f(u.happy, p.happy);
+      gl.uniform1f(u.happy, Math.max(p.happy, wink));
       const white = part.kind === "eye" || part.kind === "nose";
       gl.uniform1f(u.light, white ? 1 : 0);
       if (white) gl.uniform3f(u.color, 0.99, 0.99, 0.98);

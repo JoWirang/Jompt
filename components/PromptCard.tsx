@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useOpt, useT } from "@/components/Lang";
 import type { PromptCardRecord } from "@/lib/prompts";
 import { trackCopy } from "@/lib/track";
+import { moveCard } from "@/lib/card-motion";
 
 // Pictures this visit has already shown. When a card comes back (Back button) they are drawn
 // in the same frame instead of fading in grey, which would look like a reload. That takes both
@@ -65,17 +66,6 @@ export function SkeletonCard() {
       </div>
     </div>
   );
-}
-
-// Touch screens have no hover: there the card in the middle of the screen shows more of its site.
-let middle: IntersectionObserver | undefined;
-function watchMiddle(el: Element) {
-  if (!window.matchMedia("(hover: none)").matches) return;
-  middle ??= new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("is-center", e.isIntersecting)), {
-    rootMargin: "-42% 0px -42% 0px",
-  });
-  middle.observe(el);
-  return () => middle?.unobserve(el);
 }
 
 function MiniSiteThumb({ record }: { record: PromptCardRecord }) {
@@ -226,7 +216,8 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
   const opt = useOpt();
   const [copied, setCopied] = useState(false);
   const card = useRef<HTMLElement>(null);
-  useEffect(() => (card.current ? watchMiddle(card.current) : undefined), []);
+  const picture = record.orig ?? record.shot ?? "";
+  useEffect(() => (card.current ? moveCard(card.current, !shownPictures.has(picture)) : undefined), [picture]);
 
   const copyPrompt = async (e: React.MouseEvent) => {
     e.preventDefault();

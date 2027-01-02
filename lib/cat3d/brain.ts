@@ -33,6 +33,44 @@ const NEXT_IDEA = 11000;
 const MAX_IDEAS = 4; // per visit, so it never nags
 const TICK = 1 / 120; // s: the springs run in steps this small, so they move the same at any frame rate
 
+// Things the cat does with its whole body, so it is more than a head that follows and hops.
+type Gesture = "tilt" | "peek" | "wiggle" | "nod" | "wink" | "stretch" | "wave" | "lean" | "spin";
+const LENGTH: Record<Gesture, number> = { tilt: 1400, peek: 1900, wiggle: 1300, nod: 900, wink: 900, stretch: 1100, wave: 1600, lean: 1700, spin: 1100 };
+const BY_ITSELF: Gesture[] = ["tilt", "peek", "wiggle", "nod", "wink", "stretch", "wave", "lean"];
+
+const smooth = (t: number) => {
+  const v = clamp(t, 0, 1);
+  return v * v * (3 - 2 * v);
+};
+const oneOf = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+// What a gesture adds to the pose, `u` of the way through it. Everything starts and ends at rest.
+function gesturePose(name: Gesture, u: number, side: number): Partial<CatPose> {
+  const e = smooth(u / 0.25) * smooth((1 - u) / 0.25);
+  const swing = Math.sin(u * Math.PI * 2);
+  const twice = Math.sin(u * Math.PI * 4);
+  switch (name) {
+    case "tilt":
+      return { roll: 0.3 * side * e };
+    case "peek":
+      return { yaw: 0.6 * side * swing * e, x: 0.07 * side * swing * e };
+    case "wiggle":
+      return { x: 0.12 * twice * e, roll: -0.18 * twice * e, happy: e };
+    case "nod":
+      return { pitch: 0.24 * twice * e };
+    case "wink":
+      return { wink: side * e, roll: 0.16 * side * e };
+    case "stretch":
+      return { squash: -0.07 * swing * e };
+    case "wave":
+      return { paw: side * (2.7 + 0.8 * Math.sin(u * Math.PI * 8)) * e, roll: -0.12 * side * e };
+    case "lean":
+      return { x: 0.15 * side * e, roll: -0.22 * side * e, yaw: 0.22 * side * e };
+    case "spin":
+      return { spin: side * Math.PI * 2 * smooth(u) };
+  }
+}
+
 export function startBrain({ view, stage, say, suggest, copied, words = (v) => v }: BrainOptions): Brain {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pose: CatPose = { ...REST };
@@ -58,6 +96,10 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
   let paused = false;
   let mood: CatMove = "idle";
   let shakeUntil = 0;
+  let act: { name: Gesture; start: number; side: number } | null = null;
+  let lastMove: Gesture | null = null;
+  let moveAt = lastInput + 2600; // when it next does something by itself
+  const added = { yaw: 0, pitch: 0, roll: 0, x: 0, squash: 0, paw: 0, happy: 0, wink: 0 };
 
   const speak = (line: CatSay, ms = 0) => {
     clearTimeout(sayTimer);
@@ -84,6 +126,15 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
       vel[key] += (stiffness * (to - pose[key]) - damping * vel[key]) * h;
       pose[key] += vel[key] * h;
     }
+  };
+
+  const perform = (name: Gesture) => {
+    const now = performance.now();
+    // A spin is always finished: cutting it short would snap the cat back.
+    if (still || (act?.name === "spin" && now - act.start < LENGTH.spin)) return;
+    act = { name, start: now, side: Math.random() < 0.5 ? -1 : 1 };
+    lastMove = name;
+    moveAt = now + LENGTH[name] + 1500 + Math.random() * 2000;
   };
 
   // Where to look, as a turn of the head towards a point of the screen.
@@ -113,7 +164,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
       const text = el.getAttribute("data-cat-say");
       if (text) speak({ text: words(text), href: el.getAttribute("href") ?? undefined });
       happyUntil = performance.now() + 650;
-      hop(0.35);
+      perform(oneOf(["tilt", "wink", "nod", "lean"] as Gesture[]));
     } else if (focus && !ideaUntil) {
       focus = null;
       speak(null);
@@ -147,7 +198,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
         if (turn !== searchTurn || !line) return;
         speak(line, 9000);
         happyUntil = performance.now() + 900;
-        hop(0.7);
+        perform("wiggle");
       });
     }, 650);
   };
@@ -159,7 +210,8 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     const line = copied?.();
     if (line) speak(line, 4500);
     happyUntil = performance.now() + 1600;
-    hop(1.4);
+    hop(0.9);
+    perform("spin");
   };
 
   const step = (now: number) => {
@@ -180,7 +232,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
         ideaUntil = now + 4200;
         speak({ text: words(focus.getAttribute("data-cat-idea")!), href: focus.getAttribute("href") ?? undefined });
         happyUntil = now + 700;
-        hop(0.8);
+        perform(oneOf(["wave", "tilt", "wiggle"] as Gesture[]));
       }
       ideaAt = now + NEXT_IDEA;
     }
@@ -188,6 +240,11 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
       ideaUntil = 0;
       focus = null;
       speak(null);
+    }
+
+    // Left alone, it keeps finding things to do: never the same twice in a row, now and then a full turn.
+    if (idle && mood === "idle" && !typing && !focus && now > moveAt) {
+      perform(Math.random() < 0.12 && lastMove !== "spin" ? "spin" : oneOf(BY_ITSELF.filter((g) => g !== lastMove)));
     }
 
     // Where the head wants to be.
@@ -244,7 +301,26 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     // Breathing, the wiggle and the shake are added for drawing only, so they do not feed the springs.
     const shake = now < shakeUntil ? Math.sin(now / 45) * 0.3 * Math.min(1, (shakeUntil - now) / 300) : 0;
     const wiggle = mood === "nudge" && now % 4500 < 600 ? Math.sin(now / 55) * 0.14 * Math.sin((Math.PI * (now % 4500)) / 600) : 0;
-    view.draw({ ...pose, yaw: pose.yaw + shake, roll: pose.roll + wiggle, squash: pose.squash + Math.sin(now / 620) * 0.008 });
+    // The gesture under way, eased so that swapping one for another does not jump.
+    let add: Partial<CatPose> = {};
+    if (act) {
+      const u = (now - act.start) / LENGTH[act.name];
+      if (u >= 1) act = null;
+      else add = gesturePose(act.name, u, act.side);
+    }
+    for (const key of Object.keys(added) as (keyof typeof added)[]) added[key] += ((add[key] ?? 0) - added[key]) * ease(24);
+    view.draw({
+      ...pose,
+      yaw: pose.yaw + shake + added.yaw,
+      pitch: pose.pitch + added.pitch,
+      roll: pose.roll + wiggle + added.roll,
+      squash: pose.squash + Math.sin(now / 620) * 0.008 + added.squash,
+      paw: Math.abs(added.paw) > Math.abs(pose.paw) ? added.paw : pose.paw,
+      happy: Math.max(pose.happy, added.happy),
+      wink: added.wink,
+      x: added.x,
+      spin: add.spin ?? 0, // not eased: a full turn ends where it began
+    });
     if (visible && !paused && !document.hidden) raf = requestAnimationFrame(step);
   };
   const wake = () => {
@@ -266,6 +342,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
   sight.observe(stage);
 
   view.draw(pose);
+  perform("wave"); // hello
   if (!still) {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onMove, { passive: true });
@@ -284,10 +361,12 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
       if (m === mood) return;
       mood = m;
       const now = performance.now();
-      if (m === "hop" || m === "wave") hop(0.9);
+      if (m === "hop") hop(0.9);
+      if (m === "wave") perform("wave");
       if (m === "happy" || m === "cheer") {
         happyUntil = now + (m === "cheer" ? 2000 : 900);
-        hop(m === "cheer" ? 1.5 : 0.7);
+        hop(m === "cheer" ? 1.1 : 0.4);
+        perform(m === "cheer" ? "spin" : "wiggle");
       }
       if (m === "oops") shakeUntil = now + 700;
       if (m !== "idle" && m !== "wave") active(); // a hello does not put off what it wants to point out
@@ -298,7 +377,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
       speak(line, 6000);
       if (line) {
         happyUntil = performance.now() + 700;
-        hop(0.6);
+        perform(oneOf(["wiggle", "nod", "lean"] as Gesture[]));
       }
     },
     pause: (on) => {
@@ -313,7 +392,8 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     poke: () => {
       active();
       happyUntil = performance.now() + 1100;
-      hop(1.3);
+      hop(0.8);
+      perform(oneOf((["spin", "wiggle", "wink", "wave"] as Gesture[]).filter((g) => g !== lastMove)));
     },
     stop: () => {
       cancelAnimationFrame(raf);
