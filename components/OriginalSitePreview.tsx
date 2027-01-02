@@ -91,15 +91,23 @@ export default function OriginalSitePreview({
   const liveIsTab = showSwitch && !canLive;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#EBEBEB] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#EBEBEB] bg-[#FAFAFA] px-4 py-2.5">
+    <div className="tw">
+      <div className="tw-bar flex-wrap justify-between gap-x-3 gap-y-2 py-2.5!">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#171717] px-2.5 py-0.5 text-[11px] font-medium text-white">{fromGallery ? sourceName : t("o.badge")}</span>
-          <span className="truncate text-xs text-neutral-500">{host}</span>
+          <span className="tw-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          {/* Inside a rebuilt template the switch above already names it. */}
+          {showLiveHint && (
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#171717] px-2.5 py-0.5 text-[11px] font-medium text-white">{fromGallery ? sourceName : t("o.badge")}</span>
+          )}
+          <span className="tw-url">{host}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {showSwitch && (
-            <div className="flex overflow-hidden rounded-lg border border-[#EBEBEB] bg-white text-xs">
+            <div className="flex overflow-hidden rounded-full border border-[#EBEBEB] bg-white text-xs">
               <button
                 type="button"
                 aria-pressed={!showLive}
@@ -137,7 +145,7 @@ export default function OriginalSitePreview({
               href={url}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#EBEBEB] bg-white px-3.5 py-1.5 text-xs text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] coarse:min-h-10"
+              className="inline-flex min-h-9 items-center rounded-full border border-[#EBEBEB] bg-white px-3.5 py-1.5 text-xs text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] coarse:min-h-10"
             >
               {fromGallery ? t("o.openG", { name: sourceName }) : t("o.open")}
             </a>
@@ -159,7 +167,7 @@ export default function OriginalSitePreview({
           />
         </div>
       ) : hasShot ? (
-        <div className={fromGallery ? "bg-[#F4F4F5]" : "h-[75dvh] max-h-[640px] min-h-[360px] overflow-y-auto overscroll-contain bg-[#F4F4F5] md:h-[640px]"}>
+        <div className={fromGallery ? "bg-[#F4F4F5]" : "h-[60dvh] max-h-[640px] min-h-[320px] overflow-y-auto bg-[#F4F4F5] md:h-[640px] md:overscroll-contain"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={shot ?? undefined}

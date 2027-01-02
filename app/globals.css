@@ -212,6 +212,9 @@ main { background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff
 main:has(.cat3d-hero) { background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 200px, #fff 760px), radial-gradient(#dcdce1 1px, transparent 1.4px); }
 /* One cat at a time: the corner one steps back while a bigger one is on screen. */
 body[data-hero-cat] .cat-corner:not([data-open="true"]) { opacity: 0; visibility: hidden; pointer-events: none; }
+/* The corner cat slides away and back instead of blinking in and out. */
+.cat3d-dock { transition: opacity .25s ease, visibility .25s, translate .25s ease; }
+body[data-hero-cat] .cat3d-dock:not([data-open="true"]) { translate: 0 14px; }
 .cat3d-hero { position: relative; isolation: isolate; }
 .cat3d-center { margin-inline: auto; max-width: 640px; }
 .cat3d-hero .cat3d { position: relative; z-index: 10; margin-inline: auto; width: 240px; height: 231px; margin-top: 6px; margin-bottom: -34px; }
@@ -228,7 +231,8 @@ body[data-hero-cat] .cat-corner:not([data-open="true"]) { opacity: 0; visibility
 @media (min-width: 768px) { .cat3d-dock { width: 96px; height: 96px; } }
 @media (max-width: 639px) { .cat3d-dock[data-open="true"] { display: none; } }
 .cat3d-corner { position: absolute; inset: 0; }
-.cat3d-corner canvas { filter: drop-shadow(0 8px 10px rgba(23, 23, 23, .22)); }
+/* A painted shadow, not a filter: a blur worked out again on every frame stutters on phones. */
+.cat3d-corner::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: 3%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(23, 23, 23, .28), transparent); }
 .cat3d-corner canvas { pointer-events: none; }
 .cat3d-corner .cat3d-tag { left: auto; right: 6px; top: auto; bottom: calc(100% + 2px); width: max-content; max-width: min(220px, calc(100vw - 32px)); border-radius: 14px 14px 3px 14px; }
 @media print { .cat3d-dock { display: none; } }
@@ -266,6 +270,32 @@ body[data-hero-cat] .cat-corner:not([data-open="true"]) { opacity: 0; visibility
   .cat3d-shot, .cat3d-shot-3, .cat3d-shot-6 { width: 238px; }
 }
 @keyframes cat3dFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+
+/* ---- Templates shown as browser windows (cards and template pages) ---------- */
+.tw { display: block; overflow: hidden; border: 1px solid #ebebeb; border-radius: 16px; background: #fff; box-shadow: 0 16px 32px -24px rgba(23, 23, 23, .45); }
+.tw-bar { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border-bottom: 1px solid #ebebeb; background: #fafafa; }
+.tw-dots { display: flex; flex: none; gap: 5px; }
+.tw-dots i { width: 8px; height: 8px; border-radius: 50%; background: #dcdce1; }
+.tw-url { min-width: 0; max-width: 260px; margin-inline: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid #ebebeb; border-radius: 999px; background: #fff; padding: 0 12px; font-size: 11px; line-height: 20px; color: #737373; }
+.tw-tag { flex: none; border-radius: 999px; background: #171717; padding: 0 8px; font-size: 10px; font-weight: 600; line-height: 20px; color: #fff; }
+
+/* A card: the window lifts and its screenshot glides down to show more of the site.
+   Only transforms move, so it stays smooth on phones. */
+.tcard-window { transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+.tcard-view { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #f4f4f5; container-type: inline-size; }
+.tcard-shot { display: block; width: 100%; height: auto; transform: translate3d(0, 0, 0); transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) { .tcard:hover .tcard-window { transform: translateY(-4px); } }
+.tcard:hover .tcard-shot, .tcard.is-center .tcard-shot { transform: translate3d(0, min(0px, calc(62.5cqw - 100%)), 0); transition: transform 3.2s cubic-bezier(.45, .05, .35, 1) .2s; }
+
+/* Template page */
+@media (min-width: 1024px) and (min-height: 720px) { .tpl-side { position: sticky; top: 16px; } }
+.tpl-bar { position: fixed; z-index: 40; left: 12px; right: 96px; bottom: 16px; transition: transform .3s cubic-bezier(.22, 1, .36, 1), opacity .25s, visibility .3s; }
+.tpl-bar[data-on="false"] { visibility: hidden; opacity: 0; transform: translateY(16px); }
+@media print { .tpl-bar { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tcard:hover .tcard-window, .tcard:hover .tcard-shot, .tcard.is-center .tcard-shot { transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

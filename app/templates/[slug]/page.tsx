@@ -5,6 +5,7 @@ import { hasSitePreview, isSharedName, prerenderSlugs, relatedCards, store, type
 import PromptCard from "@/components/PromptCard";
 import ListLink from "@/components/ListLink";
 import CopyButton from "@/components/CopyButton";
+import StickyCopy from "@/components/StickyCopy";
 import { Num, Opt, Tx } from "@/components/Lang";
 import TemplatePreview from "@/components/TemplatePreview";
 import OriginalSitePreview from "@/components/OriginalSitePreview";
@@ -71,6 +72,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
   // The preview does not use the prompt text; keep it out of its props.
   const previewRecord = { ...record, prompt: "" };
   const seo = templateSeo(record, await isSharedName(shortName(record.title)));
+  const words = record.prompt.split(/\s+/).length;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -136,61 +138,133 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
         / {record.title}
       </nav>
 
-      <div className="mt-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-        <div>
-          <h1 className="text-2xl leading-[32px] font-bold text-[#171717] md:text-[32px] md:leading-[40px]">
-            {record.title}
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
-              {record.sourceGallery}
-            </span>
-            <span className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
-              {record.siteType ? <Opt group="type" value={record.siteType} /> : record.category}
-            </span>
-            <span className="rounded-full bg-[#171717] px-3 py-1 text-xs font-medium text-white">
-              <Opt group="style" value={record.style} />
-            </span>
-            {isGenerated && (
-              <span className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-                <Tx k="tag.live" />
-              </span>
-            )}
-          </div>
-          {record.sanitised === false && (
-            <p className="mt-3 max-w-xl rounded-lg border border-[#EBEBEB] bg-white px-3 py-2 text-xs leading-relaxed text-neutral-600">
-              <Tx k="d.fidelity" />
-            </p>
-          )}
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-          {/* The cat points here when nothing is happening (components/cat3d). */}
-          <div className="flex w-full items-center gap-2 sm:w-auto" data-cat-idea="cat3d.copy">
-            {prdEnabled() && (
-              <Link
-                href={`/prd/new?template=${encodeURIComponent(record.slug)}`}
-                rel="nofollow"
-                // Its page is drawn on request and sends a signed-out visitor on to /login: load it on click only.
-                prefetch={false}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[#EBEBEB] bg-white px-4 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] sm:flex-none"
-              >
-                <Tx k="d.makeSpecShort" />
-                {specSoon() && (
-                  <span className="ml-2 rounded-full bg-[#171717] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white">
-                    <Tx k="d.specSoonTag" />
+      {/* Wide screens: the site on the left, everything to act on beside it. Phones: title, copy, site, the rest. */}
+      <div className="mt-5 grid grid-cols-1 gap-y-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+        <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block">
+          <div className="tpl-side contents lg:flex lg:flex-col lg:gap-4">
+            <header className="order-1">
+              <h1 className="text-[26px] font-bold leading-[32px] tracking-[-0.01em] text-[#171717] text-balance md:text-[30px] md:leading-[36px]">
+                {record.title}
+              </h1>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
+                  {record.siteType ? <Opt group="type" value={record.siteType} /> : record.category}
+                </span>
+                <span className="rounded-full bg-[#171717] px-3 py-1 text-xs font-medium text-white">
+                  <Opt group="style" value={record.style} />
+                </span>
+                {isGenerated && (
+                  <span className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+                    <Tx k="tag.live" />
                   </span>
                 )}
-              </Link>
-            )}
-            <CopyButton targetId="full-prompt" label="copy.full" trackSlug={record.slug} className="min-h-11 flex-1 sm:flex-none" />
-          </div>
-          <span className="text-xs text-neutral-500">
-            <Tx k="card.free" />
-          </span>
-        </div>
-      </div>
+                <span className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
+                  <Tx k="card.free" />
+                </span>
+              </div>
+              {record.sanitised === false && (
+                <p className="mt-3 rounded-lg border border-[#EBEBEB] bg-white px-3 py-2 text-xs leading-relaxed text-neutral-600">
+                  <Tx k="d.fidelity" />
+                </p>
+              )}
+            </header>
 
-      <div className="fade-in-soft mt-8">
+            {/* The cat points here when nothing is happening (components/cat3d). */}
+            <div id="tpl-actions" className="order-2 flex flex-col gap-2" data-cat-idea="cat3d.copy">
+              <CopyButton targetId="full-prompt" label="copy.full" trackSlug={record.slug} className="min-h-12! w-full rounded-full! text-[15px]!" />
+              {prdEnabled() && (
+                <Link
+                  href={`/prd/new?template=${encodeURIComponent(record.slug)}`}
+                  rel="nofollow"
+                  // Its page is drawn on request and sends a signed-out visitor on to /login: load it on click only.
+                  prefetch={false}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[#EBEBEB] bg-white px-4 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:border-[#171717]"
+                >
+                  <Tx k="d.makeSpecShort" />
+                  {specSoon() && (
+                    <span className="ml-2 rounded-full bg-[#171717] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white">
+                      <Tx k="d.specSoonTag" />
+                    </span>
+                  )}
+                </Link>
+              )}
+            </div>
+
+            <div className="order-4 flex flex-col gap-4">
+              <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4">
+                <h2 className="text-sm font-semibold text-[#171717]">
+                  <Tx k="d.stepsH" />
+                </h2>
+                <ol className="mt-3 space-y-2.5">
+                  {(["d.step1", "d.step2", "d.step3"] as const).map((k, i) => (
+                    <li key={k} className="flex gap-3 text-[13px] leading-relaxed text-neutral-600">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#171717] text-[11px] font-semibold text-white" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <span>
+                        <Tx k={k} />
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <dl className="divide-y divide-[#EBEBEB] rounded-2xl border border-[#EBEBEB] bg-white px-4 text-[13px] [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&>div]:py-2.5 [&_dt]:text-neutral-500 [&_dd]:min-w-0 [&_dd]:truncate [&_dd]:text-right [&_dd]:text-[#171717]">
+                {realUrl && (
+                  <div>
+                    <dt>
+                      <Tx k="d.fSite" />
+                    </dt>
+                    <dd>
+                      <a href={realUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                        {new URL(realUrl).hostname.replace(/^www\./, "")}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>
+                    <Tx k="d.fFound" />
+                  </dt>
+                  <dd>
+                    <a href={record.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      {record.sourceGallery}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    <Tx k="d.fLength" />
+                  </dt>
+                  <dd>
+                    <Tx k="d.fWords" vars={{ n: <Num value={words} /> }} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    <Tx k="d.fUpdated" />
+                  </dt>
+                  <dd>{record.updatedAt}</dd>
+                </div>
+              </dl>
+              <div className="flex items-center gap-2">
+                <span className="mr-auto text-[13px] text-neutral-500">
+                  <Tx k="d.share" />
+                </span>
+                <a
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(record.title + " — Jompt")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-10 items-center rounded-full border border-[#EBEBEB] bg-white px-4 py-2 text-sm transition-colors duration-150 hover:border-[#171717] coarse:min-h-11"
+                >
+                  X
+                </a>
+                <CopyButton text={`https://jompt.my.id/templates/${record.slug}`} label="copy.link" className="rounded-full! border border-[#EBEBEB] bg-white! text-[#171717]! hover:border-[#171717]" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="fade-in-soft order-3 min-w-0 lg:col-start-1 lg:row-start-1">
         {originalUrl ? (
           <OriginalSitePreview
             slug={record.slug}
@@ -217,7 +291,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
             original={originalForRebuilt}
           />
         ) : (
-          <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#EBEBEB] bg-[#F4F4F5] px-6 text-center">
+          <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-[#EBEBEB] bg-[#F4F4F5] px-6 text-center">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-400">
               {record.siteType ? <Opt group="type" value={record.siteType} /> : record.category}
             </span>
@@ -229,11 +303,34 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
             </p>
           </div>
         )}
-      </div>
+        </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-        <div className="md:col-span-2">
-          <h2 className="text-lg font-semibold text-[#171717]">
+        <div className="order-5 min-w-0 lg:col-start-1 lg:row-start-2">
+          <section className="tw">
+            <div className="tw-bar flex-wrap justify-between gap-3 px-4! py-3!">
+              <div className="min-w-0 flex-1 basis-60">
+                <h2 className="text-sm font-semibold text-[#171717]">
+                  <Tx k="d.fullH" vars={{ n: <Num value={words} /> }} />
+                </h2>
+                <p className="mt-0.5 text-xs text-neutral-500">
+                  <Tx k="d.fullP" />
+                </p>
+              </div>
+              {/* On smaller screens the bar at the bottom does this. */}
+              <CopyButton targetId="full-prompt" label="copy.full" trackSlug={record.slug} className="rounded-full! max-lg:hidden" />
+            </div>
+            <pre id="full-prompt" className="max-h-[420px] overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-[#171717] sm:max-h-[560px] md:overscroll-contain">
+              {record.prompt}
+            </pre>
+          </section>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {record.tags.map((t) => (
+              <span key={t} className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
+                {t}
+              </span>
+            ))}
+          </div>
+          <h2 className="mt-8 text-lg font-semibold text-[#171717]">
             <Tx k="d.aboutH" />
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
@@ -250,51 +347,9 @@ export default async function TemplateDetail({ params }: { params: Promise<{ slu
               }}
             />
           </p>
-          <h3 className="mt-6 text-sm font-semibold text-[#171717]">
-            <Tx k="d.fullH" vars={{ n: <Num value={record.prompt.split(/\s+/).length} /> }} />
-          </h3>
-          <p className="mt-1 text-xs text-neutral-500">
-            <Tx k="d.fullP" />
-          </p>
-          <pre id="full-prompt" className="mt-2 max-h-[420px] overflow-auto overscroll-contain whitespace-pre-wrap break-words rounded-xl border border-[#EBEBEB] bg-white p-4 font-mono text-xs leading-relaxed text-[#171717] sm:max-h-[600px]">
-            {record.prompt}
-          </pre>
-          <div className="mt-3">
-            <CopyButton targetId="full-prompt" label="copy.full" trackSlug={record.slug} className="w-full sm:w-auto" />
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {record.tags.map((t) => (
-              <span key={t} className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
-                {t}
-              </span>
-            ))}
-            <span className="rounded-full border border-[#EBEBEB] bg-white px-3 py-1 text-xs text-[#171717]">
-              <Opt group="style" value={record.style} />
-            </span>
-          </div>
-        </div>
-        <div>
-          <div className="rounded-xl border border-[#EBEBEB] bg-white p-4">
-            <h3 className="text-sm font-semibold text-[#171717]">
-              <Tx k="d.share" />
-            </h3>
-            <div className="mt-3 flex gap-2">
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(record.title + " — Jompt")}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-10 items-center rounded-lg border border-[#EBEBEB] px-4 py-2 text-sm transition-colors duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:border-[hsl(0,0%,79%)] coarse:min-h-11"
-              >
-                X
-              </a>
-              <CopyButton text={`https://jompt.my.id/templates/${record.slug}`} label="copy.link" />
-            </div>
-            <p className="mt-4 text-xs text-neutral-500">
-              <Tx k="d.updated" vars={{ date: record.updatedAt }} />
-            </p>
-          </div>
         </div>
       </div>
+      <StickyCopy watchId="tpl-actions" targetId="full-prompt" trackSlug={record.slug} />
 
       {sameCategory.length > 0 && (
         <section className="mt-12">

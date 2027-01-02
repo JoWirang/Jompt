@@ -224,6 +224,15 @@ const D = {
   "d.share": ["Share this template", "Bagikan template ini"],
   "d.updated": ["Last updated: {date}", "Terakhir diperbarui: {date}"],
   "d.more": ["More Templates Like This", "Template Serupa Lainnya"],
+  "d.stepsH": ["How to use it", "Cara pakainya"],
+  "d.step1": ["Copy the prompt.", "Salin prompt-nya."],
+  "d.step2": ["Paste it into your AI builder, such as v0, Lovable, Bolt or Cursor.", "Tempel di AI builder kamu, misalnya v0, Lovable, Bolt, atau Cursor."],
+  "d.step3": ["Swap in your own name, words and colours.", "Ganti nama, teks, dan warnanya pakai punyamu."],
+  "d.fSite": ["Original site", "Situs asli"],
+  "d.fFound": ["Found on", "Ditemukan di"],
+  "d.fLength": ["Prompt length", "Panjang prompt"],
+  "d.fWords": ["{n} words", "{n} kata"],
+  "d.fUpdated": ["Updated", "Diperbarui"],
 
   // ---- Live preview frame ----
   "pv.liveHtml": ["Live HTML", "HTML langsung"],

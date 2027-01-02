@@ -30,7 +30,7 @@ function Segmented<V extends string>({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={`flex overflow-hidden rounded-lg border border-[#EBEBEB] bg-white text-sm ${className}`}>
+    <div role="group" aria-label={label} className={`flex overflow-hidden rounded-full border border-[#EBEBEB] bg-white text-sm ${className}`}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -107,7 +107,7 @@ export default function TemplatePreview({
               href={liveUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex min-h-11 grow items-center justify-center whitespace-nowrap rounded-lg border border-[#EBEBEB] bg-white px-3.5 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] sm:grow-0"
+              className="inline-flex min-h-11 grow items-center justify-center whitespace-nowrap rounded-full border border-[#EBEBEB] bg-white px-3.5 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:border-[hsl(0,0%,79%)] sm:grow-0"
             >
               {t("d.openLive")}
             </a>

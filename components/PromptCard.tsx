@@ -38,16 +38,44 @@ function QuietLink({ href, ...props }: { href: string } & Omit<ComponentProps<ty
   return <Link {...props} href={href} prefetch={false} onMouseEnter={() => router.prefetch(href)} />;
 }
 
+// The three dots of a browser window: every template is shown as one.
+function Dots() {
+  return (
+    <span className="tw-dots" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 export function SkeletonCard() {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#EBEBEB] bg-white">
-      <div className="skeleton aspect-[16/10] w-full" />
-      <div className="space-y-2 p-4">
+    <div className="flex flex-col">
+      <div className="tw">
+        <div className="tw-bar">
+          <Dots />
+        </div>
+        <div className="skeleton aspect-[16/10] w-full" />
+      </div>
+      <div className="space-y-2 px-1 pt-3">
         <div className="skeleton h-4 w-3/4 rounded" />
         <div className="skeleton h-3 w-1/2 rounded" />
+        <div className="skeleton h-10 w-full rounded-full" />
       </div>
     </div>
   );
+}
+
+// Touch screens have no hover: there the card in the middle of the screen shows more of its site.
+let middle: IntersectionObserver | undefined;
+function watchMiddle(el: Element) {
+  if (!window.matchMedia("(hover: none)").matches) return;
+  middle ??= new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("is-center", e.isIntersecting)), {
+    rootMargin: "-42% 0px -42% 0px",
+  });
+  middle.observe(el);
+  return () => middle?.unobserve(el);
 }
 
 function MiniSiteThumb({ record }: { record: PromptCardRecord }) {
@@ -197,6 +225,8 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
   const t = useT();
   const opt = useOpt();
   const [copied, setCopied] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  useEffect(() => (card.current ? watchMiddle(card.current) : undefined), []);
 
   const copyPrompt = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -233,82 +263,85 @@ export default function PromptCard({ record }: { record: PromptCardRecord }) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-[#EBEBEB] bg-white v0-hover" data-cat-look>
-      <QuietLink href={`/templates/${record.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-[#f4f4f5]">
-        {record.orig ? (
-          // The real site comes first, also for templates Jompt has rebuilt (the rebuild is one click away on the template page).
-          <CardImg
-            src={record.orig}
-            alt={t("card.altShot", { host: record.host ?? record.title })}
-            width={960}
-            height={600}
-            className="h-full w-full object-cover object-top transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
-          />
-        ) : record.shot ? (
-          // No screenshot of the real site (yet): a static screenshot of the rebuilt site. Shows at once,
-          // no live site to boot. Plain <img> (already a small WebP, cached forever).
-          <CardImg
-            src={record.shot}
-            alt={t("card.altPreview", { title: record.title })}
-            width={640}
-            height={400}
-            className="h-full w-full object-cover object-top transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
-          />
-        ) : record.built && record.preview ? (
-          <Image
-            src={record.preview}
-            alt={record.title}
-            width={800}
-            height={500}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
-          />
-        ) : record.built ? (
-          <LiveHtmlThumb record={record} />
-        ) : (
-          <NoPreviewThumb record={record} />
-        )}
-        <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full border border-[#EBEBEB] bg-white/95 px-2.5 py-1 text-xs font-medium text-[#171717]">
-          {record.sourceGallery}
+    <article ref={card} className="tcard group flex flex-col" data-cat-look>
+      <QuietLink href={`/templates/${record.slug}`} className="tcard-window tw">
+        <span className="tw-bar">
+          <Dots />
+          <span className="tw-url">{record.host ?? record.sourceGallery}</span>
+          {/* Templates Jompt has rebuilt also have a working live rebuild, one click away on the template page. */}
+          {record.built && <span className="tw-tag">{t("tag.live")}</span>}
         </span>
-        <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#171717]/85 px-2.5 py-1 text-xs font-medium text-white">
-          {opt("style", record.style)}
+        <span className="tcard-view">
+          {record.orig ? (
+            // The real site comes first, also for templates Jompt has rebuilt (the rebuild is one click away on the template page).
+            <CardImg
+              src={record.orig}
+              alt={t("card.altShot", { host: record.host ?? record.title })}
+              width={960}
+              height={1067}
+              className="tcard-shot"
+            />
+          ) : record.shot ? (
+            // No screenshot of the real site (yet): a static screenshot of the rebuilt site. Shows at once,
+            // no live site to boot. Plain <img> (already a small WebP, cached forever).
+            <CardImg
+              src={record.shot}
+              alt={t("card.altPreview", { title: record.title })}
+              width={640}
+              height={400}
+              className="h-full w-full object-cover object-top transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
+            />
+          ) : record.built && record.preview ? (
+            <Image
+              src={record.preview}
+              alt={record.title}
+              width={800}
+              height={500}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.02]"
+            />
+          ) : record.built ? (
+            <LiveHtmlThumb record={record} />
+          ) : (
+            <NoPreviewThumb record={record} />
+          )}
         </span>
-        {record.built && (
-          // Tag for templates Jompt has rebuilt: besides the real site, they have a working live rebuild one click away.
-          <span className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-1.5 rounded-full border border-[#EBEBEB] bg-white/95 px-2.5 py-1 text-xs font-medium text-[#171717]"
-          >
-            {t("tag.live")}
-          </span>
-        )}
       </QuietLink>
 
-      <div className="flex flex-1 flex-col p-4">
-        <QuietLink href={`/templates/${record.slug}`} className="hover:underline hover:underline-offset-4">
-          <h3 className="text-base font-semibold leading-snug text-[#171717]">{record.title}</h3>
-        </QuietLink>
-        <p className="mt-1 text-xs text-neutral-500">
-          {record.sourceGallery} · {record.siteType ? opt("type", record.siteType) : record.category}
-        </p>
-        <div className="mt-auto pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EBEBEB] pt-3">
-            <span className="text-xs font-semibold text-[#171717]">{t("card.free")}</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={copyPrompt}
-                className="inline-flex min-h-9 items-center rounded-lg bg-[#171717] px-3.5 py-1.5 text-xs font-medium text-white transition-opacity coarse:min-h-11 coarse:text-[13px] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:opacity-85"
-              >
-                {copied ? t("copy.done") : t("copy.prompt")}
-              </button>
-              <QuietLink
-                href={`/templates/${record.slug}`}
-                className="inline-flex min-h-9 items-center rounded-lg border border-[#EBEBEB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#171717] transition-colors coarse:min-h-11 coarse:text-[13px] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:border-[hsl(0,0%,79%)]"
-              >
-                {t("card.view")}
-              </QuietLink>
-            </div>
+      <div className="flex flex-1 flex-col gap-3 px-1 pt-3">
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <QuietLink href={`/templates/${record.slug}`} className="min-w-0 hover:underline hover:underline-offset-4">
+              <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-[#171717]">{record.title}</h3>
+            </QuietLink>
+            <span className="shrink-0 rounded-full border border-[#EBEBEB] bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600">{t("card.free")}</span>
           </div>
+          <p className="mt-1 text-xs text-neutral-500">
+            {record.siteType ? opt("type", record.siteType) : record.category} · {opt("style", record.style)} · {record.sourceGallery}
+          </p>
+        </div>
+        <div className="mt-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={copyPrompt}
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#171717] px-4 text-[13px] font-medium text-white transition duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:opacity-85 active:scale-[0.98] coarse:min-h-11"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="12" height="12" rx="3" />
+              <path d="M5 15a2 2 0 01-2-2V5a2 2 0 012-2h8a2 2 0 012 2" />
+            </svg>
+            {copied ? t("copy.done") : t("copy.prompt")}
+          </button>
+          <QuietLink
+            href={`/templates/${record.slug}`}
+            aria-label={t("card.view")}
+            title={t("card.view")}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EBEBEB] bg-white text-[#171717] transition-colors duration-150 hover:border-[#171717] coarse:h-11 coarse:w-11"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </QuietLink>
         </div>
       </div>
     </article>

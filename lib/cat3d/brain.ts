@@ -31,11 +31,12 @@ const IDLE_AFTER = 3500; // ms without input before the cat looks around by itse
 const FIRST_IDEA = 4500; // ms before it first points something out
 const NEXT_IDEA = 11000;
 const MAX_IDEAS = 4; // per visit, so it never nags
+const TICK = 1 / 120; // s: the springs run in steps this small, so they move the same at any frame rate
 
 export function startBrain({ view, stage, say, suggest, copied, words = (v) => v }: BrainOptions): Brain {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pose: CatPose = { ...REST };
-  const vel = { lift: 0, squash: 0 };
+  const vel = { yaw: 0, pitch: 0, roll: 0, eyeX: 0, eyeY: 0, lift: 0, squash: 0 };
   let point: { x: number; y: number } | null = null; // where the visitor's mouse or finger is
   let focus: Element | null = null; // a card or chip under the pointer, or the one the cat picked
   let typing: HTMLInputElement | null = null;
@@ -53,7 +54,6 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
   let searchTurn = 0;
   let raf = 0;
   let last = performance.now();
-  let drawn = 0;
   let visible = true;
   let paused = false;
   let mood: CatMove = "idle";
@@ -74,8 +74,16 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     }
   };
   const hop = (power = 1) => {
-    vel.lift += 2.2 * power;
+    vel.lift += 2.6 * power;
     vel.squash -= 0.9 * power;
+  };
+  // A damped spring towards `to`: speed builds up and dies down, so a new target never makes the cat snap.
+  const follow = (key: keyof typeof vel, to: number, stiffness: number, damping: number, dt: number) => {
+    for (let left = dt; left > 0; left -= TICK) {
+      const h = Math.min(TICK, left);
+      vel[key] += (stiffness * (to - pose[key]) - damping * vel[key]) * h;
+      pose[key] += vel[key] * h;
+    }
   };
 
   // Where to look, as a turn of the head towards a point of the screen.
@@ -156,7 +164,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
 
   const step = (now: number) => {
     raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
     const idle = now - lastInput > IDLE_AFTER;
 
@@ -185,6 +193,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     // Where the head wants to be.
     let want = { yaw: 0, pitch: 0 };
     let roll = 0;
+    let calm = false; // looking around by itself: slower, lazier turns
     if (focus?.isConnected) {
       const r = focus.getBoundingClientRect();
       want = towards(r.left + r.width / 2, r.top + r.height / 2);
@@ -197,6 +206,7 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     } else if (!idle && point) {
       want = towards(point.x, point.y);
     } else {
+      calm = true;
       if (now > wander.until) wander = { x: (Math.random() - 0.5) * 0.7, y: (Math.random() - 0.4) * 0.25, until: now + 1600 + Math.random() * 2200 };
       want = { yaw: wander.x, pitch: wander.y };
       roll = wander.x * 0.16;
@@ -205,25 +215,22 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     const ease = (rate: number) => 1 - Math.exp(-rate * dt);
     // Moods that last: swaying while it thinks, a wiggle while something waits, a shake when it failed.
     if (mood === "think") want = { yaw: Math.sin(now / 260) * 0.25, pitch: -0.12 };
-    if (mood === "nudge" && now % 4500 < 600) roll += Math.sin(now / 55) * 0.14;
-    if (now < shakeUntil) want = { yaw: Math.sin(now / 45) * 0.4, pitch: 0.1 };
     if (mood === "work" && now > pawUntil + 110) {
       pawSide = -pawSide;
       pawUntil = now + 130;
       vel.squash += 0.1;
     }
 
-    pose.yaw += (want.yaw - pose.yaw) * ease(9);
-    pose.pitch += (want.pitch - pose.pitch) * ease(9);
-    pose.roll += (roll - pose.roll) * ease(6);
-    pose.eyeX += (want.yaw * 0.085 - pose.eyeX) * ease(16);
-    pose.eyeY += (-want.pitch * 0.085 - pose.eyeY) * ease(16);
-
-    // Springs for hops and squashes.
-    vel.lift += (-pose.lift * 190 - vel.lift * 15) * dt;
-    vel.squash += (-pose.squash * 220 - vel.squash * 13) * dt;
-    pose.lift = clamp(pose.lift + vel.lift * dt, -0.02, 0.2);
-    pose.squash = clamp(pose.squash + vel.squash * dt, -0.12, 0.12);
+    // Critically damped: the head and eyes ease in and out and never overshoot.
+    const [k, c] = calm ? [30, 11] : [110, 21];
+    follow("yaw", want.yaw, k, c, dt);
+    follow("pitch", want.pitch, k, c, dt);
+    follow("roll", roll, 60, 15.5, dt);
+    follow("eyeX", want.yaw * 0.085, 260, 32, dt);
+    follow("eyeY", -want.pitch * 0.085, 260, 32, dt);
+    // A little bounce for hops and squashes.
+    follow("lift", 0, 170, 21, dt);
+    follow("squash", 0, 190, 20, dt);
 
     if (now > blinkAt) {
       if (now > blinkAt + 150) blinkAt = now + (Math.random() < 0.18 ? 140 : 2200 + Math.random() * 3200);
@@ -233,11 +240,11 @@ export function startBrain({ view, stage, say, suggest, copied, words = (v) => v
     pose.happy += ((now < happyUntil ? 1 : 0) - pose.happy) * ease(18);
     pose.paw += ((now < pawUntil ? pawSide : 0) - pose.paw) * ease(30);
 
-    // Breathing is added for drawing only, so it does not feed the springs. Half the frames when idle.
-    if (!idle || now - drawn > 30 || Math.abs(vel.lift) > 0.05) {
-      drawn = now;
-      view.draw({ ...pose, squash: pose.squash + Math.sin(now / 620) * 0.008 });
-    }
+    // Every frame is drawn: skipping some while idle is what made it stutter.
+    // Breathing, the wiggle and the shake are added for drawing only, so they do not feed the springs.
+    const shake = now < shakeUntil ? Math.sin(now / 45) * 0.3 * Math.min(1, (shakeUntil - now) / 300) : 0;
+    const wiggle = mood === "nudge" && now % 4500 < 600 ? Math.sin(now / 55) * 0.14 * Math.sin((Math.PI * (now % 4500)) / 600) : 0;
+    view.draw({ ...pose, yaw: pose.yaw + shake, roll: pose.roll + wiggle, squash: pose.squash + Math.sin(now / 620) * 0.008 });
     if (visible && !paused && !document.hidden) raf = requestAnimationFrame(step);
   };
   const wake = () => {
